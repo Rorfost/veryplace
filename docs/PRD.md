@@ -42,7 +42,7 @@ This is our first guess. We need to check it with real people.
 
 - Sign up and log in with email or Google.
 - Confirm the email address, and reset a forgotten password.
-- Change name, password and theme (light or dark).
+- Change name, email, password and theme (light or dark). A new email address must be confirmed first.
 - Download my data, and delete my account.
 
 ### 2. Sharing
@@ -85,18 +85,24 @@ Rules:
 - Save a website link. The app fills in the title.
 - Group bookmarks with folders or tags.
 
-### 6. Dashboard
+### 6. Trash and Restore
+
+- Deleted notes, tasks, files and bookmarks go to the trash.
+- The user can restore them for 30 days, or delete them forever.
+- When an item is deleted, its shared links stop working at once.
+
+### 7. Dashboard
 
 - See tasks that are due soon, recent notes, recent bookmarks and active shared links.
 - Quickly add a new item from here.
 
-### 7. Search
+### 8. Search
 
 - Search notes, tasks, bookmarks and shared items from one box.
 - Filter results by type.
 - A user can only find their own items.
 
-### 8. Feedback and Reports
+### 9. Feedback and Reports
 
 - Send a bug, feedback or idea from any page, with an optional screenshot.
 - Tell the user which page and browser details we collect.
@@ -154,5 +160,4 @@ We will measure these after launch, and set target numbers when we have real dat
 
 1. Who is the first group of users we should talk to?
 2. How much storage and how many links does a free account get?
-3. How long do we keep deleted items?
-4. What is the final domain name?
+3. What is the final domain name?

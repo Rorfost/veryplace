@@ -28,8 +28,9 @@ This file lists our important choices, in short form.
 | 14 | 4 spaces everywhere | Accepted |
 | 15 | Rules for future growth | Accepted |
 | 16 | Features of the first release | Accepted |
+| 17 | Trash, and how long we keep deleted data | Accepted |
 
-Decisions 1 to 16 were made on 2026-12-23.
+Decisions 1 to 17 were made on 2026-12-23.
 
 ## Accepted
 
@@ -133,12 +134,18 @@ Decisions 1 to 16 were made on 2026-12-23.
 - **Why:** Sharing brings new people in. Notes, tasks and bookmarks give them a reason to come back.
 - **How:** We design and build one feature at a time. The details are in [PRD.md](PRD.md).
 
+### 17. Trash, and how long we keep deleted data
+
+- **What:** Users can restore deleted items for 30 days. Trash and restore is added to the first release in No. 16.
+- **Why:** People delete things by mistake. After that, we should not keep data that nobody needs.
+- **How:** Stored files are removed on day 30. All other data is removed from the database by day 60, counted from the day of deletion. This also applies when a user deletes their account. One-time secrets are removed as soon as they are seen.
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 17. Short title
+### 18. Short title
 
 - **What:**
 - **Why:**
