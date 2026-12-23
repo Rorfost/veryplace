@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the empty backend and frontend apps, the public part of the `account` module, the database setup, the table for events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the empty backend and frontend apps, the public part of the `account` module, the database setup, the `accounts` table, the table for events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 

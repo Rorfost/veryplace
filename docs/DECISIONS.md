@@ -139,7 +139,7 @@ Decisions 1 to 18 were made on 2026-12-23.
 
 - **What:** Users can restore deleted items for 30 days. Trash and restore is added to the first release in No. 16.
 - **Why:** People delete things by mistake. After that, we should not keep data that nobody needs.
-- **How:** Stored files are removed on day 30. All other data is removed from the database by day 60, counted from the day of deletion. This also applies when a user deletes their account. One-time secrets are removed as soon as they are seen.
+- **How:** Stored files are removed on day 30. All other data is removed from the database by day 60, counted from the day of deletion. This also applies when a user deletes their account: they can log in again within 30 days to restore it, and their email stays reserved until the account is removed. One-time secrets are removed as soon as they are seen.
 
 ### 18. UUID version 7 for IDs
 

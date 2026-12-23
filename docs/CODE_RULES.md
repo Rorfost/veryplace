@@ -102,7 +102,7 @@ A database entity cannot be a record, because Hibernate must create it empty and
 
 ## Database
 
-- Change the database only with a Flyway migration file, such as `V1__create_users.sql`.
+- Change the database only with a Flyway migration file, such as `V2__create_accounts.sql`.
 - Never edit a migration after it is shared. Add a new one.
 - Each module owns its tables. Other modules must ask its service for the data.
 - Use a UUID version 7 for the ID of every row.
