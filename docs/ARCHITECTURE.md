@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the empty backend and frontend apps, the database setup, the table for events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the empty backend and frontend apps, the public part of the `account` module, the database setup, the table for events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -43,7 +43,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-All these modules are **Planned**. We create each one when we start its feature.
+Only the public part of `account` exists today. The other modules are **Planned**. We create each one when we start its feature.
 
 Every module has the same shape:
 
@@ -53,13 +53,16 @@ notes/
 └── internal/           controller, database code, entities (private)
 ```
 
-Spring Modulith is a tool that checks these borders. We will add its test with the first module.
+If nearly every module uses a module, make its public service an interface and keep the code behind it in `internal/`. `AccountService` works this way.
+
+Spring Modulith is a tool that checks these borders. `ModuleBorderTests` fails the build when a module breaks them.
 
 ### Module Rules
 
 - A module may use another module only through its public service.
 - Each module owns its tables. No other module may read them directly.
 - Two modules must not depend on each other in a circle.
+- Almost every module uses `account`, so `account` must not use them back. It may use only shared basics, such as errors and sending email. The code that sends email must not know about accounts: it gets an address and a message.
 - When other modules only need to react to a change, publish an event. For example: a user deletes their account, and each module removes its own data.
 - Put only IDs in an event, never emails or private content. Events are saved in the `event_publication` table until they are handled. A failed event stays there. Automatic retry is **Planned**.
 - Expiry dates, passwords and open limits are written once, in `sharing`. Links, text and files all use the same rules.
