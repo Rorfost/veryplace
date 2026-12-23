@@ -1,5 +1,5 @@
-# Starts PostgreSQL only:       docker compose up -d
-# Starts the whole application: docker compose --profile app up -d --build
+# Starts PostgreSQL and Mailpit: docker compose up -d
+# Starts the whole application:  docker compose --profile app up -d --build
 name: veryplace
 
 services:
@@ -23,6 +23,14 @@ services:
             timeout: 3s
             retries: 10
 
+    # A test inbox. It catches every email from the backend, so no real email is sent.
+    mailpit:
+        image: axllent/mailpit:v1.35.1
+        ports:
+            - "127.0.0.1:${MAIL_PORT:-1025}:1025"
+            # Read the emails here: http://localhost:8025
+            - "127.0.0.1:${MAIL_WEB_PORT:-8025}:8025"
+
     backend:
         profiles: ["app"]
         build: ./backend
@@ -32,10 +40,14 @@ services:
             POSTGRES_DB: ${POSTGRES_DB:-veryplace}
             POSTGRES_USER: ${POSTGRES_USER:-veryplace}
             POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+            MAIL_HOST: mailpit
+            MAIL_PORT: 1025
         ports:
             - "127.0.0.1:8080:8080"
         depends_on:
             postgres:
+                condition: service_healthy
+            mailpit:
                 condition: service_healthy
         healthcheck:
             test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]

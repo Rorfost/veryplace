@@ -31,8 +31,8 @@ Run for daily work
     make frontend          start the frontend only  (http://localhost:3000)
 
 Database
-    make db                start PostgreSQL
-    make db-stop           stop PostgreSQL and keep the data
+    make db                start PostgreSQL and the test inbox for emails
+    make db-stop           stop both and keep the data
     make db-shell          open a SQL shell
     make db-logs           show the database logs
     make db-reset          delete all local data (needs CONFIRM=yes)
@@ -106,10 +106,10 @@ frontend:
 # ---- Database ----
 
 db: .env
-	$(COMPOSE) up -d --wait postgres
+	$(COMPOSE) up -d --wait postgres mailpit
 
 db-stop:
-	$(COMPOSE) stop postgres
+	$(COMPOSE) stop postgres mailpit
 
 db-shell:
 	$(COMPOSE) exec postgres psql

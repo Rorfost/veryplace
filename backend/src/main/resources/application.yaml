@@ -22,6 +22,16 @@ spring:
             # Flyway creates the tables. Stop at startup if they do not match the code.
             ddl-auto: validate
 
+    mail:
+        # The test inbox (Mailpit) from docker-compose.yml. Real emails go through the Gmail API, not here.
+        host: ${MAIL_HOST:localhost}
+        port: ${MAIL_PORT:1025}
+        properties:
+            # In milliseconds. Without these limits, a broken connection would wait forever.
+            mail.smtp.connectiontimeout: 5000
+            mail.smtp.timeout: 5000
+            mail.smtp.writetimeout: 5000
+
     modulith:
         events:
             # Handled events are not needed again. Failed events stay in the table.
@@ -34,10 +44,20 @@ spring:
             # Flyway creates the tables.
             initialize-schema: never
 
+    thymeleaf:
+        # Only for emails. The frontend makes all web pages.
+        enabled: false
+
     web:
         # The app is in English only, so error messages must not follow the browser language.
         locale: en
         locale-resolver: fixed
+
+management:
+    health:
+        mail:
+            # The app must stay healthy when only the test inbox is missing.
+            enabled: false
 
 server:
     servlet:
@@ -49,3 +69,13 @@ server:
                 http-only: true
                 secure: true
                 same-site: lax
+
+veryplace:
+    email:
+        # "smtp" sends to the test inbox. "gmail" sends real emails and needs all settings below.
+        provider: ${EMAIL_PROVIDER:smtp}
+        from: ${EMAIL_FROM:veryplace@example.com}
+        gmail:
+            client-id: ${GMAIL_CLIENT_ID:}
+            client-secret: ${GMAIL_CLIENT_SECRET:}
+            refresh-token: ${GMAIL_REFRESH_TOKEN:}

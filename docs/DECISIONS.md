@@ -33,8 +33,9 @@ This file lists our important choices, in short form.
 | 19 | Lombok for repeated Java code | Accepted |
 | 20 | Sessions in PostgreSQL | Accepted |
 | 21 | Sign-up and password rules | Accepted |
+| 22 | Emails through the Gmail API | Accepted |
 
-Decisions 1 to 21 were made on 2026-12-23.
+Decisions 1 to 22 were made on 2026-12-23.
 
 ## Accepted
 
@@ -172,12 +173,20 @@ Decisions 1 to 21 were made on 2026-12-23.
 - **How:** We save only a bcrypt hash. For the leak check we send the first 5 characters of another hash (SHA-1) to Have I Been Pwned, never the password. If that service does not answer in 2 seconds, sign-up continues without the check.
 - **Other options:** Say "this email is already used" (easier for users, but anyone can test emails). A minimum of 8 characters or more (safer, but less comfortable).
 
+### 22. Emails through the Gmail API
+
+- **What:** The real site sends emails from a Gmail account, through the Gmail API. On a developer's computer, a test inbox (Mailpit) catches them.
+- **Why:** It works without our own domain and is free. The API uses HTTPS, and hosts such as Render and Railway block SMTP on their cheaper plans.
+- **How:** The rest of the code uses only `EmailSender`. All Gmail code is in one folder, so we can change to another service later by adding one class.
+- **Limits:** Gmail limits how many emails an account can send in a day. The sender is a Gmail address, which looks less professional. After a broken connection, a user can rarely get the same email twice.
+- **Other options:** Resend or a similar service (better for a big product, but needs our own domain).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 22. Short title
+### 23. Short title
 
 - **What:**
 - **Why:**

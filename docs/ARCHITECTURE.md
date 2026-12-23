@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the empty backend and frontend apps, the `account` module with sign-up, the `common` module with the error format and the security rules, the database setup, the tables for accounts, sessions and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the empty backend and frontend apps, the `account` module with sign-up, the `email` module, the `common` module with the error format and the security rules, the database setup, the tables for accounts, sessions and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -13,7 +13,7 @@ flowchart LR
     BE --> DB[(PostgreSQL)]
     BE --> PW[Leaked passwords<br>Have I Been Pwned]
     BE -.->|Planned| ST[File storage<br>ImageKit]
-    BE -.->|Planned| EM[Email<br>Resend]
+    BE --> EM[Email<br>Gmail API]
 ```
 
 - The **frontend** shows the screens. It gets all data from the backend API.
@@ -40,11 +40,12 @@ backend/src/main/java/com/veryplace/
 ├── bookmarks/
 ├── search/          search in all modules
 ├── feedback/        feedback, bugs, content reports
-├── notification/    emails and reminders
+├── notification/    reminders and other messages to users
+├── email/           sends emails for every module
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account` and `common` exist today. `account` has only sign-up, and `common` has the errors and the security rules. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `email` and `common` exist today. `account` has only sign-up, and `common` has the errors and the security rules. The other modules are **Planned**. We create each one when we start its feature.
 
 Every module has the same shape:
 
@@ -56,6 +57,8 @@ notes/
     ├── service/          business rules
     └── persistence/      entities and repositories
 ```
+
+A module that uses an outside service, such as `email`, also has `internal/provider/`. All code for that service stays there.
 
 Create each folder when it gets its first file. Tests use the same folders as the code they test. `web` calls `service`, and `service` calls `persistence`, never the other way around.
 

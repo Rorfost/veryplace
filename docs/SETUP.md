@@ -53,7 +53,7 @@ You can also start each part alone, in its own terminal:
 
 | Part | With Make | Without Make | Address |
 |---|---|---|---|
-| Database | `make db` | `docker compose up -d` | `localhost:5432` |
+| Database and test inbox | `make db` | `docker compose up -d` | `localhost:5432` and `http://localhost:8025` |
 | Backend | `make backend` | `./mvnw spring-boot:run` in `backend/` | `http://localhost:8080` |
 | Frontend | `make frontend` | `pnpm dev` in `frontend/` | `http://localhost:3000` |
 
@@ -64,6 +64,43 @@ To check that the backend is running, open `http://localhost:8080/actuator/healt
 Other backend addresses answer with 401, which means "log in first". This is normal, because login is not built yet.
 
 Use Chrome, Edge or Firefox for local work. Safari may refuse our secure cookies on `http://localhost`.
+
+## Emails
+
+On your computer, no real email is sent. A test inbox called **Mailpit** catches every email. Read them at `http://localhost:8025`. The inbox is empty again after a restart.
+
+### Send Real Emails with Gmail
+
+The real site sends emails through the Gmail API. It uses HTTPS, because many hosts block SMTP, the older way to send emails.
+
+Use a separate Gmail account for the app, with 2-step verification. Gmail keeps a copy of every email in the "Sent" folder, and some of them hold secret links.
+
+1. Log in to that account and create a project in the [Google Cloud Console](https://console.cloud.google.com/).
+2. Turn on the **Gmail API** for the project.
+3. Set up the OAuth consent screen for external users, then **publish the app**. In "Testing" mode, Google ends the access after 7 days.
+4. Create an OAuth client of the type "Web application". Add this redirect address: `https://developers.google.com/oauthplayground`
+5. Open the [OAuth Playground](https://developers.google.com/oauthplayground). In its settings, choose "Use your own OAuth credentials" and enter the client ID and secret.
+6. Ask for the scope `https://www.googleapis.com/auth/gmail.send` and log in with the app's Gmail account. Google warns that the app is not verified. This is normal here, because it is your own app and your own account.
+7. Exchange the code for tokens and copy the **refresh token**.
+8. Fill in the settings, in `.env` or at your host:
+
+    ```
+    EMAIL_PROVIDER=gmail
+    EMAIL_FROM=your-app-account@gmail.com
+    GMAIL_CLIENT_ID=...
+    GMAIL_CLIENT_SECRET=...
+    GMAIL_REFRESH_TOKEN=...
+    ```
+
+Never commit these values. Anyone who has them can send emails from that account. If they leak, remove the access in the Google account and create new ones.
+
+### When We Have Our Own Domain
+
+Then we can send from an address such as `hello@our-domain` with an email service. Before that, we need:
+
+- a domain that we own
+- its DNS records for email: SPF, DKIM and DMARC. They prove that an email really comes from us
+- a sender address and an inbox that people can reply to
 
 ## Run Everything in Docker
 
