@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the empty backend and frontend apps, the public part of the `account` module, the database setup, the `accounts` table, the table for events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the empty backend and frontend apps, the `account` module without its API, the database setup, the `accounts` table, the table for events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -43,15 +43,20 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only the public part of `account` exists today. The other modules are **Planned**. We create each one when we start its feature.
+Only `account` exists today, and it has no API yet. The other modules are **Planned**. We create each one when we start its feature.
 
 Every module has the same shape:
 
 ```
 notes/
-├── NoteService.java    other modules may use this
-└── internal/           controller, database code, entities (private)
+├── NoteService.java      other modules may use this
+└── internal/             private, other modules must not use it
+    ├── web/              controllers, request and response records
+    ├── service/          business rules
+    └── persistence/      entities and repositories
 ```
+
+Create each folder when it gets its first file. Tests use the same folders as the code they test. `web` calls `service`, and `service` calls `persistence`, never the other way around.
 
 If nearly every module uses a module, make its public service an interface and keep the code behind it in `internal/`. `AccountService` works this way.
 

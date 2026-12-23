@@ -47,6 +47,19 @@ GitHub checks the format too, so badly formatted code does not pass.
 | Database table or column | `snake_case` | `created_at` |
 | API address | plural and lowercase | `/api/v1/notes` |
 
+The end of a Java class name shows its job:
+
+| Ending | Job | Folder in the module |
+|---|---|---|
+| `Controller` | handles API requests | `internal/web/` |
+| `Request`, `Response` | data in and out of the API | `internal/web/` |
+| `Service` | business rules | `internal/service/`, or the module root when other modules use it |
+| `Entity` | one row in a table | `internal/persistence/` |
+| `Repository` | reads and writes the database | `internal/persistence/` |
+| `Tests` | tests | the same folder as the code it tests |
+
+When a service is an interface, the class behind it starts with `Default`, such as `DefaultAccountService`.
+
 Use names that explain themselves. Write `expiresAt`, not `ex`.
 
 ## Comments

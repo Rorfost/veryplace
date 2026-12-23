@@ -1,4 +1,4 @@
-package com.veryplace.account;
+package com.veryplace.account.internal.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

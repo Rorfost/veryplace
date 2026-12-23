@@ -1,0 +1,70 @@
+package com.veryplace.account.internal.persistence;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import java.util.Locale;
+import java.util.UUID;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.DynamicUpdate;
+import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.annotations.UuidGenerator;
+
+/**
+ * One row in the accounts table.
+ *
+ * <p>Saves only the columns that changed. Without this, a name change could overwrite an email confirmation that another
+ * request saved a moment before.
+ */
+@Entity
+@DynamicUpdate
+@Table(name = "accounts")
+public class AccountEntity {
+
+    @Id
+    @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
+    private UUID id;
+
+    @Column(nullable = false)
+    private String email;
+
+    @Column(nullable = false)
+    private String name;
+
+    private String passwordHash;
+
+    private Instant emailVerifiedAt;
+
+    @CreationTimestamp
+    @Column(nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @UpdateTimestamp
+    @Column(nullable = false)
+    private Instant updatedAt;
+
+    private Instant deletedAt;
+
+    /** Only for Hibernate. */
+    protected AccountEntity() {}
+
+    public AccountEntity(String email, String name) {
+        // The database accepts only lowercase emails.
+        this.email = email.strip().toLowerCase(Locale.ROOT);
+        this.name = name;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getName() {
+        return name;
+    }
+}

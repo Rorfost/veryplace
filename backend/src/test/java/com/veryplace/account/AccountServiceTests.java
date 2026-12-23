@@ -1,0 +1,52 @@
+package com.veryplace.account;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.veryplace.TestcontainersConfiguration;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.transaction.annotation.Transactional;
+
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+@Transactional
+class AccountServiceTests {
+
+    @Autowired
+    AccountService accounts;
+
+    @Autowired
+    JdbcClient jdbc;
+
+    @Test
+    void findsAccountById() {
+        var id = insertAccount();
+
+        assertThat(accounts.findById(id)).contains(new Account(id, "raj@example.com", "Raj"));
+    }
+
+    @Test
+    void findsNothingForUnknownId() {
+        assertThat(accounts.findById(UUID.randomUUID())).isEmpty();
+    }
+
+    @Test
+    void hidesDeletedAccount() {
+        var id = insertAccount();
+        jdbc.sql("UPDATE accounts SET deleted_at = now() WHERE id = ?")
+                .param(id)
+                .update();
+
+        assertThat(accounts.findById(id)).isEmpty();
+    }
+
+    private UUID insertAccount() {
+        return jdbc.sql("INSERT INTO accounts (email, name) VALUES ('raj@example.com', 'Raj') RETURNING id")
+                .query(UUID.class)
+                .single();
+    }
+}
