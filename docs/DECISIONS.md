@@ -1,0 +1,149 @@
+# Decisions
+
+This file lists our important choices, in short form.
+
+- **What:** the choice we made
+- **Why:** the reason
+- **How:** how we use it in the project
+
+**Accepted** means we follow it now. **Proposed** means it is a suggestion and still needs a final yes.
+
+## Summary
+
+| No. | Decision | Status |
+|---|---|---|
+| 1 | One repo, organized by feature | Accepted |
+| 2 | Java and Spring Boot for the backend | Accepted |
+| 3 | Next.js for the frontend | Accepted |
+| 4 | One backend app with modules | Accepted |
+| 5 | PostgreSQL as the main database | Accepted |
+| 6 | ImageKit first, Cloudflare R2 later | Accepted |
+| 7 | Login with secure cookies | Accepted |
+| 8 | Feedback and reports inside our own app | Accepted |
+| 9 | AGPL-3.0 license | Accepted |
+| 10 | Our own brand identity | Accepted |
+| 11 | Docker for local setup | Accepted |
+| 12 | GitHub Actions for automatic checks | Accepted |
+| 13 | pnpm with a fixed version | Accepted |
+| 14 | 4 spaces everywhere | Accepted |
+| 15 | Rules for future growth | Proposed |
+| 16 | Features of the first release | Proposed |
+
+Decisions 1 to 14 were made on 2026-12-23.
+
+## Accepted
+
+### 1. One repo, organized by feature
+
+- **What:** The frontend, backend and documents are in one repo. Code is grouped by feature.
+- **Why:** One change often needs both the frontend and the backend. Code for one feature is easy to find.
+- **How:** `backend/` has one module for each feature. `frontend/` has one folder for each feature.
+
+### 2. Java and Spring Boot for the backend
+
+- **What:** The backend uses Java 25 and Spring Boot 4.
+- **Why:** It is the maintainer's strongest language. It is stable, and it works well for big apps.
+- **How:** Created with Spring Initializr and built with Maven.
+- **Other options:** Node.js (one language for everything) and Python (better for data work).
+
+### 3. Next.js for the frontend
+
+- **What:** The frontend uses Next.js, React, TypeScript and Tailwind CSS.
+- **Why:** Pages load fast, and public pages work well with search engines and link previews.
+- **How:** The frontend shows the screens only. All business rules stay in the backend.
+
+### 4. One backend app with modules
+
+- **What:** We build one backend app with clear modules, not many small services.
+- **Why:** It is much simpler to build, test and run. We can still split it later.
+- **How:** Spring Modulith checks that modules do not use each other's private code.
+
+### 5. PostgreSQL as the main database
+
+- **What:** PostgreSQL stores our data. We also plan to use it for search and background jobs.
+- **Why:** One strong database means fewer services to run.
+- **How:** Flyway files make every database change. We add other tools, such as Redis, only when we need them.
+
+### 6. ImageKit first, Cloudflare R2 later
+
+- **What:** We store files in ImageKit now and plan to move to Cloudflare R2.
+- **Why:** ImageKit has a free plan that is easy to start with. R2 is better for file sharing later, because it does not charge for downloads.
+- **How:** All file code uses one storage interface. The limit is 20 MB for each file.
+- **Check first:** Test that private ZIP and PDF files work on the ImageKit free plan.
+
+### 7. Login with secure cookies
+
+- **What:** Users log in with email and password, or with Google. The session is kept in a secure cookie.
+- **Why:** JavaScript in the page cannot read the cookie, and we can end a session at any time.
+- **How:** Spring Security handles login.
+
+### 8. Feedback and reports inside our own app
+
+- **What:** Users can send bugs, feedback and ideas. Anyone can report a bad link, even without an account.
+- **Why:** Everything is in one place. We can turn off a bad link directly from its report.
+- **How:** Reports are saved in our database. An admin page shows them as New, In progress or Resolved. Each new report also sends us an email.
+- **Other options:** Email only (hard to track) and an outside tool (user data leaves our app).
+
+### 9. AGPL-3.0 license
+
+- **What:** The code is open source under AGPL-3.0.
+- **Why:** People can use and improve the code. If someone runs a changed version as a website, they must share their changes with its users.
+- **How:** The full text is in the `LICENSE` file.
+- **Other options:** MIT and Apache 2.0. Both let others make a closed copy.
+
+### 10. Our own brand identity
+
+- **What:** The logo is a V that holds a ball in its place. The tagline is "The very place for everything."
+- **Why:** It shows the idea of the product: everything has its own place.
+- **How:** Use the files and rules in `branding/` for every screen.
+
+### 11. Docker for local setup
+
+- **What:** Docker Compose runs PostgreSQL, and can run the whole app.
+- **Why:** Everyone gets the same setup with one command.
+- **How:** Each app has its own `Dockerfile`. `docker-compose.yml` is in the repo root.
+
+### 12. GitHub Actions for automatic checks
+
+- **What:** GitHub builds and tests the code after each push to `main` or `development`, and on pull requests.
+- **Why:** We find problems early.
+- **How:** The backend and frontend have separate checks. Each one runs only when its files change.
+
+### 13. pnpm with a fixed version
+
+- **What:** The frontend uses pnpm, and `package.json` sets the exact version.
+- **Why:** Everyone installs the same packages. pnpm also blocks packages less than one day old, which helps against hacked releases.
+- **How:** Run `corepack enable pnpm` once. Keep the protection on.
+
+### 14. 4 spaces everywhere
+
+- **What:** All files use 4 spaces, and the opening `{` stays on the same line.
+- **Why:** The code looks the same everywhere and is easy to read.
+- **How:** `.editorconfig` sets this in the editor. Generated code is changed to match.
+
+## Proposed
+
+### 15. Rules for future growth
+
+- **What:** Four rules: use `/api/v1` in every API address, keep no user data on the server itself, let each module own its tables, and allow background jobs to run on their own server.
+- **Why:** They cost little now, but are hard to add later.
+- **How:** They are already written in [ARCHITECTURE.md](ARCHITECTURE.md) and [CODE_RULES.md](CODE_RULES.md), waiting for a final yes.
+
+### 16. Features of the first release
+
+- **What:** Accounts, sharing, notes, tasks, bookmarks, a dashboard, search, and feedback with an admin page.
+- **Why:** Sharing brings new people in. Notes, tasks and bookmarks give them a reason to come back.
+- **How:** The details are in [PRD.md](PRD.md).
+
+## Add a New Decision
+
+Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
+
+```
+### 17. Short title
+
+- **What:**
+- **Why:**
+- **How:**
+- **Date:**
+```

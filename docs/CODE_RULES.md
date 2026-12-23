@@ -1,0 +1,143 @@
+# Code Rules
+
+These rules keep the code easy to read today and easy to change later.
+
+## Main Rules
+
+- Write simple, clean code. Choose the clear way over the clever way.
+- Change only what the task needs.
+- Look for existing code before you write new code. Do not write the same logic twice.
+- Use what the language and framework already give you before you add a package.
+- Build only what we need now. Leave room to grow, but do not add code for "maybe later".
+- Never leave fake or half-finished code without saying so.
+- Keep files small, with one clear job each.
+
+## Formatting
+
+- Use **4 spaces** in every file. Do not use tabs or 2 spaces.
+- Put the opening `{` on the same line.
+- Put a space around operators such as `=`, `<` and `+`.
+- Generated files such as `pnpm-lock.yaml` and `mvnw` keep their own format.
+
+```java
+for (int i = 0; i < n; i++) {
+    if (items[i].isDone()) {
+        count++;
+    }
+}
+```
+
+The [.editorconfig](../.editorconfig) file sets most of this in your editor.
+
+## Names
+
+| What | Style | Example |
+|---|---|---|
+| Java class | `PascalCase` | `NoteService` |
+| Java method or variable | `camelCase` | `findByOwner` |
+| Java package | lowercase | `com.veryplace.notes` |
+| React component | `PascalCase` | `NoteCard` |
+| Frontend file | `kebab-case` | `note-card.tsx` |
+| Database table or column | `snake_case` | `created_at` |
+| API address | plural and lowercase | `/api/v1/notes` |
+
+Use names that explain themselves. Write `expiresAt`, not `ex`.
+
+## Comments
+
+Write a comment to explain **why**, not what. Good code already shows what it does.
+
+```java
+// Bad: adds one to the count
+openCount++;
+
+// Good: count before we send the file, so two people cannot both use the last open
+openCount++;
+```
+
+## Backend
+
+- Each feature is one module, such as `notes` or `files`.
+- Other modules may use only the public service of a module, never its `internal/` folder.
+- **Controller:** reads the request and returns the response. No business rules here.
+- **Service:** holds the business rules and the database transaction.
+- **Repository:** reads and writes the database. Nothing else.
+- Pass dependencies through the constructor.
+- Use Java records for request and response data. Never return a database entity from the API.
+- Check all input with Bean Validation.
+- Do slow work, such as sending email, in a background job.
+
+## API
+
+- Start every address with `/api/v1`. This lets us make a `v2` later without breaking old apps.
+- Use the correct HTTP method: `GET` reads, `POST` creates, `PATCH` changes, `DELETE` deletes.
+- Return errors in one format: the standard "Problem Details" format (RFC 9457), which Spring supports.
+- Write error messages that tell the user what to do next. Never show internal details.
+- Split long lists into pages.
+- Send dates in UTC, in ISO 8601 format: `2026-12-23T10:30:00Z`.
+
+## Database
+
+- Change the database only with a Flyway migration file, such as `V1__create_users.sql`.
+- Never edit a migration after it is shared. Add a new one.
+- Each module owns its tables. Other modules must ask its service for the data.
+- Use the `timestamptz` type for dates with a time.
+- Add an index when a common query needs it.
+- Add rules in the database too, such as `NOT NULL`, `UNIQUE` and foreign keys.
+
+## Frontend
+
+- Keep pages in `src/app/` thin. Put feature code in `src/features/<feature>/`.
+- Put a component in `src/components/ui/` only when more than one feature uses it.
+- Use Server Components by default. Add `"use client"` only when the browser must run the code.
+- Do not use `any`. Give data a real type.
+- Use the brand colors and fonts from [branding/tokens.css](../branding/tokens.css). Do not write color codes inside components.
+- Handle every state: loading, empty, error, success and disabled.
+- Make every screen work on mobile, tablet and desktop.
+- Make every screen work with a keyboard and a screen reader.
+- Use small animations only when they help the user. Respect the "reduced motion" setting.
+
+## Security
+
+- Check on the server that the user is allowed to do each action. Hiding a button is not enough.
+- Every query for private data must filter by the owner.
+- Never put passwords, keys or tokens in the code, in logs or in Git.
+- Save passwords only as a hash (a one-way code that cannot be turned back).
+- Do not trust any input: text, links, file names or file types.
+- Add rate limits to login, sharing and public pages. A rate limit stops one person from sending too many requests.
+
+## Tests
+
+- Add tests for every new business rule.
+- When you fix a bug, first write a test that shows the bug.
+- Test what the code does, not how it does it.
+- Always test the "not allowed" cases, such as opening another user's note or an expired link.
+
+| Test type | Tool | Used for |
+|---|---|---|
+| Backend unit | JUnit, Mockito | business rules |
+| Backend integration | Testcontainers | code that uses the database |
+| Frontend unit (planned) | Vitest | components and helper code |
+| Full user flow (planned) | Playwright | for example: sign up, then create a note |
+
+## Commit Messages
+
+Use this format: `type(part): short message`
+
+```
+feat(notes): add note search
+fix(sharing): stop expired links from opening
+docs: explain local setup
+```
+
+| Type | Use it for |
+|---|---|
+| `feat` | a new feature |
+| `fix` | a bug fix |
+| `refactor` | cleaner code, same behavior |
+| `test` | tests only |
+| `docs` | documents only |
+| `ci` | automatic checks |
+| `chore` | other small work |
+
+Keep one commit about one thing.

@@ -16,8 +16,8 @@ Include the steps to reproduce it, what you expected, what happened, and your br
 
 - Target the `development` branch.
 - Keep each pull request focused on one change.
-- Follow the existing structure and conventions.
-- Add or update tests when behavior changes.
+- Follow the [code rules](docs/CODE_RULES.md).
+- Add or update tests when behavior changes, and run the [checks](docs/SETUP.md#checks-before-you-commit).
 - Explain what changed and why.
 - Never commit secrets, credentials or personal data.
 

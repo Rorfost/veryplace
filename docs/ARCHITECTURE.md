@@ -1,0 +1,136 @@
+# Architecture
+
+This document explains how VeryPlace is built and where new code should go.
+
+**What exists today:** the empty backend and frontend apps, the database setup, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+
+## Big Picture
+
+```mermaid
+flowchart LR
+    User([User]) --> FE[Frontend<br>Next.js]
+    FE -->|REST API| BE[Backend<br>Spring Boot]
+    BE --> DB[(PostgreSQL)]
+    BE -.->|Planned| ST[File storage<br>ImageKit]
+    BE -.->|Planned| EM[Email<br>Resend]
+```
+
+- The **frontend** shows the screens. It gets all data from the backend API.
+- The **backend** holds all business rules and security checks.
+- **PostgreSQL** stores the data. Later it will also handle search and background jobs.
+- **Outside services** store files and send emails.
+
+## Main Ideas
+
+1. **Organize by feature.** All code for notes is in one place, so it is easy to find and change.
+2. **One backend app, split into modules.** This is called a modular monolith. It is simpler to run than many small services. If one module gets too big, we can move it out later.
+3. **Hide outside services.** The rest of the code does not know which storage or email service we use, so we can change it easily.
+4. **Add things when we need them.** We do not create empty folders or add tools early.
+
+## Backend
+
+```
+backend/src/main/java/com/veryplace/
+├── account/         sign up, login, settings
+├── sharing/         short links, text, secrets, access rules
+├── files/           uploads and file storage
+├── notes/
+├── tasks/
+├── bookmarks/
+├── search/          search in all modules
+├── feedback/        feedback, bugs, content reports
+├── notification/    emails and reminders
+└── common/          errors, security setup, shared settings
+```
+
+All these modules are **Planned**. We create each one when we start its feature.
+
+Every module has the same shape:
+
+```
+notes/
+├── NoteService.java    other modules may use this
+└── internal/           controller, database code, entities (private)
+```
+
+Spring Modulith is a tool that checks these borders. We will add its test with the first module.
+
+### Module Rules
+
+- A module may use another module only through its public service.
+- Each module owns its tables. No other module may read them directly.
+- Two modules must not depend on each other in a circle.
+- Expiry dates, passwords and open limits are written once, in `sharing`. Links, text and files all use the same rules.
+
+## Frontend
+
+```
+frontend/src/
+├── app/              pages and addresses only
+│   ├── (public)/     home page, shared links
+│   ├── (auth)/       login, sign up
+│   ├── (app)/        dashboard, notes, tasks, files
+│   └── (admin)/      reports page
+├── features/         screens and data code for each feature
+├── components/ui/    shared buttons, inputs, dialogs
+├── lib/              API client and helpers
+└── styles/           global styles with the brand colors
+```
+
+Only `app/` exists today. The other folders are **Planned**.
+
+## File Storage (Planned)
+
+We start with ImageKit and plan to move to Cloudflare R2. To make this easy:
+
+- All file code uses one storage interface with three actions: upload, get a temporary download link, and delete.
+- ImageKit code stays in one place. R2 will be a second version of the same interface.
+- The database stores our own file key and the storage name, never an ImageKit link.
+- Users see only VeryPlace links.
+- Every file is private. People can open it only with a link that works for a short time.
+- The size limit is 20 MB for each file.
+
+## Security
+
+| Topic | Plan |
+|---|---|
+| Login | Email and password, or Google. The session is kept in a secure cookie |
+| Private data | The backend checks the owner on every request |
+| Shared items | The backend checks expiry, password and open limit before it shows anything |
+| Bad content | Anyone can report a shared link. An admin can turn it off |
+| Too many requests | Rate limits on login, sharing and public pages |
+| Secrets | Stored in settings outside the code, never in Git |
+
+All of these are **Planned**.
+
+## Ready for Growth
+
+| What may happen | What we do |
+|---|---|
+| New feature | Add one backend module and one frontend feature folder |
+| Many more users | Run more copies of the backend. It keeps no user data on the server itself |
+| Heavy background jobs | Run the jobs on their own server, with the same code |
+| Mobile app or browser extension | Use the same API. `/api/v1` keeps old versions working |
+| New storage service | Write one new version of the storage interface |
+| One module is too heavy | Move that module to its own service |
+
+## Docker and Automatic Checks
+
+- Each app has its own `Dockerfile`, so each one can be deployed alone.
+- The apps do not run as the root user inside Docker.
+- `docker-compose.yml` starts only the database by default. The `app` profile starts everything.
+
+| File | Runs when | What it does |
+|---|---|---|
+| `backend.yml` | backend files change | builds and tests with a real PostgreSQL |
+| `frontend.yml` | frontend files change | checks code and types, then builds |
+| `e2e.yml` (planned) | pull request to `main` | tests full user flows |
+| `deploy.yml` (planned) | not decided | puts the app online |
+
+## Not Decided Yet
+
+- The detailed database design
+- How the browser reaches the backend in production (directly, or through the frontend)
+- Where we host the app
+
+The reasons for our choices are in [DECISIONS.md](DECISIONS.md).

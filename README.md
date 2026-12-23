@@ -1,37 +1,77 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="branding/social/banner-dark.svg">
-  <img alt="VeryPlace" src="branding/social/banner-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="branding/social/banner-dark.svg">
+    <img alt="VeryPlace" src="branding/social/banner-light.svg">
 </picture>
 
 # VeryPlace
 
 **The very place for everything.**
 
-VeryPlace is a personal digital-life platform that brings sharing, organization and everyday utilities into one web app.
+VeryPlace is a web app that keeps your digital life in one place. You can save your things, find them quickly, and share them safely.
 
-> **Status:** early development. There is no usable release yet.
+> **Status:** early development. The project base is ready, but there are no user features yet.
 
 ## Planned Features
 
-- **Share:** short links, text, secrets and files, with expiry, passwords and access limits
+- **Share:** short links, text, secrets and files, with expiry dates, passwords and open limits
 - **Organize:** notes, tasks and bookmarks
-- **Find:** one search across everything you save
-- **Connect:** calendar and notifications from supported services
-- **Identity:** a customizable public profile
+- **Find:** one search for everything you save
+- **Connect:** calendar and notifications from other apps (later)
+- **Identity:** your own public profile page (later)
+
+The full plan is in the [product requirements](docs/PRD.md).
 
 ## Tech Stack
 
 | Part | Technology |
 |---|---|
-| Frontend | Next.js, TypeScript, Tailwind CSS |
-| Backend | Java, Spring Boot |
+| Frontend | Next.js, React, TypeScript, Tailwind CSS |
+| Backend | Java 25, Spring Boot |
 | Database | PostgreSQL |
+| Local setup | Docker Compose |
+| Automatic checks | GitHub Actions |
 
-Setup instructions will be added with the first working version.
+## Quick Start
+
+You only need Git and Docker for this.
+
+```bash
+git clone https://github.com/Rorfost/veryplace.git
+cd veryplace
+cp .env.example .env
+docker compose --profile app up -d --build
+```
+
+Open `http://localhost:3000`. The first build can take a few minutes.
+
+To write code, follow the [setup guide](docs/SETUP.md).
+
+## Project Structure
+
+```
+veryplace/
+├── backend/              Spring Boot app
+├── frontend/             Next.js app
+├── branding/             logo, colors and brand guide
+├── docs/                 project documents
+├── .github/workflows/    automatic checks
+└── docker-compose.yml    runs the project on your computer
+```
+
+## Documents
+
+| Document | What it tells you |
+|---|---|
+| [Setup](docs/SETUP.md) | How to run and test the project |
+| [Product requirements](docs/PRD.md) | What we are building, and for whom |
+| [Architecture](docs/ARCHITECTURE.md) | How the parts fit together |
+| [Code rules](docs/CODE_RULES.md) | How we write code |
+| [Decisions](docs/DECISIONS.md) | What we chose, and why |
+| [Brand guide](branding/README.md) | How to use the logo, colors and fonts |
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability, follow [SECURITY.md](SECURITY.md).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before you start. To report a security problem, follow [SECURITY.md](SECURITY.md).
 
 ## License
 

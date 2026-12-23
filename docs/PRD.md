@@ -1,0 +1,158 @@
+# Product Requirements
+
+A PRD (Product Requirements Document) explains what we are building, for whom, and why.
+
+**Status:** draft. The feature list for the first release is **Proposed** and may change.
+
+## The Problem
+
+People keep their digital life in too many places. Notes are in one app, tasks in another, links in a chat, and files in an email. It is hard to remember where something is, and hard to share it safely.
+
+## Our Solution
+
+VeryPlace is one web app where people can **save** their things, **find** them quickly and **share** them safely.
+
+## Who It Is For
+
+This is our first guess. We need to check it with real people.
+
+| User | What they need |
+|---|---|
+| Students and professionals | Keep notes, tasks and links together |
+| People who share often | Send a link, file or secret, and control who can open it |
+| People who open a shared link | See the content fast, without creating an account |
+| Admin (our team) | Read reports and stop bad content |
+
+## Goals
+
+- Saving something takes only a few seconds.
+- People can find anything they saved from one search box.
+- Sharing is safe and easy to control.
+- The app feels fast and simple on mobile and desktop.
+
+## What We Will Not Do
+
+- We will not copy big services such as Google Drive or Google Calendar. We will connect to them later.
+- We will not sell user data.
+- We will not add many features at once. A few good features come first.
+
+## First Release (Proposed)
+
+### 1. Accounts
+
+- Sign up and log in with email or Google.
+- Confirm the email address, and reset a forgotten password.
+- Change name, password and theme (light or dark).
+- Download my data, and delete my account.
+
+### 2. Sharing
+
+A user can share four things: a **short link**, a **text**, a **secret** or a **file**.
+
+| Control | What it does |
+|---|---|
+| Custom name | Choose the end of the link, such as `/my-trip` |
+| Expiry | The link stops working after a set time |
+| Password | People need a password to open it |
+| Open limit | Only the first few opens work |
+| One-time view | A secret can be seen only once |
+| QR code | Open the link by scanning a code |
+| Turn off | The owner can stop the link at any time |
+
+Rules:
+
+- People can open a shared link without an account.
+- If a link has expired or is turned off, show a clear message. Do not show any part of the content.
+- A one-time secret is deleted after it is seen. The person must click a button to see it, so a chat app that loads a preview does not use it up.
+- If two people open the last allowed view at the same moment, only one gets in.
+- A file can be up to 20 MB.
+- The owner can see how many times a link was opened.
+
+### 3. Notes
+
+- Create, edit and delete notes.
+- Group notes with folders or tags.
+- Notes save automatically, and the user can see that they are saved.
+
+### 4. Tasks
+
+- Create, edit, complete and delete tasks.
+- Add a priority and a due date.
+- Get an email reminder before the due date.
+
+### 5. Bookmarks
+
+- Save a website link. The app fills in the title.
+- Group bookmarks with folders or tags.
+
+### 6. Dashboard
+
+- See tasks that are due soon, recent notes, recent bookmarks and active shared links.
+- Quickly add a new item from here.
+
+### 7. Search
+
+- Search notes, tasks, bookmarks and shared items from one box.
+- Filter results by type.
+- A user can only find their own items.
+
+### 8. Feedback and Reports
+
+- Send a bug, feedback or idea from any page, with an optional screenshot.
+- Tell the user which page and browser details we collect.
+- Anyone can report a shared link as spam, phishing (a page that tries to steal information) or harmful.
+- The admin page lists all reports, with filters and a status: New, In progress or Resolved.
+- An admin can turn off a reported link.
+- Our team gets an email for each new report.
+
+## Quality Needs
+
+| Area | What we want |
+|---|---|
+| Security | Users can see only their own data. Passwords are never saved as plain text |
+| Privacy | We collect only what we need, and we tell the user |
+| Speed | Pages open quickly, even on a slow mobile connection |
+| Accessibility | The app works with a keyboard and a screen reader, and text is easy to read |
+| Devices | Mobile, tablet and desktop |
+| Safety | Limits, reports and a way to turn off bad links are ready before public sharing opens |
+
+## Later Releases
+
+The order is not fixed. We will choose based on what users ask for.
+
+| Feature | Note |
+|---|---|
+| Calendar and Google Calendar | See events and tasks together |
+| Public profile page | One page with your important links |
+| Scheduled links | A link that opens only after a set date |
+| Repeating tasks, read later | More help for daily work |
+| Connected apps and notifications | Gmail, Slack and Discord first |
+| Password vault | Needs very strong security, so it comes later |
+| Smart assistant | Helps you find things and get tasks done |
+| Browser extension and mobile app | Save things from anywhere |
+| Import from other apps | Bring in bookmarks and notes |
+
+## Risks
+
+| Risk | What we do |
+|---|---|
+| People use our links for spam or phishing | Rate limits, reports and fast removal from day one |
+| Too many features make the app confusing | Release in small steps |
+| Other apps limit what we can connect to | Check their current rules before we plan a connection |
+| Free storage has limits | 20 MB for each file, and an easy move to Cloudflare R2 |
+
+## How We Will Know It Works
+
+We will measure these after launch, and set target numbers when we have real data:
+
+- How many new users save or share something on their first day
+- How many users come back in the next week
+- How many shared links are opened
+- How fast we handle reports
+
+## Open Questions
+
+1. Who is the first group of users we should talk to?
+2. How much storage and how many links does a free account get?
+3. How long do we keep deleted items?
+4. What is the final domain name?
