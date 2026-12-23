@@ -1,0 +1,35 @@
+name: Docker
+
+on:
+    push:
+        branches: [main, development]
+        paths: &docker-files
+            - "docker-compose.yml"
+            - ".env.example"
+            - "**/Dockerfile"
+            - "**/.dockerignore"
+            - "frontend/next.config.ts"
+            - ".github/workflows/docker.yml"
+    pull_request:
+        paths: *docker-files
+
+permissions:
+    contents: read
+
+# A newer push cancels the older run on the same branch.
+concurrency:
+    group: docker-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    start:
+        name: Build and start the whole app
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v7
+            - run: cp .env.example .env
+            - run: docker compose --profile app up -d --build --wait
+            - name: Show logs if it fails
+              if: failure()
+              run: docker compose --profile app logs

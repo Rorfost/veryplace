@@ -77,7 +77,7 @@ frontend/src/
 └── styles/           global styles with the brand colors
 ```
 
-Only `app/` exists today. The other folders are **Planned**.
+Only `app/` and `styles/` exist today. The other folders are **Planned**.
 
 ## File Storage (Planned)
 
@@ -124,6 +124,7 @@ All of these are **Planned**.
 |---|---|---|
 | `backend.yml` | backend files change | builds and tests with a real PostgreSQL |
 | `frontend.yml` | frontend files change | checks code and types, then builds |
+| `docker.yml` | Docker files change | builds and starts the whole app |
 | `e2e.yml` (planned) | pull request to `main` | tests full user flows |
 | `deploy.yml` (planned) | not decided | puts the app online |
 
