@@ -1,6 +1,11 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="branding/social/banner-dark.svg">
+  <img alt="VeryPlace" src="branding/social/banner-light.svg">
+</picture>
+
 # VeryPlace
 
-**Everything has a place.**
+**The very place for everything.**
 
 VeryPlace is a personal digital-life platform that brings sharing, organization and everyday utilities into one web app.
 
