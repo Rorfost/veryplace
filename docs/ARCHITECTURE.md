@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the empty backend and frontend apps, the `account` module without its API, the database setup, the `accounts` table, the table for events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the empty backend and frontend apps, the `account` module without its API, the `common` module with the error format, the database setup, the `accounts` table, the table for events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -43,7 +43,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account` exists today, and it has no API yet. The other modules are **Planned**. We create each one when we start its feature.
+Only `account` and `common` exist today. `account` has no API yet, and `common` has only the errors. The other modules are **Planned**. We create each one when we start its feature.
 
 Every module has the same shape:
 

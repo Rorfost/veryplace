@@ -130,10 +130,58 @@ Records do not need Lombok. Write a constructor by hand when it does more than s
 
 - Start every address with `/api/v1`. This lets us make a `v2` later without breaking old apps.
 - Use the correct HTTP method: `GET` reads, `POST` creates, `PATCH` changes, `DELETE` deletes.
-- Return errors in one format: the standard "Problem Details" format (RFC 9457), which Spring supports.
-- Write error messages that tell the user what to do next. Never show internal details.
+- Return errors in one format. See [Errors](#errors).
 - Split long lists into pages.
 - Send dates in UTC, in ISO 8601 format: `2026-12-23T10:30:00Z`.
+
+### Errors
+
+Every error uses the standard "Problem Details" format (RFC 9457). `ApiExceptionHandler` in the `common` module creates it, so controllers do not catch errors themselves.
+
+```json
+{
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Some fields are not correct. Check them and try again.",
+    "instance": "/api/v1/notes",
+    "code": "VALIDATION_FAILED",
+    "errors": [
+        { "field": "title", "message": "must not be blank" }
+    ]
+}
+```
+
+| Field | Use |
+|---|---|
+| `detail` | the message for the user. It says what to do next |
+| `code` | a fixed name for the error. The frontend checks this, never the text. Do not change a code after it is used |
+| `errors` | only when input is wrong. `field` is missing when the error is about the whole request |
+| `errorId` | only for our own mistakes (5xx). The full error is in the logs with the same ID |
+
+| Status | When |
+|---|---|
+| 400 | the input is wrong |
+| 401 | the user is not logged in |
+| 403 | the user is logged in, but may not do this |
+| 404 | the item does not exist, **or it belongs to another user** |
+| 409 | the request clashes with something, such as a name that is already used |
+| 429 | too many requests |
+| 500 | our mistake |
+
+Another user's item gives 404, not 403, so nobody can find out which items exist.
+
+For an error of your own module, extend `ApiException`:
+
+```java
+class NameTakenException extends ApiException {
+
+    NameTakenException() {
+        super(HttpStatus.CONFLICT, "NAME_TAKEN", "This name is already used. Choose another one.");
+    }
+}
+```
+
+Never put private data, the wrong value or internal details in an error message.
 
 ## Database
 

@@ -18,3 +18,7 @@ spring:
         events:
             # Handled events are not needed again. Failed events stay in the table.
             completion-mode: delete
+    web:
+        # The app is in English only, so error messages must not follow the browser language.
+        locale: en
+        locale-resolver: fixed
