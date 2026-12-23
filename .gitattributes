@@ -1,2 +1,4 @@
-# Make does not work with Windows line endings.
-Makefile text eol=lf
+# Use the same line endings on every computer. Without this, Git changes them on
+# Windows, and then the format check and the Makefile fail.
+* text=auto eol=lf
+*.cmd text eol=crlf
