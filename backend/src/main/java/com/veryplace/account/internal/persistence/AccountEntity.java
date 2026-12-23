@@ -53,9 +53,11 @@ public class AccountEntity {
 
     private Instant deletedAt;
 
-    public AccountEntity(String email, String name) {
+    /** The password hash is empty for people who only log in with Google. */
+    public AccountEntity(String email, String name, String passwordHash) {
         // The database accepts only lowercase emails.
         this.email = email.strip().toLowerCase(Locale.ROOT);
         this.name = name;
+        this.passwordHash = passwordHash;
     }
 }

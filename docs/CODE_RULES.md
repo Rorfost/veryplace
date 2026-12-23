@@ -238,10 +238,12 @@ Never put private data, the wrong value or internal details in an error message.
 ## Security
 
 - Check on the server that the user is allowed to do each action. Hiding a button is not enough.
-- Every new API address needs a login by default. To make one public, add it to `PUBLIC_ADDRESSES` in `SecurityConfiguration`, and add a test for it.
+- Every new API address needs a login by default. To make one public, add it to `PUBLIC_POST_ADDRESSES` or `PUBLIC_ADDRESSES` in `SecurityConfiguration`, and add a test for it.
 - Every query for private data must filter by the owner.
 - Never put passwords, keys or tokens in the code, in logs or in Git.
 - Save passwords only as a hash (a one-way code that cannot be turned back).
+- Check every new password with `@ValidPassword` and the leaked-password check.
+- A record prints all its fields. If it holds a password or another secret, write a `toString()` that leaves it out.
 - Do not trust any input: text, links, file names or file types.
 - Add rate limits to login, sharing and public pages. A rate limit stops one person from sending too many requests.
 

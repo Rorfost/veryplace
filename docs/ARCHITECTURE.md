@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the empty backend and frontend apps, the `account` module without its API, the `common` module with the error format and the security rules, the database setup, the tables for accounts, sessions and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the empty backend and frontend apps, the `account` module with sign-up, the `common` module with the error format and the security rules, the database setup, the tables for accounts, sessions and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -11,6 +11,7 @@ flowchart LR
     User([User]) --> FE[Frontend<br>Next.js]
     FE -->|REST API| BE[Backend<br>Spring Boot]
     BE --> DB[(PostgreSQL)]
+    BE --> PW[Leaked passwords<br>Have I Been Pwned]
     BE -.->|Planned| ST[File storage<br>ImageKit]
     BE -.->|Planned| EM[Email<br>Resend]
 ```
@@ -18,7 +19,7 @@ flowchart LR
 - The **frontend** shows the screens. It gets all data from the backend API.
 - The **backend** holds all business rules and security checks.
 - **PostgreSQL** stores the data. Later it will also handle search and background jobs.
-- **Outside services** store files and send emails.
+- **Outside services** store files, send emails and tell us when a password was leaked.
 
 ## Main Ideas
 
@@ -43,7 +44,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account` and `common` exist today. `account` has no API yet, and `common` has the errors and the security rules. The other modules are **Planned**. We create each one when we start its feature.
+Only `account` and `common` exist today. `account` has only sign-up, and `common` has the errors and the security rules. The other modules are **Planned**. We create each one when we start its feature.
 
 Every module has the same shape:
 

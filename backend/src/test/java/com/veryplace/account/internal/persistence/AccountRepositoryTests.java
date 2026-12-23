@@ -36,7 +36,7 @@ class AccountRepositoryTests {
         assertThat(row(id))
                 .containsEntry("email", "raj@example.com")
                 .containsEntry("name", "Raj")
-                .containsEntry("password_hash", null)
+                .containsEntry("password_hash", "hash")
                 .containsEntry("email_verified_at", null)
                 .containsEntry("deleted_at", null)
                 .hasEntrySatisfying("created_at", value -> assertThat(value).isNotNull())
@@ -86,7 +86,7 @@ class AccountRepositoryTests {
     }
 
     private UUID save(String email, String name) {
-        var id = accounts.saveAndFlush(new AccountEntity(email, name)).getId();
+        var id = accounts.saveAndFlush(new AccountEntity(email, name, "hash")).getId();
 
         // Forget the saved object, so the next read really comes from the database.
         entityManager.clear();

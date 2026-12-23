@@ -3,6 +3,7 @@ package com.veryplace.common.internal.security;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -17,6 +18,9 @@ class SecurityConfiguration {
     /** Anyone can open these without a login. Every other address stays locked, also when we forget to add it here. */
     private static final String[] PUBLIC_ADDRESSES = {"/actuator/health/**"};
 
+    /** Public only for POST, such as signing up. The other methods of these addresses stay locked. */
+    private static final String[] PUBLIC_POST_ADDRESSES = {"/api/v1/accounts"};
+
     /** The API sends only data, so a browser must not load or run anything from an answer. */
     private static final String CONTENT_POLICY = "default-src 'none'; frame-ancestors 'none'";
 
@@ -27,6 +31,7 @@ class SecurityConfiguration {
             requests.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
 
             requests.requestMatchers(PUBLIC_ADDRESSES).permitAll();
+            requests.requestMatchers(HttpMethod.POST, PUBLIC_POST_ADDRESSES).permitAll();
             requests.anyRequest().authenticated();
         });
 

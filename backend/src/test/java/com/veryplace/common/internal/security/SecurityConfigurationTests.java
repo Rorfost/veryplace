@@ -78,7 +78,7 @@ class SecurityConfigurationTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/api/v1/unknown", "/actuator", "/login", "/logout", "/error"})
+    @ValueSource(strings = {"/api/v1/unknown", "/actuator", "/login", "/logout", "/error", "/api/v1/accounts"})
     void asksForLoginEverywhereElse(String path) throws Exception {
         var response = get(path);
 

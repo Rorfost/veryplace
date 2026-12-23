@@ -10,6 +10,10 @@ spring:
         url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:veryplace}
         username: ${POSTGRES_USER:veryplace}
         password: ${POSTGRES_PASSWORD:}
+        hikari:
+            data-source-properties:
+                # PostgreSQL adds the values of the row to its errors. Keep emails and hashes out of the logs.
+                logServerErrorDetail: false
 
     jpa:
         # Services load all the data they need, so no database query can run later by accident.

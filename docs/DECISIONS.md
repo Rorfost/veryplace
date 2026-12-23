@@ -32,8 +32,9 @@ This file lists our important choices, in short form.
 | 18 | UUID version 7 for IDs | Accepted |
 | 19 | Lombok for repeated Java code | Accepted |
 | 20 | Sessions in PostgreSQL | Accepted |
+| 21 | Sign-up and password rules | Accepted |
 
-Decisions 1 to 20 were made on 2026-12-23.
+Decisions 1 to 21 were made on 2026-12-23.
 
 ## Accepted
 
@@ -164,12 +165,19 @@ Decisions 1 to 20 were made on 2026-12-23.
 - **How:** Spring Session stores them in the `spring_session` tables and deletes them when they expire.
 - **Other options:** JWT, a signed token that holds the login itself (it keeps working until it expires, so we could not end it at once without extra code). Server memory (every update logs everyone out). Redis (faster, but one more service to run).
 
+### 21. Sign-up and password rules
+
+- **What:** Sign-up gives the same answer for a new email and a used one. A password needs at least 6 characters, and we refuse passwords that were leaked from other websites.
+- **Why:** Nobody can use sign-up to find out who has an account. Short passwords are easier for users, and the leak check stops the most common ones. We do not ask for capitals, numbers or symbols, because people then choose easy patterns such as `Password1!`.
+- **How:** We save only a bcrypt hash. For the leak check we send the first 5 characters of another hash (SHA-1) to Have I Been Pwned, never the password. If that service does not answer in 2 seconds, sign-up continues without the check.
+- **Other options:** Say "this email is already used" (easier for users, but anyone can test emails). A minimum of 8 characters or more (safer, but less comfortable).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 21. Short title
+### 22. Short title
 
 - **What:**
 - **Why:**
