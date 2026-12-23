@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the empty backend and frontend apps, the `account` module with sign-up, the `email` module, the `common` module with the error format and the security rules, the database setup, the tables for accounts, sessions and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the empty backend and frontend apps, the `account` module with sign-up and email confirmation, the `email` module, the `common` module with the error format and the security rules, the database setup, the tables for accounts, confirmation links, sessions and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -45,7 +45,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `email` and `common` exist today. `account` has only sign-up, and `common` has the errors and the security rules. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `email` and `common` exist today. `account` has only sign-up and email confirmation, and `common` has the errors and the security rules. The other modules are **Planned**. We create each one when we start its feature.
 
 Every module has the same shape:
 
@@ -74,6 +74,7 @@ Spring Modulith is a tool that checks these borders. `ModuleBorderTests` fails t
 - Almost every module uses `account`, so `account` must not use them back. It may use only shared basics, such as errors and sending email. The code that sends email must not know about accounts: it gets an address and a message.
 - When other modules only need to react to a change, publish an event. For example: a user deletes their account, and each module removes its own data.
 - Put only IDs in an event, never emails or private content. Events are saved in the `event_publication` table until they are handled. A failed event stays there. Automatic retry is **Planned**.
+- Send emails from an event too, so the user does not wait for them. If the email needs a secret code, create the code when the event is handled, so it is never saved in the event.
 - Expiry dates, passwords and open limits are written once, in `sharing`. Links, text and files all use the same rules.
 
 ## Frontend

@@ -34,8 +34,9 @@ This file lists our important choices, in short form.
 | 20 | Sessions in PostgreSQL | Accepted |
 | 21 | Sign-up and password rules | Accepted |
 | 22 | Emails through the Gmail API | Accepted |
+| 23 | Confirm the email with a link and the password | Accepted |
 
-Decisions 1 to 22 were made on 2026-12-23.
+Decisions 1 to 23 were made on 2026-12-23.
 
 ## Accepted
 
@@ -181,12 +182,19 @@ Decisions 1 to 22 were made on 2026-12-23.
 - **Limits:** Gmail limits how many emails an account can send in a day. The sender is a Gmail address, which looks less professional. After a broken connection, a user can rarely get the same email twice.
 - **Other options:** Resend or a similar service (better for a big product, but needs our own domain).
 
+### 23. Confirm the email with a link and the password
+
+- **What:** After sign-up we send a link. The user opens it and types the password from the sign-up. Only then is the email confirmed.
+- **Why:** Anyone can sign up with another person's email. With only a link, that person could open it by mistake and confirm an account that has a stranger's password.
+- **How:** A link works once, for 24 hours. The database holds only a hash of its code. A new link stops the old one, and each account gets at most one link per minute. Until the email is confirmed, a new sign-up replaces the name and the password.
+- **Other options:** Only a link (one step less, but has the problem above). A 6-digit code (easy to type on a phone, but easier to guess).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 23. Short title
+### 24. Short title
 
 - **What:**
 - **Why:**

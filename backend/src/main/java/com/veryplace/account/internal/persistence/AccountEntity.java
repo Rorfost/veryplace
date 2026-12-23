@@ -60,4 +60,23 @@ public class AccountEntity {
         this.name = name;
         this.passwordHash = passwordHash;
     }
+
+    /** Someone signed up with this email, but its owner has not confirmed it yet. */
+    public boolean isWaitingForVerification() {
+        return emailVerifiedAt == null && deletedAt == null;
+    }
+
+    public void verifyEmail() {
+        emailVerifiedAt = Instant.now();
+    }
+
+    /** Only for an account that waits for verification. Otherwise a stranger could take it over. */
+    public void replaceSignUp(String name, String passwordHash) {
+        if (!isWaitingForVerification()) {
+            throw new IllegalStateException("This account does not wait for verification");
+        }
+
+        this.name = name;
+        this.passwordHash = passwordHash;
+    }
 }

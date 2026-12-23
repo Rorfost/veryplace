@@ -79,3 +79,7 @@ veryplace:
             client-id: ${GMAIL_CLIENT_ID:}
             client-secret: ${GMAIL_CLIENT_SECRET:}
             refresh-token: ${GMAIL_REFRESH_TOKEN:}
+
+    frontend:
+        # Where users open the website. Links in emails start with it.
+        address: ${FRONTEND_ADDRESS:http://localhost:3000}

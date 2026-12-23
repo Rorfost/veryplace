@@ -28,17 +28,12 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.security.authentication.password.CompromisedPasswordChecker;
-import org.springframework.security.authentication.password.CompromisedPasswordDecision;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -46,14 +41,13 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
-@Import({TestcontainersConfiguration.class, AccountControllerTests.FakeLeakedPasswords.class})
+@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class})
 @SpringBootTest
 @AutoConfigureMockMvc
 @ExtendWith(OutputCaptureExtension.class)
 class AccountControllerTests {
 
     private static final String PASSWORD = "correct horse battery";
-    private static final String LEAKED_PASSWORD = "123456";
 
     // A new email for each test, because these tests really save their accounts.
     private final String email = UUID.randomUUID() + "@example.com";
@@ -201,7 +195,7 @@ class AccountControllerTests {
 
     @Test
     void refusesALeakedPassword() throws Exception {
-        signUp("Raj", email, LEAKED_PASSWORD)
+        signUp("Raj", email, AccountTestConfiguration.LEAKED_PASSWORD)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("LEAKED_PASSWORD"))
                 .andExpect(jsonPath("$.detail").value("This password was found in a data leak. Choose another one."));
@@ -212,6 +206,9 @@ class AccountControllerTests {
     @Test
     void givesTheSameAnswerForAUsedEmail() throws Exception {
         signUp("Raj", email, PASSWORD);
+        jdbc.sql("UPDATE accounts SET email_verified_at = now() WHERE email = ?")
+                .param(email)
+                .update();
         var before = accountsWith(email);
 
         signUp("Someone else", email.toUpperCase(), "another password")
@@ -266,7 +263,7 @@ class AccountControllerTests {
 
         assertThat(accountsWith(email))
                 .singleElement()
-                .satisfies(account -> assertThat(account).containsEntry("name", "First"));
+                .satisfies(account -> assertThat(account).containsEntry("name", "Second"));
         // PostgreSQL adds the values of the row to its error message.
         assertThat(output).doesNotContain(email);
     }
@@ -306,16 +303,5 @@ class AccountControllerTests {
         var domain = "@" + "d".repeat(63) + "." + "e".repeat(63) + "." + "f".repeat(63) + ".com";
 
         return "a".repeat(length - domain.length()) + domain;
-    }
-
-    // The tests must not call the real service.
-    @TestConfiguration(proxyBeanMethods = false)
-    static class FakeLeakedPasswords {
-
-        @Bean
-        @Primary
-        CompromisedPasswordChecker fakeLeakedPasswordChecker() {
-            return password -> new CompromisedPasswordDecision(LEAKED_PASSWORD.equals(password));
-        }
     }
 }

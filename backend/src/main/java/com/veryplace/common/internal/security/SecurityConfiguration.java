@@ -19,7 +19,9 @@ class SecurityConfiguration {
     private static final String[] PUBLIC_ADDRESSES = {"/actuator/health/**"};
 
     /** Public only for POST, such as signing up. The other methods of these addresses stay locked. */
-    private static final String[] PUBLIC_POST_ADDRESSES = {"/api/v1/accounts"};
+    private static final String[] PUBLIC_POST_ADDRESSES = {
+        "/api/v1/accounts", "/api/v1/email-verifications", "/api/v1/email-verifications/confirm"
+    };
 
     /** The API sends only data, so a browser must not load or run anything from an answer. */
     private static final String CONTENT_POLICY = "default-src 'none'; frame-ancestors 'none'";

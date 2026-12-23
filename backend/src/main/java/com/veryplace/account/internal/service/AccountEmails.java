@@ -1,0 +1,69 @@
+package com.veryplace.account.internal.service;
+
+import com.veryplace.account.Account;
+import com.veryplace.account.AccountService;
+import com.veryplace.account.internal.service.EmailVerificationService.VerificationToken;
+import com.veryplace.common.FrontendProperties;
+import com.veryplace.email.EmailButton;
+import com.veryplace.email.EmailMessage;
+import com.veryplace.email.EmailSender;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionalEventListener;
+
+/**
+ * Sends the emails about accounts, in the background.
+ *
+ * <p>No database transaction is open while an email is sent, because sending can take several seconds. Never put the
+ * user's name in these emails: a stranger may have typed it, together with someone else's address.
+ */
+@Component
+@RequiredArgsConstructor
+class AccountEmails {
+
+    // The part after "#" stays in the browser, so the code never reaches the logs of a server.
+    private static final String CONFIRM_PAGE = "/confirm-email#token=";
+    private static final String LOGIN_PAGE = "/login";
+
+    private final AccountService accounts;
+    private final EmailVerificationService verifications;
+    private final EmailSender emailSender;
+    private final FrontendProperties frontend;
+
+    @Async
+    @TransactionalEventListener
+    void on(EmailVerificationRequested event) {
+        verifications.createToken(event.accountId()).map(this::confirmEmail).ifPresent(emailSender::send);
+    }
+
+    @Async
+    @TransactionalEventListener
+    void on(SignUpRepeated event) {
+        // Finds no deleted accounts, so they get no email.
+        accounts.findById(event.accountId()).map(this::alreadyHasAccount).ifPresent(emailSender::send);
+    }
+
+    private EmailMessage confirmEmail(VerificationToken verification) {
+        return new EmailMessage(
+                verification.email(),
+                "Confirm your email",
+                List.of(
+                        "Someone signed up for VeryPlace with this email address. If it was you, open the link and enter the password that you chose.",
+                        "The link works once, and only for 24 hours.",
+                        "If it was not you, you can ignore this email."),
+                new EmailButton("Confirm email", frontend.addressOf(CONFIRM_PAGE + verification.token())));
+    }
+
+    private EmailMessage alreadyHasAccount(Account account) {
+        return new EmailMessage(
+                account.email(),
+                "You already have an account",
+                List.of(
+                        "Someone tried to sign up for VeryPlace with this email address, but you already have an account. If it was you, log in.",
+                        "If you forgot your password, you can choose a new one on the login page.",
+                        "If it was not you, you can ignore this email. Nothing has changed in your account."),
+                new EmailButton("Log in", frontend.addressOf(LOGIN_PAGE)));
+    }
+}
