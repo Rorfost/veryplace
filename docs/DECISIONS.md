@@ -30,8 +30,9 @@ This file lists our important choices, in short form.
 | 16 | Features of the first release | Accepted |
 | 17 | Trash, and how long we keep deleted data | Accepted |
 | 18 | UUID version 7 for IDs | Accepted |
+| 19 | Lombok for repeated Java code | Accepted |
 
-Decisions 1 to 18 were made on 2026-12-23.
+Decisions 1 to 19 were made on 2026-12-23.
 
 ## Accepted
 
@@ -148,12 +149,19 @@ Decisions 1 to 18 were made on 2026-12-23.
 - **How:** PostgreSQL 18 and Hibernate can both create them. An ID is not a password: the backend still checks the owner on every request. The ID also shows when the row was created, so shared links use their own random codes.
 - **Other options:** Numbers that count up (smaller and a little faster, but easy to guess) and UUID version 4 (fully random, but slower in big tables).
 
+### 19. Lombok for repeated Java code
+
+- **What:** Lombok writes getters and simple constructors when the code is built.
+- **Why:** Less repeated code to write, read and change. Most Java developers know it.
+- **How:** We use only the safe parts, listed in [CODE_RULES.md](CODE_RULES.md). Lombok depends on how the Java compiler works inside, so check that it supports a new Java version before we upgrade.
+- **Other options:** Write this code by hand, or let the editor create it (more code to keep correct).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 19. Short title
+### 20. Short title
 
 - **What:**
 - **Why:**

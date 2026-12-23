@@ -5,17 +5,15 @@ import com.veryplace.account.AccountService;
 import com.veryplace.account.internal.persistence.AccountRepository;
 import java.util.Optional;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 class DefaultAccountService implements AccountService {
 
     private final AccountRepository accounts;
-
-    DefaultAccountService(AccountRepository accounts) {
-        this.accounts = accounts;
-    }
 
     @Override
     @Transactional(readOnly = true)

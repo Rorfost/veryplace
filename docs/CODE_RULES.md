@@ -81,7 +81,7 @@ openCount++;
 - **Controller:** reads the request and returns the response. No business rules here.
 - **Service:** holds the business rules and the database transaction.
 - **Repository:** reads and writes the database. Nothing else.
-- Pass dependencies through the constructor.
+- Pass dependencies through the constructor. Make the fields `private final` and let `@RequiredArgsConstructor` write it.
 - Never return a database entity from the API. Copy its data into a record first.
 - Check all input with Bean Validation.
 - Do slow work, such as sending email, in a background job.
@@ -103,6 +103,28 @@ Use a **record** for data that does not change after it is created. Use a **clas
 | Fixed list of choices | enum | `TaskPriority` |
 
 A database entity cannot be a record, because Hibernate must create it empty and change it later. Do not add a setter for every field. Give the entity methods that say what happens, such as `rename(...)`.
+
+### Lombok
+
+Lombok writes repeated code for us, such as getters and constructors. Use only these parts:
+
+| Use | Where |
+|---|---|
+| `@RequiredArgsConstructor` | controllers, services and other classes that Spring creates |
+| `@Getter` | entities |
+| `@NoArgsConstructor(access = AccessLevel.PROTECTED)` | entities, because Hibernate needs an empty constructor |
+| `@Slf4j` | classes that write logs |
+
+Do not use these:
+
+| Do not use | Why |
+|---|---|
+| `@Setter` | any code could change any field and skip our rules |
+| `@ToString` on entities | can put private data, such as the password hash, in the logs |
+| `@EqualsAndHashCode` on entities | uses fields that change, so lists and sets can lose the object |
+| `@Data` | adds all three above |
+
+Records do not need Lombok. Write a constructor by hand when it does more than set the fields, as in `AccountEntity`.
 
 ## API
 

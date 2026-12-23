@@ -7,6 +7,9 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -21,6 +24,9 @@ import org.hibernate.annotations.UuidGenerator;
 @Entity
 @DynamicUpdate
 @Table(name = "accounts")
+@Getter
+// Only for Hibernate.
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class AccountEntity {
 
     @Id
@@ -47,24 +53,9 @@ public class AccountEntity {
 
     private Instant deletedAt;
 
-    /** Only for Hibernate. */
-    protected AccountEntity() {}
-
     public AccountEntity(String email, String name) {
         // The database accepts only lowercase emails.
         this.email = email.strip().toLowerCase(Locale.ROOT);
         this.name = name;
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public String getName() {
-        return name;
     }
 }
