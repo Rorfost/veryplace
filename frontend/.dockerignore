@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+coverage
+.env*
+.git*
+.dockerignore
+Dockerfile
+README.md
+*.log
+*.tsbuildinfo
+next-env.d.ts

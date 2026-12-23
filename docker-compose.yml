@@ -1,0 +1,54 @@
+# Starts PostgreSQL only:       docker compose up -d
+# Starts the whole application: docker compose --profile app up -d --build
+name: veryplace
+
+services:
+    postgres:
+        image: postgres:18-alpine
+        environment:
+            POSTGRES_DB: ${POSTGRES_DB:-veryplace}
+            POSTGRES_USER: ${POSTGRES_USER:-veryplace}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+        ports:
+            # Reachable from this computer only, not from the network.
+            - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+        volumes:
+            - postgres-data:/var/lib/postgresql
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+            interval: 5s
+            timeout: 3s
+            retries: 10
+
+    backend:
+        profiles: ["app"]
+        build: ./backend
+        environment:
+            POSTGRES_HOST: postgres
+            POSTGRES_PORT: 5432
+            POSTGRES_DB: ${POSTGRES_DB:-veryplace}
+            POSTGRES_USER: ${POSTGRES_USER:-veryplace}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+        ports:
+            - "127.0.0.1:8080:8080"
+        depends_on:
+            postgres:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+            interval: 10s
+            timeout: 3s
+            retries: 5
+            start_period: 60s
+
+    frontend:
+        profiles: ["app"]
+        build: ./frontend
+        ports:
+            - "127.0.0.1:3000:3000"
+        depends_on:
+            backend:
+                condition: service_healthy
+
+volumes:
+    postgres-data:
