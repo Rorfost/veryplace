@@ -19,6 +19,9 @@ desktop.ini
 *.iml
 *.swp
 
+# Created by code editors when they open the Java project
+/build/
+
 # Logs and temporary files
 *.log
 *.tmp
