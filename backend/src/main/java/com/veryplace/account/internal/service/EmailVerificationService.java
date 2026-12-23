@@ -4,9 +4,7 @@ import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
 import com.veryplace.account.internal.persistence.EmailVerificationEntity;
 import com.veryplace.account.internal.persistence.EmailVerificationRepository;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import com.veryplace.common.Sha256;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.Optional;
@@ -55,6 +53,14 @@ public class EmailVerificationService {
                 .ifPresent(account -> events.publishEvent(new EmailVerificationRequested(account.getId())));
     }
 
+    @Transactional(readOnly = true)
+    boolean needsNewLink(UUID accountId) {
+        return accounts.findById(accountId)
+                        .filter(AccountEntity::isWaitingForVerification)
+                        .isPresent()
+                && !hasNewLink(accountId);
+    }
+
     /** Creates the code for a new link. Empty when the account needs none, or got one less than a minute ago. */
     @Transactional
     Optional<VerificationToken> createToken(UUID accountId) {
@@ -66,7 +72,7 @@ public class EmailVerificationService {
         }
 
         String token = tokens.generateKey();
-        verifications.save(new EmailVerificationEntity(accountId, hash(token), LINK_LIFETIME));
+        verifications.save(new EmailVerificationEntity(accountId, Sha256.hash(token), LINK_LIFETIME));
 
         return Optional.of(new VerificationToken(account.get().getEmail(), token));
     }
@@ -77,7 +83,8 @@ public class EmailVerificationService {
      */
     @Transactional
     public void confirm(String token, String password) {
-        byte[] tokenHash = hash(token);
+        // A fast hash is enough here, because nobody can guess 32 random bytes.
+        byte[] tokenHash = Sha256.hash(token);
 
         UUID accountId =
                 verifications.findAccountIdByTokenHash(tokenHash).orElseThrow(InvalidVerificationLinkException::new);
@@ -105,15 +112,6 @@ public class EmailVerificationService {
                 .findById(accountId)
                 .filter(link -> link.isYoungerThan(TIME_BETWEEN_LINKS))
                 .isPresent();
-    }
-
-    // A fast hash is enough here, because nobody can guess 32 random bytes.
-    private static byte[] hash(String token) {
-        try {
-            return MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
-        } catch (NoSuchAlgorithmException exception) {
-            throw new IllegalStateException(exception);
-        }
     }
 
     record VerificationToken(String email, String token) {

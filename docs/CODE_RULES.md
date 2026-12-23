@@ -195,6 +195,7 @@ Every error uses the standard "Problem Details" format (RFC 9457). `ApiException
 | 403 | the user is logged in, but may not do this |
 | 404 | the item does not exist, **or it belongs to another user** |
 | 409 | the request clashes with something, such as a name that is already used |
+| 413 | the request is too large |
 | 429 | too many requests |
 | 500 | our mistake |
 
@@ -246,7 +247,8 @@ Never put private data, the wrong value or internal details in an error message.
 - Check every email address with `@ValidEmail`.
 - A record prints all its fields. If it holds a password or another secret, write a `toString()` that leaves it out.
 - Do not trust any input: text, links, file names or file types.
-- Add rate limits to login, sharing and public pages. A rate limit stops one person from sending too many requests.
+- Add rate limits to login, sharing and public pages. A rate limit stops one person from sending too many requests. Use `RateLimiter`, and check the limit before slow work.
+- Many people can share one network (IP) address, for example in a college. Keep limits for an address high enough for them.
 
 ## Tests
 

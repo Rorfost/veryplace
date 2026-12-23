@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the empty backend and frontend apps, the `account` module with sign-up and email confirmation, the `email` module, the `common` module with the error format and the security rules, the database setup, the tables for accounts, confirmation links, sessions and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the empty backend and frontend apps, the `account` module with sign-up and email confirmation, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, confirmation links, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -45,7 +45,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `email` and `common` exist today. `account` has only sign-up and email confirmation, and `common` has the errors and the security rules. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `email` and `common` exist today. `account` has only sign-up and email confirmation, and `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
 
 Every module has the same shape:
 
@@ -116,7 +116,7 @@ We start with ImageKit and plan to move to Cloudflare R2. To make this easy:
 | Too many requests | Rate limits on login, sharing and public pages |
 | Secrets | Stored in settings outside the code, never in Git |
 
-All of these are **Planned**. What works today, in `SecurityConfiguration` and `application.yaml`:
+All of these are **Planned**. What works today, mostly in `SecurityConfiguration` and `application.yaml`:
 
 | Topic | Rule |
 |---|---|
@@ -125,6 +125,8 @@ All of these are **Planned**. What works today, in `SecurityConfiguration` and `
 | Requests from other websites (CSRF) | Every change needs the token from the `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header |
 | Other websites that read our API (CORS) | Not allowed |
 | Headers | No caching, no showing in frames, no guessing of file types |
+| Too many requests | Each module sets its own limits with `RateLimiter`. The numbers are in PostgreSQL, so all copies of the backend share them |
+| Large requests | JSON can have up to 1 MB |
 
 ## Ready for Growth
 

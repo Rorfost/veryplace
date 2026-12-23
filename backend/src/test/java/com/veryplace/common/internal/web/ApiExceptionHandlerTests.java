@@ -142,6 +142,27 @@ class ApiExceptionHandlerTests {
     }
 
     @Test
+    void acceptsARequestOfExactlyOneMegabyte() throws Exception {
+        postJson(itemWithSize(1024 * 1024)).andExpect(status().isOk());
+    }
+
+    @Test
+    void refusesABiggerRequest() throws Exception {
+        postJson(itemWithSize(1024 * 1024 + 1))
+                .andExpect(status().is(413))
+                .andExpect(jsonPath("$.code").value("REQUEST_TOO_LARGE"))
+                .andExpect(jsonPath("$.detail").value("This request is too large. Send less at once."));
+    }
+
+    // Spaces at the end keep the JSON valid.
+    private static String itemWithSize(int bytes) {
+        var item = """
+                {"name": "Raj", "email": "raj@example.com"}""";
+
+        return item + " ".repeat(bytes - item.length());
+    }
+
+    @Test
     void explainsAnUnknownAddress() throws Exception {
         mvc.perform(get("/test/unknown"))
                 .andExpect(status().isNotFound())

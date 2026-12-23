@@ -4,10 +4,14 @@ import com.veryplace.account.Account;
 import com.veryplace.account.AccountService;
 import com.veryplace.account.internal.service.EmailVerificationService.VerificationToken;
 import com.veryplace.common.FrontendProperties;
+import com.veryplace.common.RateLimit;
+import com.veryplace.common.RateLimiter;
 import com.veryplace.email.EmailButton;
 import com.veryplace.email.EmailMessage;
 import com.veryplace.email.EmailSender;
+import java.time.Duration;
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
@@ -27,22 +31,36 @@ class AccountEmails {
     private static final String CONFIRM_PAGE = "/confirm-email#token=";
     private static final String LOGIN_PAGE = "/login";
 
+    // Protects the inbox of a person whose email address a stranger types again and again.
+    private static final RateLimit LINKS = new RateLimit("verification-email", 10, Duration.ofDays(1));
+    private static final RateLimit REPEATED_SIGN_UPS = new RateLimit("repeated-sign-up-email", 3, Duration.ofDays(1));
+
     private final AccountService accounts;
     private final EmailVerificationService verifications;
     private final EmailSender emailSender;
+    private final RateLimiter rateLimiter;
     private final FrontendProperties frontend;
 
     @Async
     @TransactionalEventListener
     void on(EmailVerificationRequested event) {
-        verifications.createToken(event.accountId()).map(this::confirmEmail).ifPresent(emailSender::send);
+        UUID accountId = event.accountId();
+
+        // Count only emails that we send. Create the code last, because it stops the old link.
+        if (verifications.needsNewLink(accountId) && rateLimiter.tryOnce(LINKS, accountId.toString())) {
+            verifications.createToken(accountId).map(this::confirmEmail).ifPresent(emailSender::send);
+        }
     }
 
     @Async
     @TransactionalEventListener
     void on(SignUpRepeated event) {
         // Finds no deleted accounts, so they get no email.
-        accounts.findById(event.accountId()).map(this::alreadyHasAccount).ifPresent(emailSender::send);
+        accounts.findById(event.accountId())
+                .filter(account ->
+                        rateLimiter.tryOnce(REPEATED_SIGN_UPS, account.id().toString()))
+                .map(this::alreadyHasAccount)
+                .ifPresent(emailSender::send);
     }
 
     private EmailMessage confirmEmail(VerificationToken verification) {

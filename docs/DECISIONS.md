@@ -35,8 +35,9 @@ This file lists our important choices, in short form.
 | 21 | Sign-up and password rules | Accepted |
 | 22 | Emails through the Gmail API | Accepted |
 | 23 | Confirm the email with a link and the password | Accepted |
+| 24 | Rate limits in PostgreSQL | Accepted |
 
-Decisions 1 to 23 were made on 2026-12-23.
+Decisions 1 to 24 were made on 2026-12-23.
 
 ## Accepted
 
@@ -189,12 +190,20 @@ Decisions 1 to 23 were made on 2026-12-23.
 - **How:** A link works once, for 24 hours. The database holds only a hash of its code. A new link stops the old one, and each account gets at most one link per minute. Until the email is confirmed, a new sign-up replaces the name and the password.
 - **Other options:** Only a link (one step less, but has the problem above). A 6-digit code (easy to type on a phone, but easier to guess).
 
+### 24. Rate limits in PostgreSQL
+
+- **What:** We count how often someone does something, such as signing up, and stop them for a short time when it is too much. The library Bucket4j does the counting, and the numbers are in our own database.
+- **Why:** All copies of the backend share the same numbers, and we do not need one more service.
+- **How:** The first limits for each network (IP) address are 30 sign-ups, 30 new links and 60 confirmations per hour. Each account gets at most 10 confirmation emails and 3 "You already have an account" emails per day. We save only a hash of the address, and delete it when the row is no longer needed.
+- **Limits:** Every counted request writes to the database. An attack from thousands of addresses needs other protection, such as a bot check.
+- **Other options:** Redis (faster, but one more service to run). Counting in memory (each copy of the backend would have its own numbers).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 24. Short title
+### 25. Short title
 
 - **What:**
 - **Why:**

@@ -1,11 +1,15 @@
 package com.veryplace.account.internal.web;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+
 import com.veryplace.email.EmailException;
 import com.veryplace.email.EmailMessage;
 import com.veryplace.email.EmailSender;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.MockMvcBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.security.authentication.password.CompromisedPasswordChecker;
@@ -21,6 +25,22 @@ class AccountTestConfiguration {
     @Primary
     CompromisedPasswordChecker fakeLeakedPasswordChecker() {
         return password -> new CompromisedPasswordDecision(LEAKED_PASSWORD.equals(password));
+    }
+
+    /** Each request comes from a new address, so only tests about rate limits reach a limit. */
+    @Bean
+    MockMvcBuilderCustomizer newAddressForEachRequest() {
+        return builder -> builder.defaultRequest(get("/").with(request -> {
+            request.setRemoteAddr(newAddress());
+
+            return request;
+        }));
+    }
+
+    static String newAddress() {
+        var random = ThreadLocalRandom.current();
+
+        return "10.%d.%d.%d".formatted(random.nextInt(256), random.nextInt(256), random.nextInt(256));
     }
 
     @Bean
