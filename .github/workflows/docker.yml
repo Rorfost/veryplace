@@ -8,6 +8,8 @@ on:
             - ".env.example"
             - "**/Dockerfile"
             - "**/.dockerignore"
+            - "backend/pom.xml"
+            - "backend/src/main/**"
             - "frontend/next.config.ts"
             - ".github/workflows/docker.yml"
     pull_request:

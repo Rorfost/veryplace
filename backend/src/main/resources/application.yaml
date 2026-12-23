@@ -11,3 +11,10 @@ spring:
     jpa:
         # Services load all the data they need, so no database query can run later by accident.
         open-in-view: false
+        hibernate:
+            # Flyway creates the tables. Stop at startup if they do not match the code.
+            ddl-auto: validate
+    modulith:
+        events:
+            # Handled events are not needed again. Failed events stay in the table.
+            completion-mode: delete
