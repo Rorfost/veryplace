@@ -36,6 +36,7 @@ class AccountSchemaTests {
                 .param(id)
                 .query()
                 .singleRow();
+
         assertThat(row.get("created_at")).isNotNull().isEqualTo(row.get("updated_at"));
         assertThat(row).containsEntry("email_verified_at", null).containsEntry("deleted_at", null);
     }
@@ -48,6 +49,7 @@ class AccountSchemaTests {
                 .param(id)
                 .query()
                 .singleRow();
+
         assertThat(row).containsEntry("password_hash", null);
     }
 
@@ -61,6 +63,7 @@ class AccountSchemaTests {
     @Test
     void keepsEmailReservedWhileDeletedAccountCanBeRestored() {
         var id = insert("raj@example.com", "Raj");
+
         jdbc.sql("UPDATE accounts SET deleted_at = ? WHERE id = ?")
                 .params(OffsetDateTime.now(), id)
                 .update();

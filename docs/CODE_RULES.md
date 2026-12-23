@@ -35,6 +35,36 @@ Do not format by hand. Run `make format` and the tools do it for you:
 
 GitHub checks the format too, so badly formatted code does not pass.
 
+### Blank Lines
+
+The tools do not add blank lines, so we do. Write code in small steps, and put one blank line:
+
+- between steps, such as get the data, change it, return the result
+- before the last `return`, when there are other lines above it
+- before and after a statement that takes more than one line
+- after a method header that takes more than one line
+- between the cases of a `switch`, when some of them are long or have comments
+
+Keep lines together when they do one step. Do not put a blank line after every line.
+
+```java
+// Bad: everything is in one block
+Note note = notes.findById(id).orElseThrow(NoteNotFoundException::new);
+note.rename(title);
+log.info("Note renamed, id={}", id);
+return toResponse(note);
+
+// Good: each step is easy to see
+Note note = notes.findById(id).orElseThrow(NoteNotFoundException::new);
+
+note.rename(title);
+log.info("Note renamed, id={}", id);
+
+return toResponse(note);
+```
+
+If a method is still hard to read, split it into smaller methods with clear names.
+
 ## Names
 
 | What | Style | Example |
@@ -243,6 +273,7 @@ docs: explain local setup
 | `feat` | a new feature |
 | `fix` | a bug fix |
 | `refactor` | cleaner code, same behavior |
+| `style` | format only, such as blank lines |
 | `test` | tests only |
 | `docs` | documents only |
 | `ci` | automatic checks |

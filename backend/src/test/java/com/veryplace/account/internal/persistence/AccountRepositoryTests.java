@@ -59,8 +59,10 @@ class AccountRepositoryTests {
         var id = save(" Raj@Example.COM ", "Raj");
 
         assertThat(row(id)).containsEntry("email", "raj@example.com");
+
         assertThat(accounts.findByEmail("RAJ@example.com "))
                 .hasValueSatisfying(account -> assertThat(account.getId()).isEqualTo(id));
+
         assertThat(accounts.findByEmail("someone@example.com")).isEmpty();
     }
 
@@ -69,6 +71,7 @@ class AccountRepositoryTests {
     void savesOnlyTheColumnsThatChanged() {
         var id = save("raj@example.com", "Raj");
         var account = accounts.findById(id).orElseThrow();
+
         jdbc.sql("UPDATE accounts SET email_verified_at = now() WHERE id = ?")
                 .param(id)
                 .update();
@@ -84,8 +87,10 @@ class AccountRepositoryTests {
 
     private UUID save(String email, String name) {
         var id = accounts.saveAndFlush(new AccountEntity(email, name)).getId();
+
         // Forget the saved object, so the next read really comes from the database.
         entityManager.clear();
+
         return id;
     }
 

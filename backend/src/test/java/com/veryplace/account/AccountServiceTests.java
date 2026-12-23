@@ -37,6 +37,7 @@ class AccountServiceTests {
     @Test
     void hidesDeletedAccount() {
         var id = insertAccount();
+
         jdbc.sql("UPDATE accounts SET deleted_at = now() WHERE id = ?")
                 .param(id)
                 .update();
