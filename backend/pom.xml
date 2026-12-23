@@ -13,18 +13,23 @@
     <version>0.0.1-SNAPSHOT</version>
     <name>veryplace</name>
     <description>VeryPlace backend API</description>
-    <url/>
+    <url>https://github.com/Rorfost/veryplace</url>
     <licenses>
-        <license/>
+        <license>
+            <name>AGPL-3.0-only</name>
+            <url>https://www.gnu.org/licenses/agpl-3.0.html</url>
+        </license>
     </licenses>
     <developers>
-        <developer/>
+        <developer>
+            <name>Raj Patel</name>
+        </developer>
     </developers>
     <scm>
-        <connection/>
-        <developerConnection/>
-        <tag/>
-        <url/>
+        <connection>scm:git:https://github.com/Rorfost/veryplace.git</connection>
+        <developerConnection>scm:git:https://github.com/Rorfost/veryplace.git</developerConnection>
+        <tag>HEAD</tag>
+        <url>https://github.com/Rorfost/veryplace</url>
     </scm>
     <properties>
         <java.version>25</java.version>

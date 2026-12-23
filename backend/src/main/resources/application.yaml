@@ -8,3 +8,6 @@ spring:
         url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:veryplace}
         username: ${POSTGRES_USER:veryplace}
         password: ${POSTGRES_PASSWORD:}
+    jpa:
+        # Services load all the data they need, so no database query can run later by accident.
+        open-in-view: false
