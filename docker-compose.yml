@@ -9,6 +9,9 @@ services:
             POSTGRES_DB: ${POSTGRES_DB:-veryplace}
             POSTGRES_USER: ${POSTGRES_USER:-veryplace}
             POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+            # Lets "psql" connect without extra options.
+            PGUSER: ${POSTGRES_USER:-veryplace}
+            PGDATABASE: ${POSTGRES_DB:-veryplace}
         ports:
             # Reachable from this computer only, not from the network.
             - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"

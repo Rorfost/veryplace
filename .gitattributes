@@ -1,0 +1,2 @@
+# Make does not work with Windows line endings.
+Makefile text eol=lf

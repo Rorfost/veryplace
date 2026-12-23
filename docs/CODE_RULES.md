@@ -27,7 +27,13 @@ for (int i = 0; i < n; i++) {
 }
 ```
 
-The [.editorconfig](../.editorconfig) file sets most of this in your editor.
+Do not format by hand. Run `make format` and the tools do it for you:
+
+- **Spotless** formats Java code, in the Palantir Java style.
+- **Prettier** formats frontend code.
+- [.editorconfig](../.editorconfig) sets the basics in your editor.
+
+GitHub checks the format too, so badly formatted code does not pass.
 
 ## Names
 

@@ -119,7 +119,7 @@ Decisions 1 to 16 were made on 2026-12-23.
 
 - **What:** All files use 4 spaces, and the opening `{` stays on the same line.
 - **Why:** The code looks the same everywhere and is easy to read.
-- **How:** `.editorconfig` sets this in the editor. Generated code is changed to match.
+- **How:** `.editorconfig` sets this in the editor. Spotless formats Java and Prettier formats the frontend. GitHub checks both.
 
 ### 15. Rules for future growth
 

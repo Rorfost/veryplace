@@ -1,0 +1,196 @@
+# Run "make" to see every command.
+# Works on Windows, macOS and Linux. Needs Docker, JDK 25 or newer, and Node.js 24.
+
+.DEFAULT_GOAL := help
+
+ifeq ($(OS),Windows_NT)
+MVNW := "$(CURDIR)/backend/mvnw.cmd" -B -ntp
+else
+MVNW := ./mvnw -B -ntp
+endif
+
+# Corepack comes with Node.js and uses the pnpm version set in package.json.
+export COREPACK_ENABLE_DOWNLOAD_PROMPT := 0
+PNPM := corepack pnpm
+
+BACKEND := cd backend && $(MVNW)
+FRONTEND := cd frontend && $(PNPM)
+COMPOSE := docker compose
+APP := docker compose --profile app
+
+define HELP
+
+VeryPlace commands
+
+First time
+    make setup             create .env and install the frontend packages
+
+Run for daily work
+    make dev               start the database, backend and frontend together
+    make backend           start the backend only   (http://localhost:8080)
+    make frontend          start the frontend only  (http://localhost:3000)
+
+Database
+    make db                start PostgreSQL
+    make db-stop           stop PostgreSQL and keep the data
+    make db-shell          open a SQL shell
+    make db-logs           show the database logs
+    make db-reset          delete all local data (needs CONFIRM=yes)
+
+Whole app in Docker
+    make up                build and start everything
+    make down              stop everything and keep the data
+    make restart           stop and start everything again
+    make images            build the Docker images only
+    make ps                show what is running
+    make logs              show the logs of all parts
+
+Format
+    make format            format the backend and frontend code
+    make format-backend    format Java code with Spotless
+    make format-frontend   format frontend code with Prettier
+    make format-check      check the format and change nothing
+
+Check and test
+    make check             run every check that GitHub runs
+    make verify            backend: build, test and check the format
+    make test              run the backend tests
+    make test TEST=Name    run one backend test class
+    make lint              frontend: find code problems with ESLint
+    make typecheck         frontend: check TypeScript types
+
+Build and clean
+    make build             build the backend and frontend
+    make build-backend     build the backend jar without tests
+    make build-frontend    build the frontend for production
+    make outdated          show packages that have newer versions
+    make clean             delete build output
+
+endef
+
+.PHONY: help setup install dev backend frontend \
+    db db-stop db-shell db-logs db-reset \
+    up down restart images ps logs \
+    format format-backend format-frontend format-check \
+    check verify test lint typecheck \
+    build build-backend build-frontend outdated clean
+
+help:
+	$(info $(HELP))
+	@echo Read docs/SETUP.md for more help.
+
+# ---- First time ----
+
+setup: .env install
+
+# Runs only when .env does not exist, so it never replaces your settings.
+.env:
+	node -e "require('fs').copyFileSync('.env.example', '.env')"
+
+install:
+	$(FRONTEND) install
+
+# ---- Run ----
+
+# Two jobs run at the same time here. Press Ctrl+C to stop both.
+# "cd ." makes old Windows versions of make accept a path with spaces.
+dev: db
+	cd . && "$(MAKE)" -j2 backend frontend
+
+backend:
+	$(BACKEND) spring-boot:run
+
+frontend:
+	$(FRONTEND) dev
+
+# ---- Database ----
+
+db: .env
+	$(COMPOSE) up -d --wait postgres
+
+db-stop:
+	$(COMPOSE) stop postgres
+
+db-shell:
+	$(COMPOSE) exec postgres psql
+
+db-logs:
+	$(COMPOSE) logs -f postgres
+
+db-reset:
+ifeq ($(CONFIRM),yes)
+	$(APP) down -v
+else
+	$(error This deletes all local data. To continue, run: make db-reset CONFIRM=yes)
+endif
+
+# ---- Whole app in Docker ----
+
+up: .env
+	$(APP) up -d --build --wait
+
+down:
+	$(APP) down
+
+restart: down up
+
+images: .env
+	$(APP) build
+
+ps:
+	$(APP) ps
+
+logs:
+	$(APP) logs -f
+
+# ---- Format ----
+
+format: format-backend format-frontend
+
+format-backend:
+	$(BACKEND) -q spotless:apply
+
+format-frontend:
+	$(FRONTEND) format
+
+format-check:
+	$(BACKEND) -q spotless:check
+	$(FRONTEND) format:check
+
+# ---- Check and test ----
+
+check: verify
+	$(FRONTEND) format:check
+	$(FRONTEND) lint
+	$(FRONTEND) build
+
+verify:
+	$(BACKEND) verify
+
+test:
+	$(BACKEND) test $(if $(TEST),-Dtest=$(TEST))
+
+lint:
+	$(FRONTEND) lint
+
+typecheck:
+	$(FRONTEND) typecheck
+
+# ---- Build and clean ----
+
+build: build-backend build-frontend
+
+build-backend:
+	$(BACKEND) package -DskipTests
+
+build-frontend:
+	$(FRONTEND) build
+
+# "pnpm outdated" returns an error code when it finds updates, so "-" ignores it.
+outdated:
+	$(BACKEND) versions:display-dependency-updates versions:display-plugin-updates
+	-$(FRONTEND) outdated
+
+clean:
+	$(BACKEND) -q clean
+	node -e "require('fs').rmSync('frontend/.next', { recursive: true, force: true })"

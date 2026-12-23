@@ -29,6 +29,10 @@ ij_typescript_block_brace_style = end_of_line
 [*.md]
 trim_trailing_whitespace = false
 
+# Makefiles only work with tabs.
+[Makefile]
+indent_style = tab
+
 # Generated files keep the format of the tool that owns them.
 [{pnpm-lock.yaml,mvnw,mvnw.cmd}]
 indent_style = unset

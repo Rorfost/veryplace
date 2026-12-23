@@ -44,7 +44,7 @@ docker compose --profile app up -d --build
 
 Open `http://localhost:3000`. The first build can take a few minutes.
 
-To write code, follow the [setup guide](docs/SETUP.md).
+To write code, follow the [setup guide](docs/SETUP.md). Run `make` to see all the short commands.
 
 ## Project Structure
 
@@ -55,7 +55,8 @@ veryplace/
 ├── branding/             logo, colors and brand guide
 ├── docs/                 project documents
 ├── .github/workflows/    automatic checks
-└── docker-compose.yml    runs the project on your computer
+├── docker-compose.yml    runs the project on your computer
+└── Makefile              short commands for daily work
 ```
 
 ## Documents
