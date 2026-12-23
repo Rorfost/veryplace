@@ -1,5 +1,14 @@
 import type { NextConfig } from "next";
 
+const securityHeaders = [
+    // The browser must trust our file types and not guess them.
+    { key: "X-Content-Type-Options", value: "nosniff" },
+    // Other websites must not see the full address of a private page or shared link.
+    { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    // Other websites must not show our pages inside a frame.
+    { key: "X-Frame-Options", value: "DENY" },
+];
+
 const nextConfig: NextConfig = {
     // Creates a small self-contained server for the Docker image.
     output: "standalone",
@@ -8,6 +17,8 @@ const nextConfig: NextConfig = {
     experimental: {
         agentUpgrade: false,
     },
+    poweredByHeader: false,
+    headers: async () => [{ source: "/:path*", headers: securityHeaders }],
     cacheComponents: true,
     partialPrefetching: true,
     turbopack: {

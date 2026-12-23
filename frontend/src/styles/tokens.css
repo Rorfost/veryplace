@@ -1,0 +1,34 @@
+/* VeryPlace brand tokens. See README.md for usage. */
+:root {
+    --vp-cobalt: #2438e0;
+    --vp-coral: #ff7a59;
+    --vp-midnight: #101642;
+    --vp-cloud: #f4f5ff;
+    --vp-ice: #dfe3ff;
+    --vp-deep: #1c2560;
+    --vp-indigo: #252f72;
+    --vp-slate: #4a5180;
+    --vp-haze: #b4bcf0;
+
+    --vp-font-display: "Bricolage Grotesque", system-ui, sans-serif;
+    --vp-font-body: "Figtree", system-ui, sans-serif;
+
+    --vp-bg: var(--vp-cloud);
+    --vp-surface: #ffffff;
+    --vp-surface-muted: var(--vp-ice);
+    --vp-text: var(--vp-midnight);
+    --vp-text-muted: var(--vp-slate);
+    --vp-link: var(--vp-cobalt);
+    --vp-accent: var(--vp-coral);
+    /* Coral is too light for white text, so text on it is always dark. */
+    --vp-on-accent: var(--vp-midnight);
+}
+
+.dark {
+    --vp-bg: var(--vp-midnight);
+    --vp-surface: var(--vp-deep);
+    --vp-surface-muted: var(--vp-indigo);
+    --vp-text: var(--vp-cloud);
+    --vp-text-muted: var(--vp-haze);
+    --vp-link: var(--vp-coral);
+}
