@@ -1,1 +1,24 @@
+# Private notes
 local/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.idea/
+.vscode/
+*.iml
+*.swp
+
+# Logs and temporary files
+*.log
+*.tmp
