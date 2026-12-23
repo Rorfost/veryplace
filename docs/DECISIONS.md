@@ -29,8 +29,9 @@ This file lists our important choices, in short form.
 | 15 | Rules for future growth | Accepted |
 | 16 | Features of the first release | Accepted |
 | 17 | Trash, and how long we keep deleted data | Accepted |
+| 18 | UUID version 7 for IDs | Accepted |
 
-Decisions 1 to 17 were made on 2026-12-23.
+Decisions 1 to 18 were made on 2026-12-23.
 
 ## Accepted
 
@@ -140,12 +141,19 @@ Decisions 1 to 17 were made on 2026-12-23.
 - **Why:** People delete things by mistake. After that, we should not keep data that nobody needs.
 - **How:** Stored files are removed on day 30. All other data is removed from the database by day 60, counted from the day of deletion. This also applies when a user deletes their account. One-time secrets are removed as soon as they are seen.
 
+### 18. UUID version 7 for IDs
+
+- **What:** Every row in our tables has a UUID version 7 as its ID.
+- **Why:** The IDs are very hard to guess, and they do not show how many users or items we have. They follow the order of time, so the database stays fast. A mobile app can also create them without the server.
+- **How:** PostgreSQL 18 and Hibernate can both create them. An ID is not a password: the backend still checks the owner on every request. The ID also shows when the row was created, so shared links use their own random codes.
+- **Other options:** Numbers that count up (smaller and a little faster, but easy to guess) and UUID version 4 (fully random, but slower in big tables).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 18. Short title
+### 19. Short title
 
 - **What:**
 - **Why:**

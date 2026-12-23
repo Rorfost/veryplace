@@ -69,9 +69,27 @@ openCount++;
 - **Service:** holds the business rules and the database transaction.
 - **Repository:** reads and writes the database. Nothing else.
 - Pass dependencies through the constructor.
-- Use Java records for request and response data. Never return a database entity from the API.
+- Never return a database entity from the API. Copy its data into a record first.
 - Check all input with Bean Validation.
 - Do slow work, such as sending email, in a background job.
+
+### Record or Class
+
+Use a **record** for data that does not change after it is created. Use a **class** for things that change or do work.
+
+| What | Use | Example |
+|---|---|---|
+| Data that comes in from the API | record | `CreateNoteRequest` |
+| Data that goes out from the API | record | `NoteResponse` |
+| Data for another module | record | `Account` |
+| Event | record | `AccountDeleted` |
+| Settings from `application.yaml` | record | `StorageProperties` |
+| Database entity (one row in a table) | class | `NoteEntity` |
+| Controller or service | class | `NoteService` |
+| Repository | interface | `NoteRepository` |
+| Fixed list of choices | enum | `TaskPriority` |
+
+A database entity cannot be a record, because Hibernate must create it empty and change it later. Do not add a setter for every field. Give the entity methods that say what happens, such as `rename(...)`.
 
 ## API
 
@@ -87,6 +105,7 @@ openCount++;
 - Change the database only with a Flyway migration file, such as `V1__create_users.sql`.
 - Never edit a migration after it is shared. Add a new one.
 - Each module owns its tables. Other modules must ask its service for the data.
+- Use a UUID version 7 for the ID of every row.
 - Use the `timestamptz` type for dates with a time.
 - Add an index when a common query needs it.
 - Add rules in the database too, such as `NOT NULL`, `UNIQUE` and foreign keys.
