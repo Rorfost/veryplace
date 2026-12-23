@@ -61,7 +61,9 @@ Run `make` alone to see every command.
 
 To check that the backend is running, open `http://localhost:8080/actuator/health`. It should show `"status":"UP"`.
 
-Other backend addresses ask for a login. This is normal, because login is not built yet.
+Other backend addresses answer with 401, which means "log in first". This is normal, because login is not built yet.
+
+Use Chrome, Edge or Firefox for local work. Safari may refuse our secure cookies on `http://localhost`.
 
 ## Run Everything in Docker
 

@@ -31,8 +31,9 @@ This file lists our important choices, in short form.
 | 17 | Trash, and how long we keep deleted data | Accepted |
 | 18 | UUID version 7 for IDs | Accepted |
 | 19 | Lombok for repeated Java code | Accepted |
+| 20 | Sessions in PostgreSQL | Accepted |
 
-Decisions 1 to 19 were made on 2026-12-23.
+Decisions 1 to 20 were made on 2026-12-23.
 
 ## Accepted
 
@@ -156,12 +157,19 @@ Decisions 1 to 19 were made on 2026-12-23.
 - **How:** We use only the safe parts, listed in [CODE_RULES.md](CODE_RULES.md). Lombok depends on how the Java compiler works inside, so check that it supports a new Java version before we upgrade.
 - **Other options:** Write this code by hand, or let the editor create it (more code to keep correct).
 
+### 20. Sessions in PostgreSQL
+
+- **What:** We save sessions in our own database, with Spring Session. The browser holds only a random session ID in a secure cookie. By default a user must log in again after closing the browser, or after 1 day without use. At login, a user can choose to stay logged in for 30 days (**Planned**).
+- **Why:** We can end a session at once, for example when a phone is lost. Users stay logged in when we update the app, and more than one copy of the backend can run.
+- **How:** Spring Session stores them in the `spring_session` tables and deletes them when they expire.
+- **Other options:** JWT, a signed token that holds the login itself (it keeps working until it expires, so we could not end it at once without extra code). Server memory (every update logs everyone out). Redis (faster, but one more service to run).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 20. Short title
+### 21. Short title
 
 - **What:**
 - **Why:**

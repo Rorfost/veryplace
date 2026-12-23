@@ -1,6 +1,8 @@
 package com.veryplace.common.internal.web;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
@@ -63,8 +65,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
 
         if (body instanceof ProblemDetail problem) {
-            String address = ((ServletWebRequest) request).getRequest().getRequestURI();
-            problem.setInstance(URI.create(address));
+            problem.setInstance(addressOf(((ServletWebRequest) request).getRequest()));
 
             if (!hasCode(problem)) {
                 problem.setProperty(CODE, HttpStatus.valueOf(status.value()).name());
@@ -72,6 +73,19 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         }
 
         return super.createResponseEntity(body, headers, status, request);
+    }
+
+    private static URI addressOf(HttpServletRequest request) {
+        // Set when ApiErrorController answers. The address of the request itself is then only "/error".
+        Object failedAddress = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI);
+        String address = failedAddress == null ? request.getRequestURI() : failedAddress.toString();
+
+        try {
+            return URI.create(address);
+        } catch (IllegalArgumentException exception) {
+            // A strange address, such as "//". The answer is still useful without it.
+            return null;
+        }
     }
 
     private static ProblemDetail serverProblem(Exception exception, HttpStatusCode status) {

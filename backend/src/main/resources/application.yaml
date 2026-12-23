@@ -23,7 +23,25 @@ spring:
             # Handled events are not needed again. Failed events stay in the table.
             completion-mode: delete
 
+    session:
+        # A user who does nothing for this long must log in again.
+        timeout: 1d
+        jdbc:
+            # Flyway creates the tables.
+            initialize-schema: never
+
     web:
         # The app is in English only, so error messages must not follow the browser language.
         locale: en
         locale-resolver: fixed
+
+server:
+    servlet:
+        session:
+            cookie:
+                # Browsers accept a "__Host-" cookie only over HTTPS and only from this exact address.
+                name: __Host-session
+                path: /
+                http-only: true
+                secure: true
+                same-site: lax

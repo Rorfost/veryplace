@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the empty backend and frontend apps, the `account` module without its API, the `common` module with the error format, the database setup, the `accounts` table, the table for events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the empty backend and frontend apps, the `account` module without its API, the `common` module with the error format and the security rules, the database setup, the tables for accounts, sessions and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -43,7 +43,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account` and `common` exist today. `account` has no API yet, and `common` has only the errors. The other modules are **Planned**. We create each one when we start its feature.
+Only `account` and `common` exist today. `account` has no API yet, and `common` has the errors and the security rules. The other modules are **Planned**. We create each one when we start its feature.
 
 Every module has the same shape:
 
@@ -104,14 +104,22 @@ We start with ImageKit and plan to move to Cloudflare R2. To make this easy:
 
 | Topic | Plan |
 |---|---|
-| Login | Email and password, or Google. The session is kept in a secure cookie |
+| Login | Email and password, or Google |
 | Private data | The backend checks the owner on every request |
 | Shared items | The backend checks expiry, password and open limit before it shows anything |
 | Bad content | Anyone can report a shared link. An admin can turn it off |
 | Too many requests | Rate limits on login, sharing and public pages |
 | Secrets | Stored in settings outside the code, never in Git |
 
-All of these are **Planned**.
+All of these are **Planned**. What works today, in `SecurityConfiguration` and `application.yaml`:
+
+| Topic | Rule |
+|---|---|
+| Access | Every address needs a login, unless it is in the list of public addresses |
+| Session | Saved in PostgreSQL. The browser holds only its ID, in a cookie that JavaScript cannot read. It ends when the browser closes, or after 1 day without use |
+| Requests from other websites (CSRF) | Every change needs the token from the `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header |
+| Other websites that read our API (CORS) | Not allowed |
+| Headers | No caching, no showing in frames, no guessing of file types |
 
 ## Ready for Growth
 
