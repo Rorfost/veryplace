@@ -26,10 +26,10 @@ This file lists our important choices, in short form.
 | 12 | GitHub Actions for automatic checks | Accepted |
 | 13 | pnpm with a fixed version | Accepted |
 | 14 | 4 spaces everywhere | Accepted |
-| 15 | Rules for future growth | Proposed |
-| 16 | Features of the first release | Proposed |
+| 15 | Rules for future growth | Accepted |
+| 16 | Features of the first release | Accepted |
 
-Decisions 1 to 14 were made on 2026-12-23.
+Decisions 1 to 16 were made on 2026-12-23.
 
 ## Accepted
 
@@ -121,19 +121,17 @@ Decisions 1 to 14 were made on 2026-12-23.
 - **Why:** The code looks the same everywhere and is easy to read.
 - **How:** `.editorconfig` sets this in the editor. Generated code is changed to match.
 
-## Proposed
-
 ### 15. Rules for future growth
 
 - **What:** Four rules: use `/api/v1` in every API address, keep no user data on the server itself, let each module own its tables, and allow background jobs to run on their own server.
 - **Why:** They cost little now, but are hard to add later.
-- **How:** They are already written in [ARCHITECTURE.md](ARCHITECTURE.md) and [CODE_RULES.md](CODE_RULES.md), waiting for a final yes.
+- **How:** They are written in [ARCHITECTURE.md](ARCHITECTURE.md) and [CODE_RULES.md](CODE_RULES.md), and all new code follows them.
 
 ### 16. Features of the first release
 
 - **What:** Accounts, sharing, notes, tasks, bookmarks, a dashboard, search, and feedback with an admin page.
 - **Why:** Sharing brings new people in. Notes, tasks and bookmarks give them a reason to come back.
-- **How:** The details are in [PRD.md](PRD.md).
+- **How:** We design and build one feature at a time. The details are in [PRD.md](PRD.md).
 
 ## Add a New Decision
 

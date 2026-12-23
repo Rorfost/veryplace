@@ -2,7 +2,7 @@
 
 A PRD (Product Requirements Document) explains what we are building, for whom, and why.
 
-**Status:** draft. The feature list for the first release is **Proposed** and may change.
+**Status:** the feature list for the first release is accepted. We design and build one feature at a time, so small details may still change.
 
 ## The Problem
 
@@ -36,7 +36,7 @@ This is our first guess. We need to check it with real people.
 - We will not sell user data.
 - We will not add many features at once. A few good features come first.
 
-## First Release (Proposed)
+## First Release
 
 ### 1. Accounts
 
