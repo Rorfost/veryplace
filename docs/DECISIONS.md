@@ -42,8 +42,10 @@ This file lists our important choices, in short form.
 | 28 | Login rules | Accepted |
 | 29 | Forgotten passwords | Accepted |
 | 30 | Login with Google | Accepted |
+| 31 | Names of API addresses | Accepted |
+| 32 | Folders inside a module | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 30 were made on 2026-12-24.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 32 were made on 2026-12-24.
 
 ## Accepted
 
@@ -254,16 +256,29 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 30 were made on 2026-
     - We connect Google only when Google runs the mailbox (Gmail or Google Workspace), and we tell the owner by email. For other addresses, Google cannot be sure who owns them today, so the user logs in with the password.
     - If the email was not confirmed yet, the owner gets the account, and the name and the password from the sign-up are removed. A stranger could have chosen them.
     - A deleted account, or an account with another Google ID, is never opened this way.
-- **Addresses:** Our other addresses name a thing, such as `/sessions`. These two are pages that the browser opens, not data, so they use the common word `auth`.
 - **Limits:** For a new account we trust that Google checked the email, also when it is not a Gmail address.
 - **Other options:** Google's own button script (our pages would have to load code from another website, see No. 27). A login service such as Auth0 (one more company that has our users' data).
+
+### 31. Names of API addresses
+
+- **What:** Login and sign-up addresses are actions under `/api/v1/auth`, such as `/auth/login`. All other addresses name a thing, such as `/notes`.
+- **Why:** Everyone understands `/auth/login` at once, and many login services use names like this. A login is something the user does. A note is something the user has.
+- **How:** The list is in [ARCHITECTURE.md](ARCHITECTURE.md#api-addresses) and the rules are in [CODE_RULES.md](CODE_RULES.md#api). Logout uses `POST` and needs the CSRF token, so another website cannot log a user out. `/sessions` stays free for the list of devices.
+- **Other options:** Name everything as a thing, such as `POST /sessions` for login (we had this first; it follows the rules of REST more closely, but it is harder to guess). Put logins under `/accounts` (mixes the actions with the data of the account).
+
+### 32. Folders inside a module
+
+- **What:** A small module has folders for `web`, `service` and `persistence`. A module with several features has one folder for each feature. `account` is the first one.
+- **Why:** In `account`, one folder had 24 classes for five features. Now all code for one feature is together, and most classes can stay private to their folder.
+- **How:** `account` stays one module, and other modules still use only `AccountService`. The features share one `persistence` folder. Each feature writes its own emails and gives them to the `email` module, which knows nothing about accounts. A test stops circles between the folders.
+- **Other options:** A module for each feature (they all change the same account, so the borders would not be real). Keep one big `service` folder (harder to read with each new feature). An extra `auth` folder around the login features (one more level that explains nothing).
 
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 31. Short title
+### 33. Short title
 
 - **What:**
 - **Why:**

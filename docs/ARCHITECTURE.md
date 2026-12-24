@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login, logout and password reset, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout and password reset, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -12,6 +12,7 @@ flowchart LR
     FE -->|passes /api on| BE[Backend<br>Spring Boot]
     BE --> DB[(PostgreSQL)]
     BE --> PW[Leaked passwords<br>Have I Been Pwned]
+    BE --> GO[Google login]
     BE -.->|Planned| ST[File storage<br>ImageKit]
     BE --> EM[Email<br>Gmail API]
 ```
@@ -19,7 +20,7 @@ flowchart LR
 - The **frontend** shows the screens. It gets all data from the backend API. The browser talks only to the frontend, and the frontend passes every address that starts with `/api/` on to the backend.
 - The **backend** holds all business rules and security checks.
 - **PostgreSQL** stores the data. Later it will also handle search and background jobs.
-- **Outside services** store files, send emails and tell us when a password was leaked.
+- **Outside services** send emails, log users in with Google and tell us when a password was leaked. Later one will also store files.
 
 ## Main Ideas
 
@@ -32,7 +33,7 @@ flowchart LR
 
 ```
 backend/src/main/java/com/veryplace/
-├── account/         sign up, login, settings
+├── account/         sign-up, login, profile, settings
 ├── sharing/         short links, text, secrets, access rules
 ├── files/           uploads and file storage
 ├── notes/
@@ -45,9 +46,9 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `email` and `common` exist today. `account` has only sign-up, email confirmation, login (with a password or Google) and password reset, and `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `email` and `common` exist today. `account` has no profile or settings yet, and `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
 
-Every module has the same shape:
+A module starts with this shape:
 
 ```
 notes/
@@ -60,11 +61,36 @@ notes/
 
 A module that uses an outside service, such as `email`, also has `internal/provider/`. All code for that service stays there.
 
-Create each folder when it gets its first file. Tests use the same folders as the code they test. `web` calls `service`, and `service` calls `persistence`, never the other way around.
+A module with several features, such as `account`, has one folder for each feature instead of `web/` and `service/`:
+
+```
+account/
+├── Account.java                 other modules may use these two
+├── AccountService.java
+└── internal/
+    ├── DefaultAccountService.java
+    ├── signup/                  sign-up
+    ├── verification/            confirm the email, send a new link
+    ├── login/                   login with a password, logout
+    ├── passwordreset/           forgotten password
+    ├── google/                  login with Google, and its settings
+    ├── shared/                  password rules, input rules and email links for several features
+    └── persistence/             all entities and repositories
+```
+
+- A feature folder holds everything for that feature: the controller, the requests, the service, the errors, the events and the emails.
+- Most classes in it are not `public`, so no other folder can use them.
+- `persistence/` stays one folder, because the features work with the same account.
+- Put code in `shared/` only when two features already need it. `shared/` and `persistence/` never use a feature.
+- Folders inside a module must not depend on each other in a circle.
+
+Change a module to this shape when its `service/` folder holds more than one feature. `email` and `common` are small, so they keep the first shape.
+
+Create each folder when it gets its first file. Tests use the same folders as the code they test. A controller calls a service, and a service calls a repository, never the other way around.
 
 If nearly every module uses a module, make its public service an interface and keep the code behind it in `internal/`. `AccountService` works this way.
 
-Spring Modulith is a tool that checks these borders. `ModuleBorderTests` fails the build when a module breaks them.
+Spring Modulith is a tool that checks the borders between modules. `ModuleBorderTests` fails the build when a module breaks them, or when folders inside a module depend on each other in a circle.
 
 ### Module Rules
 
@@ -76,6 +102,36 @@ Spring Modulith is a tool that checks these borders. `ModuleBorderTests` fails t
 - Put only IDs in an event, never emails or private content. Events are saved in the `event_publication` table until they are handled. A failed event stays there. Automatic retry is **Planned**.
 - Send emails from an event too, so the user does not wait for them. If the email needs a secret code, create the code when the event is handled, so it is never saved in the event.
 - Expiry dates, passwords and open limits are written once, in `sharing`. Links, text and files all use the same rules.
+
+### API Addresses
+
+Every address starts with `/api/v1`. There are two kinds. The rules for new addresses are in [CODE_RULES.md](CODE_RULES.md#api).
+
+**Login and sign-up are actions.** They are all under `/auth`, and they all work today:
+
+| Address | What it does |
+|---|---|
+| `POST /api/v1/auth/signup` | creates an account and sends a link to confirm the email |
+| `POST /api/v1/auth/verify-email` | confirms the email with the code from the link and the password |
+| `POST /api/v1/auth/resend-verification` | sends a new link |
+| `POST /api/v1/auth/login` | logs in |
+| `POST /api/v1/auth/logout` | logs out on this browser |
+| `POST /api/v1/auth/forgot-password` | sends a link to choose a new password |
+| `POST /api/v1/auth/reset-password` | saves the new password |
+| `GET /api/v1/auth/google` | opens the login page of Google |
+| `GET /api/v1/auth/google/callback` | Google sends the user back here |
+
+`GET /api/v1/csrf-token` also works today. It gives the browser its CSRF token.
+
+**Everything else is a thing.** All of these are **Planned**:
+
+| Address | What it is |
+|---|---|
+| `/api/v1/accounts/me` | the account of the user who is logged in |
+| `/api/v1/accounts/me/settings` | the settings of that user |
+| `/api/v1/sessions`, `/api/v1/sessions/{sessionId}` | the devices where the user is logged in |
+| `DELETE /api/v1/sessions/others` | logs out all other devices |
+| `/api/v1/notes`, `/tasks`, `/bookmarks`, `/files`, `/links` | the data of the user |
 
 ## Frontend
 
@@ -130,7 +186,7 @@ Login works with email and password, and with Google. The button for Google is *
 |---|---|
 | Access | Every address needs a login, unless it is in the list of public addresses |
 | Session | Saved in PostgreSQL. The browser holds only its ID, in a cookie that JavaScript cannot read. It ends when the browser closes, or after 1 day without use. A user can choose to stay logged in for 30 days |
-| Login with Google | Two addresses with their own rules, in `account/internal/provider`. It is off without the keys from Google |
+| Login with Google | Two addresses with their own rules, in `account/internal/google`. It is off without the keys from Google |
 | Requests from other websites (CSRF) | Every change needs the token from the `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header |
 | Other websites that read our API (CORS) | Not allowed |
 | Headers | No caching, no showing in frames, no guessing of file types |

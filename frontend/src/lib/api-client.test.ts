@@ -163,7 +163,7 @@ describe("a request that fails", () => {
             ),
         );
 
-        const error = await errorOf(api.post("/accounts", {}));
+        const error = await errorOf(api.post("/auth/signup", {}));
 
         expect(error.retryAfterSeconds).toBe(90);
     });

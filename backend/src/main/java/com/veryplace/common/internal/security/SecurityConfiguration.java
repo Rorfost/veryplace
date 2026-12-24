@@ -20,18 +20,21 @@ class SecurityConfiguration {
     /** Anyone can open these without a login. Every other address stays locked, also when we forget to add it here. */
     private static final String[] PUBLIC_ADDRESSES = {"/actuator/health/**", "/api/v1/csrf-token"};
 
-    /** Public only for POST, such as signing up. The other methods of these addresses stay locked. */
+    /**
+     * Public only for POST, such as signing up. The other methods of these addresses stay locked.
+     *
+     * <p>Name every address. With "/api/v1/auth/**", a new address could become public by accident.
+     */
     private static final String[] PUBLIC_POST_ADDRESSES = {
-        "/api/v1/accounts",
-        "/api/v1/email-verifications",
-        "/api/v1/email-verifications/confirm",
-        "/api/v1/password-resets",
-        "/api/v1/password-resets/confirm",
-        "/api/v1/sessions"
+        "/api/v1/auth/signup",
+        "/api/v1/auth/verify-email",
+        "/api/v1/auth/resend-verification",
+        "/api/v1/auth/login",
+        // A user whose login already ended can still press "Log out".
+        "/api/v1/auth/logout",
+        "/api/v1/auth/forgot-password",
+        "/api/v1/auth/reset-password"
     };
-
-    /** Public, so a user whose login already ended can still press "Log out". */
-    private static final String LOG_OUT_ADDRESS = "/api/v1/sessions/current";
 
     /** The API sends only data, so a browser must not load or run anything from an answer. */
     private static final String CONTENT_POLICY = "default-src 'none'; frame-ancestors 'none'";
@@ -44,7 +47,6 @@ class SecurityConfiguration {
 
             requests.requestMatchers(PUBLIC_ADDRESSES).permitAll();
             requests.requestMatchers(HttpMethod.POST, PUBLIC_POST_ADDRESSES).permitAll();
-            requests.requestMatchers(HttpMethod.DELETE, LOG_OUT_ADDRESS).permitAll();
             requests.anyRequest().authenticated();
         });
 

@@ -75,11 +75,11 @@ If a method is still hard to read, split it into smaller methods with clear name
 | React component | `PascalCase` | `NoteCard` |
 | Frontend file | `kebab-case` | `note-card.tsx` |
 | Database table or column | `snake_case` | `created_at` |
-| API address | plural and lowercase | `/api/v1/notes` |
+| API address | lowercase, with `-` between words | `/api/v1/auth/verify-email` |
 
 The end of a Java class name shows its job:
 
-| Ending | Job | Folder in the module |
+| Ending | Job | Folder in a small module |
 |---|---|---|
 | `Controller` | handles API requests | `internal/web/` |
 | `Request`, `Response` | data in and out of the API | `internal/web/` |
@@ -87,6 +87,8 @@ The end of a Java class name shows its job:
 | `Entity` | one row in a table | `internal/persistence/` |
 | `Repository` | reads and writes the database | `internal/persistence/` |
 | `Tests` | tests | the same folder as the code it tests |
+
+A module with several features, such as `account`, has one folder for each feature. The controller, the requests and the service of a feature are together in it. See [ARCHITECTURE.md](ARCHITECTURE.md#backend).
 
 When a service is an interface, the class behind it starts with `Default`, such as `DefaultAccountService`.
 
@@ -159,6 +161,11 @@ Records do not need Lombok. Write a constructor by hand when it does more than s
 ## API
 
 - Start every address with `/api/v1`. This lets us make a `v2` later without breaking old apps.
+- Name data as a thing, in the plural: `/notes`, `/notes/{noteId}`. The method says what happens, so never write `/create-note`.
+- Login and sign-up are actions, not data. They are under `/auth`, and each name says what the user does: `/auth/login`, `/auth/reset-password`. They use `POST`. Only the two pages for Google use `GET`, because the browser opens them.
+- Use `me` for the user who is logged in: `/accounts/me`. Never ask the browser for the ID of the user.
+- Put at most one thing inside another. Never use the name of a Java package or class.
+- Every new address needs a login by default. To make one public, add the full address to `SecurityConfiguration`, never a pattern such as `/auth/**`.
 - Use the correct HTTP method: `GET` reads, `POST` creates, `PATCH` changes, `DELETE` deletes.
 - Return errors in one format. See [Errors](#errors).
 - Split long lists into pages.

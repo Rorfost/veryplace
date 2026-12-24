@@ -84,8 +84,10 @@ class SecurityConfigurationTests {
                 "/login",
                 "/logout",
                 "/error",
-                "/api/v1/accounts",
-                "/api/v1/email-verifications"
+                "/api/v1/auth/signup",
+                "/api/v1/auth/login",
+                "/api/v1/auth/logout",
+                "/api/v1/auth/unknown"
             })
     void asksForLoginEverywhereElse(String path) throws Exception {
         var response = get(path);
@@ -150,8 +152,18 @@ class SecurityConfigurationTests {
         assertThat(response.body()).isEmpty();
 
         // The answer is "not valid" and not "forbidden", so the token was accepted.
-        var signUp = post("/api/v1/accounts", "Cookie", csrf, "X-XSRF-TOKEN", token);
+        var signUp = post("/api/v1/auth/signup", "Cookie", csrf, "X-XSRF-TOKEN", token);
         assertThat(signUp.statusCode()).isNotEqualTo(403);
+    }
+
+    @Test
+    void keepsAnAddressLockedWhenItIsNotInThePublicList() throws Exception {
+        var csrf = cookie(get("/api/v1/csrf-token"), CSRF_COOKIE);
+        var token = csrf.substring(csrf.indexOf('=') + 1);
+
+        var response = post("/api/v1/auth/unknown", "Cookie", csrf, "X-XSRF-TOKEN", token);
+
+        assertProblem(response, 401, "UNAUTHORIZED", "/api/v1/auth/unknown");
     }
 
     @Test
