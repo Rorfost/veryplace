@@ -210,3 +210,12 @@ test("a long wait shows in minutes on the button", async () => {
         screen.getByRole("button", { name: "Send again in 30 min" }),
     ).toBeDisabled();
 });
+
+test("a new user can also start with Google", () => {
+    openPage();
+
+    // The browser must leave our website, so this is a normal link.
+    expect(
+        screen.getByRole("link", { name: "Continue with Google" }),
+    ).toHaveAttribute("href", "/api/v1/auth/google");
+});

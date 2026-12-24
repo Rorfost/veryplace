@@ -132,7 +132,7 @@ These keys are not the Gmail keys from above. Use a separate project, because us
     GOOGLE_CLIENT_SECRET=...
     ```
 
-The button is not built yet. To try the login, open `http://localhost:3000/api/v1/auth/google`.
+To try the login, open `http://localhost:3000/login` and choose "Continue with Google".
 
 If Google shows `redirect_uri_mismatch`, the address in step 4 is not exactly the same.
 
