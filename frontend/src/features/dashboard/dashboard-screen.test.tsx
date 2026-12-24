@@ -7,7 +7,12 @@ import { DashboardScreen } from "./dashboard-screen";
 test("greets the user with the first name", () => {
     render(
         <LoginWatcher
-            account={{ id: "1", name: "Asha Rao", email: "asha@example.com" }}
+            account={{
+                id: "1",
+                name: "Asha Rao",
+                email: "asha@example.com",
+                username: "asha",
+            }}
         >
             <DashboardScreen />
         </LoginWatcher>,

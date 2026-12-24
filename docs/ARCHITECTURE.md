@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset and reading the own account, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name and choosing a username, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -75,6 +75,7 @@ account/
     ├── passwordreset/           forgotten password
     ├── google/                  login with Google, and its settings
     ├── profile/                 the account of the user who is logged in
+    ├── username/                choose and change the username
     ├── shared/                  rules for names, emails and passwords, and email links
     └── persistence/             all entities and repositories
 ```
@@ -126,11 +127,18 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 
 `GET /api/v1/csrf-token` also works today. It gives the browser its CSRF token.
 
-**Everything else is a thing.** Only `/accounts/me` works today: `GET` reads the account and `PATCH` changes the name. The rest is **Planned**:
+**Everything else is a thing.** These work today:
 
 | Address | What it is |
 |---|---|
-| `/api/v1/accounts/me` | the account of the user who is logged in |
+| `/api/v1/accounts/me` | the account of the user who is logged in. `GET` reads it and `PATCH` changes the name |
+| `/api/v1/accounts/me/username` | the username of that user. `GET` also gives a suggestion before the first choice, and `PATCH` chooses or changes it |
+| `GET /api/v1/username-availability?username=raj` | says if a username is free |
+
+The rest is **Planned**:
+
+| Address | What it is |
+|---|---|
 | `/api/v1/accounts/me/settings` | the settings of that user |
 | `/api/v1/sessions`, `/api/v1/sessions/{sessionId}` | the devices where the user is logged in |
 | `DELETE /api/v1/sessions/others` | logs out all other devices |

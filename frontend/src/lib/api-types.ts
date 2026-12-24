@@ -23,9 +23,33 @@ export interface paths {
         head?: never;
         /**
          * Change the account of the user who is logged in
-         * @description Only the name can change here. The answer is the account after the change.
+         * @description Only the name can change here. The username has its own address. The answer is the account after the change.
          */
         patch: operations["updateMyAccount"];
+        trace?: never;
+    };
+    "/api/v1/accounts/me/username": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the username of the user who is logged in
+         * @description Also gives a suggestion before the first choice, and says when the next change is possible.
+         */
+        get: operations["showMyUsername"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Choose or change the username
+         * @description The first choice is always possible, and a new username once every 30 days. The old one stays reserved for 30 days, and the user can take it back at any time.
+         */
+        patch: operations["changeMyUsername"];
         trace?: never;
     };
     "/api/v1/auth/forgot-password": {
@@ -208,6 +232,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/username-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check if a username is free
+         * @description Does not say why a username is not free. The own username of the user counts as free.
+         */
+        get: operations["checkUsername"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -217,6 +261,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+            username: string | null;
         };
         ForgotPasswordRequest: {
             /**
@@ -244,7 +289,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "BAD_REQUEST" | "EMAIL_NOT_CONFIRMED" | "FORBIDDEN" | "INTERNAL_SERVER_ERROR" | "INVALID_RESET_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "NOT_FOUND" | "REQUEST_TOO_LARGE" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "VALIDATION_FAILED" | "WRONG_LOGIN" | "WRONG_PASSWORD";
+            code: "BAD_REQUEST" | "EMAIL_NOT_CONFIRMED" | "FORBIDDEN" | "INTERNAL_SERVER_ERROR" | "INVALID_RESET_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "NOT_FOUND" | "REQUEST_TOO_LARGE" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WRONG_LOGIN" | "WRONG_PASSWORD";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -288,6 +333,19 @@ export interface components {
         };
         UpdateAccountRequest: {
             name: string;
+        };
+        UsernameAvailabilityResponse: {
+            available: boolean;
+        };
+        UsernameRequest: {
+            username: string;
+        };
+        UsernameResponse: {
+            /** Format: date-time */
+            nextChangeAt: string | null;
+            oldUsername: string | null;
+            suggestion: string | null;
+            username: string | null;
         };
         VerifyEmailRequest: {
             password: string;
@@ -354,6 +412,18 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "UNAUTHORIZED";
+                };
+            };
+        };
+        /** @description VALIDATION_FAILED: Some fields are not correct. "errors" says which. */
+        VALIDATION_FAILED: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "VALIDATION_FAILED";
                 };
             };
         };
@@ -427,6 +497,87 @@ export interface operations {
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["FORBIDDEN"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showMyUsername: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsernameResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeMyUsername: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UsernameRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsernameResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description USERNAME_CHANGED_RECENTLY: You can choose a new username only once every 30 days. Until then, you can take your old one back.
+             *     USERNAME_TAKEN: This username is not available. Choose another one.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "USERNAME_CHANGED_RECENTLY" | "USERNAME_TAKEN";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
@@ -755,6 +906,32 @@ export interface operations {
                 };
                 content?: never;
             };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    checkUsername: {
+        parameters: {
+            query: {
+                username: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsernameAvailabilityResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };

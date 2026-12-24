@@ -38,6 +38,8 @@ import tools.jackson.databind.json.JsonMapper;
             "springdoc.paths-to-match=/api/v1/**",
             "springdoc.default-produces-media-type=application/json",
             "springdoc.writer-with-order-by-keys=true",
+            // Shows the fields of a question in the address one by one.
+            "springdoc.default-flat-param-object=true",
             // ApiContractConfiguration writes the errors.
             "springdoc.override-with-generic-response=false"
         })
@@ -103,6 +105,27 @@ class ApiContractTests {
                 JsonPath.read(contractFromCode(), "$.components.schemas.LoginRequest.properties.password");
 
         assertThat(password).containsEntry("minLength", 1);
+    }
+
+    @Test
+    void contractSaysWhichFieldsOfAnAnswerCanBeEmpty() throws Exception {
+        Map<String, Object> account = JsonPath.read(contractFromCode(), "$.components.schemas.AccountResponse");
+
+        assertThat(JsonPath.<List<String>>read(account, "$.required")).contains("name", "username");
+        assertThat(JsonPath.<Object>read(account, "$.properties.username.type")).isEqualTo(List.of("string", "null"));
+        assertThat(JsonPath.<Object>read(account, "$.properties.name.type")).isEqualTo("string");
+    }
+
+    @Test
+    void contractHasTheRulesAndErrorsOfAQuestionInTheAddress() throws Exception {
+        Map<String, Object> check = JsonPath.read(contractFromCode(), "$.paths['/api/v1/username-availability'].get");
+
+        assertThat(JsonPath.<List<String>>read(check, "$.parameters[*].name")).containsExactly("username");
+        assertThat(JsonPath.<List<Boolean>>read(check, "$.parameters[*].required"))
+                .containsExactly(true);
+        assertThat(JsonPath.<List<String>>read(check, "$.parameters[*].schema.pattern"))
+                .hasSize(1);
+        assertThat(JsonPath.<Map<String, Object>>read(check, "$.responses")).containsKeys("200", "400", "401", "429");
     }
 
     @Test

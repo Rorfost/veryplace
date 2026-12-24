@@ -11,8 +11,18 @@ import { LoginWatcher, useAccount } from "./login-watcher";
 
 vi.mock("@/lib/fresh-page");
 
-const asha = { id: "1", name: "Asha", email: "asha@example.com" };
-const ravi = { id: "2", name: "Ravi", email: "ravi@example.com" };
+const asha = {
+    id: "1",
+    name: "Asha",
+    email: "asha@example.com",
+    username: "asha",
+};
+const ravi = {
+    id: "2",
+    name: "Ravi",
+    email: "ravi@example.com",
+    username: "ravi",
+};
 
 const loginNeeded = {
     status: 401,

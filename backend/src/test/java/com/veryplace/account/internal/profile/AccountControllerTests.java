@@ -1,6 +1,7 @@
 package com.veryplace.account.internal.profile;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.entry;
 
 import com.jayway.jsonpath.JsonPath;
 import com.veryplace.TestcontainersConfiguration;
@@ -55,7 +56,11 @@ class AccountControllerTests {
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(JsonPath.<Map<String, Object>>read(response.body(), "$"))
-                .containsExactlyInAnyOrderEntriesOf(Map.of("id", accountId.toString(), "name", "Asha", "email", email));
+                .containsOnly(
+                        entry("id", accountId.toString()),
+                        entry("name", "Asha"),
+                        entry("email", email),
+                        entry("username", null));
     }
 
     /** The page asks for this again and again, so an old answer would show a user who already logged out. */
@@ -100,8 +105,11 @@ class AccountControllerTests {
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(JsonPath.<Map<String, Object>>read(response.body(), "$"))
-                .containsExactlyInAnyOrderEntriesOf(
-                        Map.of("id", accountId.toString(), "name", "Asha Rao", "email", email));
+                .containsOnly(
+                        entry("id", accountId.toString()),
+                        entry("name", "Asha Rao"),
+                        entry("email", email),
+                        entry("username", null));
         assertThat(JsonPath.<String>read(getMe(otherDevice).body(), "$.name")).isEqualTo("Asha Rao");
     }
 

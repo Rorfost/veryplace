@@ -19,7 +19,12 @@ vi.mock("next/navigation", () => ({
 
 const loggedIn: LoginState = {
     status: "logged in",
-    account: { id: "1", name: "Asha", email: "asha@example.com" },
+    account: {
+        id: "1",
+        name: "Asha",
+        email: "asha@example.com",
+        username: "asha",
+    },
 };
 
 function backendSays(state: LoginState) {

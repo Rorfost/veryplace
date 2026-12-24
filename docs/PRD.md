@@ -42,6 +42,7 @@ This is our first guess. We need to check it with real people.
 
 - Sign up and log in with email or Google.
 - Confirm the email address, and reset a forgotten password.
+- Choose a unique username after the first login. Everyone can see it. It can change once every 30 days.
 - Change name, email, password and theme (light or dark). A new email address must be confirmed first.
 - Download my data, and delete my account.
 

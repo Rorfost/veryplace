@@ -12,7 +12,12 @@ vi.mock("next/headers", () => ({
     }),
 }));
 
-const account = { id: "1", name: "Asha", email: "asha@example.com" };
+const account = {
+    id: "1",
+    name: "Asha",
+    email: "asha@example.com",
+    username: "asha",
+};
 
 function backendAnswers(answer: () => Response | Promise<Response>) {
     const send = vi.fn<typeof fetch>(async () => answer());

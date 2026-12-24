@@ -48,6 +48,7 @@ This file lists our important choices, in short form.
 | 34 | Libraries for forms and animation | Accepted |
 | 35 | The server checks the login before a private page | Accepted |
 | 36 | The menu of the app | Accepted |
+| 37 | Usernames | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 36 were made on 2026-12-24.
 
@@ -297,7 +298,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 36 were made on 2026-
 
 - **What:** Before the frontend server sends a private page, it asks the backend who is logged in. This is the only private data that pages on the server load. The browser loads everything else, as before.
 - **Why:** A visitor never sees a part of a private page, and a user who refreshes never sees the login page for a moment.
-- **How:** The server sends the login cookie to `GET /api/v1/accounts/me`, which gives only the ID, the name and the email. The details are in [ARCHITECTURE.md](ARCHITECTURE.md#pages-that-need-a-login).
+- **How:** The server sends the login cookie to `GET /api/v1/accounts/me`, which gives only the ID, the name, the email and the username. The details are in [ARCHITECTURE.md](ARCHITECTURE.md#pages-that-need-a-login).
 - **When the login ends on an open page:** We show a message and leave the page open, because the user may have a text there that is not saved yet.
 - **When the backend does not answer:** We say that VeryPlace is not available. We do not ask for the password, because the user may still be logged in. The server waits 5 seconds at most.
 - **Limits:** Entering the private part, and every refresh there, needs one more request to the backend.
@@ -311,12 +312,24 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 36 were made on 2026-
 - **Limits:** The bar on a phone has space for 4 pages. The others are one tap away, in "Menu".
 - **Other options:** Icons and words on a desktop too (looks like most other apps). A menu behind a button on every screen (one more click each time). A menu at the top (no space for many pages).
 
+### 37. Usernames
+
+- **What:** Every account has one unique username. The user chooses it after the first login, also with Google. It has 3 to 30 letters, numbers or `_`, and starts with a letter. Capital letters become small ones.
+- **Why:** People need a name for each other that is easy to type and that nobody else has. Names are not unique, and an email is private.
+- **Login:** Still with the email. Sign-up does not ask for a username, because a name that stays free would show that the email already has an account.
+- **Suggestion:** We make it from the name, such as `rajpatel`, and add a number when it is taken. We never use the email, because everyone can see a username.
+- **Changes:** The user can choose a new username once every 30 days. The first choice does not count. The old one stays reserved for 30 days, so nobody can take it and act as the old owner. The owner can take it back at any time.
+- **Names that nobody can take:** For example `admin`, `support`, and every name with `veryplace` in it, such as `team_veryplace`. `_` does not help, so `ad_min` is blocked too.
+- **How:** The table `usernames` holds the current and the old names together, so the database makes sure that each name has only one owner. Other tables use the ID of the account, never the username. A check shows only if a name is free, never why, and one user can do 100 checks in 10 minutes.
+- **Limits:** A user who is logged in can find out which usernames exist. This is normal for public names.
+- **Other options:** The part of the email before "@" (shows most of the email). A username at sign-up (one more field, and it shows who has an account). A column in `accounts` (the database cannot compare it with the old names).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 37. Short title
+### 38. Short title
 
 - **What:**
 - **Why:**

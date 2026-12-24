@@ -10,7 +10,12 @@ import {
 import { fakeBackend } from "@/test/fake-backend";
 import { ProfileScreen } from "./profile-screen";
 
-const asha = { id: "1", name: "Asha", email: "asha@example.com" };
+const asha = {
+    id: "1",
+    name: "Asha",
+    email: "asha@example.com",
+    username: "asha",
+};
 
 /** Any other part of the app that shows the name, such as the menu. */
 function Greeting() {

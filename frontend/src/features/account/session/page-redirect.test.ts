@@ -9,7 +9,12 @@ vi.mock("./login-state", async (importOriginal) => ({
     findLogin: vi.fn(),
 }));
 
-const account = { id: "1", name: "Asha", email: "asha@example.com" };
+const account = {
+    id: "1",
+    name: "Asha",
+    email: "asha@example.com",
+    username: "asha",
+};
 
 beforeEach(() => void vi.mocked(findLogin).mockReset());
 

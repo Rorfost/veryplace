@@ -36,7 +36,7 @@
                 "summary": "Show the account of the user who is logged in"
             },
             "patch": {
-                "description": "Only the name can change here. The answer is the account after the change.",
+                "description": "Only the name can change here. The username has its own address. The answer is the account after the change.",
                 "operationId": "updateMyAccount",
                 "requestBody": {
                     "content": {
@@ -99,6 +99,125 @@
                     }
                 },
                 "summary": "Change the account of the user who is logged in"
+            }
+        },
+        "/api/v1/accounts/me/username": {
+            "get": {
+                "description": "Also gives a suggestion before the first choice, and says when the next change is possible.",
+                "operationId": "showMyUsername",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsernameResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show the username of the user who is logged in"
+            },
+            "patch": {
+                "description": "The first choice is always possible, and a new username once every 30 days. The old one stays reserved for 30 days, and the user can take it back at any time.",
+                "operationId": "changeMyUsername",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UsernameRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsernameResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "409": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "USERNAME_CHANGED_RECENTLY",
+                                                        "USERNAME_TAKEN"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "USERNAME_CHANGED_RECENTLY: You can choose a new username only once every 30 days. Until then, you can take your old one back.\nUSERNAME_TAKEN: This username is not available. Choose another one."
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Choose or change the username"
             }
         },
         "/api/v1/auth/forgot-password": {
@@ -552,6 +671,48 @@
                 },
                 "summary": "Get the first CSRF token"
             }
+        },
+        "/api/v1/username-availability": {
+            "get": {
+                "description": "Does not say why a username is not free. The own username of the user counts as free.",
+                "operationId": "checkUsername",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "username",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{2,29}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsernameAvailabilityResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Check if a username is free"
+            }
         }
     },
     "components": {
@@ -689,6 +850,31 @@
                     }
                 },
                 "description": "UNAUTHORIZED: Log in to continue."
+            },
+            "VALIDATION_FAILED": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "VALIDATION_FAILED"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "VALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
             }
         },
         "schemas": {
@@ -704,12 +890,19 @@
                     },
                     "name": {
                         "type": "string"
+                    },
+                    "username": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
                     "email",
                     "id",
-                    "name"
+                    "name",
+                    "username"
                 ]
             },
             "ForgotPasswordRequest": {
@@ -781,6 +974,8 @@
                             "REQUEST_TOO_LARGE",
                             "TOO_MANY_REQUESTS",
                             "UNAUTHORIZED",
+                            "USERNAME_CHANGED_RECENTLY",
+                            "USERNAME_TAKEN",
                             "VALIDATION_FAILED",
                             "WRONG_LOGIN",
                             "WRONG_PASSWORD"
@@ -907,6 +1102,65 @@
                 },
                 "required": [
                     "name"
+                ]
+            },
+            "UsernameAvailabilityResponse": {
+                "type": "object",
+                "properties": {
+                    "available": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "available"
+                ]
+            },
+            "UsernameRequest": {
+                "type": "object",
+                "properties": {
+                    "username": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{2,29}$"
+                    }
+                },
+                "required": [
+                    "username"
+                ]
+            },
+            "UsernameResponse": {
+                "type": "object",
+                "properties": {
+                    "nextChangeAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "oldUsername": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "suggestion": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "username": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "nextChangeAt",
+                    "oldUsername",
+                    "suggestion",
+                    "username"
                 ]
             },
             "VerifyEmailRequest": {

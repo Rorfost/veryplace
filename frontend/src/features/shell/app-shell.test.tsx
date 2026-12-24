@@ -20,7 +20,12 @@ function appOn(address: string) {
 
     return (
         <LoginWatcher
-            account={{ id: "1", name: "asha Rao", email: "asha@example.com" }}
+            account={{
+                id: "1",
+                name: "asha Rao",
+                email: "asha@example.com",
+                username: "asha",
+            }}
         >
             <AppShell>
                 <h1>My page</h1>

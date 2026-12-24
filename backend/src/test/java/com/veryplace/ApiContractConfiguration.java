@@ -56,8 +56,11 @@ class ApiContractConfiguration {
     private static final ErrorAnswer SERVER_ERROR =
             new ErrorAnswer(500, "INTERNAL_SERVER_ERROR", "Something went wrong on our side. Try again later.");
 
+    private static final ErrorAnswer VALIDATION_FAILED =
+            new ErrorAnswer(400, "VALIDATION_FAILED", "Some fields are not correct. \"errors\" says which.");
+
     private static final List<ErrorAnswer> ERRORS_OF_A_BODY = List.of(
-            new ErrorAnswer(400, "VALIDATION_FAILED", "Some fields are not correct. \"errors\" says which."),
+            VALIDATION_FAILED,
             new ErrorAnswer(400, "BAD_REQUEST", "We could not read the request. Check that it is valid JSON."),
             new ErrorAnswer(413, "REQUEST_TOO_LARGE", "This request is too large. Send less at once."));
 
@@ -184,6 +187,10 @@ class ApiContractConfiguration {
             errors.addAll(ERRORS_OF_A_BODY);
         }
 
+        if (hasRequiredParameter(operation)) {
+            errors.add(VALIDATION_FAILED);
+        }
+
         if (operation.getExtensions() != null && operation.getExtensions().remove(LOGIN_NEEDED) != null) {
             errors.add(UNAUTHORIZED);
         }
@@ -200,6 +207,13 @@ class ApiContractConfiguration {
         }
 
         return errors;
+    }
+
+    /** For example "?username=raj". It can be missing or wrong. */
+    private static boolean hasRequiredParameter(Operation operation) {
+        return operation.getParameters() != null
+                && operation.getParameters().stream()
+                        .anyMatch(parameter -> Boolean.TRUE.equals(parameter.getRequired()));
     }
 
     private static void addErrors(Components components, Operation operation, List<ErrorAnswer> errors) {
