@@ -11,6 +11,31 @@
         }
     ],
     "paths": {
+        "/api/v1/accounts/me": {
+            "get": {
+                "description": "The frontend also asks this to find out if the user is still logged in.",
+                "operationId": "showMyAccount",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show the account of the user who is logged in"
+            }
+        },
         "/api/v1/auth/forgot-password": {
             "post": {
                 "description": "Sends at most one link per minute. The answer is the same when there is no account.",
@@ -73,7 +98,7 @@
         },
         "/api/v1/auth/google": {
             "get": {
-                "description": "Open it as a page, with a normal link. Later the user comes back to \"/\", or to \"/login?error=...\" with a GoogleLoginProblem.",
+                "description": "Open it as a page, with a normal link. Later the user comes back to \"/login\". If it did not work, the address has \"error\" with a GoogleLoginProblem.",
                 "operationId": "logInWithGoogle",
                 "parameters": [
                     {
@@ -82,6 +107,14 @@
                         "name": "keepLoggedIn",
                         "schema": {
                             "type": "boolean"
+                        }
+                    },
+                    {
+                        "description": "The page to open after the login. \"/login\" gets it back and must check it.",
+                        "in": "query",
+                        "name": "next",
+                        "schema": {
+                            "type": "string"
                         }
                     }
                 ],
@@ -566,9 +599,54 @@
                         }
                     }
                 }
+            },
+            "UNAUTHORIZED": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "UNAUTHORIZED"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "UNAUTHORIZED: Log in to continue."
             }
         },
         "schemas": {
+            "AccountResponse": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "email",
+                    "id",
+                    "name"
+                ]
+            },
             "ForgotPasswordRequest": {
                 "type": "object",
                 "properties": {

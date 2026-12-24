@@ -17,6 +17,13 @@ export function useLogin() {
     });
 }
 
+/** Also works when the login has already ended. */
+export function useLogOut() {
+    return useMutation<void, ApiError>({
+        mutationFn: () => api.post("/auth/logout"),
+    });
+}
+
 /** Works in the same way for a new email and a used one, so nobody can find out who has an account. */
 export function useSignUp() {
     return useMutation<void, ApiError, SignUpValues>({

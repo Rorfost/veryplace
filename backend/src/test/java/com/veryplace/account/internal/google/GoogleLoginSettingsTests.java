@@ -8,6 +8,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse.BodyHandlers;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -33,13 +34,23 @@ class GoogleLoginSettingsTests {
     @ParameterizedTest
     @ValueSource(strings = {"", "/callback", "/callback?code=1&state=2"})
     void sendsTheUserBackToTheLoginPage(String path) throws Exception {
+        assertThat(pageAfter(path)).isEqualTo("http://localhost:3000/login?error=GOOGLE_LOGIN_OFF");
+    }
+
+    @Test
+    void remembersThePageThatTheUserWantedToOpen() throws Exception {
+        assertThat(pageAfter("?next=%2Fnotes"))
+                .isEqualTo("http://localhost:3000/login?error=GOOGLE_LOGIN_OFF&next=%2Fnotes");
+    }
+
+    private String pageAfter(String path) throws Exception {
         var address = URI.create("http://localhost:" + port + "/api/v1/auth/google" + path);
 
         var response =
                 HttpClient.newHttpClient().send(HttpRequest.newBuilder(address).build(), BodyHandlers.ofString());
 
         assertThat(response.statusCode()).isEqualTo(302);
-        assertThat(response.headers().firstValue("Location"))
-                .contains("http://localhost:3000/login?error=GOOGLE_LOGIN_OFF");
+
+        return response.headers().firstValue("Location").orElseThrow();
     }
 }

@@ -8,7 +8,8 @@ type WithFullStopProps = {
 
 /**
  * The words of a large heading, with the ball of the logo as the full stop. The ball always stays
- * next to the last word. On a Coral block it is Cobalt, because Coral would disappear there.
+ * next to the last word. A word that is longer than the line can still break. On a Coral block the
+ * ball is Cobalt, because Coral would disappear there.
  */
 export function WithFullStop({ children, ballClassName }: WithFullStopProps) {
     const startOfLastWord = children.lastIndexOf(" ") + 1;
@@ -16,7 +17,7 @@ export function WithFullStop({ children, ballClassName }: WithFullStopProps) {
     return (
         <>
             {children.slice(0, startOfLastWord)}
-            <span className="whitespace-nowrap">
+            <span className="inline-block max-w-full">
                 {children.slice(startOfLastWord)}
                 <span
                     aria-hidden="true"

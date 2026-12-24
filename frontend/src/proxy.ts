@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { findRedirect } from "@/features/account/session/page-redirect";
 
 /**
  * Tells the browser what a page may load and run. Every visit gets a new random code (a "nonce"),
@@ -30,13 +31,21 @@ function contentSecurityPolicy(nonce: string) {
 }
 
 /** Next.js runs this before it makes a page. */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
+    const otherPage = await findRedirect(request);
+
+    if (otherPage) {
+        return NextResponse.redirect(new URL(otherPage, request.url));
+    }
+
     const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
     const policy = contentSecurityPolicy(nonce);
 
-    // For the page: Next.js reads the code from the policy, and our layout from "x-nonce".
+    // For the page: Next.js reads the code from the policy, and our layout from "x-nonce". A layout
+    // cannot ask for its own address, so private pages read it from "x-page".
     const headers = new Headers(request.headers);
     headers.set("x-nonce", nonce);
+    headers.set("x-page", request.nextUrl.pathname + request.nextUrl.search);
     headers.set("Content-Security-Policy", policy);
 
     const response = NextResponse.next({ request: { headers } });

@@ -64,7 +64,7 @@ class GoogleLoginTests {
     private static final String WHO_AM_I = "/test/who-is-it";
 
     private static final String WEBSITE = "http://localhost:3000";
-    private static final String HOME = WEBSITE + "/";
+    private static final String LOGIN_PAGE = WEBSITE + "/login";
 
     private static final String SESSION_COOKIE = "__Host-session";
     private static final int ONE_DAY = 24 * 60 * 60;
@@ -131,7 +131,7 @@ class GoogleLoginTests {
     void createsAConfirmedAccountWithoutAPassword() throws Exception {
         var response = logIn(user("name", "Raj Patel"));
 
-        assertThat(location(response)).hasToString(HOME);
+        assertThat(location(response)).hasToString(LOGIN_PAGE);
 
         var account = account(email);
         assertThat(account)
@@ -338,7 +338,7 @@ class GoogleLoginTests {
         }
 
         assertThat(responses)
-                .allSatisfy(response -> assertThat(location(response)).hasToString(HOME));
+                .allSatisfy(response -> assertThat(location(response)).hasToString(LOGIN_PAGE));
         assertThat(countAccounts(email)).isEqualTo(1);
     }
 
@@ -361,7 +361,7 @@ class GoogleLoginTests {
                 return waitingLogin;
             });
 
-            assertThat(location(login.get())).hasToString(HOME);
+            assertThat(location(login.get())).hasToString(LOGIN_PAGE);
             assertThat(whoAmI(login.get())).isEqualTo(accountId.toString());
         }
     }
@@ -402,7 +402,7 @@ class GoogleLoginTests {
         var attempt = start("");
         var code = GOOGLE.approve(attempt.loginPage(), user());
 
-        assertThat(location(finish(attempt, code))).hasToString(HOME);
+        assertThat(location(finish(attempt, code))).hasToString(LOGIN_PAGE);
         assertRefused(finish(attempt, code), "GOOGLE_LOGIN_FAILED");
     }
 
@@ -480,6 +480,41 @@ class GoogleLoginTests {
         var response = finish(second, GOOGLE.approve(second.loginPage(), user()));
 
         assertThat(cookie(response, SESSION_COOKIE).orElseThrow()).doesNotContain("Max-Age");
+    }
+
+    // The page that the user wanted to open. The login page checks it, so we only pass it on.
+
+    @ParameterizedTest
+    @CsvSource({
+        "%2Fnotes%2F5%3Ftag%3Da%2526b, %2Fnotes%2F5%3Ftag%3Da%2526b",
+        "https%3A%2F%2Fanother.example, https%3A%2F%2Fanother.example",
+        "%2F%0D%0ASet-Cookie%3A%20a%3Db, %2F%0D%0ASet-Cookie%3A%20a%3Db",
+        "%2F%26error%3DGOOGLE_LOGIN_OFF%23a, %2F%26error%3DGOOGLE_LOGIN_OFF%23a"
+    })
+    void givesThePageThatTheUserWantedToTheLoginPage(String next, String expected) throws Exception {
+        var response = logIn("?keepLoggedIn=true&next=" + next, user());
+
+        assertThat(location(response)).hasToString(LOGIN_PAGE + "?next=" + expected);
+        assertThat(cookie(response, SESSION_COOKIE).orElseThrow()).contains("; Max-Age=" + THIRTY_DAYS);
+    }
+
+    @Test
+    void remembersThePageWhenTheUserCancels() throws Exception {
+        var attempt = start("?next=%2Fnotes");
+
+        var response = get(CALLBACK + "?error=access_denied&state=" + attempt.encodedState(), attempt.session());
+
+        assertThat(location(response)).hasToString(LOGIN_PAGE + "?error=GOOGLE_LOGIN_CANCELLED&next=%2Fnotes");
+    }
+
+    @Test
+    void forgetsThePageOfAnEarlierTry() throws Exception {
+        var first = start("?next=%2Fnotes");
+        var second = attempt(get(START, first.session()), first.session());
+
+        var response = finish(second, GOOGLE.approve(second.loginPage(), user()));
+
+        assertThat(location(response)).hasToString(LOGIN_PAGE);
     }
 
     @Test
@@ -611,7 +646,7 @@ class GoogleLoginTests {
 
     private void assertRefused(HttpResponse<String> response, String code) throws Exception {
         assertThat(response.statusCode()).isEqualTo(302);
-        assertThat(location(response)).hasToString(WEBSITE + "/login?error=" + code);
+        assertThat(location(response)).hasToString(LOGIN_PAGE + "?error=" + code);
 
         // Nobody is logged in.
         assertThat(get(WHO_AM_I, cookie(response, SESSION_COOKIE).orElse("")).statusCode())

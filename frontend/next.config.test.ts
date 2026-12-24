@@ -22,15 +22,17 @@ test("pages named page.dev.tsx exist only while developing", () => {
 test.each([
     ["the address on your own computer", undefined, "http://localhost:8080"],
     ["the address from the settings", "http://backend:9000", undefined],
-])("sends API requests on to the backend: %s", async (_, setting, fallback) => {
-    vi.stubEnv("BACKEND_ADDRESS", setting);
+])(
+    "the browser and the pages use one backend: %s",
+    async (_, setting, fallback) => {
+        vi.stubEnv("BACKEND_ADDRESS", setting);
 
-    const rewrites = await nextConfig(PHASE_PRODUCTION_BUILD).rewrites?.();
+        const config = nextConfig(PHASE_PRODUCTION_BUILD);
+        const address = setting ?? fallback;
 
-    expect(rewrites).toEqual([
-        {
-            source: "/api/:path*",
-            destination: `${setting ?? fallback}/api/:path*`,
-        },
-    ]);
-});
+        expect(await config.rewrites?.()).toEqual([
+            { source: "/api/:path*", destination: `${address}/api/:path*` },
+        ]);
+        expect(config.env).toEqual({ BACKEND_ADDRESS: address });
+    },
+);

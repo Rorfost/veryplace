@@ -27,10 +27,10 @@ function headerForThePage(response: Response, name: string) {
     return response.headers.get(`x-middleware-request-${name}`);
 }
 
-test("runs only scripts with the code of this visit", () => {
+test("runs only scripts with the code of this visit", async () => {
     vi.stubEnv("NODE_ENV", "production");
 
-    const scripts = policyOf(openPage()).get("script-src");
+    const scripts = policyOf(await openPage()).get("script-src");
 
     expect(scripts).toEqual([
         "'self'",
@@ -39,15 +39,15 @@ test("runs only scripts with the code of this visit", () => {
     ]);
 });
 
-test("uses a new code for every visit", () => {
-    const first = policyOf(openPage()).get("script-src");
-    const second = policyOf(openPage()).get("script-src");
+test("uses a new code for every visit", async () => {
+    const first = policyOf(await openPage()).get("script-src");
+    const second = policyOf(await openPage()).get("script-src");
 
     expect(first).not.toEqual(second);
 });
 
-test("gives the page the same code, also when the visitor sends another one", () => {
-    const response = openPage({
+test("gives the page the same code, also when the visitor sends another one", async () => {
+    const response = await openPage({
         "x-nonce": "from-the-visitor",
         "Content-Security-Policy": "script-src 'nonce-from-the-visitor'",
     });
@@ -61,10 +61,10 @@ test("gives the page the same code, also when the visitor sends another one", ()
     );
 });
 
-test("allows nothing from other websites", () => {
+test("allows nothing from other websites", async () => {
     vi.stubEnv("NODE_ENV", "production");
 
-    const policy = policyOf(openPage());
+    const policy = policyOf(await openPage());
 
     expect(policy.get("default-src")).toEqual(["'self'"]);
     expect(policy.get("object-src")).toEqual(["'none'"]);
@@ -74,12 +74,14 @@ test("allows nothing from other websites", () => {
     expect([...policy.values()].flat().join(" ")).not.toMatch(/https?:|\*/);
 });
 
-test("allows eval only while developing, because React needs it there", () => {
+test("allows eval only while developing, because React needs it there", async () => {
     vi.stubEnv("NODE_ENV", "development");
-    expect(policyOf(openPage()).get("script-src")).toContain("'unsafe-eval'");
+    expect(policyOf(await openPage()).get("script-src")).toContain(
+        "'unsafe-eval'",
+    );
 
     vi.stubEnv("NODE_ENV", "production");
-    expect(policyOf(openPage()).get("script-src")).not.toContain(
+    expect(policyOf(await openPage()).get("script-src")).not.toContain(
         "'unsafe-eval'",
     );
 });
@@ -92,4 +94,25 @@ test.each([
     ["/_next/static/chunks/a.js", false],
 ])("runs for pages but not for the API or files (%s)", (path, runs) => {
     expect(new RegExp(`^${config.matcher[0]}$`).test(path)).toBe(runs);
+});
+
+test("tells a private page its own address, also when the visitor sends another one", async () => {
+    const response = await proxy(
+        new NextRequest("https://veryplace.example/notes?tag=a%26b", {
+            headers: { "x-page": "https://another.example" },
+        }),
+    );
+
+    expect(headerForThePage(response, "x-page")).toBe("/notes?tag=a%26b");
+});
+
+test("a visitor who opens a private page gets a real redirect", async () => {
+    const response = await proxy(
+        new NextRequest("https://veryplace.example/dashboard?tag=a"),
+    );
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get("Location")).toBe(
+        "https://veryplace.example/login?next=%2Fdashboard%3Ftag%3Da",
+    );
 });

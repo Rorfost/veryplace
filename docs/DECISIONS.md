@@ -46,8 +46,9 @@ This file lists our important choices, in short form.
 | 32 | Folders inside a module | Accepted |
 | 33 | One contract for the API | Accepted |
 | 34 | Libraries for forms and animation | Accepted |
+| 35 | The server checks the login before a private page | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 34 were made on 2026-12-24.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 35 were made on 2026-12-24.
 
 ## Accepted
 
@@ -291,12 +292,22 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 34 were made on 2026-
 - **Limits:** Motion makes a page larger, so it is only on the home page today. Nothing moves for users who want less motion.
 - **Other options:** Forms without a library (the same code again in every form). Animate everything with Motion (a larger page for effects that CSS can do too).
 
+### 35. The server checks the login before a private page
+
+- **What:** Before the frontend server sends a private page, it asks the backend who is logged in. This is the only private data that pages on the server load. The browser loads everything else, as before.
+- **Why:** A visitor never sees a part of a private page, and a user who refreshes never sees the login page for a moment.
+- **How:** The server sends the login cookie to `GET /api/v1/accounts/me`, which gives only the ID, the name and the email. The details are in [ARCHITECTURE.md](ARCHITECTURE.md#pages-that-need-a-login).
+- **When the login ends on an open page:** We show a message and leave the page open, because the user may have a text there that is not saved yet.
+- **When the backend does not answer:** We say that VeryPlace is not available. We do not ask for the password, because the user may still be logged in. The server waits 5 seconds at most.
+- **Limits:** Entering the private part, and every refresh there, needs one more request to the backend.
+- **Other options:** Check the login only in the browser (every page starts with a loading screen, or shows the wrong page for a moment). Look only at the cookie (fast, but a cookie can be old). Load all private data on the server (two ways to load data in place of one).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 35. Short title
+### 36. Short title
 
 - **What:**
 - **Why:**

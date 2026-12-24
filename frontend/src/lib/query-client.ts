@@ -1,5 +1,13 @@
-import { QueryClient } from "@tanstack/react-query";
+import {
+    hashKey,
+    MutationCache,
+    QueryCache,
+    QueryClient,
+} from "@tanstack/react-query";
 import { ApiError } from "./api-client";
+
+/** The account of the user who is logged in. "LoginWatcher" keeps it up to date. */
+export const ACCOUNT_KEY = ["accounts", "me"];
 
 const MAX_RETRIES = 2;
 
@@ -11,7 +19,27 @@ function mayGoAway(error: Error) {
 }
 
 export function createQueryClient() {
-    return new QueryClient({
+    /** When any request finds out that the login has ended, the whole app must know it. */
+    function checkLoginAfter(error: Error) {
+        if (error instanceof ApiError && error.code === "UNAUTHORIZED") {
+            void queryClient.invalidateQueries({
+                queryKey: ACCOUNT_KEY,
+                exact: true,
+            });
+        }
+    }
+
+    const queryClient = new QueryClient({
+        queryCache: new QueryCache({
+            onError: (error, query) => {
+                if (query.queryHash !== hashKey(ACCOUNT_KEY)) {
+                    checkLoginAfter(error);
+                }
+            },
+        }),
+
+        mutationCache: new MutationCache({ onError: checkLoginAfter }),
+
         defaultOptions: {
             queries: {
                 retry: (failures, error) =>
@@ -30,4 +58,6 @@ export function createQueryClient() {
             },
         },
     });
+
+    return queryClient;
 }

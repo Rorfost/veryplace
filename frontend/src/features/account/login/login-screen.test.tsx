@@ -2,20 +2,17 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
+import { openFreshPage } from "@/lib/fresh-page";
 import { fakeBackend } from "@/test/fake-backend";
 import { fillIn } from "@/test/fill-in";
 import { LoginScreen } from "./login-screen";
 
-const push = vi.fn();
+vi.mock("@/lib/fresh-page");
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+beforeEach(() => void vi.mocked(openFreshPage).mockReset());
 
-beforeEach(() => push.mockReset());
-
-function openPage(googleError?: React.ReactNode) {
-    render(<LoginScreen googleError={googleError} />, {
-        wrapper: QueryProvider,
-    });
+function openPage(props?: React.ComponentProps<typeof LoginScreen>) {
+    render(<LoginScreen {...props} />, { wrapper: QueryProvider });
 
     return userEvent.setup();
 }
@@ -36,7 +33,7 @@ const emailNotConfirmed = {
     body: { code: "EMAIL_NOT_CONFIRMED", detail: "Confirm your email first." },
 };
 
-test("a right login opens the next page", async () => {
+test("a right login opens the start page", async () => {
     const requests = fakeBackend({ status: 204 });
     const user = openPage();
 
@@ -45,7 +42,9 @@ test("a right login opens the next page", async () => {
     );
     await logIn(user);
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
+    await waitFor(() =>
+        expect(openFreshPage).toHaveBeenCalledWith("/dashboard"),
+    );
     expect(requests).toEqual([
         {
             path: "/auth/login",
@@ -56,6 +55,26 @@ test("a right login opens the next page", async () => {
             },
         },
     ]);
+});
+
+test("after the login, the page opens that the user wanted at first", async () => {
+    fakeBackend({ status: 204 });
+    const user = openPage({ nextPage: Promise.resolve("/notes?tag=a") });
+
+    await waitFor(() =>
+        expect(
+            screen.getByRole("link", { name: "Continue with Google" }),
+        ).toHaveAttribute(
+            "href",
+            "/api/v1/auth/google?next=%2Fnotes%3Ftag%3Da",
+        ),
+    );
+
+    await logIn(user);
+
+    await waitFor(() =>
+        expect(openFreshPage).toHaveBeenCalledWith("/notes?tag=a"),
+    );
 });
 
 test("mistakes show at once, without a request", async () => {
@@ -86,7 +105,7 @@ test("a wrong login shows the message until the user changes something", async (
         "The email or password is wrong.",
     );
     expect(screen.getByLabelText("Password")).toHaveFocus();
-    expect(push).not.toHaveBeenCalled();
+    expect(openFreshPage).not.toHaveBeenCalled();
 
     await user.type(screen.getByLabelText("Password"), "s");
 
@@ -114,7 +133,9 @@ test("a user who has not confirmed the email can get a new link", async () => {
 
 test("the message after a login with Google goes away with the next try", async () => {
     fakeBackend(wrongLogin);
-    const user = openPage(<p>You stopped the login with Google.</p>);
+    const user = openPage({
+        googleError: <p>You stopped the login with Google.</p>,
+    });
 
     expect(
         screen.getByText("You stopped the login with Google."),
@@ -172,7 +193,7 @@ test("after too many tries, the user sees how long to wait", async () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
         "Too many tries. Try again in 14 minutes.",
     );
-    expect(push).not.toHaveBeenCalled();
+    expect(openFreshPage).not.toHaveBeenCalled();
 });
 
 test("without a connection, the user sees why and keeps the text", async () => {

@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.time.Duration;
+import java.util.List;
 import org.springframework.security.oauth2.client.web.AuthorizationRequestRepository;
 import org.springframework.security.oauth2.client.web.HttpSessionOAuth2AuthorizationRequestRepository;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
@@ -12,21 +13,31 @@ import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequ
  * Remembers a login while the user is on Google's page. When the user comes back, this shows that the same browser
  * started it.
  *
- * <p>Also remembers the choice to stay logged in, because Google does not send it back.
+ * <p>Also remembers what the login page sent with it, because Google does not send it back.
  */
 class GoogleLoginAttempts implements AuthorizationRequestRepository<OAuth2AuthorizationRequest> {
 
     private static final Duration TIME_TO_FINISH = Duration.ofMinutes(10);
 
     private static final String KEEP_LOGGED_IN = "keepLoggedIn";
-    private static final String CHOICE = GoogleLoginAttempts.class.getName() + "." + KEEP_LOGGED_IN;
+    private static final String NEXT = "next";
+    private static final List<String> CHOICES = List.of(KEEP_LOGGED_IN, NEXT);
 
     private final HttpSessionOAuth2AuthorizationRequestRepository attempts =
             new HttpSessionOAuth2AuthorizationRequestRepository();
 
     /** Only for the request in which the user comes back. */
     static boolean wantsToStayLoggedIn(HttpServletRequest request) {
-        return request.getAttribute(CHOICE) != null;
+        return "true".equals(request.getAttribute(savedName(KEEP_LOGGED_IN)));
+    }
+
+    /**
+     * The page that the user wanted to open, or null. Anyone can write this address, so never trust it.
+     *
+     * <p>When the login did not even start, it is still in the address of the request.
+     */
+    static String nextPage(HttpServletRequest request) {
+        return request.getAttribute(savedName(NEXT)) instanceof String next ? next : request.getParameter(NEXT);
     }
 
     @Override
@@ -47,9 +58,8 @@ class GoogleLoginAttempts implements AuthorizationRequestRepository<OAuth2Author
 
         attempts.saveAuthorizationRequest(attempt, request, response);
 
-        boolean keepLoggedIn = "true".equals(request.getParameter(KEEP_LOGGED_IN));
-        // Null removes the choice of an earlier try.
-        session.setAttribute(CHOICE, keepLoggedIn ? "true" : null);
+        // A choice that is missing removes the one of an earlier try.
+        CHOICES.forEach(choice -> session.setAttribute(savedName(choice), request.getParameter(choice)));
     }
 
     @Override
@@ -60,10 +70,17 @@ class GoogleLoginAttempts implements AuthorizationRequestRepository<OAuth2Author
 
         if (attempt != null) {
             HttpSession session = request.getSession();
-            request.setAttribute(CHOICE, session.getAttribute(CHOICE));
-            session.removeAttribute(CHOICE);
+
+            for (String choice : CHOICES) {
+                request.setAttribute(savedName(choice), session.getAttribute(savedName(choice)));
+                session.removeAttribute(savedName(choice));
+            }
         }
 
         return attempt;
+    }
+
+    private static String savedName(String choice) {
+        return GoogleLoginAttempts.class.getName() + "." + choice;
     }
 }

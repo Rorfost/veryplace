@@ -21,6 +21,8 @@ const nextConfig = (phase: string): NextConfig => ({
         phase === PHASE_DEVELOPMENT_SERVER
             ? ["dev.tsx", "tsx", "ts"]
             : ["tsx", "ts"],
+    // The build also writes it into the code of the server. See "login-state.ts".
+    env: { BACKEND_ADDRESS: backendAddress() },
     // Creates a small self-contained server for the Docker image.
     output: "standalone",
     // The rules for this repo are in the root AGENTS.md, so "next dev" must not create another one.

@@ -5,13 +5,13 @@ import Link from "next/link";
 import { cn } from "cn";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { ButtonLink } from "@/components/ui/button-link";
 import { chapters } from "./chapters";
+import { HeaderLinks } from "./header-links";
 import { HomeMenu } from "./home-menu";
 import { useCurrentChapter } from "./use-current-chapter";
 
 /** Stays at the top. A Coral ball marks the chapter that the user reads now. */
-export function HomeHeader() {
+export function HomeHeader({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
     const currentChapter = useCurrentChapter();
     const isScrolled = useSyncExternalStore(
         subscribeToScroll,
@@ -57,18 +57,8 @@ export function HomeHeader() {
 
             <ThemeToggle />
 
-            <ButtonLink
-                href="/login"
-                variant="ghost"
-                className="hidden sm:inline-flex"
-            >
-                Log in
-            </ButtonLink>
-            <ButtonLink href="/signup" className="hidden sm:inline-flex">
-                Create your account
-            </ButtonLink>
-
-            <HomeMenu />
+            <HeaderLinks isLoggedIn={isLoggedIn} />
+            <HomeMenu isLoggedIn={isLoggedIn} />
         </header>
     );
 }

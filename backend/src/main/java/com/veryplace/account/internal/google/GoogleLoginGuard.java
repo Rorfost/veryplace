@@ -29,14 +29,14 @@ class GoogleLoginGuard extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         if (!properties.isOn()) {
-            pages.openLogin(response, GoogleLoginProblem.GOOGLE_LOGIN_OFF);
+            pages.openLogin(response, GoogleLoginProblem.GOOGLE_LOGIN_OFF, GoogleLoginAttempts.nextPage(request));
             return;
         }
 
         boolean isCallback = request.getRequestURI().endsWith(GoogleLoginConfiguration.CALLBACK);
 
         if (!rateLimiter.tryOnce(isCallback ? CALLBACKS : STARTS, ClientAddress.of(request))) {
-            pages.openLogin(response, GoogleLoginProblem.TOO_MANY_REQUESTS);
+            pages.openLogin(response, GoogleLoginProblem.TOO_MANY_REQUESTS, GoogleLoginAttempts.nextPage(request));
             return;
         }
 

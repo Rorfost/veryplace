@@ -27,12 +27,16 @@ public class GoogleLoginContract {
             var start = new Operation()
                     .operationId("logInWithGoogle")
                     .summary("Log in with Google")
-                    .description("Open it as a page, with a normal link. Later the user comes back to \"/\","
-                            + " or to \"/login?error=...\" with a GoogleLoginProblem.")
+                    .description("Open it as a page, with a normal link. Later the user comes back to \"/login\"."
+                            + " If it did not work, the address has \"error\" with a GoogleLoginProblem.")
                     .addParametersItem(new QueryParameter()
                             .name("keepLoggedIn")
                             .description("Stay logged in for 30 days.")
                             .schema(new BooleanSchema()))
+                    .addParametersItem(new QueryParameter()
+                            .name("next")
+                            .description("The page to open after the login. \"/login\" gets it back and must check it.")
+                            .schema(new StringSchema()))
                     .responses(new ApiResponses()
                             .addApiResponse("302", new ApiResponse().description("Opens the login page of Google.")));
 

@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { MutationStatus } from "@tanstack/react-query";
 import { useForm, useWatch } from "react-hook-form";
 import { showServerError } from "@/lib/form-errors";
+import { openFreshPage } from "@/lib/fresh-page";
 import { AuthFrame } from "../auth-frame";
 import { CheckEmail } from "../check-email";
 import { FormHeading } from "../form-heading";
@@ -14,18 +14,20 @@ import { EmailAddress, textLink } from "../form-parts";
 import { LoginForm } from "./login-form";
 import { LockWall } from "../lock-wall";
 import { useLogin, useResendVerification } from "../mutations";
+import { START_PAGE } from "../next-page";
 import { emailSchema, loginSchema, type LoginValues } from "../schemas";
 
 /** Long enough to see that the lock opens. */
 const MILLISECONDS_BEFORE_LEAVING = 700;
 
 type LoginScreenProps = {
+    /** Opens after the login. "pageAfterLogin" has checked it. */
+    nextPage?: Promise<string>;
     /** Says why a login with Google did not work. */
     googleError?: React.ReactNode;
 };
 
-export function LoginScreen({ googleError }: LoginScreenProps) {
-    const router = useRouter();
+export function LoginScreen({ nextPage, googleError }: LoginScreenProps) {
     const login = useLogin();
     const sendLink = useResendVerification();
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -44,12 +46,12 @@ export function LoginScreen({ googleError }: LoginScreenProps) {
         }
 
         const timer = setTimeout(
-            () => router.push("/"),
+            async () => openFreshPage((await nextPage) ?? START_PAGE),
             MILLISECONDS_BEFORE_LEAVING,
         );
 
         return () => clearTimeout(timer);
-    }, [login.isSuccess, router]);
+    }, [login.isSuccess, nextPage]);
 
     const submit = form.handleSubmit((values) =>
         login.mutate(values, {
@@ -86,6 +88,7 @@ export function LoginScreen({ googleError }: LoginScreenProps) {
                     </FormHeading>
 
                     <LoginForm
+                        nextPage={nextPage}
                         form={form}
                         isPending={login.isPending}
                         isDone={login.isSuccess}

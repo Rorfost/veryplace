@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout and password reset, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset and reading the own account, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -74,6 +74,7 @@ account/
     ├── login/                   login with a password, logout
     ├── passwordreset/           forgotten password
     ├── google/                  login with Google, and its settings
+    ├── profile/                 the account of the user who is logged in
     ├── shared/                  password rules, input rules and email links for several features
     └── persistence/             all entities and repositories
 ```
@@ -125,7 +126,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 
 `GET /api/v1/csrf-token` also works today. It gives the browser its CSRF token.
 
-**Everything else is a thing.** All of these are **Planned**:
+**Everything else is a thing.** Only reading `/accounts/me` works today. The rest is **Planned**:
 
 | Address | What it is |
 |---|---|
@@ -142,7 +143,7 @@ frontend/src/
 ├── app/              pages and addresses only
 │   ├── (public)/     home page, shared links
 │   ├── (auth)/       login, sign-up, links from emails
-│   ├── (app)/        dashboard, notes, tasks, files
+│   ├── (app)/        every page that needs a login: dashboard, notes, tasks, files
 │   └── (admin)/      reports page
 ├── features/         screens and data code for each feature
 ├── components/       shared parts, such as the logo, the tiles and the theme button
@@ -150,17 +151,35 @@ frontend/src/
 ├── lib/              theme, API client and helpers
 ├── styles/           brand colors, blocks and movement
 ├── test/             helpers for tests
-└── proxy.ts          runs before every page and sets the rule for scripts
+└── proxy.ts          runs before every page: sets the rule for scripts, opens the login page
 ```
 
-Today `app/` has `(public)` with the home page, `(auth)` with the pages of an account, and `/design`, a page with all shared parts in every state. `(app)`, `(admin)` and the page for shared links are **Planned**. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page, `(auth)` with the pages of an account, `(app)` with a simple dashboard, and `/design`, a page with all shared parts in every state. The other pages of `(app)`, `(admin)` and the page for shared links are **Planned**. `/design` exists only while you develop. A production build does not contain it.
 
 ### Data from the API
 
 - The backend and the frontend share one **API contract**. A backend test makes `backend/openapi.json` from the code, and `lib/api-types.ts` is made from that file. `make api` updates both.
 - `lib/api-client.ts` sends every request. TypeScript checks the address and the fields with these types. It adds the CSRF token and turns every error into one `ApiError` with a message for the user.
 - Use it inside `useQuery` and `useMutation` from TanStack Query. They keep the loading, error and saved data for the screen.
-- It works only in the browser. Pages on the server do not load private data.
+- It works only in the browser. Pages on the server load no private data, with one exception: who is logged in (see the next part).
+
+### Pages that need a login
+
+Every page in `app/(app)` needs a login. The code for this is in `features/account/session`.
+
+| What happens | What the user sees |
+|---|---|
+| Nobody is logged in | The login page. After the login, the page that the user wanted |
+| The login ends while a page is open | A message on top of the page. The page stays, so the user can copy a text that was not saved |
+| The user logs out | The login page, in all open tabs of this browser |
+| Someone else logs in in another tab | The page loads again for that user |
+| The backend does not answer | "VeryPlace is not available", not the login page |
+
+- **The server decides.** `PrivatePages` asks the backend who the user is, before it sends anything of the page. This is only for the user. The backend still checks every request by itself.
+- **`proxy.ts` is only faster.** It opens the login page before the private page starts, when there is no login cookie. It also skips the login page for a user who is logged in.
+- **The browser keeps looking.** `LoginWatcher` asks again when the user comes back to the tab, and when any request gets the answer that the login has ended.
+- **After a login and a logout, the browser loads the page completely.** Next.js and TanStack Query keep pages and data in memory, and the next user must not see them.
+- **Only our own pages open after a login.** `pageAfterLogin` checks the address, and the backend gives it back only to our login page.
 
 ### Pages stay in memory
 
@@ -188,7 +207,7 @@ We start with ImageKit and plan to move to Cloudflare R2. To make this easy:
 | Too many requests | Rate limits on login, sharing and public pages |
 | Secrets | Stored in settings outside the code, never in Git |
 
-Login works with email and password, and with Google. The button for Google is **Planned**. The rest is **Planned** too, or works only in part. What works today, mostly in `common/internal/security` and `application.yaml`:
+Login works with email and password, and with Google. The rest is **Planned** too, or works only in part. What works today, mostly in `common/internal/security` and `application.yaml`:
 
 | Topic | Rule |
 |---|---|

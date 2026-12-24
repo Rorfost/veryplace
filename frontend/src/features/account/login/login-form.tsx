@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import { useResendVerification } from "../mutations";
 import type { LoginValues } from "../schemas";
 
 type LoginFormProps = {
+    nextPage?: Promise<string>;
     form: UseFormReturn<LoginValues>;
     isPending: boolean;
     isDone: boolean;
@@ -25,6 +27,7 @@ type LoginFormProps = {
 };
 
 export function LoginForm({
+    nextPage,
     form,
     isPending,
     isDone,
@@ -89,7 +92,9 @@ export function LoginForm({
             </Button>
 
             <OrLine />
-            <GoogleButton keepLoggedIn={keepLoggedIn} />
+            <Suspense fallback={<GoogleButton keepLoggedIn={keepLoggedIn} />}>
+                <GoogleButton keepLoggedIn={keepLoggedIn} nextPage={nextPage} />
+            </Suspense>
         </Form>
     );
 }

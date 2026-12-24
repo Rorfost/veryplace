@@ -31,17 +31,18 @@ class GoogleLoginResult implements AuthenticationSuccessHandler, AuthenticationF
             HttpServletRequest request, HttpServletResponse response, Authentication authentication)
             throws IOException {
 
+        String next = GoogleLoginAttempts.nextPage(request);
         UUID accountId;
 
         try {
             accountId = accounts.findOrCreateAccount(userFrom((OidcUser) authentication.getPrincipal()));
         } catch (GoogleLoginException exception) {
-            pages.openLogin(response, exception.getProblem());
+            pages.openLogin(response, exception.getProblem(), next);
             return;
         }
 
         sessions.start(accountId, GoogleLoginAttempts.wantsToStayLoggedIn(request), request, response);
-        pages.openHome(response);
+        pages.openAfterLogin(response, next);
     }
 
     @Override
@@ -49,12 +50,13 @@ class GoogleLoginResult implements AuthenticationSuccessHandler, AuthenticationF
             HttpServletRequest request, HttpServletResponse response, AuthenticationException exception)
             throws IOException {
 
+        String next = GoogleLoginAttempts.nextPage(request);
         String code = exception instanceof OAuth2AuthenticationException problem
                 ? problem.getError().getErrorCode()
                 : exception.getClass().getSimpleName();
 
         if (code.equals(OAuth2ErrorCodes.ACCESS_DENIED)) {
-            pages.openLogin(response, GoogleLoginProblem.GOOGLE_LOGIN_CANCELLED);
+            pages.openLogin(response, GoogleLoginProblem.GOOGLE_LOGIN_CANCELLED, next);
             return;
         }
 
@@ -62,7 +64,7 @@ class GoogleLoginResult implements AuthenticationSuccessHandler, AuthenticationF
         boolean isFromTheAddress = request.getParameter(OAuth2ParameterNames.ERROR) != null;
         log.warn("Google login failed, code={}", isFromTheAddress ? "sent by the browser" : code);
 
-        pages.openLogin(response, GoogleLoginProblem.GOOGLE_LOGIN_FAILED);
+        pages.openLogin(response, GoogleLoginProblem.GOOGLE_LOGIN_FAILED, next);
     }
 
     private static GoogleUser userFrom(OidcUser user) {

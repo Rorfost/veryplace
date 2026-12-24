@@ -36,6 +36,7 @@ import org.springdoc.core.customizers.OperationCustomizer;
 import org.springdoc.core.customizers.PropertyCustomizer;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 /** Adds to the API contract what springdoc cannot read from our controllers, mostly the errors. */
 @TestConfiguration(proxyBeanMethods = false)
@@ -46,7 +47,9 @@ class ApiContractConfiguration {
     // Notes from one step to a later one. The later step removes them.
     private static final String ERRORS_OF_THIS_ADDRESS = "x-errors";
     private static final String NOT_EMPTY = "x-not-empty";
+    private static final String LOGIN_NEEDED = "x-login-needed";
 
+    private static final ErrorAnswer UNAUTHORIZED = new ErrorAnswer(401, "UNAUTHORIZED", "Log in to continue.");
     private static final ErrorAnswer FORBIDDEN =
             new ErrorAnswer(403, "FORBIDDEN", "The CSRF token is missing or old, or the user may not do this.");
     private static final ErrorAnswer SERVER_ERROR =
@@ -57,10 +60,8 @@ class ApiContractConfiguration {
             new ErrorAnswer(400, "BAD_REQUEST", "We could not read the request. Check that it is valid JSON."),
             new ErrorAnswer(413, "REQUEST_TOO_LARGE", "This request is too large. Send less at once."));
 
-    /** No address of the contract has these yet, but the app can already get them. */
-    private static final List<ErrorAnswer> OTHER_ERRORS = List.of(
-            new ErrorAnswer(401, "UNAUTHORIZED", "Log in to continue."),
-            new ErrorAnswer(404, "NOT_FOUND", "This address does not exist."));
+    /** No address of the contract has it yet, but the app can already get it. */
+    private static final ErrorAnswer NOT_FOUND = new ErrorAnswer(404, "NOT_FOUND", "This address does not exist.");
 
     @Bean
     OpenAPI contract() {
@@ -113,6 +114,14 @@ class ApiContractConfiguration {
                         Stream.of(own.value()).map(ErrorAnswer::of).toList());
             }
 
+            // Only an address for users who are logged in asks for their ID.
+            boolean needsLogin = Stream.of(method.getMethodParameters())
+                    .anyMatch(parameter -> parameter.hasParameterAnnotation(AuthenticationPrincipal.class));
+
+            if (needsLogin) {
+                operation.addExtension(LOGIN_NEEDED, true);
+            }
+
             // Without tags, springdoc uses the names of our Java classes.
             return operation.tags(null);
         };
@@ -139,11 +148,21 @@ class ApiContractConfiguration {
         }
     }
 
+    /** Our answers always have all their fields. Without this, the frontend would have to check each one. */
+    @Bean
+    OpenApiCustomizer fieldsOfAnswers() {
+        return contract -> contract.getComponents().getSchemas().forEach((name, schema) -> {
+            if (name.endsWith("Response")) {
+                schema.setRequired(List.copyOf(schema.getProperties().keySet()));
+            }
+        });
+    }
+
     @Bean
     OpenApiCustomizer allErrors() {
         return contract -> {
             var codes = new TreeSet<String>();
-            OTHER_ERRORS.forEach(error -> codes.add(error.code()));
+            codes.add(NOT_FOUND.code());
 
             contract.getPaths()
                     .values()
@@ -162,6 +181,10 @@ class ApiContractConfiguration {
 
         if (operation.getRequestBody() != null) {
             errors.addAll(ERRORS_OF_A_BODY);
+        }
+
+        if (operation.getExtensions() != null && operation.getExtensions().remove(LOGIN_NEEDED) != null) {
+            errors.add(UNAUTHORIZED);
         }
 
         if (method != HttpMethod.GET) {

@@ -242,6 +242,10 @@ Never put private data, the wrong value or internal details in an error message.
 - Use Server Components by default. Add `"use client"` only when the browser must run the code.
 - Do not use `any`. Give data a real type.
 - Send every request with `api` from `src/lib/api-client.ts`, inside `useQuery` or `useMutation`. Do not call `fetch` yourself.
+- Put every page that needs a login in `src/app/(app)/`. That folder checks the login. Also add the new folder to `PRIVATE_PAGES` in `src/features/account/session/page-redirect.ts`. A test fails when you forget it.
+- Get the user who is logged in with `useAccount()`. Do not load the account again.
+- Load private data in the browser, never in a page on the server.
+- Use `openFreshPage` when a user logs in or out, so the browser forgets the data of the last user.
 - Build forms with React Hook Form and Zod, and with `Form` from `src/components/ui/form.tsx`. It keeps passwords out of the address on a slow connection. Put the rules in `schemas.ts` of the feature, and show errors of the backend with `showServerError`.
 - Show the `message` of an `ApiError` to the user. To react to one error, check its `code`.
 - When a page needs something from another website, such as an image, add only that address to the policy in `src/proxy.ts`. Never allow inline scripts.

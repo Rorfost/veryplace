@@ -1,14 +1,37 @@
+import { use } from "react";
 import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button-variants";
+import { START_PAGE } from "./next-page";
+
+type GoogleButtonProps = {
+    keepLoggedIn?: boolean;
+    /** Opens after the login. */
+    nextPage?: Promise<string>;
+};
 
 /**
  * Opens the login page of Google. It is a normal link, because the browser must leave our website.
  * Someone who has no account yet gets one.
  */
-export function GoogleButton({ keepLoggedIn }: { keepLoggedIn?: boolean }) {
+export function GoogleButton({ keepLoggedIn, nextPage }: GoogleButtonProps) {
+    const choices = new URLSearchParams();
+
+    if (keepLoggedIn) {
+        choices.set("keepLoggedIn", "true");
+    }
+
+    const next = nextPage && use(nextPage);
+
+    if (next && next !== START_PAGE) {
+        choices.set("next", next);
+    }
+
+    const address = "/api/v1/auth/google";
+    const query = choices.toString();
+
     return (
         <a
-            href={`/api/v1/auth/google${keepLoggedIn ? "?keepLoggedIn=true" : ""}`}
+            href={query ? `${address}?${query}` : address}
             className={cn(buttonVariants({ variant: "outline" }))}
         >
             <GoogleLogo />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, use, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { MenuIcon, XIcon } from "lucide-react";
 import { Logo } from "@/components/logo";
@@ -9,7 +9,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { chapters } from "./chapters";
 
 /** The menu for small screens. It fills the whole screen with large words. */
-export function HomeMenu() {
+export function HomeMenu({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
     const [isOpen, setIsOpen] = useState(false);
     const close = () => setIsOpen(false);
 
@@ -67,26 +67,54 @@ export function HomeMenu() {
                     </ul>
 
                     <div className="flex flex-col gap-2.5">
-                        <ButtonLink
-                            href="/signup"
-                            onClick={close}
-                            size="lg"
-                            className="bg-(--vp-cloud) text-brand not-data-disabled:hover:bg-(--vp-cloud)/90"
-                        >
-                            Create your account
-                        </ButtonLink>
-                        <ButtonLink
-                            href="/login"
-                            onClick={close}
-                            size="lg"
-                            variant="ghost"
-                            className="border-current/50 text-inherit not-data-disabled:hover:bg-(--vp-cloud)/15"
-                        >
-                            Log in
-                        </ButtonLink>
+                        <Suspense>
+                            <MenuLinks isLoggedIn={isLoggedIn} onOpen={close} />
+                        </Suspense>
                     </div>
                 </Dialog.Popup>
             </Dialog.Portal>
         </Dialog.Root>
+    );
+}
+
+const mainLink =
+    "bg-(--vp-cloud) text-brand not-data-disabled:hover:bg-(--vp-cloud)/90";
+
+type MenuLinksProps = { isLoggedIn: Promise<boolean>; onOpen: () => void };
+
+function MenuLinks({ isLoggedIn, onOpen }: MenuLinksProps) {
+    if (use(isLoggedIn)) {
+        return (
+            <ButtonLink
+                href="/dashboard"
+                onClick={onOpen}
+                size="lg"
+                className={mainLink}
+            >
+                Open VeryPlace
+            </ButtonLink>
+        );
+    }
+
+    return (
+        <>
+            <ButtonLink
+                href="/signup"
+                onClick={onOpen}
+                size="lg"
+                className={mainLink}
+            >
+                Create your account
+            </ButtonLink>
+            <ButtonLink
+                href="/login"
+                onClick={onOpen}
+                size="lg"
+                variant="ghost"
+                className="border-current/50 text-inherit not-data-disabled:hover:bg-(--vp-cloud)/15"
+            >
+                Log in
+            </ButtonLink>
+        </>
     );
 }
