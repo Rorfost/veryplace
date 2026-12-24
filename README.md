@@ -38,8 +38,8 @@ You only need Git and Docker for this.
 ```bash
 git clone https://github.com/Rorfost/veryplace.git
 cd veryplace
-cp .env.example .env
-docker compose --profile app up -d --build
+cp backend/.env.example backend/.env
+docker compose --env-file backend/.env --profile app up -d --build
 ```
 
 Open `http://localhost:3000`. The first build can take a few minutes.

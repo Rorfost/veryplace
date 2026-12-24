@@ -15,15 +15,15 @@ PNPM := corepack pnpm
 
 BACKEND := cd backend && $(MVNW)
 FRONTEND := cd frontend && $(PNPM)
-COMPOSE := docker compose
-APP := docker compose --profile app
+COMPOSE := docker compose --env-file backend/.env
+APP := $(COMPOSE) --profile app
 
 define HELP
 
 VeryPlace commands
 
 First time
-    make setup             create .env and install the frontend packages
+    make setup             create the .env files and install the frontend packages
 
 Run for daily work
     make dev               start the database, backend and frontend together
@@ -82,11 +82,11 @@ help:
 
 # ---- First time ----
 
-setup: .env install
+setup: backend/.env frontend/.env install
 
-# Runs only when .env does not exist, so it never replaces your settings.
-.env:
-	node -e "require('fs').copyFileSync('.env.example', '.env')"
+# Runs only when the file does not exist, so it never replaces your settings.
+backend/.env frontend/.env:
+	node -e "require('fs').copyFileSync('$@.example', '$@')"
 
 install:
 	$(FRONTEND) install
@@ -106,7 +106,7 @@ frontend:
 
 # ---- Database ----
 
-db: .env
+db: backend/.env
 	$(COMPOSE) up -d --wait postgres mailpit
 
 db-stop:
@@ -127,7 +127,7 @@ endif
 
 # ---- Whole app in Docker ----
 
-up: .env
+up: backend/.env
 	$(APP) up -d --build --wait
 
 down:
@@ -135,7 +135,7 @@ down:
 
 restart: down up
 
-images: .env
+images: backend/.env
 	$(APP) build
 
 ps:

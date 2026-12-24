@@ -5,7 +5,7 @@ on:
         branches: [main, development]
         paths: &docker-files
             - "docker-compose.yml"
-            - ".env.example"
+            - "backend/.env.example"
             - "**/Dockerfile"
             - "**/.dockerignore"
             - "backend/pom.xml"
@@ -31,10 +31,10 @@ jobs:
         timeout-minutes: 20
         steps:
             - uses: actions/checkout@v7
-            - run: cp .env.example .env
-            - run: docker compose --profile app up -d --build --wait
+            - run: cp backend/.env.example backend/.env
+            - run: docker compose --env-file backend/.env --profile app up -d --build --wait
             - name: Reach the backend through the frontend
               run: curl --fail --silent --show-error http://localhost:3000/api/v1/csrf-token
             - name: Show logs if it fails
               if: failure()
-              run: docker compose --profile app logs
+              run: docker compose --env-file backend/.env --profile app logs

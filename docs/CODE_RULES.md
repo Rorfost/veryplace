@@ -252,6 +252,7 @@ Never put private data, the wrong value or internal details in an error message.
 - Every new API address needs a login by default. To make one public, add it to `PUBLIC_POST_ADDRESSES` or `PUBLIC_ADDRESSES` in `SecurityConfiguration`, and add a test for it.
 - Every query for private data must filter by the owner.
 - Never put passwords, keys or tokens in the code, in logs or in Git.
+- Add every new setting to `backend/.env.example` or `frontend/.env.example`, with the value for development and for production.
 - Save passwords only as a hash (a one-way code that cannot be turned back).
 - Check every new password with `@ValidPassword` and the leaked-password check.
 - Check every email address with `@ValidEmail`.

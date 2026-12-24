@@ -31,15 +31,15 @@ corepack enable pnpm
     cd veryplace
     ```
 
-2. Create your settings file and install the frontend packages:
+2. Create your settings files and install the frontend packages:
 
     ```bash
     make setup
     ```
 
-3. Open the new `.env` file and change the password. Do this before you start the database for the first time.
+3. Open the new `backend/.env` file and change the password. Do this before you start the database for the first time.
 
-Without Make, copy `.env.example` to `.env`, then run `pnpm install` in `frontend/`.
+Without Make, copy `.env.example` to `.env` in `backend/` and in `frontend/`, then run `pnpm install` in `frontend/`.
 
 ## Daily Work
 
@@ -53,7 +53,7 @@ You can also start each part alone, in its own terminal:
 
 | Part | With Make | Without Make | Address |
 |---|---|---|---|
-| Database and test inbox | `make db` | `docker compose up -d` | `localhost:5432` and `http://localhost:8025` |
+| Database and test inbox | `make db` | `docker compose --env-file backend/.env up -d` | `localhost:5432` and `http://localhost:8025` |
 | Backend | `make backend` | `./mvnw spring-boot:run` in `backend/` | `http://localhost:8080` |
 | Frontend | `make frontend` | `pnpm dev` in `frontend/` | `http://localhost:3000` |
 
@@ -71,7 +71,7 @@ Use Chrome, Edge or Firefox for local work. Safari may refuse our secure cookies
 
 On your computer, no real email is sent. A test inbox called **Mailpit** catches every email. Read them at `http://localhost:8025`. The inbox is empty again after a restart.
 
-Links in emails start with `FRONTEND_ADDRESS` from `.env`. On the real site, set it to the address of the website. The page that opens the confirmation link is not built yet.
+Links in emails start with `FRONTEND_ADDRESS` from `backend/.env`. On the real site, set it to the address of the website. The page that opens the confirmation link is not built yet.
 
 ### Send Real Emails with Gmail
 
@@ -86,7 +86,7 @@ Use a separate Gmail account for the app, with 2-step verification. Gmail keeps 
 5. Open the [OAuth Playground](https://developers.google.com/oauthplayground). In its settings, choose "Use your own OAuth credentials" and enter the client ID and secret.
 6. Ask for the scope `https://www.googleapis.com/auth/gmail.send` and log in with the app's Gmail account. Google warns that the app is not verified. This is normal here, because it is your own app and your own account.
 7. Exchange the code for tokens and copy the **refresh token**.
-8. Fill in the settings, in `.env` or at your host:
+8. Fill in the settings, in `backend/.env` or at your host:
 
     ```
     EMAIL_PROVIDER=gmail
@@ -114,7 +114,7 @@ Use this to test the app in a way that is close to production:
 make up
 ```
 
-Without Make, run `docker compose --profile app up -d --build`.
+Without Make, run `docker compose --env-file backend/.env --profile app up -d --build`.
 
 Stop the backend and frontend in your terminals first, because they use the same ports.
 
@@ -143,21 +143,18 @@ GitHub runs the same checks after you push to `main` or `development`, and on pu
 
 ## Settings
 
-Docker and the backend both read the `.env` file in the repo root.
+Each app has its own settings file. The example next to it explains every setting and shows the value for your computer and for production.
 
-| Name | Meaning | Default |
+| File | Example | Who reads it |
 |---|---|---|
-| `POSTGRES_DB` | database name | `veryplace` |
-| `POSTGRES_USER` | database user | `veryplace` |
-| `POSTGRES_PASSWORD` | database password | none, you must set it |
-| `POSTGRES_PORT` | database port on your computer | `5432` |
-| `FORWARD_HEADERS_STRATEGY` | how the backend finds the address of a user. Use `native` only on the real site, behind a proxy | `none` |
+| `backend/.env` | [backend/.env.example](../backend/.env.example) | the backend, and Docker for the database and the test inbox |
+| `frontend/.env` | [frontend/.env.example](../frontend/.env.example) | the frontend, when you run it without Docker |
 
-The frontend has one setting. It does not read `.env` in the repo root, so set it at your host or in Docker:
+Docker Compose does not find `backend/.env` by itself. The `make` commands add `--env-file backend/.env` for you.
 
-| Name | Meaning | Default |
-|---|---|---|
-| `BACKEND_ADDRESS` | where the frontend finds the backend. It is saved during the build, so build again after a change | `http://localhost:8080` |
+When you add a setting, add it to the example of the app that reads it, with a comment, the value for development and the value for production. Never put a real password or key in an example.
+
+Never commit a `.env` file. On the real site, set the values at your host.
 
 ### Before the Real Site Opens
 
@@ -167,8 +164,6 @@ The rate limits need the real address of every user. Check these on the chosen h
 2. The host adds the user's address at the end of the `X-Forwarded-For` header, or replaces the header.
 3. Set `FORWARD_HEADERS_STRATEGY=native`.
 4. Send a request with a false `X-Forwarded-For` header and check that the limits still count your real address.
-
-Never commit `.env`. When you add a new setting, also add it to `.env.example` with a safe example value.
 
 ## Stop or Reset
 
@@ -184,17 +179,17 @@ Delete the local database and start again. **This removes all your local data:**
 make db-reset CONFIRM=yes
 ```
 
-Without Make, use `docker compose --profile app down`, and add `-v` to delete the data.
+Without Make, use `docker compose --env-file backend/.env --profile app down`, and add `-v` to delete the data.
 
 ## Common Problems
 
 | Problem | What to do |
 |---|---|
-| `Copy .env.example to .env first` | Create the `.env` file (step 2 of First Setup) |
+| `Copy backend/.env.example to backend/.env` or `couldn't find env file` | Create the `.env` files (step 2 of First Setup). Without Make, also add `--env-file backend/.env` to the command |
 | `failed to connect to the docker API` | Start Docker Desktop and wait until it is ready |
-| Port 5432 is already used | Change `POSTGRES_PORT` in `.env`, then run `docker compose up -d` again |
+| Port 5432 is already used | Change `POSTGRES_PORT` in `backend/.env`, then start the database again |
 | Port 8080 or 3000 is already used | Stop the other app that uses it |
-| Password error after you change `.env` | The old database keeps its old password. Change it back, or reset the database as shown above |
+| Password error after you change `backend/.env` | The old database keeps its old password. Change it back, or reset the database as shown above |
 | `Run 'mvn spotless:apply' to fix` or a Prettier warning | Run `make format` |
 | `pnpm: command not found` | Run `corepack enable pnpm` |
 | `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | A package is less than one day old. Use a slightly older version |
