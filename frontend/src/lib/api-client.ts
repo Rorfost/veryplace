@@ -193,14 +193,25 @@ async function toApiError(response: Response) {
     }
 
     const retryAfter = response.headers.get("Retry-After");
+    const message =
+        problem.code === "TOO_MANY_REQUESTS" && retryAfter
+            ? `Too many tries. Try again in ${toMinutes(Number(retryAfter))}.`
+            : problem.detail;
 
-    return new ApiError(problem.detail, {
+    return new ApiError(message, {
         status: response.status,
         code: problem.code,
         fieldErrors: problem.errors,
         errorId: problem.errorId,
         retryAfterSeconds: retryAfter ? Number(retryAfter) : undefined,
     });
+}
+
+/** Rounds up, so the user never comes back too early. */
+function toMinutes(seconds: number) {
+    const minutes = Math.ceil(seconds / 60);
+
+    return minutes === 1 ? "1 minute" : `${minutes} minutes`;
 }
 
 /** The answer did not come from our backend, for example because it is starting again. */

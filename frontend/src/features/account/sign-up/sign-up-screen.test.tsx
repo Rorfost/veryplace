@@ -185,3 +185,28 @@ test("too many tries show a message above the form", async () => {
         "Too many tries.",
     );
 });
+
+test("a long wait shows in minutes on the button", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    fakeBackend(
+        { status: 202 },
+        {
+            status: 429,
+            body: { code: "TOO_MANY_REQUESTS", detail: "Too many tries." },
+            headers: { "Retry-After": "1800" },
+        },
+    );
+    const user = openPage();
+
+    await signUp(user);
+    await screen.findByRole("heading", { name: "Check your email" });
+    act(() => vi.advanceTimersByTime(60_000));
+    await user.click(screen.getByRole("button", { name: "Send again" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Try again in 30 minutes.",
+    );
+    expect(
+        screen.getByRole("button", { name: "Send again in 30 min" }),
+    ).toBeDisabled();
+});

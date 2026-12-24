@@ -143,3 +143,66 @@ test("the choice to stay logged in also counts for Google", async () => {
         "/api/v1/auth/google?keepLoggedIn=true",
     );
 });
+
+test("a second try while the first one is running sends nothing", async () => {
+    const requests = fakeBackend("no answer yet");
+    const user = openPage();
+
+    await logIn(user);
+
+    const button = screen.getByRole("button", { name: "Log in" });
+    expect(button).toHaveAttribute("aria-busy", "true");
+
+    await user.click(button);
+    await user.type(screen.getByLabelText("Password"), "{Enter}");
+
+    expect(requests).toHaveLength(1);
+});
+
+test("after too many tries, the user sees how long to wait", async () => {
+    fakeBackend({
+        status: 429,
+        body: { code: "TOO_MANY_REQUESTS", detail: "Too many tries." },
+        headers: { "Retry-After": "840" },
+    });
+    const user = openPage();
+
+    await logIn(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Too many tries. Try again in 14 minutes.",
+    );
+    expect(push).not.toHaveBeenCalled();
+});
+
+test("without a connection, the user sees why and keeps the text", async () => {
+    fakeBackend("no connection");
+    const user = openPage();
+
+    await logIn(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Check your internet connection",
+    );
+    expect(screen.getByLabelText("Email")).toHaveValue("asha@example.com");
+    expect(screen.getByLabelText("Password")).toHaveValue("blue river");
+});
+
+test("when a new link is not possible yet, the message says when", async () => {
+    fakeBackend(emailNotConfirmed, {
+        status: 429,
+        body: { code: "TOO_MANY_REQUESTS", detail: "Too many tries." },
+        headers: { "Retry-After": "120" },
+    });
+    const user = openPage();
+
+    await logIn(user);
+    await user.click(
+        await screen.findByRole("button", { name: "Send a new link" }),
+    );
+
+    expect(
+        await screen.findByText("Too many tries. Try again in 2 minutes."),
+    ).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Log in" })).toBeVisible();
+});

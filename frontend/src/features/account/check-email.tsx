@@ -65,7 +65,7 @@ export function CheckEmail({
                     className="tabular-nums"
                 >
                     {secondsLeft > 0
-                        ? `Send again in ${secondsLeft} s`
+                        ? `Send again in ${toShortTime(secondsLeft)}`
                         : "Send again"}
                 </Button>
 
@@ -79,4 +79,8 @@ export function CheckEmail({
             </div>
         </>
     );
+}
+
+function toShortTime(seconds: number) {
+    return seconds > 60 ? `${Math.ceil(seconds / 60)} min` : `${seconds} s`;
 }

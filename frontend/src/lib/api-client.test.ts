@@ -208,18 +208,34 @@ describe("a request that fails", () => {
         ]);
     });
 
-    test("tells how long to wait after too many tries", async () => {
+    test.each([
+        { seconds: "1", wait: "1 minute" },
+        { seconds: "60", wait: "1 minute" },
+        { seconds: "61", wait: "2 minutes" },
+        { seconds: "900", wait: "15 minutes" },
+    ])("tells how long to wait: $seconds s", async ({ seconds, wait }) => {
         fetchMock.mockResolvedValue(
             json(
                 429,
                 { detail: "Too many tries.", code: "TOO_MANY_REQUESTS" },
-                { "Retry-After": "90" },
+                { "Retry-After": seconds },
             ),
         );
 
         const error = await errorOf(api.post("/auth/signup", {}));
 
-        expect(error.retryAfterSeconds).toBe(90);
+        expect(error.retryAfterSeconds).toBe(Number(seconds));
+        expect(error.message).toBe(`Too many tries. Try again in ${wait}.`);
+    });
+
+    test("without a time to wait, the message of the backend stays", async () => {
+        fetchMock.mockResolvedValue(
+            json(429, { detail: "Wait a bit.", code: "TOO_MANY_REQUESTS" }),
+        );
+
+        const error = await errorOf(api.post("/auth/signup", {}));
+
+        expect(error.message).toBe("Wait a bit.");
     });
 
     test("gives the ID of a mistake on our side", async () => {
