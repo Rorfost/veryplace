@@ -39,8 +39,9 @@ This file lists our important choices, in short form.
 | 25 | Shared parts and two themes | Accepted |
 | 26 | The browser reaches the backend through the frontend | Accepted |
 | 27 | A strict rule for scripts on every page | Accepted |
+| 28 | Login rules | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 27 were made on 2026-12-24.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 28 were made on 2026-12-24.
 
 ## Accepted
 
@@ -166,9 +167,9 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 27 were made on 2026-
 
 ### 20. Sessions in PostgreSQL
 
-- **What:** We save sessions in our own database, with Spring Session. The browser holds only a random session ID in a secure cookie. By default a user must log in again after closing the browser, or after 1 day without use. At login, a user can choose to stay logged in for 30 days (**Planned**).
+- **What:** We save sessions in our own database, with Spring Session. The browser holds only a random session ID in a secure cookie. By default a user must log in again after closing the browser, or after 1 day without use. At login, a user can choose to stay logged in for 30 days.
 - **Why:** We can end a session at once, for example when a phone is lost. Users stay logged in when we update the app, and more than one copy of the backend can run.
-- **How:** Spring Session stores them in the `spring_session` tables and deletes them when they expire.
+- **How:** Spring Session stores them in the `spring_session` tables and deletes them when they expire. A session holds only the account ID, as text, so an update of Spring cannot make it unreadable.
 - **Other options:** JWT, a signed token that holds the login itself (it keeps working until it expires, so we could not end it at once without extra code). Server memory (every update logs everyone out). Redis (faster, but one more service to run).
 
 ### 21. Sign-up and password rules
@@ -226,12 +227,20 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 27 were made on 2026-
 - **The cost:** The server makes every page when someone opens it, so we cannot store finished pages.
 - **Other options:** Allow all inline scripts (pages can be stored, but a hidden script would run too). Fixed codes made during the build (still an experiment in Next.js).
 
+### 28. Login rules
+
+- **What:** A wrong email and a wrong password get the same answer. Deleted accounts and accounts that only use Google get it too. Only a user with the right password sees that the email is not confirmed yet. We slow down wrong tries, but we never lock an account.
+- **Why:** Nobody can use login to find out who has an account. If we locked accounts, a stranger could lock out the owner by typing wrong passwords.
+- **How:** The password check always runs, also when there is no account, so the answer takes about the same time. One email can be tried 10 times in 15 minutes from one network (IP) address, and one address can try 100 times per hour. Correct logins count too. Every login gets a new session and a new CSRF token.
+- **Limits:** Someone with many network addresses gets more tries. A bot check or a second login step would help against that.
+- **Other options:** Say which part is wrong (easier for users, but anyone can test emails). Lock the account after some wrong tries (has the problem above).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 28. Short title
+### 29. Short title
 
 - **What:**
 - **Why:**

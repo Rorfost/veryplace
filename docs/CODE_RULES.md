@@ -192,7 +192,7 @@ Every error uses the standard "Problem Details" format (RFC 9457). `ApiException
 |---|---|
 | 400 | the input is wrong |
 | 401 | the user is not logged in |
-| 403 | the user is logged in, but may not do this |
+| 403 | the user may not do this, for example because the email is not confirmed |
 | 404 | the item does not exist, **or it belongs to another user** |
 | 409 | the request clashes with something, such as a name that is already used |
 | 413 | the request is too large |
@@ -250,7 +250,8 @@ Never put private data, the wrong value or internal details in an error message.
 
 - Check on the server that the user is allowed to do each action. Hiding a button is not enough.
 - Every new API address needs a login by default. To make one public, add it to `PUBLIC_POST_ADDRESSES` or `PUBLIC_ADDRESSES` in `SecurityConfiguration`, and add a test for it.
-- Every query for private data must filter by the owner.
+- Every query for private data must filter by the owner. A controller gets the ID of the logged-in account with `@AuthenticationPrincipal UUID accountId`. Never take it from the request.
+- Start and end every login with `LoginSessions`.
 - Never put passwords, keys or tokens in the code, in logs or in Git.
 - Add every new setting to `backend/.env.example` or `frontend/.env.example`, with the value for development and for production.
 - Save passwords only as a hash (a one-way code that cannot be turned back).

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.jayway.jsonpath.JsonPath;
 import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.common.ClientAddress;
+import com.veryplace.common.LoginSessions;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -32,12 +33,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -307,12 +305,12 @@ class SecurityConfigurationTests {
     @RestController
     static class TestController {
 
-        @PostMapping("/test/login")
-        void login(@RequestParam String user, HttpServletRequest request, HttpServletResponse response) {
-            var context = SecurityContextHolder.createEmptyContext();
-            context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(user, null, List.of()));
+        @Autowired
+        LoginSessions sessions;
 
-            new HttpSessionSecurityContextRepository().saveContext(context, request, response);
+        @PostMapping("/test/login")
+        void login(@RequestParam UUID user, HttpServletRequest request, HttpServletResponse response) {
+            sessions.start(user, false, request, response);
         }
 
         @GetMapping("/test/address")

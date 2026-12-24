@@ -63,7 +63,7 @@ To check that the backend is running, open `http://localhost:8080/actuator/healt
 
 The website sends its requests to `http://localhost:3000/api/...`, and the frontend passes them on to the backend. If the backend is not running, these requests fail with 500.
 
-Other backend addresses answer with 401, which means "log in first". This is normal, because login is not built yet.
+Other backend addresses answer with 401, which means "log in first". This is normal.
 
 Use Chrome, Edge or Firefox for local work. Safari may refuse our secure cookies on `http://localhost`.
 

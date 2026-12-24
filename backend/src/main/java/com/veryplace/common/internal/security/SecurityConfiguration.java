@@ -10,8 +10,10 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
+import org.springframework.session.web.http.CookieSerializer;
 
-/** The security rules for every request. The session cookie is set up in {@code application.yaml}. */
+/** The security rules for every request. See {@link SessionCookie} for the login cookie. */
 @Configuration(proxyBeanMethods = false)
 class SecurityConfiguration {
 
@@ -20,24 +22,29 @@ class SecurityConfiguration {
 
     /** Public only for POST, such as signing up. The other methods of these addresses stay locked. */
     private static final String[] PUBLIC_POST_ADDRESSES = {
-        "/api/v1/accounts", "/api/v1/email-verifications", "/api/v1/email-verifications/confirm"
+        "/api/v1/accounts", "/api/v1/email-verifications", "/api/v1/email-verifications/confirm", "/api/v1/sessions"
     };
+
+    /** Public, so a user whose login already ended can still press "Log out". */
+    private static final String LOG_OUT_ADDRESS = "/api/v1/sessions/current";
 
     /** The API sends only data, so a browser must not load or run anything from an answer. */
     private static final String CONTENT_POLICY = "default-src 'none'; frame-ancestors 'none'";
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, CsrfTokenRepository csrfTokens) {
         http.authorizeHttpRequests(requests -> {
             // Lets the server show an error. The request itself was already checked.
             requests.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
 
             requests.requestMatchers(PUBLIC_ADDRESSES).permitAll();
             requests.requestMatchers(HttpMethod.POST, PUBLIC_POST_ADDRESSES).permitAll();
+            requests.requestMatchers(HttpMethod.DELETE, LOG_OUT_ADDRESS).permitAll();
             requests.anyRequest().authenticated();
         });
 
-        http.csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokenRepository()));
+        http.csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokens));
+        http.securityContext(context -> context.securityContextRepository(new AccountIdSecurityContextRepository()));
         http.headers(headers -> headers.contentSecurityPolicy(policy -> policy.policyDirectives(CONTENT_POLICY)));
         http.exceptionHandling(errors -> errors.authenticationEntryPoint(unauthorized()));
 
@@ -48,8 +55,14 @@ class SecurityConfiguration {
         return http.build();
     }
 
-    // Our frontend must read this cookie to send the token back in the X-XSRF-TOKEN header.
-    private static CookieCsrfTokenRepository csrfTokenRepository() {
+    @Bean
+    CookieSerializer sessionCookie() {
+        return new SessionCookie();
+    }
+
+    /** Our frontend must read this cookie to send the token back in the X-XSRF-TOKEN header. */
+    @Bean
+    CsrfTokenRepository csrfTokenRepository() {
         CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
         repository.setCookieCustomizer(cookie -> cookie.secure(true).sameSite("Lax"));
 

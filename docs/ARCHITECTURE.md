@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the shared parts, the two themes and the API client, the `account` module with sign-up and email confirmation, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, confirmation links, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login and logout, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, confirmation links, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -124,12 +124,12 @@ We start with ImageKit and plan to move to Cloudflare R2. To make this easy:
 | Too many requests | Rate limits on login, sharing and public pages |
 | Secrets | Stored in settings outside the code, never in Git |
 
-All of these are **Planned**. What works today, mostly in `SecurityConfiguration` and `application.yaml`:
+Login with email and password works. The rest is **Planned**, or works only in part. What works today, mostly in `common/internal/security` and `application.yaml`:
 
 | Topic | Rule |
 |---|---|
 | Access | Every address needs a login, unless it is in the list of public addresses |
-| Session | Saved in PostgreSQL. The browser holds only its ID, in a cookie that JavaScript cannot read. It ends when the browser closes, or after 1 day without use |
+| Session | Saved in PostgreSQL. The browser holds only its ID, in a cookie that JavaScript cannot read. It ends when the browser closes, or after 1 day without use. A user can choose to stay logged in for 30 days |
 | Requests from other websites (CSRF) | Every change needs the token from the `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header |
 | Other websites that read our API (CORS) | Not allowed |
 | Headers | No caching, no showing in frames, no guessing of file types |
