@@ -43,6 +43,7 @@ services:
             MAIL_HOST: mailpit
             MAIL_PORT: 1025
             FRONTEND_ADDRESS: ${FRONTEND_ADDRESS:-http://localhost:3000}
+            FORWARD_HEADERS_STRATEGY: ${FORWARD_HEADERS_STRATEGY:-none}
         ports:
             - "127.0.0.1:8080:8080"
         depends_on:
@@ -59,7 +60,10 @@ services:
 
     frontend:
         profiles: ["app"]
-        build: ./frontend
+        build:
+            context: ./frontend
+            args:
+                BACKEND_ADDRESS: http://backend:8080
         ports:
             - "127.0.0.1:3000:3000"
         depends_on:

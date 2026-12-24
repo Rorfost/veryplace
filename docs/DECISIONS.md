@@ -37,8 +37,10 @@ This file lists our important choices, in short form.
 | 23 | Confirm the email with a link and the password | Accepted |
 | 24 | Rate limits in PostgreSQL | Accepted |
 | 25 | Shared parts and two themes | Accepted |
+| 26 | The browser reaches the backend through the frontend | Accepted |
+| 27 | A strict rule for scripts on every page | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decision 25 was made on 2026-12-24.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 27 were made on 2026-12-24.
 
 ## Accepted
 
@@ -207,12 +209,29 @@ Decisions 1 to 24 were made on 2026-12-23. Decision 25 was made on 2026-12-24.
 - **Animations:** Simple ones use only CSS. We add the Motion library when a screen needs more.
 - **Other options:** The `next-themes` library (does more than we need).
 
+### 26. The browser reaches the backend through the frontend
+
+- **What:** The browser sends every request to the frontend. Next.js passes requests that start with `/api/` on to the backend. Pages load and change data with one API client and TanStack Query.
+- **Why:** Our login cookie and the CSRF token work only when the pages and the API have the same address. This also works with every host and without our own domain.
+- **How:** The rule is in `next.config.ts`. `BACKEND_ADDRESS` says where the backend is, and it is saved when the frontend is built. `src/lib/api-client.ts` sends the requests. A failed read is tried again two times, a change never.
+- **User address:** The backend sees only the address of the frontend, so all users would share one rate limit. On the real site, `FORWARD_HEADERS_STRATEGY=native` makes the backend read the real address from the `X-Forwarded-For` header. This is safe only when the host adds the address itself and nobody can reach the backend directly. We must test it on the chosen host before launch.
+- **Limits:** Next.js cuts requests at 10 MB. JSON has a limit of 1 MB, but file uploads need another way or a higher limit.
+- **Other options:** The browser calls the backend directly (our cookies would need weaker rules). A separate proxy server such as Caddy (one more thing to run, but we can add it later without changing the pages).
+
+### 27. A strict rule for scripts on every page
+
+- **What:** Every page has a Content Security Policy. It tells the browser to run only our own scripts and to load nothing from other websites.
+- **Why:** Notes and shared text come from users. If someone hides a script in them, the browser refuses to run it.
+- **How:** `src/proxy.ts` makes a new random code (a nonce) for every visit, and only scripts with this code run. Inline styles are allowed, because dialogs need them.
+- **The cost:** The server makes every page when someone opens it, so we cannot store finished pages.
+- **Other options:** Allow all inline scripts (pages can be stored, but a hidden script would run too). Fixed codes made during the build (still an experiment in Next.js).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 26. Short title
+### 28. Short title
 
 - **What:**
 - **Why:**

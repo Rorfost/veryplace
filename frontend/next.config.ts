@@ -10,6 +10,10 @@ const securityHeaders = [
     { key: "X-Frame-Options", value: "DENY" },
 ];
 
+// Fixed when the app is built. See "Settings" in docs/SETUP.md.
+const backendAddress = () =>
+    process.env.BACKEND_ADDRESS ?? "http://localhost:8080";
+
 const nextConfig = (phase: string): NextConfig => ({
     // A file such as "page.dev.tsx" is a page only while "next dev" runs. A production build does
     // not see it, so the address does not exist on the real site.
@@ -26,6 +30,14 @@ const nextConfig = (phase: string): NextConfig => ({
     },
     poweredByHeader: false,
     headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+    // The browser talks only to this app, and this app passes API requests on to the backend. Our
+    // secure cookies need one address for both.
+    rewrites: async () => [
+        {
+            source: "/api/:path*",
+            destination: `${backendAddress()}/api/:path*`,
+        },
+    ],
     cacheComponents: true,
     partialPrefetching: true,
     turbopack: {

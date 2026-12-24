@@ -61,6 +61,8 @@ Run `make` alone to see every command.
 
 To check that the backend is running, open `http://localhost:8080/actuator/health`. It should show `"status":"UP"`.
 
+The website sends its requests to `http://localhost:3000/api/...`, and the frontend passes them on to the backend. If the backend is not running, these requests fail with 500.
+
 Other backend addresses answer with 401, which means "log in first". This is normal, because login is not built yet.
 
 Use Chrome, Edge or Firefox for local work. Safari may refuse our secure cookies on `http://localhost`.
@@ -149,6 +151,22 @@ Docker and the backend both read the `.env` file in the repo root.
 | `POSTGRES_USER` | database user | `veryplace` |
 | `POSTGRES_PASSWORD` | database password | none, you must set it |
 | `POSTGRES_PORT` | database port on your computer | `5432` |
+| `FORWARD_HEADERS_STRATEGY` | how the backend finds the address of a user. Use `native` only on the real site, behind a proxy | `none` |
+
+The frontend has one setting. It does not read `.env` in the repo root, so set it at your host or in Docker:
+
+| Name | Meaning | Default |
+|---|---|---|
+| `BACKEND_ADDRESS` | where the frontend finds the backend. It is saved during the build, so build again after a change | `http://localhost:8080` |
+
+### Before the Real Site Opens
+
+The rate limits need the real address of every user. Check these on the chosen host:
+
+1. Nobody can reach the backend directly, only through the frontend.
+2. The host adds the user's address at the end of the `X-Forwarded-For` header, or replaces the header.
+3. Set `FORWARD_HEADERS_STRATEGY=native`.
+4. Send a request with a false `X-Forwarded-For` header and check that the limits still count your real address.
 
 Never commit `.env`. When you add a new setting, also add it to `.env.example` with a safe example value.
 

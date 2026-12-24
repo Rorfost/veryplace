@@ -232,6 +232,9 @@ Never put private data, the wrong value or internal details in an error message.
 - To add a new basic part, start from shadcn/ui (`pnpm dlx shadcn add <name>`). Then give it our look and add it to `/design`.
 - Use Server Components by default. Add `"use client"` only when the browser must run the code.
 - Do not use `any`. Give data a real type.
+- Send every request with `api` from `src/lib/api-client.ts`, inside `useQuery` or `useMutation`. Do not call `fetch` yourself.
+- Show the `message` of an `ApiError` to the user. To react to one error, check its `code`.
+- When a page needs something from another website, such as an image, add only that address to the policy in `src/proxy.ts`. Never allow inline scripts.
 - Use the color names from `src/app/globals.css`, such as `bg-primary` or `text-muted-foreground`. Do not write color codes inside components, and do not use `dark:` for colors. The names already change with the theme.
 - Check every screen in the light and the dark theme.
 - Make everything that people tap at least 44 px high.

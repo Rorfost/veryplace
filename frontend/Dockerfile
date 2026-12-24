@@ -6,6 +6,8 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # Keeps downloaded packages, so later builds do not download them again.
 RUN --mount=type=cache,target=/pnpm-store pnpm install --frozen-lockfile --store-dir /pnpm-store
 COPY . .
+# Where the server finds the backend. The build saves it, so it cannot change later.
+ARG BACKEND_ADDRESS=http://localhost:8080
 RUN pnpm build
 
 FROM node:24-alpine

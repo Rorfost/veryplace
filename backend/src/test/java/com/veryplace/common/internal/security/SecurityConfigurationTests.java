@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
 import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.common.ClientAddress;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -142,6 +143,27 @@ class SecurityConfigurationTests {
     }
 
     @Test
+    void givesAVisitorTheFirstCsrfToken() throws Exception {
+        var response = get("/api/v1/csrf-token");
+        var csrf = cookie(response, CSRF_COOKIE);
+        var token = csrf.substring(csrf.indexOf('=') + 1);
+
+        assertThat(response.statusCode()).isEqualTo(204);
+        assertThat(response.body()).isEmpty();
+
+        // The answer is "not valid" and not "forbidden", so the token was accepted.
+        var signUp = post("/api/v1/accounts", "Cookie", csrf, "X-XSRF-TOKEN", token);
+        assertThat(signUp.statusCode()).isNotEqualTo(403);
+    }
+
+    @Test
+    void believesNobodyAboutTheirAddressByDefault() throws Exception {
+        var response = get("/test/address", "Cookie", login(), "X-Forwarded-For", "203.0.113.5");
+
+        assertThat(response.body()).isEqualTo("127.0.0.1");
+    }
+
+    @Test
     void refusesOtherWebsites() throws Exception {
         var session = login();
         var origin = "https://other-website.example";
@@ -245,7 +267,7 @@ class SecurityConfigurationTests {
     }
 
     private HttpResponse<String> send(String method, String path, String... headers) throws Exception {
-        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
                 .method(method, BodyPublishers.noBody());
 
         if (headers.length > 0) {
@@ -291,6 +313,11 @@ class SecurityConfigurationTests {
             context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(user, null, List.of()));
 
             new HttpSessionSecurityContextRepository().saveContext(context, request, response);
+        }
+
+        @GetMapping("/test/address")
+        String address(HttpServletRequest request) {
+            return ClientAddress.of(request);
         }
 
         @GetMapping("/test/notes")

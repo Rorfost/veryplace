@@ -2,21 +2,21 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the shared parts and the two themes, the `account` module with sign-up and email confirmation, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, confirmation links, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the shared parts, the two themes and the API client, the `account` module with sign-up and email confirmation, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, confirmation links, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
 ```mermaid
 flowchart LR
     User([User]) --> FE[Frontend<br>Next.js]
-    FE -->|REST API| BE[Backend<br>Spring Boot]
+    FE -->|passes /api on| BE[Backend<br>Spring Boot]
     BE --> DB[(PostgreSQL)]
     BE --> PW[Leaked passwords<br>Have I Been Pwned]
     BE -.->|Planned| ST[File storage<br>ImageKit]
     BE --> EM[Email<br>Gmail API]
 ```
 
-- The **frontend** shows the screens. It gets all data from the backend API.
+- The **frontend** shows the screens. It gets all data from the backend API. The browser talks only to the frontend, and the frontend passes every address that starts with `/api/` on to the backend.
 - The **backend** holds all business rules and security checks.
 - **PostgreSQL** stores the data. Later it will also handle search and background jobs.
 - **Outside services** store files, send emails and tell us when a password was leaked.
@@ -90,10 +90,17 @@ frontend/src/
 ├── components/       shared parts, such as the logo and the theme picker
 │   └── ui/           buttons, inputs, dialogs, messages and progress
 ├── lib/              theme, API client and helpers
-└── styles/           global styles with the brand colors
+├── styles/           global styles with the brand colors
+└── proxy.ts          runs before every page and sets the rule for scripts
 ```
 
-The groups in `app/` and the API client are **Planned**. Today `app/` has the home page and `/design`, a page with all shared parts in every state. `/design` exists only while you develop. A production build does not contain it.
+The groups in `app/` are **Planned**. Today `app/` has the home page and `/design`, a page with all shared parts in every state. `/design` exists only while you develop. A production build does not contain it.
+
+### Data from the API
+
+- `lib/api-client.ts` sends every request. It adds the CSRF token and turns every error into one `ApiError` with a message for the user.
+- Use it inside `useQuery` and `useMutation` from TanStack Query. They keep the loading, error and saved data for the screen.
+- It works only in the browser. Pages on the server do not load private data.
 
 ## File Storage (Planned)
 
@@ -128,6 +135,8 @@ All of these are **Planned**. What works today, mostly in `SecurityConfiguration
 | Headers | No caching, no showing in frames, no guessing of file types |
 | Too many requests | Each module sets its own limits with `RateLimiter`. The numbers are in PostgreSQL, so all copies of the backend share them |
 | Large requests | JSON can have up to 1 MB |
+| Scripts on our pages | Only our own scripts run, and pages load nothing from other websites (`frontend/src/proxy.ts`) |
+| Address of the user | The address of the connection. Behind a host, `FORWARD_HEADERS_STRATEGY=native` reads it from the proxy |
 
 ## Ready for Growth
 
@@ -157,7 +166,6 @@ All of these are **Planned**. What works today, mostly in `SecurityConfiguration
 ## Not Decided Yet
 
 - The detailed database design
-- How the browser reaches the backend in production (directly, or through the frontend)
 - Where we host the app
 
 The reasons for our choices are in [DECISIONS.md](DECISIONS.md).

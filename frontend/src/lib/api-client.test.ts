@@ -1,0 +1,221 @@
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { api, ApiError } from "./api-client";
+
+const fetchMock = vi.fn<typeof fetch>();
+
+function json(status: number, body: unknown, headers?: HeadersInit) {
+    return new Response(JSON.stringify(body), { status, headers });
+}
+
+function setCsrfCookie(value: string) {
+    document.cookie = `XSRF-TOKEN=${value}; path=/`;
+}
+
+function removeCsrfCookie() {
+    document.cookie = "XSRF-TOKEN=; path=/; max-age=0";
+}
+
+/** The requests that were sent, such as "POST /api/v1/notes". */
+function sentRequests() {
+    return fetchMock.mock.calls.map(
+        ([address, options]) => `${options?.method} ${address}`,
+    );
+}
+
+function sentHeaders(call = 0) {
+    return new Headers(fetchMock.mock.calls[call][1]?.headers);
+}
+
+async function errorOf(request: Promise<unknown>): Promise<ApiError> {
+    const error = await request.catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(ApiError);
+
+    return error as ApiError;
+}
+
+beforeEach(() => {
+    fetchMock.mockReset();
+    vi.stubGlobal("fetch", fetchMock);
+    setCsrfCookie("token-1");
+});
+
+describe("a request that works", () => {
+    test("reads data from the API", async () => {
+        fetchMock.mockResolvedValue(json(200, { title: "Milk" }));
+
+        await expect(api.get("/notes/1")).resolves.toEqual({ title: "Milk" });
+        expect(sentRequests()).toEqual(["GET /api/v1/notes/1"]);
+    });
+
+    test("sends data as JSON", async () => {
+        fetchMock.mockResolvedValue(json(201, { id: "1" }));
+
+        await api.post("/notes", { title: "Milk" });
+
+        expect(sentRequests()).toEqual(["POST /api/v1/notes"]);
+        expect(sentHeaders().get("Content-Type")).toBe("application/json");
+        expect(fetchMock.mock.calls[0][1]?.body).toBe('{"title":"Milk"}');
+    });
+
+    test.each([202, 204])("accepts an empty answer (%i)", async (status) => {
+        fetchMock.mockResolvedValue(new Response(null, { status }));
+
+        await expect(api.delete("/notes/1")).resolves.toBeUndefined();
+    });
+});
+
+describe("the CSRF token", () => {
+    test.each([
+        ["POST", () => api.post("/notes", {})],
+        ["PATCH", () => api.patch("/notes/1", {})],
+        ["DELETE", () => api.delete("/notes/1")],
+    ])("goes back with every change (%s)", async (_, change) => {
+        fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+
+        await change();
+
+        expect(sentHeaders().get("X-XSRF-TOKEN")).toBe("token-1");
+    });
+
+    test("is not sent when we only read", async () => {
+        fetchMock.mockResolvedValue(json(200, {}));
+
+        await api.get("/notes");
+
+        expect(sentHeaders().has("X-XSRF-TOKEN")).toBe(false);
+    });
+
+    test("is asked for once when it is missing, also for two changes at the same time", async () => {
+        removeCsrfCookie();
+
+        fetchMock.mockImplementation(async (address) => {
+            if (address === "/api/v1/csrf-token") {
+                // The cookie arrives later, so the second change starts without it.
+                await Promise.resolve();
+                setCsrfCookie("token-2");
+            }
+
+            return new Response(null, { status: 204 });
+        });
+
+        await Promise.all([api.post("/notes", {}), api.post("/tasks", {})]);
+
+        const [first, ...changes] = sentRequests();
+
+        expect(first).toBe("GET /api/v1/csrf-token");
+        expect(changes.sort()).toEqual([
+            "POST /api/v1/notes",
+            "POST /api/v1/tasks",
+        ]);
+        expect(sentHeaders(1).get("X-XSRF-TOKEN")).toBe("token-2");
+        expect(sentHeaders(2).get("X-XSRF-TOKEN")).toBe("token-2");
+    });
+
+    test("is asked for again after a try that failed", async () => {
+        removeCsrfCookie();
+        fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+
+        await errorOf(api.post("/notes", {}));
+
+        fetchMock.mockImplementation(async () => {
+            setCsrfCookie("token-3");
+
+            return new Response(null, { status: 204 });
+        });
+
+        fetchMock.mockClear();
+        await api.post("/notes", {});
+
+        expect(sentRequests()).toEqual([
+            "GET /api/v1/csrf-token",
+            "POST /api/v1/notes",
+        ]);
+        expect(sentHeaders(1).get("X-XSRF-TOKEN")).toBe("token-3");
+    });
+});
+
+describe("a request that fails", () => {
+    test("gives the message, the code and the wrong fields", async () => {
+        fetchMock.mockResolvedValue(
+            json(400, {
+                detail: "Some fields are not correct.",
+                code: "VALIDATION_FAILED",
+                errors: [{ field: "title", message: "must not be blank" }],
+            }),
+        );
+
+        const error = await errorOf(api.post("/notes", {}));
+
+        expect(error.message).toBe("Some fields are not correct.");
+        expect(error.status).toBe(400);
+        expect(error.code).toBe("VALIDATION_FAILED");
+        expect(error.fieldErrors).toEqual([
+            { field: "title", message: "must not be blank" },
+        ]);
+    });
+
+    test("tells how long to wait after too many tries", async () => {
+        fetchMock.mockResolvedValue(
+            json(
+                429,
+                { detail: "Too many tries.", code: "TOO_MANY_REQUESTS" },
+                { "Retry-After": "90" },
+            ),
+        );
+
+        const error = await errorOf(api.post("/accounts", {}));
+
+        expect(error.retryAfterSeconds).toBe(90);
+    });
+
+    test("gives the ID of a mistake on our side", async () => {
+        fetchMock.mockResolvedValue(
+            json(500, {
+                detail: "Something went wrong.",
+                code: "INTERNAL_SERVER_ERROR",
+                errorId: "abc",
+            }),
+        );
+
+        expect((await errorOf(api.get("/notes"))).errorId).toBe("abc");
+    });
+
+    // The frontend answers with plain text when it cannot reach the backend.
+    test.each([
+        ["plain text", "Internal Server Error", 500],
+        ["a web page", "<html></html>", 502],
+        ["JSON that is not our error format", '"broken"', 503],
+        ["a broken answer to a request that worked", "<html></html>", 200],
+    ])("explains %s", async (_, body, status) => {
+        fetchMock.mockResolvedValue(new Response(body, { status }));
+
+        const error = await errorOf(api.get("/notes"));
+
+        expect(error.code).toBe("SERVER_UNAVAILABLE");
+        expect(error.message).toBe(
+            "VeryPlace is not available right now. Try again in a few minutes.",
+        );
+    });
+
+    test("explains a missing connection", async () => {
+        fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+
+        const error = await errorOf(api.get("/notes"));
+
+        expect(error.code).toBe("NO_CONNECTION");
+        expect(error.message).toBe(
+            "We could not reach VeryPlace. Check your internet connection and try again.",
+        );
+    });
+
+    test("a cancelled request is not shown as a missing connection", async () => {
+        const cancelled = new DOMException("Cancelled", "AbortError");
+        fetchMock.mockRejectedValue(cancelled);
+
+        const controller = new AbortController();
+        const request = api.get("/notes", { signal: controller.signal });
+
+        await expect(request).rejects.toBe(cancelled);
+        expect(fetchMock.mock.calls[0][1]?.signal).toBe(controller.signal);
+    });
+});

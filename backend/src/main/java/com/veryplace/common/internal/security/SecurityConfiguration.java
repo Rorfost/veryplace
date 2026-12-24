@@ -16,7 +16,7 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 class SecurityConfiguration {
 
     /** Anyone can open these without a login. Every other address stays locked, also when we forget to add it here. */
-    private static final String[] PUBLIC_ADDRESSES = {"/actuator/health/**"};
+    private static final String[] PUBLIC_ADDRESSES = {"/actuator/health/**", "/api/v1/csrf-token"};
 
     /** Public only for POST, such as signing up. The other methods of these addresses stay locked. */
     private static final String[] PUBLIC_POST_ADDRESSES = {

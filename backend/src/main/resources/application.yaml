@@ -60,6 +60,11 @@ management:
             enabled: false
 
 server:
+    # Off by default, because anyone can write a false address into the X-Forwarded-For header. Use
+    # "native" on the real site, where every request comes through a proxy. The server then believes the
+    # header only when the connection comes from a private network.
+    forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
+
     servlet:
         session:
             cookie:
