@@ -189,10 +189,10 @@ Every page in `app/(app)` needs a login. The code for this is in `features/accou
 |---|---|
 | Desktop, from 1024 px | On the left, with large words |
 | Tablet, from 768 px | On the left and narrow, with an icon above each word |
-| Phone | A bar at the bottom with the first 4 pages. "Menu" opens a full page with all pages, the theme and the logout |
+| Phone | A bar at the bottom with the first 4 pages. "Menu" opens a full page with all pages, the profile, the theme and the logout |
 
 - All menus use one list, `menu-pages.ts`.
-- The menu on the left ends with the user menu: name, email, theme and logout.
+- The menu on the left ends with the user menu: name, email, profile, theme and logout.
 - The layout stays while the user moves between pages. Only the part inside `<main>` changes.
 
 When a page cannot open, the user sees a `Message` in its place:

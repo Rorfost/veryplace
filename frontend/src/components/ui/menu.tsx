@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { cn } from "cn";
 import { SwitchMark } from "@/components/ui/switch-mark";
@@ -57,6 +58,23 @@ function MenuItem({ className, ...props }: MenuPrimitive.Item.Props) {
     );
 }
 
+/** Opens another page and closes the menu. */
+function MenuLinkItem({
+    className,
+    href,
+    ...props
+}: Omit<MenuPrimitive.LinkItem.Props, "render"> & { href: string }) {
+    return (
+        <MenuPrimitive.LinkItem
+            data-slot="menu-link-item"
+            closeOnClick
+            render={<Link href={href} />}
+            className={cn(menuItem, className)}
+            {...props}
+        />
+    );
+}
+
 /** Turns something on and off. The menu stays open, so the user sees the change. */
 function MenuSwitchItem({
     className,
@@ -93,6 +111,7 @@ export {
     Menu,
     MenuContent,
     MenuItem,
+    MenuLinkItem,
     MenuSeparator,
     MenuSwitchItem,
     MenuTrigger,

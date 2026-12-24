@@ -1,11 +1,14 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError } from "@/lib/api-client";
+import { ACCOUNT_KEY } from "@/lib/query-client";
 import type {
     ConfirmEmailValues,
     LoginValues,
+    ProfileValues,
     ResetPasswordValues,
     SignUpValues,
 } from "./schemas";
+import type { Account } from "./session/login-state";
 
 /** TanStack Query keeps what was sent for five minutes. A password must not stay that long. */
 const FORGET_AT_ONCE = 0;
@@ -55,4 +58,19 @@ export function useResetPassword() {
             mutationFn: (values) => api.post("/auth/reset-password", values),
         },
     );
+}
+
+/** Changes the account of the user who is logged in. The whole app shows the new name at once. */
+export function useUpdateAccount() {
+    const queryClient = useQueryClient();
+    const accountQuery = { queryKey: ACCOUNT_KEY, exact: true };
+
+    return useMutation<Account, ApiError, ProfileValues>({
+        mutationFn: (values) => api.patch("/accounts/me", values),
+        onSuccess: async (changed) => {
+            // An answer that is still on its way may have the old name.
+            await queryClient.cancelQueries(accountQuery);
+            queryClient.setQueryData(ACCOUNT_KEY, changed);
+        },
+    });
 }

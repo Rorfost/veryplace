@@ -1,5 +1,9 @@
 import { usePathname } from "next/navigation";
-import { LayoutDashboardIcon, type LucideIcon } from "lucide-react";
+import {
+    LayoutDashboardIcon,
+    type LucideIcon,
+    UserRoundIcon,
+} from "lucide-react";
 import { isInsidePage } from "@/lib/page-address";
 
 type MenuPage = {
@@ -13,6 +17,13 @@ type MenuPage = {
 export const menuPages: MenuPage[] = [
     { address: "/dashboard", name: "Dashboard", icon: LayoutDashboardIcon },
 ];
+
+/** Next to the name of the user, not between the other pages. */
+export const profilePage: MenuPage = {
+    address: "/profile",
+    name: "Profile",
+    icon: UserRoundIcon,
+};
 
 /** For "aria-current". The menu also marks a page while the user is on a page inside it. */
 export function useCurrentMark() {

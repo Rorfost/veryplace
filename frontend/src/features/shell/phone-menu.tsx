@@ -9,12 +9,12 @@ import { FullScreenMenu, largeMenuWord } from "@/components/full-screen-menu";
 import { WithFullStop } from "@/components/full-stop";
 import { Spinner } from "@/components/ui/spinner";
 import { SwitchMark } from "@/components/ui/switch-mark";
+import { UserTile } from "@/components/user-tile";
 import { useLogOut } from "@/features/account/session/log-out";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { chooseTheme, useTheme } from "@/lib/theme";
-import { menuPages, useCurrentMark } from "./menu-pages";
+import { menuPages, profilePage, useCurrentMark } from "./menu-pages";
 import { phoneBarItem } from "./phone-bar-item";
-import { UserTile } from "./user-tile";
 
 const row =
     "flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg text-left font-medium focus-visible:outline-2 [&>svg]:size-5";
@@ -67,15 +67,16 @@ export function PhoneMenu() {
                 </ul>
             </nav>
 
-            <UserRows />
+            <UserRows onOpenPage={close} />
         </FullScreenMenu>
     );
 }
 
-function UserRows() {
+function UserRows({ onOpenPage }: { onOpenPage: () => void }) {
     const { name, email } = useAccount();
     const { logOut, isLeaving } = useLogOut();
     const isDark = useTheme() === "dark";
+    const currentMark = useCurrentMark();
 
     return (
         <div className="border-t border-current/30 pt-3.5">
@@ -86,6 +87,20 @@ function UserRows() {
                     <p className="text-sm">{email}</p>
                 </div>
             </div>
+
+            <Link
+                href={profilePage.address}
+                onClick={onOpenPage}
+                aria-current={currentMark(profilePage)}
+                className={cn("group", row)}
+            >
+                <profilePage.icon aria-hidden="true" />
+                <span>
+                    <WithFullStop ballClassName="ml-0.75 size-1.5 not-group-aria-current:hidden">
+                        {profilePage.name}
+                    </WithFullStop>
+                </span>
+            </Link>
 
             <button
                 role="switch"

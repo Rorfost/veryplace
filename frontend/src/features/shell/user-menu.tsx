@@ -6,25 +6,29 @@ import {
     MoonIcon,
     SunIcon,
 } from "lucide-react";
+import { WithFullStop } from "@/components/full-stop";
 import {
     Menu,
     MenuContent,
     MenuItem,
+    MenuLinkItem,
     MenuSeparator,
     MenuSwitchItem,
     MenuTrigger,
 } from "@/components/ui/menu";
 import { Spinner } from "@/components/ui/spinner";
+import { UserTile } from "@/components/user-tile";
 import { useLogOut } from "@/features/account/session/log-out";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { chooseTheme, useTheme } from "@/lib/theme";
-import { UserTile } from "./user-tile";
+import { profilePage, useCurrentMark } from "./menu-pages";
 
 /** At the bottom of the side menu. A tablet has only space for the tile. */
 export function UserMenu() {
     const { name, email } = useAccount();
     const { logOut, isLeaving } = useLogOut();
     const isDark = useTheme() === "dark";
+    const currentMark = useCurrentMark();
 
     return (
         <Menu>
@@ -49,6 +53,19 @@ export function UserMenu() {
                     <p className="font-semibold">{name}</p>
                     <p className="text-sm text-muted-foreground">{email}</p>
                 </div>
+
+                <MenuLinkItem
+                    href={profilePage.address}
+                    aria-current={currentMark(profilePage)}
+                    className="group"
+                >
+                    <profilePage.icon />
+                    <span>
+                        <WithFullStop ballClassName="ml-0.75 size-1.5 not-group-aria-current:hidden">
+                            {profilePage.name}
+                        </WithFullStop>
+                    </span>
+                </MenuLinkItem>
 
                 <MenuSwitchItem
                     checked={isDark}

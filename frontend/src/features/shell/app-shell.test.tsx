@@ -8,7 +8,7 @@ import { PRIVATE_PAGES } from "@/features/account/session/page-redirect";
 import { openFreshPage } from "@/lib/fresh-page";
 import { fakeBackend } from "@/test/fake-backend";
 import { AppShell } from "./app-shell";
-import { menuPages } from "./menu-pages";
+import { menuPages, profilePage } from "./menu-pages";
 
 vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
 vi.mock("@/lib/fresh-page");
@@ -75,7 +75,7 @@ test("the menus mark nothing on a page that they do not have", () => {
 });
 
 test("every page in the menu needs a login", () => {
-    menuPages.forEach(({ address }) =>
+    [...menuPages, profilePage].forEach(({ address }) =>
         expect(PRIVATE_PAGES).toContain(address),
     );
 });
@@ -103,6 +103,32 @@ test("the user menu shows who is logged in and changes the theme", async () => {
     expect(document.documentElement).toHaveClass("dark");
 });
 
+test("the user menu opens the profile, and marks it when it is open", async () => {
+    const user = userEvent.setup();
+    const app = openApp();
+
+    await user.click(screen.getByRole("button", { name: /^Your account:/ }));
+    const profile = await screen.findByRole("menuitem", { name: "Profile" });
+    expect(profile).toHaveAttribute("href", "/profile");
+    expect(profile).not.toHaveAttribute("aria-current");
+
+    app.rerender(appOn("/profile"));
+
+    expect(profile).toHaveAttribute("aria-current", "page");
+});
+
+test("the user menu closes when the user opens the profile", async () => {
+    const user = userEvent.setup();
+    openApp();
+
+    await user.click(screen.getByRole("button", { name: /^Your account:/ }));
+    await user.click(await screen.findByRole("menuitem", { name: "Profile" }));
+
+    await waitFor(() =>
+        expect(screen.queryByRole("menu")).not.toBeInTheDocument(),
+    );
+});
+
 test("the user menu logs out, and stays open until the login page is there", async () => {
     const user = userEvent.setup();
     const requests = fakeBackend({ status: 204 });
@@ -128,7 +154,7 @@ async function openPhoneMenu() {
 test("the phone menu has all pages, the user and the theme", async () => {
     const { user, menu } = await openPhoneMenu();
 
-    menuPages.forEach(({ name, address }) =>
+    [...menuPages, profilePage].forEach(({ name, address }) =>
         expect(within(menu).getByRole("link", { name })).toHaveAttribute(
             "href",
             address,
@@ -153,6 +179,16 @@ test("the phone menu logs out", async () => {
     await user.click(within(menu).getByRole("button", { name: "Log out" }));
 
     await waitFor(() => expect(openFreshPage).toHaveBeenCalledWith("/login"));
+});
+
+test("the phone menu closes when the user opens the profile", async () => {
+    const { user, menu } = await openPhoneMenu();
+
+    await user.click(within(menu).getByRole("link", { name: "Profile" }));
+
+    await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
 });
 
 test("the phone menu closes when another page opens", async () => {
