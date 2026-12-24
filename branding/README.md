@@ -30,23 +30,46 @@ Logo endings: `on-light` for light backgrounds, `on-dark` for dark backgrounds, 
 
 ## Color
 
+The brand has four colors. They never change.
+
 | Name | Hex | Use |
 |---|---|---|
-| Cobalt | `#2438E0` | Primary: the V on light, buttons, links on light |
-| Coral | `#FF7A59` | Accent: the ball, highlights, links on dark |
-| Midnight | `#101642` | App icon and banner background, dark theme background, text on light and on Coral |
-| Cloud | `#F4F5FF` | Light theme background, text on dark or Cobalt |
-| Ice | `#DFE3FF` | Muted surfaces in the light theme |
-| Deep | `#1C2560` | Surfaces in the dark theme |
-| Indigo | `#252F72` | Muted surfaces in the dark theme |
-| Slate | `#4A5180` | Secondary text on light |
-| Haze | `#B4BCF0` | Secondary text on dark |
+| Cobalt | `#2438E0` | Primary: the V, and on light also buttons and links |
+| Coral | `#FF7A59` | Accent: the ball |
+| Midnight | `#101642` | The name in the logo on light, app icon and banner background, text on Coral |
+| Cloud | `#F4F5FF` | The V and the name on dark |
 
 - Use Coral sparingly, for the one thing that matters most on a screen.
 - Never put Coral text on a light background or on Cobalt, or white text on Coral. The contrast is too low.
 - The brand has no gradients. Flat color keeps the symbol clear at every size.
 
-`tokens.css` holds these colors with light and dark themes. The text and link pairs it defines meet WCAG AA contrast.
+### Themes
+
+The app has a light and a dark theme. The user can choose one, or choose "System", which uses the theme of the device. Around the brand colors, both use calm blue-gray tones, so the user's own content stands out.
+
+| Use | Token | Light | Dark |
+|---|---|---|---|
+| Page | `--vp-bg` | `#FAFBFD` | `#0E101B` |
+| Inputs and surfaces on the page | `--vp-surface` | `#FFFFFF` | `#161926` |
+| Quiet buttons and areas | `--vp-surface-muted` | `#EFF1F7` | `#212534` |
+| Dialogs and toasts | `--vp-overlay` | `#FFFFFF` | `#1A1D2B` |
+| Text | `--vp-text` | `#12152B` | `#ECEEF6` |
+| Second text | `--vp-text-muted` | `#565C78` | `#A2A8C0` |
+| Links and focus | `--vp-link`, `--vp-focus` | Cobalt | `#9DABFF` |
+| Lines between parts | `--vp-line` | `#DFE2EC` | `#2B3042` |
+| Border of an input | `--vp-field` | `#858BA6` | `#6B7290` |
+| Main button | `--vp-primary` | Cobalt | `#485CEE` |
+| Button that deletes | `--vp-danger` | `#B91C35` | `#D0304A` |
+| Error | `--vp-error` | `#B91C35` | `#FF8F9D` |
+| Success | `--vp-success` | `#0B6B3C` | `#66D99A` |
+| Warning | `--vp-warning` | `#854D00` | `#F2BD55` |
+| Information | `--vp-info` | `#1F4FBF` | `#8AB8FF` |
+
+- Cobalt is too dark for buttons in the dark theme, so they use a lighter shade of it.
+- Each message color also has a `-soft` color, for the background of the message.
+- Never use only a color to say something. Add an icon or words.
+
+`tokens.css` holds all colors. A frontend test checks that text has a contrast of at least 4.5:1, and that buttons, inputs and focus lines have at least 3:1 (WCAG AA).
 
 ## Typography
 
@@ -58,7 +81,7 @@ Logo endings: `on-light` for light backgrounds, `on-dark` for dark backgrounds, 
 
 Both are free under the SIL Open Font License. Text in the logo files is converted to shapes, so no font is needed to view them.
 
-Suggested sizes in px: 48, 36, 28, 22, 18, 16, 14. Set headings slightly tight (`-0.02em`) and body text at normal spacing.
+Sizes in px: 48, 36, 28, 22, 18, 16, 14. The home page heading can be 64 or 80 on large screens. Set headings slightly tight (`-0.02em`) and body text at normal spacing.
 
 ## Logo Rules
 
@@ -73,3 +96,5 @@ Suggested sizes in px: 48, 36, 28, 22, 18, 16, 14. Set headings slightly tight (
 - **Icons:** Lucide outlines, with rounded ends and one stroke width.
 - **Large graphics:** the symbol, enlarged and cropped at an edge, is the only decoration needed.
 - **Motion:** the ball may settle into its seat once, such as on first load or when something is saved.
+- **Shape:** corners are 8 px for buttons and inputs, and 12 px for dialogs and toasts. Only the theme picker and progress bars are fully round.
+- **Shadow:** only for things that float above the page. No blur or glass effects.

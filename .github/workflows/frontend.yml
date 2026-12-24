@@ -3,9 +3,9 @@ name: Frontend
 on:
     push:
         branches: [main, development]
-        paths: ["frontend/**", ".github/workflows/frontend.yml"]
+        paths: ["frontend/**", "branding/**", ".github/workflows/frontend.yml"]
     pull_request:
-        paths: ["frontend/**", ".github/workflows/frontend.yml"]
+        paths: ["frontend/**", "branding/**", ".github/workflows/frontend.yml"]
 
 permissions:
     contents: read
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
     build:
-        name: Format, lint and build
+        name: Format, lint, test and build
         runs-on: ubuntu-latest
         timeout-minutes: 15
         defaults:
@@ -39,5 +39,6 @@ jobs:
             - run: pnpm install --frozen-lockfile
             - run: pnpm format:check
             - run: pnpm lint
+            - run: pnpm test
             # The build also checks types.
             - run: pnpm build

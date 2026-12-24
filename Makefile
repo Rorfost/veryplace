@@ -56,6 +56,7 @@ Check and test
     make verify            backend: build, test and check the format
     make test              run the backend tests
     make test TEST=Name    run one backend test class
+    make test-frontend     run the frontend tests with Vitest
     make lint              frontend: find code problems with ESLint
     make typecheck         frontend: check TypeScript types
 
@@ -72,7 +73,7 @@ endef
     db db-stop db-shell db-logs db-reset \
     up down restart images ps logs \
     format format-backend format-frontend format-check \
-    check verify test lint typecheck \
+    check verify test test-frontend lint typecheck \
     build build-backend build-frontend outdated clean
 
 help:
@@ -162,6 +163,7 @@ format-check:
 check: verify
 	$(FRONTEND) format:check
 	$(FRONTEND) lint
+	$(FRONTEND) test
 	$(FRONTEND) build
 
 verify:
@@ -169,6 +171,9 @@ verify:
 
 test:
 	$(BACKEND) test $(if $(TEST),-Dtest=$(TEST))
+
+test-frontend:
+	$(FRONTEND) test
 
 lint:
 	$(FRONTEND) lint

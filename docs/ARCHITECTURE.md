@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the empty backend and frontend apps, the `account` module with sign-up and email confirmation, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, confirmation links, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the shared parts and the two themes, the `account` module with sign-up and email confirmation, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, confirmation links, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -87,12 +87,13 @@ frontend/src/
 │   ├── (app)/        dashboard, notes, tasks, files
 │   └── (admin)/      reports page
 ├── features/         screens and data code for each feature
-├── components/ui/    shared buttons, inputs, dialogs
-├── lib/              API client and helpers
+├── components/       shared parts, such as the logo and the theme picker
+│   └── ui/           buttons, inputs, dialogs, messages and progress
+├── lib/              theme, API client and helpers
 └── styles/           global styles with the brand colors
 ```
 
-Only `app/` and `styles/` exist today. The other folders are **Planned**.
+The groups in `app/` and the API client are **Planned**. Today `app/` has the home page and `/design`, a page with all shared parts in every state. `/design` exists only while you develop. A production build does not contain it.
 
 ## File Storage (Planned)
 
@@ -148,7 +149,7 @@ All of these are **Planned**. What works today, mostly in `SecurityConfiguration
 | File | Runs when | What it does |
 |---|---|---|
 | `backend.yml` | backend files change | builds and tests with a real PostgreSQL |
-| `frontend.yml` | frontend files change | checks code and types, then builds |
+| `frontend.yml` | frontend files change | checks code, types and tests, then builds |
 | `docker.yml` | Docker files or backend app files change | builds and starts the whole app |
 | `e2e.yml` (planned) | pull request to `main` | tests full user flows |
 | `deploy.yml` (planned) | not decided | puts the app online |

@@ -17,7 +17,7 @@ Run the checks for each part you changed. The work is done when they all pass.
 | Changed | Run in | Commands |
 |---|---|---|
 | Backend | `backend/` | `./mvnw verify` |
-| Frontend | `frontend/` | `pnpm format:check`, `pnpm lint` and `pnpm build` |
+| Frontend | `frontend/` | `pnpm format:check`, `pnpm lint`, `pnpm test` and `pnpm build` |
 | Docker files | repo root | `docker compose --profile app up -d --build` |
 
 `make format` fixes the format, and `make check` runs all backend and frontend checks. Run `make` to see every command.

@@ -132,7 +132,10 @@ make check
 | Backend build, tests and format | `backend/` | `./mvnw verify` |
 | Frontend format | `frontend/` | `pnpm format:check` |
 | Frontend code check | `frontend/` | `pnpm lint` |
+| Frontend tests | `frontend/` | `pnpm test` |
 | Frontend types and build | `frontend/` | `pnpm build` |
+
+While you write frontend code, `pnpm test:watch` runs the tests again after every change.
 
 GitHub runs the same checks after you push to `main` or `development`, and on pull requests.
 

@@ -1,34 +1,109 @@
 /* VeryPlace brand tokens. See README.md for usage. */
+
+/* The brand. These are the same in both themes. */
 :root {
     --vp-cobalt: #2438e0;
     --vp-coral: #ff7a59;
     --vp-midnight: #101642;
     --vp-cloud: #f4f5ff;
-    --vp-ice: #dfe3ff;
-    --vp-deep: #1c2560;
-    --vp-indigo: #252f72;
-    --vp-slate: #4a5180;
-    --vp-haze: #b4bcf0;
 
     --vp-font-display: "Bricolage Grotesque", system-ui, sans-serif;
     --vp-font-body: "Figtree", system-ui, sans-serif;
 
-    --vp-bg: var(--vp-cloud);
-    --vp-surface: #ffffff;
-    --vp-surface-muted: var(--vp-ice);
-    --vp-text: var(--vp-midnight);
-    --vp-text-muted: var(--vp-slate);
-    --vp-link: var(--vp-cobalt);
-    --vp-accent: var(--vp-coral);
     /* Coral is too light for white text, so text on it is always dark. */
+    --vp-accent: var(--vp-coral);
     --vp-on-accent: var(--vp-midnight);
 }
 
+:root,
+.light {
+    color-scheme: light;
+
+    /* Backgrounds, from the page up to things that float above it */
+    --vp-bg: #fafbfd;
+    --vp-surface: #ffffff;
+    --vp-surface-muted: #eff1f7;
+    --vp-surface-muted-hover: #e3e6f0;
+    --vp-overlay: #ffffff;
+    --vp-scrim: rgb(16 22 66 / 0.4);
+
+    /* Text */
+    --vp-text: #12152b;
+    --vp-text-muted: #565c78;
+    --vp-link: var(--vp-cobalt);
+
+    /* Lines. "field" is strong enough to show where an input is. */
+    --vp-line: #dfe2ec;
+    --vp-field: #858ba6;
+    --vp-field-hover: #565c78;
+    --vp-focus: var(--vp-cobalt);
+
+    /* Main button */
+    --vp-primary: var(--vp-cobalt);
+    --vp-primary-hover: #1b2cbd;
+    --vp-on-primary: #ffffff;
+
+    /* Button for actions that delete or cannot be undone */
+    --vp-danger: #b91c35;
+    --vp-danger-hover: #98142a;
+    --vp-on-danger: #ffffff;
+
+    /* Messages. The "soft" color goes behind the message. */
+    --vp-error: #b91c35;
+    --vp-error-soft: #fdecee;
+    --vp-success: #0b6b3c;
+    --vp-success-soft: #e6f5ec;
+    --vp-warning: #854d00;
+    --vp-warning-soft: #fdf2dc;
+    --vp-info: #1f4fbf;
+    --vp-info-soft: #e8f0fd;
+
+    --vp-shadow: 0 12px 32px -8px rgb(16 22 66 / 0.18);
+
+    /* The V and the name in the logo */
+    --vp-logo-symbol: var(--vp-cobalt);
+    --vp-logo-name: var(--vp-midnight);
+}
+
 .dark {
-    --vp-bg: var(--vp-midnight);
-    --vp-surface: var(--vp-deep);
-    --vp-surface-muted: var(--vp-indigo);
-    --vp-text: var(--vp-cloud);
-    --vp-text-muted: var(--vp-haze);
-    --vp-link: var(--vp-coral);
+    color-scheme: dark;
+
+    --vp-bg: #0e101b;
+    --vp-surface: #161926;
+    --vp-surface-muted: #212534;
+    --vp-surface-muted-hover: #2c3145;
+    --vp-overlay: #1a1d2b;
+    --vp-scrim: rgb(5 6 12 / 0.7);
+
+    --vp-text: #eceef6;
+    --vp-text-muted: #a2a8c0;
+    --vp-link: #9dabff;
+
+    --vp-line: #2b3042;
+    --vp-field: #6b7290;
+    --vp-field-hover: #a2a8c0;
+    --vp-focus: #9dabff;
+
+    /* Cobalt is too dark here, so the button uses a lighter shade of it. */
+    --vp-primary: #485cee;
+    --vp-primary-hover: #5467f2;
+    --vp-on-primary: #ffffff;
+
+    --vp-danger: #d0304a;
+    --vp-danger-hover: #bd2740;
+    --vp-on-danger: #ffffff;
+
+    --vp-error: #ff8f9d;
+    --vp-error-soft: #33191f;
+    --vp-success: #66d99a;
+    --vp-success-soft: #122b20;
+    --vp-warning: #f2bd55;
+    --vp-warning-soft: #30260f;
+    --vp-info: #8ab8ff;
+    --vp-info-soft: #16263f;
+
+    --vp-shadow: 0 16px 40px -8px rgb(0 0 0 / 0.6);
+
+    --vp-logo-symbol: var(--vp-cloud);
+    --vp-logo-name: var(--vp-cloud);
 }

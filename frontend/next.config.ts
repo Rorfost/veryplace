@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
 const securityHeaders = [
     // The browser must trust our file types and not guess them.
@@ -9,7 +10,13 @@ const securityHeaders = [
     { key: "X-Frame-Options", value: "DENY" },
 ];
 
-const nextConfig: NextConfig = {
+const nextConfig = (phase: string): NextConfig => ({
+    // A file such as "page.dev.tsx" is a page only while "next dev" runs. A production build does
+    // not see it, so the address does not exist on the real site.
+    pageExtensions:
+        phase === PHASE_DEVELOPMENT_SERVER
+            ? ["dev.tsx", "tsx", "ts"]
+            : ["tsx", "ts"],
     // Creates a small self-contained server for the Docker image.
     output: "standalone",
     // The rules for this repo are in the root AGENTS.md, so "next dev" must not create another one.
@@ -29,6 +36,6 @@ const nextConfig: NextConfig = {
             },
         },
     },
-};
+});
 
 export default nextConfig;

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { ThemeSync } from "@/components/theme-sync";
+import { applySavedThemeScript } from "@/lib/theme-script";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -26,8 +28,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <html
             lang="en"
             className={`${bricolage.variable} ${figtree.variable} h-full antialiased`}
+            // The script below sets the theme on this element before React starts.
+            suppressHydrationWarning
         >
-            <body className="flex min-h-full flex-col">{children}</body>
+            <head>
+                <script
+                    dangerouslySetInnerHTML={{ __html: applySavedThemeScript }}
+                />
+            </head>
+            <body className="flex min-h-full flex-col">
+                {children}
+                <ThemeSync />
+            </body>
         </html>
     );
 }

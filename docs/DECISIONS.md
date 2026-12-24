@@ -36,8 +36,9 @@ This file lists our important choices, in short form.
 | 22 | Emails through the Gmail API | Accepted |
 | 23 | Confirm the email with a link and the password | Accepted |
 | 24 | Rate limits in PostgreSQL | Accepted |
+| 25 | Shared parts and two themes | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23.
+Decisions 1 to 24 were made on 2026-12-23. Decision 25 was made on 2026-12-24.
 
 ## Accepted
 
@@ -198,12 +199,20 @@ Decisions 1 to 24 were made on 2026-12-23.
 - **Limits:** Every counted request writes to the database. An attack from thousands of addresses needs other protection, such as a bot check.
 - **Other options:** Redis (faster, but one more service to run). Counting in memory (each copy of the backend would have its own numbers).
 
+### 25. Shared parts and two themes
+
+- **What:** The app has a light and a dark theme. The user can choose "System", "Light" or "Dark". Buttons, inputs, dialogs and messages are our own files, based on shadcn/ui and Base UI, with Lucide icons. Vitest tests them.
+- **Why:** Base UI does the difficult work for keyboards and screen readers. The files are ours, so we can give them our own look. The same parts on every page keep the app easy to learn.
+- **How:** All colors are in `branding/tokens.css`. A small script in the page sets the saved theme before the first paint, so the wrong theme never flashes. The choice is saved in the browser. The first visit starts with "System", so the page opens in the theme of the device.
+- **Animations:** Simple ones use only CSS. We add the Motion library when a screen needs more.
+- **Other options:** The `next-themes` library (does more than we need).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 25. Short title
+### 26. Short title
 
 - **What:**
 - **Why:**

@@ -227,11 +227,18 @@ Never put private data, the wrong value or internal details in an error message.
 ## Frontend
 
 - Keep pages in `src/app/` thin. Put feature code in `src/features/<feature>/`.
-- Put a component in `src/components/ui/` only when more than one feature uses it.
+- Put a component in `src/components/` only when more than one feature uses it. Basic parts, such as buttons and inputs, are in `src/components/ui/`.
+- Use the parts in `src/components/ui/` before you make a new one. Run the app and open `http://localhost:3000/design` to see them all.
+- To add a new basic part, start from shadcn/ui (`pnpm dlx shadcn add <name>`). Then give it our look and add it to `/design`.
 - Use Server Components by default. Add `"use client"` only when the browser must run the code.
 - Do not use `any`. Give data a real type.
-- Use the brand colors and fonts from [branding/tokens.css](../branding/tokens.css). Do not write color codes inside components.
+- Use the color names from `src/app/globals.css`, such as `bg-primary` or `text-muted-foreground`. Do not write color codes inside components, and do not use `dark:` for colors. The names already change with the theme.
+- Check every screen in the light and the dark theme.
+- Make everything that people tap at least 44 px high.
+- A page file with the name `page.dev.tsx` exists only while you develop. It is never part of the real site.
 - Handle every state: loading, empty, error, success and disabled.
+- For a short wait, use `LoadingIndicator` or the loading state of a button. When a task can take more than a few seconds and we know how much is done, such as an upload, use `Progress` with the percentage. Never show a made-up percentage.
+- Use `PasswordInput` for every password, so the user can show it.
 - Make every screen work on mobile, tablet and desktop.
 - Make every screen work with a keyboard and a screen reader.
 - Use small animations only when they help the user. Respect the "reduced motion" setting.
@@ -261,7 +268,7 @@ Never put private data, the wrong value or internal details in an error message.
 |---|---|---|
 | Backend unit | JUnit, Mockito | business rules |
 | Backend integration | Testcontainers | code that uses the database |
-| Frontend unit (planned) | Vitest | components and helper code |
+| Frontend unit | Vitest, Testing Library | components and helper code |
 | Full user flow (planned) | Playwright | for example: sign up, then create a note |
 
 ## Commit Messages
