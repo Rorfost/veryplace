@@ -22,6 +22,12 @@ spring:
             # Flyway creates the tables. Stop at startup if they do not match the code.
             ddl-auto: validate
 
+    jackson:
+        datatype:
+            enum:
+                # A fixed word, such as a theme, must be the word itself. Without this, 0 means the first one.
+                fail-on-numbers-for-enums: true
+
     mail:
         # The test inbox (Mailpit) from docker-compose.yml. Real emails go through the Gmail API, not here.
         host: ${MAIL_HOST:localhost}

@@ -28,6 +28,30 @@ export interface paths {
         patch: operations["updateMyAccount"];
         trace?: never;
     };
+    "/api/v1/accounts/me/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the settings of the user who is logged in
+         * @description A setting is null until the user chooses something. Without a theme, the pages use the theme of the device.
+         */
+        get: operations["showMySettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change the settings of the user who is logged in
+         * @description Changes only the settings that you send. The answer is all settings after the change.
+         */
+        patch: operations["changeMySettings"];
+        trace?: never;
+    };
     "/api/v1/accounts/me/username": {
         parameters: {
             query?: never;
@@ -321,6 +345,10 @@ export interface components {
             newPassword: string;
             token: string;
         };
+        SettingsResponse: {
+            /** @enum {string|null} */
+            theme: "light" | "dark" | null;
+        };
         SignUpRequest: {
             /**
              * Format: email
@@ -333,6 +361,10 @@ export interface components {
         };
         UpdateAccountRequest: {
             name: string;
+        };
+        UpdateSettingsRequest: {
+            /** @enum {string} */
+            theme?: "light" | "dark";
         };
         UsernameAvailabilityResponse: {
             available: boolean;
@@ -477,6 +509,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showMySettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeMySettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsResponse"];
                 };
             };
             /**

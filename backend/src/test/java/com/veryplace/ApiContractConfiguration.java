@@ -131,24 +131,34 @@ class ApiContractConfiguration {
         };
     }
 
-    /** springdoc writes "minLength: 0" for every "@Size(max = ...)", also when the field must not be empty. */
     @Bean
-    OpenApiCustomizer shortestTexts() {
+    OpenApiCustomizer correctFields() {
         return contract -> {
             for (Schema<?> schema : contract.getComponents().getSchemas().values()) {
                 if (schema.getProperties() != null) {
                     schema.getProperties().values().forEach(ApiContractConfiguration::correctShortestText);
+                    schema.getProperties().values().forEach(ApiContractConfiguration::allowNoChoice);
                 }
             }
         };
     }
 
+    /** springdoc writes "minLength: 0" for every "@Size(max = ...)", also when the field must not be empty. */
     private static void correctShortestText(Schema<?> field) {
         boolean isNotEmpty =
                 field.getExtensions() != null && field.getExtensions().remove(NOT_EMPTY) != null;
 
         if (Integer.valueOf(0).equals(field.getMinLength())) {
             field.minLength(isNotEmpty ? 1 : null);
+        }
+    }
+
+    /** For a list of words that may be empty, springdoc leaves the empty value out of the list. */
+    private static void allowNoChoice(Schema<?> field) {
+        boolean canBeEmpty = field.getTypes() != null && field.getTypes().contains("null");
+
+        if (canBeEmpty && field.getEnum() != null) {
+            field.getEnum().add(null);
         }
     }
 

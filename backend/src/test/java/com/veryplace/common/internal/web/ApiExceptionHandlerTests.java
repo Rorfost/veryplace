@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.jayway.jsonpath.JsonPath;
 import com.veryplace.common.ApiException;
 import jakarta.validation.Constraint;
@@ -24,9 +25,14 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -141,6 +147,43 @@ class ApiExceptionHandlerTests {
                 .andExpect(jsonPath("$.detail").value("We could not read the request. Check that it is valid JSON."));
     }
 
+    // The JSON library names the wrong value and the Java type in its own message.
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+                    {"color": "wrong-value"}                    | color
+                    {"color": "RED"}                            | color
+                    {"color": 0}                                | color
+                    {"amount": "wrong-value"}                   | amount
+                    {"dueAt": "wrong-value"}                    | dueAt
+                    {"parts": "wrong-value"}                    | parts
+                    {"parts": [{"amount": 1}, {"amount": {}}]}  | parts[1].amount
+                    """)
+    void namesTheFieldWithAWrongValue(String body, String field) throws Exception {
+        postJson("/test/orders", body)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.errors.length()").value(1))
+                .andExpect(jsonPath("$.errors[0].field").value(field))
+                .andExpect(jsonPath("$.errors[0].message").value("is not valid"))
+                .andExpect(content().string(not(containsString("wrong-value"))))
+                .andExpect(content().string(not(containsString("java."))));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "[]", "5", "\"red\"", "{\"color\": \"red\"", "{\"color\": red}"})
+    void explainsAWrongRequestWithoutAField(String body) throws Exception {
+        postJson("/test/orders", body)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"))
+                .andExpect(jsonPath("$.errors").doesNotExist());
+    }
+
+    @Test
+    void acceptsARightOrder() throws Exception {
+        postJson("/test/orders", """
+                {"color": "red", "amount": 2, "dueAt": "2026-12-24T10:30:00Z", "parts": [{"amount": 1}]}""").andExpect(status().isOk());
+    }
+
     @Test
     void acceptsARequestOfExactlyOneMegabyte() throws Exception {
         postJson(itemWithSize(1024 * 1024)).andExpect(status().isOk());
@@ -221,7 +264,11 @@ class ApiExceptionHandlerTests {
     }
 
     private ResultActions postJson(String json) throws Exception {
-        return mvc.perform(post("/test/items")
+        return postJson("/test/items", json);
+    }
+
+    private ResultActions postJson(String address, String json) throws Exception {
+        return mvc.perform(post(address)
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json));
@@ -260,8 +307,20 @@ class ApiExceptionHandlerTests {
         }
     }
 
+    enum Color {
+        @JsonProperty("red")
+        RED
+    }
+
+    record Order(Color color, Integer amount, Instant dueAt, List<Part> parts) {}
+
+    record Part(Integer amount) {}
+
     @RestController
     static class TestController {
+
+        @PostMapping("/test/orders")
+        void order(@RequestBody Order order) {}
 
         @PostMapping("/test/items")
         void create(@Valid @RequestBody CreateItemRequest request) {}

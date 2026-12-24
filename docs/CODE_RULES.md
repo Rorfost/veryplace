@@ -195,7 +195,7 @@ Every error uses the standard "Problem Details" format (RFC 9457). `ApiException
 |---|---|
 | `detail` | the message for the user. It says what to do next |
 | `code` | a fixed name for the error. The frontend checks this, never the text. Do not change a code after it is used |
-| `errors` | only when input is wrong. `field` is missing when the error is about the whole request |
+| `errors` | only when input is wrong. `field` is missing when the error is about the whole request. A value of the wrong type, such as a theme that does not exist, gives "is not valid" |
 | `errorId` | only for our own mistakes (5xx). The full error is in the logs with the same ID |
 
 | Status | When |

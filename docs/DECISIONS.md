@@ -49,8 +49,9 @@ This file lists our important choices, in short form.
 | 35 | The server checks the login before a private page | Accepted |
 | 36 | The menu of the app | Accepted |
 | 37 | Usernames | Accepted |
+| 38 | Settings belong to the account | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 36 were made on 2026-12-24.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24.
 
 ## Accepted
 
@@ -325,12 +326,20 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 36 were made on 2026-
 - **Limits:** A user who is logged in can find out which usernames exist. This is normal for public names.
 - **Other options:** The part of the email before "@" (shows most of the email). A username at sign-up (one more field, and it shows who has an account). A column in `accounts` (the database cannot compare it with the old names).
 
+### 38. Settings belong to the account
+
+- **What:** The account saves what the user chose in the settings. The first setting is the theme.
+- **Why:** A user who logs in on a new phone should find the app as they left it on the laptop. So there is one theme for all devices, not one for each device.
+- **How:** The table `account_settings` has one row for each account and one column for each setting. The database refuses a value that we do not know. An empty column means that the user has not chosen yet, and then the page follows the device. The row goes away with the account.
+- **Limits:** The browser still keeps its own copy of the theme (see No. 25), so the page has the right colors before the first paint. The page that connects both is **Planned**.
+- **Other options:** One JSON column for all settings (the database cannot check the values). Columns in `accounts` (login and every other feature would load them too). Only in the browser (each device starts from zero).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 38. Short title
+### 39. Short title
 
 - **What:**
 - **Why:**

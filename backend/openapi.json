@@ -101,6 +101,96 @@
                 "summary": "Change the account of the user who is logged in"
             }
         },
+        "/api/v1/accounts/me/settings": {
+            "get": {
+                "description": "A setting is null until the user chooses something. Without a theme, the pages use the theme of the device.",
+                "operationId": "showMySettings",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SettingsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show the settings of the user who is logged in"
+            },
+            "patch": {
+                "description": "Changes only the settings that you send. The answer is all settings after the change.",
+                "operationId": "changeMySettings",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateSettingsRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SettingsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Change the settings of the user who is logged in"
+            }
+        },
         "/api/v1/accounts/me/username": {
             "get": {
                 "description": "Also gives a suggestion before the first choice, and says when the next change is possible.",
@@ -1062,6 +1152,25 @@
                     "token"
                 ]
             },
+            "SettingsResponse": {
+                "type": "object",
+                "properties": {
+                    "theme": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "light",
+                            "dark",
+                            null
+                        ]
+                    }
+                },
+                "required": [
+                    "theme"
+                ]
+            },
             "SignUpRequest": {
                 "type": "object",
                 "properties": {
@@ -1103,6 +1212,18 @@
                 "required": [
                     "name"
                 ]
+            },
+            "UpdateSettingsRequest": {
+                "type": "object",
+                "properties": {
+                    "theme": {
+                        "type": "string",
+                        "enum": [
+                            "light",
+                            "dark"
+                        ]
+                    }
+                }
             },
             "UsernameAvailabilityResponse": {
                 "type": "object",

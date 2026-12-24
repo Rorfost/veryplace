@@ -116,6 +116,17 @@ class ApiContractTests {
         assertThat(JsonPath.<Object>read(account, "$.properties.name.type")).isEqualTo("string");
     }
 
+    // The library allows an empty value for the field, but leaves it out of the list of words.
+    @Test
+    void contractAllowsNoChoiceInAListOfWords() throws Exception {
+        Map<String, Object> schemas = JsonPath.read(contractFromCode(), "$.components.schemas");
+
+        assertThat(JsonPath.<List<String>>read(schemas, "$.SettingsResponse.properties.theme.enum"))
+                .containsExactly("light", "dark", null);
+        assertThat(JsonPath.<List<String>>read(schemas, "$.UpdateSettingsRequest.properties.theme.enum"))
+                .containsExactly("light", "dark");
+    }
+
     @Test
     void contractHasTheRulesAndErrorsOfAQuestionInTheAddress() throws Exception {
         Map<String, Object> check = JsonPath.read(contractFromCode(), "$.paths['/api/v1/username-availability'].get");

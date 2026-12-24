@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name and choosing a username, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username and saving the theme, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -46,7 +46,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `email` and `common` exist today. `account` has no settings yet, and `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `email` and `common` exist today. In `account`, the settings hold only the theme. `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -76,6 +76,7 @@ account/
     ├── google/                  login with Google, and its settings
     ├── profile/                 the account of the user who is logged in
     ├── username/                choose and change the username
+    ├── settings/                what the user chose, such as the theme
     ├── shared/                  rules for names, emails and passwords, and email links
     └── persistence/             all entities and repositories
 ```
@@ -133,13 +134,13 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 |---|---|
 | `/api/v1/accounts/me` | the account of the user who is logged in. `GET` reads it and `PATCH` changes the name |
 | `/api/v1/accounts/me/username` | the username of that user. `GET` also gives a suggestion before the first choice, and `PATCH` chooses or changes it |
+| `/api/v1/accounts/me/settings` | the settings of that user. `GET` reads them and `PATCH` changes only the ones you send. Today it is only the theme |
 | `GET /api/v1/username-availability?username=raj` | says if a username is free |
 
 The rest is **Planned**:
 
 | Address | What it is |
 |---|---|
-| `/api/v1/accounts/me/settings` | the settings of that user |
 | `/api/v1/sessions`, `/api/v1/sessions/{sessionId}` | the devices where the user is logged in |
 | `DELETE /api/v1/sessions/others` | logs out all other devices |
 | `/api/v1/notes`, `/tasks`, `/bookmarks`, `/files`, `/links` | the data of the user |
