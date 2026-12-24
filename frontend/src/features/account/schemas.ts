@@ -16,6 +16,16 @@ const nameSchema = z
     .min(1, "Enter your name.")
     .max(100, "Use at most 100 characters.");
 
+export const USERNAME_RULE =
+    "Use 3 to 30 letters, numbers or _, and start with a letter.";
+
+/** Capital letters become small ones, so "Raj" and "raj" are the same username. */
+export const usernameSchema = z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z][a-z0-9_]{2,29}$/, USERNAME_RULE);
+
 export const emailSchema = z
     .string()
     .trim()
@@ -71,9 +81,14 @@ export const profileSchema = z.object({
     name: nameSchema,
 });
 
+export const usernameFormSchema = z.object({
+    username: usernameSchema,
+});
+
 export type LoginValues = z.infer<typeof loginSchema>;
 export type SignUpValues = z.infer<typeof signUpSchema>;
 export type ConfirmEmailValues = z.infer<typeof confirmEmailSchema>;
 export type EmailValues = z.infer<typeof emailLinkSchema>;
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 export type ProfileValues = z.infer<typeof profileSchema>;
+export type UsernameValues = z.infer<typeof usernameFormSchema>;

@@ -14,8 +14,9 @@ import { FormError } from "../form-parts";
 import { useUpdateAccount } from "../mutations";
 import { profileSchema, type ProfileValues } from "../schemas";
 import { useAccount } from "../session/login-watcher";
+import { UsernameSection } from "../username/username-section";
 
-/** Who the user is in VeryPlace. Only the name can change here. */
+/** Who the user is in VeryPlace. */
 export function ProfileScreen() {
     const account = useAccount();
     const update = useUpdateAccount();
@@ -73,6 +74,8 @@ export function ProfileScreen() {
                         Save name
                     </Button>
                 </Form>
+
+                <UsernameSection />
 
                 <dl>
                     <dt className="font-medium">Email</dt>

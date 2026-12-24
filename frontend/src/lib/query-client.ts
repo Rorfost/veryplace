@@ -9,6 +9,9 @@ import { ApiError } from "./api-client";
 /** The account of the user who is logged in. "LoginWatcher" keeps it up to date. */
 export const ACCOUNT_KEY = ["accounts", "me"];
 
+/** More about the username of that user: a suggestion, the old one and the next change. */
+export const USERNAME_KEY = [...ACCOUNT_KEY, "username"];
+
 const MAX_RETRIES = 2;
 
 /** True for a lost connection or a problem on our side. Other answers would be the same again. */

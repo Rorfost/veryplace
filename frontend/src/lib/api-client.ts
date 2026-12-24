@@ -3,6 +3,7 @@ import type {
     ApiPath,
     BodyAndOptions,
     FieldError,
+    OptionsWithQuery,
     Problem,
 } from "./api-contract";
 
@@ -53,6 +54,8 @@ type RequestOptions = {
     signal?: AbortSignal;
 };
 
+type SendOptions = RequestOptions & { query?: Record<string, string> };
+
 /**
  * Sends requests to our backend, from the browser only. The address has no website name, so the
  * browser sends the login cookie by itself. "next.config.ts" passes the request on to the backend.
@@ -60,8 +63,10 @@ type RequestOptions = {
  * TypeScript knows every address, its fields and its answer from the API contract.
  */
 export const api = {
-    get: <Path extends ApiPath<"get">>(path: Path, options?: RequestOptions) =>
-        send<ApiAnswer<"get", Path>>("GET", path, undefined, options),
+    get: <Path extends ApiPath<"get">>(
+        path: Path,
+        ...[options]: OptionsWithQuery<"get", Path, RequestOptions>
+    ) => send<ApiAnswer<"get", Path>>("GET", path, undefined, options),
 
     post: <Path extends ApiPath<"post">>(
         path: Path,
@@ -83,7 +88,7 @@ async function send<T>(
     method: Method,
     path: string,
     body?: unknown,
-    options?: RequestOptions,
+    options?: SendOptions,
 ): Promise<T> {
     const headers = new Headers({ Accept: "application/json" });
 
@@ -95,7 +100,11 @@ async function send<T>(
         headers.set("X-XSRF-TOKEN", await getCsrfToken());
     }
 
-    const response = await fetchFromApi(path, {
+    const query = options?.query
+        ? `?${new URLSearchParams(options.query)}`
+        : "";
+
+    const response = await fetchFromApi(path + query, {
         method,
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),

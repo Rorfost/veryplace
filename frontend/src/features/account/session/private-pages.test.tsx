@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
+import { fakeBackend } from "@/test/fake-backend";
 import { getLoginState, type LoginState } from "./login-state";
 import { PrivatePages } from "./private-pages";
 
@@ -17,14 +18,11 @@ vi.mock("next/navigation", () => ({
     },
 }));
 
-const loggedIn: LoginState = {
-    status: "logged in",
-    account: {
-        id: "1",
-        name: "Asha",
-        email: "asha@example.com",
-        username: "asha",
-    },
+const asha = {
+    id: "1",
+    name: "Asha",
+    email: "asha@example.com",
+    username: "asha",
 };
 
 function backendSays(state: LoginState) {
@@ -38,11 +36,26 @@ async function openPrivatePage() {
 }
 
 test("a user who is logged in sees the page", async () => {
-    backendSays(loggedIn);
+    backendSays({ status: "logged in", account: asha });
 
     await openPrivatePage();
 
     expect(screen.getByText("My notes")).toBeVisible();
+});
+
+test("a user without a username has to choose one before every page", async () => {
+    fakeBackend("no answer yet");
+    backendSays({
+        status: "logged in",
+        account: { ...asha, username: null },
+    });
+
+    await openPrivatePage();
+
+    expect(
+        screen.getByRole("heading", { name: "Choose your username" }),
+    ).toBeVisible();
+    expect(screen.queryByText("My notes")).not.toBeInTheDocument();
 });
 
 test("a visitor goes to the login page, which remembers the page", async () => {

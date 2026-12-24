@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name and choosing a username, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name and choosing a username, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -162,7 +162,7 @@ frontend/src/
 └── proxy.ts          runs before every page: sets the rule for scripts, opens the login page
 ```
 
-Today `app/` has `(public)` with the home page, `(auth)` with the pages of an account, `(app)` with a simple dashboard, and `/design`, a page with all shared parts in every state. The other pages of `(app)`, `(admin)` and the page for shared links are **Planned**. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page, `(auth)` with the pages of an account, `(app)` with the profile and a simple dashboard, and `/design`, a page with all shared parts in every state. The other pages of `(app)`, `(admin)` and the page for shared links are **Planned**. `/design` exists only while you develop. A production build does not contain it.
 
 ### Data from the API
 
@@ -178,16 +178,19 @@ Every page in `app/(app)` needs a login. The code for this is in `features/accou
 | What happens | What the user sees |
 |---|---|
 | Nobody is logged in | The login page. After the login, the page that the user wanted |
+| The user has no username yet | "Choose your username", in place of every page. After it, the page that the user wanted |
 | The login ends while a page is open | A message on top of the page. The page stays, so the user can copy a text that was not saved |
 | The user logs out | The login page, in all open tabs of this browser |
 | Someone else logs in in another tab | The page loads again for that user |
 | The backend does not answer | "VeryPlace is not available", not the login page |
 
 - **The server decides.** `PrivatePages` asks the backend who the user is, before it sends anything of the page. This is only for the user. The backend still checks every request by itself.
+- **Every page can trust that the user has a username.** `UsernameGate` shows the step to choose one in place of the page, and the address stays the same. This is not a security check. The backend works without a username too.
 - **`proxy.ts` is only faster.** It opens the login page before the private page starts, when there is no login cookie. It also skips the login page for a user who is logged in.
 - **The browser keeps looking.** `LoginWatcher` asks again when the user comes back to the tab, and when any request gets the answer that the login has ended.
 - **After a login and a logout, the browser loads the page completely.** Next.js and TanStack Query keep pages and data in memory, and the next user must not see them.
 - **Only our own pages open after a login.** `pageAfterLogin` checks the address, and the backend gives it back only to our login page.
+- **"1 Insight" is expected here while you develop.** Next.js shows it when a message or the username step takes the place of a page, because it cannot check the page behind it.
 
 ### The layout of the app
 

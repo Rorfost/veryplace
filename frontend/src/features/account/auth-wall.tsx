@@ -75,15 +75,24 @@ export function WallWords({
 }
 
 type PlaceProps = {
-    drawing: TileName;
+    /** Shows what belongs here. Without it, the place is really empty. */
+    drawing?: TileName;
     color: BlockColor;
     isFilled: boolean;
+    /** Fills the place a moment later, so that many places can follow each other. */
+    delayInMilliseconds?: number;
     /** Shows this in place of the drawing when the place is filled. */
     children?: React.ReactNode;
 };
 
 /** An empty place that gets its tile when the user has filled in one part of the form. */
-export function Place({ drawing, color, isFilled, children }: PlaceProps) {
+export function Place({
+    drawing,
+    color,
+    isFilled,
+    delayInMilliseconds = 0,
+    children,
+}: PlaceProps) {
     return (
         <div
             aria-hidden="true"
@@ -92,11 +101,12 @@ export function Place({ drawing, color, isFilled, children }: PlaceProps) {
                 "relative grid min-h-0 place-items-center overflow-hidden text-muted-foreground inset-ring inset-ring-border [--block:var(--vp-bg)]",
             )}
         >
-            <TileDrawing name={drawing} className="opacity-40" />
+            {drawing && <TileDrawing name={drawing} className="opacity-40" />}
 
             <div
                 data-block={color}
                 data-sealed={isFilled ? "" : undefined}
+                style={{ transitionDelay: `${delayInMilliseconds}ms` }}
                 className={cn(
                     "group/tile absolute inset-0 grid place-items-center transition-[clip-path] duration-550 ease-sweep motion-reduce:transition-none",
                     isFilled
@@ -104,9 +114,10 @@ export function Place({ drawing, color, isFilled, children }: PlaceProps) {
                         : "[clip-path:inset(100%_0_0_0)]",
                 )}
             >
-                {children ?? (
-                    <TileDrawing name={drawing} className="max-w-50" />
-                )}
+                {children ??
+                    (drawing && (
+                        <TileDrawing name={drawing} className="max-w-50" />
+                    ))}
             </div>
         </div>
     );

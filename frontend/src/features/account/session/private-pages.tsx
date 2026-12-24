@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { loginAddress, START_PAGE } from "../next-page";
+import { UsernameGate } from "../username/username-gate";
 import { getLoginState } from "./login-state";
 import { LoginWatcher } from "./login-watcher";
 import { NotAvailable } from "./not-available";
@@ -27,5 +28,9 @@ export async function PrivatePages({
         return <NotAvailable />;
     }
 
-    return <LoginWatcher account={login.account}>{children}</LoginWatcher>;
+    return (
+        <LoginWatcher account={login.account}>
+            <UsernameGate>{children}</UsernameGate>
+        </LoginWatcher>
+    );
 }

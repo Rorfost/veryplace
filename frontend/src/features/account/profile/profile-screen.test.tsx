@@ -10,6 +10,11 @@ import {
 import { fakeBackend } from "@/test/fake-backend";
 import { ProfileScreen } from "./profile-screen";
 
+// Has its own tests, and its request would mix with the ones for the name.
+vi.mock("../username/username-section", () => ({
+    UsernameSection: () => null,
+}));
+
 const asha = {
     id: "1",
     name: "Asha",

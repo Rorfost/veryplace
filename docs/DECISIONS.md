@@ -319,6 +319,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 36 were made on 2026-
 - **Login:** Still with the email. Sign-up does not ask for a username, because a name that stays free would show that the email already has an account.
 - **Suggestion:** We make it from the name, such as `rajpatel`, and add a number when it is taken. We never use the email, because everyone can see a username.
 - **Changes:** The user can choose a new username once every 30 days. The first choice does not count. The old one stays reserved for 30 days, so nobody can take it and act as the old owner. The owner can take it back at any time.
+- **Where:** A user without a username sees the step to choose one in place of every page, so nobody can skip it. The suggestion is already filled in, so most users need one click. Later changes are in the profile.
 - **Names that nobody can take:** For example `admin`, `support`, and every name with `veryplace` in it, such as `team_veryplace`. `_` does not help, so `ad_min` is blocked too.
 - **How:** The table `usernames` holds the current and the old names together, so the database makes sure that each name has only one owner. Other tables use the ID of the account, never the username. A check shows only if a name is free, never why, and one user can do 100 checks in 10 minutes.
 - **Limits:** A user who is logged in can find out which usernames exist. This is normal for public names.

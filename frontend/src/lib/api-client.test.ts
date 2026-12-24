@@ -53,6 +53,16 @@ describe("a request that works", () => {
         expect(sentRequests()).toEqual(["GET /api/v1/notes/1"]);
     });
 
+    test("adds the question to the address", async () => {
+        fetchMock.mockResolvedValue(json(200, []));
+
+        await api.get("/notes", { query: { text: "milk & tea", tag: "a" } });
+
+        expect(sentRequests()).toEqual([
+            "GET /api/v1/notes?text=milk+%26+tea&tag=a",
+        ]);
+    });
+
     test("sends data as JSON", async () => {
         fetchMock.mockResolvedValue(json(201, { id: "1" }));
 
@@ -83,11 +93,15 @@ describe("the types from the API contract", () => {
         await realApi.post("/auth/login", { email, password });
         await realApi.post("/auth/logout");
         await realApi.get("/csrf-token");
+        await realApi.get("/username-availability", {
+            query: { username: "raj" },
+        });
 
         expect(sentRequests()).toEqual([
             "POST /api/v1/auth/login",
             "POST /api/v1/auth/logout",
             "GET /api/v1/csrf-token",
+            "GET /api/v1/username-availability?username=raj",
         ]);
     });
 
@@ -107,6 +121,12 @@ describe("the types from the API contract", () => {
             realApi.post("/auth/login", { email, password, stay: true }),
             // @ts-expect-error The browser opens this one as a page.
             realApi.get("/auth/google"),
+            // @ts-expect-error The username is missing.
+            realApi.get("/username-availability"),
+            // @ts-expect-error The question has another name.
+            realApi.get("/username-availability", { query: { name: "raj" } }),
+            // @ts-expect-error This address has no question.
+            realApi.get("/csrf-token", { query: { username: "raj" } }),
         ];
 
         // @ts-expect-error No error has this code.

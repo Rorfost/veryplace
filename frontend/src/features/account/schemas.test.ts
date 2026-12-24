@@ -4,6 +4,7 @@ import {
     loginSchema,
     newPasswordSchema,
     signUpSchema,
+    usernameFormSchema,
 } from "./schemas";
 
 /** The first message that the user sees, or "ok". */
@@ -71,6 +72,27 @@ test.each([
     const values = { name, email: "asha@example.com", password: "123456" };
 
     expect(messageOf(signUpSchema.safeParse(values))).toBe(expected);
+});
+
+describe("a username", () => {
+    test.each([
+        ["raj", "raj"],
+        ["  Raj_7 ", "raj_7"],
+        ["a".repeat(30), "a".repeat(30)],
+    ])("%s becomes %s", (typed, username) => {
+        expect(usernameFormSchema.parse({ username: typed })).toEqual({
+            username,
+        });
+    });
+
+    test.each(["", "ra", "a".repeat(31), "7raj", "_raj", "raj-p", "ráj"])(
+        "%j is not possible",
+        (username) => {
+            expect(messageOf(usernameFormSchema.safeParse({ username }))).toBe(
+                "Use 3 to 30 letters, numbers or _, and start with a letter.",
+            );
+        },
+    );
 });
 
 test("a login accepts a short password, because the rules may have been different before", () => {

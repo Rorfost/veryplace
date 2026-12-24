@@ -1,12 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError } from "@/lib/api-client";
-import { ACCOUNT_KEY } from "@/lib/query-client";
+import { ACCOUNT_KEY, USERNAME_KEY } from "@/lib/query-client";
+import { usernameCheckKey, type UsernameDetails } from "./queries";
 import type {
     ConfirmEmailValues,
     LoginValues,
     ProfileValues,
     ResetPasswordValues,
     SignUpValues,
+    UsernameValues,
 } from "./schemas";
 import type { Account } from "./session/login-state";
 
@@ -71,6 +73,41 @@ export function useUpdateAccount() {
             // An answer that is still on its way may have the old name.
             await queryClient.cancelQueries(accountQuery);
             queryClient.setQueryData(ACCOUNT_KEY, changed);
+        },
+    });
+}
+
+/** Chooses the first username, or changes it. The whole app shows the new one at once. */
+export function useChangeUsername() {
+    const queryClient = useQueryClient();
+
+    return useMutation<UsernameDetails, ApiError, UsernameValues>({
+        mutationFn: (values) => api.patch("/accounts/me/username", values),
+
+        onSuccess: async (changed) => {
+            // Also stops USERNAME_KEY, because it starts with the same words.
+            await queryClient.cancelQueries({ queryKey: ACCOUNT_KEY });
+
+            queryClient.setQueryData(USERNAME_KEY, changed);
+            queryClient.setQueryData<Account>(
+                ACCOUNT_KEY,
+                (account) =>
+                    account && { ...account, username: changed.username },
+            );
+        },
+
+        onError: async (error, { username }) => {
+            // Someone was faster, so the last check is wrong now.
+            if (error.code === "USERNAME_TAKEN") {
+                queryClient.setQueryData(usernameCheckKey(username), {
+                    available: false,
+                });
+            }
+
+            // The user changed it on another device.
+            if (error.code === "USERNAME_CHANGED_RECENTLY") {
+                await queryClient.invalidateQueries({ queryKey: ACCOUNT_KEY });
+            }
         },
     });
 }
