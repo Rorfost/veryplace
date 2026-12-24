@@ -1,0 +1,44 @@
+package com.veryplace.ownership;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+import org.springframework.http.HttpMethod;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+
+/** One address of our API, such as "GET /api/v1/notes/{noteId}", and the Java method that answers it. */
+record ApiAddress(HttpMethod method, String path, HandlerMethod handler) {
+
+    /** Reads the addresses from the running app, so nobody has to keep a list of them. */
+    static List<ApiAddress> allFrom(RequestMappingHandlerMapping mapping) {
+        return mapping.getHandlerMethods().entrySet().stream()
+                .flatMap(entry -> entry.getKey().getPatternValues().stream()
+                        .flatMap(path -> methodsOf(entry.getKey()).stream()
+                                .map(method -> new ApiAddress(method.asHttpMethod(), path, entry.getValue()))))
+                .toList();
+    }
+
+    // An address without a method answers all of them.
+    private static Collection<RequestMethod> methodsOf(RequestMappingInfo mapping) {
+        var methods = mapping.getMethodsCondition().getMethods();
+
+        return methods.isEmpty() ? Arrays.asList(RequestMethod.values()) : methods;
+    }
+
+    boolean isRead() {
+        return method.equals(HttpMethod.GET);
+    }
+
+    /** True for "/notes/{noteId}" and for everything below it, such as "/notes/{noteId}/restore". */
+    boolean isPartOf(PrivateItem item) {
+        return path.equals(item.address()) || path.startsWith(item.address() + "/");
+    }
+
+    @Override
+    public String toString() {
+        return method + " " + path;
+    }
+}

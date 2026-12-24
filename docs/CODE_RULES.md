@@ -267,7 +267,7 @@ Never put private data, the wrong value or internal details in an error message.
 ## Security
 
 - Check on the server that the user is allowed to do each action. Hiding a button is not enough.
-- Every new API address needs a login by default. To make one public, add it to `PUBLIC_POST_ADDRESSES` or `PUBLIC_ADDRESSES` in `SecurityConfiguration`, and add a test for it.
+- Every new API address needs a login by default. To make one public, add it to `PUBLIC_POST_ADDRESSES` or `PUBLIC_ADDRESSES` in `SecurityConfiguration` and to the list in `OwnershipTests`, and add a test for it.
 - Every query for private data must filter by the owner. A controller gets the ID of the logged-in account with `@AuthenticationPrincipal UUID accountId`. Never take it from the request.
 - Start and end every login with `LoginSessions`. After a password change, end all logins of the account.
 - Never put passwords, keys or tokens in the code, in logs or in Git.
@@ -286,6 +286,10 @@ Never put private data, the wrong value or internal details in an error message.
 - When you fix a bug, first write a test that shows the bug.
 - Test what the code does, not how it does it.
 - Always test the "not allowed" cases, such as opening another user's note or an expired link.
+- `OwnershipTests` checks every address of the API by itself, so a new one cannot forget the login or the CSRF token.
+- For every new kind of private data, such as notes, write a `PrivateItem` and add it to `OwnershipTests`. It then tries every address of the item as another user. The build fails when you forget it.
+- `OwnershipTests` cannot see an ID inside a request, such as the file for a new note. Test yourself that it may not belong to someone else.
+- To send a test request as a user who is logged in, use `TestUsers`: `mvc.perform(get("/api/v1/notes").with(asha))`.
 
 | Test type | Tool | Used for |
 |---|---|---|

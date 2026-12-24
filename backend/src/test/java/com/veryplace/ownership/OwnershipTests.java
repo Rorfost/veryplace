@@ -1,0 +1,127 @@
+package com.veryplace.ownership;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+
+import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.account.TestUsers;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+
+/** Checks every address of our API, also the ones that we add later. */
+@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class, OwnershipCheck.class
+    // Add every PrivateItem here.
+})
+@SpringBootTest
+@AutoConfigureMockMvc
+class OwnershipTests {
+
+    /** Anyone can open these without a login. Add one only on purpose. */
+    private static final Set<String> PUBLIC = Set.of(
+            "GET /api/v1/csrf-token",
+            "POST /api/v1/auth/signup",
+            "POST /api/v1/auth/verify-email",
+            "POST /api/v1/auth/resend-verification",
+            "POST /api/v1/auth/login",
+            "POST /api/v1/auth/logout",
+            "POST /api/v1/auth/forgot-password",
+            "POST /api/v1/auth/reset-password");
+
+    @Autowired
+    MockMvc mvc;
+
+    @Autowired
+    RequestMappingHandlerMapping requestMappingHandlerMapping;
+
+    @Autowired
+    OwnershipCheck ownership;
+
+    @Autowired
+    ObjectProvider<PrivateItem> privateItems;
+
+    List<ApiAddress> addresses;
+
+    @BeforeEach
+    void readTheAddresses() {
+        addresses = ApiAddress.allFrom(requestMappingHandlerMapping).stream()
+                .filter(address -> address.path().startsWith("/api/"))
+                .toList();
+    }
+
+    @Test
+    void onlyPublicAddressesWorkWithoutALogin() throws Exception {
+        var open = Stream.<String>builder();
+
+        for (ApiAddress address : addresses) {
+            if (statusOf(requestTo(address).with(csrf())) != 401) {
+                open.add(address.toString());
+            }
+        }
+
+        assertThat(open.build()).containsExactlyInAnyOrderElementsOf(PUBLIC);
+    }
+
+    @Test
+    void everyChangeNeedsTheCsrfToken() throws Exception {
+        for (ApiAddress address : addresses) {
+            if (!address.isRead()) {
+                assertThat(statusOf(requestTo(address))).as(address.toString()).isEqualTo(403);
+            }
+        }
+    }
+
+    /** Without the ID of the user, a method cannot know whose data it may show or change. */
+    @Test
+    void everyPrivateAddressAsksWhoIsLoggedIn() {
+        var forgotten = privateAddresses()
+                .filter(address -> Stream.of(address.handler().getMethodParameters())
+                        .noneMatch(parameter -> parameter.hasParameterAnnotation(AuthenticationPrincipal.class)
+                                && parameter.getParameterType().equals(UUID.class)));
+
+        assertThat(forgotten)
+                .as("Add \"@AuthenticationPrincipal UUID accountId\"")
+                .isEmpty();
+    }
+
+    @Test
+    void everyPrivateItemBelongsToOneUser() throws Exception {
+        var forgotten = privateAddresses()
+                .filter(address -> address.path().contains("{"))
+                .filter(address -> privateItems.stream().noneMatch(address::isPartOf));
+
+        assertThat(forgotten).as("Write a PrivateItem for these addresses").isEmpty();
+
+        for (PrivateItem item : privateItems) {
+            ownership.check(item);
+        }
+    }
+
+    private Stream<ApiAddress> privateAddresses() {
+        return addresses.stream().filter(address -> !PUBLIC.contains(address.toString()));
+    }
+
+    private static MockHttpServletRequestBuilder requestTo(ApiAddress address) {
+        return request(
+                address.method(),
+                address.path().replaceAll("\\{[^}]+}", UUID.randomUUID().toString()));
+    }
+
+    private int statusOf(MockHttpServletRequestBuilder request) throws Exception {
+        return mvc.perform(request).andReturn().getResponse().getStatus();
+    }
+}
