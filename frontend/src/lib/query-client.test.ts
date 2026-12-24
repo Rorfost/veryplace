@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 function apiError(status: number) {
-    return new ApiError("Failed", { status, code: "FAILED" });
+    return new ApiError("Failed", { status, code: "INTERNAL_SERVER_ERROR" });
 }
 
 async function countReads(error: Error) {

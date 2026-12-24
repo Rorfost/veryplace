@@ -3,9 +3,9 @@ name: Frontend
 on:
     push:
         branches: [main, development]
-        paths: ["frontend/**", "branding/**", ".github/workflows/frontend.yml"]
+        paths: ["frontend/**", "branding/**", "backend/openapi.json", ".github/workflows/frontend.yml"]
     pull_request:
-        paths: ["frontend/**", "branding/**", ".github/workflows/frontend.yml"]
+        paths: ["frontend/**", "branding/**", "backend/openapi.json", ".github/workflows/frontend.yml"]
 
 permissions:
     contents: read
@@ -39,6 +39,8 @@ jobs:
             - run: pnpm install --frozen-lockfile
             - run: pnpm format:check
             - run: pnpm lint
+            # Fails when the types are older than the API contract.
+            - run: pnpm api:check
             - run: pnpm test
             # The build also checks types.
             - run: pnpm build

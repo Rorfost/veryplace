@@ -27,8 +27,8 @@ First time
 
 Run for daily work
     make dev               start the database, backend and frontend together
-    make backend           start the backend only   (http://localhost:8080)
-    make frontend          start the frontend only  (http://localhost:3000)
+    make backend           start the database and backend  (http://localhost:8080)
+    make frontend          start the frontend only         (http://localhost:3000)
 
 Database
     make db                start PostgreSQL and the test inbox for emails
@@ -51,6 +51,10 @@ Format
     make format-frontend   format frontend code with Prettier
     make format-check      check the format and change nothing
 
+API contract
+    make api               update openapi.json and the frontend types after an API change
+    make api-docs          show the API as a web page  (http://localhost:8081)
+
 Check and test
     make check             run every check that GitHub runs
     make verify            backend: build, test and check the format
@@ -72,7 +76,7 @@ endef
 .PHONY: help setup install dev backend frontend \
     db db-stop db-shell db-logs db-reset \
     up down restart images ps logs \
-    format format-backend format-frontend format-check \
+    format format-backend format-frontend format-check api api-docs \
     check verify test test-frontend lint typecheck \
     build build-backend build-frontend outdated clean
 
@@ -95,10 +99,11 @@ install:
 
 # Two jobs run at the same time here. Press Ctrl+C to stop both.
 # "cd ." makes old Windows versions of make accept a path with spaces.
-dev: db
+dev:
 	cd . && "$(MAKE)" -j2 backend frontend
 
-backend:
+# The backend cannot start without the database.
+backend: db
 	$(BACKEND) spring-boot:run
 
 frontend:
@@ -158,11 +163,22 @@ format-check:
 	$(BACKEND) -q spotless:check
 	$(FRONTEND) format:check
 
+# ---- API contract ----
+
+api:
+	$(BACKEND) -q test -Dtest=ApiContractTests -Dapi.update=true
+	$(FRONTEND) api:types
+
+# Only for reading. The page is not connected to our backend. Press Ctrl+C to stop it.
+api-docs:
+	docker run --rm --name veryplace-api-docs -p 127.0.0.1:8081:8080 -v "$(CURDIR)/backend/openapi.json:/app/swagger.json:ro" swaggerapi/swagger-ui:v5.36.0
+
 # ---- Check and test ----
 
 check: verify
 	$(FRONTEND) format:check
 	$(FRONTEND) lint
+	$(FRONTEND) api:check
 	$(FRONTEND) test
 	$(FRONTEND) build
 

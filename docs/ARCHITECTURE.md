@@ -121,6 +121,8 @@ Every address starts with `/api/v1`. There are two kinds. The rules for new addr
 | `GET /api/v1/auth/google` | opens the login page of Google |
 | `GET /api/v1/auth/google/callback` | Google sends the user back here |
 
+The exact fields, answers and errors are in the API contract, `backend/openapi.json`. Only `/auth/google/callback` is missing there, because only Google uses it.
+
 `GET /api/v1/csrf-token` also works today. It gives the browser its CSRF token.
 
 **Everything else is a thing.** All of these are **Planned**:
@@ -154,7 +156,8 @@ The groups in `app/` are **Planned**. Today `app/` has the home page and `/desig
 
 ### Data from the API
 
-- `lib/api-client.ts` sends every request. It adds the CSRF token and turns every error into one `ApiError` with a message for the user.
+- The backend and the frontend share one **API contract**. A backend test makes `backend/openapi.json` from the code, and `lib/api-types.ts` is made from that file. `make api` updates both.
+- `lib/api-client.ts` sends every request. TypeScript checks the address and the fields with these types. It adds the CSRF token and turns every error into one `ApiError` with a message for the user.
 - Use it inside `useQuery` and `useMutation` from TanStack Query. They keep the loading, error and saved data for the screen.
 - It works only in the browser. Pages on the server do not load private data.
 
@@ -215,7 +218,7 @@ Login works with email and password, and with Google. The button for Google is *
 | File | Runs when | What it does |
 |---|---|---|
 | `backend.yml` | backend files change | builds and tests with a real PostgreSQL |
-| `frontend.yml` | frontend files change | checks code, types and tests, then builds |
+| `frontend.yml` | frontend files or the API contract change | checks code, types and tests, then builds |
 | `docker.yml` | Docker files or backend app files change | builds and starts the whole app |
 | `e2e.yml` (planned) | pull request to `main` | tests full user flows |
 | `deploy.yml` (planned) | not decided | puts the app online |

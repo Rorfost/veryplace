@@ -1,8 +1,12 @@
 package com.veryplace.account.internal.signup;
 
+import com.veryplace.account.internal.shared.LeakedPasswordException;
+import com.veryplace.common.ApiErrors;
 import com.veryplace.common.ClientAddress;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
+import com.veryplace.common.TooManyRequestsException;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.time.Duration;
@@ -25,6 +29,11 @@ class SignUpController {
     private final RateLimiter rateLimiter;
 
     /** The answer is empty on purpose, and the same for a used email. See {@link SignUpService#signUp}. */
+    @Operation(
+            summary = "Sign up",
+            description =
+                    "Creates an account and sends a link to confirm the email. The answer is the same when the email is already used. Then the owner gets an email about it.")
+    @ApiErrors({LeakedPasswordException.class, TooManyRequestsException.class})
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.ACCEPTED)
     void signUp(@Valid @RequestBody SignUpRequest request, HttpServletRequest http) {

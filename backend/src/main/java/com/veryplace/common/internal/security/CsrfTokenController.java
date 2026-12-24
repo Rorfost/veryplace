@@ -1,5 +1,6 @@
 package com.veryplace.common.internal.security;
 
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,6 +16,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/csrf-token")
 class CsrfTokenController {
 
+    @Operation(
+            summary = "Get the first CSRF token",
+            description =
+                    "The token comes in the XSRF-TOKEN cookie. Send it back in the X-XSRF-TOKEN header with every change.")
     @GetMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void sendToken() {}

@@ -1,12 +1,18 @@
-/** One wrong field. The field is missing when the error is about the whole request. */
-export type FieldError = {
-    field?: string;
-    message: string;
-};
+import type {
+    ApiAnswer,
+    ApiPath,
+    BodyAndOptions,
+    FieldError,
+    Problem,
+} from "./api-contract";
+
+/** The codes of the backend, and two for when the backend did not answer. */
+export type ApiErrorCode =
+    Problem["code"] | "NO_CONNECTION" | "SERVER_UNAVAILABLE";
 
 type ApiErrorDetails = {
     status: number;
-    code: string;
+    code: ApiErrorCode;
     fieldErrors?: FieldError[];
     errorId?: string;
     retryAfterSeconds?: number;
@@ -18,7 +24,7 @@ export class ApiError extends Error {
     readonly status: number;
 
     /** A fixed name for the error. Check this and never the message, because the text can change. */
-    readonly code: string;
+    readonly code: ApiErrorCode;
 
     readonly fieldErrors: FieldError[];
 
@@ -50,19 +56,27 @@ type RequestOptions = {
 /**
  * Sends requests to our backend, from the browser only. The address has no website name, so the
  * browser sends the login cookie by itself. "next.config.ts" passes the request on to the backend.
+ *
+ * TypeScript knows every address, its fields and its answer from the API contract.
  */
 export const api = {
-    get: <T>(path: string, options?: RequestOptions) =>
-        send<T>("GET", path, undefined, options),
+    get: <Path extends ApiPath<"get">>(path: Path, options?: RequestOptions) =>
+        send<ApiAnswer<"get", Path>>("GET", path, undefined, options),
 
-    post: <T = void>(path: string, body?: unknown, options?: RequestOptions) =>
-        send<T>("POST", path, body, options),
+    post: <Path extends ApiPath<"post">>(
+        path: Path,
+        ...[body, options]: BodyAndOptions<"post", Path, RequestOptions>
+    ) => send<ApiAnswer<"post", Path>>("POST", path, body, options),
 
-    patch: <T = void>(path: string, body?: unknown, options?: RequestOptions) =>
-        send<T>("PATCH", path, body, options),
+    patch: <Path extends ApiPath<"patch">>(
+        path: Path,
+        ...[body, options]: BodyAndOptions<"patch", Path, RequestOptions>
+    ) => send<ApiAnswer<"patch", Path>>("PATCH", path, body, options),
 
-    delete: <T = void>(path: string, options?: RequestOptions) =>
-        send<T>("DELETE", path, undefined, options),
+    delete: <Path extends ApiPath<"delete">>(
+        path: Path,
+        options?: RequestOptions,
+    ) => send<ApiAnswer<"delete", Path>>("DELETE", path, undefined, options),
 };
 
 async function send<T>(
@@ -144,14 +158,6 @@ function readCsrfCookie() {
 }
 
 /* ---- Answers ---- */
-
-/** The error format of the backend. See "Errors" in docs/CODE_RULES.md. */
-type Problem = {
-    detail: string;
-    code: string;
-    errors?: FieldError[];
-    errorId?: string;
-};
 
 function isProblem(value: unknown): value is Problem {
     return (

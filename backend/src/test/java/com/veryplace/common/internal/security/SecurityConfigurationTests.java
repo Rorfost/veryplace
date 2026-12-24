@@ -15,7 +15,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -164,6 +167,16 @@ class SecurityConfigurationTests {
         var response = post("/api/v1/auth/unknown", "Cookie", csrf, "X-XSRF-TOKEN", token);
 
         assertProblem(response, 401, "UNAUTHORIZED", "/api/v1/auth/unknown");
+    }
+
+    // Finds a wrong or old address in the list. ApiContractTests keeps the contract the same as the code.
+    @Test
+    void makesOnlyRealAddressesPublic() throws Exception {
+        Map<String, Map<String, Object>> addresses =
+                JsonPath.read(Files.readString(Path.of("openapi.json")), "$.paths");
+
+        assertThat(SecurityConfiguration.PUBLIC_POST_ADDRESSES)
+                .allSatisfy(address -> assertThat(addresses.get(address)).containsKey("post"));
     }
 
     @Test

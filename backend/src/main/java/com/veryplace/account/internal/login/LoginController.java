@@ -1,9 +1,12 @@
 package com.veryplace.account.internal.login;
 
+import com.veryplace.common.ApiErrors;
 import com.veryplace.common.ClientAddress;
 import com.veryplace.common.LoginSessions;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
+import com.veryplace.common.TooManyRequestsException;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -36,6 +39,11 @@ class LoginController {
     private final LoginSessions sessions;
     private final RateLimiter rateLimiter;
 
+    @Operation(
+            summary = "Log in",
+            description =
+                    "Starts a session and sets its cookie. It ends when the browser closes, or after 30 days with \"keepLoggedIn\".")
+    @ApiErrors({WrongLoginException.class, EmailNotConfirmedException.class, TooManyRequestsException.class})
     @PostMapping("/login")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void logIn(@Valid @RequestBody LoginRequest request, HttpServletRequest http, HttpServletResponse response) {
@@ -49,6 +57,9 @@ class LoginController {
     }
 
     /** Also works when the login has already ended, so the user never sees an error here. */
+    @Operation(
+            summary = "Log out on this browser",
+            description = "The answer is the same when the login has already ended.")
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void logOut(HttpServletRequest http, HttpServletResponse response) {

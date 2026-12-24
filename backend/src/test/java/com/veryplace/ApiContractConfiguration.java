@@ -1,0 +1,275 @@
+package com.veryplace;
+
+import com.veryplace.account.internal.shared.ValidEmail;
+import com.veryplace.account.internal.shared.ValidPassword;
+import com.veryplace.common.ApiErrors;
+import com.veryplace.common.ApiException;
+import com.veryplace.common.TooManyRequestsException;
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.PathItem.HttpMethod;
+import io.swagger.v3.oas.models.headers.Header;
+import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.media.ArraySchema;
+import io.swagger.v3.oas.models.media.Content;
+import io.swagger.v3.oas.models.media.IntegerSchema;
+import io.swagger.v3.oas.models.media.MediaType;
+import io.swagger.v3.oas.models.media.ObjectSchema;
+import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.media.StringSchema;
+import io.swagger.v3.oas.models.responses.ApiResponse;
+import io.swagger.v3.oas.models.servers.Server;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import java.lang.annotation.Annotation;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.springdoc.core.customizers.OpenApiCustomizer;
+import org.springdoc.core.customizers.OperationCustomizer;
+import org.springdoc.core.customizers.PropertyCustomizer;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+
+/** Adds to the API contract what springdoc cannot read from our controllers, mostly the errors. */
+@TestConfiguration(proxyBeanMethods = false)
+class ApiContractConfiguration {
+
+    private static final String PROBLEM = "Problem";
+
+    // Notes from one step to a later one. The later step removes them.
+    private static final String ERRORS_OF_THIS_ADDRESS = "x-errors";
+    private static final String NOT_EMPTY = "x-not-empty";
+
+    private static final ErrorAnswer FORBIDDEN =
+            new ErrorAnswer(403, "FORBIDDEN", "The CSRF token is missing or old, or the user may not do this.");
+    private static final ErrorAnswer SERVER_ERROR =
+            new ErrorAnswer(500, "INTERNAL_SERVER_ERROR", "Something went wrong on our side. Try again later.");
+
+    private static final List<ErrorAnswer> ERRORS_OF_A_BODY = List.of(
+            new ErrorAnswer(400, "VALIDATION_FAILED", "Some fields are not correct. \"errors\" says which."),
+            new ErrorAnswer(400, "BAD_REQUEST", "We could not read the request. Check that it is valid JSON."),
+            new ErrorAnswer(413, "REQUEST_TOO_LARGE", "This request is too large. Send less at once."));
+
+    /** No address of the contract has these yet, but the app can already get them. */
+    private static final List<ErrorAnswer> OTHER_ERRORS = List.of(
+            new ErrorAnswer(401, "UNAUTHORIZED", "Log in to continue."),
+            new ErrorAnswer(404, "NOT_FOUND", "This address does not exist."));
+
+    @Bean
+    OpenAPI contract() {
+        return new OpenAPI()
+                .info(new Info()
+                        .title("VeryPlace API")
+                        .version("v1")
+                        .description("Made from the backend code with \"make api\". Do not change it by hand."))
+                .servers(List.of(new Server().url("/")))
+                .components(new Components());
+    }
+
+    /** springdoc does not know our own rules. */
+    @Bean
+    PropertyCustomizer rulesOfFields() {
+        return (schema, type) -> {
+            var rules = Stream.ofNullable(type.getCtxAnnotations())
+                    .flatMap(Stream::of)
+                    .map(Annotation::annotationType)
+                    .toList();
+
+            if (rules.contains(NotEmpty.class) || rules.contains(NotBlank.class)) {
+                schema.addExtension(NOT_EMPTY, true);
+            }
+
+            if (rules.contains(ValidEmail.class)) {
+                schema.example("asha@example.com");
+            }
+
+            if (rules.contains(ValidPassword.class)) {
+                schema.minLength(ValidPassword.MIN_CHARACTERS)
+                        .maxLength(ValidPassword.MAX_BYTES)
+                        .description(
+                                "The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3.");
+                type.getParent().addRequiredItem(type.getPropertyName());
+            }
+
+            return schema;
+        };
+    }
+
+    @Bean
+    OperationCustomizer ownErrors() {
+        return (operation, method) -> {
+            ApiErrors own = method.getMethodAnnotation(ApiErrors.class);
+
+            if (own != null) {
+                operation.addExtension(
+                        ERRORS_OF_THIS_ADDRESS,
+                        Stream.of(own.value()).map(ErrorAnswer::of).toList());
+            }
+
+            // Without tags, springdoc uses the names of our Java classes.
+            return operation.tags(null);
+        };
+    }
+
+    /** springdoc writes "minLength: 0" for every "@Size(max = ...)", also when the field must not be empty. */
+    @Bean
+    OpenApiCustomizer shortestTexts() {
+        return contract -> {
+            for (Schema<?> schema : contract.getComponents().getSchemas().values()) {
+                if (schema.getProperties() != null) {
+                    schema.getProperties().values().forEach(ApiContractConfiguration::correctShortestText);
+                }
+            }
+        };
+    }
+
+    private static void correctShortestText(Schema<?> field) {
+        boolean isNotEmpty =
+                field.getExtensions() != null && field.getExtensions().remove(NOT_EMPTY) != null;
+
+        if (Integer.valueOf(0).equals(field.getMinLength())) {
+            field.minLength(isNotEmpty ? 1 : null);
+        }
+    }
+
+    @Bean
+    OpenApiCustomizer allErrors() {
+        return contract -> {
+            var codes = new TreeSet<String>();
+            OTHER_ERRORS.forEach(error -> codes.add(error.code()));
+
+            contract.getPaths()
+                    .values()
+                    .forEach(path -> path.readOperationsMap().forEach((method, operation) -> {
+                        List<ErrorAnswer> errors = errorsOf(method, operation);
+                        errors.forEach(error -> codes.add(error.code()));
+                        addErrors(contract.getComponents(), operation, errors);
+                    }));
+
+            contract.getComponents().addSchemas(PROBLEM, problem(codes));
+        };
+    }
+
+    private static List<ErrorAnswer> errorsOf(HttpMethod method, Operation operation) {
+        var errors = new ArrayList<ErrorAnswer>();
+
+        if (operation.getRequestBody() != null) {
+            errors.addAll(ERRORS_OF_A_BODY);
+        }
+
+        if (method != HttpMethod.GET) {
+            errors.add(FORBIDDEN);
+        }
+
+        errors.add(SERVER_ERROR);
+
+        if (operation.getExtensions() != null
+                && operation.getExtensions().remove(ERRORS_OF_THIS_ADDRESS) instanceof List<?> own) {
+            own.forEach(error -> errors.add((ErrorAnswer) error));
+        }
+
+        return errors;
+    }
+
+    private static void addErrors(Components components, Operation operation, List<ErrorAnswer> errors) {
+        Map<Integer, List<ErrorAnswer>> byStatus =
+                errors.stream().collect(Collectors.groupingBy(ErrorAnswer::status, TreeMap::new, Collectors.toList()));
+
+        byStatus.forEach((status, sameStatus) -> {
+            ApiResponse answer = answer(status, sameStatus);
+
+            // Many addresses have the same single error, so write it only once.
+            if (sameStatus.size() == 1) {
+                String code = sameStatus.getFirst().code();
+                components.addResponses(code, answer);
+                answer = new ApiResponse().$ref(code);
+            }
+
+            operation.getResponses().addApiResponse(String.valueOf(status), answer);
+        });
+    }
+
+    private static ApiResponse answer(int status, List<ErrorAnswer> errors) {
+        String description = errors.stream()
+                .map(error -> error.code() + ": " + error.message())
+                .sorted()
+                .collect(Collectors.joining("\n"));
+
+        List<String> codes = errors.stream().map(ErrorAnswer::code).sorted().toList();
+
+        Schema<?> schema = new Schema<>()
+                .allOf(List.of(new Schema<>().$ref(PROBLEM), new ObjectSchema().addProperty("code", oneOf(codes))));
+
+        ApiResponse answer = new ApiResponse()
+                .description(description)
+                .content(new Content().addMediaType("application/problem+json", new MediaType().schema(schema)));
+
+        if (status == 429) {
+            answer.addHeaderObject(
+                    "Retry-After",
+                    new Header().description("How many seconds to wait.").schema(new IntegerSchema()));
+        }
+
+        return answer;
+    }
+
+    /** The error format from docs/CODE_RULES.md. */
+    private static Schema<?> problem(Iterable<String> codes) {
+        Schema<?> wrongField = new ObjectSchema()
+                .addProperty("field", new StringSchema().description("Missing when the whole request is wrong."))
+                .addProperty("message", new StringSchema());
+        wrongField.setRequired(List.of("message"));
+
+        Schema<?> problem = new ObjectSchema()
+                .addProperty("title", new StringSchema())
+                .addProperty("status", new IntegerSchema())
+                .addProperty("detail", new StringSchema().description("The message for the user."))
+                .addProperty("instance", new StringSchema().description("The address of the request."))
+                .addProperty("code", oneOf(codes).description("A fixed name. Check this, never the text."))
+                .addProperty("errors", new ArraySchema().items(wrongField).description("Only for VALIDATION_FAILED."))
+                .addProperty("errorId", new StringSchema().format("uuid").description("Only for errors on our side."));
+        problem.setRequired(List.of("title", "status", "detail", "code"));
+
+        return problem;
+    }
+
+    private static Schema<?> oneOf(Iterable<String> values) {
+        var schema = new StringSchema();
+        values.forEach(schema::addEnumItem);
+
+        return schema;
+    }
+
+    record ErrorAnswer(int status, String code, String message) {
+
+        /** Asks the exception itself, so the contract can never show another code than the API sends. */
+        static ErrorAnswer of(Class<? extends ApiException> type) {
+            var body = create(type).getBody();
+
+            return new ErrorAnswer(
+                    body.getStatus(), (String) body.getProperties().get("code"), body.getDetail());
+        }
+
+        private static ApiException create(Class<? extends ApiException> type) {
+            if (type == TooManyRequestsException.class) {
+                return new TooManyRequestsException(Duration.ZERO);
+            }
+
+            try {
+                var constructor = type.getDeclaredConstructor();
+                constructor.setAccessible(true);
+
+                return constructor.newInstance();
+            } catch (ReflectiveOperationException exception) {
+                throw new IllegalStateException("The API contract cannot create " + type.getName(), exception);
+            }
+        }
+    }
+}

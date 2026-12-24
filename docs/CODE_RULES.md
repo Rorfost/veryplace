@@ -167,6 +167,8 @@ Records do not need Lombok. Write a constructor by hand when it does more than s
 - Put at most one thing inside another. Never use the name of a Java package or class.
 - Every new address needs a login by default. To make one public, add the full address to `SecurityConfiguration`, never a pattern such as `/auth/**`.
 - Use the correct HTTP method: `GET` reads, `POST` creates, `PATCH` changes, `DELETE` deletes.
+- Describe every address with `@Operation`, and list its own errors in `@ApiErrors`. The API contract gets the rest from the code.
+- After every change to the API, run `make api` and read the difference in `backend/openapi.json`. The other checks fail until you do.
 - Return errors in one format. See [Errors](#errors).
 - Split long lists into pages.
 - Send dates in UTC, in ISO 8601 format: `2026-12-23T10:30:00Z`.

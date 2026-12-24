@@ -41,6 +41,9 @@
         <java.version>25</java.version>
         <spring-modulith.version>2.2.0</spring-modulith.version>
         <bucket4j.version>8.23.0</bucket4j.version>
+        <springdoc.version>3.3.0</springdoc.version>
+        <!-- The version that springdoc uses. -->
+        <swagger-annotations.version>3.0.0</swagger-annotations.version>
         <spotless.version>3.12.0</spotless.version>
     </properties>
 
@@ -99,6 +102,13 @@
             <groupId>com.bucket4j</groupId>
             <artifactId>bucket4j_jdk17-postgresql</artifactId>
             <version>${bucket4j.version}</version>
+        </dependency>
+
+        <!-- Only the annotations that describe the API. springdoc itself runs in the tests. -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations</artifactId>
+            <version>${swagger-annotations.version}</version>
         </dependency>
 
         <dependency>
@@ -196,6 +206,13 @@
         <dependency>
             <groupId>org.springframework.modulith</groupId>
             <artifactId>spring-modulith-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+            <version>${springdoc.version}</version>
             <scope>test</scope>
         </dependency>
 

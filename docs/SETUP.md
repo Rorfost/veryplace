@@ -54,7 +54,7 @@ You can also start each part alone, in its own terminal:
 | Part | With Make | Without Make | Address |
 |---|---|---|---|
 | Database and test inbox | `make db` | `docker compose --env-file backend/.env up -d` | `localhost:5432` and `http://localhost:8025` |
-| Backend | `make backend` | `./mvnw spring-boot:run` in `backend/` | `http://localhost:8080` |
+| Backend (with Make also the database) | `make backend` | `./mvnw spring-boot:run` in `backend/` | `http://localhost:8080` |
 | Frontend | `make frontend` | `pnpm dev` in `frontend/` | `http://localhost:3000` |
 
 Run `make` alone to see every command.
@@ -62,6 +62,8 @@ Run `make` alone to see every command.
 To check that the backend is running, open `http://localhost:8080/actuator/health`. It should show `"status":"UP"`.
 
 The website sends its requests to `http://localhost:3000/api/...`, and the frontend passes them on to the backend. If the backend is not running, these requests fail with 500.
+
+To read about every address of the API, run `make api-docs` and open `http://localhost:8081`. The page is only for reading, so "Try it out" does not work there.
 
 Other backend addresses answer with 401, which means "log in first". This is normal.
 
@@ -162,10 +164,13 @@ make check
 | Backend build, tests and format | `backend/` | `./mvnw verify` |
 | Frontend format | `frontend/` | `pnpm format:check` |
 | Frontend code check | `frontend/` | `pnpm lint` |
+| Frontend types are the same as the API contract | `frontend/` | `pnpm api:check` |
 | Frontend tests | `frontend/` | `pnpm test` |
 | Frontend types and build | `frontend/` | `pnpm build` |
 
 While you write frontend code, `pnpm test:watch` runs the tests again after every change.
+
+After you change the API, run `make api`. Without Make, run `./mvnw test "-Dtest=ApiContractTests" "-Dapi.update=true"` in `backend/`, then `pnpm api:types` in `frontend/`. Keep the quotes, because PowerShell needs them.
 
 GitHub runs the same checks after you push to `main` or `development`, and on pull requests.
 
@@ -215,9 +220,11 @@ Without Make, use `docker compose --env-file backend/.env --profile app down`, a
 |---|---|
 | `Copy backend/.env.example to backend/.env` or `couldn't find env file` | Create the `.env` files (step 2 of First Setup). Without Make, also add `--env-file backend/.env` to the command |
 | `failed to connect to the docker API` | Start Docker Desktop and wait until it is ready |
+| `Connection to localhost:5432 refused` | The database is not running. Run `make db` |
 | Port 5432 is already used | Change `POSTGRES_PORT` in `backend/.env`, then start the database again |
 | Port 8080 or 3000 is already used | Stop the other app that uses it |
 | Password error after you change `backend/.env` | The old database keeps its old password. Change it back, or reset the database as shown above |
+| `The API has changed. Run "make api"` or `pnpm api:check` fails | Run `make api`, then check the difference |
 | `Run 'mvn spotless:apply' to fix` or a Prettier warning | Run `make format` |
 | `pnpm: command not found` | Run `corepack enable pnpm` |
 | `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | A package is less than one day old. Use a slightly older version |

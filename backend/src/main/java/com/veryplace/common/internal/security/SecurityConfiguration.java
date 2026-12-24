@@ -25,7 +25,7 @@ class SecurityConfiguration {
      *
      * <p>Name every address. With "/api/v1/auth/**", a new address could become public by accident.
      */
-    private static final String[] PUBLIC_POST_ADDRESSES = {
+    static final String[] PUBLIC_POST_ADDRESSES = {
         "/api/v1/auth/signup",
         "/api/v1/auth/verify-email",
         "/api/v1/auth/resend-verification",

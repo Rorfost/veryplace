@@ -44,8 +44,9 @@ This file lists our important choices, in short form.
 | 30 | Login with Google | Accepted |
 | 31 | Names of API addresses | Accepted |
 | 32 | Folders inside a module | Accepted |
+| 33 | One contract for the API | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 32 were made on 2026-12-24.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 33 were made on 2026-12-24.
 
 ## Accepted
 
@@ -273,12 +274,20 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 32 were made on 2026-
 - **How:** `account` stays one module, and other modules still use only `AccountService`. The features share one `persistence` folder. Each feature writes its own emails and gives them to the `email` module, which knows nothing about accounts. A test stops circles between the folders.
 - **Other options:** A module for each feature (they all change the same account, so the borders would not be real). Keep one big `service` folder (harder to read with each new feature). An extra `auth` folder around the login features (one more level that explains nothing).
 
+### 33. One contract for the API
+
+- **What:** The file `backend/openapi.json` describes every address, field and error of our API. It is made from the backend code, and the frontend types are made from it.
+- **Why:** When someone renames a field in the backend, the checks fail at once. Without this, we would first see it on a broken page.
+- **How:** A backend test uses springdoc to make the file, and fails when the file is old. `openapi-typescript` makes the frontend types. Both files are in Git, so every change of the API is easy to see. The error codes come from our own exception classes, so nobody has to type them twice.
+- **Limits:** The file cannot say everything. For example, a password may have 72 bytes, but the file can only count characters. The backend always does the real check.
+- **Other options:** Write the types by hand (they get old without anyone noticing). Let the running app show the file or a page to try the API (one more public address, and nobody else uses our API yet). Write the file first and the code after it (more work for a small team).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 33. Short title
+### 34. Short title
 
 - **What:**
 - **Why:**

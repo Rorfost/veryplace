@@ -16,7 +16,8 @@ record SignUpRequest(
         @ValidPassword String password) {
 
     // Line breaks in a name could add extra lines to an email that we send.
-    private static final String NO_CONTROL_CHARACTERS = "\\P{Cntrl}*";
+    // Written so that JavaScript understands it too, because it is part of the API contract.
+    private static final String NO_CONTROL_CHARACTERS = "^[^\\x00-\\x1F\\x7F]*$";
 
     SignUpRequest {
         name = UserInput.removeSpacesAround(name);

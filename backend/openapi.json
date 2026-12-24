@@ -1,0 +1,776 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "description": "Made from the backend code with \"make api\". Do not change it by hand.",
+        "title": "VeryPlace API",
+        "version": "v1"
+    },
+    "servers": [
+        {
+            "url": "/"
+        }
+    ],
+    "paths": {
+        "/api/v1/auth/forgot-password": {
+            "post": {
+                "description": "Sends at most one link per minute. The answer is the same when there is no account.",
+                "operationId": "forgotPassword",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ForgotPasswordRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "description": "Accepted"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Send a link to choose a new password"
+            }
+        },
+        "/api/v1/auth/google": {
+            "get": {
+                "description": "Open it as a page, with a normal link. Later the user comes back to \"/\", or to \"/login?error=...\" with a GoogleLoginProblem.",
+                "operationId": "logInWithGoogle",
+                "parameters": [
+                    {
+                        "description": "Stay logged in for 30 days.",
+                        "in": "query",
+                        "name": "keepLoggedIn",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "Opens the login page of Google."
+                    }
+                },
+                "summary": "Log in with Google"
+            }
+        },
+        "/api/v1/auth/login": {
+            "post": {
+                "description": "Starts a session and sets its cookie. It ends when the browser closes, or after 30 days with \"keepLoggedIn\".",
+                "operationId": "logIn",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED",
+                                                        "WRONG_LOGIN"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nWRONG_LOGIN: The email or password is not correct. Check both and try again."
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "EMAIL_NOT_CONFIRMED",
+                                                        "FORBIDDEN"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "EMAIL_NOT_CONFIRMED: Confirm your email first. Open the link that we sent you, or ask for a new one.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this."
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Log in"
+            }
+        },
+        "/api/v1/auth/logout": {
+            "post": {
+                "description": "The answer is the same when the login has already ended.",
+                "operationId": "logOut",
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Log out on this browser"
+            }
+        },
+        "/api/v1/auth/resend-verification": {
+            "post": {
+                "description": "Sends at most one link per minute. The answer is the same when no account waits for confirmation.",
+                "operationId": "resendVerification",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ResendVerificationRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "description": "Accepted"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Send a new link to confirm the email"
+            }
+        },
+        "/api/v1/auth/reset-password": {
+            "post": {
+                "description": "Needs the code from the link. It logs the user out on all devices and confirms the email.",
+                "operationId": "resetPassword",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ResetPasswordRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "INVALID_RESET_LINK",
+                                                        "LEAKED_PASSWORD",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_RESET_LINK: This link is no longer valid. Ask for a new one.\nLEAKED_PASSWORD: This password was found in a data leak. Choose another one.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Choose a new password"
+            }
+        },
+        "/api/v1/auth/signup": {
+            "post": {
+                "description": "Creates an account and sends a link to confirm the email. The answer is the same when the email is already used. Then the owner gets an email about it.",
+                "operationId": "signUp",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SignUpRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "description": "Accepted"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "LEAKED_PASSWORD",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nLEAKED_PASSWORD: This password was found in a data leak. Choose another one.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Sign up"
+            }
+        },
+        "/api/v1/auth/verify-email": {
+            "post": {
+                "description": "Needs the code from the link and the password from the last sign-up. It does not log the user in.",
+                "operationId": "verifyEmail",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VerifyEmailRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "INVALID_VERIFICATION_LINK",
+                                                        "VALIDATION_FAILED",
+                                                        "WRONG_PASSWORD"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_VERIFICATION_LINK: This link is no longer valid. Ask for a new one.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nWRONG_PASSWORD: This is not the password from your last sign-up. Try again, or sign up again to choose a new one."
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Confirm the email"
+            }
+        },
+        "/api/v1/csrf-token": {
+            "get": {
+                "description": "The token comes in the XSRF-TOKEN cookie. Send it back in the X-XSRF-TOKEN header with every change.",
+                "operationId": "sendToken",
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Get the first CSRF token"
+            }
+        }
+    },
+    "components": {
+        "responses": {
+            "FORBIDDEN": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "FORBIDDEN"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this."
+            },
+            "INTERNAL_SERVER_ERROR": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "INTERNAL_SERVER_ERROR"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "INTERNAL_SERVER_ERROR: Something went wrong on our side. Try again later."
+            },
+            "REQUEST_TOO_LARGE": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "REQUEST_TOO_LARGE"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "REQUEST_TOO_LARGE: This request is too large. Send less at once."
+            },
+            "TOO_MANY_REQUESTS": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "TOO_MANY_REQUESTS"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "TOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.",
+                "headers": {
+                    "Retry-After": {
+                        "description": "How many seconds to wait.",
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                }
+            }
+        },
+        "schemas": {
+            "ForgotPasswordRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "asha@example.com",
+                        "maxLength": 254
+                    }
+                },
+                "required": [
+                    "email"
+                ]
+            },
+            "GoogleLoginProblem": {
+                "type": "string",
+                "description": "Why a login with Google did not work. The login page gets it as ?error=...",
+                "enum": [
+                    "GOOGLE_LOGIN_OFF",
+                    "GOOGLE_LOGIN_CANCELLED",
+                    "GOOGLE_LOGIN_FAILED",
+                    "GOOGLE_EMAIL_NOT_VERIFIED",
+                    "PASSWORD_LOGIN_NEEDED",
+                    "OTHER_GOOGLE_ACCOUNT",
+                    "ACCOUNT_DELETED",
+                    "TOO_MANY_REQUESTS"
+                ]
+            },
+            "LoginRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "asha@example.com",
+                        "maxLength": 254
+                    },
+                    "keepLoggedIn": {
+                        "type": "boolean"
+                    },
+                    "password": {
+                        "type": "string",
+                        "maxLength": 72,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "email",
+                    "password"
+                ]
+            },
+            "Problem": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "description": "A fixed name. Check this, never the text.",
+                        "enum": [
+                            "BAD_REQUEST",
+                            "EMAIL_NOT_CONFIRMED",
+                            "FORBIDDEN",
+                            "INTERNAL_SERVER_ERROR",
+                            "INVALID_RESET_LINK",
+                            "INVALID_VERIFICATION_LINK",
+                            "LEAKED_PASSWORD",
+                            "NOT_FOUND",
+                            "REQUEST_TOO_LARGE",
+                            "TOO_MANY_REQUESTS",
+                            "UNAUTHORIZED",
+                            "VALIDATION_FAILED",
+                            "WRONG_LOGIN",
+                            "WRONG_PASSWORD"
+                        ]
+                    },
+                    "detail": {
+                        "type": "string",
+                        "description": "The message for the user."
+                    },
+                    "errorId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "Only for errors on our side."
+                    },
+                    "errors": {
+                        "type": "array",
+                        "description": "Only for VALIDATION_FAILED.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "field": {
+                                    "type": "string",
+                                    "description": "Missing when the whole request is wrong."
+                                },
+                                "message": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    },
+                    "instance": {
+                        "type": "string",
+                        "description": "The address of the request."
+                    },
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "code",
+                    "detail",
+                    "status",
+                    "title"
+                ]
+            },
+            "ResendVerificationRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "asha@example.com",
+                        "maxLength": 254
+                    }
+                },
+                "required": [
+                    "email"
+                ]
+            },
+            "ResetPasswordRequest": {
+                "type": "object",
+                "properties": {
+                    "newPassword": {
+                        "type": "string",
+                        "description": "The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3.",
+                        "maxLength": 72,
+                        "minLength": 6
+                    },
+                    "token": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "newPassword",
+                    "token"
+                ]
+            },
+            "SignUpRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "asha@example.com",
+                        "maxLength": 254
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1,
+                        "pattern": "^[^\\x00-\\x1F\\x7F]*$"
+                    },
+                    "password": {
+                        "type": "string",
+                        "description": "The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3.",
+                        "maxLength": 72,
+                        "minLength": 6
+                    }
+                },
+                "required": [
+                    "email",
+                    "name",
+                    "password"
+                ]
+            },
+            "VerifyEmailRequest": {
+                "type": "object",
+                "properties": {
+                    "password": {
+                        "type": "string",
+                        "maxLength": 72,
+                        "minLength": 1
+                    },
+                    "token": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "password",
+                    "token"
+                ]
+            }
+        }
+    }
+}

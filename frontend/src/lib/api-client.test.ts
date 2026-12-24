@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { api, ApiError } from "./api-client";
+import { api as realApi, ApiError } from "./api-client";
+
+// Most tests only check how a request is sent, so they use invented addresses.
+const api = realApi as unknown as Record<
+    keyof typeof realApi,
+    (path: string, ...rest: unknown[]) => Promise<unknown>
+>;
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -61,6 +67,54 @@ describe("a request that works", () => {
         fetchMock.mockResolvedValue(new Response(null, { status }));
 
         await expect(api.delete("/notes/1")).resolves.toBeUndefined();
+    });
+});
+
+// "pnpm build" and "pnpm typecheck" check these. They fail when a wrong call is accepted.
+describe("the types from the API contract", () => {
+    const email = "asha@example.com";
+    const password = "quiet harbor";
+
+    test("accept the right addresses and fields", async () => {
+        fetchMock.mockImplementation(
+            async () => new Response(null, { status: 204 }),
+        );
+
+        await realApi.post("/auth/login", { email, password });
+        await realApi.post("/auth/logout");
+        await realApi.get("/csrf-token");
+
+        expect(sentRequests()).toEqual([
+            "POST /api/v1/auth/login",
+            "POST /api/v1/auth/logout",
+            "GET /api/v1/csrf-token",
+        ]);
+    });
+
+    test("refuse everything else", () => {
+        const wrongCalls = () => [
+            // @ts-expect-error This address does not exist.
+            realApi.post("/auth/log-in", { email, password }),
+            // @ts-expect-error The method is wrong.
+            realApi.get("/auth/login"),
+            // @ts-expect-error The password is missing.
+            realApi.post("/auth/login", { email }),
+            // @ts-expect-error The body is missing.
+            realApi.post("/auth/login"),
+            // @ts-expect-error The type is wrong.
+            realApi.post("/auth/login", { email, password, keepLoggedIn: 1 }),
+            // @ts-expect-error The field has another name.
+            realApi.post("/auth/login", { email, password, stay: true }),
+            // @ts-expect-error The browser opens this one as a page.
+            realApi.get("/auth/google"),
+        ];
+
+        // @ts-expect-error No error has this code.
+        const wrongCode = (error: ApiError) => error.code === "WRONG_LOGN";
+
+        // Only the types matter here, so nothing is sent.
+        expect([wrongCalls, wrongCode]).toHaveLength(2);
+        expect(sentRequests()).toEqual([]);
     });
 });
 

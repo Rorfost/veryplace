@@ -1,8 +1,12 @@
 package com.veryplace.account.internal.passwordreset;
 
+import com.veryplace.account.internal.shared.LeakedPasswordException;
+import com.veryplace.common.ApiErrors;
 import com.veryplace.common.ClientAddress;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
+import com.veryplace.common.TooManyRequestsException;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.time.Duration;
@@ -26,6 +30,10 @@ class PasswordResetController {
     private final RateLimiter rateLimiter;
 
     /** Always gives the same answer, so nobody can find out who has an account. */
+    @Operation(
+            summary = "Send a link to choose a new password",
+            description = "Sends at most one link per minute. The answer is the same when there is no account.")
+    @ApiErrors(TooManyRequestsException.class)
     @PostMapping("/forgot-password")
     @ResponseStatus(HttpStatus.ACCEPTED)
     void forgotPassword(@Valid @RequestBody ForgotPasswordRequest request, HttpServletRequest http) {
@@ -35,6 +43,10 @@ class PasswordResetController {
     }
 
     /** Does not log the user in. They do that next, with the new password. */
+    @Operation(
+            summary = "Choose a new password",
+            description = "Needs the code from the link. It logs the user out on all devices and confirms the email.")
+    @ApiErrors({InvalidResetLinkException.class, LeakedPasswordException.class, TooManyRequestsException.class})
     @PostMapping("/reset-password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void resetPassword(@Valid @RequestBody ResetPasswordRequest request, HttpServletRequest http) {
