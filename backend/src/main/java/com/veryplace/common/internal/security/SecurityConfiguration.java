@@ -22,7 +22,12 @@ class SecurityConfiguration {
 
     /** Public only for POST, such as signing up. The other methods of these addresses stay locked. */
     private static final String[] PUBLIC_POST_ADDRESSES = {
-        "/api/v1/accounts", "/api/v1/email-verifications", "/api/v1/email-verifications/confirm", "/api/v1/sessions"
+        "/api/v1/accounts",
+        "/api/v1/email-verifications",
+        "/api/v1/email-verifications/confirm",
+        "/api/v1/password-resets",
+        "/api/v1/password-resets/confirm",
+        "/api/v1/sessions"
     };
 
     /** Public, so a user whose login already ended can still press "Log out". */

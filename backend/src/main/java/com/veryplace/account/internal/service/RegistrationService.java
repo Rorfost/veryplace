@@ -6,8 +6,6 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.authentication.password.CompromisedPasswordChecker;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -16,8 +14,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class RegistrationService {
 
     private final AccountRepository accounts;
-    private final PasswordEncoder passwordEncoder;
-    private final CompromisedPasswordChecker leakedPasswordChecker;
+    private final NewPasswords newPasswords;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
 
@@ -28,12 +25,8 @@ public class RegistrationService {
      * here. Only the owner of the email learns it, from the email that we send.
      */
     public void register(String email, String name, String password) {
-        if (leakedPasswordChecker.check(password).isCompromised()) {
-            throw new LeakedPasswordException();
-        }
-
         // Always do this slow step. A faster answer would show that the email is already used.
-        String passwordHash = passwordEncoder.encode(password);
+        String passwordHash = newPasswords.checkAndHash(password);
 
         try {
             save(email, name, passwordHash);
@@ -43,7 +36,7 @@ public class RegistrationService {
         }
     }
 
-    // The checks above are slow, so the transaction starts only here.
+    // The check above is slow, so the transaction starts only here.
     private void save(String email, String name, String passwordHash) {
         transaction.executeWithoutResult(_ -> {
             Optional<AccountEntity> existing = accounts.findAndLockByEmail(email);

@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login and logout, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, confirmation links, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login, logout and password reset, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -45,7 +45,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `email` and `common` exist today. `account` has only sign-up and email confirmation, and `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `email` and `common` exist today. `account` has only sign-up, email confirmation, login and password reset, and `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
 
 Every module has the same shape:
 

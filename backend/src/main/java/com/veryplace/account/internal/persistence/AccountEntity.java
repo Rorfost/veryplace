@@ -61,9 +61,14 @@ public class AccountEntity {
         this.passwordHash = passwordHash;
     }
 
+    /** The owner can still restore the account for some time. */
+    public boolean isDeleted() {
+        return deletedAt != null;
+    }
+
     /** Someone signed up with this email, but its owner has not confirmed it yet. */
     public boolean isWaitingForVerification() {
-        return emailVerifiedAt == null && deletedAt == null;
+        return emailVerifiedAt == null && !isDeleted();
     }
 
     public void verifyEmail() {
@@ -78,5 +83,17 @@ public class AccountEntity {
 
         this.name = name;
         this.passwordHash = passwordHash;
+    }
+
+    /**
+     * Only for someone who opened a link from an email that we sent. This proves that the email is theirs, so it is
+     * confirmed too.
+     */
+    public void resetPassword(String passwordHash) {
+        this.passwordHash = passwordHash;
+
+        if (emailVerifiedAt == null) {
+            verifyEmail();
+        }
     }
 }

@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Component;
 class DefaultLoginSessions implements LoginSessions {
 
     private final CsrfTokenRepository csrfTokens;
+    private final JdbcClient jdbc;
 
     @Override
     public void start(UUID accountId, boolean keepLoggedIn, HttpServletRequest request, HttpServletResponse response) {
@@ -37,6 +39,14 @@ class DefaultLoginSessions implements LoginSessions {
     public void end(HttpServletRequest request, HttpServletResponse response) {
         endSession(request);
         replaceCsrfToken(request, response);
+    }
+
+    // Spring Session can also delete them, but always in a transaction of its own.
+    @Override
+    public void endAll(UUID accountId) {
+        jdbc.sql("DELETE FROM spring_session WHERE principal_name = ?")
+                .param(accountId.toString())
+                .update();
     }
 
     private static void endSession(HttpServletRequest request) {

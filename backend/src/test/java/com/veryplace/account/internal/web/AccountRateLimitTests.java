@@ -38,6 +38,8 @@ class AccountRateLimitTests {
     private static final String SIGN_UP = "/api/v1/accounts";
     private static final String NEW_LINK = "/api/v1/email-verifications";
     private static final String CONFIRM = "/api/v1/email-verifications/confirm";
+    private static final String FORGOT = "/api/v1/password-resets";
+    private static final String RESET = "/api/v1/password-resets/confirm";
     private static final String PASSWORD = "correct horse battery";
 
     private final String email = UUID.randomUUID() + "@example.com";
@@ -108,9 +110,7 @@ class AccountRateLimitTests {
         emailsStayAt(10);
 
         // The link from the last email must still work.
-        var link = emails.sentTo(email).getLast().button().address();
-        var token = link.substring(link.indexOf('=') + 1);
-        send(CONFIRM, Map.of("token", token, "password", PASSWORD)).andExpect(status().isNoContent());
+        send(CONFIRM, Map.of("token", lastToken(), "password", PASSWORD)).andExpect(status().isNoContent());
     }
 
     // Someone may press the button many times. Only emails that we really send may count.
@@ -131,9 +131,7 @@ class AccountRateLimitTests {
 
     @Test
     void tellsTheOwnerAtMostThreeTimesPerDay() throws Exception {
-        jdbc.sql("INSERT INTO accounts (email, name, email_verified_at) VALUES (?, 'Raj', now())")
-                .param(email)
-                .update();
+        createConfirmedAccount();
 
         for (int i = 0; i < 6; i++) {
             signUp(email).andExpect(status().isAccepted());
@@ -141,6 +139,53 @@ class AccountRateLimitTests {
 
         emailsReach(3);
         emailsStayAt(3);
+    }
+
+    @Test
+    void limitsPasswordResetLinksFromOneAddress() throws Exception {
+        for (int i = 0; i < 30; i++) {
+            send(address, FORGOT, Map.of("email", email)).andExpect(status().isAccepted());
+        }
+
+        assertRefused(send(address, FORGOT, Map.of("email", email)));
+    }
+
+    @Test
+    void limitsPasswordResetsFromOneAddress() throws Exception {
+        var wrongLink = Map.of("token", "unknown", "newPassword", PASSWORD);
+
+        for (int i = 0; i < 60; i++) {
+            send(address, RESET, wrongLink).andExpect(status().isBadRequest());
+        }
+
+        assertRefused(send(address, RESET, wrongLink));
+    }
+
+    @Test
+    void sendsAtMostTenPasswordResetLinksPerDay() throws Exception {
+        createConfirmedAccount();
+
+        send(FORGOT, Map.of("email", email));
+        emailsReach(1);
+
+        // These come too soon. They send nothing, so they must not count.
+        for (int i = 0; i < 15; i++) {
+            send(FORGOT, Map.of("email", email));
+        }
+        emailsStayAt(1);
+
+        for (int i = 2; i <= 10; i++) {
+            oneMinutePasses("password_resets");
+            send(FORGOT, Map.of("email", email));
+            emailsReach(i);
+        }
+
+        oneMinutePasses("password_resets");
+        send(FORGOT, Map.of("email", email)).andExpect(status().isAccepted());
+        emailsStayAt(10);
+
+        // The link from the last email must still work.
+        send(RESET, Map.of("token", lastToken(), "newPassword", PASSWORD)).andExpect(status().isNoContent());
     }
 
     private static void assertRefused(ResultActions result) throws Exception {
@@ -174,11 +219,27 @@ class AccountRateLimitTests {
                 .content(json.writeValueAsString(body)));
     }
 
+    private void createConfirmedAccount() {
+        jdbc.sql("INSERT INTO accounts (email, name, email_verified_at) VALUES (?, 'Raj', now())")
+                .param(email)
+                .update();
+    }
+
+    private String lastToken() {
+        var link = emails.sentTo(email).getLast().button().address();
+
+        return link.substring(link.indexOf('=') + 1);
+    }
+
     private void oneMinutePasses() {
+        oneMinutePasses("email_verifications");
+    }
+
+    private void oneMinutePasses(String table) {
         jdbc.sql("""
-                        UPDATE email_verifications SET created_at = created_at - interval '1 minute'
+                        UPDATE %s SET created_at = created_at - interval '1 minute'
                         WHERE account_id = (SELECT id FROM accounts WHERE email = ?)
-                        """).param(email).update();
+                        """.formatted(table)).param(email).update();
     }
 
     private void emailsReach(int count) {

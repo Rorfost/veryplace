@@ -1,0 +1,111 @@
+package com.veryplace.account.internal.service;
+
+import com.veryplace.account.internal.persistence.AccountEntity;
+import com.veryplace.account.internal.persistence.AccountRepository;
+import com.veryplace.account.internal.persistence.EmailVerificationRepository;
+import com.veryplace.account.internal.persistence.PasswordResetEntity;
+import com.veryplace.account.internal.persistence.PasswordResetRepository;
+import com.veryplace.common.LoginSessions;
+import java.time.Duration;
+import java.util.Optional;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/** Lets a user who forgot the password choose a new one, with a link that we send by email. */
+@Service
+@RequiredArgsConstructor
+public class PasswordResetService {
+
+    // Shorter than the link to confirm an email, because this one opens the whole account.
+    private static final Duration LINK_LIFETIME = Duration.ofHours(1);
+    private static final Duration TIME_BETWEEN_LINKS = Duration.ofMinutes(1);
+
+    private final AccountRepository accounts;
+    private final PasswordResetRepository resets;
+    private final EmailVerificationRepository verifications;
+    private final NewPasswords newPasswords;
+    private final LoginSessions sessions;
+    private final ApplicationEventPublisher events;
+    private final TransactionTemplate transaction;
+
+    /**
+     * Sends a link, but only when there is an account with this email.
+     *
+     * <p>Even the search runs in the background. Otherwise the time of the answer could show who has an account here.
+     */
+    @Async
+    @Transactional
+    public void requestLink(String email) {
+        accounts.findByEmail(email)
+                .filter(account -> !account.isDeleted())
+                .ifPresent(account -> events.publishEvent(new PasswordResetRequested(account.getId())));
+    }
+
+    @Transactional(readOnly = true)
+    boolean needsNewLink(UUID accountId) {
+        return accounts.findByIdAndDeletedAtIsNull(accountId).isPresent() && !hasNewLink(accountId);
+    }
+
+    /** Creates a new link. Empty when the account is deleted, or got a link less than a minute ago. */
+    @Transactional
+    Optional<EmailLink> createLink(UUID accountId) {
+        Optional<AccountEntity> account = accounts.findAndLockById(accountId).filter(found -> !found.isDeleted());
+
+        if (account.isEmpty() || hasNewLink(accountId)) {
+            return Optional.empty();
+        }
+
+        String token = EmailLinkTokens.create();
+        resets.save(new PasswordResetEntity(accountId, EmailLinkTokens.hash(token), LINK_LIFETIME));
+
+        return Optional.of(new EmailLink(account.get().getEmail(), token));
+    }
+
+    /** Saves the new password and logs the user out everywhere. The link keeps working if the password is refused. */
+    public void reset(String token, String newPassword) {
+        byte[] tokenHash = EmailLinkTokens.hash(token);
+
+        // Look at the link first, so nobody can start the slow password check without one.
+        UUID accountId = resets.findAccountIdByTokenHash(tokenHash).orElseThrow(InvalidResetLinkException::new);
+        findValidLink(accountId, tokenHash);
+
+        String passwordHash = newPasswords.checkAndHash(newPassword);
+
+        transaction.executeWithoutResult(_ -> save(accountId, tokenHash, passwordHash));
+    }
+
+    // All of this happens together or not at all. A new password with the old logins still open would not be safe.
+    private void save(UUID accountId, byte[] tokenHash, String passwordHash) {
+        AccountEntity account = accounts.findAndLockById(accountId)
+                .filter(found -> !found.isDeleted())
+                .orElseThrow(InvalidResetLinkException::new);
+
+        // Look again after the lock, because another request may have used or replaced the link.
+        PasswordResetEntity link = findValidLink(accountId, tokenHash);
+
+        account.resetPassword(passwordHash);
+        resets.delete(link);
+        // The email is confirmed now, so an older link for that has no use.
+        verifications.deleteById(accountId);
+
+        sessions.endAll(accountId);
+        events.publishEvent(new PasswordChanged(accountId));
+    }
+
+    private PasswordResetEntity findValidLink(UUID accountId, byte[] tokenHash) {
+        return resets.findById(accountId)
+                .filter(link -> link.accepts(tokenHash))
+                .orElseThrow(InvalidResetLinkException::new);
+    }
+
+    private boolean hasNewLink(UUID accountId) {
+        return resets.findById(accountId)
+                .filter(link -> link.isYoungerThan(TIME_BETWEEN_LINKS))
+                .isPresent();
+    }
+}

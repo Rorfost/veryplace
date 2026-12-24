@@ -47,6 +47,6 @@ public class LoginService {
 
     /** False for a deleted account, and for people who only log in with Google. */
     private static boolean hasPasswordLogin(AccountEntity account) {
-        return account.getDeletedAt() == null && account.getPasswordHash() != null;
+        return !account.isDeleted() && account.getPasswordHash() != null;
     }
 }

@@ -251,11 +251,11 @@ Never put private data, the wrong value or internal details in an error message.
 - Check on the server that the user is allowed to do each action. Hiding a button is not enough.
 - Every new API address needs a login by default. To make one public, add it to `PUBLIC_POST_ADDRESSES` or `PUBLIC_ADDRESSES` in `SecurityConfiguration`, and add a test for it.
 - Every query for private data must filter by the owner. A controller gets the ID of the logged-in account with `@AuthenticationPrincipal UUID accountId`. Never take it from the request.
-- Start and end every login with `LoginSessions`.
+- Start and end every login with `LoginSessions`. After a password change, end all logins of the account.
 - Never put passwords, keys or tokens in the code, in logs or in Git.
 - Add every new setting to `backend/.env.example` or `frontend/.env.example`, with the value for development and for production.
 - Save passwords only as a hash (a one-way code that cannot be turned back).
-- Check every new password with `@ValidPassword` and the leaked-password check.
+- Check every new password with `@ValidPassword` and `NewPasswords`, which also looks for leaked passwords.
 - Check every email address with `@ValidEmail`.
 - A record prints all its fields. If it holds a password or another secret, write a `toString()` that leaves it out.
 - Do not trust any input: text, links, file names or file types.

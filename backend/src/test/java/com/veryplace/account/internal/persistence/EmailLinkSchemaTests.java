@@ -6,6 +6,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.veryplace.TestcontainersConfiguration;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -17,7 +20,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
 @Transactional
-class EmailVerificationSchemaTests {
+@ParameterizedClass
+@ValueSource(strings = {"email_verifications", "password_resets"})
+class EmailLinkSchemaTests {
+
+    @Parameter
+    String table;
 
     @Autowired
     JdbcClient jdbc;
@@ -68,7 +76,7 @@ class EmailVerificationSchemaTests {
 
         jdbc.sql("DELETE FROM accounts WHERE id = ?").param(account).update();
 
-        assertThat(jdbc.sql("SELECT count(*) FROM email_verifications WHERE account_id = ?")
+        assertThat(jdbc.sql("SELECT count(*) FROM " + table + " WHERE account_id = ?")
                         .param(account)
                         .query(Integer.class)
                         .single())
@@ -84,9 +92,9 @@ class EmailVerificationSchemaTests {
 
     private void insert(UUID accountId, byte[] tokenHash, String lifetime) {
         jdbc.sql("""
-                        INSERT INTO email_verifications (account_id, token_hash, created_at, expires_at)
+                        INSERT INTO %s (account_id, token_hash, created_at, expires_at)
                         VALUES (?, ?, now(), now() + CAST(? AS interval))
-                        """).params(accountId, tokenHash, lifetime).update();
+                        """.formatted(table)).params(accountId, tokenHash, lifetime).update();
     }
 
     private static byte[] hashOf(int number) {

@@ -1,0 +1,11 @@
+package com.veryplace.account.internal.service;
+
+/** A new link that we are about to send to this email address. */
+record EmailLink(String email, String token) {
+
+    /** Leaves the code out, so it can never appear in the logs. */
+    @Override
+    public String toString() {
+        return "EmailLink[hidden]";
+    }
+}

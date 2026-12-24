@@ -40,8 +40,9 @@ This file lists our important choices, in short form.
 | 26 | The browser reaches the backend through the frontend | Accepted |
 | 27 | A strict rule for scripts on every page | Accepted |
 | 28 | Login rules | Accepted |
+| 29 | Forgotten passwords | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 28 were made on 2026-12-24.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 29 were made on 2026-12-24.
 
 ## Accepted
 
@@ -235,12 +236,20 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 28 were made on 2026-
 - **Limits:** Someone with many network addresses gets more tries. A bot check or a second login step would help against that.
 - **Other options:** Say which part is wrong (easier for users, but anyone can test emails). Lock the account after some wrong tries (has the problem above).
 
+### 29. Forgotten passwords
+
+- **What:** A user who forgot the password gets a link by email and chooses a new one. This logs them out on all devices, and then they log in with the new password. We also send an email that the password was changed.
+- **Why:** Someone who knew the old password loses access at once. The second email warns the owner if it was not them.
+- **How:** A link works once, for 1 hour. The database holds only a hash of its code. A new link stops the old one. Each account gets at most 1 link per minute and 10 per day. Each network (IP) address can ask 30 times and try 60 links per hour. The answer is the same when there is no account.
+- **Also:** The link proves that the email belongs to the user, so it confirms an email that was not confirmed yet. Someone who only uses Google can choose a first password this way.
+- **Other options:** Log the user in right after the reset (one step less, but then a login starts in one more place, which is easier to get wrong). A 6-digit code (easier to guess). Security questions (the answers are often easy to find).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 29. Short title
+### 30. Short title
 
 - **What:**
 - **Why:**

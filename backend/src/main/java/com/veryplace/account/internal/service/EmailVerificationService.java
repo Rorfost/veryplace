@@ -4,16 +4,12 @@ import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
 import com.veryplace.account.internal.persistence.EmailVerificationEntity;
 import com.veryplace.account.internal.persistence.EmailVerificationRepository;
-import com.veryplace.common.Sha256;
 import java.time.Duration;
-import java.util.Base64;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.security.crypto.keygen.Base64StringKeyGenerator;
-import org.springframework.security.crypto.keygen.StringKeyGenerator;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,12 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class EmailVerificationService {
 
-    private static final int TOKEN_BYTES = 32;
     private static final Duration LINK_LIFETIME = Duration.ofHours(24);
     private static final Duration TIME_BETWEEN_LINKS = Duration.ofMinutes(1);
-
-    private final StringKeyGenerator tokens =
-            new Base64StringKeyGenerator(Base64.getUrlEncoder().withoutPadding(), TOKEN_BYTES);
 
     private final AccountRepository accounts;
     private final EmailVerificationRepository verifications;
@@ -61,9 +53,9 @@ public class EmailVerificationService {
                 && !hasNewLink(accountId);
     }
 
-    /** Creates the code for a new link. Empty when the account needs none, or got one less than a minute ago. */
+    /** Creates a new link. Empty when the account needs none, or got one less than a minute ago. */
     @Transactional
-    Optional<VerificationToken> createToken(UUID accountId) {
+    Optional<EmailLink> createLink(UUID accountId) {
         Optional<AccountEntity> account =
                 accounts.findAndLockById(accountId).filter(AccountEntity::isWaitingForVerification);
 
@@ -71,10 +63,10 @@ public class EmailVerificationService {
             return Optional.empty();
         }
 
-        String token = tokens.generateKey();
-        verifications.save(new EmailVerificationEntity(accountId, Sha256.hash(token), LINK_LIFETIME));
+        String token = EmailLinkTokens.create();
+        verifications.save(new EmailVerificationEntity(accountId, EmailLinkTokens.hash(token), LINK_LIFETIME));
 
-        return Optional.of(new VerificationToken(account.get().getEmail(), token));
+        return Optional.of(new EmailLink(account.get().getEmail(), token));
     }
 
     /**
@@ -83,8 +75,7 @@ public class EmailVerificationService {
      */
     @Transactional
     public void confirm(String token, String password) {
-        // A fast hash is enough here, because nobody can guess 32 random bytes.
-        byte[] tokenHash = Sha256.hash(token);
+        byte[] tokenHash = EmailLinkTokens.hash(token);
 
         UUID accountId =
                 verifications.findAccountIdByTokenHash(tokenHash).orElseThrow(InvalidVerificationLinkException::new);
@@ -112,14 +103,5 @@ public class EmailVerificationService {
                 .findById(accountId)
                 .filter(link -> link.isYoungerThan(TIME_BETWEEN_LINKS))
                 .isPresent();
-    }
-
-    record VerificationToken(String email, String token) {
-
-        /** Leaves the code out, so it can never appear in the logs. */
-        @Override
-        public String toString() {
-            return "VerificationToken[hidden]";
-        }
     }
 }

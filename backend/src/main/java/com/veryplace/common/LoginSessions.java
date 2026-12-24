@@ -20,4 +20,11 @@ public interface LoginSessions {
 
     /** Logs the user out on this browser. Does nothing when nobody is logged in. */
     void end(HttpServletRequest request, HttpServletResponse response);
+
+    /**
+     * Logs the user out on all browsers and devices, for example after a new password.
+     *
+     * <p>Works inside the transaction of the caller. If that one fails, the user stays logged in.
+     */
+    void endAll(UUID accountId);
 }
