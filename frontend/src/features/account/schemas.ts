@@ -31,12 +31,15 @@ export const newPasswordSchema = z
         "This password is too long. Use a shorter one.",
     );
 
+/** A password that the user already has. Its rules may have been different before. */
+const passwordSchema = z
+    .string()
+    .min(1, "Enter your password.")
+    .max(MAX_PASSWORD_BYTES, "This password is too long.");
+
 export const loginSchema = z.object({
     email: emailSchema,
-    password: z
-        .string()
-        .min(1, "Enter your password.")
-        .max(MAX_PASSWORD_BYTES, "This password is too long."),
+    password: passwordSchema,
     keepLoggedIn: z.boolean(),
 });
 
@@ -50,5 +53,15 @@ export const signUpSchema = z.object({
     password: newPasswordSchema,
 });
 
+export const confirmEmailSchema = z.object({
+    password: passwordSchema,
+});
+
+export const emailLinkSchema = z.object({
+    email: emailSchema,
+});
+
 export type LoginValues = z.infer<typeof loginSchema>;
 export type SignUpValues = z.infer<typeof signUpSchema>;
+export type ConfirmEmailValues = z.infer<typeof confirmEmailSchema>;
+export type EmailValues = z.infer<typeof emailLinkSchema>;

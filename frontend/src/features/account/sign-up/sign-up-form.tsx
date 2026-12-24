@@ -13,9 +13,9 @@ import {
 import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
-import { FormError, OrLine } from "./form-parts";
-import { GoogleButton } from "./google-button";
-import { newPasswordSchema, type SignUpValues } from "./schemas";
+import { EmailField, FormError, OrLine } from "../form-parts";
+import { GoogleButton } from "../google-button";
+import { newPasswordSchema, type SignUpValues } from "../schemas";
 
 type SignUpFormProps = {
     form: UseFormReturn<SignUpValues>;
@@ -36,15 +36,7 @@ export function SignUpForm({ form, isPending, onSubmit }: SignUpFormProps) {
                 <FieldError>{errors.name?.message}</FieldError>
             </Field>
 
-            <Field invalid={errors.email !== undefined}>
-                <FieldLabel>Email</FieldLabel>
-                <Input
-                    type="email"
-                    autoComplete="username"
-                    {...form.register("email")}
-                />
-                <FieldError>{errors.email?.message}</FieldError>
-            </Field>
+            <EmailField error={errors.email} {...form.register("email")} />
 
             <Field invalid={errors.password !== undefined}>
                 <FieldLabel>Password</FieldLabel>

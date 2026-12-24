@@ -1,29 +1,10 @@
+import type {
+    FieldError as FormFieldError,
+    UseFormRegisterReturn,
+} from "react-hook-form";
 import { Alert } from "@/components/ui/alert";
-
-/** The heading above a form of an account, with one line below it. */
-export function FormHeading({
-    title,
-    ref,
-    children,
-}: {
-    title: string;
-    /** For a heading that gets the focus when it takes the place of something else. */
-    ref?: React.Ref<HTMLHeadingElement>;
-    children: React.ReactNode;
-}) {
-    return (
-        <div className="mb-7">
-            <h1
-                ref={ref}
-                tabIndex={ref ? -1 : undefined}
-                className="font-display text-3xl font-bold tracking-tight outline-none"
-            >
-                {title}
-            </h1>
-            <p className="mt-2 text-pretty text-muted-foreground">{children}</p>
-        </div>
-    );
-}
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 
 /** An error that is not about one input. Without a message it shows nothing. */
 export function FormError({ children }: { children: React.ReactNode }) {
@@ -35,6 +16,29 @@ export function FormError({ children }: { children: React.ReactNode }) {
         <Alert variant="error" className="motion-safe:animate-appear">
             {children}
         </Alert>
+    );
+}
+
+/** Browsers save the email as the username of the account. */
+export function EmailField({
+    error,
+    ...input
+}: UseFormRegisterReturn & { error?: FormFieldError }) {
+    return (
+        <Field invalid={error !== undefined}>
+            <FieldLabel>Email</FieldLabel>
+            <Input type="email" autoComplete="username" {...input} />
+            <FieldError>{error?.message}</FieldError>
+        </Field>
+    );
+}
+
+/** An email address inside a sentence. */
+export function EmailAddress({ children }: { children: string }) {
+    return (
+        <strong className="font-semibold wrap-anywhere text-foreground">
+            {children}
+        </strong>
     );
 }
 

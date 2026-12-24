@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { FreshVisit } from "@/features/account/fresh-visit";
-import { GoogleLoginError } from "@/features/account/google-login-error";
-import { LoginScreen } from "@/features/account/login-screen";
+import { GoogleLoginError } from "@/features/account/login/google-login-error";
+import { LoginScreen } from "@/features/account/login/login-screen";
 
 export const metadata: Metadata = {
     title: "Log in",

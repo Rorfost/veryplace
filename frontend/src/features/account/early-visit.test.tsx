@@ -5,8 +5,8 @@ import { renderToString } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { fakeBackend } from "@/test/fake-backend";
-import { LoginScreen } from "./login-screen";
-import { SignUpScreen } from "./sign-up-screen";
+import { LoginScreen } from "./login/login-screen";
+import { SignUpScreen } from "./sign-up/sign-up-screen";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 

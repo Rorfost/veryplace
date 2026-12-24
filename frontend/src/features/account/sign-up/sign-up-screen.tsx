@@ -5,16 +5,18 @@ import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { showServerError } from "@/lib/form-errors";
-import { AuthFrame } from "./auth-frame";
-import { CheckEmail } from "./check-email";
-import { FormHeading, textLink } from "./form-parts";
-import { useSignUp } from "./mutations";
-import { signUpSchema, type SignUpValues } from "./schemas";
+import { AuthFrame } from "../auth-frame";
+import { CheckEmail } from "../check-email";
+import { FormHeading } from "../form-heading";
+import { EmailAddress, textLink } from "../form-parts";
+import { useResendVerification, useSignUp } from "../mutations";
+import { signUpSchema, type SignUpValues } from "../schemas";
 import { SignUpForm } from "./sign-up-form";
 import { SignUpWall } from "./sign-up-wall";
 
 export function SignUpScreen() {
     const signUp = useSignUp();
+    const sendLink = useResendVerification();
     const [sentTo, setSentTo] = useState<string>();
 
     const form = useForm<SignUpValues>({
@@ -69,8 +71,13 @@ export function SignUpScreen() {
             ) : (
                 <CheckEmail
                     email={sentTo}
+                    sendLink={sendLink}
+                    sentAgain="If this email still needs to be confirmed, we sent a new link."
                     onUseOtherEmail={() => setSentTo(undefined)}
-                />
+                >
+                    We sent an email to <EmailAddress>{sentTo}</EmailAddress>.
+                    Open it to continue.
+                </CheckEmail>
             )}
         </AuthFrame>
     );

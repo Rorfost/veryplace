@@ -1,5 +1,11 @@
 import type { MutationStatus } from "@tanstack/react-query";
-import { AuthWall, FormTile, WallLogo, WallTile, WallWords } from "./auth-wall";
+import {
+    AuthWall,
+    FormTile,
+    WallLogo,
+    WallTile,
+    WallWords,
+} from "../auth-wall";
 
 type LoginWallProps = {
     isEmailComplete: boolean;

@@ -6,13 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { showServerError } from "@/lib/form-errors";
-import { FormError, OrLine, textLink } from "./form-parts";
-import { GoogleButton } from "./google-button";
-import { useResendVerification } from "./mutations";
-import type { LoginValues } from "./schemas";
+import { EmailField, FormError, OrLine, textLink } from "../form-parts";
+import { GoogleButton } from "../google-button";
+import { useResendVerification } from "../mutations";
+import type { LoginValues } from "../schemas";
 
 type LoginFormProps = {
     form: UseFormReturn<LoginValues>;
@@ -52,15 +51,7 @@ export function LoginForm({
                 <FormError>{serverError?.message}</FormError>
             )}
 
-            <Field invalid={errors.email !== undefined}>
-                <FieldLabel>Email</FieldLabel>
-                <Input
-                    type="email"
-                    autoComplete="username"
-                    {...form.register("email")}
-                />
-                <FieldError>{errors.email?.message}</FieldError>
-            </Field>
+            <EmailField error={errors.email} {...form.register("email")} />
 
             <Field invalid={errors.password !== undefined}>
                 <div className="flex items-baseline justify-between gap-4">

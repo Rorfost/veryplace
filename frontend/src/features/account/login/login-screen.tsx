@@ -6,13 +6,14 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { showServerError } from "@/lib/form-errors";
-import { AuthFrame } from "./auth-frame";
-import { CheckEmail } from "./check-email";
-import { FormHeading, textLink } from "./form-parts";
+import { AuthFrame } from "../auth-frame";
+import { CheckEmail } from "../check-email";
+import { FormHeading } from "../form-heading";
+import { EmailAddress, textLink } from "../form-parts";
 import { LoginForm } from "./login-form";
 import { LoginWall } from "./login-wall";
-import { useLogin } from "./mutations";
-import { emailSchema, loginSchema, type LoginValues } from "./schemas";
+import { useLogin, useResendVerification } from "../mutations";
+import { emailSchema, loginSchema, type LoginValues } from "../schemas";
 
 /** Long enough to see that the lock opens. */
 const MILLISECONDS_BEFORE_LEAVING = 700;
@@ -25,6 +26,7 @@ type LoginScreenProps = {
 export function LoginScreen({ googleError }: LoginScreenProps) {
     const router = useRouter();
     const login = useLogin();
+    const sendLink = useResendVerification();
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
     const [emailToConfirm, setEmailToConfirm] = useState<string>();
 
@@ -95,8 +97,14 @@ export function LoginScreen({ googleError }: LoginScreenProps) {
             ) : (
                 <CheckEmail
                     email={emailToConfirm}
+                    sendLink={sendLink}
+                    sentAgain="If this email still needs to be confirmed, we sent a new link."
                     onUseOtherEmail={() => setEmailToConfirm(undefined)}
-                />
+                >
+                    We sent an email to{" "}
+                    <EmailAddress>{emailToConfirm}</EmailAddress>. Open it to
+                    continue.
+                </CheckEmail>
             )}
         </AuthFrame>
     );
