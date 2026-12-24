@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { MutationStatus } from "@tanstack/react-query";
 import { useForm, useWatch } from "react-hook-form";
 import { showServerError } from "@/lib/form-errors";
 import { AuthFrame } from "../auth-frame";
@@ -11,7 +12,7 @@ import { CheckEmail } from "../check-email";
 import { FormHeading } from "../form-heading";
 import { EmailAddress, textLink } from "../form-parts";
 import { LoginForm } from "./login-form";
-import { LoginWall } from "./login-wall";
+import { LockWall } from "../lock-wall";
 import { useLogin, useResendVerification } from "../mutations";
 import { emailSchema, loginSchema, type LoginValues } from "../schemas";
 
@@ -66,10 +67,10 @@ export function LoginScreen({ googleError }: LoginScreenProps) {
         <AuthFrame
             wallSide="left"
             wall={
-                <LoginWall
-                    isEmailComplete={emailSchema.safeParse(email).success}
-                    isPasswordVisible={isPasswordVisible}
-                    isWaitingForEmail={emailToConfirm !== undefined}
+                <LockWall
+                    words={chooseWords(login.status, emailToConfirm)}
+                    isMailSealed={emailSchema.safeParse(email).success}
+                    isEyeOpen={isPasswordVisible}
                     status={login.status}
                     submittedAt={login.submittedAt}
                 />
@@ -108,4 +109,12 @@ export function LoginScreen({ googleError }: LoginScreenProps) {
             )}
         </AuthFrame>
     );
+}
+
+function chooseWords(status: MutationStatus, emailToConfirm?: string) {
+    if (status === "success") {
+        return "There you are";
+    }
+
+    return emailToConfirm === undefined ? "Welcome back" : "Almost there";
 }

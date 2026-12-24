@@ -1,0 +1,71 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useWatch } from "react-hook-form";
+import { AuthFrame } from "../auth-frame";
+import { CheckEmail } from "../check-email";
+import { EmailLinkForm } from "../email-link-form";
+import { FormHeading } from "../form-heading";
+import { EmailAddress, textLink } from "../form-parts";
+import { LockWall } from "../lock-wall";
+import { useForgotPassword } from "../mutations";
+import { emailLinkSchema, emailSchema, type EmailValues } from "../schemas";
+
+export function ForgotPasswordScreen() {
+    const sendLink = useForgotPassword();
+    const [sentTo, setSentTo] = useState<string>();
+
+    const form = useForm<EmailValues>({
+        resolver: zodResolver(emailLinkSchema),
+        defaultValues: { email: "" },
+    });
+
+    const email = useWatch({ control: form.control, name: "email" });
+
+    return (
+        <AuthFrame
+            wallSide="left"
+            wall={
+                <LockWall
+                    words={sentTo === undefined ? "No problem" : "Almost there"}
+                    isMailSealed={emailSchema.safeParse(email).success}
+                />
+            }
+        >
+            {sentTo === undefined ? (
+                <>
+                    <FormHeading title="Forgot your password?">
+                        Enter your email. We send you a link to choose a new
+                        password.
+                    </FormHeading>
+
+                    <EmailLinkForm
+                        form={form}
+                        sendLink={sendLink}
+                        onSent={setSentTo}
+                    />
+
+                    <p className="mt-6 text-pretty text-muted-foreground">
+                        Do you remember it?{" "}
+                        <Link href="/login" className={textLink}>
+                            Log in
+                        </Link>
+                    </p>
+                </>
+            ) : (
+                <CheckEmail
+                    email={sentTo}
+                    sendLink={sendLink}
+                    sentAgain="If there is an account with this email, we sent a new link."
+                    onUseOtherEmail={() => setSentTo(undefined)}
+                >
+                    If you have an account with{" "}
+                    <EmailAddress>{sentTo}</EmailAddress>, we sent you a link.
+                    It works for 1 hour.
+                </CheckEmail>
+            )}
+        </AuthFrame>
+    );
+}

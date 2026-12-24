@@ -29,17 +29,8 @@ export function SignUpScreen() {
     const submit = form.handleSubmit((checkedValues) =>
         signUp.mutate(checkedValues, {
             onSuccess: () => setSentTo(checkedValues.email),
-            onError: (error) => {
-                if (error.code === "LEAKED_PASSWORD") {
-                    form.setError(
-                        "password",
-                        { message: error.message },
-                        { shouldFocus: true },
-                    );
-                } else {
-                    showServerError(form, error);
-                }
-            },
+            onError: (error) =>
+                showServerError(form, error, { LEAKED_PASSWORD: "password" }),
         }),
     );
 

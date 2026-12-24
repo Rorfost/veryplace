@@ -1,39 +1,31 @@
 import type { MutationStatus } from "@tanstack/react-query";
-import {
-    AuthWall,
-    FormTile,
-    WallLogo,
-    WallTile,
-    WallWords,
-} from "../auth-wall";
+import { AuthWall, FormTile, WallLogo, WallTile, WallWords } from "./auth-wall";
 
-type LoginWallProps = {
-    isEmailComplete: boolean;
-    isPasswordVisible: boolean;
-    isWaitingForEmail: boolean;
-    status: MutationStatus;
-    /** When the user pressed "Log in". The lock shakes once for each wrong login. */
-    submittedAt: number;
+type LockWallProps = {
+    words: string;
+    isMailSealed: boolean;
+    isEyeOpen?: boolean;
+    /** The lock opens after "success" and says no after "error". */
+    status?: MutationStatus;
+    /** When the user sent the form. The lock shakes once for each time. */
+    submittedAt?: number;
 };
 
-/**
- * Four tiles follow the form: the letter gets a seal, the eye opens when the password is visible,
- * and the lock opens or says no.
- */
-export function LoginWall({
-    isEmailComplete,
-    isPasswordVisible,
-    isWaitingForEmail,
-    status,
+/** For users who already have an account. Four tiles follow what they do in the form. */
+export function LockWall({
+    words,
+    isMailSealed,
+    isEyeOpen = false,
+    status = "idle",
     submittedAt,
-}: LoginWallProps) {
+}: LockWallProps) {
     return (
         <AuthWall>
             <WallLogo />
             <FormTile
                 drawing="mail"
                 color="sky"
-                data-sealed={isEmailComplete ? "" : undefined}
+                data-sealed={isMailSealed ? "" : undefined}
             />
             <WallTile drawing="file" color="cobalt" />
 
@@ -41,14 +33,12 @@ export function LoginWall({
             <FormTile
                 drawing="eye"
                 color="mist"
-                data-closed={isPasswordVisible ? undefined : ""}
+                data-closed={isEyeOpen ? undefined : ""}
             />
             <WallTile drawing="note" color="ink" />
             <WallTile drawing="code" color="mist" />
 
-            <WallWords color="cobalt">
-                {chooseWords(status, isWaitingForEmail)}
-            </WallWords>
+            <WallWords color="cobalt">{words}</WallWords>
 
             <FormTile
                 key={submittedAt}
@@ -66,12 +56,4 @@ export function LoginWall({
             <FormTile drawing="symbol" color="ink" />
         </AuthWall>
     );
-}
-
-function chooseWords(status: MutationStatus, isWaitingForEmail: boolean) {
-    if (status === "success") {
-        return "There you are";
-    }
-
-    return isWaitingForEmail ? "Almost there" : "Welcome back";
 }

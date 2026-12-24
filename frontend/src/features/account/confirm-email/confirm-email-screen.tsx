@@ -60,17 +60,10 @@ function ConfirmEmail({ token, isConfirmed, onConfirmed }: ConfirmEmailProps) {
             { token, password: values.password },
             {
                 onSuccess: onConfirmed,
-                onError: (error) => {
-                    if (error.code === "WRONG_PASSWORD") {
-                        form.setError(
-                            "password",
-                            { message: error.message },
-                            { shouldFocus: true },
-                        );
-                    } else {
-                        showServerError(form, error);
-                    }
-                },
+                onError: (error) =>
+                    showServerError(form, error, {
+                        WRONG_PASSWORD: "password",
+                    }),
             },
         );
     });

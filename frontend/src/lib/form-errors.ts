@@ -1,5 +1,5 @@
 import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
-import type { ApiError } from "./api-client";
+import type { ApiError, ApiErrorCode } from "./api-client";
 
 /** The backend writes these for developers, such as "is too long". */
 function toSentence(message: string) {
@@ -9,11 +9,21 @@ function toSentence(message: string) {
 /**
  * Shows an error of the backend in the form. Errors about an input go next to it, and the first one
  * gets the focus. Any other error goes to "root.server", with its code as the type.
+ *
+ * "inputs" says which codes belong to an input, such as { LEAKED_PASSWORD: "password" }.
  */
 export function showServerError<Values extends FieldValues>(
     form: UseFormReturn<Values>,
     error: ApiError,
+    inputs: Partial<Record<ApiErrorCode, Path<Values>>> = {},
 ) {
+    const input = inputs[error.code];
+
+    if (input) {
+        form.setError(input, { message: error.message }, { shouldFocus: true });
+        return;
+    }
+
     const names = Object.keys(form.getValues());
     const errors = error.fieldErrors.filter(
         ({ field }) => field !== undefined && names.includes(field),
