@@ -13,6 +13,9 @@ public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
     @Query("SELECT a FROM AccountEntity a WHERE a.email = lower(trim(:email))")
     Optional<AccountEntity> findByEmail(String email);
 
+    /** Also finds deleted accounts. */
+    Optional<AccountEntity> findByGoogleId(String googleId);
+
     /** Other changes to this account wait until our transaction ends. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT a FROM AccountEntity a WHERE a.email = lower(trim(:email))")

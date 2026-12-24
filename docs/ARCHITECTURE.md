@@ -45,7 +45,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `email` and `common` exist today. `account` has only sign-up, email confirmation, login and password reset, and `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `email` and `common` exist today. `account` has only sign-up, email confirmation, login (with a password or Google) and password reset, and `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
 
 Every module has the same shape:
 
@@ -124,12 +124,13 @@ We start with ImageKit and plan to move to Cloudflare R2. To make this easy:
 | Too many requests | Rate limits on login, sharing and public pages |
 | Secrets | Stored in settings outside the code, never in Git |
 
-Login with email and password works. The rest is **Planned**, or works only in part. What works today, mostly in `common/internal/security` and `application.yaml`:
+Login works with email and password, and with Google. The button for Google is **Planned**. The rest is **Planned** too, or works only in part. What works today, mostly in `common/internal/security` and `application.yaml`:
 
 | Topic | Rule |
 |---|---|
 | Access | Every address needs a login, unless it is in the list of public addresses |
 | Session | Saved in PostgreSQL. The browser holds only its ID, in a cookie that JavaScript cannot read. It ends when the browser closes, or after 1 day without use. A user can choose to stay logged in for 30 days |
+| Login with Google | Two addresses with their own rules, in `account/internal/provider`. It is off without the keys from Google |
 | Requests from other websites (CSRF) | Every change needs the token from the `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header |
 | Other websites that read our API (CORS) | Not allowed |
 | Headers | No caching, no showing in frames, no guessing of file types |

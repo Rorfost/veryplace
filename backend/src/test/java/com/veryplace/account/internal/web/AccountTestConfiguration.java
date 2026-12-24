@@ -17,7 +17,7 @@ import org.springframework.security.authentication.password.CompromisedPasswordD
 
 /** Replaces the outside services, because the tests must not call the real ones. */
 @TestConfiguration(proxyBeanMethods = false)
-class AccountTestConfiguration {
+public class AccountTestConfiguration {
 
     static final String LEAKED_PASSWORD = "123456";
 
@@ -37,7 +37,7 @@ class AccountTestConfiguration {
         }));
     }
 
-    static String newAddress() {
+    public static String newAddress() {
         var random = ThreadLocalRandom.current();
 
         return "10.%d.%d.%d".formatted(random.nextInt(256), random.nextInt(256), random.nextInt(256));
@@ -50,7 +50,7 @@ class AccountTestConfiguration {
     }
 
     /** Keeps the emails in memory. */
-    static class FakeEmailSender implements EmailSender {
+    public static class FakeEmailSender implements EmailSender {
 
         static final String BROKEN_ADDRESS = "broken-";
 
@@ -65,7 +65,7 @@ class AccountTestConfiguration {
             }
         }
 
-        List<EmailMessage> sentTo(String address) {
+        public List<EmailMessage> sentTo(String address) {
             return emails.stream().filter(email -> email.to().equals(address)).toList();
         }
     }

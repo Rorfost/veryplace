@@ -47,6 +47,8 @@ services:
             MAIL_PORT: 1025
             FRONTEND_ADDRESS: ${FRONTEND_ADDRESS:-http://localhost:3000}
             FORWARD_HEADERS_STRATEGY: ${FORWARD_HEADERS_STRATEGY:-none}
+            GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+            GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
         ports:
             - "127.0.0.1:8080:8080"
         depends_on:

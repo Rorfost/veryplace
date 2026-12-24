@@ -41,6 +41,8 @@ public class AccountEntity {
 
     private String passwordHash;
 
+    private String googleId;
+
     private Instant emailVerifiedAt;
 
     @CreationTimestamp
@@ -83,6 +85,25 @@ public class AccountEntity {
 
         this.name = name;
         this.passwordHash = passwordHash;
+    }
+
+    /** Only when Google is sure that this person owns the email of the account. */
+    public void connectGoogle(String googleId) {
+        if (this.googleId != null) {
+            throw new IllegalStateException("This account already uses another Google account");
+        }
+
+        this.googleId = googleId;
+    }
+
+    /**
+     * Gives an account that waits for verification to the owner of the email. A stranger may have signed up with it, so
+     * the name and the password from the sign-up go away.
+     */
+    public void confirmWithGoogle(String googleId, String name) {
+        replaceSignUp(name, null);
+        verifyEmail();
+        connectGoogle(googleId);
     }
 
     /**

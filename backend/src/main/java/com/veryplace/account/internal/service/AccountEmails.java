@@ -82,6 +82,12 @@ class AccountEmails {
         accounts.findById(event.accountId()).map(this::passwordChanged).ifPresent(emailSender::send);
     }
 
+    @Async
+    @TransactionalEventListener
+    void on(GoogleLoginAdded event) {
+        accounts.findById(event.accountId()).map(this::googleLoginAdded).ifPresent(emailSender::send);
+    }
+
     private EmailMessage confirmEmail(EmailLink link) {
         return new EmailMessage(
                 link.email(),
@@ -122,6 +128,16 @@ class AccountEmails {
                 List.of(
                         "The password of your VeryPlace account was changed, and you were logged out on all devices. If it was you, log in with the new password.",
                         "If it was not you, someone else may be able to read your emails. First change the password of your email account. Then choose a new VeryPlace password on the login page."),
+                new EmailButton("Log in", frontend.addressOf(LOGIN_PAGE)));
+    }
+
+    private EmailMessage googleLoginAdded(Account account) {
+        return new EmailMessage(
+                account.email(),
+                "Google login was added",
+                List.of(
+                        "Someone logged in to your VeryPlace account with the Google account of this email address. If it was you, you can now log in with Google or with your password.",
+                        "If it was not you, someone else may be able to use your Google account. Change the password of your Google account first."),
                 new EmailButton("Log in", frontend.addressOf(LOGIN_PAGE)));
     }
 }

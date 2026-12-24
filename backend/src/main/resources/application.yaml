@@ -78,3 +78,8 @@ veryplace:
     frontend:
         # Where users open the website. Links in emails start with it.
         address: ${FRONTEND_ADDRESS:http://localhost:3000}
+
+    google-login:
+        # "Log in with Google" is off while both are empty.
+        client-id: ${GOOGLE_CLIENT_ID:}
+        client-secret: ${GOOGLE_CLIENT_SECRET:}

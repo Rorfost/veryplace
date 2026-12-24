@@ -41,8 +41,9 @@ This file lists our important choices, in short form.
 | 27 | A strict rule for scripts on every page | Accepted |
 | 28 | Login rules | Accepted |
 | 29 | Forgotten passwords | Accepted |
+| 30 | Login with Google | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 29 were made on 2026-12-24.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 30 were made on 2026-12-24.
 
 ## Accepted
 
@@ -244,12 +245,25 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 29 were made on 2026-
 - **Also:** The link proves that the email belongs to the user, so it confirms an email that was not confirmed yet. Someone who only uses Google can choose a first password this way.
 - **Other options:** Log the user in right after the reset (one step less, but then a login starts in one more place, which is easier to get wrong). A 6-digit code (easier to guess). Security questions (the answers are often easy to find).
 
+### 30. Login with Google
+
+- **What:** A user can log in with a Google account. At the first login we create an account without a password. We recognize the user by the ID that Google gives, not by the email, because an email can change.
+- **Why:** It is quick, and the user needs no new password.
+- **How:** Spring Security talks to Google and checks every answer. The login starts at `/api/v1/auth/google`, and Google sends the user back to `/api/v1/auth/google/callback`. After that it is a normal login of ours. We ask Google only for the ID, the name and the email, and we keep none of Google's tokens. One network (IP) address can start 100 logins and come back 100 times per hour.
+- **The same email in an older account:**
+    - We connect Google only when Google runs the mailbox (Gmail or Google Workspace), and we tell the owner by email. For other addresses, Google cannot be sure who owns them today, so the user logs in with the password.
+    - If the email was not confirmed yet, the owner gets the account, and the name and the password from the sign-up are removed. A stranger could have chosen them.
+    - A deleted account, or an account with another Google ID, is never opened this way.
+- **Addresses:** Our other addresses name a thing, such as `/sessions`. These two are pages that the browser opens, not data, so they use the common word `auth`.
+- **Limits:** For a new account we trust that Google checked the email, also when it is not a Gmail address.
+- **Other options:** Google's own button script (our pages would have to load code from another website, see No. 27). A login service such as Auth0 (one more company that has our users' data).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 30. Short title
+### 31. Short title
 
 - **What:**
 - **Why:**

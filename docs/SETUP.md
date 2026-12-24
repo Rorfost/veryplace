@@ -106,6 +106,34 @@ Then we can send from an address such as `hello@our-domain` with an email servic
 - its DNS records for email: SPF, DKIM and DMARC. They prove that an email really comes from us
 - a sender address and an inbox that people can reply to
 
+## Log In with Google
+
+This is optional on your computer. Without the keys, everything else works and only this login is off.
+
+These keys are not the Gmail keys from above. Use a separate project, because users see its name when they log in.
+
+1. Create a project in the [Google Cloud Console](https://console.cloud.google.com/).
+2. Set up the OAuth consent screen for external users, with the name of the app. Add only the scopes `openid`, `email` and `profile`.
+3. While the app is in "Testing" mode, only the test users that you add can log in. Publish it before the real site opens.
+4. Create an OAuth client of the type "Web application". Add the redirect address. It must be exactly `FRONTEND_ADDRESS` with this path:
+
+    ```
+    http://localhost:3000/api/v1/auth/google/callback
+    ```
+
+    Use a second client for the real site, with its own address, such as `https://your-domain.com/api/v1/auth/google/callback`.
+
+5. Fill in the settings, in `backend/.env` or at your host, and restart the backend:
+
+    ```
+    GOOGLE_CLIENT_ID=...
+    GOOGLE_CLIENT_SECRET=...
+    ```
+
+The button is not built yet. To try the login, open `http://localhost:3000/api/v1/auth/google`.
+
+If Google shows `redirect_uri_mismatch`, the address in step 4 is not exactly the same.
+
 ## Run Everything in Docker
 
 Use this to test the app in a way that is close to production:
