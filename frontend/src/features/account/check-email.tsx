@@ -41,8 +41,8 @@ export function CheckEmail({ email, onUseOtherEmail }: CheckEmailProps) {
                 <strong className="font-semibold wrap-anywhere text-foreground">
                     {email}
                 </strong>
-                . Open it to finish your account. If you cannot find it, look in
-                your spam folder.
+                . Open it to continue. If you cannot find it, look in your spam
+                folder.
             </FormHeading>
 
             <div className="flex flex-col items-stretch gap-5">

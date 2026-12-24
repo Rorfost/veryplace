@@ -1,10 +1,12 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { fakeBackend } from "@/test/fake-backend";
 import { fillIn } from "@/test/fill-in";
 import { SignUpScreen } from "./sign-up-screen";
+
+afterEach(() => vi.useRealTimers());
 
 function openPage() {
     render(<SignUpScreen />, { wrapper: QueryProvider });
@@ -41,14 +43,87 @@ test("after the sign-up, the user is asked to open the email", async () => {
     ]);
 });
 
-test("the user must wait before the email is sent again", async () => {
-    fakeBackend({ status: 202 });
+test("mistakes show at once, without a request", async () => {
+    const requests = fakeBackend();
+    const user = openPage();
+
+    await fillIn(user, "Password", "12345");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+
+    expect(await screen.findByText("Enter your name.")).toBeVisible();
+    expect(
+        screen.getByText(
+            "Enter the full email address, such as asha@example.com.",
+        ),
+    ).toBeVisible();
+    expect(screen.getByText("Use at least 6 characters.")).toBeVisible();
+    expect(screen.getByLabelText("Name")).toHaveFocus();
+    expect(requests).toEqual([]);
+});
+
+test("the password rule shows when the password is long enough", async () => {
+    const user = openPage();
+    const rule = screen.getByText("At least 6 characters");
+
+    await fillIn(user, "Password", "12345");
+    expect(rule).not.toHaveClass("text-success");
+
+    await user.type(screen.getByLabelText("Password"), "6");
+    expect(rule).toHaveClass("text-success");
+});
+
+test("a second try while the first one is running sends nothing", async () => {
+    const requests = fakeBackend("no answer yet");
+    const user = openPage();
+
+    await signUp(user);
+
+    const button = screen.getByRole("button", { name: "Create account" });
+    expect(button).toHaveAttribute("aria-busy", "true");
+
+    await user.click(button);
+    await user.type(screen.getByLabelText("Password"), "{Enter}");
+
+    expect(requests).toHaveLength(1);
+});
+
+test("without a connection, the user sees why and keeps the text", async () => {
+    fakeBackend("no connection");
+    const user = openPage();
+
+    await signUp(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Check your internet connection",
+    );
+    expect(screen.getByLabelText("Email")).toHaveValue("asha@example.com");
+    expect(screen.getByLabelText("Password")).toHaveValue("blue river");
+});
+
+test("the user can ask for the email again after one minute", async () => {
+    // Only the countdown needs a fake clock.
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const requests = fakeBackend({ status: 202 }, { status: 202 });
     const user = openPage();
 
     await signUp(user);
 
     expect(
         await screen.findByRole("button", { name: /^Send again in \d+ s$/ }),
+    ).toBeDisabled();
+
+    act(() => vi.advanceTimersByTime(60_000));
+    await user.click(screen.getByRole("button", { name: "Send again" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+        "we sent a new link",
+    );
+    expect(requests[1]).toEqual({
+        path: "/auth/resend-verification",
+        body: { email: "asha@example.com" },
+    });
+    expect(
+        screen.getByRole("button", { name: /^Send again in \d+ s$/ }),
     ).toBeDisabled();
 });
 

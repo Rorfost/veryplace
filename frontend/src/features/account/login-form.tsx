@@ -5,6 +5,7 @@ import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { showServerError } from "@/lib/form-errors";
@@ -42,12 +43,7 @@ export function LoginForm({
     });
 
     return (
-        <form
-            noValidate
-            onSubmit={onSubmit}
-            onChange={() => form.clearErrors("root")}
-            className="flex flex-col gap-5"
-        >
+        <Form form={form} onSubmit={onSubmit}>
             {googleError}
 
             {serverError?.type === "EMAIL_NOT_CONFIRMED" ? (
@@ -103,7 +99,7 @@ export function LoginForm({
 
             <OrLine />
             <GoogleButton keepLoggedIn={keepLoggedIn} />
-        </form>
+        </Form>
     );
 }
 

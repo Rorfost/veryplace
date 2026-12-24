@@ -10,6 +10,7 @@ import {
     FieldError,
     FieldLabel,
 } from "@/components/ui/field";
+import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { FormError, OrLine } from "./form-parts";
@@ -26,12 +27,7 @@ export function SignUpForm({ form, isPending, onSubmit }: SignUpFormProps) {
     const { errors } = form.formState;
 
     return (
-        <form
-            noValidate
-            onSubmit={onSubmit}
-            onChange={() => form.clearErrors("root")}
-            className="flex flex-col gap-5"
-        >
+        <Form form={form} onSubmit={onSubmit}>
             <FormError>{errors.root?.server?.message}</FormError>
 
             <Field invalid={errors.name !== undefined}>
@@ -69,7 +65,7 @@ export function SignUpForm({ form, isPending, onSubmit }: SignUpFormProps) {
 
             <OrLine />
             <GoogleButton />
-        </form>
+        </Form>
     );
 }
 

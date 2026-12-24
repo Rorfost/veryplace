@@ -242,7 +242,7 @@ Never put private data, the wrong value or internal details in an error message.
 - Use Server Components by default. Add `"use client"` only when the browser must run the code.
 - Do not use `any`. Give data a real type.
 - Send every request with `api` from `src/lib/api-client.ts`, inside `useQuery` or `useMutation`. Do not call `fetch` yourself.
-- Build forms with React Hook Form and Zod. Put the rules in `schemas.ts` of the feature, and show errors of the backend with `showServerError`.
+- Build forms with React Hook Form and Zod, and with `Form` from `src/components/ui/form.tsx`. It keeps passwords out of the address on a slow connection. Put the rules in `schemas.ts` of the feature, and show errors of the backend with `showServerError`.
 - Show the `message` of an `ApiError` to the user. To react to one error, check its `code`.
 - When a page needs something from another website, such as an image, add only that address to the policy in `src/proxy.ts`. Never allow inline scripts.
 - Use the color names from `src/app/globals.css`, such as `bg-primary` or `text-muted-foreground`. Do not write color codes inside components, and do not use `dark:` for colors. The names already change with the theme.

@@ -1,6 +1,8 @@
 import { vi } from "vitest";
 
-type Answer = {
+type Answer = "no connection" | "no answer yet" | NormalAnswer;
+
+type NormalAnswer = {
     status: number;
     /** The body of a normal answer, or the "code", "detail" and "errors" of an error. */
     body?: unknown;
@@ -27,6 +29,14 @@ export function fakeBackend(...answers: Answer[]) {
                 path: address.replace("/api/v1", ""),
                 body: options?.body ? JSON.parse(String(options.body)) : null,
             });
+
+            if (answer === "no connection") {
+                throw new TypeError("Failed to fetch");
+            }
+
+            if (answer === "no answer yet") {
+                return new Promise<Response>(() => {});
+            }
 
             return new Response(
                 answer.body === undefined ? null : JSON.stringify(answer.body),
