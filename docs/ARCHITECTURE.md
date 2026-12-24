@@ -46,7 +46,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `email` and `common` exist today. `account` has no profile or settings yet, and `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `email` and `common` exist today. `account` has no settings yet, and `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -75,7 +75,7 @@ account/
     ├── passwordreset/           forgotten password
     ├── google/                  login with Google, and its settings
     ├── profile/                 the account of the user who is logged in
-    ├── shared/                  password rules, input rules and email links for several features
+    ├── shared/                  rules for names, emails and passwords, and email links
     └── persistence/             all entities and repositories
 ```
 
@@ -126,7 +126,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 
 `GET /api/v1/csrf-token` also works today. It gives the browser its CSRF token.
 
-**Everything else is a thing.** Only reading `/accounts/me` works today. The rest is **Planned**:
+**Everything else is a thing.** Only `/accounts/me` works today: `GET` reads the account and `PATCH` changes the name. The rest is **Planned**:
 
 | Address | What it is |
 |---|---|

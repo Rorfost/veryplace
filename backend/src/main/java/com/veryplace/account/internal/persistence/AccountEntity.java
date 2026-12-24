@@ -73,6 +73,10 @@ public class AccountEntity {
         return emailVerifiedAt == null && !isDeleted();
     }
 
+    public void rename(String name) {
+        this.name = name;
+    }
+
     public void verifyEmail() {
         emailVerifiedAt = Instant.now();
     }

@@ -1,6 +1,7 @@
 package com.veryplace;
 
 import com.veryplace.account.internal.shared.ValidEmail;
+import com.veryplace.account.internal.shared.ValidName;
 import com.veryplace.account.internal.shared.ValidPassword;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.ApiException;
@@ -83,7 +84,7 @@ class ApiContractConfiguration {
                     .map(Annotation::annotationType)
                     .toList();
 
-            if (rules.contains(NotEmpty.class) || rules.contains(NotBlank.class)) {
+            if (rules.contains(NotEmpty.class) || rules.contains(NotBlank.class) || rules.contains(ValidName.class)) {
                 schema.addExtension(NOT_EMPTY, true);
             }
 

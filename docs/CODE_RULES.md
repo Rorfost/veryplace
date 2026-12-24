@@ -274,7 +274,7 @@ Never put private data, the wrong value or internal details in an error message.
 - Add every new setting to `backend/.env.example` or `frontend/.env.example`, with the value for development and for production.
 - Save passwords only as a hash (a one-way code that cannot be turned back).
 - Check every new password with `@ValidPassword` and `NewPasswords`, which also looks for leaked passwords.
-- Check every email address with `@ValidEmail`.
+- Check every email address with `@ValidEmail`, and every name of a user with `@ValidName`.
 - A record prints all its fields. If it holds a password or another secret, write a `toString()` that leaves it out.
 - Do not trust any input: text, links, file names or file types.
 - Add rate limits to login, sharing and public pages. A rate limit stops one person from sending too many requests. Use `RateLimiter`, and check the limit before slow work.

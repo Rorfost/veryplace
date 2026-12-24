@@ -11,7 +11,9 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +30,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 class AccountControllerTests {
 
     private static final String ME = "/api/v1/accounts/me";
+    private static final String NEW_NAME = "{\"name\": \"New name\"}";
     private static final String PASSWORD = "correct horse battery";
     private static final String CSRF_TOKEN = "11111111-1111-1111-1111-111111111111";
 
@@ -79,11 +82,143 @@ class AccountControllerTests {
         var accountId = createAccount("Asha", email);
         var session = logIn(email);
 
-        jdbc.sql("UPDATE accounts SET deleted_at = now() WHERE id = ?")
-                .param(accountId)
-                .update();
+        delete(accountId);
 
         assertLoginNeeded(getMe(session));
+    }
+
+    @Test
+    void changesTheName() throws Exception {
+        var email = newEmail();
+        var accountId = createAccount("Asha", email);
+        var session = logIn(email);
+        var otherDevice = logIn(email);
+
+        var response = changeMe(session, """
+                {"name": "Asha Rao"}
+                """);
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(JsonPath.<Map<String, Object>>read(response.body(), "$"))
+                .containsExactlyInAnyOrderEntriesOf(
+                        Map.of("id", accountId.toString(), "name", "Asha Rao", "email", email));
+        assertThat(JsonPath.<String>read(getMe(otherDevice).body(), "$.name")).isEqualTo("Asha Rao");
+    }
+
+    @Test
+    void removesTheSpacesAroundTheName() throws Exception {
+        var email = newEmail();
+        var accountId = createAccount("Asha", email);
+
+        // The last one is a special space that copied text often has.
+        changeMe(logIn(email), """
+                {"name": "  Asha  Rao \u00a0"}
+                """);
+
+        assertThat(nameOf(accountId)).isEqualTo("Asha  Rao");
+    }
+
+    @Test
+    void acceptsTheLongestName() throws Exception {
+        var email = newEmail();
+        var accountId = createAccount("Asha", email);
+        var longName = "न".repeat(100);
+
+        var response = changeMe(logIn(email), """
+                {"name": "%s"}
+                """.formatted(longName));
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(nameOf(accountId)).isEqualTo(longName);
+    }
+
+    @Test
+    void refusesAWrongNameAndKeepsTheOldOne() throws Exception {
+        var email = newEmail();
+        var accountId = createAccount("Asha", email);
+        var session = logIn(email);
+
+        var wrongBodies = List.of(
+                "{}",
+                "{\"name\": null}",
+                "{\"name\": \"   \"}",
+                "{\"name\": \"\\u00a0\"}",
+                "{\"name\": \"%s\"}".formatted("a".repeat(101)),
+                "{\"name\": \"Asha\\r\\nBcc: someone\"}",
+                "{\"name\": \"Asha\\u0000\"}");
+
+        for (var body : wrongBodies) {
+            var response = changeMe(session, body);
+
+            assertThat(response.statusCode()).as(body).isEqualTo(400);
+            assertThat(JsonPath.<String>read(response.body(), "$.code")).isEqualTo("VALIDATION_FAILED");
+            assertThat(JsonPath.<List<String>>read(response.body(), "$.errors[*].field"))
+                    .as(body)
+                    .containsExactly("name");
+        }
+
+        assertThat(nameOf(accountId)).isEqualTo("Asha");
+    }
+
+    /** The account always comes from the login. Nothing in the request can point to another one. */
+    @Test
+    void changesOnlyTheNameOfTheUserWhoIsLoggedIn() throws Exception {
+        var email = newEmail();
+        var accountId = createAccount("Asha", email);
+        var otherId = createAccount("Someone else", newEmail());
+        var before = accountWithoutName(accountId);
+        var otherBefore = account(otherId);
+
+        var response = changeMe(logIn(email), """
+                {
+                    "name": "New name",
+                    "id": "%s",
+                    "email": "new@example.com",
+                    "passwordHash": "x",
+                    "emailVerifiedAt": null,
+                    "deletedAt": "2026-01-01T00:00:00Z"
+                }
+                """.formatted(otherId));
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(nameOf(accountId)).isEqualTo("New name");
+        assertThat(accountWithoutName(accountId)).isEqualTo(before);
+        assertThat(account(otherId)).isEqualTo(otherBefore);
+    }
+
+    @Test
+    void changesNothingWithoutTheCsrfToken() throws Exception {
+        var email = newEmail();
+        var accountId = createAccount("Asha", email);
+
+        var response = client.send(
+                HttpRequest.newBuilder(uri(ME))
+                        .header("Content-Type", "application/json")
+                        .header("Cookie", logIn(email))
+                        .method("PATCH", BodyPublishers.ofString(NEW_NAME))
+                        .build(),
+                BodyHandlers.ofString());
+
+        assertThat(response.statusCode()).isEqualTo(403);
+        assertThat(nameOf(accountId)).isEqualTo("Asha");
+    }
+
+    @Test
+    void asksForALoginBeforeAChange() throws Exception {
+        assertLoginNeeded(changeMe("", NEW_NAME));
+        assertLoginNeeded(changeMe("__Host-session=unknown", NEW_NAME));
+    }
+
+    @Test
+    void doesNotChangeADeletedAccount() throws Exception {
+        var email = newEmail();
+        var accountId = createAccount("Asha", email);
+        var session = logIn(email);
+        delete(accountId);
+
+        assertLoginNeeded(changeMe(session, NEW_NAME));
+
+        assertThat(nameOf(accountId)).isEqualTo("Asha");
     }
 
     private static void assertLoginNeeded(HttpResponse<String> response) {
@@ -106,6 +241,31 @@ class AccountControllerTests {
                 .single();
     }
 
+    private void delete(UUID accountId) {
+        jdbc.sql("UPDATE accounts SET deleted_at = now() WHERE id = ?")
+                .param(accountId)
+                .update();
+    }
+
+    private Map<String, Object> account(UUID accountId) {
+        return jdbc.sql("SELECT * FROM accounts WHERE id = ?")
+                .param(accountId)
+                .query()
+                .singleRow();
+    }
+
+    private Object nameOf(UUID accountId) {
+        return account(accountId).get("name");
+    }
+
+    /** Everything that a new name must not touch. */
+    private Map<String, Object> accountWithoutName(UUID accountId) {
+        var account = account(accountId);
+        account.keySet().removeAll(Set.of("name", "updated_at"));
+
+        return account;
+    }
+
     /** Returns the session cookie. */
     private String logIn(String email) throws Exception {
         var request = HttpRequest.newBuilder(uri("/api/v1/auth/login"))
@@ -126,6 +286,17 @@ class AccountControllerTests {
     private HttpResponse<String> getMe(String cookie) throws Exception {
         return client.send(
                 HttpRequest.newBuilder(uri(ME)).header("Cookie", cookie).build(), BodyHandlers.ofString());
+    }
+
+    private HttpResponse<String> changeMe(String cookie, String body) throws Exception {
+        return client.send(
+                HttpRequest.newBuilder(uri(ME))
+                        .header("Content-Type", "application/json")
+                        .header("X-XSRF-TOKEN", CSRF_TOKEN)
+                        .header("Cookie", "XSRF-TOKEN=" + CSRF_TOKEN + "; " + cookie)
+                        .method("PATCH", BodyPublishers.ofString(body))
+                        .build(),
+                BodyHandlers.ofString());
     }
 
     private URI uri(String path) {
