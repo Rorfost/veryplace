@@ -47,8 +47,9 @@ This file lists our important choices, in short form.
 | 33 | One contract for the API | Accepted |
 | 34 | Libraries for forms and animation | Accepted |
 | 35 | The server checks the login before a private page | Accepted |
+| 36 | The menu of the app | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 35 were made on 2026-12-24.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 36 were made on 2026-12-24.
 
 ## Accepted
 
@@ -302,12 +303,20 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 35 were made on 2026-
 - **Limits:** Entering the private part, and every refresh there, needs one more request to the backend.
 - **Other options:** Check the login only in the browser (every page starts with a loading screen, or shows the wrong page for a moment). Look only at the cookie (fast, but a cookie can be old). Load all private data on the server (two ways to load data in place of one).
 
+### 36. The menu of the app
+
+- **What:** A desktop has the menu on the left, with large words and no icons. A tablet has a narrow menu with icons and words. A phone has a bar at the bottom, and "Menu" opens a full page.
+- **Why:** The words match the home page, so VeryPlace looks like one product. On a phone, the thumb reaches the bottom of the screen easily.
+- **How:** One list of pages feeds all menus. CSS picks the right one for the screen, so nothing jumps when the page opens. The details are in [ARCHITECTURE.md](ARCHITECTURE.md#the-layout-of-the-app).
+- **Limits:** The bar on a phone has space for 4 pages. The others are one tap away, in "Menu".
+- **Other options:** Icons and words on a desktop too (looks like most other apps). A menu behind a button on every screen (one more click each time). A menu at the top (no space for many pages).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 36. Short title
+### 37. Short title
 
 - **What:**
 - **Why:**

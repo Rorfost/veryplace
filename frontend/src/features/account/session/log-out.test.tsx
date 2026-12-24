@@ -5,12 +5,22 @@ import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui/toast";
 import { openFreshPage } from "@/lib/fresh-page";
 import { fakeBackend } from "@/test/fake-backend";
-import { LogOutButton } from "./log-out-button";
+import { useLogOut } from "./log-out";
 import { onLogoutInAnotherTab } from "./logout-signal";
 
 vi.mock("@/lib/fresh-page");
 
 beforeEach(() => void vi.mocked(openFreshPage).mockReset());
+
+function LogOutButton() {
+    const { logOut, isLeaving } = useLogOut();
+
+    return (
+        <button onClick={logOut} aria-busy={isLeaving}>
+            Log out
+        </button>
+    );
+}
 
 async function logOut() {
     render(
@@ -35,11 +45,10 @@ test("logs out in every tab and opens the login page", async () => {
     await waitFor(() => expect(otherTab).toHaveBeenCalledOnce());
     expect(requests).toEqual([{ path: "/auth/logout", body: null }]);
 
-    // A second click must not start before the login page is there.
-    expect(screen.getByRole("button", { name: "Log out" })).toHaveAttribute(
-        "aria-busy",
-        "true",
-    );
+    // A second click does nothing while the login page opens.
+    await userEvent.click(screen.getByRole("button", { name: "Log out" }));
+    expect(screen.getByRole("button")).toHaveAttribute("aria-busy", "true");
+    expect(requests).toHaveLength(1);
 
     stop();
 });

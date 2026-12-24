@@ -11,6 +11,20 @@ type LogoProps = {
     tone?: "theme" | "cloud";
 };
 
+/** The V with its ball, for narrow places. */
+export function LogoSymbol({ className }: { className?: string }) {
+    return (
+        <svg
+            role="img"
+            aria-label="VeryPlace"
+            viewBox="0 0 85 72"
+            className={cn("fill-(--vp-logo-symbol)", className)}
+        >
+            <BrandSymbolShapes />
+        </svg>
+    );
+}
+
 /** The full logo. Its colors come from the theme, so the right one shows from the first paint. */
 export function Logo({ className, tone = "theme" }: LogoProps) {
     return (

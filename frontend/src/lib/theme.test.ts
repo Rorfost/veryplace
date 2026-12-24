@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { changeDeviceTheme } from "@/test/device-theme";
-import { chooseTheme, startThemeSync, useTheme } from "./theme";
+import { chooseTheme, showSavedTheme, startThemeSync, useTheme } from "./theme";
 import { THEME_KEY, applySavedThemeScript } from "./theme-script";
 
 const page = document.documentElement;
@@ -14,9 +14,19 @@ function openPage() {
     new Function(applySavedThemeScript)();
 }
 
+/** The error page in place of the root layout does not have the script. */
+function openErrorPage() {
+    page.className = "font-class";
+
+    showSavedTheme();
+}
+
 afterEach(() => vi.unstubAllGlobals());
 
-describe("before the first paint", () => {
+describe.each([
+    { place: "a normal page", open: openPage },
+    { place: "the last error page", open: openErrorPage },
+])("the saved theme on $place", ({ open }) => {
     test.each([
         { saved: null, device: "light", expected: "light" },
         { saved: null, device: "dark", expected: "dark" },
@@ -34,7 +44,7 @@ describe("before the first paint", () => {
                 localStorage.setItem(THEME_KEY, saved);
             }
 
-            openPage();
+            open();
 
             expect(page.classList.contains("dark")).toBe(expected === "dark");
             expect(page).toHaveClass("font-class");
@@ -45,7 +55,7 @@ describe("before the first paint", () => {
         vi.stubGlobal("localStorage", undefined);
         changeDeviceTheme("dark");
 
-        openPage();
+        open();
 
         expect(page).toHaveClass("dark");
     });

@@ -107,13 +107,18 @@ function ToastList() {
 
 /**
  * The place where toasts appear. Add it once, in the layout of the pages that show toasts. It is not
- * in the root layout, so public pages stay small.
+ * in the root layout, so public pages stay small. "className" can move it away from other parts.
  */
-function Toaster() {
+function Toaster({ className }: { className?: string }) {
     return (
         <ToastPrimitive.Provider toastManager={toast} timeout={SHOW_FOR_MS}>
             <ToastPrimitive.Portal>
-                <ToastPrimitive.Viewport className="pointer-events-none fixed inset-x-4 bottom-4 z-60 mx-auto max-w-sm outline-none sm:right-6 sm:bottom-6 sm:left-auto sm:mx-0 sm:w-96">
+                <ToastPrimitive.Viewport
+                    className={cn(
+                        "pointer-events-none fixed inset-x-4 bottom-4 z-60 mx-auto max-w-sm outline-none sm:right-6 sm:bottom-6 sm:left-auto sm:mx-0 sm:w-96",
+                        className,
+                    )}
+                >
                     <ToastList />
                 </ToastPrimitive.Viewport>
             </ToastPrimitive.Portal>

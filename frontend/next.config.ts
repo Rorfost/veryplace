@@ -31,6 +31,8 @@ const nextConfig = (phase: string): NextConfig => ({
         agentUpgrade: false,
     },
     poweredByHeader: false,
+    // While we develop. On the left, the badge of Next.js would lie on the user menu of the app.
+    devIndicators: { position: "bottom-right" },
     headers: async () => [{ source: "/:path*", headers: securityHeaders }],
     // The browser talks only to this app, and this app passes API requests on to the backend. Our
     // secure cookies need one address for both.

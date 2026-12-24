@@ -165,6 +165,36 @@ export const tileDrawings = {
         />
     ),
 
+    // Two rings that do not hold each other, for a page that does not exist.
+    apart: (
+        <>
+            <circle
+                className={`${LINE} ${MOVES} motion-safe:group-hover/tile:translate-x-1.5 motion-safe:group-hover/tile:translate-y-1`}
+                cx="33"
+                cy="41"
+                r="14"
+            />
+            <circle
+                className={`${LINE} ${MOVES} motion-safe:group-hover/tile:-translate-x-1.5 motion-safe:group-hover/tile:-translate-y-1`}
+                cx="67"
+                cy="60"
+                r="14"
+            />
+        </>
+    ),
+
+    // A page with an exclamation mark, for a page that did not open.
+    problem: (
+        <>
+            <path
+                className="fill-current"
+                d="M33 24h23l15 15v34a4 4 0 0 1-4 4H33a4 4 0 0 1-4-4V28a4 4 0 0 1 4-4z"
+            />
+            <path className={`${CUT_LINE} stroke-[6.5]`} d="M50 44v13" />
+            <circle className="fill-(--block)" cx="50" cy="67.5" r="4" />
+        </>
+    ),
+
     symbol: (
         <g className="fill-current" transform="translate(23.5 27) scale(.62)">
             <BrandSymbolShapes />

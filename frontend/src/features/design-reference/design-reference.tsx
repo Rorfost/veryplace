@@ -1,7 +1,7 @@
 import { SiteHeader } from "@/components/site-header";
 import { Toaster } from "@/components/ui/toast";
 import { ButtonExamples } from "./button-examples";
-import { DialogExamples } from "./dialog-examples";
+import { DialogExamples, MenuExamples } from "./dialog-examples";
 import { FieldExamples } from "./field-examples";
 import {
     ColorExamples,
@@ -12,6 +12,7 @@ import {
 import {
     LoadingExamples,
     MessageExamples,
+    PageMessageExamples,
     ToastExamples,
 } from "./message-examples";
 import { Section, ThemePair } from "./section";
@@ -92,12 +93,28 @@ export function DesignReference() {
                 </Section>
 
                 <Section
+                    title="Message in place of a page"
+                    description="When there is no page to show. One drawing, a few large words, and what the user can do now."
+                >
+                    <ThemePair>
+                        <PageMessageExamples />
+                    </ThemePair>
+                </Section>
+
+                <Section
                     title="Loading and progress"
                     description="Say what is happening. When the wait is longer and we know how much is done, show the percentage."
                 >
                     <ThemePair>
                         <LoadingExamples />
                     </ThemePair>
+                </Section>
+
+                <Section
+                    title="Menu"
+                    description="A list of actions that opens from a button. The arrow keys move in it. A switch keeps it open."
+                >
+                    <MenuExamples />
                 </Section>
 
                 <Section

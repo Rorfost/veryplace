@@ -243,6 +243,9 @@ Never put private data, the wrong value or internal details in an error message.
 - Do not use `any`. Give data a real type.
 - Send every request with `api` from `src/lib/api-client.ts`, inside `useQuery` or `useMutation`. Do not call `fetch` yourself.
 - Put every page that needs a login in `src/app/(app)/`. That folder checks the login. Also add the new folder to `PRIVATE_PAGES` in `src/features/account/session/page-redirect.ts`. A test fails when you forget it.
+- Add a page to the menu with one line in `src/features/shell/menu-pages.ts`, but only when the page works.
+- Do not write `<main>` in a page of `src/app/(app)/`, because the layout already has it. To reach the edge of the page, use `--page-x` and `--page-bottom` (see `AppShell`).
+- When a whole page cannot be shown, use `Message` from `src/components/message.tsx`. Say what happened and what the user can do now.
 - Get the user who is logged in with `useAccount()`. Do not load the account again.
 - Load private data in the browser, never in a page on the server.
 - Use `openFreshPage` when a user logs in or out, so the browser forgets the data of the last user.

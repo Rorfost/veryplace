@@ -5,6 +5,9 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Without this, "aria-current:" knows only the value "true", but a menu uses "page". */
+@custom-variant aria-current (&[aria-current]:not([aria-current="false"]));
+
 /*
  * Gives our brand tokens the names that shadcn/ui uses, so a new shadcn/ui part gets our colors
  * at once. In shadcn/ui, "accent" is the background of a hovered item. Our Coral is "highlight".

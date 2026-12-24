@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PrivatePages } from "@/features/account/session/private-pages";
+import { AppShell } from "@/features/shell/app-shell";
 
 export const metadata: Metadata = {
     // Search engines cannot open these pages.
@@ -12,11 +13,15 @@ export const metadata: Metadata = {
  */
 export const instant = false;
 
-/** Every page in this folder needs a login. */
+/** Every page in this folder needs a login and has the menu. */
 export default function PrivateLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    return <PrivatePages>{children}</PrivatePages>;
+    return (
+        <PrivatePages>
+            <AppShell>{children}</AppShell>
+        </PrivatePages>
+    );
 }

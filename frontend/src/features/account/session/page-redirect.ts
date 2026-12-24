@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { isInsidePage } from "@/lib/page-address";
 import { loginAddress, pageAfterLogin } from "../next-page";
 import { findLogin, LOGIN_COOKIE } from "./login-state";
 
@@ -15,8 +16,8 @@ export async function findRedirect({ cookies, nextUrl }: NextRequest) {
     const { pathname, search, searchParams } = nextUrl;
     const loginCookie = cookies.get(LOGIN_COOKIE)?.value;
 
-    const isPrivate = PRIVATE_PAGES.some(
-        (page) => pathname === page || pathname.startsWith(`${page}/`),
+    const isPrivate = PRIVATE_PAGES.some((page) =>
+        isInsidePage(pathname, page),
     );
 
     if (isPrivate && !loginCookie) {

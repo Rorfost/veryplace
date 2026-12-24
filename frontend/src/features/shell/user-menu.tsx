@@ -1,0 +1,76 @@
+"use client";
+
+import {
+    ChevronsUpDownIcon,
+    LogOutIcon,
+    MoonIcon,
+    SunIcon,
+} from "lucide-react";
+import {
+    Menu,
+    MenuContent,
+    MenuItem,
+    MenuSeparator,
+    MenuSwitchItem,
+    MenuTrigger,
+} from "@/components/ui/menu";
+import { Spinner } from "@/components/ui/spinner";
+import { useLogOut } from "@/features/account/session/log-out";
+import { useAccount } from "@/features/account/session/login-watcher";
+import { chooseTheme, useTheme } from "@/lib/theme";
+import { UserTile } from "./user-tile";
+
+/** At the bottom of the side menu. A tablet has only space for the tile. */
+export function UserMenu() {
+    const { name, email } = useAccount();
+    const { logOut, isLeaving } = useLogOut();
+    const isDark = useTheme() === "dark";
+
+    return (
+        <Menu>
+            <MenuTrigger className="m-2 flex cursor-pointer items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-expanded:bg-muted max-lg:justify-center motion-reduce:transition-none lg:mx-3">
+                <span className="sr-only">Your account:</span>{" "}
+                <UserTile name={name} />
+                <span className="min-w-0 flex-1 leading-snug max-lg:sr-only">
+                    <span className="block truncate font-semibold">{name}</span>{" "}
+                    <span className="block truncate text-sm text-muted-foreground">
+                        {email}
+                    </span>
+                </span>
+                <ChevronsUpDownIcon
+                    aria-hidden="true"
+                    className="size-5 shrink-0 text-muted-foreground max-lg:hidden"
+                />
+            </MenuTrigger>
+
+            <MenuContent side="top">
+                {/* In full, because the button cuts long ones off. */}
+                <div className="max-w-80 px-3 py-2 leading-snug wrap-anywhere">
+                    <p className="font-semibold">{name}</p>
+                    <p className="text-sm text-muted-foreground">{email}</p>
+                </div>
+
+                <MenuSwitchItem
+                    checked={isDark}
+                    onCheckedChange={(isOn) =>
+                        chooseTheme(isOn ? "dark" : "light")
+                    }
+                >
+                    {isDark ? <MoonIcon /> : <SunIcon />}
+                    Dark theme
+                </MenuSwitchItem>
+
+                <MenuSeparator />
+
+                <MenuItem
+                    closeOnClick={false}
+                    aria-busy={isLeaving}
+                    onClick={logOut}
+                >
+                    {isLeaving ? <Spinner /> : <LogOutIcon />}
+                    Log out
+                </MenuItem>
+            </MenuContent>
+        </Menu>
+    );
+}

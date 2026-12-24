@@ -15,6 +15,4 @@ test("greets the user with the first name", () => {
     );
 
     expect(screen.getByRole("heading", { name: "Hello, Asha" })).toBeVisible();
-    expect(screen.getByText("Logged in as asha@example.com")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Log out" })).toBeVisible();
 });

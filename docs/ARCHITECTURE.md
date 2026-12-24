@@ -147,7 +147,7 @@ frontend/src/
 │   └── (admin)/      reports page
 ├── features/         screens and data code for each feature
 ├── components/       shared parts, such as the logo, the tiles and the theme button
-│   └── ui/           buttons, inputs, dialogs, messages and progress
+│   └── ui/           buttons, inputs, menus, dialogs, messages and progress
 ├── lib/              theme, API client and helpers
 ├── styles/           brand colors, blocks and movement
 ├── test/             helpers for tests
@@ -180,6 +180,30 @@ Every page in `app/(app)` needs a login. The code for this is in `features/accou
 - **The browser keeps looking.** `LoginWatcher` asks again when the user comes back to the tab, and when any request gets the answer that the login has ended.
 - **After a login and a logout, the browser loads the page completely.** Next.js and TanStack Query keep pages and data in memory, and the next user must not see them.
 - **Only our own pages open after a login.** `pageAfterLogin` checks the address, and the backend gives it back only to our login page.
+
+### The layout of the app
+
+`AppShell` in `features/shell` is around every page after the login.
+
+| Screen | Menu |
+|---|---|
+| Desktop, from 1024 px | On the left, with large words |
+| Tablet, from 768 px | On the left and narrow, with an icon above each word |
+| Phone | A bar at the bottom with the first 4 pages. "Menu" opens a full page with all pages, the theme and the logout |
+
+- All menus use one list, `menu-pages.ts`.
+- The menu on the left ends with the user menu: name, email, theme and logout.
+- The layout stays while the user moves between pages. Only the part inside `<main>` changes.
+
+When a page cannot open, the user sees a `Message` in its place:
+
+| What happens | Message | File |
+|---|---|---|
+| The page takes long | A loader. The menu stays | `app/(app)/loading.tsx` |
+| A page after the login fails | "This page did not open". The menu stays | `app/(app)/error.tsx` |
+| Another page fails | "This page did not open" | `app/error.tsx` |
+| The root layout fails | "This page did not open" | `app/global-error.tsx` |
+| The address does not exist | "There is nothing in this place" | `app/not-found.tsx` |
 
 ### Pages stay in memory
 

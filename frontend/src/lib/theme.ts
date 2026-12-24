@@ -58,6 +58,23 @@ function wipeToTheme(theme: Theme) {
         });
 }
 
+/** For a page without our script in the <head>. */
+export function showSavedTheme() {
+    let saved: string | null = null;
+
+    try {
+        saved = localStorage.getItem(THEME_KEY);
+    } catch {
+        // Some browsers block storage. The page then follows the device.
+    }
+
+    if (isTheme(saved)) {
+        document.documentElement.dataset.theme = saved;
+    }
+
+    showTheme(isTheme(saved) ? saved : readDeviceTheme());
+}
+
 export function chooseTheme(theme: Theme) {
     document.documentElement.dataset.theme = theme;
     wipeToTheme(theme);

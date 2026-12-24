@@ -1,5 +1,13 @@
 "use client";
 
+import { useState } from "react";
+import {
+    ChevronDownIcon,
+    PencilIcon,
+    PinIcon,
+    Share2Icon,
+    Trash2Icon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
@@ -14,10 +22,53 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+    Menu,
+    MenuContent,
+    MenuItem,
+    MenuSeparator,
+    MenuSwitchItem,
+    MenuTrigger,
+} from "@/components/ui/menu";
 import { toast } from "@/components/ui/toast";
 
 function wait() {
     return new Promise<void>((resolve) => setTimeout(resolve, 1500));
+}
+
+export function MenuExamples() {
+    const [isPinned, setIsPinned] = useState(true);
+
+    return (
+        <Menu>
+            <MenuTrigger render={<Button variant="outline" />}>
+                Trip to Goa
+                <ChevronDownIcon aria-hidden="true" />
+            </MenuTrigger>
+            <MenuContent>
+                <MenuItem>
+                    <PencilIcon />
+                    Rename
+                </MenuItem>
+                <MenuItem disabled>
+                    <Share2Icon />
+                    Share
+                </MenuItem>
+                <MenuSwitchItem
+                    checked={isPinned}
+                    onCheckedChange={setIsPinned}
+                >
+                    <PinIcon />
+                    Keep at the top
+                </MenuSwitchItem>
+                <MenuSeparator />
+                <MenuItem>
+                    <Trash2Icon />
+                    Move to the trash
+                </MenuItem>
+            </MenuContent>
+        </Menu>
+    );
 }
 
 export function DialogExamples() {

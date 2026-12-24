@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { WithFullStop } from "@/components/full-stop";
+import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Tile, type BlockColor } from "@/components/tile";
+import type { TileName } from "@/components/tile-drawings";
+
+type MessageProps = {
+    drawing: TileName;
+    color: BlockColor;
+    title: string;
+    text: string;
+    /** The buttons. Say what the user can do now. */
+    children: React.ReactNode;
+};
+
+/** In place of a page that we cannot show. The part around it needs the class "@container". */
+export function Message({
+    drawing,
+    color,
+    title,
+    text,
+    children,
+}: MessageProps) {
+    return (
+        <div className="my-auto flex flex-col items-start gap-6">
+            <Tile drawing={drawing} color={color} className="size-28" />
+
+            <h1 className="max-w-[12em] font-display text-[clamp(2.5rem,7cqw,5rem)] leading-[0.95] font-bold tracking-[-0.04em]">
+                <WithFullStop>{title}</WithFullStop>
+            </h1>
+
+            <p className="max-w-prose text-lg text-pretty text-muted-foreground">
+                {text}
+            </p>
+
+            <div className="flex flex-wrap gap-3">{children}</div>
+        </div>
+    );
+}
+
+/** The whole page around a Message, for places without the menu of the app. */
+export function MessagePage({ children }: { children: React.ReactNode }) {
+    return (
+        <div className="flex flex-1 flex-col">
+            <header className="flex h-15.5 items-center justify-between px-5 sm:h-17 sm:px-6 lg:px-10">
+                <Link
+                    href="/"
+                    className="flex min-h-11 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                    <Logo className="h-6.5 w-auto" />
+                </Link>
+
+                <ThemeToggle />
+            </header>
+
+            <main className="@container flex flex-1 flex-col px-5 pt-6 pb-16 sm:px-6 lg:px-10">
+                {children}
+            </main>
+        </div>
+    );
+}

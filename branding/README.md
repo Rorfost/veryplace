@@ -71,7 +71,7 @@ The app has a light and a dark theme. The user changes it with one button. Until
 
 ### Blocks
 
-A block is a large flat area in one color, such as a tile or a whole part of the home page. Blocks are for the home page and the account pages. The app itself stays calm, so the user's own content stands out.
+A block is a large flat area in one color, such as a tile or a whole part of the home page. Blocks are for the home page and the account pages. The app itself stays calm, so the user's own content stands out. There, only tiles and the full menu on a phone are blocks.
 
 | Block | Token | Light | Dark |
 |---|---|---|---|
@@ -112,6 +112,7 @@ Sizes in px: 48, 36, 28, 22, 18, 16, 14. The large words on the home page and th
 - **Icons:** Lucide outlines, with rounded ends and one stroke width.
 - **Tiles:** squares without a gap between them, each with one simple drawing. A tile shows one kind of thing, such as a note, a task or a link.
 - **Full stop:** the ball of the logo ends a large heading. It is Coral, and Cobalt on a Coral block.
+- **"You are here":** the ball also marks the open page in every menu. On a desktop it is the full stop after the word. On a tablet and a phone it lies on the line of the menu. Use no other mark for this.
 - **Motion:** the ball may drop into its place once, when the heading appears. A drawing on a tile moves only to show what it does, such as a lock that opens. Nothing moves for users who want less motion.
 - **Shape:** corners are 8 px for buttons and inputs, and 12 px for dialogs and toasts. Tiles and blocks have no round corners. Only switches and progress bars are fully round.
 - **Shadow:** only for things that float above the page. No blur or glass effects.

@@ -1,6 +1,5 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { Toaster } from "@/components/ui/toast";
 import { loginAddress, START_PAGE } from "../next-page";
 import { getLoginState } from "./login-state";
 import { LoginWatcher } from "./login-watcher";
@@ -28,10 +27,5 @@ export async function PrivatePages({
         return <NotAvailable />;
     }
 
-    return (
-        <LoginWatcher account={login.account}>
-            {children}
-            <Toaster />
-        </LoginWatcher>
-    );
+    return <LoginWatcher account={login.account}>{children}</LoginWatcher>;
 }
