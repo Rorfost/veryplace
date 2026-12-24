@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { changeDeviceTheme } from "@/test/device-theme";
-import { chooseTheme, startThemeSync, useThemeChoice } from "./theme";
+import { chooseTheme, startThemeSync, useTheme } from "./theme";
 import { THEME_KEY, applySavedThemeScript } from "./theme-script";
 
 const page = document.documentElement;
@@ -20,11 +20,11 @@ describe("before the first paint", () => {
     test.each([
         { saved: null, device: "light", expected: "light" },
         { saved: null, device: "dark", expected: "dark" },
-        { saved: "system", device: "light", expected: "light" },
-        { saved: "system", device: "dark", expected: "dark" },
         { saved: "light", device: "dark", expected: "light" },
         { saved: "dark", device: "light", expected: "dark" },
-        { saved: "unknown", device: "dark", expected: "dark" },
+        // Earlier versions had a third choice, "system".
+        { saved: "system", device: "dark", expected: "dark" },
+        { saved: "unknown", device: "light", expected: "light" },
     ] as const)(
         "saved $saved on a $device device opens in $expected",
         ({ saved, device, expected }) => {
@@ -57,7 +57,7 @@ describe("choosing a theme", () => {
         (theme) => {
             changeDeviceTheme(theme === "dark" ? "light" : "dark");
             openPage();
-            const { result } = renderHook(() => useThemeChoice());
+            const { result } = renderHook(() => useTheme());
 
             act(() => chooseTheme(theme));
 
@@ -70,20 +70,9 @@ describe("choosing a theme", () => {
         },
     );
 
-    test("system goes back to the theme of the device", () => {
-        changeDeviceTheme("dark");
-        const { result } = renderHook(() => useThemeChoice());
-
-        act(() => chooseTheme("light"));
-        act(() => chooseTheme("system"));
-
-        expect(result.current).toBe("system");
-        expect(page).toHaveClass("dark");
-    });
-
     test("it works for this visit when the browser blocks storage", () => {
         vi.stubGlobal("localStorage", undefined);
-        const { result } = renderHook(() => useThemeChoice());
+        const { result } = renderHook(() => useTheme());
 
         act(() => chooseTheme("dark"));
 
@@ -101,7 +90,7 @@ describe("while the page is open", () => {
 
     afterEach(() => stopSync());
 
-    test("system changes together with the device", () => {
+    test("the page changes together with the device until the user chooses", () => {
         openPage();
 
         changeDeviceTheme("dark");
@@ -120,7 +109,7 @@ describe("while the page is open", () => {
     });
 
     test("a choice in another tab is used here too", () => {
-        const { result } = renderHook(() => useThemeChoice());
+        const { result } = renderHook(() => useTheme());
 
         act(() => {
             window.dispatchEvent(
@@ -132,6 +121,17 @@ describe("while the page is open", () => {
         });
 
         expect(result.current).toBe("dark");
+        expect(page).toHaveClass("dark");
+    });
+
+    test("clearing the choice in another tab goes back to the device", () => {
+        chooseTheme("light");
+        changeDeviceTheme("dark");
+
+        window.dispatchEvent(
+            new StorageEvent("storage", { key: null, newValue: null }),
+        );
+
         expect(page).toHaveClass("dark");
     });
 

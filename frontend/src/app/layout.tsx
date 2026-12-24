@@ -10,6 +10,8 @@ import "./globals.css";
 const bricolage = Bricolage_Grotesque({
     variable: "--font-bricolage",
     subsets: ["latin"],
+    // Large headings get narrower letters with finer details. Browsers do this by themselves.
+    axes: ["opsz"],
 });
 
 const figtree = Figtree({
@@ -44,6 +46,8 @@ async function HtmlPage({ children }: { children: React.ReactNode }) {
     return (
         <html
             lang="en"
+            // Links on a page scroll smoothly, and a new page starts at the top at once.
+            data-scroll-behavior="smooth"
             className={`${bricolage.variable} ${figtree.variable} h-full antialiased`}
             // The script below sets the theme on this element before React starts.
             suppressHydrationWarning

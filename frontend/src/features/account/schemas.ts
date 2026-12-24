@@ -1,0 +1,54 @@
+import { z } from "zod";
+
+/*
+ * The same rules as in the backend, so most mistakes show without a request. The backend always
+ * checks again.
+ */
+
+const MIN_PASSWORD_CHARACTERS = 6;
+
+/** The backend cannot use more. Most letters need 1 byte, but Hindi letters need 3. */
+const MAX_PASSWORD_BYTES = 72;
+
+export const emailSchema = z
+    .string()
+    .trim()
+    .max(254, "This email address is too long.")
+    .regex(
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+        "Enter the full email address, such as asha@example.com.",
+    );
+
+export const newPasswordSchema = z
+    .string()
+    .refine((password) => [...password].length >= MIN_PASSWORD_CHARACTERS, {
+        error: `Use at least ${MIN_PASSWORD_CHARACTERS} characters.`,
+        abort: true,
+    })
+    .refine(
+        (password) =>
+            new TextEncoder().encode(password).length <= MAX_PASSWORD_BYTES,
+        "This password is too long. Use a shorter one.",
+    );
+
+export const loginSchema = z.object({
+    email: emailSchema,
+    password: z
+        .string()
+        .min(1, "Enter your password.")
+        .max(MAX_PASSWORD_BYTES, "This password is too long."),
+    keepLoggedIn: z.boolean(),
+});
+
+export const signUpSchema = z.object({
+    name: z
+        .string()
+        .trim()
+        .min(1, "Enter your name.")
+        .max(100, "Use at most 100 characters."),
+    email: emailSchema,
+    password: newPasswordSchema,
+});
+
+export type LoginValues = z.infer<typeof loginSchema>;
+export type SignUpValues = z.infer<typeof signUpSchema>;

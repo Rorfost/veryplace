@@ -6,6 +6,7 @@ import { FieldExamples } from "./field-examples";
 import {
     ColorExamples,
     LogoExamples,
+    TileExamples,
     TypeExamples,
 } from "./foundation-examples";
 import {
@@ -31,7 +32,7 @@ export function DesignReference() {
 
                 <Section
                     title="Logo"
-                    description="The Logo component picks the right colors for the theme."
+                    description='The Logo component picks the right colors for the theme. On a Cobalt or Ink block, use the tone "cloud".'
                 >
                     <ThemePair>
                         <LogoExamples />
@@ -44,6 +45,15 @@ export function DesignReference() {
                 >
                     <ThemePair>
                         <ColorExamples />
+                    </ThemePair>
+                </Section>
+
+                <Section
+                    title="Tiles and blocks"
+                    description="Large flat areas for the home page and the account pages. The app itself stays calm. Point at a tile to see it move."
+                >
+                    <ThemePair>
+                        <TileExamples />
                     </ThemePair>
                 </Section>
 
@@ -64,7 +74,7 @@ export function DesignReference() {
                 </Section>
 
                 <Section
-                    title="Text input and field"
+                    title="Text input, checkbox and field"
                     description="A field connects the label, help text and error to the input for screen readers."
                 >
                     <ThemePair>

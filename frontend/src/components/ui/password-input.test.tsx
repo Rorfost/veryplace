@@ -63,3 +63,20 @@ test("it works inside a field with help text and an error", () => {
         "Use at least 6 characters. The password is too short.",
     );
 });
+
+test("the page can follow whether the password is visible", async () => {
+    const user = userEvent.setup();
+    const onVisibilityChange = vi.fn();
+
+    render(
+        <PasswordInput
+            aria-label="Password"
+            onVisibilityChange={onVisibilityChange}
+        />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Show password" }));
+    await user.click(screen.getByRole("button", { name: "Hide password" }));
+
+    expect(onVisibilityChange.mock.calls).toEqual([[true], [false]]);
+});

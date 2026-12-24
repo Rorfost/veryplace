@@ -1,0 +1,28 @@
+import { useMutation } from "@tanstack/react-query";
+import { api, type ApiError } from "@/lib/api-client";
+import type { LoginValues, SignUpValues } from "./schemas";
+
+/** TanStack Query keeps what was sent for five minutes. A password must not stay that long. */
+const FORGET_AT_ONCE = 0;
+
+export function useLogin() {
+    return useMutation<void, ApiError, LoginValues>({
+        gcTime: FORGET_AT_ONCE,
+        mutationFn: (values) => api.post("/auth/login", values),
+    });
+}
+
+/** Works in the same way for a new email and a used one, so nobody can find out who has an account. */
+export function useSignUp() {
+    return useMutation<void, ApiError, SignUpValues>({
+        gcTime: FORGET_AT_ONCE,
+        mutationFn: (values) => api.post("/auth/signup", values),
+    });
+}
+
+/** Sends a new link to confirm the email. The backend sends at most one per minute. */
+export function useResendVerification() {
+    return useMutation<void, ApiError, string>({
+        mutationFn: (email) => api.post("/auth/resend-verification", { email }),
+    });
+}

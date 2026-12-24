@@ -82,6 +82,12 @@ const textPairs = [
     ["on-danger", "danger"],
     ["on-danger", "danger-hover"],
     ["on-accent", "accent"],
+    // The blocks. Cobalt always has Cloud on it.
+    ["cloud", "cobalt"],
+    ["on-ink", "ink"],
+    ["on-sky", "sky"],
+    ["on-mist", "mist"],
+    ["on-peach", "peach"],
 ];
 
 const shapePairs = [

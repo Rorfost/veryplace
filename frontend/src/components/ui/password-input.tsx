@@ -6,15 +6,28 @@ import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-type PasswordInputProps = Omit<React.ComponentProps<typeof Input>, "type">;
+type PasswordInputProps = Omit<React.ComponentProps<typeof Input>, "type"> & {
+    /** Tells the parent when the user shows or hides the password. */
+    onVisibilityChange?: (isVisible: boolean) => void;
+};
 
 /**
  * An input for a password, with a button to show or hide it. Set "autoComplete" to
  * "current-password" for login and to "new-password" for sign-up, so password managers can help.
  */
-function PasswordInput({ className, disabled, ...props }: PasswordInputProps) {
+function PasswordInput({
+    className,
+    disabled,
+    onVisibilityChange,
+    ...props
+}: PasswordInputProps) {
     const [isVisible, setIsVisible] = useState(false);
     const Icon = isVisible ? EyeOffIcon : EyeIcon;
+
+    function toggleVisibility() {
+        setIsVisible(!isVisible);
+        onVisibilityChange?.(!isVisible);
+    }
 
     return (
         <div data-slot="password-input" className="relative">
@@ -37,7 +50,7 @@ function PasswordInput({ className, disabled, ...props }: PasswordInputProps) {
                 variant="ghost"
                 size="icon"
                 aria-label={isVisible ? "Hide password" : "Show password"}
-                onClick={() => setIsVisible(!isVisible)}
+                onClick={toggleVisibility}
                 // Smaller than the input, so its border stays visible. The area to tap is still 44 px.
                 className="absolute top-0.5 right-0.5 size-10 rounded-md text-muted-foreground peer-disabled:hidden after:absolute after:-inset-0.75"
             >

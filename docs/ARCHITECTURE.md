@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout and password reset, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the login and sign-up pages, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout and password reset, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -141,18 +141,19 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 frontend/src/
 ├── app/              pages and addresses only
 │   ├── (public)/     home page, shared links
-│   ├── (auth)/       login, sign up
+│   ├── (auth)/       login, sign-up
 │   ├── (app)/        dashboard, notes, tasks, files
 │   └── (admin)/      reports page
 ├── features/         screens and data code for each feature
-├── components/       shared parts, such as the logo and the theme picker
+├── components/       shared parts, such as the logo, the tiles and the theme button
 │   └── ui/           buttons, inputs, dialogs, messages and progress
 ├── lib/              theme, API client and helpers
-├── styles/           global styles with the brand colors
+├── styles/           brand colors, blocks and movement
+├── test/             helpers for tests
 └── proxy.ts          runs before every page and sets the rule for scripts
 ```
 
-The groups in `app/` are **Planned**. Today `app/` has the home page and `/design`, a page with all shared parts in every state. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page, `(auth)` with login and sign-up, and `/design`, a page with all shared parts in every state. `(app)`, `(admin)` and the page for shared links are **Planned**. `/design` exists only while you develop. A production build does not contain it.
 
 ### Data from the API
 
@@ -160,6 +161,10 @@ The groups in `app/` are **Planned**. Today `app/` has the home page and `/desig
 - `lib/api-client.ts` sends every request. TypeScript checks the address and the fields with these types. It adds the CSRF token and turns every error into one `ApiError` with a message for the user.
 - Use it inside `useQuery` and `useMutation` from TanStack Query. They keep the loading, error and saved data for the screen.
 - It works only in the browser. Pages on the server do not load private data.
+
+### Pages stay in memory
+
+When the user opens another page, Next.js hides the old one and keeps it, so going back is fast. What the user typed also stays there. A page that must start again, such as login, is inside `FreshVisit`.
 
 ## File Storage (Planned)
 

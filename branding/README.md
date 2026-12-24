@@ -45,7 +45,7 @@ The brand has four colors. They never change.
 
 ### Themes
 
-The app has a light and a dark theme. The user can choose one, or choose "System", which uses the theme of the device. Around the brand colors, both use calm blue-gray tones, so the user's own content stands out.
+The app has a light and a dark theme. The user changes it with one button. Until then, the app uses the theme of the device. Around the brand colors, both use calm blue-gray tones, so the user's own content stands out.
 
 | Use | Token | Light | Dark |
 |---|---|---|---|
@@ -69,6 +69,22 @@ The app has a light and a dark theme. The user can choose one, or choose "System
 - Each message color also has a `-soft` color, for the background of the message.
 - Never use only a color to say something. Add an icon or words.
 
+### Blocks
+
+A block is a large flat area in one color, such as a tile or a whole part of the home page. Blocks are for the home page and the account pages. The app itself stays calm, so the user's own content stands out.
+
+| Block | Token | Light | Dark |
+|---|---|---|---|
+| Cobalt | `--vp-cobalt` | Cobalt | Cobalt |
+| Ink | `--vp-ink` | Midnight | `#1B2258` |
+| Sky | `--vp-sky` | `#CBD4FF` | `#2C3787` |
+| Mist | `--vp-mist` | `#E8EBFA` | `#181C33` |
+| Peach | `--vp-peach` | `#FFD5C8` | `#4A2A3A` |
+| Coral | `--vp-accent` | Coral | Coral |
+
+- Use Coral for at most one block on a screen, for the thing that matters most.
+- Every block has its own text color, such as `--vp-on-sky`.
+
 `tokens.css` holds all colors. A frontend test checks that text has a contrast of at least 4.5:1, and that buttons, inputs and focus lines have at least 3:1 (WCAG AA).
 
 ## Typography
@@ -81,7 +97,7 @@ The app has a light and a dark theme. The user can choose one, or choose "System
 
 Both are free under the SIL Open Font License. Text in the logo files is converted to shapes, so no font is needed to view them.
 
-Sizes in px: 48, 36, 28, 22, 18, 16, 14. The home page heading can be 64 or 80 on large screens. Set headings slightly tight (`-0.02em`) and body text at normal spacing.
+Sizes in px: 48, 36, 28, 22, 18, 16, 14. The large words on the home page and the account pages grow with the window. Load Bricolage Grotesque with its optical size (`opsz`), which makes large letters narrower. Set headings slightly tight (`-0.02em`) and body text at normal spacing.
 
 ## Logo Rules
 
@@ -94,7 +110,8 @@ Sizes in px: 48, 36, 28, 22, 18, 16, 14. The home page heading can be 64 or 80 o
 ## Visual Language
 
 - **Icons:** Lucide outlines, with rounded ends and one stroke width.
-- **Large graphics:** the symbol, enlarged and cropped at an edge, is the only decoration needed.
-- **Motion:** the ball may settle into its seat once, such as on first load or when something is saved.
-- **Shape:** corners are 8 px for buttons and inputs, and 12 px for dialogs and toasts. Only the theme picker and progress bars are fully round.
+- **Tiles:** squares without a gap between them, each with one simple drawing. A tile shows one kind of thing, such as a note, a task or a link.
+- **Full stop:** the ball of the logo ends a large heading. It is Coral, and Cobalt on a Coral block.
+- **Motion:** the ball may drop into its place once, when the heading appears. A drawing on a tile moves only to show what it does, such as a lock that opens. Nothing moves for users who want less motion.
+- **Shape:** corners are 8 px for buttons and inputs, and 12 px for dialogs and toasts. Tiles and blocks have no round corners. Only switches and progress bars are fully round.
 - **Shadow:** only for things that float above the page. No blur or glass effects.

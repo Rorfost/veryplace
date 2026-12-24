@@ -5,32 +5,28 @@ import { DARK_DEVICE, THEME_KEY } from "./theme-script";
 
 export type Theme = "light" | "dark";
 
-/** What the user chose. "system" uses the theme of the phone or computer. */
-export type ThemeChoice = Theme | "system";
-
 const listeners = new Set<() => void>();
 
-function toThemeChoice(value: string | null | undefined): ThemeChoice {
-    return value === "light" || value === "dark" ? value : "system";
+function isTheme(value: string | null): value is Theme {
+    return value === "light" || value === "dark";
 }
 
-/** The page itself remembers the choice, in the "data-theme" attribute of <html>. */
-function readChoice(): ThemeChoice {
-    return toThemeChoice(document.documentElement.dataset.theme);
+/** The page itself is the one place that knows the theme, in the "dark" class of <html>. */
+function readTheme(): Theme {
+    return document.documentElement.classList.contains("dark")
+        ? "dark"
+        : "light";
 }
 
 function readDeviceTheme(): Theme {
     return window.matchMedia(DARK_DEVICE).matches ? "dark" : "light";
 }
 
-function showTheme(choice: ThemeChoice) {
+function showTheme(theme: Theme) {
     const page = document.documentElement;
-    const theme = choice === "system" ? readDeviceTheme() : choice;
 
     // Without this, each part of the page would fade to its new color at a different speed.
     page.dataset.themeChanging = "";
-
-    page.dataset.theme = choice;
     page.classList.toggle("dark", theme === "dark");
 
     // Reading a style makes the browser apply the new colors now.
@@ -40,31 +36,65 @@ function showTheme(choice: ThemeChoice) {
     listeners.forEach((listener) => listener());
 }
 
-export function chooseTheme(choice: ThemeChoice) {
-    showTheme(choice);
+/** The new theme comes down over the old one. See "data-theme-wipe" in "motion.css". */
+function wipeToTheme(theme: Theme) {
+    const page = document.documentElement;
+    const wantsLessMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    // Older browsers cannot do this and change the colors at once.
+    if (!document.startViewTransition || wantsLessMotion) {
+        showTheme(theme);
+        return;
+    }
+
+    page.dataset.themeWipe = "";
+
+    document
+        .startViewTransition(() => showTheme(theme))
+        .finished.finally(() => {
+            delete page.dataset.themeWipe;
+        });
+}
+
+export function chooseTheme(theme: Theme) {
+    document.documentElement.dataset.theme = theme;
+    wipeToTheme(theme);
 
     try {
-        localStorage.setItem(THEME_KEY, choice);
+        localStorage.setItem(THEME_KEY, theme);
     } catch {
         // Some browsers block storage. The theme then lasts until the page is closed.
     }
 }
 
 /**
- * Keeps an open page right when the theme changes somewhere else: on the device, or in another tab.
- * Returns a function that stops it.
+ * Keeps an open page right when the theme changes somewhere else: in another tab, or on the device
+ * as long as the user has not chosen a theme. Returns a function that stops it.
  */
 export function startThemeSync() {
+    const page = document.documentElement;
     const device = window.matchMedia(DARK_DEVICE);
 
     function handleDeviceChange() {
-        showTheme(readChoice());
+        if (!page.dataset.theme) {
+            showTheme(readDeviceTheme());
+        }
     }
 
     function handleStorageChange(event: StorageEvent) {
         // The key is null when another tab cleared all saved values.
-        if (event.key === THEME_KEY || event.key === null) {
-            showTheme(toThemeChoice(event.newValue));
+        if (event.key !== THEME_KEY && event.key !== null) {
+            return;
+        }
+
+        if (isTheme(event.newValue)) {
+            page.dataset.theme = event.newValue;
+            showTheme(event.newValue);
+        } else {
+            delete page.dataset.theme;
+            showTheme(readDeviceTheme());
         }
     }
 
@@ -85,7 +115,7 @@ function subscribe(listener: () => void) {
     };
 }
 
-/** The server cannot know the choice, so it always answers "system". */
-export function useThemeChoice(): ThemeChoice {
-    return useSyncExternalStore(subscribe, readChoice, () => "system");
+/** The server cannot know the theme, so it always answers "light". */
+export function useTheme(): Theme {
+    return useSyncExternalStore(subscribe, readTheme, () => "light");
 }

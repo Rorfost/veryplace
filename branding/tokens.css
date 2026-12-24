@@ -60,6 +60,16 @@
 
     --vp-shadow: 0 12px 32px -8px rgb(16 22 66 / 0.18);
 
+    /* Blocks: flat areas in one color, such as the tiles. They stand next to Cobalt and Coral. */
+    --vp-ink: var(--vp-midnight);
+    --vp-on-ink: var(--vp-cloud);
+    --vp-sky: #cbd4ff;
+    --vp-on-sky: var(--vp-midnight);
+    --vp-mist: #e8ebfa;
+    --vp-on-mist: var(--vp-midnight);
+    --vp-peach: #ffd5c8;
+    --vp-on-peach: var(--vp-midnight);
+
     /* The V and the name in the logo */
     --vp-logo-symbol: var(--vp-cobalt);
     --vp-logo-name: var(--vp-midnight);
@@ -103,6 +113,15 @@
     --vp-info-soft: #16263f;
 
     --vp-shadow: 0 16px 40px -8px rgb(0 0 0 / 0.6);
+
+    --vp-ink: #1b2258;
+    --vp-on-ink: var(--vp-cloud);
+    --vp-sky: #2c3787;
+    --vp-on-sky: var(--vp-cloud);
+    --vp-mist: #181c33;
+    --vp-on-mist: #eceef6;
+    --vp-peach: #4a2a3a;
+    --vp-on-peach: #ffe6de;
 
     --vp-logo-symbol: var(--vp-cloud);
     --vp-logo-name: var(--vp-cloud);

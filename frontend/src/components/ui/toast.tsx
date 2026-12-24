@@ -71,7 +71,7 @@ function ToastList() {
             data-slot="toast"
             className={cn(
                 "pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-xl border bg-popover text-popover-foreground shadow-overlay select-none",
-                "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                 toastLayout,
                 toastMotion,
             )}

@@ -1,0 +1,103 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useWatch } from "react-hook-form";
+import { showServerError } from "@/lib/form-errors";
+import { AuthFrame } from "./auth-frame";
+import { CheckEmail } from "./check-email";
+import { FormHeading, textLink } from "./form-parts";
+import { LoginForm } from "./login-form";
+import { LoginWall } from "./login-wall";
+import { useLogin } from "./mutations";
+import { emailSchema, loginSchema, type LoginValues } from "./schemas";
+
+/** Long enough to see that the lock opens. */
+const MILLISECONDS_BEFORE_LEAVING = 700;
+
+type LoginScreenProps = {
+    /** Says why a login with Google did not work. */
+    googleError?: React.ReactNode;
+};
+
+export function LoginScreen({ googleError }: LoginScreenProps) {
+    const router = useRouter();
+    const login = useLogin();
+    const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+    const [emailToConfirm, setEmailToConfirm] = useState<string>();
+
+    const form = useForm<LoginValues>({
+        resolver: zodResolver(loginSchema),
+        defaultValues: { email: "", password: "", keepLoggedIn: false },
+    });
+
+    const email = useWatch({ control: form.control, name: "email" });
+
+    useEffect(() => {
+        if (!login.isSuccess) {
+            return;
+        }
+
+        const timer = setTimeout(
+            () => router.push("/"),
+            MILLISECONDS_BEFORE_LEAVING,
+        );
+
+        return () => clearTimeout(timer);
+    }, [login.isSuccess, router]);
+
+    const submit = form.handleSubmit((values) =>
+        login.mutate(values, {
+            onError: (error) => {
+                showServerError(form, error);
+
+                if (error.code === "WRONG_LOGIN") {
+                    form.setFocus("password");
+                }
+            },
+        }),
+    );
+
+    return (
+        <AuthFrame
+            wallSide="left"
+            wall={
+                <LoginWall
+                    isEmailComplete={emailSchema.safeParse(email).success}
+                    isPasswordVisible={isPasswordVisible}
+                    isWaitingForEmail={emailToConfirm !== undefined}
+                    status={login.status}
+                    submittedAt={login.submittedAt}
+                />
+            }
+        >
+            {emailToConfirm === undefined ? (
+                <>
+                    <FormHeading title="Log in">
+                        New to VeryPlace?{" "}
+                        <Link href="/signup" className={textLink}>
+                            Create an account
+                        </Link>
+                    </FormHeading>
+
+                    <LoginForm
+                        form={form}
+                        isPending={login.isPending}
+                        isDone={login.isSuccess}
+                        googleError={login.isIdle && googleError}
+                        onSubmit={submit}
+                        onPasswordVisibilityChange={setIsPasswordVisible}
+                        onNewLinkSent={setEmailToConfirm}
+                    />
+                </>
+            ) : (
+                <CheckEmail
+                    email={emailToConfirm}
+                    onUseOtherEmail={() => setEmailToConfirm(undefined)}
+                />
+            )}
+        </AuthFrame>
+    );
+}

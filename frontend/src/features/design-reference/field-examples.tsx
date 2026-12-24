@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/ui/checkbox";
 import {
     Field,
     FieldDescription,
@@ -50,6 +51,20 @@ export function FieldExamples() {
                 <FieldDescription>
                     Can be copied, but not changed.
                 </FieldDescription>
+            </Field>
+
+            <Field>
+                <FieldLabel className="flex min-h-11 cursor-pointer items-center gap-3 font-normal">
+                    <Checkbox defaultChecked />
+                    Keep me logged in for 30 days
+                </FieldLabel>
+            </Field>
+
+            <Field disabled>
+                <FieldLabel className="flex min-h-11 items-center gap-3 font-normal">
+                    <Checkbox />
+                    Send me an email each week
+                </FieldLabel>
             </Field>
         </FieldGroup>
     );

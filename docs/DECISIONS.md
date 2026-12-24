@@ -45,8 +45,9 @@ This file lists our important choices, in short form.
 | 31 | Names of API addresses | Accepted |
 | 32 | Folders inside a module | Accepted |
 | 33 | One contract for the API | Accepted |
+| 34 | Libraries for forms and animation | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 33 were made on 2026-12-24.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 34 were made on 2026-12-24.
 
 ## Accepted
 
@@ -209,10 +210,10 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 33 were made on 2026-
 
 ### 25. Shared parts and two themes
 
-- **What:** The app has a light and a dark theme. The user can choose "System", "Light" or "Dark". Buttons, inputs, dialogs and messages are our own files, based on shadcn/ui and Base UI, with Lucide icons. Vitest tests them.
+- **What:** The app has a light and a dark theme. The user changes it with one button. Buttons, inputs, dialogs and messages are our own files, based on shadcn/ui and Base UI, with Lucide icons. Vitest tests them.
 - **Why:** Base UI does the difficult work for keyboards and screen readers. The files are ours, so we can give them our own look. The same parts on every page keep the app easy to learn.
-- **How:** All colors are in `branding/tokens.css`. A small script in the page sets the saved theme before the first paint, so the wrong theme never flashes. The choice is saved in the browser. The first visit starts with "System", so the page opens in the theme of the device.
-- **Animations:** Simple ones use only CSS. We add the Motion library when a screen needs more.
+- **How:** All colors are in `branding/tokens.css`. A small script in the page sets the saved theme before the first paint, so the wrong theme never flashes. The choice is saved in the browser. Until the user chooses, the page follows the theme of the device.
+- **Changed on 2026-12-24:** There was a third choice, "System". One button for two themes is easier to understand, and the first visit still starts with the theme of the device.
 - **Other options:** The `next-themes` library (does more than we need).
 
 ### 26. The browser reaches the backend through the frontend
@@ -282,12 +283,20 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 33 were made on 2026-
 - **Limits:** The file cannot say everything. For example, a password may have 72 bytes, but the file can only count characters. The backend always does the real check.
 - **Other options:** Write the types by hand (they get old without anyone noticing). Let the running app show the file or a page to try the API (one more public address, and nobody else uses our API yet). Write the file first and the code after it (more work for a small team).
 
+### 34. Libraries for forms and animation
+
+- **What:** Forms use React Hook Form with Zod. Animations use CSS first. We use the Motion library only when things enter, leave or change places in a list.
+- **Why:** React Hook Form keeps the values and errors of a form, and typing stays fast. Zod describes the rules in one place and gives us the types. CSS cannot move the rows of a list to a new place by itself.
+- **How:** Each feature has its rules in `schemas.ts`, and they are the same as in the backend. The backend always checks again. `showServerError` in `lib/form-errors.ts` puts an error of the backend next to the right input. React changes from one page to the next with its own `ViewTransition`.
+- **Limits:** Motion makes a page larger, so it is only on the home page today. Nothing moves for users who want less motion.
+- **Other options:** Forms without a library (the same code again in every form). Animate everything with Motion (a larger page for effects that CSS can do too).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 34. Short title
+### 35. Short title
 
 - **What:**
 - **Why:**

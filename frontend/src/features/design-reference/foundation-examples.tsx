@@ -1,4 +1,7 @@
+import { WithFullStop } from "@/components/full-stop";
 import { Logo } from "@/components/logo";
+import { Tile, type BlockColor } from "@/components/tile";
+import type { TileName } from "@/components/tile-drawings";
 import { Example } from "./section";
 
 // Tailwind finds class names by reading the code, so each one is written in full.
@@ -47,18 +50,8 @@ const colorGroups = [
 
 const typeSizes = [
     {
-        name: "text-6xl",
-        use: "Home page, desktop",
-        className: "font-display text-6xl font-bold",
-    },
-    {
-        name: "text-5xl",
-        use: "Home page, tablet",
-        className: "font-display text-5xl font-bold",
-    },
-    {
         name: "text-4xl",
-        use: "Home page, phone",
+        use: "Largest title in the app",
         className: "font-display text-4xl font-bold",
     },
     {
@@ -81,8 +74,63 @@ const typeSizes = [
     { name: "text-sm", use: "Help text, small buttons", className: "text-sm" },
 ];
 
+const blocks: { color: BlockColor; drawings: TileName[] }[] = [
+    { color: "cobalt", drawings: ["note", "file"] },
+    { color: "ink", drawings: ["task", "bookmark"] },
+    { color: "sky", drawings: ["link", "search"] },
+    { color: "mist", drawings: ["code", "arrow"] },
+    { color: "peach", drawings: ["person", "symbol"] },
+    { color: "coral", drawings: ["note", "task"] },
+];
+
 export function LogoExamples() {
-    return <Logo className="h-9 w-auto max-w-full" />;
+    return (
+        <div className="flex flex-wrap items-center gap-6">
+            <Logo className="h-9 w-auto max-w-full" />
+
+            <div data-block="cobalt" className="p-4">
+                <Logo tone="cloud" className="h-9 w-auto max-w-full" />
+            </div>
+        </div>
+    );
+}
+
+export function TileExamples() {
+    return (
+        <>
+            <Example title="Blocks: cobalt, ink, sky, mist, peach, coral">
+                <div className="grid grid-cols-4 sm:grid-cols-6">
+                    {blocks.flatMap(({ color, drawings }) =>
+                        drawings.map((drawing) => (
+                            <Tile
+                                key={`${color} ${drawing}`}
+                                color={color}
+                                drawing={drawing}
+                                className="aspect-square"
+                            />
+                        )),
+                    )}
+                </div>
+            </Example>
+
+            <Example title="Two states: mail with data-sealed, eye with data-closed, lock with data-open">
+                <div className="grid grid-cols-6">
+                    <Tile color="sky" drawing="mail" />
+                    <Tile color="sky" drawing="mail" data-sealed="" />
+                    <Tile color="mist" drawing="eye" />
+                    <Tile color="mist" drawing="eye" data-closed="" />
+                    <Tile color="ink" drawing="lock" />
+                    <Tile color="ink" drawing="lock" data-open="" />
+                </div>
+            </Example>
+
+            <Example title="Large words with the ball as the full stop">
+                <p className="font-display text-4xl font-bold tracking-tight">
+                    <WithFullStop>Find your place</WithFullStop>
+                </p>
+            </Example>
+        </>
+    );
 }
 
 export function ColorExamples() {
