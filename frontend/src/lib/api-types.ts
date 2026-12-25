@@ -596,7 +596,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_DELETED" | "BAD_REQUEST" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FORBIDDEN" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NOT_FOUND" | "NO_PASSWORD" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SESSION_NOT_FOUND" | "SHARE_NAME_TAKEN" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_USERNAME";
+            code: "ACCOUNT_DELETED" | "BAD_REQUEST" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FORBIDDEN" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SESSION_NOT_FOUND" | "SHARE_NAME_TAKEN" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_USERNAME";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -1800,7 +1800,23 @@ export interface operations {
             };
             409: components["responses"]["SHARE_NAME_TAKEN"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
-            429: components["responses"]["TOO_MANY_REQUESTS"];
+            /**
+             * @description NEW_ACCOUNT_LIMIT: New accounts can share 20 things in the first 24 hours. After that, you can share more.
+             *     TOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.
+             */
+            429: {
+                headers: {
+                    /** @description How many seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NEW_ACCOUNT_LIMIT" | "TOO_MANY_REQUESTS";
+                    };
+                };
+            };
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };

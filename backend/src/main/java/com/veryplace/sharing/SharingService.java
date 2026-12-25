@@ -13,6 +13,12 @@ import java.util.UUID;
 public interface SharingService {
 
     /**
+     * Stops someone who shares too much. All kinds count together. Call it before every {@link #share}, and before a
+     * transaction starts.
+     */
+    void checkLimits(UUID accountId);
+
+    /**
      * Saves the rules for something new that a user shares, and gives it a link. Call it in the same transaction that
      * saves the content.
      *
@@ -36,4 +42,13 @@ public interface SharingService {
 
     /** The other rules still count, so an expired item stays closed. */
     void turnOn(UUID accountId, UUID itemId);
+
+    /**
+     * VeryPlace stops the item at once, for example after a report. The owner cannot undo this. Only an admin may do it,
+     * so check that first.
+     */
+    void block(UUID itemId, BlockReason reason);
+
+    /** For a mistake. The rules of the owner still count, so an item that the owner turned off stays closed. */
+    void unblock(UUID itemId);
 }

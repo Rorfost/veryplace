@@ -2,6 +2,7 @@ package com.veryplace.sharing.internal.access;
 
 import com.veryplace.account.AccountService;
 import com.veryplace.sharing.AccessRules;
+import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.SharedItem;
 import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharingService;
@@ -39,13 +40,20 @@ class DefaultSharingService implements SharingService {
     private final ShareCodes codes;
     private final AccountService accounts;
     private final SharePasswords passwords;
+    private final SharingLimits limits;
     private final TransactionTemplate transaction;
+
+    @Override
+    public void checkLimits(UUID accountId) {
+        limits.checkTries(accountId);
+    }
 
     @Override
     @Transactional
     public SharedItem share(UUID accountId, SharedItemKind kind, String name, AccessRules rules) {
         checkEndDate(rules.expiresAt());
         checkOpenLimit(rules.maxOpens());
+        limits.checkNewAccount(accountId);
 
         String code = findFreeCode(kind);
         String path = name == null ? "/s/" + code : "/s/" + usernameOf(accountId) + "/" + name;
@@ -88,6 +96,18 @@ class DefaultSharingService implements SharingService {
     @Transactional
     public void turnOn(UUID accountId, UUID itemId) {
         findOwn(accountId, itemId).turnOn();
+    }
+
+    @Override
+    @Transactional
+    public void block(UUID itemId, BlockReason reason) {
+        find(itemId).block(reason);
+    }
+
+    @Override
+    @Transactional
+    public void unblock(UUID itemId) {
+        find(itemId).unblock();
     }
 
     private static void checkEndDate(Instant expiresAt) {
@@ -147,6 +167,10 @@ class DefaultSharingService implements SharingService {
     }
 
     private void refuseClosedItem(SharedItemEntity item) {
+        if (item.isBlocked()) {
+            throw new SharedItemBlockedException();
+        }
+
         if (item.isTurnedOff() || isOwnerGone(item)) {
             throw new SharedItemTurnedOffException();
         }

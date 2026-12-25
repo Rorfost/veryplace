@@ -118,17 +118,27 @@ A shared item is something that a user shares: a link, a text, a secret or a fil
 
 | Method | What it does |
 |---|---|
+| `checkLimits` | stops a user who shares too much. Call it before every `share`, and before a transaction starts |
 | `share` | saves the rules and the name, and gives back an ID and the link. The content keeps the ID |
 | `open` | checks all rules and counts one open. Call it before you show any part of the content |
 | `turnOff`, `turnOn` | only for the owner |
+| `block`, `unblock` | only for an admin. The owner cannot undo a block |
 
 `share` refuses an end date that is less than 1 minute or more than 10 years away, with 400 `INVALID_END_DATE`. It refuses a limit for opens below 1 or above 1,000,000 with 400 `INVALID_OPEN_LIMIT`. Without them, the item has no end and no limit. Check a new password with `@ValidPassword` before.
+
+All kinds count together for these limits:
+
+| Who | Limit | Error |
+|---|---|---|
+| An account in its first 24 hours | 20 items. Only what is really saved counts | 429 `NEW_ACCOUNT_LIMIT` |
+| Every account | 100 tries in one hour and 500 in one day | 429 `TOO_MANY_REQUESTS` |
 
 `open` checks the rules in this order. The visitor gets the first error that fits:
 
 | Rule | Error |
 |---|---|
 | The item exists | 404 `SHARED_ITEM_NOT_FOUND` |
+| VeryPlace did not block it | 410 `SHARED_ITEM_BLOCKED` |
 | It is not turned off, and its owner still has an account | 410 `SHARED_ITEM_TURNED_OFF` |
 | Its end date is not over | 410 `SHARED_ITEM_EXPIRED` |
 | It has an open left | 410 `SHARED_ITEM_USED_UP` |
@@ -299,7 +309,7 @@ We start with ImageKit and plan to move to Cloudflare R2. To make this easy:
 | Login | Email and password, or Google |
 | Private data | The backend checks the owner on every request |
 | Shared items | The backend checks expiry, password and open limit before it shows anything |
-| Bad content | Anyone can report a shared link. An admin can turn it off |
+| Bad content | Anyone can report a shared link. An admin can block it |
 | Too many requests | Rate limits on login, sharing and public pages |
 | Secrets | Stored in settings outside the code, never in Git |
 
@@ -315,7 +325,7 @@ Login works with email and password, and with Google. The rest is **Planned** to
 | Headers | No caching, no showing in frames, no guessing of file types |
 | Too many requests | Each module sets its own limits with `RateLimiter`. The numbers are in PostgreSQL, so all copies of the backend share them |
 | Large requests | JSON can have up to 1 MB |
-| Shared items | End date, password, limit for opens and "turned off" work inside the backend, with limits for wrong passwords. A new link can have an end date, a password and a limit. There is no address yet to open something or to turn it off |
+| Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. There is no address yet to open, turn off or block something |
 | Security history | Logins and changes such as a new password are saved for 90 days, for the owner of the account. No IP address and no wrong logins |
 | Scripts on our pages | Only our own scripts run, and pages load nothing from other websites (`frontend/src/proxy.ts`) |
 | Address of the user | The address of the connection. Behind a host, `FORWARD_HEADERS_STRATEGY=native` reads it from the proxy |

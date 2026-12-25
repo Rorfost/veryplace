@@ -6,6 +6,8 @@ import static org.awaitility.Awaitility.await;
 
 import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.common.ApiException;
+import com.veryplace.common.RateLimit;
+import com.veryplace.common.RateLimiter;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
@@ -38,6 +40,8 @@ class SharingServiceTests {
     private static final String USED_UP = "SHARED_ITEM_USED_UP";
     private static final String TURNED_OFF = "SHARED_ITEM_TURNED_OFF";
     private static final String EXPIRED = "SHARED_ITEM_EXPIRED";
+    private static final String BLOCKED = "SHARED_ITEM_BLOCKED";
+    private static final String NEW_ACCOUNT_LIMIT = "NEW_ACCOUNT_LIMIT";
     private static final String NOT_FOUND = "SHARED_ITEM_NOT_FOUND";
     private static final String PASSWORD_NEEDED = "SHARE_PASSWORD_NEEDED";
     private static final String WRONG_PASSWORD = "WRONG_SHARE_PASSWORD";
@@ -49,6 +53,9 @@ class SharingServiceTests {
 
     @Autowired
     SharingService sharing;
+
+    @Autowired
+    RateLimiter rateLimiter;
 
     @Autowired
     JdbcClient jdbc;
@@ -360,6 +367,124 @@ class SharingServiceTests {
         assertThat(open(item, NO_PASSWORD)).isEqualTo(TURNED_OFF);
     }
 
+    // VeryPlace blocks an item
+
+    @Test
+    void theOwnerCannotOpenABlockedItemAgain() {
+        var item = share(null, NO_PASSWORD, null);
+
+        sharing.block(item, BlockReason.PHISHING);
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(BLOCKED);
+
+        sharing.turnOff(owner, item);
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(BLOCKED);
+
+        sharing.turnOn(owner, item);
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(BLOCKED);
+        assertThat(openCountOf(item)).isZero();
+    }
+
+    @Test
+    void anItemThatWasBlockedByMistakeWorksAgain() {
+        var item = share(null, NO_PASSWORD, null);
+
+        sharing.block(item, BlockReason.SPAM);
+        sharing.unblock(item);
+
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(OPENED);
+    }
+
+    @Test
+    void anItemThatTheOwnerTurnedOffStaysClosedAfterAMistake() {
+        var item = share(null, NO_PASSWORD, null);
+        sharing.turnOff(owner, item);
+
+        sharing.block(item, BlockReason.HARMFUL);
+        sharing.unblock(item);
+
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(TURNED_OFF);
+    }
+
+    @Test
+    void savesWhenAndWhyAnItemIsBlocked() {
+        var item = share(null, NO_PASSWORD, null);
+
+        sharing.block(item, BlockReason.SPAM);
+
+        assertThat(jdbc.sql("SELECT block_reason FROM shared_items WHERE id = ? AND blocked_at <= now()")
+                        .param(item)
+                        .query(String.class)
+                        .single())
+                .isEqualTo("SPAM");
+    }
+
+    @Test
+    void cannotBlockAnUnknownItem() {
+        assertRefused(NOT_FOUND, () -> sharing.block(UUID.randomUUID(), BlockReason.SPAM));
+        assertRefused(NOT_FOUND, () -> sharing.unblock(UUID.randomUUID()));
+    }
+
+    // Limits for new items
+
+    @Test
+    void aNewAccountCanShare20ThingsOnTheFirstDay() {
+        giveUsername(owner);
+        shareAs(owner, "my-trip");
+
+        for (int i = 0; i < 19; i++) {
+            // Mistakes do not count.
+            assertRefused(NAME_TAKEN, () -> shareAs(owner, "my-trip"));
+            shareAs(owner, NO_NAME);
+        }
+
+        assertRefused(NEW_ACCOUNT_LIMIT, () -> shareAs(owner, NO_NAME));
+        assertThat(shareAs(createAccount(), NO_NAME)).isNotNull();
+
+        jdbc.sql("UPDATE accounts SET created_at = now() - interval '24 hours' WHERE id = ?")
+                .param(owner)
+                .update();
+        assertThat(shareAs(owner, NO_NAME)).isNotNull();
+    }
+
+    @Test
+    void aNewAccountCannotShareMoreWithManyRequestsAtTheSameMoment() {
+        try (var requests = Executors.newFixedThreadPool(6)) {
+            IntStream.range(0, 30)
+                    .mapToObj(_ -> CompletableFuture.runAsync(() -> shareAs(owner, NO_NAME), requests)
+                            .exceptionally(_ -> null))
+                    .toList()
+                    .forEach(CompletableFuture::join);
+        }
+
+        assertThat(jdbc.sql("SELECT count(*) FROM shared_items WHERE account_id = ?")
+                        .param(owner)
+                        .query(Integer.class)
+                        .single())
+                .isEqualTo(20);
+    }
+
+    @Test
+    void oneUserCanShare100TimesInOneHour() {
+        for (int i = 0; i < 100; i++) {
+            sharing.checkLimits(owner);
+        }
+
+        assertRefused(TOO_MANY_TRIES, () -> sharing.checkLimits(owner));
+        sharing.checkLimits(createAccount());
+    }
+
+    @Test
+    void oneUserCanShare500TimesInOneDay() {
+        var perDay = new RateLimit("share-day", 500, Duration.ofDays(1));
+
+        for (int i = 0; i < 499; i++) {
+            rateLimiter.check(perDay, owner.toString());
+        }
+
+        sharing.checkLimits(owner);
+        assertRefused(TOO_MANY_TRIES, () -> sharing.checkLimits(owner));
+    }
+
     // The owner deletes the account
 
     @Test
@@ -407,6 +532,19 @@ class SharingServiceTests {
                 item, "UPDATE shared_items SET turned_off_at = now() WHERE id = ?", () -> open(item, NO_PASSWORD));
 
         assertThat(answer).isEqualTo(TURNED_OFF);
+        assertThat(openCountOf(item)).isZero();
+    }
+
+    @Test
+    void refusesAVisitorWhenVeryPlaceBlocksItAtTheSameMoment() {
+        var item = share(null, NO_PASSWORD, null);
+
+        var answer = whileItChanges(
+                item,
+                "UPDATE shared_items SET blocked_at = now(), block_reason = 'SPAM' WHERE id = ?",
+                () -> open(item, NO_PASSWORD));
+
+        assertThat(answer).isEqualTo(BLOCKED);
         assertThat(openCountOf(item)).isZero();
     }
 

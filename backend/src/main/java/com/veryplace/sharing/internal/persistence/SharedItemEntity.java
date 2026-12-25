@@ -1,5 +1,6 @@
 package com.veryplace.sharing.internal.persistence;
 
+import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.SharedItemKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -60,7 +61,14 @@ public class SharedItemEntity {
     @Column(nullable = false)
     private long openCount;
 
+    /** The owner turned it off. */
     private Instant turnedOffAt;
+
+    /** VeryPlace stopped it. The owner cannot change this. */
+    private Instant blockedAt;
+
+    @Enumerated(EnumType.STRING)
+    private BlockReason blockReason;
 
     @Column(nullable = false)
     private Instant createdAt;
@@ -84,6 +92,10 @@ public class SharedItemEntity {
         this.createdAt = Instant.now();
     }
 
+    public boolean isBlocked() {
+        return blockedAt != null;
+    }
+
     public boolean isTurnedOff() {
         return turnedOffAt != null;
     }
@@ -94,6 +106,16 @@ public class SharedItemEntity {
 
     public boolean isUsedUp() {
         return maxOpens != null && openCount >= maxOpens;
+    }
+
+    public void block(BlockReason reason) {
+        blockedAt = Instant.now();
+        blockReason = reason;
+    }
+
+    public void unblock() {
+        blockedAt = null;
+        blockReason = null;
     }
 
     public void turnOff() {

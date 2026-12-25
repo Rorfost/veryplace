@@ -1,16 +1,15 @@
 package com.veryplace.sharing.internal.links;
 
 import com.veryplace.common.ApiErrors;
-import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
 import com.veryplace.common.TooManyRequestsException;
+import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.internal.access.InvalidEndDateException;
 import com.veryplace.sharing.internal.access.InvalidOpenLimitException;
+import com.veryplace.sharing.internal.access.NewAccountLimitException;
 import com.veryplace.sharing.internal.access.ShareNameTakenException;
 import com.veryplace.sharing.internal.access.UsernameNeededException;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
-import java.time.Duration;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -26,10 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 class LinkController {
 
-    private static final RateLimit NEW_LINKS = new RateLimit("new-link", 100, Duration.ofHours(1));
-
     private final LinkService links;
-    private final RateLimiter rateLimiter;
+    private final SharingService sharing;
 
     @Operation(
             summary = "Create a short link",
@@ -47,12 +44,13 @@ class LinkController {
         InvalidOpenLimitException.class,
         ShareNameTakenException.class,
         UsernameNeededException.class,
+        NewAccountLimitException.class,
         TooManyRequestsException.class
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     LinkResponse createLink(@AuthenticationPrincipal UUID accountId, @Valid @RequestBody CreateLinkRequest request) {
-        rateLimiter.check(NEW_LINKS, accountId.toString());
+        sharing.checkLimits(accountId);
 
         return links.create(accountId, request);
     }

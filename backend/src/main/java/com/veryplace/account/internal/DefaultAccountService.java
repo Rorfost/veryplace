@@ -22,7 +22,8 @@ class DefaultAccountService implements AccountService {
     @Transactional(readOnly = true)
     public Optional<Account> findById(UUID id) {
         return accounts.findByIdAndDeletedAtIsNull(id)
-                .map(account -> new Account(account.getId(), account.getEmail(), account.getName()));
+                .map(account ->
+                        new Account(account.getId(), account.getEmail(), account.getName(), account.getCreatedAt()));
     }
 
     @Override

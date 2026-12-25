@@ -13,6 +13,14 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
 
     boolean existsByAccountIdAndName(UUID accountId, String name);
 
+    long countByAccountId(UUID accountId);
+
+    /** Lets only one transaction at a time add items for this account. The lock ends with the transaction. */
+    @Query(
+            value = "SELECT 1 FROM pg_advisory_xact_lock(hashtextextended('shared_items ' || :accountId, 0))",
+            nativeQuery = true)
+    int lockNewItemsOf(UUID accountId);
+
     /** Use it for everything that only the owner may do. */
     Optional<SharedItemEntity> findByIdAndAccountId(UUID id, UUID accountId);
 
@@ -28,6 +36,7 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
     @Query("""
             UPDATE SharedItemEntity i SET i.openCount = i.openCount + 1
             WHERE i.id = :id
+                AND i.blockedAt IS NULL
                 AND i.turnedOffAt IS NULL
                 AND (i.expiresAt IS NULL OR i.expiresAt > :now)
                 AND (i.maxOpens IS NULL OR i.openCount < i.maxOpens)

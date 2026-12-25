@@ -116,6 +116,17 @@ class SharedItemSchemaTests {
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"blocked_at = now()", "block_reason = 'SPAM'"})
+    void aBlockNeedsATimeAndAReason(String change) {
+        var item = insert(null, null, 0);
+
+        assertThatThrownBy(() -> jdbc.sql("UPDATE shared_items SET %s WHERE id = ?".formatted(change))
+                        .param(item)
+                        .update())
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
     private void insertName(UUID accountId, String code, String name) {
         jdbc.sql("INSERT INTO shared_items (account_id, kind, code, name) VALUES (?, 'LINK', ?, ?)")
                 .params(accountId, code, name)

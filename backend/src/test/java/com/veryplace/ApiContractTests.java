@@ -49,6 +49,7 @@ class ApiContractTests {
     /** No address opens a shared item yet. */
     private static final List<String> ERRORS_WITHOUT_AN_ADDRESS = List.of(
             "SHARED_ITEM_NOT_FOUND",
+            "SHARED_ITEM_BLOCKED",
             "SHARED_ITEM_TURNED_OFF",
             "SHARED_ITEM_EXPIRED",
             "SHARED_ITEM_USED_UP",

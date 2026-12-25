@@ -3,6 +3,7 @@ package com.veryplace.account;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.veryplace.TestcontainersConfiguration;
+import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,8 +26,12 @@ class AccountServiceTests {
     @Test
     void findsAccountById() {
         var id = insertAccount();
+        var signedUpAt = jdbc.sql("SELECT created_at FROM accounts WHERE id = ?")
+                .param(id)
+                .query(Instant.class)
+                .single();
 
-        assertThat(accounts.findById(id)).contains(new Account(id, "raj@example.com", "Raj"));
+        assertThat(accounts.findById(id)).contains(new Account(id, "raj@example.com", "Raj", signedUpAt));
     }
 
     @Test

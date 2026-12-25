@@ -60,8 +60,9 @@ This file lists our important choices, in short form.
 | 46 | Short random codes for links | Accepted |
 | 47 | Which addresses a short link accepts | Accepted |
 | 48 | Own names for links | Accepted |
+| 49 | Stop spam and harmful links | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 48 were made on 2026-12-25.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 49 were made on 2026-12-25.
 
 ## Accepted
 
@@ -454,7 +455,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Our own website:** Refused too. Otherwise a short link could open another short link, or itself, in a circle.
 - **How:** `TargetUrls` allows only one strict form. We save the domain that we checked, and never a strange spelling that a browser could read in another way. Everything after the domain stays the same, except characters that a web address cannot have, such as a space.
 - **The same address twice:** This gives two links. Each one has its own rules and its own count.
-- **Limit:** One user can create 100 links in one hour.
+- **Limit:** The same as for everything that a user shares (No. 49).
 - **Limits of this check:** We do not know if a website is dangerous. A check against a list of bad websites needs an outside service, so it is a decision of its own. A public name can also lead to a private network, and we do not look this up.
 - **Other options:** The address parser of Spring (it changes the order of the parts after `?`, and this breaks signed links, such as downloads). Open the page once to see if it works (slow, and our server would visit every address that a stranger types).
 
@@ -470,12 +471,24 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** A name is easy to guess, so a user with private content needs a password too.
 - **Other options:** One list of names for all users (only one person could ever have `my-trip`). `/u/raj/my-trip` (mixes links with the profile). Save the username in the link (then the link would not work with the new username).
 
+### 49. Stop spam and harmful links
+
+- **What:** VeryPlace can block everything that a user shares. A block has a time and a reason: spam, phishing (a page that tries to steal information) or harmful. There are also limits for how much one user can share.
+- **Why:** People use free links to hide bad websites. If we do not stop this fast, browsers and email services may start to warn about all of our links, also the good ones.
+- **A block is not "turned off":** "Turned off" belongs to the owner, and a block belongs to us. So the owner cannot undo a block. After a mistake, we remove the block, and the rules of the owner are still the same.
+- **What visitors see:** "VeryPlace turned off this link because it may be harmful." They do not see the exact reason.
+- **Limits:** An account can share 20 things in its first 24 hours, because people who send spam often use new accounts. After that, it is 100 in one hour and 500 in one day. Links, texts, secrets and files count together. We chose these numbers ourselves, and they are easy to change.
+- **What counts:** For new accounts, only what is really saved, so a typing mistake costs nothing. For the other two limits, every try counts, because they also protect the server.
+- **How:** `SharingService` has `block`, `unblock` and `checkLimits`. For a new account, the requests of one user wait for each other, so many requests at the same moment cannot pass the limit.
+- **Limits of this decision:** We block something only after somebody finds it. The report form, the admin page and a check of new addresses against a list of bad websites are still missing. All three must be ready before public sharing opens.
+- **Other options:** Delete a bad item (nobody could undo a mistake, and the proof would be gone). Block the whole account at once (one mistake would stop all links of a good user). A limit for each kind (one user could share four times as much).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 49. Short title
+### 50. Short title
 
 - **What:**
 - **Why:**

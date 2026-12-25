@@ -1392,7 +1392,39 @@
                         "$ref": "#/components/responses/REQUEST_TOO_LARGE"
                     },
                     "429": {
-                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "NEW_ACCOUNT_LIMIT",
+                                                        "TOO_MANY_REQUESTS"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "NEW_ACCOUNT_LIMIT: New accounts can share 20 things in the first 24 hours. After that, you can share more.\nTOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.",
+                        "headers": {
+                            "Retry-After": {
+                                "description": "How many seconds to wait.",
+                                "schema": {
+                                    "type": "integer",
+                                    "format": "int32"
+                                }
+                            }
+                        }
                     },
                     "500": {
                         "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
@@ -2079,6 +2111,7 @@
                             "LINK_OF_ANOTHER_ACCOUNT",
                             "LINK_TARGET_ON_VERYPLACE",
                             "LINK_TARGET_TOO_LONG",
+                            "NEW_ACCOUNT_LIMIT",
                             "NOT_FOUND",
                             "NO_PASSWORD",
                             "REQUEST_TOO_LARGE",

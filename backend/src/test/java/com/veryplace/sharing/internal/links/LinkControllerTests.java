@@ -350,7 +350,28 @@ class LinkControllerTests {
     }
 
     @Test
+    void aNewAccountCanCreate20LinksOnTheFirstDay() throws Exception {
+        for (int i = 0; i < 20; i++) {
+            create(asha, WEBSITE).andExpect(status().isCreated());
+        }
+
+        create(asha, WEBSITE)
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("NEW_ACCOUNT_LIMIT"))
+                .andExpect(
+                        jsonPath("$.detail")
+                                .value(
+                                        "New accounts can share 20 things in the first 24 hours. After that, you can share more."));
+
+        assertThat(linksOf(asha)).hasSize(20);
+    }
+
+    @Test
     void oneUserCanCreate100LinksInOneHour() throws Exception {
+        jdbc.sql("UPDATE accounts SET created_at = now() - interval '2 days' WHERE id = ?")
+                .param(asha.id())
+                .update();
+
         for (int i = 0; i < 100; i++) {
             create(asha, WEBSITE).andExpect(status().isCreated());
         }
