@@ -522,7 +522,7 @@ export interface paths {
         };
         /**
          * Look at a shared item, with its code
-         * @description Needs no login. A link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. Every other link says only what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait.
+         * @description Needs no login. A link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. Every other link says only what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait.
          */
         get: operations["lookWithCode"];
         put?: never;
@@ -562,7 +562,7 @@ export interface paths {
         };
         /**
          * Look at a shared item, with its own name
-         * @description Needs no login. A link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. Every other link says only what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait. An old username of the owner works too.
+         * @description Needs no login. A link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. Every other link says only what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait. An old username of the owner works too.
          */
         get: operations["lookWithName"];
         put?: never;
@@ -714,6 +714,8 @@ export interface components {
         };
         OpenRequest: {
             password?: string;
+            /** @description The address of the page before ours. We save only its domain, such as instagram.com. */
+            referrer?: string;
         };
         OpenedItemResponse: {
             targetUrl: string;

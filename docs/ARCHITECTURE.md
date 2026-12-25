@@ -121,7 +121,7 @@ A shared item is something that a user shares: a link, a text, a secret or a fil
 | `checkLimits` | stops a user who shares too much. Call it before every `share`, and before a transaction starts |
 | `share` | saves the rules and the name, and gives back an ID and the link. The content keeps the ID |
 | `look` | says if a visitor needs a password or a click. Refuses a closed item, and counts nothing |
-| `open` | checks all rules and counts one open. Call it before you show any part of the content |
+| `open` | checks all rules and counts one open. Call it before you show any part of the content. A `Visitor` says who opens it |
 | `findPage`, `find` | what the owner sees: the link, the rules, the number of opens, and a `status` that says if it works |
 | `checkChangeLimit` | stops a user who changes more than 300 times in one hour. Call it before every `change`, and before a transaction starts |
 | `change` | changes the name or the rules, and turns the item off or on. Only what you send changes |
@@ -153,6 +153,8 @@ All kinds count together for these limits:
 | The password is right | 400 `WRONG_SHARE_PASSWORD` |
 
 At the end, one step in the database checks the rules again and counts the open. So only one of two people can use the last open at the same moment.
+
+In the same transaction, `OpenCounts` adds the open to the table `open_counts`: one number for each 15 minutes, website and kind of device. It never saves anything about one visitor. A bot, such as the preview of a chat app, does not count when the item has no limit. The numbers are deleted after one year, but the total in `shared_items` stays.
 
 Each item has a random code for its link, such as `/s/k7m2xq9r`. The code never changes. An item can also have a name. Then the link is `/s/raj/my-trip`: first a username of the owner, then the name. The code still works too. `shared_items` holds only the name, never the username, so the link works with every username that the owner ever had. `SharedItemKind` lists what a user can share, and how long the code of each kind is. Today there is only `LINK`, and its content is in the table `short_links`.
 
@@ -231,7 +233,9 @@ Visitors need no login. They open `/s/k7m2xq9r` or `/s/raj/my-trip`, and capital
 
 In the backend, `VisitorController` in `sharing/internal/visitors` is the only code that a visitor can reach. After 100 links that do not exist in 10 minutes, `SharedItemFinder` refuses every link for this network address, also the right ones. So nobody can search for links by guessing.
 
-The proxy also passes on the header `X-Forwarded-For`. Otherwise the backend would see only the address of our own frontend, and all visitors would share one limit.
+The proxy also passes on three headers of the visitor. Without `X-Forwarded-For`, the backend would see only the address of our own frontend, and all visitors would share one limit. `User-Agent` and `Referer` are for the numbers of the owner. When the visitor clicks on our page, the browser sends our own address as the `Referer`. So the page sends the website before in the field `referrer`.
+
+Some browsers load a page before the click, and say so in the header `Sec-Purpose`. For a shared link, the proxy answers with the status 503. Then the browser asks again at the real click, and the visit counts one time.
 
 ## Frontend
 

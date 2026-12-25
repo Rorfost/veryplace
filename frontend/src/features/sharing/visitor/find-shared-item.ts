@@ -18,24 +18,46 @@ const LONGEST_WAIT_IN_MILLISECONDS = 5000;
  * For the proxy. Asks the backend about a public link before the page starts. A simple link opens
  * with this question, so ask only once. Returns nothing when the page is not a shared link.
  */
-export async function findSharedItem({
-    headers,
-    nextUrl,
-}: NextRequest): Promise<FoundItem | undefined> {
-    if (!isInsidePage(nextUrl.pathname, "/s")) {
+export async function findSharedItem(
+    request: NextRequest,
+): Promise<FoundItem | undefined> {
+    const page = request.nextUrl.pathname;
+
+    if (!isInsidePage(page, "/s")) {
         return undefined;
     }
 
-    const link = readSharedLink(nextUrl.pathname);
+    const link = readSharedLink(page);
 
     return link
-        ? askBackend(link, headers.get("X-Forwarded-For"))
+        ? askBackend(link, aboutVisitor(request))
         : { problem: "SHARED_ITEM_NOT_FOUND" };
+}
+
+/** What the backend needs to know about the visitor. It does not need the cookies. */
+function aboutVisitor({ headers, method }: NextRequest) {
+    const passedOn = new Headers();
+
+    // The address is for the limit for wrong links. The others are for the numbers of the owner.
+    for (const name of ["X-Forwarded-For", "User-Agent", "Referer"]) {
+        const value = headers.get(name);
+
+        if (value) {
+            passedOn.set(name, value);
+        }
+    }
+
+    if (method === "HEAD") {
+        // A program that only checks the link. The backend counts only browsers.
+        passedOn.set("User-Agent", "HEAD");
+    }
+
+    return passedOn;
 }
 
 async function askBackend(
     link: SharedLink,
-    visitorAddress: string | null,
+    visitor: Headers,
 ): Promise<FoundItem> {
     const path =
         "code" in link
@@ -46,10 +68,7 @@ async function askBackend(
         const response = await fetch(
             `${process.env.BACKEND_ADDRESS}/api/v1${path}`,
             {
-                // Without it, all visitors would share the limit for wrong links.
-                headers: visitorAddress
-                    ? { "X-Forwarded-For": visitorAddress }
-                    : {},
+                headers: visitor,
                 cache: "no-store",
                 signal: AbortSignal.timeout(LONGEST_WAIT_IN_MILLISECONDS),
             },

@@ -21,7 +21,9 @@ import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.sharing.BlockReason;
+import com.veryplace.sharing.Device;
 import com.veryplace.sharing.SharingService;
+import com.veryplace.sharing.Visitor;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -52,7 +54,7 @@ import org.springframework.test.web.servlet.ResultActions;
 class LinkManagementTests {
 
     private static final String WEBSITE = "https://example.com/goa";
-    private static final String VISITOR = "192.0.2.1";
+    private static final Visitor VISITOR = new Visitor("192.0.2.1", null, Device.PHONE, false);
     private static final Instant IN_7_DAYS =
             Instant.now().plus(Duration.ofDays(7)).truncatedTo(ChronoUnit.SECONDS);
 

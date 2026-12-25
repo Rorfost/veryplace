@@ -181,3 +181,27 @@ test("a link that does not exist gets the page for unknown addresses", async () 
     );
     expect(headerForThePage(response, "x-nonce")).not.toBeNull();
 });
+
+test.each(["prefetch", "prefetch;prerender"])(
+    "a browser that loads a shared link before the click must ask again (%s)",
+    async (purpose) => {
+        const backend = vi.fn();
+        vi.stubGlobal("fetch", backend);
+
+        const response = await proxy(
+            new NextRequest("https://veryplace.example/s/k7m2xq9r", {
+                headers: { "Sec-Purpose": purpose },
+            }),
+        );
+
+        expect(response.status).toBe(503);
+        expect(response.headers.get("Cache-Control")).toBe("no-store");
+        expect(backend).not.toHaveBeenCalled();
+    },
+);
+
+test("a browser may load our other pages before the click", async () => {
+    const response = await openPage({ "Sec-Purpose": "prefetch" });
+
+    expect(response.status).toBe(200);
+});

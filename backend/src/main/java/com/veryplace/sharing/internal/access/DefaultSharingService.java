@@ -9,6 +9,8 @@ import com.veryplace.sharing.SharedItem;
 import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharedItemPage;
 import com.veryplace.sharing.SharingService;
+import com.veryplace.sharing.Visitor;
+import com.veryplace.sharing.internal.analytics.OpenCounts;
 import com.veryplace.sharing.internal.persistence.SharedItemEntity;
 import com.veryplace.sharing.internal.persistence.SharedItemRepository;
 import java.time.Instant;
@@ -39,6 +41,7 @@ class DefaultSharingService implements SharingService {
     private final AccountService accounts;
     private final SharePasswords passwords;
     private final SharingLimits limits;
+    private final OpenCounts openCounts;
     private final TransactionTemplate transaction;
 
     @Override
@@ -76,13 +79,17 @@ class DefaultSharingService implements SharingService {
     }
 
     @Override
-    public void open(UUID itemId, String password, String visitorAddress) {
+    public void open(UUID itemId, String password, Visitor visitor) {
         SharedItemEntity item = find(itemId);
 
         refuseClosedItem(item);
-        passwords.check(item, password, visitorAddress);
+        passwords.check(item, password, visitor.address());
 
-        if (!countOpen(item)) {
+        if (visitor.isBot() && item.getMaxOpens() == null) {
+            return;
+        }
+
+        if (!countOpen(item, visitor)) {
             // Something changed while we checked the password. Look again to tell the visitor what it was.
             refuseClosedItem(find(itemId));
 
@@ -281,7 +288,15 @@ class DefaultSharingService implements SharingService {
     }
 
     /** Checks the rules once more in the database, so two people cannot both use the last open. */
-    private boolean countOpen(SharedItemEntity item) {
-        return transaction.execute(_ -> items.countOpen(item.getId(), item.getPasswordHash(), Instant.now())) == 1;
+    private boolean countOpen(SharedItemEntity item, Visitor visitor) {
+        return transaction.execute(_ -> {
+            boolean isAllowed = items.countOpen(item.getId(), item.getPasswordHash(), Instant.now()) == 1;
+
+            if (isAllowed) {
+                openCounts.add(item.getId(), visitor);
+            }
+
+            return isAllowed;
+        });
     }
 }

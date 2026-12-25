@@ -2,14 +2,19 @@ package com.veryplace.sharing;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.within;
 import static org.awaitility.Awaitility.await;
 
 import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.common.ApiException;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
+import com.veryplace.sharing.internal.analytics.OpenCounts;
+import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -35,6 +40,7 @@ class SharingServiceTests {
     private static final String PASSWORD = "blue river";
     private static final String NO_PASSWORD = null;
     private static final String NO_NAME = null;
+    private static final Visitor BOT = new Visitor("192.0.2.201", null, Device.UNKNOWN, true);
     private static final AccessRules NO_RULES = new AccessRules(null, NO_PASSWORD, null);
 
     private static final String OPENED = "opened";
@@ -55,6 +61,9 @@ class SharingServiceTests {
 
     @Autowired
     SharingService sharing;
+
+    @Autowired
+    OpenCounts openCounts;
 
     @Autowired
     RateLimiter rateLimiter;
@@ -544,6 +553,125 @@ class SharingServiceTests {
         assertThat(open(firstTheLimit, NO_PASSWORD)).isEqualTo(USED_UP);
     }
 
+    // Numbers for the owner
+
+    @Test
+    void countsTheOpensForEachWebsiteAndDevice() {
+        var item = share(null, NO_PASSWORD, null);
+
+        visit(item, "instagram.com", Device.PHONE);
+        visit(item, "instagram.com", Device.PHONE);
+        visit(item, "instagram.com", Device.COMPUTER);
+        visit(item, null, Device.PHONE);
+
+        assertThat(countsOf(item))
+                .containsExactlyInAnyOrder(" PHONE 1", "instagram.com COMPUTER 1", "instagram.com PHONE 2");
+        assertThat(openCountOf(item)).isEqualTo(4);
+    }
+
+    // The days of every time zone start at one of these moments. In Nepal, a day starts at 18:15 in UTC.
+    @Test
+    void theNumbersBelongTo15Minutes() {
+        var item = share(null, NO_PASSWORD, null);
+
+        open(item, NO_PASSWORD);
+
+        var startsAt = jdbc.sql("SELECT starts_at FROM open_counts WHERE shared_item_id = ?")
+                .param(item)
+                .query(Timestamp.class)
+                .single()
+                .toInstant();
+        assertThat(startsAt.getEpochSecond() % (15 * 60)).isZero();
+        assertThat(startsAt).isCloseTo(Instant.now(), within(16, ChronoUnit.MINUTES));
+    }
+
+    @Test
+    void aBotSeesTheContentButDoesNotCount() {
+        var item = share(null, NO_PASSWORD, null);
+
+        sharing.open(item, NO_PASSWORD, BOT);
+
+        assertThat(openCountOf(item)).isZero();
+        assertThat(countsOf(item)).isEmpty();
+    }
+
+    @Test
+    void aBotStillNeedsAnOpenItemAndTheRightPassword() {
+        var turnedOff = share(null, NO_PASSWORD, null);
+        var withPassword = share(null, PASSWORD, null);
+        turnOff(owner, turnedOff);
+
+        assertRefused(TURNED_OFF, () -> sharing.open(turnedOff, NO_PASSWORD, BOT));
+        assertRefused(WRONG_PASSWORD, () -> sharing.open(withPassword, "wrong one", BOT));
+    }
+
+    // Otherwise a visitor could call itself a bot to open the item again and again.
+    @Test
+    void withALimitABotCountsToo() {
+        var item = share(null, NO_PASSWORD, 1);
+
+        sharing.open(item, NO_PASSWORD, BOT);
+
+        assertRefused(USED_UP, () -> sharing.open(item, NO_PASSWORD, BOT));
+        assertThat(openCountOf(item)).isOne();
+        assertThat(countsOf(item)).containsExactly(" UNKNOWN 1");
+    }
+
+    @Test
+    void aRefusedVisitorDoesNotCount() {
+        var item = share(null, PASSWORD, null);
+
+        open(item, "wrong one");
+
+        assertThat(countsOf(item)).isEmpty();
+    }
+
+    // Anyone can send a made-up website, so nobody can fill our database with them.
+    @Test
+    void savesAtMost20WebsitesForOneItemIn15Minutes() {
+        var item = share(null, NO_PASSWORD, null);
+
+        for (int i = 1; i <= 22; i++) {
+            visit(item, "website-%d.example".formatted(i), Device.PHONE);
+        }
+
+        visit(item, "website-1.example", Device.PHONE);
+
+        assertThat(countsOf(item))
+                .hasSize(21)
+                .contains("website-1.example PHONE 2", "website-20.example PHONE 1", " PHONE 2");
+        assertThat(openCountOf(item)).isEqualTo(23);
+    }
+
+    @Test
+    void deletesTheNumbersAfterOneYearButKeepsTheTotal() {
+        var item = share(null, NO_PASSWORD, null);
+        visit(item, "old.example", Device.PHONE);
+        jdbc.sql("UPDATE open_counts SET starts_at = starts_at - interval '367 days' WHERE shared_item_id = ?")
+                .param(item)
+                .update();
+        visit(item, "almost-old.example", Device.PHONE);
+        jdbc.sql(
+                        "UPDATE open_counts SET starts_at = starts_at - interval '365 days' WHERE website = 'almost-old.example'")
+                .update();
+        visit(item, "new.example", Device.PHONE);
+
+        openCounts.deleteOld();
+
+        assertThat(countsOf(item)).containsExactlyInAnyOrder("almost-old.example PHONE 1", "new.example PHONE 1");
+        assertThat(openCountOf(item)).isEqualTo(3);
+    }
+
+    @Test
+    void deletesTheNumbersTogetherWithTheItem() {
+        var item = share(null, NO_PASSWORD, null);
+        open(item, NO_PASSWORD);
+
+        sharing.delete(owner, item);
+
+        assertThat(countsOf(item)).isEmpty();
+    }
+
     // Two things at the same moment
 
     @Test
@@ -661,12 +789,24 @@ class SharingServiceTests {
 
     private String openFrom(String visitorAddress, UUID item, String password) {
         try {
-            sharing.open(item, password, visitorAddress);
+            sharing.open(item, password, new Visitor(visitorAddress, null, Device.PHONE, false));
 
             return OPENED;
         } catch (ApiException error) {
             return codeOf(error);
         }
+    }
+
+    private void visit(UUID item, String website, Device device) {
+        sharing.open(item, NO_PASSWORD, new Visitor("192.0.2.200", website, device, false));
+    }
+
+    /** Such as "instagram.com PHONE 2". The website is empty when we do not know it. */
+    private List<String> countsOf(UUID item) {
+        return jdbc.sql("SELECT concat_ws(' ', website, device, opens) FROM open_counts WHERE shared_item_id = ?")
+                .param(item)
+                .query(String.class)
+                .list();
     }
 
     private void turnOff(UUID accountId, UUID item) {

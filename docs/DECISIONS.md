@@ -63,8 +63,9 @@ This file lists our important choices, in short form.
 | 49 | Stop spam and harmful links | Accepted |
 | 50 | How a shared link opens | Accepted |
 | 51 | What owners can change later | Accepted |
+| 52 | Count opens, and nothing about the visitors | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 51 were made on 2026-12-25.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25.
 
 ## Accepted
 
@@ -493,7 +494,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **The page says nothing about the website or the owner:** The address of the website is the content that the password protects. The preview in a chat app says only "Shared link". Search engines do not list these pages.
 - **How:** The proxy of the frontend asks the backend before the page starts. So the redirect is fast and works without JavaScript.
 - **Guessing links:** After 100 links that do not exist in 10 minutes, one network address must wait. Links that exist do not count. The number is high because many people can share one address, for example in a college.
-- **Limits:** The page of a closed link has the status 200 and not 410, because Next.js starts to send a page before it knows more. A preview of a chat app counts as an open when the link has no limit. The number of opens is then a little too high, but nobody loses anything. When someone guesses a lot, the other people in the same network must wait too.
+- **Limits:** The page of a closed link has the status 200 and not 410, because Next.js starts to send a page before it knows more. When someone guesses a lot, the other people in the same network must wait too.
 - **Other options:** Always show a page with the address of the website first (safer, but one more click for every link). The backend sends the redirect itself (then the pages for passwords and errors would live in two places).
 
 ### 51. What owners can change later
@@ -509,12 +510,24 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** Someone can share a good website and change the address later. So the check against a list of bad websites (No. 49) must also look at a link when it opens, not only when it is new. One user can change 300 things in one hour.
 - **Other options:** Never change an address (safer, but a mistake would stay forever). Keep the old name for 30 days (the owner could not use it for a new link). A trash for links (one more place to look, for something that is quick to make again).
 
+### 52. Count opens, and nothing about the visitors
+
+- **What:** The owner can see how often people opened a link: on which days, from which websites, and with a phone, a tablet or a computer. We save only these numbers.
+- **Why:** People want to know if a link was useful, and where to share the next one. For this they do not need to know who the visitors are.
+- **What we never save:** A network (IP) address, a country, a cookie, an account, or a list with one line for each visit. From the website before, we save only the domain, such as `instagram.com`. The rest of the address can be private.
+- **How:** One row counts everyone who came in the same 15 minutes, from the same website and with the same kind of device. We use 15 minutes because the days of every time zone start at one of these moments. The API gives only whole days to the owner.
+- **Bots do not count:** Chat apps open a link to show a preview, and search engines open it too. They still get through a link without a limit, so previews work. A link with a limit counts every open. Otherwise anyone could pretend to be a bot and open the link again and again.
+- **A browser that loads the page before the click:** The proxy refuses it with the status 503, and the browser asks again at the real click. So a visit counts one time.
+- **How long:** One year. The total of a link stays as long as the link.
+- **Limits:** We cannot say how many different people came, because we do not know the visitors. Bots say who they are by themselves, so one that pretends to be a browser counts. Many apps do not say where the click was, and this shows as unknown. An iPad often says that it is a Mac. After 20 different websites in 15 minutes, the others count as unknown, so nobody can fill our database with made-up ones.
+- **Other options:** A service such as Google Analytics (it gets data about our visitors, and needs a cookie banner). One row for each visit (more questions would have an answer, but it is private data and grows without end).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 52. Short title
+### 53. Short title
 
 - **What:**
 - **Why:**

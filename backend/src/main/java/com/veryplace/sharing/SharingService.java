@@ -1,6 +1,5 @@
 package com.veryplace.sharing;
 
-import com.veryplace.common.ClientAddress;
 import java.util.UUID;
 
 /**
@@ -30,12 +29,14 @@ public interface SharingService {
      * Checks all rules and counts one open. Call it before you show any part of the content. The visitor gets an error
      * when one of the rules does not allow it.
      *
+     * <p>A bot does not count, because it is not a person. When the item has a limit, a bot counts too. Otherwise anyone
+     * could pretend to be one and open the item again and again.
+     *
      * <p>Checking a password is slow, so call it before a transaction starts.
      *
      * @param password what the visitor typed, or {@code null}
-     * @param visitorAddress the network address from {@link ClientAddress}, to stop someone who guesses passwords
      */
-    void open(UUID itemId, String password, String visitorAddress);
+    void open(UUID itemId, String password, Visitor visitor);
 
     /** Says what a visitor needs before {@link #open}. Refuses a closed item, and counts nothing. */
     OpenRules look(UUID itemId);

@@ -1,8 +1,8 @@
 package com.veryplace.sharing.internal.visitors;
 
 import com.veryplace.common.ApiErrors;
-import com.veryplace.common.ClientAddress;
 import com.veryplace.common.TooManyRequestsException;
+import com.veryplace.sharing.Visitor;
 import com.veryplace.sharing.internal.access.SharePasswordNeededException;
 import com.veryplace.sharing.internal.access.SharedItemBlockedException;
 import com.veryplace.sharing.internal.access.SharedItemExpiredException;
@@ -34,8 +34,9 @@ class VisitorController {
 
     private static final String LOOK_DESCRIPTION =
             "Needs no login. A link without a password and without a limit opens at once: targetUrl is the page, and this"
-                    + " counts as one open. Every other link says only what the visitor needs, and nothing counts. Capital"
-                    + " letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait.";
+                    + " counts as one open. A bot, such as the preview of a chat app, does not count. Every other link says"
+                    + " only what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do"
+                    + " not exist in 10 minutes, the visitor must wait.";
 
     private static final String OPEN_DESCRIPTION =
             "Needs no login. Checks the password, counts one open and gives back the page behind the link. A wrong"
@@ -55,9 +56,9 @@ class VisitorController {
     })
     @GetMapping("/{code}")
     SharedItemResponse lookWithCode(@PathVariable String code, HttpServletRequest request) {
-        String visitorAddress = ClientAddress.of(request);
+        Visitor visitor = Visitor.of(request);
 
-        return visitors.look(items.findByCode(code, visitorAddress), visitorAddress);
+        return visitors.look(items.findByCode(code, visitor.address()), visitor);
     }
 
     @Operation(
@@ -74,9 +75,9 @@ class VisitorController {
     @GetMapping("/{username}/{name}")
     SharedItemResponse lookWithName(
             @PathVariable String username, @PathVariable String name, HttpServletRequest request) {
-        String visitorAddress = ClientAddress.of(request);
+        Visitor visitor = Visitor.of(request);
 
-        return visitors.look(items.findByName(username, name, visitorAddress), visitorAddress);
+        return visitors.look(items.findByName(username, name, visitor.address()), visitor);
     }
 
     @Operation(summary = "Open a shared item, with its code", description = OPEN_DESCRIPTION)
@@ -93,10 +94,10 @@ class VisitorController {
     @PostMapping("/{code}/opens")
     OpenedItemResponse openWithCode(
             @PathVariable String code, @Valid @RequestBody OpenRequest body, HttpServletRequest request) {
-        String visitorAddress = ClientAddress.of(request);
-        SharedItemEntity item = items.findByCode(code, visitorAddress);
+        Visitor visitor = Visitor.of(request).comingFrom(body.referrer());
+        SharedItemEntity item = items.findByCode(code, visitor.address());
 
-        return visitors.open(item, body.password(), visitorAddress);
+        return visitors.open(item, body.password(), visitor);
     }
 
     @Operation(summary = "Open a shared item, with its own name", description = OPEN_DESCRIPTION)
@@ -116,9 +117,9 @@ class VisitorController {
             @PathVariable String name,
             @Valid @RequestBody OpenRequest body,
             HttpServletRequest request) {
-        String visitorAddress = ClientAddress.of(request);
-        SharedItemEntity item = items.findByName(username, name, visitorAddress);
+        Visitor visitor = Visitor.of(request).comingFrom(body.referrer());
+        SharedItemEntity item = items.findByName(username, name, visitor.address());
 
-        return visitors.open(item, body.password(), visitorAddress);
+        return visitors.open(item, body.password(), visitor);
     }
 }

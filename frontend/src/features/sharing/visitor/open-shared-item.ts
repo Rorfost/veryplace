@@ -12,13 +12,17 @@ export function useOpenSharedItem(link: SharedLink) {
     return useMutation<OpenedItem, ApiError, { password?: string }>({
         // Otherwise the password would stay in memory for five minutes.
         gcTime: 0,
-        mutationFn: (values) =>
-            "code" in link
-                ? api.post(withIds("/shared-items/{code}/opens", link), values)
+        mutationFn: ({ password }) => {
+            // For the numbers of the owner. It is empty when the browser does not say it.
+            const body = { password, referrer: document.referrer || undefined };
+
+            return "code" in link
+                ? api.post(withIds("/shared-items/{code}/opens", link), body)
                 : api.post(
                       withIds("/shared-items/{username}/{name}/opens", link),
-                      values,
-                  ),
+                      body,
+                  );
+        },
         onSuccess: ({ targetUrl }) => leaveTo(targetUrl),
     });
 }

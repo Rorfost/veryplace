@@ -11,10 +11,17 @@ function backendAnswers(answer: () => Response | Promise<Response>) {
     return send;
 }
 
-function open(page: string, headers?: HeadersInit) {
+function open(
+    page: string,
+    options?: { method?: string; headers?: HeadersInit },
+) {
     return findSharedItem(
-        new NextRequest(`https://veryplace.example${page}`, { headers }),
+        new NextRequest(`https://veryplace.example${page}`, options),
     );
+}
+
+function headersOf(send: ReturnType<typeof backendAnswers>) {
+    return Object.fromEntries(new Headers(send.mock.calls[0][1]?.headers));
 }
 
 beforeEach(() => vi.stubEnv("BACKEND_ADDRESS", "http://localhost:8080"));
@@ -36,19 +43,36 @@ test("asks the backend about the link", async () => {
     ]);
 });
 
-test("passes on the address of the visitor, and no cookies", async () => {
+test("passes on what we need to know about the visitor, and no cookies", async () => {
     const send = backendAnswers(() => Response.json({}));
 
     await open("/s/k7m2xq9r", {
-        "X-Forwarded-For": "203.0.113.5",
-        Cookie: "__Host-session=abc",
+        headers: {
+            "X-Forwarded-For": "203.0.113.5",
+            "User-Agent": "Mozilla/5.0 (iPhone)",
+            Referer: "https://www.instagram.com/",
+            Cookie: "__Host-session=abc",
+        },
     });
 
-    const options = send.mock.calls[0][1];
-    expect([...new Headers(options?.headers)]).toEqual([
-        ["x-forwarded-for", "203.0.113.5"],
-    ]);
-    expect(options?.cache).toBe("no-store");
+    expect(headersOf(send)).toEqual({
+        "x-forwarded-for": "203.0.113.5",
+        "user-agent": "Mozilla/5.0 (iPhone)",
+        referer: "https://www.instagram.com/",
+    });
+    expect(send.mock.calls[0][1]?.cache).toBe("no-store");
+});
+
+test("a program that only checks the link is not a visitor", async () => {
+    const send = backendAnswers(() => Response.json({}));
+
+    await open("/s/k7m2xq9r", {
+        method: "HEAD",
+        headers: { "User-Agent": "Mozilla/5.0 (iPhone)" },
+    });
+
+    // The backend counts only browsers.
+    expect(headersOf(send)).toEqual({ "user-agent": "HEAD" });
 });
 
 test("other pages have nothing to do with it", async () => {

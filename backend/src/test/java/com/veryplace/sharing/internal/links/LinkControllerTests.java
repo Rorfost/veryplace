@@ -22,7 +22,9 @@ import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.ApiException;
+import com.veryplace.sharing.Device;
 import com.veryplace.sharing.SharingService;
+import com.veryplace.sharing.Visitor;
 import com.veryplace.sharing.internal.persistence.ShortLinkRepository;
 import java.time.Duration;
 import java.time.Instant;
@@ -56,6 +58,7 @@ import tools.jackson.databind.json.JsonMapper;
 class LinkControllerTests {
 
     private static final String WEBSITE = "https://example.com/goa-trip?day=2";
+    private static final Visitor VISITOR = new Visitor("192.0.2.1", null, Device.PHONE, false);
     private static final Instant IN_7_DAYS =
             Instant.now().plus(Duration.ofDays(7)).truncatedTo(ChronoUnit.SECONDS);
 
@@ -297,8 +300,8 @@ class LinkControllerTests {
 
         var link = (UUID) linksOf(asha).getFirst().get("id");
 
-        assertThatExceptionOfType(ApiException.class).isThrownBy(() -> sharing.open(link, "गोवा 26", "192.0.2.1"));
-        assertThatNoException().isThrownBy(() -> sharing.open(link, " गोवा 26 ", "192.0.2.1"));
+        assertThatExceptionOfType(ApiException.class).isThrownBy(() -> sharing.open(link, "गोवा 26", VISITOR));
+        assertThatNoException().isThrownBy(() -> sharing.open(link, " गोवा 26 ", VISITOR));
     }
 
     @Test

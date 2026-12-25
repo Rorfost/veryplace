@@ -23,7 +23,8 @@ class DefaultSharingServiceTests {
 
     private final SharedItemRepository items = mock();
     private final ShareCodes codes = mock();
-    private final DefaultSharingService sharing = new DefaultSharingService(items, codes, null, null, mock(), null);
+    private final DefaultSharingService sharing =
+            new DefaultSharingService(items, codes, null, null, mock(), null, null);
 
     @BeforeEach
     void useOneCode() {

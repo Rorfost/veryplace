@@ -5,6 +5,7 @@ import {
     findSharedItem,
     type FoundItem,
 } from "@/features/sharing/visitor/find-shared-item";
+import { isInsidePage } from "@/lib/page-address";
 
 /**
  * Tells the browser what a page may load and run. Every visit gets a new random code (a "nonce"),
@@ -43,8 +44,27 @@ function isUnknown(item: FoundItem | undefined) {
     );
 }
 
+/**
+ * A browser can load a page before the click, so it opens faster. A shared link would then count a
+ * visit that maybe never happens.
+ */
+function isBeforeTheClick({ headers, nextUrl }: NextRequest) {
+    return (
+        isInsidePage(nextUrl.pathname, "/s") &&
+        headers.get("Sec-Purpose")?.startsWith("prefetch")
+    );
+}
+
 /** Next.js runs this before it makes a page. */
 export async function proxy(request: NextRequest) {
+    if (isBeforeTheClick(request)) {
+        // With this status, the browser asks again at the real click.
+        return new NextResponse(null, {
+            status: 503,
+            headers: { "Cache-Control": "no-store" },
+        });
+    }
+
     const otherPage = await findRedirect(request);
 
     if (otherPage) {

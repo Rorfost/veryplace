@@ -23,6 +23,7 @@ import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.SharingService;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -55,6 +56,7 @@ class VisitorControllerTests {
 
     // A new network for each test, because the limits really save their numbers.
     private String visitor = AccountTestConfiguration.newAddress();
+    private String userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0.0.0 Safari/537.36";
 
     private TestUser asha;
 
@@ -218,7 +220,7 @@ class VisitorControllerTests {
         open(link, "my-private-guess");
         open(link, "my-private-guess".repeat(10));
 
-        assertThat(new OpenRequest("my-private-guess").toString()).doesNotContain("guess");
+        assertThat(new OpenRequest("my-private-guess", null).toString()).doesNotContain("guess");
         assertThat(output).doesNotContain("my-private-guess");
     }
 
@@ -308,6 +310,60 @@ class VisitorControllerTests {
         }
     }
 
+    // Numbers for the owner
+
+    @Test
+    void countsWhereTheVisitorOfASimpleLinkCameFrom() throws Exception {
+        var link = createLink(Map.of());
+
+        send(get("/api/v1/shared-items/" + link).header("Referer", "https://l.instagram.com/?u=secret"))
+                .andExpect(jsonPath("$.targetUrl").value(WEBSITE));
+
+        assertThat(countsOf(link)).containsExactly("instagram.com COMPUTER 1");
+    }
+
+    // The browser sends our own page as the "Referer" of the click, so the page says where the visitor was before.
+    @Test
+    void countsWhereTheVisitorCameFromBeforeOurPage() throws Exception {
+        var link = createLink(Map.of("maxOpens", 5));
+        var body = Map.of("referrer", "https://www.instagram.com/");
+
+        send(post("/api/v1/shared-items/" + link + "/opens")
+                        .with(csrf())
+                        .header("Referer", "https://veryplace.example/s/" + link)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(body)))
+                .andExpect(status().isOk());
+
+        assertThat(countsOf(link)).containsExactly("instagram.com COMPUTER 1");
+    }
+
+    @Test
+    void aWrongReferrerNeverStopsAVisitor() throws Exception {
+        var link = createLink(Map.of("maxOpens", 5));
+
+        for (var referrer : List.of("", "nonsense \u0000", "https://" + "a".repeat(100_000) + ".com")) {
+            send(post("/api/v1/shared-items/" + link + "/opens")
+                            .with(csrf())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(json.writeValueAsString(Map.of("referrer", referrer))))
+                    .andExpect(status().isOk());
+        }
+
+        assertThat(countsOf(link)).containsExactly(" COMPUTER 3");
+    }
+
+    @Test
+    void thePreviewOfAChatAppWorksButDoesNotCount() throws Exception {
+        var link = createLink(Map.of());
+        userAgent = "WhatsApp/2.22.20.72 A";
+
+        look(link).andExpect(jsonPath("$.targetUrl").value(WEBSITE));
+
+        assertThat(openCountOf(link)).isZero();
+        assertThat(countsOf(link)).isEmpty();
+    }
+
     /** Creates a link with these rules, and returns its code. */
     private String createLink(Map<String, Object> rules) throws Exception {
         var body = new HashMap<>(rules);
@@ -353,6 +409,7 @@ class VisitorControllerTests {
     private ResultActions send(MockHttpServletRequestBuilder request) throws Exception {
         return mvc.perform(request.with(sent -> {
             sent.setRemoteAddr(visitor);
+            sent.addHeader("User-Agent", userAgent);
 
             return sent;
         }));
@@ -360,6 +417,15 @@ class VisitorControllerTests {
 
     private static void assertRefused(ResultActions answer, int status, String code) throws Exception {
         answer.andExpect(status().is(status)).andExpect(jsonPath("$.code").value(code));
+    }
+
+    /** Such as "instagram.com PHONE 2". The website is empty when we do not know it. */
+    private List<String> countsOf(String code) {
+        return jdbc.sql("""
+                        SELECT concat_ws(' ', website, device, opens)
+                        FROM open_counts JOIN shared_items ON shared_item_id = id
+                        WHERE code = ?
+                        """).param(code).query(String.class).list();
     }
 
     private long openCountOf(String code) {

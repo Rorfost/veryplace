@@ -70,6 +70,23 @@ test("a link with a name asks for the same name", async () => {
     expect(requests[0].path).toBe("/shared-items/raj/my-trip/opens");
 });
 
+test("says where the visitor came from", async () => {
+    vi.spyOn(document, "referrer", "get").mockReturnValue(
+        "https://www.instagram.com/",
+    );
+    const requests = fakeBackend({ status: 200, body: { targetUrl: WEBSITE } });
+    const user = openPage(withPassword);
+
+    await fillIn(user, "Password", "goa 2026");
+    await pressOpen(user);
+
+    expect(await heading("The website opens now")).toBeVisible();
+    expect(requests[0].body).toEqual({
+        password: "goa 2026",
+        referrer: "https://www.instagram.com/",
+    });
+});
+
 test("the button does not open the link twice", async () => {
     const requests = fakeBackend("no answer yet");
     const user = openPage(withLimit);
