@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { fakeBackend } from "@/test/fake-backend";
@@ -35,16 +35,19 @@ async function openPrivatePage() {
     });
 }
 
-test("a user who is logged in sees the page", async () => {
+test("a user who is logged in sees the page, in the theme of the account", async () => {
+    fakeBackend({ status: 200, body: { theme: "dark" } });
     backendSays({ status: "logged in", account: asha });
 
     await openPrivatePage();
 
     expect(screen.getByText("My notes")).toBeVisible();
+    await waitFor(() => expect(document.documentElement).toHaveClass("dark"));
 });
 
 test("a user without a username has to choose one before every page", async () => {
-    fakeBackend("no answer yet");
+    // For the settings and for the suggestion.
+    fakeBackend("no answer yet", "no answer yet");
     backendSays({
         status: "logged in",
         account: { ...asha, username: null },

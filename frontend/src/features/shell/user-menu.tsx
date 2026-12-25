@@ -21,7 +21,7 @@ import { UserTile } from "@/components/user-tile";
 import { useLogOut } from "@/features/account/session/log-out";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { chooseTheme, useTheme } from "@/lib/theme";
-import { profilePage, useCurrentMark } from "./menu-pages";
+import { useCurrentMark, userPages } from "./menu-pages";
 
 /** At the bottom of the side menu. A tablet has only space for the tile. */
 export function UserMenu() {
@@ -54,18 +54,21 @@ export function UserMenu() {
                     <p className="text-sm text-muted-foreground">{email}</p>
                 </div>
 
-                <MenuLinkItem
-                    href={profilePage.address}
-                    aria-current={currentMark(profilePage)}
-                    className="group"
-                >
-                    <profilePage.icon />
-                    <span>
-                        <WithFullStop ballClassName="ml-0.75 size-1.5 not-group-aria-current:hidden">
-                            {profilePage.name}
-                        </WithFullStop>
-                    </span>
-                </MenuLinkItem>
+                {userPages.map((page) => (
+                    <MenuLinkItem
+                        key={page.address}
+                        href={page.address}
+                        aria-current={currentMark(page)}
+                        className="group"
+                    >
+                        <page.icon />
+                        <span>
+                            <WithFullStop ballClassName="ml-0.75 size-1.5 not-group-aria-current:hidden">
+                                {page.name}
+                            </WithFullStop>
+                        </span>
+                    </MenuLinkItem>
+                ))}
 
                 <MenuSwitchItem
                     checked={isDark}

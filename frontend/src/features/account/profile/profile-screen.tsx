@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
-import { WithFullStop } from "@/components/full-stop";
+import { PageHeading } from "@/components/page-heading";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
@@ -50,11 +50,7 @@ export function ProfileScreen() {
 
     return (
         <>
-            <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">
-                <WithFullStop ballClassName="motion-safe:animate-drop motion-safe:[animation-delay:0.35s]">
-                    Profile
-                </WithFullStop>
-            </h1>
+            <PageHeading>Profile</PageHeading>
 
             <div className="mt-8 mb-10 flex max-w-md flex-col gap-10 md:mt-10">
                 <Form form={form} onSubmit={submit}>

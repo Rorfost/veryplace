@@ -1,7 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError } from "@/lib/api-client";
-import { ACCOUNT_KEY, USERNAME_KEY } from "@/lib/query-client";
-import { usernameCheckKey, type UsernameDetails } from "./queries";
+import { ACCOUNT_KEY, SETTINGS_KEY, USERNAME_KEY } from "@/lib/query-client";
+import { markThemeAsSaved, type Theme } from "@/lib/theme";
+import {
+    type Settings,
+    usernameCheckKey,
+    type UsernameDetails,
+} from "./queries";
 import type {
     ConfirmEmailValues,
     LoginValues,
@@ -108,6 +113,28 @@ export function useChangeUsername() {
             if (error.code === "USERNAME_CHANGED_RECENTLY") {
                 await queryClient.invalidateQueries({ queryKey: ACCOUNT_KEY });
             }
+        },
+    });
+}
+
+export const SAVE_THEME_KEY = [...SETTINGS_KEY, "theme"];
+
+/** Saves the theme in the account, so the other devices of the user get it too. */
+export function useSaveTheme() {
+    const queryClient = useQueryClient();
+
+    return useMutation<Settings, ApiError, Theme>({
+        mutationKey: SAVE_THEME_KEY,
+        // One after the other. Otherwise an older choice could arrive last and stay.
+        scope: { id: "theme" },
+        mutationFn: (theme) => api.patch("/accounts/me/settings", { theme }),
+
+        onSuccess: async (changed, theme) => {
+            // An answer that is still on its way may have the old theme.
+            await queryClient.cancelQueries({ queryKey: SETTINGS_KEY });
+
+            markThemeAsSaved(theme);
+            queryClient.setQueryData(SETTINGS_KEY, changed);
         },
     });
 }

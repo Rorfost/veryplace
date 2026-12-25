@@ -4,7 +4,7 @@ import { loginAddress, pageAfterLogin } from "../next-page";
 import { findLogin, LOGIN_COOKIE } from "./login-state";
 
 /** All folders in "app/(app)". This list does not protect them. "PrivatePages" does that. */
-export const PRIVATE_PAGES = ["/dashboard", "/profile"];
+export const PRIVATE_PAGES = ["/dashboard", "/profile", "/settings"];
 
 const LOGIN_PAGES = ["/login", "/signup"];
 

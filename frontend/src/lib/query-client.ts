@@ -12,6 +12,9 @@ export const ACCOUNT_KEY = ["accounts", "me"];
 /** More about the username of that user: a suggestion, the old one and the next change. */
 export const USERNAME_KEY = [...ACCOUNT_KEY, "username"];
 
+/** What that user chose in the settings. */
+export const SETTINGS_KEY = [...ACCOUNT_KEY, "settings"];
+
 const MAX_RETRIES = 2;
 
 /** True for a lost connection or a problem on our side. Other answers would be the same again. */

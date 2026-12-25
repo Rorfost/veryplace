@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username and saving the theme, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile, the settings and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username and saving the theme, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -163,7 +163,7 @@ frontend/src/
 └── proxy.ts          runs before every page: sets the rule for scripts, opens the login page
 ```
 
-Today `app/` has `(public)` with the home page, `(auth)` with the pages of an account, `(app)` with the profile and a simple dashboard, and `/design`, a page with all shared parts in every state. The other pages of `(app)`, `(admin)` and the page for shared links are **Planned**. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page, `(auth)` with the pages of an account, `(app)` with the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. The other pages of `(app)`, `(admin)` and the page for shared links are **Planned**. `/design` exists only while you develop. A production build does not contain it.
 
 ### Data from the API
 
@@ -193,6 +193,20 @@ Every page in `app/(app)` needs a login. The code for this is in `features/accou
 - **Only our own pages open after a login.** `pageAfterLogin` checks the address, and the backend gives it back only to our login page.
 - **"1 Insight" is expected here while you develop.** Next.js shows it when a message or the username step takes the place of a page, because it cannot check the page behind it.
 
+### The theme
+
+The browser keeps the theme, so a page has the right colors from the start. The account keeps it too, so all devices of the user look the same. **The last choice of the user counts.**
+
+| What happens | What the app does |
+|---|---|
+| The user chooses a theme, with any theme button | The page changes at once. After a login, the account saves it |
+| The user chooses on a page without a login, or has no internet | The browser marks the choice as not saved. The account gets it on the next page after the login, or when the internet is back |
+| The user logs in on a new device | The page changes to the theme of the account |
+| The user chose another theme on another device | The page changes when the user comes back to it |
+| Nobody has chosen a theme | The page follows the device |
+
+`lib/theme.ts` does the part of the browser. `AccountTheme` in `features/account/settings` does the part of the account. It is around every page after the login, so the theme buttons do not know about the account.
+
 ### The layout of the app
 
 `AppShell` in `features/shell` is around every page after the login.
@@ -201,10 +215,10 @@ Every page in `app/(app)` needs a login. The code for this is in `features/accou
 |---|---|
 | Desktop, from 1024 px | On the left, with large words |
 | Tablet, from 768 px | On the left and narrow, with an icon above each word |
-| Phone | A bar at the bottom with the first 4 pages. "Menu" opens a full page with all pages, the profile, the theme and the logout |
+| Phone | A bar at the bottom with the first 4 pages. "Menu" opens a full page with all pages, the profile, the settings, the theme and the logout |
 
 - All menus use one list, `menu-pages.ts`.
-- The menu on the left ends with the user menu: name, email, profile, theme and logout.
+- The menu on the left ends with the user menu: name, email, profile, settings, theme and logout.
 - The layout stays while the user moves between pages. Only the part inside `<main>` changes.
 
 When a page cannot open, the user sees a `Message` in its place:

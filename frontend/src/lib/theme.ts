@@ -5,9 +5,29 @@ import { DARK_DEVICE, THEME_KEY } from "./theme-script";
 
 export type Theme = "light" | "dark";
 
-const listeners = new Set<() => void>();
+/** In the storage of the browser while the account does not have the last choice yet. */
+const UNSAVED_KEY = "veryplace-theme-unsaved";
 
-function isTheme(value: string | null): value is Theme {
+const listeners = new Set<() => void>();
+const choiceListeners = new Set<(theme: Theme) => void>();
+
+/** Some browsers block storage. Then nothing is saved, and the theme lasts until the page is closed. */
+function withStorage<T>(action: (storage: Storage) => T) {
+    try {
+        return action(localStorage);
+    } catch {
+        return undefined;
+    }
+}
+
+/** Undefined when the user has not chosen a theme in this browser. */
+function readSavedTheme(): Theme | undefined {
+    const saved = withStorage((storage) => storage.getItem(THEME_KEY));
+
+    return isTheme(saved) ? saved : undefined;
+}
+
+function isTheme(value: unknown): value is Theme {
     return value === "light" || value === "dark";
 }
 
@@ -43,8 +63,8 @@ function wipeToTheme(theme: Theme) {
         "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    // Older browsers cannot do this and change the colors at once.
-    if (!document.startViewTransition || wantsLessMotion) {
+    // Older browsers cannot do this, and a hidden tab must not. They change the colors at once.
+    if (!document.startViewTransition || document.hidden || wantsLessMotion) {
         showTheme(theme);
         return;
     }
@@ -60,29 +80,60 @@ function wipeToTheme(theme: Theme) {
 
 /** For a page without our script in the <head>. */
 export function showSavedTheme() {
-    let saved: string | null = null;
+    const saved = readSavedTheme();
 
-    try {
-        saved = localStorage.getItem(THEME_KEY);
-    } catch {
-        // Some browsers block storage. The page then follows the device.
-    }
-
-    if (isTheme(saved)) {
+    if (saved) {
         document.documentElement.dataset.theme = saved;
     }
 
-    showTheme(isTheme(saved) ? saved : readDeviceTheme());
+    showTheme(saved ?? readDeviceTheme());
 }
 
-export function chooseTheme(theme: Theme) {
+function keepTheme(theme: Theme) {
     document.documentElement.dataset.theme = theme;
-    wipeToTheme(theme);
 
-    try {
-        localStorage.setItem(THEME_KEY, theme);
-    } catch {
-        // Some browsers block storage. The theme then lasts until the page is closed.
+    if (theme !== readTheme()) {
+        wipeToTheme(theme);
+    }
+
+    withStorage((storage) => storage.setItem(THEME_KEY, theme));
+}
+
+/** For every theme button. It works without a login too. "AccountTheme" saves it in the account. */
+export function chooseTheme(theme: Theme) {
+    keepTheme(theme);
+    withStorage((storage) => storage.setItem(UNSAVED_KEY, "yes"));
+
+    choiceListeners.forEach((listener) => listener(theme));
+}
+
+/** Runs when the user chooses a theme in this tab. Returns a function that stops it. */
+export function onThemeChoice(listener: (theme: Theme) => void) {
+    choiceListeners.add(listener);
+
+    return () => {
+        choiceListeners.delete(listener);
+    };
+}
+
+/** The last choice in this browser, as long as the account does not have it. */
+export function readUnsavedTheme() {
+    const isUnsaved = withStorage((storage) => storage.getItem(UNSAVED_KEY));
+
+    return isUnsaved ? readSavedTheme() : undefined;
+}
+
+export function markThemeAsSaved(theme: Theme) {
+    // The user may have chosen another one while we were saving this one.
+    if (readUnsavedTheme() === theme) {
+        withStorage((storage) => storage.removeItem(UNSAVED_KEY));
+    }
+}
+
+/** The user chose this theme earlier, maybe on another device. */
+export function takeThemeOfAccount(theme: Theme) {
+    if (document.documentElement.dataset.theme !== theme) {
+        keepTheme(theme);
     }
 }
 

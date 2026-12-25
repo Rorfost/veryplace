@@ -13,7 +13,7 @@ import { UserTile } from "@/components/user-tile";
 import { useLogOut } from "@/features/account/session/log-out";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { chooseTheme, useTheme } from "@/lib/theme";
-import { menuPages, profilePage, useCurrentMark } from "./menu-pages";
+import { menuPages, useCurrentMark, userPages } from "./menu-pages";
 import { phoneBarItem } from "./phone-bar-item";
 
 const row =
@@ -88,19 +88,22 @@ function UserRows({ onOpenPage }: { onOpenPage: () => void }) {
                 </div>
             </div>
 
-            <Link
-                href={profilePage.address}
-                onClick={onOpenPage}
-                aria-current={currentMark(profilePage)}
-                className={cn("group", row)}
-            >
-                <profilePage.icon aria-hidden="true" />
-                <span>
-                    <WithFullStop ballClassName="ml-0.75 size-1.5 not-group-aria-current:hidden">
-                        {profilePage.name}
-                    </WithFullStop>
-                </span>
-            </Link>
+            {userPages.map((page) => (
+                <Link
+                    key={page.address}
+                    href={page.address}
+                    onClick={onOpenPage}
+                    aria-current={currentMark(page)}
+                    className={cn("group", row)}
+                >
+                    <page.icon aria-hidden="true" />
+                    <span>
+                        <WithFullStop ballClassName="ml-0.75 size-1.5 not-group-aria-current:hidden">
+                            {page.name}
+                        </WithFullStop>
+                    </span>
+                </Link>
+            ))}
 
             <button
                 role="switch"

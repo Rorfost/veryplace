@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, type ApiError } from "@/lib/api-client";
 import type { ApiAnswer } from "@/lib/api-contract";
-import { USERNAME_KEY } from "@/lib/query-client";
+import { SETTINGS_KEY, USERNAME_KEY } from "@/lib/query-client";
 
 export type UsernameDetails = ApiAnswer<"get", "/accounts/me/username">;
 
@@ -10,6 +10,15 @@ export function useUsernameDetails() {
     return useQuery<UsernameDetails, ApiError>({
         queryKey: USERNAME_KEY,
         queryFn: ({ signal }) => api.get("/accounts/me/username", { signal }),
+    });
+}
+
+export type Settings = ApiAnswer<"get", "/accounts/me/settings">;
+
+export function useSettings() {
+    return useQuery<Settings, ApiError>({
+        queryKey: SETTINGS_KEY,
+        queryFn: ({ signal }) => api.get("/accounts/me/settings", { signal }),
     });
 }
 

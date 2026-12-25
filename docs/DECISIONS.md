@@ -216,7 +216,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 - **What:** The app has a light and a dark theme. The user changes it with one button. Buttons, inputs, dialogs and messages are our own files, based on shadcn/ui and Base UI, with Lucide icons. Vitest tests them.
 - **Why:** Base UI does the difficult work for keyboards and screen readers. The files are ours, so we can give them our own look. The same parts on every page keep the app easy to learn.
-- **How:** All colors are in `branding/tokens.css`. A small script in the page sets the saved theme before the first paint, so the wrong theme never flashes. The choice is saved in the browser. Until the user chooses, the page follows the theme of the device.
+- **How:** All colors are in `branding/tokens.css`. A small script in the page sets the saved theme before the first paint, so the wrong theme never flashes. The choice is saved in the browser, and after a login also in the account (see No. 38). Until the user chooses, the page follows the theme of the device.
 - **Changed on 2026-12-24:** There was a third choice, "System". One button for two themes is easier to understand, and the first visit still starts with the theme of the device.
 - **Other options:** The `next-themes` library (does more than we need).
 
@@ -331,7 +331,8 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **What:** The account saves what the user chose in the settings. The first setting is the theme.
 - **Why:** A user who logs in on a new phone should find the app as they left it on the laptop. So there is one theme for all devices, not one for each device.
 - **How:** The table `account_settings` has one row for each account and one column for each setting. The database refuses a value that we do not know. An empty column means that the user has not chosen yet, and then the page follows the device. The row goes away with the account.
-- **Limits:** The browser still keeps its own copy of the theme (see No. 25), so the page has the right colors before the first paint. The page that connects both is **Planned**.
+- **Both copies:** The browser still keeps its own copy of the theme (see No. 25), so the page has the right colors before the first paint. The last choice of the user counts, also one from before the login. The details are in [ARCHITECTURE.md](ARCHITECTURE.md#the-theme).
+- **Limits:** On a new device, the first page after the login starts in the theme of the device and changes a moment later.
 - **Other options:** One JSON column for all settings (the database cannot check the values). Columns in `accounts` (login and every other feature would load them too). Only in the browser (each device starts from zero).
 
 ## Add a New Decision

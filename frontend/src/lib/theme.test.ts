@@ -1,7 +1,16 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { changeDeviceTheme } from "@/test/device-theme";
-import { chooseTheme, showSavedTheme, startThemeSync, useTheme } from "./theme";
+import {
+    chooseTheme,
+    markThemeAsSaved,
+    onThemeChoice,
+    readUnsavedTheme,
+    showSavedTheme,
+    startThemeSync,
+    takeThemeOfAccount,
+    useTheme,
+} from "./theme";
 import { THEME_KEY, applySavedThemeScript } from "./theme-script";
 
 const page = document.documentElement;
@@ -152,6 +161,92 @@ describe("while the page is open", () => {
             new StorageEvent("storage", { key: "other", newValue: "light" }),
         );
 
+        expect(page).toHaveClass("dark");
+    });
+});
+
+describe("the theme of the account", () => {
+    test("a choice waits until the account has it", () => {
+        const save = vi.fn();
+        const stop = onThemeChoice(save);
+
+        chooseTheme("dark");
+
+        expect(save).toHaveBeenCalledExactlyOnceWith("dark");
+        expect(readUnsavedTheme()).toBe("dark");
+
+        markThemeAsSaved("dark");
+        expect(readUnsavedTheme()).toBeUndefined();
+
+        stop();
+        chooseTheme("light");
+        expect(save).toHaveBeenCalledOnce();
+    });
+
+    test("a newer choice still waits when an older one is saved", () => {
+        chooseTheme("dark");
+        chooseTheme("light");
+
+        markThemeAsSaved("dark");
+
+        expect(readUnsavedTheme()).toBe("light");
+    });
+
+    test("the theme of the account stays after a reload and needs no saving", () => {
+        const save = vi.fn();
+        const stop = onThemeChoice(save);
+        openPage();
+
+        takeThemeOfAccount("dark");
+        expect(page).toHaveClass("dark");
+
+        openPage();
+        expect(page).toHaveClass("dark");
+        expect(readUnsavedTheme()).toBeUndefined();
+        expect(save).not.toHaveBeenCalled();
+        stop();
+    });
+
+    test("the theme of the account is a choice, so the device changes nothing", () => {
+        openPage();
+        const stopSync = startThemeSync();
+
+        // The page already looks like this, but only because the device does.
+        takeThemeOfAccount("light");
+        changeDeviceTheme("dark");
+
+        expect(page).not.toHaveClass("dark");
+        stopSync();
+    });
+
+    test.each([
+        { place: "a tab that nobody sees", hidden: true, movements: 0 },
+        { place: "an open tab", hidden: false, movements: 1 },
+    ])("$place moves $movements times", ({ hidden, movements }) => {
+        const startViewTransition = vi.fn((change: () => void) => {
+            change();
+
+            return { finished: Promise.resolve() };
+        });
+        vi.spyOn(document, "hidden", "get").mockReturnValue(hidden);
+        Object.assign(document, { startViewTransition });
+
+        takeThemeOfAccount("dark");
+
+        expect(page).toHaveClass("dark");
+        expect(startViewTransition).toHaveBeenCalledTimes(movements);
+
+        Reflect.deleteProperty(document, "startViewTransition");
+        vi.restoreAllMocks();
+    });
+
+    test("a browser that blocks storage has nothing to save later", () => {
+        vi.stubGlobal("localStorage", undefined);
+
+        chooseTheme("dark");
+        markThemeAsSaved("dark");
+
+        expect(readUnsavedTheme()).toBeUndefined();
         expect(page).toHaveClass("dark");
     });
 });

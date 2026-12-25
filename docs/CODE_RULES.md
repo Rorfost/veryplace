@@ -255,6 +255,8 @@ Never put private data, the wrong value or internal details in an error message.
 - When a page needs something from another website, such as an image, add only that address to the policy in `src/proxy.ts`. Never allow inline scripts.
 - Use the color names from `src/app/globals.css`, such as `bg-primary` or `text-muted-foreground`. Do not write color codes inside components, and do not use `dark:` for colors. The names already change with the theme.
 - Check every screen in the light and the dark theme.
+- Change the theme only with `chooseTheme` from `src/lib/theme.ts`. It works without a login, and it is saved in the account after one.
+- Use `PageHeading` for the title of a page after the login. Only the dashboard has its own large title.
 - Make everything that people tap at least 44 px high.
 - A page file with the name `page.dev.tsx` exists only while you develop. It is never part of the real site.
 - Handle every state: loading, empty, error, success and disabled.
