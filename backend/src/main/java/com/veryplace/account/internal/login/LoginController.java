@@ -48,7 +48,12 @@ class LoginController {
             summary = "Log in",
             description =
                     "Starts a session and sets its cookie. It ends when the browser closes, or after 30 days with \"keepLoggedIn\".")
-    @ApiErrors({WrongLoginException.class, EmailNotConfirmedException.class, TooManyRequestsException.class})
+    @ApiErrors({
+        WrongLoginException.class,
+        EmailNotConfirmedException.class,
+        AccountCanBeRestoredException.class,
+        TooManyRequestsException.class
+    })
     @PostMapping("/login")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void logIn(@Valid @RequestBody LoginRequest request, HttpServletRequest http, HttpServletResponse response) {

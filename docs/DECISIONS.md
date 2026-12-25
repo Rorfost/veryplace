@@ -54,8 +54,9 @@ This file lists our important choices, in short form.
 | 40 | Change the email address | Accepted |
 | 41 | A security history for each account | Accepted |
 | 42 | Long lists use a cursor | Accepted |
+| 43 | Delete and restore an account | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 42 were made on 2026-12-25.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 43 were made on 2026-12-25.
 
 ## Accepted
 
@@ -164,6 +165,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **What:** Users can restore deleted items for 30 days. Trash and restore is added to the first release in No. 16.
 - **Why:** People delete things by mistake. After that, we should not keep data that nobody needs.
 - **How:** Stored files are removed on day 30. All other data is removed from the database by day 60, counted from the day of deletion. This also applies when a user deletes their account: they can log in again within 30 days to restore it, and their email stays reserved until the account is removed. One-time secrets are removed as soon as they are seen.
+- **Changed on 2026-12-25:** A login alone does not restore a deleted account anymore. The owner opens a link in an email. See No. 43.
 
 ### 18. UUID version 7 for IDs
 
@@ -248,6 +250,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **How:** The password check always runs, also when there is no account, so the answer takes about the same time. One email can be tried 10 times in 15 minutes from one network (IP) address, and one address can try 100 times per hour. Correct logins count too. Every login gets a new session and a new CSRF token.
 - **Limits:** Someone with many network addresses gets more tries. A bot check or a second login step would help against that.
 - **Other options:** Say which part is wrong (easier for users, but anyone can test emails). Lock the account after some wrong tries (has the problem above).
+- **Changed on 2026-12-25:** Someone with the right password of a deleted account now learns that it was deleted, and gets a link to restore it. With a wrong password, the answer is still the same as always. See No. 43.
 
 ### 29. Forgotten passwords
 
@@ -382,12 +385,25 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** The user cannot jump to page 7. A list that the user can sort needs a cursor with the sorted field in it. We decide that with the first such list.
 - **Other options:** Page numbers (see above). The whole list at once (it gets slower with every entry).
 
+### 43. Delete and restore an account
+
+- **What:** A user can delete the account. It is closed at once, and all devices are logged out. For 30 days, the owner can restore it with everything in it. After that, we remove the data (see No. 17).
+- **The proof:** The user types the current password. Someone who only uses Google types the username, so nobody deletes an account by mistake. The username never replaces a password, because everyone can see it.
+- **The way back:** We always send an email with the button "Restore my account". The link works once, until the last day. Restoring needs one more click on our page, because some mail programs open every link by themselves. It does not log the user in.
+- **A new link:** People lose emails. So we send a new link when someone tries to use the deleted account: a login with the right password, Google, a forgotten password or a new sign-up. We send at most one per minute and 10 per day, and only the newest link works.
+- **Why one link for everyone:** It works in the same way with a password, with Google and with a forgotten password. It also helps when a stranger deleted the account, because the owner hears about it and can bring it back.
+- **Privacy:** The pages for a forgotten password and for sign-up look the same as for every other email. Only the inbox shows that there was an account.
+- **After a stolen account:** Someone can change the email first and then delete the account. Our email about that goes to the wrong person. So "Take your account back" (see No. 40) also restores the account.
+- **How:** The account gets the time of the deletion, and nothing else changes in it. Links to choose a password and to change the email stop working. Other modules ask `AccountService`, which does not find a deleted account. So shared links stop at once, and work again after a restore.
+- **Limits:** A user without a password and without a username cannot delete the account. In the app, this user first has to choose a username. Someone who can read the emails of the owner can bring the account back, in the same way as with a forgotten password (see No. 29). For 7 days after an email change, this is also true for the old inbox (see No. 40).
+- **Other options:** A login restores the account at once (a user who only wants to look would bring it back without wanting it, and it does not help with a forgotten password). Pause an account (one more state in every part of the app, and nobody has asked for it). Remove everything at once (no help after a mistake or a stolen password).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 43. Short title
+### 44. Short title
 
 - **What:**
 - **Why:**

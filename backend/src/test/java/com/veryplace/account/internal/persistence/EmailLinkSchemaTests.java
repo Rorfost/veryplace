@@ -21,7 +21,13 @@ import org.springframework.transaction.annotation.Transactional;
 @SpringBootTest
 @Transactional
 @ParameterizedClass
-@CsvSource({"email_verifications,", "password_resets,", "email_changes, new_email", "email_undos, old_email"})
+@CsvSource({
+    "email_verifications,",
+    "password_resets,",
+    "email_changes, new_email",
+    "email_undos, old_email",
+    "account_restores,"
+})
 class EmailLinkSchemaTests {
 
     @Parameter(0)

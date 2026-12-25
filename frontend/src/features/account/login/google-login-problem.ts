@@ -16,7 +16,8 @@ const messages: Record<GoogleLoginProblem, string> = {
         "There is already an account with this email. Log in with your password.",
     OTHER_GOOGLE_ACCOUNT:
         "The account with this email uses another Google account. Choose that one, or log in with your password.",
-    ACCOUNT_DELETED: "This account was deleted.",
+    ACCOUNT_DELETED:
+        "This account was deleted, but you can still restore it. Open the link that we sent to your email.",
     TOO_MANY_REQUESTS: "Too many tries. Wait a few minutes and try again.",
 };
 

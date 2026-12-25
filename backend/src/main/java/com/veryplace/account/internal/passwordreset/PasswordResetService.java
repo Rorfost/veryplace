@@ -1,5 +1,6 @@
 package com.veryplace.account.internal.passwordreset;
 
+import com.veryplace.account.internal.deletion.AccountRestoreService;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
 import com.veryplace.account.internal.persistence.EmailChangeRepository;
@@ -36,22 +37,28 @@ class PasswordResetService {
     private final EmailVerificationRepository verifications;
     private final EmailChangeRepository emailChanges;
     private final NewPasswords newPasswords;
+    private final AccountRestoreService restores;
     private final LoginSessions sessions;
     private final SecurityHistory history;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
 
     /**
-     * Sends a link, but only when there is an account with this email.
+     * Sends a link, but only when there is an account with this email. The owner of a deleted account gets a link to
+     * restore it, and can choose a new password after that.
      *
      * <p>Even the search runs in the background. Otherwise the time of the answer could show who has an account here.
      */
     @Async
     @Transactional
     public void requestLink(String email) {
-        accounts.findByEmail(email)
-                .filter(account -> !account.isDeleted())
-                .ifPresent(account -> events.publishEvent(new PasswordResetRequested(account.getId())));
+        accounts.findByEmail(email).ifPresent(account -> {
+            if (account.isDeleted()) {
+                restores.requestLink(account.getId());
+            } else {
+                events.publishEvent(new PasswordResetRequested(account.getId()));
+            }
+        });
     }
 
     @Transactional(readOnly = true)

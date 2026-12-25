@@ -34,7 +34,8 @@ class SecurityConfiguration {
         "/api/v1/auth/logout",
         "/api/v1/auth/forgot-password",
         "/api/v1/auth/reset-password",
-        "/api/v1/auth/undo-email-change"
+        "/api/v1/auth/undo-email-change",
+        "/api/v1/auth/restore-account"
     };
 
     /** The API sends only data, so a browser must not load or run anything from an answer. */

@@ -134,12 +134,11 @@ class PasswordResetControllerTests {
     @Test
     void givesTheSameAnswerWhenThereIsNoAccount() throws Exception {
         var unknown = "unknown-" + email;
-        change("deleted_at = now()");
 
         askForLink(unknown).andExpect(status().isAccepted()).andExpect(content().string(""));
         askForLink(email).andExpect(status().isAccepted()).andExpect(content().string(""));
 
-        emailsStayAt(0);
+        emailNumber(1);
         assertThat(emails.sentTo(unknown)).isEmpty();
     }
 

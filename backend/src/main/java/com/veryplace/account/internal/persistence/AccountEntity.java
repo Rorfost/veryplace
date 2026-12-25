@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.UUID;
@@ -28,6 +29,8 @@ import org.hibernate.annotations.UuidGenerator;
 // Only for Hibernate.
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class AccountEntity {
+
+    private static final Duration TIME_TO_RESTORE = Duration.ofDays(30);
 
     @Id
     @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
@@ -72,14 +75,32 @@ public class AccountEntity {
         return this.email.equals(cleanEmail(email));
     }
 
-    /** The owner can still restore the account for some time. */
+    /** The owner can still restore the account for some time. See {@link #canBeRestored}. */
     public boolean isDeleted() {
         return deletedAt != null;
+    }
+
+    public boolean canBeRestored() {
+        return isDeleted() && Instant.now().isBefore(getRestorableUntil());
+    }
+
+    /** Only for a deleted account. */
+    public Instant getRestorableUntil() {
+        return deletedAt.plus(TIME_TO_RESTORE);
     }
 
     /** Someone signed up with this email, but its owner has not confirmed it yet. */
     public boolean isWaitingForVerification() {
         return emailVerifiedAt == null && !isDeleted();
+    }
+
+    /** Hides the account, but keeps everything in it. */
+    public void delete() {
+        deletedAt = Instant.now();
+    }
+
+    public void restore() {
+        deletedAt = null;
     }
 
     public void rename(String name) {

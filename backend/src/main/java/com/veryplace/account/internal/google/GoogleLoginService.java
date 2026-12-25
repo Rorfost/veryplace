@@ -1,5 +1,6 @@
 package com.veryplace.account.internal.google;
 
+import com.veryplace.account.internal.deletion.AccountRestoreService;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
 import com.veryplace.account.internal.persistence.EmailVerificationRepository;
@@ -20,6 +21,7 @@ class GoogleLoginService {
 
     private final AccountRepository accounts;
     private final EmailVerificationRepository verifications;
+    private final AccountRestoreService restores;
     private final SecurityHistory history;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
@@ -30,26 +32,34 @@ class GoogleLoginService {
      * @throws GoogleLoginException when this person may not log in this way
      */
     public UUID findOrCreateAccount(GoogleUser user) {
+        AccountEntity account;
+
         try {
-            return findOrCreate(user);
+            account = findOrCreate(user);
         } catch (DataIntegrityViolationException exception) {
             // Another request with this email or Google ID was saved a moment ago. Now we can find that account.
-            return findOrCreate(user);
+            account = findOrCreate(user);
         }
+
+        // Only here, because an error inside the transaction would also stop the email.
+        if (account.isDeleted()) {
+            restores.requestLink(account.getId());
+            throw new GoogleLoginException(GoogleLoginProblem.ACCOUNT_DELETED);
+        }
+
+        return account.getId();
     }
 
-    private UUID findOrCreate(GoogleUser user) {
+    private AccountEntity findOrCreate(GoogleUser user) {
         return transaction.execute(_ -> {
             AccountEntity account =
                     accounts.findByGoogleId(user.id()).orElseGet(() -> connectAccountWithSameEmail(user));
 
-            if (account.isDeleted()) {
-                throw new GoogleLoginException(GoogleLoginProblem.ACCOUNT_DELETED);
+            if (!account.isDeleted()) {
+                history.record(account.getId(), SecurityEventKind.LOGGED_IN_WITH_GOOGLE);
             }
 
-            history.record(account.getId(), SecurityEventKind.LOGGED_IN_WITH_GOOGLE);
-
-            return account.getId();
+            return account;
         });
     }
 
@@ -66,12 +76,8 @@ class GoogleLoginService {
 
         AccountEntity account = existing.get();
 
-        if (account.isDeleted()) {
-            throw new GoogleLoginException(GoogleLoginProblem.ACCOUNT_DELETED);
-        }
-
-        // Another request of the same user connected it while we waited for the lock.
-        if (user.id().equals(account.getGoogleId())) {
+        // A deleted account does not change. Or another request of the same user connected this one a moment ago.
+        if (account.isDeleted() || user.id().equals(account.getGoogleId())) {
             return account;
         }
 

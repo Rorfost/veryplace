@@ -9,6 +9,7 @@ const INVALID_LINK: ApiError["code"][] = [
     "INVALID_RESET_LINK",
     "INVALID_EMAIL_CHANGE_LINK",
     "INVALID_UNDO_LINK",
+    "INVALID_RESTORE_LINK",
 ];
 
 export function isInvalidLink(error: ApiError | null) {

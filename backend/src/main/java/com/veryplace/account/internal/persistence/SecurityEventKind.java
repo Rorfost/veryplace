@@ -24,5 +24,8 @@ public enum SecurityEventKind {
 
     /** From now on, Google also opens this account. */
     GOOGLE_CONNECTED,
-    USERNAME_CHANGED
+    USERNAME_CHANGED,
+
+    ACCOUNT_DELETED,
+    ACCOUNT_RESTORED
 }

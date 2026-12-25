@@ -6,6 +6,8 @@ import {
     LogOutIcon,
     type LucideIcon,
     MailIcon,
+    RotateCcwIcon,
+    Trash2Icon,
 } from "lucide-react";
 import type { BlockColor } from "@/components/tile";
 import { toDeviceName } from "../device-name";
@@ -62,6 +64,16 @@ const LOOKS: Record<SecurityEvent["kind"], Look> = {
         ...CHANGE,
         Icon: AtSignIcon,
         text: "Changed the username",
+    },
+    ACCOUNT_DELETED: {
+        ...CHANGE,
+        Icon: Trash2Icon,
+        text: "Deleted the account",
+    },
+    ACCOUNT_RESTORED: {
+        ...CHANGE,
+        Icon: RotateCcwIcon,
+        text: "Restored the account",
     },
 };
 

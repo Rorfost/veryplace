@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile, the settings, the page with the security activity and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username, saving the theme, changing the password, changing the email, the list of devices and the security history, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, the security history, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile, the settings, the page with the security activity and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username, saving the theme, changing the password, changing the email, the list of devices, the security history, deleting and restoring an account, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, the security history, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -77,6 +77,7 @@ account/
     ├── emailchange/             a new email, and the way back for the owner of the old one
     ├── sessions/                the devices where the user is logged in
     ├── securityhistory/         the list of what happened with the security
+    ├── deletion/                delete the account, and restore it
     ├── google/                  login with Google, and its settings
     ├── profile/                 the account of the user who is logged in
     ├── username/                choose and change the username
@@ -105,7 +106,8 @@ Spring Modulith is a tool that checks the borders between modules. `ModuleBorder
 - Each module owns its tables. No other module may read them directly.
 - Two modules must not depend on each other in a circle.
 - Almost every module uses `account`, so `account` must not use them back. It may use only shared basics, such as errors and sending email. The code that sends email must not know about accounts: it gets an address and a message.
-- When other modules only need to react to a change, publish an event. For example: a user deletes their account, and each module removes its own data.
+- When other modules only need to react to a change, publish an event. For example: an account is removed for good, and each module removes its own data.
+- A deleted account stays for 30 days, and `AccountService` does not find it. Ask this service for the owner before you show something to other people, such as a shared link. Then the link stops at once, and works again when the owner restores the account.
 - Put only IDs in an event, never emails or private content. Events are saved in the `event_publication` table until they are handled. A failed event stays there. Automatic retry is **Planned**.
 - Send emails from an event too, so the user does not wait for them. If the email needs a secret code, create the code when the event is handled, so it is never saved in the event.
 - Expiry dates, passwords and open limits are written once, in `sharing`. Links, text and files all use the same rules.
@@ -127,6 +129,7 @@ Every address starts with `/api/v1`. There are two kinds. The rules for new addr
 | `POST /api/v1/auth/reset-password` | saves the new password |
 | `POST /api/v1/auth/confirm-email-change` | gives the account its new email, with the code from the link. The only action here that needs a login |
 | `POST /api/v1/auth/undo-email-change` | brings the old email back, with the code from the link and a new password |
+| `POST /api/v1/auth/restore-account` | brings a deleted account back, with the code from the link |
 | `GET /api/v1/auth/google` | opens the login page of Google |
 | `GET /api/v1/auth/google/callback` | Google sends the user back here |
 
@@ -143,6 +146,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `/api/v1/accounts/me/settings` | the settings of that user. `GET` reads them and `PATCH` changes only the ones you send. Today it is only the theme |
 | `PATCH /api/v1/accounts/me/password` | changes the password of that user and logs out all other devices |
 | `/api/v1/accounts/me/email-change` | a new email that is not confirmed yet. `GET` reads it, `POST` sends the link and `DELETE` cancels it |
+| `POST /api/v1/accounts/me/deletion` | deletes that account. The owner can restore it for 30 days |
 | `GET /api/v1/accounts/me/security-events` | what happened with the security of that account in the last 90 days, the newest first |
 | `/api/v1/sessions` | the devices where that user is logged in |
 | `DELETE /api/v1/sessions/{sessionId}` | logs out one device |

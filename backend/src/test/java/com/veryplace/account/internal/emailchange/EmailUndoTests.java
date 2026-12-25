@@ -4,6 +4,7 @@ import static com.veryplace.account.TestUsers.PASSWORD;
 import static com.veryplace.account.internal.emailchange.EmailChangeSteps.newAddress;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -12,6 +13,7 @@ import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.AccountTestConfiguration.FakeEmailSender;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -100,6 +102,28 @@ class EmailUndoTests {
                         .query(String.class)
                         .optional())
                 .isEqualTo(Optional.ofNullable(googleId));
+    }
+
+    // The email about the deletion went to the address of the other person, so this link must be enough.
+    @Test
+    void alsoRestoresAnAccountThatTheOtherPersonDeleted() throws Exception {
+        var token = steps.changeAndGetUndoToken(user, newEmail);
+        steps.send(post("/api/v1/accounts/me/deletion").with(user), Map.of("currentPassword", PASSWORD))
+                .andExpect(status().isOk());
+        await().untilAsserted(() -> assertThat(emails.sentTo(newEmail)).hasSize(2));
+        var linkOfTheOtherPerson =
+                EmailChangeSteps.tokenIn(emails.sentTo(newEmail).getLast());
+
+        steps.undo(token, NEW_PASSWORD).andExpect(status().isNoContent());
+
+        steps.logIn(user.email(), NEW_PASSWORD).andExpect(status().isNoContent());
+        steps.send(post("/api/v1/auth/restore-account"), Map.of("token", linkOfTheOtherPerson))
+                .andExpect(jsonPath("$.code").value("INVALID_RESTORE_LINK"));
+        assertThat(jdbc.sql("SELECT kind FROM security_events WHERE account_id = ? ORDER BY id")
+                        .param(user.id())
+                        .query(String.class)
+                        .list())
+                .containsSubsequence("ACCOUNT_DELETED", "EMAIL_CHANGE_UNDONE", "ACCOUNT_RESTORED");
     }
 
     @Test

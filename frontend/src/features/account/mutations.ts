@@ -81,6 +81,14 @@ export function useNewPasswordByLink(address: NewPasswordAddress) {
     );
 }
 
+/** Needs the code from the link in the email. It does not log the user in. */
+export function useRestoreAccount() {
+    return useMutation<void, ApiError, string>({
+        gcTime: FORGET_AT_ONCE,
+        mutationFn: (token) => api.post("/auth/restore-account", { token }),
+    });
+}
+
 /** Only this device stays logged in. It gets a new session. */
 export function useChangePassword() {
     const queryClient = useQueryClient();

@@ -151,9 +151,9 @@ class EmailVerificationControllerTests {
     }
 
     @Test
-    void sendsNothingForADeletedAccount() throws Exception {
+    void sendsNothingForAnAccountThatWasDeletedLongAgo() throws Exception {
         createConfirmedAccount();
-        deleteAccount();
+        deleteAccountLongAgo();
         var before = account();
 
         signUp("Raj", OTHER_PASSWORD).andExpect(content().string(""));
@@ -435,6 +435,13 @@ class EmailVerificationControllerTests {
 
     private void deleteAccount() {
         jdbc.sql("UPDATE accounts SET deleted_at = now() WHERE email = ?")
+                .param(email)
+                .update();
+    }
+
+    /** So long ago that the owner can no longer restore it. */
+    private void deleteAccountLongAgo() {
+        jdbc.sql("UPDATE accounts SET deleted_at = now() - interval '31 days' WHERE email = ?")
                 .param(email)
                 .update();
     }

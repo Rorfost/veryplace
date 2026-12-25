@@ -286,6 +286,9 @@ class GoogleLoginTests {
 
         assertThat(account(deletedEmail)).containsEntry("google_id", null);
         assertThat(historyOf(deletedEmail)).isEmpty();
+        await().untilAsserted(() -> assertThat(emails.sentTo(deletedEmail))
+                .singleElement()
+                .satisfies(message -> assertThat(message.subject()).isEqualTo("Restore your account")));
     }
 
     @Test
@@ -294,6 +297,9 @@ class GoogleLoginTests {
         delete(email);
 
         assertRefused(logIn(user()), "ACCOUNT_DELETED");
+
+        assertThat(historyOf(email)).containsExactly("LOGGED_IN_WITH_GOOGLE");
+        await().untilAsserted(() -> assertThat(emails.sentTo(email)).hasSize(1));
     }
 
     @Test

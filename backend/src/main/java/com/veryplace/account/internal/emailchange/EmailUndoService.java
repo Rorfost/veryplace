@@ -1,5 +1,6 @@
 package com.veryplace.account.internal.emailchange;
 
+import com.veryplace.account.internal.deletion.AccountRestoreService;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
 import com.veryplace.account.internal.persistence.EmailChangeRepository;
@@ -39,6 +40,7 @@ class EmailUndoService {
     private final EmailChangeRepository changes;
     private final PasswordResetRepository resets;
     private final EmailAddresses addresses;
+    private final AccountRestoreService restores;
     private final NewPasswords newPasswords;
     private final LoginSessions sessions;
     private final SecurityHistory history;
@@ -82,7 +84,6 @@ class EmailUndoService {
         }
     }
 
-    // Also for a deleted account, because the other person may have deleted it.
     private void takeBack(UUID accountId, byte[] tokenHash, String passwordHash) {
         AccountEntity account = accounts.findAndLockById(accountId).orElseThrow(InvalidUndoLinkException::new);
         // Look again after the lock, because another request may have used the link.
@@ -102,6 +103,12 @@ class EmailUndoService {
 
         sessions.endAll(accountId);
         history.record(accountId, SecurityEventKind.EMAIL_CHANGE_UNDONE);
+
+        // The other person may also have deleted the account. Our email about that went to the wrong address.
+        if (account.isDeleted()) {
+            restores.restore(account);
+        }
+
         events.publishEvent(new EmailChangeUndone(removedEmail));
     }
 

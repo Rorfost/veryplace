@@ -127,7 +127,8 @@ class LoginControllerTests {
 
         var deleted = UUID.randomUUID() + "@example.com";
         createAccount(deleted);
-        jdbc.sql("UPDATE accounts SET deleted_at = now() WHERE email = ?")
+        // Longer ago than the time to restore it. See AccountRestoreTests for the days before.
+        jdbc.sql("UPDATE accounts SET deleted_at = now() - interval '31 days' WHERE email = ?")
                 .param(deleted)
                 .update();
 

@@ -33,7 +33,6 @@ class SignUpEmails {
     @Async
     @TransactionalEventListener
     void on(SignUpRepeated event) {
-        // Finds no deleted accounts, so they get no email.
         accounts.findById(event.accountId())
                 .filter(account ->
                         rateLimiter.tryOnce(REPEATED_SIGN_UPS, account.id().toString()))

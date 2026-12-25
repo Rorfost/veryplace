@@ -1,5 +1,6 @@
 package com.veryplace.account.internal.signup;
 
+import com.veryplace.account.internal.deletion.AccountRestoreService;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
 import com.veryplace.account.internal.shared.NewPasswords;
@@ -17,6 +18,7 @@ class SignUpService {
 
     private final AccountRepository accounts;
     private final NewPasswords newPasswords;
+    private final AccountRestoreService restores;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
 
@@ -57,6 +59,8 @@ class SignUpService {
             // Nobody has proved that this email is theirs, so the newest sign-up wins.
             account.replaceSignUp(name, passwordHash);
             events.publishEvent(new EmailVerificationRequested(account.getId()));
+        } else if (account.isDeleted()) {
+            restores.requestLink(account.getId());
         } else {
             events.publishEvent(new SignUpRepeated(account.getId()));
         }

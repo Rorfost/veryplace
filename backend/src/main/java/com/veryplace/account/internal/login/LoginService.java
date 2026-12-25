@@ -1,5 +1,6 @@
 package com.veryplace.account.internal.login;
 
+import com.veryplace.account.internal.deletion.AccountRestoreService;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
 import java.util.Optional;
@@ -12,11 +13,13 @@ class LoginService {
 
     private final AccountRepository accounts;
     private final PasswordEncoder passwordEncoder;
+    private final AccountRestoreService restores;
     private final String hashOfNobody;
 
-    LoginService(AccountRepository accounts, PasswordEncoder passwordEncoder) {
+    LoginService(AccountRepository accounts, PasswordEncoder passwordEncoder, AccountRestoreService restores) {
         this.accounts = accounts;
         this.passwordEncoder = passwordEncoder;
+        this.restores = restores;
         this.hashOfNobody = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
@@ -27,26 +30,33 @@ class LoginService {
      * account here.
      */
     public UUID checkPassword(String email, String password) {
-        Optional<AccountEntity> account = accounts.findByEmail(email).filter(LoginService::hasPasswordLogin);
+        Optional<AccountEntity> found = accounts.findByEmail(email).filter(LoginService::hasPasswordLogin);
 
         // Always do this slow step. A faster answer would show that nobody has an account with this email.
-        String passwordHash = account.map(AccountEntity::getPasswordHash).orElse(hashOfNobody);
+        String passwordHash = found.map(AccountEntity::getPasswordHash).orElse(hashOfNobody);
         boolean isCorrect = passwordEncoder.matches(password, passwordHash);
 
-        if (account.isEmpty() || !isCorrect) {
+        if (found.isEmpty() || !isCorrect) {
             throw new WrongLoginException();
         }
 
-        // Only after the password. Otherwise this error would show that someone signed up with this email.
-        if (account.get().isWaitingForVerification()) {
+        AccountEntity account = found.get();
+
+        // These two only after the password. Otherwise they would show that someone has an account with this email.
+        if (account.isDeleted()) {
+            restores.requestLink(account.getId());
+            throw new AccountCanBeRestoredException();
+        }
+
+        if (account.isWaitingForVerification()) {
             throw new EmailNotConfirmedException();
         }
 
-        return account.get().getId();
+        return account.getId();
     }
 
-    /** False for a deleted account, and for people who only log in with Google. */
+    /** False for people who only log in with Google, and for a deleted account that nobody can restore anymore. */
     private static boolean hasPasswordLogin(AccountEntity account) {
-        return !account.isDeleted() && account.getPasswordHash() != null;
+        return account.getPasswordHash() != null && (!account.isDeleted() || account.canBeRestored());
     }
 }

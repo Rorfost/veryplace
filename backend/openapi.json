@@ -101,6 +101,81 @@
                 "summary": "Change the account of the user who is logged in"
             }
         },
+        "/api/v1/accounts/me/deletion": {
+            "post": {
+                "description": "Needs the current password, or the username when the account has no password. Logs out all devices and sends an email with a link to restore the account.",
+                "operationId": "deleteMyAccount",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DeleteAccountRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DeleteAccountResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED",
+                                                        "WRONG_CURRENT_PASSWORD",
+                                                        "WRONG_USERNAME"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nWRONG_CURRENT_PASSWORD: This is not your current password. Try again.\nWRONG_USERNAME: This is not your username. Try again."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/NO_PASSWORD"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Delete the account"
+            }
+        },
         "/api/v1/accounts/me/email-change": {
             "delete": {
                 "description": "The link stops working. The answer is the same when no change waits.",
@@ -792,6 +867,7 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
+                                                        "ACCOUNT_DELETED",
                                                         "EMAIL_NOT_CONFIRMED",
                                                         "FORBIDDEN"
                                                     ]
@@ -802,7 +878,7 @@
                                 }
                             }
                         },
-                        "description": "EMAIL_NOT_CONFIRMED: Confirm your email first. Open the link that we sent you, or ask for a new one.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this."
+                        "description": "ACCOUNT_DELETED: This account was deleted, but you can still restore it. Open the link that we sent to your email.\nEMAIL_NOT_CONFIRMED: Confirm your email first. Open the link that we sent you, or ask for a new one.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this."
                     },
                     "413": {
                         "$ref": "#/components/responses/REQUEST_TOO_LARGE"
@@ -955,6 +1031,67 @@
                     }
                 },
                 "summary": "Choose a new password"
+            }
+        },
+        "/api/v1/auth/restore-account": {
+            "post": {
+                "description": "Needs the code from the link. The user can log in again after this.",
+                "operationId": "restoreAccount",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RestoreAccountRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "INVALID_RESTORE_LINK",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_RESTORE_LINK: This link is no longer valid. Try to log in. If your account is still deleted, we send you a new link.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Restore a deleted account"
             }
         },
         "/api/v1/auth/signup": {
@@ -1612,6 +1749,33 @@
                     "token"
                 ]
             },
+            "DeleteAccountRequest": {
+                "type": "object",
+                "properties": {
+                    "currentPassword": {
+                        "type": "string",
+                        "description": "For an account with a password",
+                        "maxLength": 72
+                    },
+                    "username": {
+                        "type": "string",
+                        "description": "For an account without a password. The user types it, so nobody deletes an account by mistake",
+                        "maxLength": 100
+                    }
+                }
+            },
+            "DeleteAccountResponse": {
+                "type": "object",
+                "properties": {
+                    "restorableUntil": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "restorableUntil"
+                ]
+            },
             "EmailChangeResponse": {
                 "type": "object",
                 "properties": {
@@ -1692,6 +1856,7 @@
                         "type": "string",
                         "description": "A fixed name. Check this, never the text.",
                         "enum": [
+                            "ACCOUNT_DELETED",
                             "BAD_REQUEST",
                             "EMAIL_CHANGED_RECENTLY",
                             "EMAIL_NOT_CONFIRMED",
@@ -1700,6 +1865,7 @@
                             "INTERNAL_SERVER_ERROR",
                             "INVALID_EMAIL_CHANGE_LINK",
                             "INVALID_RESET_LINK",
+                            "INVALID_RESTORE_LINK",
                             "INVALID_UNDO_LINK",
                             "INVALID_VERIFICATION_LINK",
                             "LEAKED_PASSWORD",
@@ -1717,7 +1883,8 @@
                             "VALIDATION_FAILED",
                             "WRONG_CURRENT_PASSWORD",
                             "WRONG_LOGIN",
-                            "WRONG_PASSWORD"
+                            "WRONG_PASSWORD",
+                            "WRONG_USERNAME"
                         ]
                     },
                     "detail": {
@@ -1801,6 +1968,19 @@
                     "token"
                 ]
             },
+            "RestoreAccountRequest": {
+                "type": "object",
+                "properties": {
+                    "token": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "token"
+                ]
+            },
             "SecurityEventResponse": {
                 "type": "object",
                 "properties": {
@@ -1833,7 +2013,9 @@
                             "EMAIL_CHANGED",
                             "EMAIL_CHANGE_UNDONE",
                             "GOOGLE_CONNECTED",
-                            "USERNAME_CHANGED"
+                            "USERNAME_CHANGED",
+                            "ACCOUNT_DELETED",
+                            "ACCOUNT_RESTORED"
                         ]
                     },
                     "system": {
