@@ -40,6 +40,9 @@ public interface SharingService {
     /** Stops the item at once. The owner can turn it on again. */
     void turnOff(UUID accountId, UUID itemId);
 
+    /** Says what a visitor needs before {@link #open}. Refuses a closed item, and counts nothing. */
+    OpenRules look(UUID itemId);
+
     /** The other rules still count, so an expired item stays closed. */
     void turnOn(UUID accountId, UUID itemId);
 

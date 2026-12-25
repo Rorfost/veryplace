@@ -1,0 +1,243 @@
+import { render, screen } from "@testing-library/react";
+import userEvent, { type UserEvent } from "@testing-library/user-event";
+import { beforeEach, expect, test, vi } from "vitest";
+import { QueryProvider } from "@/components/query-provider";
+import { leaveTo } from "@/lib/fresh-page";
+import { fakeBackend } from "@/test/fake-backend";
+import { fillIn } from "@/test/fill-in";
+import type { FoundItem } from "./find-shared-item";
+import { SharedItemScreen } from "./shared-item-screen";
+
+vi.mock("@/lib/fresh-page");
+
+beforeEach(() => void vi.mocked(leaveTo).mockReset());
+
+const WEBSITE = "https://example.com/goa-trip?day=2";
+const withLimit = { needsPassword: false, hasOpenLimit: true, targetUrl: null };
+const withPassword = {
+    needsPassword: true,
+    hasOpenLimit: false,
+    targetUrl: null,
+};
+
+function openPage(item: FoundItem) {
+    render(<SharedItemScreen link={{ code: "k7m2xq9r" }} item={item} />, {
+        wrapper: QueryProvider,
+    });
+
+    return userEvent.setup();
+}
+
+const heading = (name: string) => screen.findByRole("heading", { name });
+const pressOpen = (user: UserEvent) =>
+    user.click(screen.getByRole("button", { name: "Open link" }));
+
+test("a link with a limit opens only after a click", async () => {
+    const requests = fakeBackend({ status: 200, body: { targetUrl: WEBSITE } });
+    const user = openPage(withLimit);
+
+    expect(await heading("This link is ready to open")).toBeVisible();
+    expect(screen.getByText(/limited number of times/)).toBeVisible();
+    expect(requests).toEqual([]);
+
+    await pressOpen(user);
+
+    // For a website that the browser saves as a file, this page stays open.
+    expect(await heading("The website opens now")).toHaveFocus();
+    expect(screen.getByRole("link", { name: "Open website" })).toHaveAttribute(
+        "href",
+        WEBSITE,
+    );
+    expect(leaveTo).toHaveBeenCalledExactlyOnceWith(WEBSITE);
+    expect(requests).toEqual([
+        { path: "/shared-items/k7m2xq9r/opens", body: {} },
+    ]);
+});
+
+test("a link with a name asks for the same name", async () => {
+    const requests = fakeBackend({ status: 200, body: { targetUrl: WEBSITE } });
+    render(
+        <SharedItemScreen
+            link={{ username: "raj", name: "my-trip" }}
+            item={withLimit}
+        />,
+        { wrapper: QueryProvider },
+    );
+
+    await pressOpen(userEvent.setup());
+
+    expect(await heading("The website opens now")).toBeVisible();
+    expect(requests[0].path).toBe("/shared-items/raj/my-trip/opens");
+});
+
+test("the button does not open the link twice", async () => {
+    const requests = fakeBackend("no answer yet");
+    const user = openPage(withLimit);
+
+    await pressOpen(user);
+    await pressOpen(user);
+
+    expect(requests).toHaveLength(1);
+});
+
+test("the right password opens the link", async () => {
+    const requests = fakeBackend({ status: 200, body: { targetUrl: WEBSITE } });
+    const user = openPage(withPassword);
+
+    expect(await heading("This link needs a password")).toBeVisible();
+    expect(screen.queryByText(/limited number of times/)).toBeNull();
+
+    await fillIn(user, "Password", "goa 2026");
+    await pressOpen(user);
+
+    expect(await heading("The website opens now")).toBeVisible();
+    expect(leaveTo).toHaveBeenCalledExactlyOnceWith(WEBSITE);
+    expect(requests).toEqual([
+        {
+            path: "/shared-items/k7m2xq9r/opens",
+            body: { password: "goa 2026" },
+        },
+    ]);
+});
+
+test("a password page also says that there is a limit", async () => {
+    openPage({ ...withPassword, hasOpenLimit: true });
+
+    expect(await heading("This link needs a password")).toBeVisible();
+    expect(screen.getByText(/limited number of times/)).toBeVisible();
+});
+
+test("an empty password sends nothing", async () => {
+    const requests = fakeBackend();
+    const user = openPage(withPassword);
+
+    await pressOpen(user);
+
+    expect(await screen.findByText("Enter the password.")).toBeVisible();
+    expect(screen.getByLabelText("Password")).toHaveFocus();
+    expect(requests).toEqual([]);
+});
+
+test("after a wrong password, the visitor can try again", async () => {
+    fakeBackend(
+        {
+            status: 400,
+            body: {
+                code: "WRONG_SHARE_PASSWORD",
+                detail: "This password is not correct.",
+            },
+        },
+        { status: 200, body: { targetUrl: WEBSITE } },
+    );
+    const user = openPage(withPassword);
+
+    await fillIn(user, "Password", "goa 2025");
+    await pressOpen(user);
+
+    expect(
+        await screen.findByText("This password is not correct."),
+    ).toBeVisible();
+    expect(screen.getByLabelText("Password")).toHaveFocus();
+    expect(leaveTo).not.toHaveBeenCalled();
+
+    await user.clear(screen.getByLabelText("Password"));
+    await fillIn(user, "Password", "goa 2026");
+    await pressOpen(user);
+
+    expect(await heading("The website opens now")).toBeVisible();
+});
+
+test("too many wrong passwords say how long to wait", async () => {
+    fakeBackend({
+        status: 429,
+        body: { code: "TOO_MANY_REQUESTS", detail: "Wait." },
+        headers: { "Retry-After": "80" },
+    });
+    const user = openPage(withPassword);
+
+    await fillIn(user, "Password", "goa 2025");
+    await pressOpen(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Too many tries. Try again in 2 minutes.",
+    );
+});
+
+test("without internet, the visitor can press the button again", async () => {
+    fakeBackend("no connection", {
+        status: 200,
+        body: { targetUrl: WEBSITE },
+    });
+    const user = openPage(withLimit);
+
+    await pressOpen(user);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+        /We could not reach VeryPlace/,
+    );
+
+    await pressOpen(user);
+    expect(await heading("The website opens now")).toBeVisible();
+});
+
+test("asks for a password that the owner just added", async () => {
+    fakeBackend(
+        {
+            status: 403,
+            body: { code: "SHARE_PASSWORD_NEEDED", detail: "Needs one." },
+        },
+        "no answer yet",
+    );
+    const user = openPage(withLimit);
+
+    await pressOpen(user);
+    expect(await heading("This link needs a password")).toHaveFocus();
+
+    await fillIn(user, "Password", "goa 2026");
+    await pressOpen(user);
+
+    // The form must stay while the answer is on its way.
+    expect(screen.getByLabelText("Password")).toHaveValue("goa 2026");
+});
+
+test.each([
+    ["SHARED_ITEM_TURNED_OFF", "This link is turned off"],
+    ["SHARED_ITEM_BLOCKED", "VeryPlace turned off this link"],
+    ["SHARED_ITEM_EXPIRED", "This link has expired"],
+    ["SHARED_ITEM_USED_UP", "This link is used up"],
+    ["SHARED_ITEM_NOT_FOUND", "This link does not exist"],
+] as const)("%s has its own message", async (code, title) => {
+    openPage({ problem: code });
+
+    expect(await heading(title)).toBeVisible();
+    expect(
+        screen.getByRole("link", { name: "Go to the home page" }),
+    ).toHaveAttribute("href", "/");
+    expect(screen.queryByRole("button", { name: "Open link" })).toBeNull();
+});
+
+test("a link that closes while the page is open says why", async () => {
+    fakeBackend({
+        status: 410,
+        body: { code: "SHARED_ITEM_USED_UP", detail: "Used up." },
+    });
+    const user = openPage(withLimit);
+
+    await pressOpen(user);
+
+    expect(await heading("This link is used up")).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Open link" })).toBeNull();
+});
+
+test.each([
+    ["TOO_MANY_REQUESTS", "Too many tries"],
+    ["SERVER_UNAVAILABLE", "VeryPlace is not available"],
+    ["INTERNAL_SERVER_ERROR", "VeryPlace is not available"],
+] as const)(
+    "after %s, the visitor can try again later",
+    async (code, title) => {
+        openPage({ problem: code });
+
+        expect(await heading(title)).toBeVisible();
+        expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+    },
+);

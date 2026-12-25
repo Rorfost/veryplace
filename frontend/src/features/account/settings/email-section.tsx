@@ -3,7 +3,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { toLongDate } from "@/lib/long-date";
-import { FreshVisit } from "../fresh-visit";
+import { FreshVisit } from "@/components/fresh-visit";
 import { useCancelEmailChange, useChangeEmail } from "../mutations";
 import { useEmailChange } from "../queries";
 import { useAccount } from "../session/login-watcher";

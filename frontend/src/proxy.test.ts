@@ -4,6 +4,7 @@ import { config, proxy } from "./proxy";
 
 afterEach(() => {
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
 });
 
 function openPage(headers?: HeadersInit) {
@@ -115,4 +116,68 @@ test("a visitor who opens a private page gets a real redirect", async () => {
     expect(response.headers.get("Location")).toBe(
         "https://veryplace.example/login?next=%2Fdashboard%3Ftag%3Da",
     );
+});
+
+/* ---- Shared links ---- */
+
+const WEBSITE = "https://example.com/goa-trip?day=2";
+
+function openSharedLink(answer: unknown, status = 200, headers?: HeadersInit) {
+    vi.stubGlobal("fetch", async () => Response.json(answer, { status }));
+
+    return proxy(
+        new NextRequest("https://veryplace.example/s/k7m2xq9r", { headers }),
+    );
+}
+
+test("a simple shared link goes to the website at once", async () => {
+    const response = await openSharedLink({
+        needsPassword: false,
+        hasOpenLimit: false,
+        targetUrl: WEBSITE,
+    });
+
+    // The browser must ask us every time, because the owner or VeryPlace can turn the link off.
+    expect(response.status).toBe(307);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(response.headers.get("Location")).toBe(WEBSITE);
+});
+
+test("tells the page what the visitor needs, also when the visitor sends something else", async () => {
+    const item = { needsPassword: true, hasOpenLimit: false, targetUrl: null };
+    const response = await openSharedLink(item, 200, {
+        "x-shared-item": '{"needsPassword":false}',
+    });
+
+    expect(response.headers.get("Location")).toBeNull();
+    expect(headerForThePage(response, "x-shared-item")).toBe(
+        JSON.stringify(item),
+    );
+    expect(policyOf(response).get("script-src")).toContain(
+        `'nonce-${headerForThePage(response, "x-nonce")}'`,
+    );
+});
+
+test("tells the page why a link is closed", async () => {
+    const response = await openSharedLink(
+        { code: "SHARED_ITEM_EXPIRED", detail: "This link has expired." },
+        410,
+    );
+
+    expect(headerForThePage(response, "x-shared-item")).toBe(
+        '{"problem":"SHARED_ITEM_EXPIRED"}',
+    );
+});
+
+test("a link that does not exist gets the page for unknown addresses", async () => {
+    const response = await openSharedLink(
+        { code: "SHARED_ITEM_NOT_FOUND", detail: "This link does not exist." },
+        404,
+    );
+
+    // No page has this address, so Next.js answers with the status 404.
+    expect(response.headers.get("x-middleware-rewrite")).toBe(
+        "https://veryplace.example/s",
+    );
+    expect(headerForThePage(response, "x-nonce")).not.toBeNull();
 });

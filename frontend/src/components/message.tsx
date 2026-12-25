@@ -43,7 +43,7 @@ export function Message({
                 {text}
             </p>
 
-            <div className="flex flex-wrap gap-3">{children}</div>
+            <div className="flex w-full flex-wrap gap-3">{children}</div>
         </div>
     );
 }

@@ -22,6 +22,11 @@ class SecurityConfiguration {
     /** Anyone can open these without a login. Every other address stays locked, also when we forget to add it here. */
     private static final String[] PUBLIC_ADDRESSES = {"/actuator/health/**", "/api/v1/csrf-token"};
 
+    /** Public only for GET. Visitors look at what other people shared. */
+    static final String[] PUBLIC_GET_ADDRESSES = {
+        "/api/v1/shared-items/{code}", "/api/v1/shared-items/{username}/{name}"
+    };
+
     /**
      * Public only for POST, such as signing up. The other methods of these addresses stay locked.
      *
@@ -37,7 +42,9 @@ class SecurityConfiguration {
         "/api/v1/auth/forgot-password",
         "/api/v1/auth/reset-password",
         "/api/v1/auth/undo-email-change",
-        "/api/v1/auth/restore-account"
+        "/api/v1/auth/restore-account",
+        "/api/v1/shared-items/{code}/opens",
+        "/api/v1/shared-items/{username}/{name}/opens"
     };
 
     /** The API sends only data, so a browser must not load or run anything from an answer. */
@@ -50,6 +57,7 @@ class SecurityConfiguration {
             requests.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
 
             requests.requestMatchers(PUBLIC_ADDRESSES).permitAll();
+            requests.requestMatchers(HttpMethod.GET, PUBLIC_GET_ADDRESSES).permitAll();
             requests.requestMatchers(HttpMethod.POST, PUBLIC_POST_ADDRESSES).permitAll();
             requests.anyRequest().authenticated();
         });

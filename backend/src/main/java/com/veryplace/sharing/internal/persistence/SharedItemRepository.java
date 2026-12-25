@@ -15,6 +15,10 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
 
     long countByAccountId(UUID accountId);
 
+    Optional<SharedItemEntity> findByCode(String code);
+
+    Optional<SharedItemEntity> findByAccountIdAndName(UUID accountId, String name);
+
     /** Lets only one transaction at a time add items for this account. The lock ends with the transaction. */
     @Query(
             value = "SELECT 1 FROM pg_advisory_xact_lock(hashtextextended('shared_items ' || :accountId, 0))",

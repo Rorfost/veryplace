@@ -63,6 +63,20 @@ class AccountServiceTests {
         assertThat(accounts.findUsername(id)).contains("raj_new");
     }
 
+    @Test
+    void findsTheOwnerOfTheCurrentAndOfAnOldUsername() {
+        var id = insertAccount();
+
+        jdbc.sql(
+                        "INSERT INTO usernames (username, account_id, replaced_at) VALUES ('raj_old', ?, now()), ('raj_new', ?, NULL)")
+                .params(id, id)
+                .update();
+
+        assertThat(accounts.findIdByUsername("raj_new")).contains(id);
+        assertThat(accounts.findIdByUsername("raj_old")).contains(id);
+        assertThat(accounts.findIdByUsername("someone")).isEmpty();
+    }
+
     private UUID insertAccount() {
         return jdbc.sql("INSERT INTO accounts (email, name) VALUES ('raj@example.com', 'Raj') RETURNING id")
                 .query(UUID.class)

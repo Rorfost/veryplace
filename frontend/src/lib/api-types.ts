@@ -484,6 +484,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shared-items/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Look at a shared item, with its code
+         * @description Needs no login. A link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. Every other link says only what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait.
+         */
+        get: operations["lookWithCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-items/{code}/opens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open a shared item, with its code
+         * @description Needs no login. Checks the password, counts one open and gives back the page behind the link. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.
+         */
+        post: operations["openWithCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-items/{username}/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Look at a shared item, with its own name
+         * @description Needs no login. A link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. Every other link says only what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait. An old username of the owner works too.
+         */
+        get: operations["lookWithName"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-items/{username}/{name}/opens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open a shared item, with its own name
+         * @description Needs no login. Checks the password, counts one open and gives back the page behind the link. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.
+         */
+        post: operations["openWithName"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/username-availability": {
         parameters: {
             query?: never;
@@ -591,12 +671,18 @@ export interface components {
             keepLoggedIn?: boolean;
             password: string;
         };
+        OpenRequest: {
+            password?: string;
+        };
+        OpenedItemResponse: {
+            targetUrl: string;
+        };
         Problem: {
             /**
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_DELETED" | "BAD_REQUEST" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FORBIDDEN" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SESSION_NOT_FOUND" | "SHARE_NAME_TAKEN" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_USERNAME";
+            code: "ACCOUNT_DELETED" | "BAD_REQUEST" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FORBIDDEN" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -662,6 +748,11 @@ export interface components {
         SettingsResponse: {
             /** @enum {string|null} */
             theme: "light" | "dark" | null;
+        };
+        SharedItemResponse: {
+            hasOpenLimit: boolean;
+            needsPassword: boolean;
+            targetUrl: string | null;
         };
         SignUpRequest: {
             /**
@@ -773,6 +864,18 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "SESSION_NOT_FOUND";
+                };
+            };
+        };
+        /** @description SHARED_ITEM_NOT_FOUND: This link does not exist. Check that you have the complete address. */
+        SHARED_ITEM_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "SHARED_ITEM_NOT_FOUND";
                 };
             };
         };
@@ -1885,6 +1988,252 @@ export interface operations {
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["FORBIDDEN"];
             404: components["responses"]["SESSION_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    lookWithCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedItemResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    openWithCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenedItemResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             *     WRONG_SHARE_PASSWORD: This password is not correct. Check it and try again.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED" | "VALIDATION_FAILED" | "WRONG_SHARE_PASSWORD";
+                    };
+                };
+            };
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARE_PASSWORD_NEEDED: This link needs a password.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARE_PASSWORD_NEEDED";
+                    };
+                };
+            };
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    lookWithName: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedItemResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    openWithName: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenedItemResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             *     WRONG_SHARE_PASSWORD: This password is not correct. Check it and try again.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED" | "VALIDATION_FAILED" | "WRONG_SHARE_PASSWORD";
+                    };
+                };
+            };
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARE_PASSWORD_NEEDED: This link needs a password.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARE_PASSWORD_NEEDED";
+                    };
+                };
+            };
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };

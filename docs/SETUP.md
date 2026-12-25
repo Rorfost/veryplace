@@ -196,7 +196,7 @@ The rate limits need the real address of every user. Check these on the chosen h
 1. Nobody can reach the backend directly, only through the frontend.
 2. The host adds the user's address at the end of the `X-Forwarded-For` header, or replaces the header.
 3. Set `FORWARD_HEADERS_STRATEGY=native`.
-4. Send a request with a false `X-Forwarded-For` header and check that the limits still count your real address.
+4. Send a request with a false `X-Forwarded-For` header and check that the limits still count your real address. Do this for the API and for a shared link (`/s/...`), because they reach the backend in two different ways.
 
 ## Stop or Reset
 

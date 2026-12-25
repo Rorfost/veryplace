@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** Short links. */
 @Service
 @RequiredArgsConstructor
-class LinkService {
+public class LinkService {
 
     private final TargetUrls targetUrls;
     private final SharingService sharing;
@@ -39,5 +39,10 @@ class LinkService {
                 request.password() != null,
                 request.maxOpens(),
                 item.createdAt());
+    }
+
+    /** Call {@link SharingService#open} before, because it checks if the visitor may see this. */
+    public String findTargetUrl(UUID itemId) {
+        return links.findById(itemId).orElseThrow().getTargetUrl();
     }
 }

@@ -11,7 +11,7 @@ import { showServerError } from "@/lib/form-errors";
 import { AuthFrame } from "./auth-frame";
 import { FormHeading } from "./form-heading";
 import { FormError } from "./form-parts";
-import { FreshVisit } from "./fresh-visit";
+import { FreshVisit } from "@/components/fresh-visit";
 import { isInvalidLink } from "./link-problem";
 import { type NewPasswordAddress, useNewPasswordByLink } from "./mutations";
 import { NewPasswordField } from "./new-password-field";

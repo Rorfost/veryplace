@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FreshVisit } from "@/features/account/fresh-visit";
+import { FreshVisit } from "@/components/fresh-visit";
 import { ForgotPasswordScreen } from "@/features/account/password-reset/forgot-password-screen";
 
 export const metadata: Metadata = {

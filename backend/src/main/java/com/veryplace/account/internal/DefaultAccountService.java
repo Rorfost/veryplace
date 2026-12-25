@@ -31,4 +31,10 @@ class DefaultAccountService implements AccountService {
     public Optional<String> findUsername(UUID accountId) {
         return usernames.findCurrent(accountId).map(UsernameEntity::getUsername);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<UUID> findIdByUsername(String username) {
+        return usernames.findById(username).map(UsernameEntity::getAccountId);
+    }
 }

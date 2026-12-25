@@ -120,6 +120,7 @@ A shared item is something that a user shares: a link, a text, a secret or a fil
 |---|---|
 | `checkLimits` | stops a user who shares too much. Call it before every `share`, and before a transaction starts |
 | `share` | saves the rules and the name, and gives back an ID and the link. The content keeps the ID |
+| `look` | says if a visitor needs a password or a click. Refuses a closed item, and counts nothing |
 | `open` | checks all rules and counts one open. Call it before you show any part of the content |
 | `turnOff`, `turnOn` | only for the owner |
 | `block`, `unblock` | only for an admin. The owner cannot undo a block |
@@ -133,7 +134,7 @@ All kinds count together for these limits:
 | An account in its first 24 hours | 20 items. Only what is really saved counts | 429 `NEW_ACCOUNT_LIMIT` |
 | Every account | 100 tries in one hour and 500 in one day | 429 `TOO_MANY_REQUESTS` |
 
-`open` checks the rules in this order. The visitor gets the first error that fits:
+`open` checks the rules in this order, and `look` only the first five. The visitor gets the first error that fits:
 
 | Rule | Error |
 |---|---|
@@ -192,12 +193,39 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `GET /api/v1/username-availability?username=raj` | says if a username is free |
 | `POST /api/v1/links` | creates a short link for that user. The answer has the address to share, such as `https://veryplace.example/s/k7m2xq9r`, or `/s/raj/my-trip` with a name |
 
+Two things are open to everyone who has a link, without a login. They are only for visitors, and never show anything about the owner:
+
+| Address | What it is |
+|---|---|
+| `GET /api/v1/shared-items/{code}` or `/{username}/{name}` | what the visitor needs: a password, a click or nothing. If it is nothing, the link opens with this request |
+| `POST /api/v1/shared-items/{code}/opens` or `/{username}/{name}/opens` | opens the link, with the password if it needs one |
+
 The rest is **Planned**:
 
 | Address | What it is |
 |---|---|
 | `/api/v1/notes`, `/tasks`, `/bookmarks`, `/files` | the data of the user |
 | `GET /api/v1/links`, `/api/v1/links/{linkId}` | the short links of the user |
+
+### Opening a Shared Link
+
+Visitors need no login. They open `/s/k7m2xq9r` or `/s/raj/my-trip`, and capital letters are fine.
+
+| The link | What happens |
+|---|---|
+| Has no password and no limit | `proxy.ts` sends the visitor to the website at once, with the status 307 |
+| Has a limit | A page with the button "Open link". Only the button counts an open |
+| Has a password | A page that asks for the password. The page never contains the address of the website or anything about the owner |
+| Does not exist | The page for unknown addresses, with the status 404 |
+| Is closed, or the visitor must wait | A page that says why, with the status 200. Next.js starts to send a page before it knows more. The API answers with the right status |
+
+1. `findSharedItem` in `features/sharing/visitor` runs inside `proxy.ts`. It asks the backend one time, before the page starts.
+2. The proxy gives the answer to the page in the header `x-shared-item`. It always writes this header itself, so a visitor cannot send a false one.
+3. The button and the password form send a `POST`. The answer has the address of the website, and the browser goes there. The Back button skips our page.
+
+In the backend, `VisitorController` in `sharing/internal/visitors` is the only code that a visitor can reach. After 100 links that do not exist in 10 minutes, `SharedItemFinder` refuses every link for this network address, also the right ones. So nobody can search for links by guessing.
+
+The proxy also passes on the header `X-Forwarded-For`. Otherwise the backend would see only the address of our own frontend, and all visitors would share one limit.
 
 ## Frontend
 
@@ -214,17 +242,17 @@ frontend/src/
 ├── lib/              theme, API client and helpers
 ├── styles/           brand colors and movement
 ├── test/             helpers for tests
-└── proxy.ts          runs before every page: sets the rule for scripts, opens the login page
+└── proxy.ts          runs before every page: sets the rule for scripts, opens the login page and shared links
 ```
 
-Today `app/` has `(public)` with the home page, `(auth)` with the pages of an account, `(app)` with the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. The other pages of `(app)`, `(admin)` and the page for shared links are **Planned**. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page and shared links, `(auth)` with the pages of an account, `(app)` with the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
 
 ### Data from the API
 
 - The backend and the frontend share one **API contract**. A backend test makes `backend/openapi.json` from the code, and `lib/api-types.ts` is made from that file. `make api` updates both.
 - `lib/api-client.ts` sends every request. TypeScript checks the address and the fields with these types. It adds the CSRF token and turns every error into one `ApiError` with a message for the user.
 - Use it inside `useQuery` and `useMutation` from TanStack Query. They keep the loading, error and saved data for the screen.
-- It works only in the browser. Pages on the server load no private data, with one exception: who is logged in (see the next part).
+- It works only in the browser. Pages on the server load no private data, with two exceptions: who is logged in (see the next part), and what a visitor needs for a [shared link](#opening-a-shared-link).
 
 ### Pages that need a login
 
@@ -325,7 +353,7 @@ Login works with email and password, and with Google. The rest is **Planned** to
 | Headers | No caching, no showing in frames, no guessing of file types |
 | Too many requests | Each module sets its own limits with `RateLimiter`. The numbers are in PostgreSQL, so all copies of the backend share them |
 | Large requests | JSON can have up to 1 MB |
-| Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. There is no address yet to open, turn off or block something |
+| Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. Visitors can open links, with a limit for those who guess. There is no address yet to turn off or block something |
 | Security history | Logins and changes such as a new password are saved for 90 days, for the owner of the account. No IP address and no wrong logins |
 | Scripts on our pages | Only our own scripts run, and pages load nothing from other websites (`frontend/src/proxy.ts`) |
 | Address of the user | The address of the connection. Behind a host, `FORWARD_HEADERS_STRATEGY=native` reads it from the proxy |

@@ -3,7 +3,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { EmailAddress, FormError } from "../form-parts";
-import { FreshVisit } from "../fresh-visit";
+import { FreshVisit } from "@/components/fresh-visit";
 import { useForgotPassword } from "../mutations";
 import { useAccount } from "../session/login-watcher";
 import {

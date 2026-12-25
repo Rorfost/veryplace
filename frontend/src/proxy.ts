@@ -1,5 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { findRedirect } from "@/features/account/session/page-redirect";
+import {
+    FOUND_ITEM_HEADER,
+    findSharedItem,
+    type FoundItem,
+} from "@/features/sharing/visitor/find-shared-item";
 
 /**
  * Tells the browser what a page may load and run. Every visit gets a new random code (a "nonce"),
@@ -30,12 +35,30 @@ function contentSecurityPolicy(nonce: string) {
     ].join("; ");
 }
 
+function isUnknown(item: FoundItem | undefined) {
+    return (
+        item !== undefined &&
+        "problem" in item &&
+        item.problem === "SHARED_ITEM_NOT_FOUND"
+    );
+}
+
 /** Next.js runs this before it makes a page. */
 export async function proxy(request: NextRequest) {
     const otherPage = await findRedirect(request);
 
     if (otherPage) {
         return NextResponse.redirect(new URL(otherPage, request.url));
+    }
+
+    const sharedItem = await findSharedItem(request);
+
+    if (sharedItem && "targetUrl" in sharedItem && sharedItem.targetUrl) {
+        // Only for this visit. The browser must ask again, because the link can be turned off.
+        return NextResponse.redirect(sharedItem.targetUrl, {
+            status: 307,
+            headers: { "Cache-Control": "no-store" },
+        });
     }
 
     const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
@@ -48,7 +71,17 @@ export async function proxy(request: NextRequest) {
     headers.set("x-page", request.nextUrl.pathname + request.nextUrl.search);
     headers.set("Content-Security-Policy", policy);
 
-    const response = NextResponse.next({ request: { headers } });
+    if (sharedItem) {
+        headers.set(FOUND_ITEM_HEADER, JSON.stringify(sharedItem));
+    }
+
+    const response = isUnknown(sharedItem)
+        ? // No page has the address "/s", so Next.js shows "not-found.tsx" with the status 404.
+          NextResponse.rewrite(new URL("/s", request.url), {
+              request: { headers },
+          })
+        : NextResponse.next({ request: { headers } });
+
     response.headers.set("Content-Security-Policy", policy);
 
     return response;

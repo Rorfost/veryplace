@@ -4,9 +4,9 @@ import com.veryplace.common.ApiException;
 import org.springframework.http.HttpStatus;
 
 /** Also for the item of another user, when someone wants to change it. */
-class SharedItemNotFoundException extends ApiException {
+public class SharedItemNotFoundException extends ApiException {
 
-    SharedItemNotFoundException() {
+    public SharedItemNotFoundException() {
         super(
                 HttpStatus.NOT_FOUND,
                 "SHARED_ITEM_NOT_FOUND",

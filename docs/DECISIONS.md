@@ -61,8 +61,9 @@ This file lists our important choices, in short form.
 | 47 | Which addresses a short link accepts | Accepted |
 | 48 | Own names for links | Accepted |
 | 49 | Stop spam and harmful links | Accepted |
+| 50 | How a shared link opens | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 49 were made on 2026-12-25.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 50 were made on 2026-12-25.
 
 ## Accepted
 
@@ -427,7 +428,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **How:** `SharingService` in the `sharing` module saves the rules and opens an item. Other modules, such as `files`, use this service and never look at the rules themselves.
 - **End date:** The owner can choose one between 1 minute and 10 years from now. The limit finds typing mistakes, such as 2062 instead of 2026. Without a date, the item has no end. An expired item stays until its owner deletes it, and it keeps its name. So an old link never suddenly opens something else.
 - **What counts as one open:** Every time that someone really gets to see the content, also when it is the same person or the owner. A limit is optional, between 1 and 1,000,000. Other services for links and files count like this too, and the number is always exact. Refused visitors and wrong passwords do not count.
-- **Previews do not count (planned):** Chat apps open links by themselves to show a preview, and people reload pages. So an item with a limit first shows a page with a button. Only the button counts, never the page.
+- **Previews do not count:** Chat apps open links by themselves to show a preview, and people reload pages. So an item with a limit first shows a page with a button. Only the button counts, never the page.
 - **The last open:** The database checks the rules and counts the open in one step. So when two people use the last open at the same moment, only one gets in. An open counts before the content is sent, so nobody gets one too many.
 - **Passwords:** At least 6 characters, as for accounts. We do not refuse leaked ones, because people choose a simple password to tell their friends. We save only a hash, so nobody can read the password again, and the owner can only choose a new one. Visitors type it every time. Before that, they learn nothing about the content.
 - **Wrong passwords:** They do not use up an open. Otherwise a stranger could use up a link by guessing. One visitor has 10 wrong tries in 15 minutes for each item, and all visitors together have 100 in one hour. So trying all numbers with 6 digits would take more than a year. Right passwords do not count. A stranger can use up the 100 tries to block an item, but only for a short time.
@@ -483,12 +484,23 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits of this decision:** We block something only after somebody finds it. The report form, the admin page and a check of new addresses against a list of bad websites are still missing. All three must be ready before public sharing opens.
 - **Other options:** Delete a bad item (nobody could undo a mistake, and the proof would be gone). Block the whole account at once (one mistake would stop all links of a good user). A limit for each kind (one user could share four times as much).
 
+### 50. How a shared link opens
+
+- **What:** A link without a password and without a limit goes to the website at once. Every other link first shows a page of ours, with a button or a field for the password.
+- **Why:** Most people only want to see the website, so an extra page would be in their way. But an open that uses something up needs a click, because chat apps open links by themselves to show a preview.
+- **A temporary redirect (307), never a permanent one:** Browsers remember a permanent redirect and do not ask us again. Then a link that is turned off, expired or blocked would still open for some people.
+- **The page says nothing about the website or the owner:** The address of the website is the content that the password protects. The preview in a chat app says only "Shared link". Search engines do not list these pages.
+- **How:** The proxy of the frontend asks the backend before the page starts. So the redirect is fast and works without JavaScript.
+- **Guessing links:** After 100 links that do not exist in 10 minutes, one network address must wait. Links that exist do not count. The number is high because many people can share one address, for example in a college.
+- **Limits:** The page of a closed link has the status 200 and not 410, because Next.js starts to send a page before it knows more. A preview of a chat app counts as an open when the link has no limit. The number of opens is then a little too high, but nobody loses anything. When someone guesses a lot, the other people in the same network must wait too.
+- **Other options:** Always show a page with the address of the website first (safer, but one more click for every link). The backend sends the redirect itself (then the pages for passwords and errors would live in two places).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 50. Short title
+### 51. Short title
 
 - **What:**
 - **Why:**

@@ -48,7 +48,12 @@ class OwnershipTests {
             "POST /api/v1/auth/forgot-password",
             "POST /api/v1/auth/reset-password",
             "POST /api/v1/auth/undo-email-change",
-            "POST /api/v1/auth/restore-account");
+            "POST /api/v1/auth/restore-account",
+            // Visitors open what other people shared.
+            "GET /api/v1/shared-items/{code}",
+            "GET /api/v1/shared-items/{username}/{name}",
+            "POST /api/v1/shared-items/{code}/opens",
+            "POST /api/v1/shared-items/{username}/{name}/opens");
 
     @Autowired
     MockMvc mvc;

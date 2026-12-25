@@ -10,7 +10,7 @@ import { showServerError } from "@/lib/form-errors";
 import { AuthFrame } from "../auth-frame";
 import { FormHeading } from "../form-heading";
 import { textLink } from "../form-parts";
-import { FreshVisit } from "../fresh-visit";
+import { FreshVisit } from "@/components/fresh-visit";
 import { isInvalidLink } from "../link-problem";
 import { useConfirmEmail } from "../mutations";
 import { confirmEmailSchema, type ConfirmEmailValues } from "../schemas";

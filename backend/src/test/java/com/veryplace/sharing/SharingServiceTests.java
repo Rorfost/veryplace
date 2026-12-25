@@ -367,6 +367,28 @@ class SharingServiceTests {
         assertThat(open(item, NO_PASSWORD)).isEqualTo(TURNED_OFF);
     }
 
+    // Before the first open
+
+    @Test
+    void lookingSaysWhatAVisitorNeedsAndCountsNothing() {
+        assertThat(sharing.look(share(null, NO_PASSWORD, null))).isEqualTo(new OpenRules(false, false));
+        assertThat(sharing.look(share(null, PASSWORD, null))).isEqualTo(new OpenRules(true, false));
+
+        var item = share(null, NO_PASSWORD, 1);
+
+        assertThat(sharing.look(item)).isEqualTo(new OpenRules(false, true));
+        assertThat(openCountOf(item)).isZero();
+    }
+
+    @Test
+    void lookingAtAClosedItemSaysWhy() {
+        var item = share(null, PASSWORD, null);
+        sharing.turnOff(owner, item);
+
+        assertRefused(TURNED_OFF, () -> sharing.look(item));
+        assertRefused(NOT_FOUND, () -> sharing.look(UUID.randomUUID()));
+    }
+
     // VeryPlace blocks an item
 
     @Test

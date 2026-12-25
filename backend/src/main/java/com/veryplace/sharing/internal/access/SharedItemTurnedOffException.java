@@ -4,7 +4,7 @@ import com.veryplace.common.ApiException;
 import org.springframework.http.HttpStatus;
 
 /** Also when the owner deleted the account. Visitors must not learn that. */
-class SharedItemTurnedOffException extends ApiException {
+public class SharedItemTurnedOffException extends ApiException {
 
     SharedItemTurnedOffException() {
         super(

@@ -11,4 +11,11 @@ public interface AccountService {
 
     /** The current username. Empty until the user chooses one. */
     Optional<String> findUsername(UUID accountId);
+
+    /**
+     * Whose username this is, or was. Also finds a deleted account, so ask {@link #findById} before you show something.
+     *
+     * @param username in small letters
+     */
+    Optional<UUID> findIdByUsername(String username);
 }

@@ -3,6 +3,7 @@ package com.veryplace.sharing.internal.access;
 import com.veryplace.account.AccountService;
 import com.veryplace.sharing.AccessRules;
 import com.veryplace.sharing.BlockReason;
+import com.veryplace.sharing.OpenRules;
 import com.veryplace.sharing.SharedItem;
 import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharingService;
@@ -68,6 +69,15 @@ class DefaultSharingService implements SharingService {
                 new SharedItemEntity(accountId, kind, code, name, rules.expiresAt(), passwordHash, rules.maxOpens()));
 
         return new SharedItem(item.getId(), path, item.getCreatedAt());
+    }
+
+    @Override
+    public OpenRules look(UUID itemId) {
+        SharedItemEntity item = find(itemId);
+
+        refuseClosedItem(item);
+
+        return new OpenRules(item.getPasswordHash() != null, item.getMaxOpens() != null);
     }
 
     @Override

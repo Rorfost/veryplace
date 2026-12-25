@@ -1520,6 +1520,426 @@
                 "summary": "Log out one device"
             }
         },
+        "/api/v1/shared-items/{code}": {
+            "get": {
+                "description": "Needs no login. A link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. Every other link says only what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait.",
+                "operationId": "lookWithCode",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "code",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SharedItemResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/SHARED_ITEM_NOT_FOUND"
+                    },
+                    "410": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_EXPIRED",
+                                                        "SHARED_ITEM_TURNED_OFF",
+                                                        "SHARED_ITEM_USED_UP"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Look at a shared item, with its code"
+            }
+        },
+        "/api/v1/shared-items/{code}/opens": {
+            "post": {
+                "description": "Needs no login. Checks the password, counts one open and gives back the page behind the link. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.",
+                "operationId": "openWithCode",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "code",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OpenRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OpenedItemResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED",
+                                                        "VALIDATION_FAILED",
+                                                        "WRONG_SHARE_PASSWORD"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nWRONG_SHARE_PASSWORD: This password is not correct. Check it and try again."
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "SHARE_PASSWORD_NEEDED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nSHARE_PASSWORD_NEEDED: This link needs a password."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/SHARED_ITEM_NOT_FOUND"
+                    },
+                    "410": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_EXPIRED",
+                                                        "SHARED_ITEM_TURNED_OFF",
+                                                        "SHARED_ITEM_USED_UP"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Open a shared item, with its code"
+            }
+        },
+        "/api/v1/shared-items/{username}/{name}": {
+            "get": {
+                "description": "Needs no login. A link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. Every other link says only what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait. An old username of the owner works too.",
+                "operationId": "lookWithName",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "username",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SharedItemResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/SHARED_ITEM_NOT_FOUND"
+                    },
+                    "410": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_EXPIRED",
+                                                        "SHARED_ITEM_TURNED_OFF",
+                                                        "SHARED_ITEM_USED_UP"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Look at a shared item, with its own name"
+            }
+        },
+        "/api/v1/shared-items/{username}/{name}/opens": {
+            "post": {
+                "description": "Needs no login. Checks the password, counts one open and gives back the page behind the link. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.",
+                "operationId": "openWithName",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "username",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OpenRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OpenedItemResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED",
+                                                        "VALIDATION_FAILED",
+                                                        "WRONG_SHARE_PASSWORD"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nWRONG_SHARE_PASSWORD: This password is not correct. Check it and try again."
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "SHARE_PASSWORD_NEEDED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nSHARE_PASSWORD_NEEDED: This link needs a password."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/SHARED_ITEM_NOT_FOUND"
+                    },
+                    "410": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_EXPIRED",
+                                                        "SHARED_ITEM_TURNED_OFF",
+                                                        "SHARED_ITEM_USED_UP"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Open a shared item, with its own name"
+            }
+        },
         "/api/v1/username-availability": {
             "get": {
                 "description": "Does not say why a username is not free. The own username of the user counts as free.",
@@ -1714,6 +2134,31 @@
                     }
                 },
                 "description": "SESSION_NOT_FOUND: This device is already logged out."
+            },
+            "SHARED_ITEM_NOT_FOUND": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "SHARED_ITEM_NOT_FOUND"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "SHARED_ITEM_NOT_FOUND: This link does not exist. Check that you have the complete address."
             },
             "SHARE_NAME_TAKEN": {
                 "content": {
@@ -2085,6 +2530,26 @@
                     "password"
                 ]
             },
+            "OpenRequest": {
+                "type": "object",
+                "properties": {
+                    "password": {
+                        "type": "string",
+                        "maxLength": 72
+                    }
+                }
+            },
+            "OpenedItemResponse": {
+                "type": "object",
+                "properties": {
+                    "targetUrl": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "targetUrl"
+                ]
+            },
             "Problem": {
                 "type": "object",
                 "properties": {
@@ -2118,7 +2583,13 @@
                             "SAME_EMAIL",
                             "SAME_PASSWORD",
                             "SESSION_NOT_FOUND",
+                            "SHARED_ITEM_BLOCKED",
+                            "SHARED_ITEM_EXPIRED",
+                            "SHARED_ITEM_NOT_FOUND",
+                            "SHARED_ITEM_TURNED_OFF",
+                            "SHARED_ITEM_USED_UP",
                             "SHARE_NAME_TAKEN",
+                            "SHARE_PASSWORD_NEEDED",
                             "TOO_MANY_REQUESTS",
                             "UNAUTHORIZED",
                             "USERNAME_CHANGED_RECENTLY",
@@ -2128,6 +2599,7 @@
                             "WRONG_CURRENT_PASSWORD",
                             "WRONG_LOGIN",
                             "WRONG_PASSWORD",
+                            "WRONG_SHARE_PASSWORD",
                             "WRONG_USERNAME"
                         ]
                     },
@@ -2354,6 +2826,28 @@
                 },
                 "required": [
                     "theme"
+                ]
+            },
+            "SharedItemResponse": {
+                "type": "object",
+                "properties": {
+                    "hasOpenLimit": {
+                        "type": "boolean"
+                    },
+                    "needsPassword": {
+                        "type": "boolean"
+                    },
+                    "targetUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "hasOpenLimit",
+                    "needsPassword",
+                    "targetUrl"
                 ]
             },
             "SignUpRequest": {

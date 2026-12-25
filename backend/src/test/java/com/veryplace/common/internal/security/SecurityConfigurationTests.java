@@ -177,6 +177,8 @@ class SecurityConfigurationTests {
 
         assertThat(SecurityConfiguration.PUBLIC_POST_ADDRESSES)
                 .allSatisfy(address -> assertThat(addresses.get(address)).containsKey("post"));
+        assertThat(SecurityConfiguration.PUBLIC_GET_ADDRESSES)
+                .allSatisfy(address -> assertThat(addresses.get(address)).containsKey("get"));
     }
 
     @Test

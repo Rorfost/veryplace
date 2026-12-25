@@ -1,0 +1,124 @@
+package com.veryplace.sharing.internal.visitors;
+
+import com.veryplace.common.ApiErrors;
+import com.veryplace.common.ClientAddress;
+import com.veryplace.common.TooManyRequestsException;
+import com.veryplace.sharing.internal.access.SharePasswordNeededException;
+import com.veryplace.sharing.internal.access.SharedItemBlockedException;
+import com.veryplace.sharing.internal.access.SharedItemExpiredException;
+import com.veryplace.sharing.internal.access.SharedItemNotFoundException;
+import com.veryplace.sharing.internal.access.SharedItemTurnedOffException;
+import com.veryplace.sharing.internal.access.SharedItemUsedUpException;
+import com.veryplace.sharing.internal.access.WrongSharePasswordException;
+import com.veryplace.sharing.internal.persistence.SharedItemEntity;
+import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * What people see who got a link. Nobody needs a login here, so never show anything about the owner.
+ *
+ * <p>These addresses are only for visitors. The owner works with "/links" and the other things.
+ */
+@RestController
+@RequestMapping("/api/v1/shared-items")
+@RequiredArgsConstructor
+class VisitorController {
+
+    private static final String LOOK_DESCRIPTION =
+            "Needs no login. A link without a password and without a limit opens at once: targetUrl is the page, and this"
+                    + " counts as one open. Every other link says only what the visitor needs, and nothing counts. Capital"
+                    + " letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait.";
+
+    private static final String OPEN_DESCRIPTION =
+            "Needs no login. Checks the password, counts one open and gives back the page behind the link. A wrong"
+                    + " password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.";
+
+    private final SharedItemFinder items;
+    private final VisitorService visitors;
+
+    @Operation(summary = "Look at a shared item, with its code", description = LOOK_DESCRIPTION)
+    @ApiErrors({
+        SharedItemNotFoundException.class,
+        SharedItemBlockedException.class,
+        SharedItemTurnedOffException.class,
+        SharedItemExpiredException.class,
+        SharedItemUsedUpException.class,
+        TooManyRequestsException.class
+    })
+    @GetMapping("/{code}")
+    SharedItemResponse lookWithCode(@PathVariable String code, HttpServletRequest request) {
+        String visitorAddress = ClientAddress.of(request);
+
+        return visitors.look(items.findByCode(code, visitorAddress), visitorAddress);
+    }
+
+    @Operation(
+            summary = "Look at a shared item, with its own name",
+            description = LOOK_DESCRIPTION + " An old username of the owner works too.")
+    @ApiErrors({
+        SharedItemNotFoundException.class,
+        SharedItemBlockedException.class,
+        SharedItemTurnedOffException.class,
+        SharedItemExpiredException.class,
+        SharedItemUsedUpException.class,
+        TooManyRequestsException.class
+    })
+    @GetMapping("/{username}/{name}")
+    SharedItemResponse lookWithName(
+            @PathVariable String username, @PathVariable String name, HttpServletRequest request) {
+        String visitorAddress = ClientAddress.of(request);
+
+        return visitors.look(items.findByName(username, name, visitorAddress), visitorAddress);
+    }
+
+    @Operation(summary = "Open a shared item, with its code", description = OPEN_DESCRIPTION)
+    @ApiErrors({
+        SharedItemNotFoundException.class,
+        SharedItemBlockedException.class,
+        SharedItemTurnedOffException.class,
+        SharedItemExpiredException.class,
+        SharedItemUsedUpException.class,
+        SharePasswordNeededException.class,
+        WrongSharePasswordException.class,
+        TooManyRequestsException.class
+    })
+    @PostMapping("/{code}/opens")
+    OpenedItemResponse openWithCode(
+            @PathVariable String code, @Valid @RequestBody OpenRequest body, HttpServletRequest request) {
+        String visitorAddress = ClientAddress.of(request);
+        SharedItemEntity item = items.findByCode(code, visitorAddress);
+
+        return visitors.open(item, body.password(), visitorAddress);
+    }
+
+    @Operation(summary = "Open a shared item, with its own name", description = OPEN_DESCRIPTION)
+    @ApiErrors({
+        SharedItemNotFoundException.class,
+        SharedItemBlockedException.class,
+        SharedItemTurnedOffException.class,
+        SharedItemExpiredException.class,
+        SharedItemUsedUpException.class,
+        SharePasswordNeededException.class,
+        WrongSharePasswordException.class,
+        TooManyRequestsException.class
+    })
+    @PostMapping("/{username}/{name}/opens")
+    OpenedItemResponse openWithName(
+            @PathVariable String username,
+            @PathVariable String name,
+            @Valid @RequestBody OpenRequest body,
+            HttpServletRequest request) {
+        String visitorAddress = ClientAddress.of(request);
+        SharedItemEntity item = items.findByName(username, name, visitorAddress);
+
+        return visitors.open(item, body.password(), visitorAddress);
+    }
+}

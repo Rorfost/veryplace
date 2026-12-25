@@ -3,7 +3,7 @@ package com.veryplace.sharing.internal.access;
 import com.veryplace.common.ApiException;
 import org.springframework.http.HttpStatus;
 
-class SharedItemUsedUpException extends ApiException {
+public class SharedItemUsedUpException extends ApiException {
 
     SharedItemUsedUpException() {
         super(
