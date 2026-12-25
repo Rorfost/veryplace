@@ -12,6 +12,9 @@ export const ACCOUNT_KEY = ["accounts", "me"];
 /** More about the username of that user: a suggestion, the old one and the next change. */
 export const USERNAME_KEY = [...ACCOUNT_KEY, "username"];
 
+/** A new email of that user that is not confirmed yet, and when the next change is possible. */
+export const EMAIL_CHANGE_KEY = [...ACCOUNT_KEY, "email-change"];
+
 /** What that user chose in the settings. */
 export const SETTINGS_KEY = [...ACCOUNT_KEY, "settings"];
 

@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile, the settings and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username, saving the theme, changing the password and the list of devices, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile, the settings and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username, saving the theme, changing the password, changing the email and the list of devices, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -73,6 +73,9 @@ account/
     ├── verification/            confirm the email, send a new link
     ├── login/                   login with a password, logout
     ├── passwordreset/           forgotten password
+    ├── passwordchange/          a new password in the settings
+    ├── emailchange/             a new email, and the way back for the owner of the old one
+    ├── sessions/                the devices where the user is logged in
     ├── google/                  login with Google, and its settings
     ├── profile/                 the account of the user who is logged in
     ├── username/                choose and change the username
@@ -121,6 +124,8 @@ Every address starts with `/api/v1`. There are two kinds. The rules for new addr
 | `POST /api/v1/auth/logout` | logs out on this browser |
 | `POST /api/v1/auth/forgot-password` | sends a link to choose a new password |
 | `POST /api/v1/auth/reset-password` | saves the new password |
+| `POST /api/v1/auth/confirm-email-change` | gives the account its new email, with the code from the link. The only action here that needs a login |
+| `POST /api/v1/auth/undo-email-change` | brings the old email back, with the code from the link and a new password |
 | `GET /api/v1/auth/google` | opens the login page of Google |
 | `GET /api/v1/auth/google/callback` | Google sends the user back here |
 
@@ -136,6 +141,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `/api/v1/accounts/me/username` | the username of that user. `GET` also gives a suggestion before the first choice, and `PATCH` chooses or changes it |
 | `/api/v1/accounts/me/settings` | the settings of that user. `GET` reads them and `PATCH` changes only the ones you send. Today it is only the theme |
 | `PATCH /api/v1/accounts/me/password` | changes the password of that user and logs out all other devices |
+| `/api/v1/accounts/me/email-change` | a new email that is not confirmed yet. `GET` reads it, `POST` sends the link and `DELETE` cancels it |
 | `/api/v1/sessions` | the devices where that user is logged in |
 | `DELETE /api/v1/sessions/{sessionId}` | logs out one device |
 | `DELETE /api/v1/sessions/others` | logs out all other devices |
@@ -190,6 +196,7 @@ Every page in `app/(app)` needs a login. The code for this is in `features/accou
 - **The server decides.** `PrivatePages` asks the backend who the user is, before it sends anything of the page. This is only for the user. The backend still checks every request by itself.
 - **Every page can trust that the user has a username.** `UsernameGate` shows the step to choose one in place of the page, and the address stays the same. This is not a security check. The backend works without a username too.
 - **`proxy.ts` is only faster.** It opens the login page before the private page starts, when there is no login cookie. It also skips the login page for a user who is logged in.
+- **The code of a link in an email comes after `#`.** Browsers never send this part to a server, and they keep it when the server sends them to the login page. The login page gives it to the next page. Only a redirect of `proxy.ts` keeps it, so on `/confirm-new-email` the proxy also asks the backend about the login.
 - **The browser keeps looking.** `LoginWatcher` asks again when the user comes back to the tab, and when any request gets the answer that the login has ended.
 - **After a login and a logout, the browser loads the page completely.** Next.js and TanStack Query keep pages and data in memory, and the next user must not see them.
 - **Only our own pages open after a login.** `pageAfterLogin` checks the address, and the backend gives it back only to our login page.
@@ -235,7 +242,7 @@ When a page cannot open, the user sees a `Message` in its place:
 
 ### Pages stay in memory
 
-When the user opens another page, Next.js hides the old one and keeps it, so going back is fast. What the user typed also stays there. A page that must start again, such as login, is inside `FreshVisit`.
+When the user opens another page, Next.js hides the old one and keeps it, so going back is fast. What the user typed also stays there. A page or form that must start again, such as the login or a form with a password, is inside `FreshVisit`.
 
 ## File Storage (Planned)
 

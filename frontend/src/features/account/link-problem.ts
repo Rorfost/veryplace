@@ -4,11 +4,17 @@ import type { ApiError } from "@/lib/api-client";
  * The link from the email is old, used or not complete. The backend says the same for all of them,
  * except for a code that is too long.
  */
+const INVALID_LINK: ApiError["code"][] = [
+    "INVALID_VERIFICATION_LINK",
+    "INVALID_RESET_LINK",
+    "INVALID_EMAIL_CHANGE_LINK",
+    "INVALID_UNDO_LINK",
+];
+
 export function isInvalidLink(error: ApiError | null) {
     return (
         error !== null &&
-        (error.code === "INVALID_VERIFICATION_LINK" ||
-            error.code === "INVALID_RESET_LINK" ||
+        (INVALID_LINK.includes(error.code) ||
             error.fieldErrors.some(({ field }) => field === "token"))
     );
 }

@@ -1,6 +1,4 @@
-"use client";
-
-import { useEffect, useRef } from "react";
+import { MainHeading } from "@/components/main-heading";
 
 type FormHeadingProps = {
     title: string;
@@ -11,23 +9,14 @@ type FormHeadingProps = {
 
 /** The heading above a form of an account, with a short text below it. */
 export function FormHeading({ title, takesFocus, children }: FormHeadingProps) {
-    const heading = useRef<HTMLHeadingElement>(null);
-
-    useEffect(() => {
-        if (takesFocus) {
-            heading.current?.focus();
-        }
-    }, [takesFocus]);
-
     return (
         <div className="mb-7">
-            <h1
-                ref={heading}
-                tabIndex={takesFocus ? -1 : undefined}
-                className="font-display text-3xl font-bold tracking-tight outline-none"
+            <MainHeading
+                takesFocus={takesFocus}
+                className="text-3xl tracking-tight"
             >
                 {title}
-            </h1>
+            </MainHeading>
             <p className="mt-2 text-pretty text-muted-foreground">{children}</p>
         </div>
     );

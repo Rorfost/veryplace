@@ -6,7 +6,7 @@ import { QueryProvider } from "@/components/query-provider";
 import { api } from "@/lib/api-client";
 import { openFreshPage, reloadPage } from "@/lib/fresh-page";
 import { fakeBackend } from "@/test/fake-backend";
-import { tellOtherTabsAboutLogout } from "./logout-signal";
+import { openAnotherTab } from "@/test/open-another-tab";
 import { LoginWatcher, useAccount } from "./login-watcher";
 
 vi.mock("@/lib/fresh-page");
@@ -192,7 +192,7 @@ test("the data of the last user disappears when someone else has logged in", asy
 test("a logout in another tab closes this page too", async () => {
     openPage();
 
-    tellOtherTabsAboutLogout();
+    (await openAnotherTab()).tellOtherTabsAboutLogout();
 
     await waitFor(() => expect(openFreshPage).toHaveBeenCalledWith("/login"));
 });

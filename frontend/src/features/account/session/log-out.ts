@@ -5,7 +5,7 @@ import { openFreshPage } from "@/lib/fresh-page";
 import { tellOtherTabsAboutLogout } from "./logout-signal";
 
 /** Logs out in all tabs of this browser and opens the login page. */
-export function useLogOut() {
+export function useLogOut(loginPage = "/login") {
     const request = useMutation<void, ApiError>({
         mutationFn: () => api.post("/auth/logout"),
     });
@@ -21,7 +21,7 @@ export function useLogOut() {
         request.mutate(undefined, {
             onSuccess: () => {
                 tellOtherTabsAboutLogout();
-                openFreshPage("/login");
+                openFreshPage(loginPage);
             },
             onError: (error) =>
                 toast.add({

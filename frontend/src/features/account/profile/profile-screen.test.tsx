@@ -61,6 +61,9 @@ test("shows the name and the email of the user", () => {
     expect(screen.getByRole("heading", { name: "Profile" })).toBeVisible();
     expect(name).toHaveValue("Asha");
     expect(screen.getByText("asha@example.com")).toBeVisible();
+    expect(
+        screen.getByRole("link", { name: "Change it in the settings" }),
+    ).toHaveAttribute("href", "/settings");
 });
 
 test("saves a new name and shows it everywhere", async () => {

@@ -262,7 +262,7 @@ Never put private data, the wrong value or internal details in an error message.
 - A page file with the name `page.dev.tsx` exists only while you develop. It is never part of the real site.
 - Handle every state: loading, empty, error, success and disabled.
 - For a short wait, use `LoadingIndicator` or the loading state of a button. When a task can take more than a few seconds and we know how much is done, such as an upload, use `Progress` with the percentage. Never show a made-up percentage.
-- Use `PasswordInput` for every password, so the user can show it.
+- Use `PasswordInput` for every password, so the user can show it. Put a page or form with a password inside `FreshVisit`, because Next.js keeps what the user typed after they leave.
 - Use `ButtonLink` to open a page and `Button` to do something.
 - Make every screen work on mobile, tablet and desktop.
 - Make every screen work with a keyboard and a screen reader. Never put `outline-none` next to `focus-visible:outline-2`, because it hides the focus.
@@ -279,6 +279,8 @@ Never put private data, the wrong value or internal details in an error message.
 - Add every new setting to `backend/.env.example` or `frontend/.env.example`, with the value for development and for production.
 - Save passwords only as a hash (a one-way code that cannot be turned back).
 - Check every new password with `@ValidPassword` and `NewPasswords`, which also looks for leaked passwords.
+- Before a change that could lock the owner out, such as a new email, ask for the current password and check it with `CurrentPasswords`. All these changes share one limit for wrong tries.
+- A new password stops all links that wait: delete the email change and the password reset of the account in the same transaction.
 - Check every email address with `@ValidEmail`, and every name of a user with `@ValidName`.
 - A record prints all its fields. If it holds a password or another secret, write a `toString()` that leaves it out.
 - Do not trust any input: text, links, file names or file types.

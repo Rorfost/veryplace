@@ -1,3 +1,4 @@
+import { Activity } from "react";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
@@ -22,8 +23,17 @@ const device = (id: string, browser: string, current: boolean) => ({
     current,
 });
 
-test("after a new password, only this device is in the list", async () => {
+const nothingWaits = {
+    status: 200,
+    body: { newEmail: null, nextChangeAt: null },
+};
+
+test("after a new password, only this device is in the list and no email waits", async () => {
     fakeBackend(
+        {
+            status: 200,
+            body: { newEmail: "new@example.com", nextChangeAt: null },
+        },
         {
             status: 200,
             body: [device("1", "Chrome", true), device("2", "Firefox", false)],
@@ -31,6 +41,7 @@ test("after a new password, only this device is in the list", async () => {
         { status: 204 },
         // This device has a new login, so its ID is new too.
         { status: 200, body: [device("3", "Chrome", true)] },
+        nothingWaits,
     );
     const user = userEvent.setup();
 
@@ -44,6 +55,7 @@ test("after a new password, only this device is in the list", async () => {
     expect(
         await within(devices).findByText("Firefox on Windows"),
     ).toBeVisible();
+    expect(screen.getByText("Waiting for new@example.com")).toBeVisible();
 
     const password = screen.getByRole("region", { name: "Password" });
     const changePassword = () =>
@@ -58,4 +70,39 @@ test("after a new password, only this device is in the list", async () => {
         expect(within(devices).getAllByRole("listitem")).toHaveLength(1),
     );
     expect(within(devices).getByText("This device")).toBeVisible();
+    expect(
+        await screen.findByRole("button", { name: "Change email" }),
+    ).toBeVisible();
 });
+
+test.each(["Change email", "Change password"])(
+    "a typed password is gone after leaving the page (%s)",
+    async (form) => {
+        const devices = { status: 200, body: [device("1", "Chrome", true)] };
+        fakeBackend(nothingWaits, devices, nothingWaits, devices);
+        const user = userEvent.setup();
+
+        // This is how Next.js hides a page and shows it again.
+        const page = (mode: "visible" | "hidden") => (
+            <LoginWatcher account={asha}>
+                <Activity mode={mode}>
+                    <SettingsScreen />
+                </Activity>
+            </LoginWatcher>
+        );
+
+        const { rerender } = render(page("visible"), {
+            wrapper: QueryProvider,
+        });
+        await user.click(screen.getByRole("button", { name: form }));
+        await user.type(screen.getByLabelText("Current password"), "my secret");
+
+        rerender(page("hidden"));
+        rerender(page("visible"));
+
+        expect(screen.getByRole("button", { name: form })).toBeVisible();
+        expect(
+            screen.queryByLabelText("Current password"),
+        ).not.toBeInTheDocument();
+    },
+);

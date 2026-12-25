@@ -57,10 +57,19 @@ public class AccountEntity {
 
     /** The password hash is empty for people who only log in with Google. */
     public AccountEntity(String email, String name, String passwordHash) {
-        // The database accepts only lowercase emails.
-        this.email = email.strip().toLowerCase(Locale.ROOT);
+        this.email = cleanEmail(email);
         this.name = name;
         this.passwordHash = passwordHash;
+    }
+
+    /** The database accepts only lowercase emails. */
+    static String cleanEmail(String email) {
+        return email.strip().toLowerCase(Locale.ROOT);
+    }
+
+    /** Accepts any letter case. */
+    public boolean hasEmail(String email) {
+        return this.email.equals(cleanEmail(email));
     }
 
     /** The owner can still restore the account for some time. */
@@ -108,6 +117,22 @@ public class AccountEntity {
         replaceSignUp(name, null);
         verifyEmail();
         connectGoogle(googleId);
+    }
+
+    /** Only for a user who opened the link in the new inbox, so the new email is confirmed. */
+    public void changeEmail(String newEmail) {
+        email = cleanEmail(newEmail);
+        verifyEmail();
+    }
+
+    /**
+     * Only for someone who opened the link in the old inbox. Another person may have changed the email, so the logins of
+     * that person must not work any more.
+     */
+    public void undoEmailChange(EmailUndoEntity undo, String passwordHash) {
+        changeEmail(undo.getOldEmail());
+        this.googleId = undo.getOldGoogleId();
+        this.passwordHash = passwordHash;
     }
 
     /** Only for a user who knows the current password. */

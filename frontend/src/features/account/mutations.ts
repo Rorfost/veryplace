@@ -3,17 +3,20 @@ import { api, type ApiError } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
 import {
     ACCOUNT_KEY,
+    EMAIL_CHANGE_KEY,
     SESSIONS_KEY,
     SETTINGS_KEY,
     USERNAME_KEY,
 } from "@/lib/query-client";
 import { markThemeAsSaved, type Theme } from "@/lib/theme";
 import {
+    type EmailChange,
     type Settings,
     usernameCheckKey,
     type UsernameDetails,
 } from "./queries";
 import type {
+    ChangeEmailValues,
     ChangePasswordValues,
     ConfirmEmailValues,
     LoginValues,
@@ -64,12 +67,16 @@ export function useForgotPassword() {
     });
 }
 
+/** The addresses that save a new password for someone with a link from an email. */
+export type NewPasswordAddress =
+    "/auth/reset-password" | "/auth/undo-email-change";
+
 /** Needs the code from the link in the email. It logs the user out on all devices. */
-export function useResetPassword() {
+export function useNewPasswordByLink(address: NewPasswordAddress) {
     return useMutation<void, ApiError, ResetPasswordValues & { token: string }>(
         {
             gcTime: FORGET_AT_ONCE,
-            mutationFn: (values) => api.post("/auth/reset-password", values),
+            mutationFn: (values) => api.post(address, values),
         },
     );
 }
@@ -83,6 +90,59 @@ export function useChangePassword() {
         mutationFn: (values) => api.patch("/accounts/me/password", values),
         onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey: SESSIONS_KEY });
+            // A new password also cancels a new email that waits.
+            void queryClient.invalidateQueries({ queryKey: EMAIL_CHANGE_KEY });
+        },
+    });
+}
+
+/** Sends a link to the new email. The answer is the same when another account already uses it. */
+export function useChangeEmail() {
+    const queryClient = useQueryClient();
+
+    return useMutation<EmailChange, ApiError, ChangeEmailValues>({
+        gcTime: FORGET_AT_ONCE,
+        mutationFn: (values) => api.post("/accounts/me/email-change", values),
+
+        onSuccess: async (change) => {
+            await queryClient.cancelQueries({ queryKey: EMAIL_CHANGE_KEY });
+            queryClient.setQueryData(EMAIL_CHANGE_KEY, change);
+        },
+
+        onError: async (error) => {
+            // The user changed it on another device.
+            if (error.code === "EMAIL_CHANGED_RECENTLY") {
+                await queryClient.invalidateQueries({ queryKey: ACCOUNT_KEY });
+            }
+        },
+    });
+}
+
+export function useCancelEmailChange() {
+    const queryClient = useQueryClient();
+
+    return useMutation<void, ApiError>({
+        mutationFn: () => api.delete("/accounts/me/email-change"),
+        onSuccess: async () => {
+            await queryClient.cancelQueries({ queryKey: EMAIL_CHANGE_KEY });
+            queryClient.setQueryData<EmailChange>(EMAIL_CHANGE_KEY, {
+                newEmail: null,
+                nextChangeAt: null,
+            });
+        },
+    });
+}
+
+/** Needs the code from the link in the email, and a login to the account that asked for it. */
+export function useConfirmNewEmail() {
+    const queryClient = useQueryClient();
+
+    return useMutation<void, ApiError, string>({
+        gcTime: FORGET_AT_ONCE,
+        mutationFn: (token) =>
+            api.post("/auth/confirm-email-change", { token }),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: ACCOUNT_KEY });
         },
     });
 }

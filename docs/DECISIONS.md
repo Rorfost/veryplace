@@ -51,8 +51,9 @@ This file lists our important choices, in short form.
 | 37 | Usernames | Accepted |
 | 38 | Settings belong to the account | Accepted |
 | 39 | Change the password and see the devices | Accepted |
+| 40 | Change the email address | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decision 39 was made on 2026-12-25.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 and 40 were made on 2026-12-25.
 
 ## Accepted
 
@@ -346,12 +347,25 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** A login from before this change shows as "Unknown device" until the next login. Safari on an iPad often says that it is a Mac.
 - **Other options:** Log out this device too (safe, but annoying, and the user just typed the current password). A library that knows every browser (much more than we need). Show the IP address (most people cannot use it).
 
+### 40. Change the email address
+
+- **What:** In the settings, a user types a new email and the current password. We send a link to the new address. The old address works until the user opens the link and confirms with one click. All devices stay logged in.
+- **The way back:** We tell the old address about the change. That email has the button "Take your account back". It works for 7 days. The owner chooses a new password, the account gets the old address back, and everyone else is logged out.
+- **Why:** Someone who changes the email of another person's account owns it from then on, because the link for a forgotten password goes to the new address. The password stops a stranger at an open laptop. The way back helps when the stranger knows the password too.
+- **How:** Both links work once, and the database holds only a hash of their codes. The link to the new address works for 24 hours, and only in a browser that is logged in to the same account. After a typing mistake, a stranger gets this link and can do nothing with it. A new password cancels a change that waits.
+- **Used addresses:** The user sees the same answer when another account has the address. Only its owner learns it, by email. A sign-up with this address that nobody has confirmed is deleted when the user confirms the change.
+- **Once in 7 days:** After a change, the email cannot change again for 7 days. Otherwise a second change would replace the way back. After "Take your account back", the owner can change it at once.
+- **Only Google:** A user without a password chooses one first (see No. 39). Google still opens the same account after the change, because we recognize it by its ID. The way back also restores the Google login from before.
+- **Limits of requests:** One link per minute to the same address and 10 per day for each account. Wrong passwords count together with the ones from the password change: 10 tries in 15 minutes.
+- **Limits:** Someone who can still read the old inbox can take the account back for 7 days, even if the user changed the email because of this person. We tell the new address when it happens. The old address is free after the change. If someone makes a new account with it, the way back is closed. A login with Google in between loses the code of the link, so the user opens the link again.
+- **Other options:** Change it at once and only send a message (a typing mistake locks the user out). A link that also works without a login (after a typing mistake, a stranger could confirm it). Only a message to the old address, without a way back (the owner would have to write to us).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 40. Short title
+### 41. Short title
 
 - **What:**
 - **Why:**

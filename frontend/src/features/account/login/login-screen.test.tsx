@@ -77,6 +77,21 @@ test("after the login, the page opens that the user wanted at first", async () =
     );
 });
 
+test("the code of a link in an email stays for the page after the login", async () => {
+    window.history.replaceState(null, "", "/login#token=code-1");
+    fakeBackend({ status: 204 });
+    const user = openPage({ nextPage: Promise.resolve("/confirm-new-email") });
+
+    await logIn(user);
+
+    await waitFor(() =>
+        expect(openFreshPage).toHaveBeenCalledWith(
+            "/confirm-new-email#token=code-1",
+        ),
+    );
+    window.history.replaceState(null, "", "/");
+});
+
 test("mistakes show at once, without a request", async () => {
     const requests = fakeBackend();
     const user = openPage();

@@ -101,6 +101,146 @@
                 "summary": "Change the account of the user who is logged in"
             }
         },
+        "/api/v1/accounts/me/email-change": {
+            "delete": {
+                "description": "The link stops working. The answer is the same when no change waits.",
+                "operationId": "cancelMyEmailChange",
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Cancel the change of the email"
+            },
+            "get": {
+                "description": "Also says when the next change is possible.",
+                "operationId": "showMyEmailChange",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EmailChangeResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show the new email that waits for confirmation"
+            },
+            "post": {
+                "description": "Needs the current password, and sends a link to the new address. The old one stays until the user opens the link. The answer is the same when another account uses the new address.",
+                "operationId": "changeMyEmail",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangeEmailRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EmailChangeResponse"
+                                }
+                            }
+                        },
+                        "description": "Accepted"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "SAME_EMAIL",
+                                                        "VALIDATION_FAILED",
+                                                        "WRONG_CURRENT_PASSWORD"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nSAME_EMAIL: This is already your email. Enter a different one.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nWRONG_CURRENT_PASSWORD: This is not your current password. Try again."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "409": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "EMAIL_CHANGED_RECENTLY",
+                                                        "NO_PASSWORD"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "EMAIL_CHANGED_RECENTLY: You can change your email only once every 7 days.\nNO_PASSWORD: You have no password yet. We can send you a link to choose one."
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Ask for a new email"
+            }
+        },
         "/api/v1/accounts/me/password": {
             "patch": {
                 "description": "Needs the current password. Logs out all other devices and gives this one a new session.",
@@ -377,6 +517,93 @@
                     }
                 },
                 "summary": "Choose or change the username"
+            }
+        },
+        "/api/v1/auth/confirm-email-change": {
+            "post": {
+                "description": "Needs the code from the link, and a login to the account that asked for the change.",
+                "operationId": "confirmEmailChange",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ConfirmEmailChangeRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "INVALID_EMAIL_CHANGE_LINK",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_EMAIL_CHANGE_LINK: This link is no longer valid. Change your email again in the settings.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "LINK_OF_ANOTHER_ACCOUNT"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nLINK_OF_ANOTHER_ACCOUNT: This link belongs to another account. Log out, and log in with the account that asked for it."
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Confirm the new email"
             }
         },
         "/api/v1/auth/forgot-password": {
@@ -754,6 +981,71 @@
                 "summary": "Sign up"
             }
         },
+        "/api/v1/auth/undo-email-change": {
+            "post": {
+                "description": "Needs the code from the link that we sent to the old address. Brings the old email back, saves the new password and logs out all devices.",
+                "operationId": "undoEmailChange",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UndoEmailChangeRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "INVALID_UNDO_LINK",
+                                                        "LEAKED_PASSWORD",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_UNDO_LINK: This link is no longer valid.\nLEAKED_PASSWORD: This password was found in a data leak. Choose another one.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/EMAIL_USED"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Undo the change of the email"
+            }
+        },
         "/api/v1/auth/verify-email": {
             "post": {
                 "description": "Needs the code from the link and the password from the last sign-up. It does not log the user in.",
@@ -963,6 +1255,31 @@
     },
     "components": {
         "responses": {
+            "EMAIL_USED": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "EMAIL_USED"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "EMAIL_USED: This email address now belongs to another account, so it cannot come back to this one."
+            },
             "FORBIDDEN": {
                 "content": {
                     "application/problem+json": {
@@ -1205,6 +1522,26 @@
                     "username"
                 ]
             },
+            "ChangeEmailRequest": {
+                "type": "object",
+                "properties": {
+                    "currentPassword": {
+                        "type": "string",
+                        "maxLength": 72,
+                        "minLength": 1
+                    },
+                    "newEmail": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "asha@example.com",
+                        "maxLength": 254
+                    }
+                },
+                "required": [
+                    "currentPassword",
+                    "newEmail"
+                ]
+            },
             "ChangePasswordRequest": {
                 "type": "object",
                 "properties": {
@@ -1223,6 +1560,41 @@
                 "required": [
                     "currentPassword",
                     "newPassword"
+                ]
+            },
+            "ConfirmEmailChangeRequest": {
+                "type": "object",
+                "properties": {
+                    "token": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "token"
+                ]
+            },
+            "EmailChangeResponse": {
+                "type": "object",
+                "properties": {
+                    "newEmail": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "nextChangeAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "newEmail",
+                    "nextChangeAt"
                 ]
             },
             "ForgotPasswordRequest": {
@@ -1284,15 +1656,21 @@
                         "description": "A fixed name. Check this, never the text.",
                         "enum": [
                             "BAD_REQUEST",
+                            "EMAIL_CHANGED_RECENTLY",
                             "EMAIL_NOT_CONFIRMED",
+                            "EMAIL_USED",
                             "FORBIDDEN",
                             "INTERNAL_SERVER_ERROR",
+                            "INVALID_EMAIL_CHANGE_LINK",
                             "INVALID_RESET_LINK",
+                            "INVALID_UNDO_LINK",
                             "INVALID_VERIFICATION_LINK",
                             "LEAKED_PASSWORD",
+                            "LINK_OF_ANOTHER_ACCOUNT",
                             "NOT_FOUND",
                             "NO_PASSWORD",
                             "REQUEST_TOO_LARGE",
+                            "SAME_EMAIL",
                             "SAME_PASSWORD",
                             "SESSION_NOT_FOUND",
                             "TOO_MANY_REQUESTS",
@@ -1468,6 +1846,26 @@
                     "email",
                     "name",
                     "password"
+                ]
+            },
+            "UndoEmailChangeRequest": {
+                "type": "object",
+                "properties": {
+                    "newPassword": {
+                        "type": "string",
+                        "description": "The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3.",
+                        "maxLength": 72,
+                        "minLength": 6
+                    },
+                    "token": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "newPassword",
+                    "token"
                 ]
             },
             "UpdateAccountRequest": {

@@ -8,6 +8,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
@@ -29,6 +30,7 @@ public abstract class EmailLinkEntity {
     @Column(nullable = false)
     private Instant createdAt;
 
+    @Getter
     @Column(nullable = false)
     private Instant expiresAt;
 
@@ -43,7 +45,11 @@ public abstract class EmailLinkEntity {
         return Instant.now().isBefore(createdAt.plus(age));
     }
 
+    public boolean isExpired() {
+        return !Instant.now().isBefore(expiresAt);
+    }
+
     public boolean accepts(byte[] otherTokenHash) {
-        return MessageDigest.isEqual(tokenHash, otherTokenHash) && Instant.now().isBefore(expiresAt);
+        return MessageDigest.isEqual(tokenHash, otherTokenHash) && !isExpired();
     }
 }

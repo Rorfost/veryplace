@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { WithFullStop } from "@/components/full-stop";
 import { Logo } from "@/components/logo";
+import { MainHeading } from "@/components/main-heading";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Tile, type BlockColor } from "@/components/tile";
 import type { TileName } from "@/components/tile-drawings";
@@ -10,6 +11,8 @@ type MessageProps = {
     color: BlockColor;
     title: string;
     text: string;
+    /** When it takes the place of something that the user just used. */
+    takesFocus?: boolean;
     /** The buttons. Say what the user can do now. */
     children: React.ReactNode;
 };
@@ -20,17 +23,21 @@ export function Message({
     color,
     title,
     text,
+    takesFocus,
     children,
 }: MessageProps) {
     return (
         <div className="my-auto flex flex-col items-start gap-6">
             <Tile drawing={drawing} color={color} className="size-28" />
 
-            <h1 className="max-w-[12em] font-display text-[clamp(2.5rem,7cqw,5rem)] leading-[0.95] font-bold tracking-[-0.04em]">
+            <MainHeading
+                takesFocus={takesFocus}
+                className="max-w-[12em] text-[clamp(2.5rem,7cqw,5rem)] leading-[0.95] tracking-[-0.04em]"
+            >
                 <WithFullStop>{title}</WithFullStop>
-            </h1>
+            </MainHeading>
 
-            <p className="max-w-prose text-lg text-pretty text-muted-foreground">
+            <p className="max-w-prose text-lg wrap-anywhere text-pretty text-muted-foreground">
                 {text}
             </p>
 

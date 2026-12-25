@@ -2,6 +2,7 @@ package com.veryplace.account.internal.passwordreset;
 
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
+import com.veryplace.account.internal.persistence.EmailChangeRepository;
 import com.veryplace.account.internal.persistence.EmailVerificationRepository;
 import com.veryplace.account.internal.persistence.PasswordResetEntity;
 import com.veryplace.account.internal.persistence.PasswordResetRepository;
@@ -31,6 +32,7 @@ class PasswordResetService {
     private final AccountRepository accounts;
     private final PasswordResetRepository resets;
     private final EmailVerificationRepository verifications;
+    private final EmailChangeRepository emailChanges;
     private final NewPasswords newPasswords;
     private final LoginSessions sessions;
     private final ApplicationEventPublisher events;
@@ -95,6 +97,8 @@ class PasswordResetService {
         resets.delete(link);
         // The email is confirmed now, so an older link for that has no use.
         verifications.deleteById(accountId);
+        // Someone else may have asked for a new email with the old password.
+        emailChanges.deleteById(accountId);
 
         sessions.endAll(accountId);
         events.publishEvent(new PasswordChanged(accountId));

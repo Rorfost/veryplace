@@ -19,6 +19,8 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -41,6 +43,7 @@ class AccountRateLimitTests {
     private static final String CONFIRM = "/api/v1/auth/verify-email";
     private static final String FORGOT = "/api/v1/auth/forgot-password";
     private static final String RESET = "/api/v1/auth/reset-password";
+    private static final String UNDO_EMAIL_CHANGE = "/api/v1/auth/undo-email-change";
     private static final String PASSWORD = "correct horse battery";
 
     private final String email = UUID.randomUUID() + "@example.com";
@@ -151,15 +154,16 @@ class AccountRateLimitTests {
         assertRefused(send(address, FORGOT, Map.of("email", email)));
     }
 
-    @Test
-    void limitsPasswordResetsFromOneAddress() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {RESET, UNDO_EMAIL_CHANGE})
+    void limitsNewPasswordsFromOneAddress(String page) throws Exception {
         var wrongLink = Map.of("token", "unknown", "newPassword", PASSWORD);
 
         for (int i = 0; i < 60; i++) {
-            send(address, RESET, wrongLink).andExpect(status().isBadRequest());
+            send(address, page, wrongLink).andExpect(status().isBadRequest());
         }
 
-        assertRefused(send(address, RESET, wrongLink));
+        assertRefused(send(address, page, wrongLink));
     }
 
     @Test

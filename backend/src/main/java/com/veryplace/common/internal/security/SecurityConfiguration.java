@@ -33,7 +33,8 @@ class SecurityConfiguration {
         // A user whose login already ended can still press "Log out".
         "/api/v1/auth/logout",
         "/api/v1/auth/forgot-password",
-        "/api/v1/auth/reset-password"
+        "/api/v1/auth/reset-password",
+        "/api/v1/auth/undo-email-change"
     };
 
     /** The API sends only data, so a browser must not load or run anything from an answer. */

@@ -1,7 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, type ApiError } from "@/lib/api-client";
 import type { ApiAnswer } from "@/lib/api-contract";
-import { SESSIONS_KEY, SETTINGS_KEY, USERNAME_KEY } from "@/lib/query-client";
+import {
+    EMAIL_CHANGE_KEY,
+    SESSIONS_KEY,
+    SETTINGS_KEY,
+    USERNAME_KEY,
+} from "@/lib/query-client";
 
 export type UsernameDetails = ApiAnswer<"get", "/accounts/me/username">;
 
@@ -10,6 +15,17 @@ export function useUsernameDetails() {
     return useQuery<UsernameDetails, ApiError>({
         queryKey: USERNAME_KEY,
         queryFn: ({ signal }) => api.get("/accounts/me/username", { signal }),
+    });
+}
+
+export type EmailChange = ApiAnswer<"get", "/accounts/me/email-change">;
+
+/** A new email that is not confirmed yet, and when the next change is possible. */
+export function useEmailChange() {
+    return useQuery<EmailChange, ApiError>({
+        queryKey: EMAIL_CHANGE_KEY,
+        queryFn: ({ signal }) =>
+            api.get("/accounts/me/email-change", { signal }),
     });
 }
 

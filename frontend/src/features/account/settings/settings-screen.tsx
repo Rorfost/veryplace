@@ -2,6 +2,7 @@
 
 import { PageHeading } from "@/components/page-heading";
 import { DeviceSection } from "./device-section";
+import { EmailSection } from "./email-section";
 import { PasswordSection } from "./password-section";
 import { ThemePicker } from "./theme-picker";
 
@@ -13,6 +14,7 @@ export function SettingsScreen() {
 
             <div className="mt-8 flex flex-col gap-14 md:mt-10 md:gap-16">
                 <ThemePicker />
+                <EmailSection />
                 <PasswordSection />
                 <DeviceSection />
             </div>

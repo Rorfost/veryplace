@@ -14,7 +14,7 @@ import { EmailAddress, textLink } from "../form-parts";
 import { LoginForm } from "./login-form";
 import { LockWall } from "../lock-wall";
 import { useLogin, useResendVerification } from "../mutations";
-import { START_PAGE } from "../next-page";
+import { START_PAGE, withLinkCode } from "../next-page";
 import { emailSchema, loginSchema, type LoginValues } from "../schemas";
 
 /** Long enough to see that the lock opens. */
@@ -46,7 +46,8 @@ export function LoginScreen({ nextPage, googleError }: LoginScreenProps) {
         }
 
         const timer = setTimeout(
-            async () => openFreshPage((await nextPage) ?? START_PAGE),
+            async () =>
+                openFreshPage(withLinkCode((await nextPage) ?? START_PAGE)),
             MILLISECONDS_BEFORE_LEAVING,
         );
 

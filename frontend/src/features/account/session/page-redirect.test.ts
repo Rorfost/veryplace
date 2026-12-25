@@ -40,6 +40,27 @@ test("with a login cookie, the private page itself checks the login", async () =
     expect(findLogin).not.toHaveBeenCalled();
 });
 
+test("an old login on a page with a code in its link goes to the login page at once", async () => {
+    // Only a redirect of the proxy keeps the part after "#" in the browser.
+    vi.mocked(findLogin).mockResolvedValue({ status: "logged out" });
+
+    expect(await open("/confirm-new-email", "__Host-session=abc")).toBe(
+        "/login?next=%2Fconfirm-new-email",
+    );
+    expect(findLogin).toHaveBeenCalledWith("abc");
+});
+
+test.each([{ status: "logged in", account }, { status: "unknown" }] as const)(
+    "a page with a code in its link opens for the user ($status)",
+    async (login) => {
+        vi.mocked(findLogin).mockResolvedValue(login);
+
+        expect(
+            await open("/confirm-new-email", "__Host-session=abc"),
+        ).toBeUndefined();
+    },
+);
+
 test.each([
     ["/login", "/dashboard"],
     ["/signup", "/dashboard"],

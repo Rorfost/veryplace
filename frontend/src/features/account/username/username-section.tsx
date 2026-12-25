@@ -6,6 +6,7 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { toLongDate } from "@/lib/long-date";
 import { FormError } from "../form-parts";
 import { useChangeUsername } from "../mutations";
 import { useUsernameDetails } from "../queries";
@@ -127,9 +128,4 @@ function Name({ children }: { children: string }) {
             {children}
         </strong>
     );
-}
-
-/** Such as "23 January 2027", in the time zone of the user. */
-function toLongDate(date: string) {
-    return new Date(date).toLocaleDateString("en-GB", { dateStyle: "long" });
 }

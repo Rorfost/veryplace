@@ -14,7 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @TestComponent
 public class TestUsers {
 
-    private static final String PASSWORD = "correct horse battery";
+    public static final String PASSWORD = "correct horse battery";
 
     private final MockMvc mvc;
     private final JdbcClient jdbc;

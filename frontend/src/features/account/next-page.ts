@@ -11,6 +11,14 @@ export function loginAddress(nextPage: string) {
 }
 
 /**
+ * Adds the code of a link in an email, such as "#token=...". When our server sends the user to the
+ * login page first, the browser keeps this part. It never sends it to a server.
+ */
+export function withLinkCode(page: string) {
+    return page.includes("#") ? page : page + window.location.hash;
+}
+
+/**
  * Checks "next" from the address of the login page. Anyone can send a link to our login page, and
  * after the login it must never open another website, such as a copy of ours that asks for the
  * password again.

@@ -32,7 +32,11 @@ export type ApiAnswer<M extends Method, Path extends string> =
         ? Answer
         : Operation<M, Path> extends { responses: { 201: Json<infer Answer> } }
           ? Answer
-          : void;
+          : Operation<M, Path> extends {
+                  responses: { 202: Json<infer Answer> };
+              }
+            ? Answer
+            : void;
 
 /** The last parameters of a change. The body may be left out only when the address has none. */
 export type BodyAndOptions<M extends Method, Path extends string, Options> =

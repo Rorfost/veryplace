@@ -8,7 +8,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.Parameter;
 import org.junit.jupiter.params.ParameterizedClass;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -21,11 +21,15 @@ import org.springframework.transaction.annotation.Transactional;
 @SpringBootTest
 @Transactional
 @ParameterizedClass
-@ValueSource(strings = {"email_verifications", "password_resets"})
+@CsvSource({"email_verifications,", "password_resets,", "email_changes, new_email", "email_undos, old_email"})
 class EmailLinkSchemaTests {
 
-    @Parameter
+    @Parameter(0)
     String table;
+
+    /** Some links also hold an email address. */
+    @Parameter(1)
+    String emailColumn;
 
     @Autowired
     JdbcClient jdbc;
@@ -91,10 +95,15 @@ class EmailLinkSchemaTests {
     }
 
     private void insert(UUID accountId, byte[] tokenHash, String lifetime) {
+        var column = emailColumn == null ? "" : ", " + emailColumn;
+        var value = emailColumn == null ? "" : ", 'someone@example.com'";
+
         jdbc.sql("""
-                        INSERT INTO %s (account_id, token_hash, created_at, expires_at)
-                        VALUES (?, ?, now(), now() + CAST(? AS interval))
-                        """.formatted(table)).params(accountId, tokenHash, lifetime).update();
+                        INSERT INTO %s (account_id, token_hash, created_at, expires_at%s)
+                        VALUES (?, ?, now(), now() + CAST(? AS interval)%s)
+                        """.formatted(table, column, value))
+                .params(accountId, tokenHash, lifetime)
+                .update();
     }
 
     private static byte[] hashOf(int number) {

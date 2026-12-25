@@ -5,8 +5,8 @@ import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui/toast";
 import { openFreshPage } from "@/lib/fresh-page";
 import { fakeBackend } from "@/test/fake-backend";
+import { openAnotherTab } from "@/test/open-another-tab";
 import { useLogOut } from "./log-out";
-import { onLogoutInAnotherTab } from "./logout-signal";
 
 vi.mock("@/lib/fresh-page");
 
@@ -37,7 +37,7 @@ async function logOut() {
 test("logs out in every tab and opens the login page", async () => {
     const requests = fakeBackend({ status: 204 });
     const otherTab = vi.fn();
-    const stop = onLogoutInAnotherTab(otherTab);
+    const stop = (await openAnotherTab()).onLogoutInAnotherTab(otherTab);
 
     await logOut();
 
@@ -56,7 +56,7 @@ test("logs out in every tab and opens the login page", async () => {
 test("says so when it did not work, because the user is still logged in", async () => {
     fakeBackend("no connection");
     const otherTab = vi.fn();
-    const stop = onLogoutInAnotherTab(otherTab);
+    const stop = (await openAnotherTab()).onLogoutInAnotherTab(otherTab);
 
     await logOut();
 

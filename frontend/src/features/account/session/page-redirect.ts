@@ -4,7 +4,18 @@ import { loginAddress, pageAfterLogin } from "../next-page";
 import { findLogin, LOGIN_COOKIE } from "./login-state";
 
 /** All folders in "app/(app)". This list does not protect them. "PrivatePages" does that. */
-export const PRIVATE_PAGES = ["/dashboard", "/profile", "/settings"];
+export const PRIVATE_PAGES = [
+    "/confirm-new-email",
+    "/dashboard",
+    "/profile",
+    "/settings",
+];
+
+/**
+ * Users open it with a link from an email, and the code comes after "#". The browser keeps that part
+ * only when the proxy redirects, so here the proxy also has to notice an old login.
+ */
+const PAGE_WITH_CODE = "/confirm-new-email";
 
 const LOGIN_PAGES = ["/login", "/signup"];
 
@@ -22,6 +33,14 @@ export async function findRedirect({ cookies, nextUrl }: NextRequest) {
 
     if (isPrivate && !loginCookie) {
         return loginAddress(pathname + search);
+    }
+
+    if (pathname === PAGE_WITH_CODE) {
+        const login = await findLogin(loginCookie);
+
+        return login.status === "logged out"
+            ? loginAddress(pathname)
+            : undefined;
     }
 
     // Also after every login with Google, which always comes back to the login page.

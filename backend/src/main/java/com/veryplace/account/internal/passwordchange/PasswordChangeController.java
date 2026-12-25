@@ -1,16 +1,15 @@
 package com.veryplace.account.internal.passwordchange;
 
 import com.veryplace.account.internal.shared.LeakedPasswordException;
+import com.veryplace.account.internal.shared.NoPasswordException;
+import com.veryplace.account.internal.shared.WrongCurrentPasswordException;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.LoginSessions;
-import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
 import com.veryplace.common.TooManyRequestsException;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import java.time.Duration;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -26,12 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 class PasswordChangeController {
 
-    /** Stops someone at an open laptop who guesses the password. */
-    private static final RateLimit CHANGES = new RateLimit("password-change", 10, Duration.ofMinutes(15));
-
     private final PasswordChangeService passwords;
     private final LoginSessions sessions;
-    private final RateLimiter rateLimiter;
 
     @Operation(
             summary = "Change the password",
@@ -50,8 +45,6 @@ class PasswordChangeController {
             @Valid @RequestBody ChangePasswordRequest request,
             HttpServletRequest http,
             HttpServletResponse response) {
-
-        rateLimiter.check(CHANGES, accountId.toString());
 
         passwords.change(accountId, request.currentPassword(), request.newPassword());
         sessions.renew(accountId, http, response);

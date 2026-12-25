@@ -3,6 +3,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { EmailAddress, FormError } from "../form-parts";
+import { FreshVisit } from "../fresh-visit";
 import { useForgotPassword } from "../mutations";
 import { useAccount } from "../session/login-watcher";
 import {
@@ -16,7 +17,15 @@ import { SettingsSection } from "./settings-section";
 export function PasswordSection() {
     const { hasPassword } = useAccount();
 
-    return hasPassword ? <ChangePassword /> : <FirstPassword />;
+    if (!hasPassword) {
+        return <FirstPassword />;
+    }
+
+    return (
+        <FreshVisit>
+            <ChangePassword />
+        </FreshVisit>
+    );
 }
 
 function ChangePassword() {

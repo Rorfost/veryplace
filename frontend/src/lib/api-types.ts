@@ -28,6 +28,34 @@ export interface paths {
         patch: operations["updateMyAccount"];
         trace?: never;
     };
+    "/api/v1/accounts/me/email-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the new email that waits for confirmation
+         * @description Also says when the next change is possible.
+         */
+        get: operations["showMyEmailChange"];
+        put?: never;
+        /**
+         * Ask for a new email
+         * @description Needs the current password, and sends a link to the new address. The old one stays until the user opens the link. The answer is the same when another account uses the new address.
+         */
+        post: operations["changeMyEmail"];
+        /**
+         * Cancel the change of the email
+         * @description The link stops working. The answer is the same when no change waits.
+         */
+        delete: operations["cancelMyEmailChange"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounts/me/password": {
         parameters: {
             query?: never;
@@ -94,6 +122,26 @@ export interface paths {
          * @description The first choice is always possible, and a new username once every 30 days. The old one stays reserved for 30 days, and the user can take it back at any time.
          */
         patch: operations["changeMyUsername"];
+        trace?: never;
+    };
+    "/api/v1/auth/confirm-email-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm the new email
+         * @description Needs the code from the link, and a login to the account that asked for the change.
+         */
+        post: operations["confirmEmailChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/auth/forgot-password": {
@@ -236,6 +284,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/undo-email-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo the change of the email
+         * @description Needs the code from the link that we sent to the old address. Brings the old email back, saves the new password and logs out all devices.
+         */
+        post: operations["undoEmailChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/verify-email": {
         parameters: {
             query?: never;
@@ -368,10 +436,26 @@ export interface components {
             name: string;
             username: string | null;
         };
+        ChangeEmailRequest: {
+            currentPassword: string;
+            /**
+             * Format: email
+             * @example asha@example.com
+             */
+            newEmail: string;
+        };
         ChangePasswordRequest: {
             currentPassword: string;
             /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
             newPassword: string;
+        };
+        ConfirmEmailChangeRequest: {
+            token: string;
+        };
+        EmailChangeResponse: {
+            newEmail: string | null;
+            /** Format: date-time */
+            nextChangeAt: string | null;
         };
         ForgotPasswordRequest: {
             /**
@@ -399,7 +483,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "BAD_REQUEST" | "EMAIL_NOT_CONFIRMED" | "FORBIDDEN" | "INTERNAL_SERVER_ERROR" | "INVALID_RESET_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "NOT_FOUND" | "NO_PASSWORD" | "REQUEST_TOO_LARGE" | "SAME_PASSWORD" | "SESSION_NOT_FOUND" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD";
+            code: "BAD_REQUEST" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FORBIDDEN" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_RESET_LINK" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "NOT_FOUND" | "NO_PASSWORD" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SESSION_NOT_FOUND" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -456,6 +540,11 @@ export interface components {
             /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
             password: string;
         };
+        UndoEmailChangeRequest: {
+            /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
+            newPassword: string;
+            token: string;
+        };
         UpdateAccountRequest: {
             name: string;
         };
@@ -482,6 +571,18 @@ export interface components {
         };
     };
     responses: {
+        /** @description EMAIL_USED: This email address now belongs to another account, so it cannot come back to this one. */
+        EMAIL_USED: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "EMAIL_USED";
+                };
+            };
+        };
         /** @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this. */
         FORBIDDEN: {
             headers: {
@@ -650,6 +751,110 @@ export interface operations {
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["FORBIDDEN"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showMyEmailChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailChangeResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeMyEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeEmailRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailChangeResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     SAME_EMAIL: This is already your email. Enter a different one.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             *     WRONG_CURRENT_PASSWORD: This is not your current password. Try again.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "SAME_EMAIL" | "VALIDATION_FAILED" | "WRONG_CURRENT_PASSWORD";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description EMAIL_CHANGED_RECENTLY: You can change your email only once every 7 days.
+             *     NO_PASSWORD: You have no password yet. We can send you a link to choose one.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "EMAIL_CHANGED_RECENTLY" | "NO_PASSWORD";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    cancelMyEmailChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
@@ -837,6 +1042,63 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
                         code?: "USERNAME_CHANGED_RECENTLY" | "USERNAME_TAKEN";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    confirmEmailChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmEmailChangeRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_EMAIL_CHANGE_LINK: This link is no longer valid. Change your email again in the settings.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_EMAIL_CHANGE_LINK" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     LINK_OF_ANOTHER_ACCOUNT: This link belongs to another account. Log out, and log in with the account that asked for it.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "LINK_OF_ANOTHER_ACCOUNT";
                     };
                 };
             };
@@ -1106,6 +1368,50 @@ export interface operations {
                 };
             };
             403: components["responses"]["FORBIDDEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    undoEmailChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UndoEmailChangeRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_UNDO_LINK: This link is no longer valid.
+             *     LEAKED_PASSWORD: This password was found in a data leak. Choose another one.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_UNDO_LINK" | "LEAKED_PASSWORD" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            403: components["responses"]["FORBIDDEN"];
+            409: components["responses"]["EMAIL_USED"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];

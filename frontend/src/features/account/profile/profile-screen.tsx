@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { PageHeading } from "@/components/page-heading";
@@ -10,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { UserTile } from "@/components/user-tile";
 import { showServerError } from "@/lib/form-errors";
-import { FormError } from "../form-parts";
+import { FormError, textLink } from "../form-parts";
 import { useUpdateAccount } from "../mutations";
 import { profileSchema, type ProfileValues } from "../schemas";
 import { useAccount } from "../session/login-watcher";
@@ -79,7 +80,9 @@ export function ProfileScreen() {
                         {account.email}
                     </dd>
                     <dd className="mt-1 text-sm text-pretty text-muted-foreground">
-                        You cannot change your email yet.
+                        <Link href="/settings" className={textLink}>
+                            Change it in the settings
+                        </Link>
                     </dd>
                 </dl>
             </div>
