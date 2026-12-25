@@ -1,7 +1,5 @@
 package com.veryplace.sharing.internal.links;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.OptBoolean;
 import com.veryplace.common.UserInput;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -12,6 +10,7 @@ import java.util.Locale;
  * @param targetUrl the page that the short link opens. {@link TargetUrls} checks it
  * @param name the end of the link, such as "my-trip". Without it, the link gets only a code
  * @param expiresAt the link stops working at this time. Without it, the link has no end
+ * @param maxOpens the link stops working after so many opens. Without it, there is no limit
  */
 record CreateLinkRequest(
         @NotBlank String targetUrl,
@@ -21,8 +20,8 @@ record CreateLinkRequest(
                 message = "must have 1 to 50 letters, numbers, - or _, and start and end with a letter or number")
         String name,
 
-        // Refuses an empty text. Otherwise the link would have no end, and the user would not know.
-        @JsonFormat(lenient = OptBoolean.FALSE) Instant expiresAt) {
+        Instant expiresAt,
+        Integer maxOpens) {
 
     CreateLinkRequest {
         targetUrl = UserInput.removeSpacesAround(targetUrl);

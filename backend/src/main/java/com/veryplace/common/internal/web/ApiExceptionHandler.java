@@ -29,6 +29,7 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import tools.jackson.core.JacksonException;
+import tools.jackson.core.exc.InputCoercionException;
 import tools.jackson.databind.exc.MismatchedInputException;
 
 /** Turns every error from the API into one format: Problem Details (RFC 9457) with a fixed {@code code}. */
@@ -110,11 +111,12 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             case TypeMismatchException mismatch ->
                 validationProblem(status, List.of(new InvalidField(mismatch.getPropertyName(), NOT_VALID)));
 
-            // Valid JSON, but one value has the wrong type. The message of the JSON library repeats the value.
+            // Valid JSON, but one value has the wrong type or is too large. The message of the JSON library repeats it.
             case HttpMessageNotReadableException unreadable
-            when unreadable.getCause() instanceof MismatchedInputException mismatch
-                    && !mismatch.getPath().isEmpty() ->
-                validationProblem(status, List.of(new InvalidField(fieldOf(mismatch), NOT_VALID)));
+            when unreadable.getCause() instanceof JacksonException wrong
+                    && (wrong instanceof MismatchedInputException || wrong instanceof InputCoercionException)
+                    && !wrong.getPath().isEmpty() ->
+                validationProblem(status, List.of(new InvalidField(fieldOf(wrong), NOT_VALID)));
 
             case HttpMessageNotReadableException _ ->
                 problem(status, "We could not read the request. Check that it is valid JSON.");
@@ -162,7 +164,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     /** Names the field as the validation does, such as "items[1].name". */
-    private static String fieldOf(MismatchedInputException exception) {
+    private static String fieldOf(JacksonException exception) {
         var field = new StringBuilder();
 
         for (JacksonException.Reference step : exception.getPath()) {

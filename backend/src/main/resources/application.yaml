@@ -23,6 +23,11 @@ spring:
             ddl-auto: validate
 
     jackson:
+        # Every value needs the right type. Without these two, an empty text would mean "no limit", and 2.5 would become 2.
+        mapper:
+            allow-coercion-of-scalars: false
+        deserialization:
+            accept-float-as-int: false
         datatype:
             enum:
                 # A fixed word, such as a theme, must be the word itself. Without this, 0 means the first one.

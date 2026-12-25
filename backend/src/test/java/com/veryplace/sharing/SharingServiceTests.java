@@ -41,6 +41,7 @@ class SharingServiceTests {
     private static final String PASSWORD_NEEDED = "SHARE_PASSWORD_NEEDED";
     private static final String WRONG_PASSWORD = "WRONG_SHARE_PASSWORD";
     private static final String INVALID_END_DATE = "INVALID_END_DATE";
+    private static final String INVALID_OPEN_LIMIT = "INVALID_OPEN_LIMIT";
     private static final String NAME_TAKEN = "SHARE_NAME_TAKEN";
     private static final String USERNAME_NEEDED = "USERNAME_NEEDED";
 
@@ -250,6 +251,18 @@ class SharingServiceTests {
         assertThat(openCountOf(item)).isOne();
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {1, 1_000_000})
+    void theLimitCanBeBetweenOneAndOneMillion(int maxOpens) {
+        assertThat(open(share(null, NO_PASSWORD, maxOpens), NO_PASSWORD)).isEqualTo(OPENED);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 0, 1_000_001})
+    void refusesALimitThatIsTooSmallOrTooLarge(int maxOpens) {
+        assertRefused(INVALID_OPEN_LIMIT, () -> share(null, NO_PASSWORD, maxOpens));
+    }
+
     // Turn off
 
     @Test
@@ -310,6 +323,18 @@ class SharingServiceTests {
         timePasses(item, Duration.ofHours(2));
 
         assertThat(open(item, NO_PASSWORD)).isEqualTo(EXPIRED);
+    }
+
+    @Test
+    void closesWithTheEndDateOrTheLimitWhateverComesFirst() {
+        var firstTheDate = share(Duration.ofHours(1), NO_PASSWORD, 2);
+        open(firstTheDate, NO_PASSWORD);
+        timePasses(firstTheDate, Duration.ofHours(1));
+        assertThat(open(firstTheDate, NO_PASSWORD)).isEqualTo(EXPIRED);
+
+        var firstTheLimit = share(Duration.ofHours(1), NO_PASSWORD, 1);
+        open(firstTheLimit, NO_PASSWORD);
+        assertThat(open(firstTheLimit, NO_PASSWORD)).isEqualTo(USED_UP);
     }
 
     // Two things at the same moment

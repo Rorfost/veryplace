@@ -7,7 +7,8 @@ import java.time.Instant;
  *
  * @param expiresAt the item stops working at this time, between 1 minute and 10 years from now
  * @param password people need it to open the item
- * @param maxOpens how often the item can be opened in total, at least 1
+ * @param maxOpens how often the item can be opened in total, between 1 and 1,000,000. Every open counts, also when the
+ *     same person opens it again
  */
 public record AccessRules(Instant expiresAt, String password, Integer maxOpens) {
 

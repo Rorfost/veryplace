@@ -26,12 +26,17 @@ class LinkService {
     @Transactional
     LinkResponse create(UUID accountId, CreateLinkRequest request) {
         String targetUrl = targetUrls.clean(request.targetUrl());
-        AccessRules rules = new AccessRules(request.expiresAt(), null, null);
+        AccessRules rules = new AccessRules(request.expiresAt(), null, request.maxOpens());
 
         SharedItem item = sharing.share(accountId, SharedItemKind.LINK, request.name(), rules);
         links.save(new ShortLinkEntity(item.id(), targetUrl));
 
         return new LinkResponse(
-                item.id(), frontend.addressOf(item.path()), targetUrl, request.expiresAt(), item.createdAt());
+                item.id(),
+                frontend.addressOf(item.path()),
+                targetUrl,
+                request.expiresAt(),
+                request.maxOpens(),
+                item.createdAt());
     }
 }

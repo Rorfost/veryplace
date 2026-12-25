@@ -32,6 +32,8 @@ class DefaultSharingService implements SharingService {
     /** Finds typing mistakes, such as 2062 instead of 2026. */
     private static final int MAX_LIFETIME_IN_YEARS = 10;
 
+    private static final int MAX_OPEN_LIMIT = 1_000_000;
+
     /** The rule in the database that one user has each name only once. */
     private static final String UNIQUE_NAME = "shared_items_name_unique";
 
@@ -45,6 +47,7 @@ class DefaultSharingService implements SharingService {
     @Transactional
     public SharedItem share(UUID accountId, SharedItemKind kind, String name, AccessRules rules) {
         checkEndDate(rules.expiresAt());
+        checkOpenLimit(rules.maxOpens());
 
         String code = findFreeCode(kind);
         String path = name == null ? "/s/" + code : "/s/" + usernameOf(accountId) + "/" + name;
@@ -101,6 +104,12 @@ class DefaultSharingService implements SharingService {
 
         if (expiresAt.isBefore(first) || expiresAt.isAfter(last)) {
             throw new InvalidEndDateException();
+        }
+    }
+
+    private static void checkOpenLimit(Integer maxOpens) {
+        if (maxOpens != null && (maxOpens < 1 || maxOpens > MAX_OPEN_LIMIT)) {
+            throw new InvalidOpenLimitException();
         }
     }
 

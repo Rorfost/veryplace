@@ -76,11 +76,12 @@ class LinkControllerTests {
     void createsALinkForTheUserWhoIsLoggedIn() throws Exception {
         create(asha, WEBSITE)
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.length()").value(5))
+                .andExpect(jsonPath("$.length()").value(6))
                 .andExpect(jsonPath("$.id").value(notNullValue()))
                 .andExpect(jsonPath("$.shortUrl").value(matchesPattern("http://localhost:3000/s/[2-9b-z]{8}")))
                 .andExpect(jsonPath("$.targetUrl").value(WEBSITE))
                 .andExpect(jsonPath("$.expiresAt").value(nullValue()))
+                .andExpect(jsonPath("$.maxOpens").value(nullValue()))
                 .andExpect(jsonPath("$.createdAt").value(matchesPattern(".+Z")));
 
         assertThat(linksOf(asha))
@@ -227,6 +228,37 @@ class LinkControllerTests {
     }
 
     @Test
+    void createsALinkWithALimitForOpens() throws Exception {
+        createWithLimit(asha, "10")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.maxOpens").value(10));
+
+        assertThat(linksOf(asha))
+                .singleElement()
+                .satisfies(link -> assertThat(link).containsEntry("max_opens", 10));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"-1", "0", "1000001"})
+    void refusesALimitThatIsTooSmallOrTooLarge(String maxOpens) throws Exception {
+        assertRefused(createWithLimit(asha, maxOpens), "INVALID_OPEN_LIMIT")
+                .andExpect(jsonPath("$.detail").value("Choose a limit between 1 and 1,000,000 opens."));
+
+        assertThat(linksOf(asha)).isEmpty();
+    }
+
+    // Without an error, the link would have another limit than the user wanted, or none.
+    @ParameterizedTest
+    @ValueSource(strings = {"\"\"", "\"10\"", "\"many\"", "2.5", "99999999999", "true", "[5]", "{}"})
+    void refusesALimitThatIsNotAWholeNumber(String maxOpens) throws Exception {
+        assertRefused(createWithLimit(asha, maxOpens), "VALIDATION_FAILED")
+                .andExpect(jsonPath("$.errors.length()").value(1))
+                .andExpect(jsonPath("$.errors[0].field").value("maxOpens"));
+
+        assertThat(linksOf(asha)).isEmpty();
+    }
+
+    @Test
     void refusesAnAddressThatIsNotAWebsite() throws Exception {
         assertRefused(create(asha, "javascript:alert(1)"), "INVALID_LINK_TARGET");
         assertRefused(create(asha, "https://example.com/" + "a".repeat(2048)), "LINK_TARGET_TOO_LONG");
@@ -292,6 +324,10 @@ class LinkControllerTests {
 
     private ResultActions createUntil(TestUser user, String expiresAt) throws Exception {
         return send(user, json.writeValueAsString(Map.of("targetUrl", WEBSITE, "expiresAt", expiresAt)));
+    }
+
+    private ResultActions createWithLimit(TestUser user, String maxOpens) throws Exception {
+        return send(user, "{\"targetUrl\": \"%s\", \"maxOpens\": %s}".formatted(WEBSITE, maxOpens));
     }
 
     private ResultActions send(TestUser user, String body) throws Exception {

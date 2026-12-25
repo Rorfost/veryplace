@@ -425,13 +425,15 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Why:** A rule that is written four times will be wrong in one place some day. With one table, a new kind of item gets all rules at once, and one page can open every kind.
 - **How:** `SharingService` in the `sharing` module saves the rules and opens an item. Other modules, such as `files`, use this service and never look at the rules themselves.
 - **End date:** The owner can choose one between 1 minute and 10 years from now. The limit finds typing mistakes, such as 2062 instead of 2026. Without a date, the item has no end. An expired item stays until its owner deletes it, and it keeps its name. So an old link never suddenly opens something else.
+- **What counts as one open:** Every time that someone really gets to see the content, also when it is the same person or the owner. A limit is optional, between 1 and 1,000,000. Other services for links and files count like this too, and the number is always exact. Refused visitors and wrong passwords do not count.
+- **Previews do not count (planned):** Chat apps open links by themselves to show a preview, and people reload pages. So an item with a limit first shows a page with a button. Only the button counts, never the page.
 - **The last open:** The database checks the rules and counts the open in one step. So when two people use the last open at the same moment, only one gets in. An open counts before the content is sent, so nobody gets one too many.
 - **Wrong passwords:** They do not use up an open. Otherwise a stranger could use up a link by guessing. We save only a hash of the password.
 - **Order of the checks:** A closed item says so before it asks for the password, because a password would not help.
 - **Deleted accounts:** The items of a deleted account say "turned off", and work again after a restore. Visitors do not learn that the account was deleted.
 - **No foreign key to `accounts`:** This table belongs to another module. When an account is removed for good, `sharing` removes its own rows.
 - **Limits:** If our server stops in the short time between the count and the answer, the visitor loses this open. For a secret, this is the safe side, because nobody can ever see it twice.
-- **Other options:** The same columns in every table (every rule and every count would exist four times). Lock the row while we check the password (this check is slow on purpose, so all other visitors would wait).
+- **Other options:** Count every person only once (we would have to recognize visitors. For that, they would need an account, a cookie or a saved IP address, and a whole college can share one IP address). The same columns in every table (every rule and every count would exist four times). Lock the row while we check the password (this check is slow on purpose, so all other visitors would wait).
 
 ### 46. Short random codes for links
 
