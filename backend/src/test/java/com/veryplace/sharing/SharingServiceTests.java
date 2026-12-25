@@ -1,0 +1,329 @@
+package com.veryplace.sharing;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.awaitility.Awaitility.await;
+
+import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.common.ApiException;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
+import java.util.stream.IntStream;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.transaction.support.TransactionTemplate;
+
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+class SharingServiceTests {
+
+    private static final String PASSWORD = "blue river";
+    private static final String NO_PASSWORD = null;
+
+    private static final String OPENED = "opened";
+    private static final String USED_UP = "SHARED_ITEM_USED_UP";
+    private static final String TURNED_OFF = "SHARED_ITEM_TURNED_OFF";
+    private static final String EXPIRED = "SHARED_ITEM_EXPIRED";
+    private static final String NOT_FOUND = "SHARED_ITEM_NOT_FOUND";
+    private static final String PASSWORD_NEEDED = "SHARE_PASSWORD_NEEDED";
+    private static final String WRONG_PASSWORD = "WRONG_SHARE_PASSWORD";
+
+    @Autowired
+    SharingService sharing;
+
+    @Autowired
+    JdbcClient jdbc;
+
+    @Autowired
+    TransactionTemplate transaction;
+
+    private UUID owner;
+
+    @BeforeEach
+    void createOwner() {
+        owner = createAccount();
+    }
+
+    @Test
+    void withoutRulesEveryoneCanOpenItAndEachOpenCounts() {
+        var item = share(null, NO_PASSWORD, null);
+
+        for (int i = 0; i < 3; i++) {
+            assertThat(open(item, NO_PASSWORD)).isEqualTo(OPENED);
+        }
+
+        assertThat(openCountOf(item)).isEqualTo(3);
+    }
+
+    @Test
+    void refusesAnUnknownItem() {
+        assertThat(open(UUID.randomUUID(), NO_PASSWORD)).isEqualTo(NOT_FOUND);
+    }
+
+    // End date
+
+    @Test
+    void worksUntilTheEndDateAndNotLater() {
+        var item = share(Duration.ofHours(1), NO_PASSWORD, null);
+
+        timePasses(item, Duration.ofMinutes(59));
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(OPENED);
+
+        timePasses(item, Duration.ofMinutes(1));
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(EXPIRED);
+        assertThat(openCountOf(item)).isOne();
+    }
+
+    // Password
+
+    @Test
+    void opensOnlyWithTheRightPassword() {
+        var item = share(null, PASSWORD, null);
+
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(PASSWORD_NEEDED);
+        assertThat(open(item, "")).isEqualTo(PASSWORD_NEEDED);
+        assertThat(open(item, "Blue river")).isEqualTo(WRONG_PASSWORD);
+        assertThat(open(item, PASSWORD)).isEqualTo(OPENED);
+    }
+
+    @Test
+    void aWrongPasswordDoesNotUseUpAnOpen() {
+        var item = share(null, PASSWORD, 1);
+
+        open(item, NO_PASSWORD);
+        open(item, "wrong");
+        assertThat(openCountOf(item)).isZero();
+
+        assertThat(open(item, PASSWORD)).isEqualTo(OPENED);
+    }
+
+    @Test
+    void ignoresAPasswordWhenTheItemHasNone() {
+        assertThat(open(share(null, NO_PASSWORD, null), "anything")).isEqualTo(OPENED);
+    }
+
+    @Test
+    void savesOnlyAHashOfThePassword() {
+        var item = share(null, PASSWORD, null);
+
+        assertThat(jdbc.sql("SELECT password_hash FROM shared_items WHERE id = ?")
+                        .param(item)
+                        .query(String.class)
+                        .single())
+                .startsWith("{bcrypt}")
+                .doesNotContain(PASSWORD);
+    }
+
+    // Limit for opens
+
+    @Test
+    void opensOnlyAsOftenAsAllowed() {
+        var item = share(null, NO_PASSWORD, 2);
+
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(OPENED);
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(OPENED);
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(USED_UP);
+        assertThat(openCountOf(item)).isEqualTo(2);
+    }
+
+    @Test
+    void onlyOneOfManyPeopleGetsTheLastOpen() {
+        var item = share(null, NO_PASSWORD, 1);
+
+        var answers = IntStream.range(0, 8)
+                .mapToObj(_ -> CompletableFuture.supplyAsync(() -> open(item, NO_PASSWORD)))
+                .toList()
+                .stream()
+                .map(CompletableFuture::join)
+                .toList();
+
+        assertThat(answers).containsOnlyOnce(OPENED).containsOnly(OPENED, USED_UP);
+        assertThat(openCountOf(item)).isOne();
+    }
+
+    // Turn off
+
+    @Test
+    void theOwnerCanTurnItOffAndOnAgain() {
+        var item = share(null, NO_PASSWORD, null);
+
+        sharing.turnOff(owner, item);
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(TURNED_OFF);
+
+        sharing.turnOn(owner, item);
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(OPENED);
+    }
+
+    @Test
+    void turningItOnDoesNotRemoveTheOtherRules() {
+        var item = share(null, NO_PASSWORD, 1);
+        open(item, NO_PASSWORD);
+
+        sharing.turnOff(owner, item);
+        sharing.turnOn(owner, item);
+
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(USED_UP);
+    }
+
+    @Test
+    void anotherUserCannotTurnItOffOrOn() {
+        var stranger = createAccount();
+        var item = share(null, NO_PASSWORD, null);
+
+        assertRefused(NOT_FOUND, () -> sharing.turnOff(stranger, item));
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(OPENED);
+
+        sharing.turnOff(owner, item);
+        assertRefused(NOT_FOUND, () -> sharing.turnOn(stranger, item));
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(TURNED_OFF);
+    }
+
+    // The owner deletes the account
+
+    @Test
+    void stopsWithTheAccountOfTheOwnerAndWorksAgainAfterARestore() {
+        var item = share(null, NO_PASSWORD, null);
+
+        setAccountDeletedAt("now()");
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(TURNED_OFF);
+
+        setAccountDeletedAt("NULL");
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(OPENED);
+    }
+
+    // Several rules together
+
+    // Otherwise people would look for a password that cannot help them.
+    @Test
+    void aClosedItemDoesNotAskForThePassword() {
+        var item = share(Duration.ofHours(1), PASSWORD, null);
+
+        timePasses(item, Duration.ofHours(2));
+
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(EXPIRED);
+    }
+
+    // Two things at the same moment
+
+    @Test
+    void refusesAVisitorWhenTheOwnerTurnsItOffAtTheSameMoment() {
+        var item = share(null, NO_PASSWORD, null);
+
+        var answer = whileItChanges(
+                item, "UPDATE shared_items SET turned_off_at = now() WHERE id = ?", () -> open(item, NO_PASSWORD));
+
+        assertThat(answer).isEqualTo(TURNED_OFF);
+        assertThat(openCountOf(item)).isZero();
+    }
+
+    @Test
+    void refusesTheOldPasswordWhenItChangesAtTheSameMoment() {
+        var item = share(null, PASSWORD, null);
+
+        var answer = whileItChanges(
+                item, "UPDATE shared_items SET password_hash = '{bcrypt}new' WHERE id = ?", () -> open(item, PASSWORD));
+
+        assertThat(answer).isEqualTo(WRONG_PASSWORD);
+        assertThat(openCountOf(item)).isZero();
+    }
+
+    @Test
+    void turningItOffKeepsAnOpenFromTheSameMoment() {
+        var item = share(null, NO_PASSWORD, null);
+
+        var turnedOff = whileItChanges(item, "UPDATE shared_items SET open_count = open_count + 1 WHERE id = ?", () -> {
+            sharing.turnOff(owner, item);
+
+            return true;
+        });
+
+        assertThat(turnedOff).isTrue();
+        assertThat(openCountOf(item)).isOne();
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(TURNED_OFF);
+    }
+
+    private UUID share(Duration lifetime, String password, Integer maxOpens) {
+        var expiresAt = lifetime == null ? null : Instant.now().plus(lifetime);
+
+        return sharing.share(owner, new AccessRules(expiresAt, password, maxOpens));
+    }
+
+    /** Returns {@link #OPENED}, or the code of the error that the visitor gets. */
+    private String open(UUID item, String password) {
+        try {
+            sharing.open(item, password);
+
+            return OPENED;
+        } catch (ApiException error) {
+            return codeOf(error);
+        }
+    }
+
+    /** Starts the action when the change is made, but not saved yet. So the action still sees the old item. */
+    private <T> T whileItChanges(UUID item, String change, Supplier<T> action) {
+        var answer = new CompletableFuture<T>();
+
+        transaction.executeWithoutResult(_ -> {
+            jdbc.sql(change).param(item).update();
+
+            answer.completeAsync(action);
+            await().until(this::someoneWaitsForTheDatabase);
+        });
+
+        return answer.join();
+    }
+
+    private static void assertRefused(String code, ThrowingCallable action) {
+        assertThatExceptionOfType(ApiException.class)
+                .isThrownBy(action)
+                .satisfies(error -> assertThat(codeOf(error)).isEqualTo(code));
+    }
+
+    private static String codeOf(ApiException error) {
+        return (String) error.getBody().getProperties().get("code");
+    }
+
+    private long openCountOf(UUID item) {
+        return jdbc.sql("SELECT open_count FROM shared_items WHERE id = ?")
+                .param(item)
+                .query(Long.class)
+                .single();
+    }
+
+    /** Moves the dates of the item into the past. */
+    private void timePasses(UUID item, Duration duration) {
+        jdbc.sql("""
+                        UPDATE shared_items SET
+                            created_at = created_at - make_interval(secs => :seconds),
+                            expires_at = expires_at - make_interval(secs => :seconds)
+                        WHERE id = :id
+                        """).param("seconds", duration.toSeconds()).param("id", item).update();
+    }
+
+    private void setAccountDeletedAt(String time) {
+        jdbc.sql("UPDATE accounts SET deleted_at = %s WHERE id = ?".formatted(time))
+                .param(owner)
+                .update();
+    }
+
+    private UUID createAccount() {
+        return jdbc.sql("INSERT INTO accounts (email, name) VALUES (?, 'Raj') RETURNING id")
+                .param(UUID.randomUUID() + "@example.com")
+                .query(UUID.class)
+                .single();
+    }
+
+    private boolean someoneWaitsForTheDatabase() {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE wait_event_type = 'Lock')")
+                .query(Boolean.class)
+                .single();
+    }
+}

@@ -1,0 +1,108 @@
+package com.veryplace.sharing.internal.access;
+
+import com.veryplace.account.AccountService;
+import com.veryplace.sharing.AccessRules;
+import com.veryplace.sharing.SharingService;
+import com.veryplace.sharing.internal.persistence.SharedItemEntity;
+import com.veryplace.sharing.internal.persistence.SharedItemRepository;
+import java.time.Instant;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.util.StringUtils;
+
+@Service
+@RequiredArgsConstructor
+class DefaultSharingService implements SharingService {
+
+    private final SharedItemRepository items;
+    private final AccountService accounts;
+    private final PasswordEncoder passwordEncoder;
+    private final TransactionTemplate transaction;
+
+    @Override
+    @Transactional
+    public UUID share(UUID accountId, AccessRules rules) {
+        String passwordHash = rules.password() == null ? null : passwordEncoder.encode(rules.password());
+
+        return items.save(new SharedItemEntity(accountId, rules.expiresAt(), passwordHash, rules.maxOpens()))
+                .getId();
+    }
+
+    @Override
+    public void open(UUID itemId, String password) {
+        SharedItemEntity item = find(itemId);
+
+        refuseClosedItem(item);
+        checkPassword(item, password);
+
+        if (!countOpen(item)) {
+            // Something changed while we checked the password. Look again to tell the visitor what it was.
+            refuseClosedItem(find(itemId));
+
+            // The item is still open, so its password is a new one.
+            throw new WrongSharePasswordException();
+        }
+    }
+
+    @Override
+    @Transactional
+    public void turnOff(UUID accountId, UUID itemId) {
+        findOwn(accountId, itemId).turnOff();
+    }
+
+    @Override
+    @Transactional
+    public void turnOn(UUID accountId, UUID itemId) {
+        findOwn(accountId, itemId).turnOn();
+    }
+
+    private SharedItemEntity find(UUID itemId) {
+        return items.findById(itemId).orElseThrow(SharedItemNotFoundException::new);
+    }
+
+    private SharedItemEntity findOwn(UUID accountId, UUID itemId) {
+        return items.findByIdAndAccountId(itemId, accountId).orElseThrow(SharedItemNotFoundException::new);
+    }
+
+    private void refuseClosedItem(SharedItemEntity item) {
+        if (item.isTurnedOff() || isOwnerGone(item)) {
+            throw new SharedItemTurnedOffException();
+        }
+
+        if (item.isExpired()) {
+            throw new SharedItemExpiredException();
+        }
+
+        if (item.isUsedUp()) {
+            throw new SharedItemUsedUpException();
+        }
+    }
+
+    /** The account service does not find a deleted account, but finds it again after a restore. */
+    private boolean isOwnerGone(SharedItemEntity item) {
+        return accounts.findById(item.getAccountId()).isEmpty();
+    }
+
+    private void checkPassword(SharedItemEntity item, String password) {
+        if (item.getPasswordHash() == null) {
+            return;
+        }
+
+        if (!StringUtils.hasLength(password)) {
+            throw new SharePasswordNeededException();
+        }
+
+        if (!passwordEncoder.matches(password, item.getPasswordHash())) {
+            throw new WrongSharePasswordException();
+        }
+    }
+
+    /** Checks the rules once more in the database, so two people cannot both use the last open. */
+    private boolean countOpen(SharedItemEntity item) {
+        return transaction.execute(_ -> items.countOpen(item.getId(), item.getPasswordHash(), Instant.now())) == 1;
+    }
+}

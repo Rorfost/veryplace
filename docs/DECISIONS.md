@@ -56,8 +56,9 @@ This file lists our important choices, in short form.
 | 42 | Long lists use a cursor | Accepted |
 | 43 | Delete and restore an account | Accepted |
 | 44 | New brand: a fan of four leaves | Accepted |
+| 45 | One set of rules for everything that is shared | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 43 were made on 2026-12-25.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 45 were made on 2026-12-25.
 
 ## Accepted
 
@@ -413,12 +414,25 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Other options:** A line that dips in one spot, with green and yellow (people did not understand the symbol, and the green did not fit). A box, a cube or two crossing lines (they look like the logos of many other products). One color for each kind of thing (not enough colors that look different, and hard for people who are color-blind).
 - **Date:** 2026-12-25
 
+### 45. One set of rules for everything that is shared
+
+- **What:** Links, texts, secrets and files share one table for their rules, `shared_items`: an end date, a password, a limit for opens, and "turned off". Each kind keeps only its content in its own table.
+- **Why:** A rule that is written four times will be wrong in one place some day. With one table, a new kind of item gets all rules at once, and one page can open every kind.
+- **How:** `SharingService` in the `sharing` module saves the rules and opens an item. Other modules, such as `files`, use this service and never look at the rules themselves.
+- **The last open:** The database checks the rules and counts the open in one step. So when two people use the last open at the same moment, only one gets in. An open counts before the content is sent, so nobody gets one too many.
+- **Wrong passwords:** They do not use up an open. Otherwise a stranger could use up a link by guessing. We save only a hash of the password.
+- **Order of the checks:** A closed item says so before it asks for the password, because a password would not help.
+- **Deleted accounts:** The items of a deleted account say "turned off", and work again after a restore. Visitors do not learn that the account was deleted.
+- **No foreign key to `accounts`:** This table belongs to another module. When an account is removed for good, `sharing` removes its own rows.
+- **Limits:** If our server stops in the short time between the count and the answer, the visitor loses this open. For a secret, this is the safe side, because nobody can ever see it twice.
+- **Other options:** The same columns in every table (every rule and every count would exist four times). Lock the row while we check the password (this check is slow on purpose, so all other visitors would wait).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 45. Short title
+### 46. Short title
 
 - **What:**
 - **Why:**

@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile, the settings, the page with the security activity and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username, saving the theme, changing the password, changing the email, the list of devices, the security history, deleting and restoring an account, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, the security history, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile, the settings, the page with the security activity and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username, saving the theme, changing the password, changing the email, the list of devices, the security history, deleting and restoring an account, the `sharing` module with the access rules (nothing can be shared yet), the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, the security history, sessions, rate limits, shared items and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -46,7 +46,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `email` and `common` exist today. In `account`, the settings hold only the theme. `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `email` and `common` exist today. In `account`, the settings hold only the theme. In `sharing`, there are only the access rules. `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -110,7 +110,30 @@ Spring Modulith is a tool that checks the borders between modules. `ModuleBorder
 - A deleted account stays for 30 days, and `AccountService` does not find it. Ask this service for the owner before you show something to other people, such as a shared link. Then the link stops at once, and works again when the owner restores the account.
 - Put only IDs in an event, never emails or private content. Events are saved in the `event_publication` table until they are handled. A failed event stays there. Automatic retry is **Planned**.
 - Send emails from an event too, so the user does not wait for them. If the email needs a secret code, create the code when the event is handled, so it is never saved in the event.
-- Expiry dates, passwords and open limits are written once, in `sharing`. Links, text and files all use the same rules.
+- Expiry dates, passwords and open limits are written once, in `sharing`. Links, text and files all use the same rules. See [Shared items](#shared-items).
+
+### Shared Items
+
+A shared item is something that a user shares: a link, a text, a secret or a file. Its rules are in the table `shared_items`, and its content is in a table of its own. `SharingService` is the only way to the rules, also for other modules such as `files`.
+
+| Method | What it does |
+|---|---|
+| `share` | saves the rules and gives back an ID. The content keeps this ID |
+| `open` | checks all rules and counts one open. Call it before you show any part of the content |
+| `turnOff`, `turnOn` | only for the owner |
+
+`open` checks the rules in this order. The visitor gets the first error that fits:
+
+| Rule | Error |
+|---|---|
+| The item exists | 404 `SHARED_ITEM_NOT_FOUND` |
+| It is not turned off, and its owner still has an account | 410 `SHARED_ITEM_TURNED_OFF` |
+| Its end date is not over | 410 `SHARED_ITEM_EXPIRED` |
+| It has an open left | 410 `SHARED_ITEM_USED_UP` |
+| The visitor sent a password, if it needs one | 403 `SHARE_PASSWORD_NEEDED` |
+| The password is right | 400 `WRONG_SHARE_PASSWORD` |
+
+At the end, one step in the database checks the rules again and counts the open. So only one of two people can use the last open at the same moment.
 
 ### API Addresses
 
@@ -285,6 +308,7 @@ Login works with email and password, and with Google. The rest is **Planned** to
 | Headers | No caching, no showing in frames, no guessing of file types |
 | Too many requests | Each module sets its own limits with `RateLimiter`. The numbers are in PostgreSQL, so all copies of the backend share them |
 | Large requests | JSON can have up to 1 MB |
+| Shared items | End date, password, limit for opens and "turned off" work inside the backend. There is no address to share or open something yet, and no limit for wrong passwords |
 | Security history | Logins and changes such as a new password are saved for 90 days, for the owner of the account. No IP address and no wrong logins |
 | Scripts on our pages | Only our own scripts run, and pages load nothing from other websites (`frontend/src/proxy.ts`) |
 | Address of the user | The address of the connection. Behind a host, `FORWARD_HEADERS_STRATEGY=native` reads it from the proxy |

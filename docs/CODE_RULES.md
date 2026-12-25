@@ -206,6 +206,7 @@ Every error uses the standard "Problem Details" format (RFC 9457). `ApiException
 | 403 | the user may not do this, for example because the email is not confirmed |
 | 404 | the item does not exist, **or it belongs to another user** |
 | 409 | the request clashes with something, such as a name that is already used |
+| 410 | a shared link that worked before, but has ended |
 | 413 | the request is too large |
 | 429 | too many requests |
 | 500 | our mistake |
@@ -281,7 +282,8 @@ Never put private data, the wrong value or internal details in an error message.
 - The session ID in the cookie is a secret. Never put it in an answer or a log. `LoginSession` has a second ID that opens nothing.
 - Never put passwords, keys or tokens in the code, in logs or in Git.
 - Add every new setting to `backend/.env.example` or `frontend/.env.example`, with the value for development and for production.
-- Save passwords only as a hash (a one-way code that cannot be turned back).
+- Save passwords only as a hash (a one-way code that cannot be turned back), with the `PasswordEncoder` of Spring.
+- Call `SharingService.open` before you show any part of something that a user shared. Never check one of its rules yourself.
 - Check every new password with `@ValidPassword` and `NewPasswords`, which also looks for leaked passwords.
 - Before a change that could lock the owner out, such as a new email, ask for the current password and check it with `CurrentPasswords`. All these changes share one limit for wrong tries.
 - A new password stops all links that wait: delete the email change and the password reset of the account in the same transaction.

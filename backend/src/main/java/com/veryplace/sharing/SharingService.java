@@ -1,0 +1,36 @@
+package com.veryplace.sharing;
+
+import java.util.UUID;
+
+/**
+ * The rules for everything that people share. They are only here, so a link, a text, a secret and a file all work in the
+ * same way.
+ *
+ * <p>This service does not know the content. Each kind keeps its content in its own table, together with the ID of the
+ * shared item.
+ */
+public interface SharingService {
+
+    /**
+     * Saves the rules for something new that a user shares. Call it in the same transaction that saves the content.
+     *
+     * @return the ID of the shared item
+     */
+    UUID share(UUID accountId, AccessRules rules);
+
+    /**
+     * Checks all rules and counts one open. Call it before you show any part of the content. The visitor gets an error
+     * when one of the rules does not allow it.
+     *
+     * <p>Checking a password is slow, so call it before a transaction starts.
+     *
+     * @param password what the visitor typed, or {@code null}
+     */
+    void open(UUID itemId, String password);
+
+    /** Stops the item at once. The owner can turn it on again. */
+    void turnOff(UUID accountId, UUID itemId);
+
+    /** The other rules still count, so an expired item stays closed. */
+    void turnOn(UUID accountId, UUID itemId);
+}
