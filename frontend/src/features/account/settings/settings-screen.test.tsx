@@ -106,3 +106,31 @@ test.each(["Change email", "Change password"])(
         ).not.toBeInTheDocument();
     },
 );
+
+test("other pages can link to the password and the devices", async () => {
+    fakeBackend(nothingWaits, {
+        status: 200,
+        body: [device("1", "Chrome", true)],
+    });
+
+    render(
+        <LoginWatcher account={asha}>
+            <SettingsScreen />
+        </LoginWatcher>,
+        { wrapper: QueryProvider },
+    );
+
+    expect(screen.getByRole("region", { name: "Password" })).toHaveAttribute(
+        "id",
+        "password",
+    );
+    expect(screen.getByRole("region", { name: "Devices" })).toHaveAttribute(
+        "id",
+        "devices",
+    );
+    expect(screen.getByRole("link", { name: "Show activity" })).toHaveAttribute(
+        "href",
+        "/settings/activity",
+    );
+    expect(await screen.findByText("This device")).toBeVisible();
+});

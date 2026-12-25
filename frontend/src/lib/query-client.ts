@@ -18,6 +18,9 @@ export const EMAIL_CHANGE_KEY = [...ACCOUNT_KEY, "email-change"];
 /** What that user chose in the settings. */
 export const SETTINGS_KEY = [...ACCOUNT_KEY, "settings"];
 
+/** What happened with the security of that account, such as logins. */
+export const SECURITY_EVENTS_KEY = [...ACCOUNT_KEY, "security-events"];
+
 /** The devices where that user is logged in. */
 export const SESSIONS_KEY = ["sessions"];
 

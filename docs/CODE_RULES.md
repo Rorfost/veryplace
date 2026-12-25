@@ -171,7 +171,8 @@ Records do not need Lombok. Write a constructor by hand when it does more than s
 - When a field of an answer can be empty, add `@Schema(nullable = true)` to it. Then TypeScript makes the frontend check for it.
 - After every change to the API, run `make api` and read the difference in `backend/openapi.json`. The other checks fail until you do.
 - Return errors in one format. See [Errors](#errors).
-- Split long lists into pages.
+- Split a list that can grow into pages. Send 20 things in `items`, and the ID of the last one in `nextCursor`. The browser sends it back as `?cursor=` to get the next page. An empty `nextCursor` means that this was the last page. `SecurityHistoryService` is the example.
+- Show a long list with `useInfiniteQuery` and a button "Show older". Do not load more when the user only scrolls.
 - Send dates in UTC, in ISO 8601 format: `2026-12-23T10:30:00Z`.
 
 ### Errors

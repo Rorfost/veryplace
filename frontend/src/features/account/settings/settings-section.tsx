@@ -1,6 +1,8 @@
 import { useId } from "react";
 
 type SettingsSectionProps = {
+    /** For a link to this part, such as "/settings#password". */
+    id?: string;
     title: string;
     help: React.ReactNode;
     /** To give the focus to the heading when the button that had it is gone. */
@@ -10,18 +12,23 @@ type SettingsSectionProps = {
 
 /** One part of the settings, with its name and a short text. */
 export function SettingsSection({
+    id,
     title,
     help,
     headingRef,
     children,
 }: SettingsSectionProps) {
-    const id = useId();
+    const headingId = useId();
 
     return (
-        <section aria-labelledby={id} className="max-w-3xl">
+        <section
+            id={id}
+            aria-labelledby={headingId}
+            className="max-w-3xl scroll-mt-8"
+        >
             <h2
                 ref={headingRef}
-                id={id}
+                id={headingId}
                 tabIndex={headingRef ? -1 : undefined}
                 className="w-fit rounded-sm font-display text-xl font-bold tracking-tight outline-offset-4 outline-ring focus-visible:outline-2"
             >

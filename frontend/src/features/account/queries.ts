@@ -1,8 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
+import {
+    type InfiniteData,
+    useInfiniteQuery,
+    useQuery,
+} from "@tanstack/react-query";
 import { api, type ApiError } from "@/lib/api-client";
 import type { ApiAnswer } from "@/lib/api-contract";
 import {
     EMAIL_CHANGE_KEY,
+    SECURITY_EVENTS_KEY,
     SESSIONS_KEY,
     SETTINGS_KEY,
     USERNAME_KEY,
@@ -45,6 +50,30 @@ export function useDevices() {
     return useQuery<Device[], ApiError>({
         queryKey: SESSIONS_KEY,
         queryFn: ({ signal }) => api.get("/sessions", { signal }),
+    });
+}
+
+type SecurityEvents = ApiAnswer<"get", "/accounts/me/security-events">;
+
+export type SecurityEvent = SecurityEvents["items"][number];
+
+/** What happened with the security of the account, newest first. It comes in pages. */
+export function useSecurityEvents() {
+    return useInfiniteQuery<
+        SecurityEvents,
+        ApiError,
+        InfiniteData<SecurityEvents>,
+        string[],
+        string | null
+    >({
+        queryKey: SECURITY_EVENTS_KEY,
+        queryFn: ({ pageParam: cursor, signal }) =>
+            api.get("/accounts/me/security-events", {
+                signal,
+                query: cursor ? { cursor } : undefined,
+            }),
+        initialPageParam: null,
+        getNextPageParam: (page) => page.nextCursor,
     });
 }
 

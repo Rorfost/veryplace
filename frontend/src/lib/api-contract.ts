@@ -44,13 +44,18 @@ export type BodyAndOptions<M extends Method, Path extends string, Options> =
         ? [body: Body, options?: Options]
         : [body?: undefined, options?: Options];
 
-/** The last parameter of a request that reads. Some addresses need a question, such as "?username=raj". */
+/**
+ * The last parameter of a request that reads. Some addresses need a question, such as "?username=raj".
+ * In others, such as "?cursor=...", it can be left out.
+ */
 export type OptionsWithQuery<M extends Method, Path extends string, Options> =
     Operation<M, Path> extends {
         parameters: { query: infer Query extends Record<string, string> };
     }
         ? [options: Options & { query: Query }]
-        : [options?: Options];
+        : Operation<M, Path> extends { parameters: { query?: infer Query } }
+          ? [options?: Options & { query?: Query & Record<string, string> }]
+          : [options?: Options];
 
 /** The error format of the backend. See "Errors" in docs/CODE_RULES.md. */
 export type Problem = components["schemas"]["Problem"];

@@ -53,8 +53,9 @@ This file lists our important choices, in short form.
 | 39 | Change the password and see the devices | Accepted |
 | 40 | Change the email address | Accepted |
 | 41 | A security history for each account | Accepted |
+| 42 | Long lists use a cursor | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 41 were made on 2026-12-25.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 42 were made on 2026-12-25.
 
 ## Accepted
 
@@ -372,12 +373,21 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** Someone with the same browser and system as the owner looks like the owner in the list. Only the time helps then. We can add more later, but only for new entries.
 - **Other options:** MongoDB (one more database to run, and an entry could not be saved together with the change). A column with extra details as JSON (no entry needs it today, and we can add it later). The logs of the app (users cannot see them, and they must not hold data about people).
 
+### 42. Long lists use a cursor
+
+- **What:** A list that can grow is sent in pages of 20. Each page says where the next one starts, with the ID of its last entry (the cursor). The page in the settings with the security activity is the first one, and later lists work the same way.
+- **Why:** With page numbers, a new entry moves all others by one place, and the user sees one entry twice or misses one. A cursor stays correct, and it is fast on page 100 too.
+- **How:** Our IDs are UUIDv7, so they are in the order of time, and an index on the owner and the ID is enough. The query still filters by the owner, so the ID of a stranger shows nothing.
+- **A button, not endless scrolling:** The user clicks "Show older". The end of the page stays in reach, and it works well with a keyboard and a screen reader.
+- **Limits:** The user cannot jump to page 7. A list that the user can sort needs a cursor with the sorted field in it. We decide that with the first such list.
+- **Other options:** Page numbers (see above). The whole list at once (it gets slower with every entry).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 42. Short title
+### 43. Short title
 
 - **What:**
 - **Why:**

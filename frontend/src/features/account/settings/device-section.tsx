@@ -30,6 +30,7 @@ export function DeviceSection() {
 
     return (
         <SettingsSection
+            id="devices"
             title="Devices"
             help="These devices are logged in to your account. If you do not know one, log it out and change your password."
             headingRef={heading}

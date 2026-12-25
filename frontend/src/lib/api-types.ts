@@ -76,6 +76,26 @@ export interface paths {
         patch: operations["changeMyPassword"];
         trace?: never;
     };
+    "/api/v1/accounts/me/security-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show what happened with the security of the account
+         * @description Logins and changes such as a new password, from the last 90 days. The newest is first.
+         */
+        get: operations["showMySecurityEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounts/me/settings": {
         parameters: {
             query?: never;
@@ -515,6 +535,23 @@ export interface components {
             newPassword: string;
             token: string;
         };
+        SecurityEventResponse: {
+            /** @example Chrome */
+            browser: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "LOGGED_IN_WITH_PASSWORD" | "LOGGED_IN_WITH_GOOGLE" | "LOGGED_OUT" | "DEVICE_LOGGED_OUT" | "OTHER_DEVICES_LOGGED_OUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "EMAIL_CHANGE_REQUESTED" | "EMAIL_CHANGED" | "EMAIL_CHANGE_UNDONE" | "GOOGLE_CONNECTED" | "USERNAME_CHANGED";
+            /** @example Windows */
+            system: string | null;
+        };
+        SecurityEventsResponse: {
+            items: components["schemas"]["SecurityEventResponse"][];
+            /** Format: uuid */
+            nextCursor: string | null;
+        };
         SessionResponse: {
             /** @example Chrome */
             browser: string | null;
@@ -901,6 +938,31 @@ export interface operations {
             409: components["responses"]["NO_PASSWORD"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showMySecurityEvents: {
+        parameters: {
+            query?: {
+                /** @description The "nextCursor" of the page before. Leave it out for the first page. */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityEventsResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };

@@ -310,6 +310,43 @@
                 "summary": "Change the password"
             }
         },
+        "/api/v1/accounts/me/security-events": {
+            "get": {
+                "description": "Logins and changes such as a new password, from the last 90 days. The newest is first.",
+                "operationId": "showMySecurityEvents",
+                "parameters": [
+                    {
+                        "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SecurityEventsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show what happened with the security of the account"
+            }
+        },
         "/api/v1/accounts/me/settings": {
             "get": {
                 "description": "A setting is null until the user chooses something. Without a theme, the pages use the theme of the device.",
@@ -1762,6 +1799,79 @@
                 "required": [
                     "newPassword",
                     "token"
+                ]
+            },
+            "SecurityEventResponse": {
+                "type": "object",
+                "properties": {
+                    "browser": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "Chrome"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "LOGGED_IN_WITH_PASSWORD",
+                            "LOGGED_IN_WITH_GOOGLE",
+                            "LOGGED_OUT",
+                            "DEVICE_LOGGED_OUT",
+                            "OTHER_DEVICES_LOGGED_OUT",
+                            "PASSWORD_CHANGED",
+                            "PASSWORD_RESET",
+                            "EMAIL_CHANGE_REQUESTED",
+                            "EMAIL_CHANGED",
+                            "EMAIL_CHANGE_UNDONE",
+                            "GOOGLE_CONNECTED",
+                            "USERNAME_CHANGED"
+                        ]
+                    },
+                    "system": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "Windows"
+                    }
+                },
+                "required": [
+                    "browser",
+                    "createdAt",
+                    "id",
+                    "kind",
+                    "system"
+                ]
+            },
+            "SecurityEventsResponse": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SecurityEventResponse"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "items",
+                    "nextCursor"
                 ]
             },
             "SessionResponse": {

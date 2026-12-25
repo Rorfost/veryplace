@@ -9,6 +9,7 @@ import { WithFullStop } from "@/components/full-stop";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { timeAgo } from "@/lib/time-ago";
+import { toDeviceName } from "../device-name";
 import { useLogOutDevice } from "../mutations";
 import type { Device } from "../queries";
 
@@ -28,7 +29,7 @@ type DeviceRowProps = {
 
 export function DeviceRow({ device, now, onLoggedOut }: DeviceRowProps) {
     const logOut = useLogOutDevice();
-    const name = nameOf(device);
+    const name = toDeviceName(device);
     const lastUsed = `Last used ${timeAgo(device.lastUsedAt, now)}`;
 
     function handleLogOut() {
@@ -100,12 +101,4 @@ function DeviceTile({ device }: { device: Device }) {
             <Icon className="size-7" />
         </span>
     );
-}
-
-function nameOf({ browser, system }: Device) {
-    if (browser && system) {
-        return `${browser} on ${system}`;
-    }
-
-    return browser ?? system ?? "Unknown device";
 }

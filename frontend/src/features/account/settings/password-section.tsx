@@ -44,6 +44,7 @@ function ChangePassword() {
 
     return (
         <SettingsSection
+            id="password"
             title="Password"
             help="After a change, only this device stays logged in."
         >
