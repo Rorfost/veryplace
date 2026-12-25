@@ -36,6 +36,7 @@ export function ForgotPasswordScreen() {
                     isFilled: emailSchema.safeParse(email).success,
                 },
             ]}
+            leafUp={sentTo && "email"}
         >
             {sentTo === undefined ? (
                 <>

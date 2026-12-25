@@ -121,13 +121,14 @@ The leaves of the logo have a meaning everywhere:
 
 | What you see | What it says | Component |
 |---|---|---|
-| The large fan | Everything is in one place. Next to a form, it opens a little more with every part that is right | `Fan` |
+| The large fan | Everything is in one place. Next to a form, it opens a little more with every part that is right, and the leaf of the field in use stands out | `Fan` |
 | A leaf stands on a line. Like every single leaf, it has a folded corner | It is here: saved, turned on | `Shelf`, `Leaf` |
 | A gray leaf looks out from behind the line | There is nothing here yet | `Leaf` with `position="low"` |
 | A leaf lies on its side | Something is broken | `Leaf` with `position="fallen"`, `Message` with `isBroken` |
 | One item in a navy menu is as light as the front leaf | You are here | `bg-leaf-4` |
 
-- **The large fan** is for the first and the last part of the home page and for the account pages. One screen never has two of them.
+- **The large fan** is for the first and the last part of the home page and for the account pages. One screen never has two of them. It is never narrower than the logo. On a phone, it looks out from behind the form.
+- **The large sheet** comes up after a login and becomes the next page. Use it only when a new part of the product opens.
 - **On a phone,** a small Ice mark at the edge of the bar shows the open page. The menu of the home page has the same mark.
 - **Icons:** Lucide outlines with one stroke width. In a list, use `IconBox`. The icons for notes, tasks and the other things are in `components/item-kinds.ts`.
 - **Shape:** corners are 10 px for buttons and inputs, and 14 px for areas, menus and dialogs. Only switches and progress bars are fully round.

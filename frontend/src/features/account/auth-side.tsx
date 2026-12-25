@@ -15,8 +15,8 @@ export type AuthSideProps = {
 };
 
 /**
- * The navy side of an account page. On small screens it has only the logo, so there is one heading
- * and the form is easy to reach.
+ * The navy side of an account page. On small screens it has only the logo and the top of the fan, so
+ * there is one heading and the form is easy to reach.
  */
 export function AuthSide({ words, text, leaves, problem }: AuthSideProps) {
     return (
@@ -41,12 +41,15 @@ export function AuthSide({ words, text, leaves, problem }: AuthSideProps) {
                 </p>
             </div>
 
-            {/* The fan is as large as the free space, also in a low window. */}
-            <div className="@container-size mx-6 mt-8 mb-12 flex min-h-0 flex-1 items-end justify-center max-lg:hidden">
+            {/*
+             * On large screens the fan is as large as the free space. On small ones it looks out from
+             * behind the form, but only when the screen is high enough for both.
+             */}
+            <div className="flex h-24 justify-center max-lg:[@media(max-height:42rem)]:hidden sm:h-34 lg:@container-size lg:mx-6 lg:mt-8 lg:mb-12 lg:h-auto lg:min-h-0 lg:flex-1 lg:items-end">
                 <Fan
                     leaves={leaves}
                     problem={problem}
-                    className="[--leaf:min(27cqw,29cqh)]"
+                    className="[--leaf:3.5rem] max-lg:mt-1 sm:[--leaf:5.5rem] lg:[--leaf:min(21cqw,28cqh)]"
                 />
             </div>
         </div>

@@ -37,8 +37,37 @@
     line-height: 1;
     transform-origin: 50% calc(100% - var(--leaf) * 0.4);
     transform: rotate(calc(var(--angle) * var(--open)))
-        translateZ(calc(var(--leaf) * 0.2 * var(--layer)));
-    transition: transform 0.8s var(--ease-settle);
+        translate3d(
+            0,
+            calc(var(--leaf) * var(--slide, 0)),
+            calc(var(--leaf) * 0.2 * var(--layer))
+        )
+        scale(var(--grow, 1));
+    transition: transform 0.7s var(--ease-settle);
+
+    /*
+     * A leaf that stands out slides up. The one at the front hides the point of the fan, so it stays
+     * there and grows.
+     */
+    @media (hover: hover) {
+        &:hover {
+            --slide: -0.14;
+        }
+
+        &:last-child:hover {
+            --slide: 0;
+            --grow: 1.05;
+        }
+    }
+
+    &[data-up="true"] {
+        --slide: -0.36;
+    }
+
+    &:last-child[data-up="true"] {
+        --slide: 0;
+        --grow: 1.13;
+    }
 
     /* The next leaf covers the right side, so the icon is a little more to the left. */
     &:not(:last-child) {
@@ -79,7 +108,14 @@
     }
 }
 
-/* A small sheet with its corner turned over. "--fold" is the size of the corner. */
+/* A length that can change step by step, so a corner can fold back. */
+@property --fold {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+}
+
+/* A sheet with its corner turned over. "--fold" is the size of the corner. */
 @utility folded {
     --fold: 1rem;
 

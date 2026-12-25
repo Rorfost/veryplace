@@ -13,6 +13,7 @@ import { CheckEmail } from "../check-email";
 import { FormHeading } from "../form-heading";
 import { EmailAddress, textLink } from "../form-parts";
 import { LoginForm } from "./login-form";
+import { OpeningSheet } from "./opening-sheet";
 import { useLogin, useResendVerification } from "../mutations";
 import { START_PAGE, withLinkCode } from "../next-page";
 import { emailSchema, loginSchema, type LoginValues } from "../schemas";
@@ -82,6 +83,7 @@ export function LoginScreen({ nextPage, googleError }: LoginScreenProps) {
                     isFilled: Boolean(password),
                 },
             ]}
+            leafUp={emailToConfirm && "email"}
             problem={login.isError ? login.submittedAt : undefined}
         >
             {emailToConfirm === undefined ? (
@@ -115,6 +117,8 @@ export function LoginScreen({ nextPage, googleError }: LoginScreenProps) {
                     continue.
                 </CheckEmail>
             )}
+
+            {login.isSuccess && <OpeningSheet />}
         </AuthFrame>
     );
 }

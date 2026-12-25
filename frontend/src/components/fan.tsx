@@ -6,10 +6,12 @@ import { itemIcons } from "@/components/item-kinds";
 
 export type FanLeaf = {
     name: string;
-    /** An icon or a letter on the leaf. It appears when the leaf is filled. */
+    /** An icon or a letter on the leaf. It is pale until the leaf is filled. */
     thing?: React.ReactNode;
     /** The fan opens a little more with every leaf that is filled. */
     isFilled: boolean;
+    /** The leaf stands out of the fan, because it is the one that matters now. */
+    isUp?: boolean;
 };
 
 /** The angles of the logo, from the leaf at the back to the one at the front. */
@@ -31,8 +33,8 @@ const FOLD =
     "M14.58 0A2.2 2.2 0 0 1 16.15 0.66L28.84 13.54A2.2 2.2 0 0 1 29.47 15.16L18.29 14.32A4.2 4.2 0 0 1 14.24 9.81Z";
 const LINES = "M8.63 41L21.37 41M9.06 53L15.6 53";
 
-/** How far the fan is open when no leaf is filled. 1 is the logo. */
-const FIRST_OPENING = 0.5;
+/** With every leaf filled, the fan is this much wider than the logo. */
+const EXTRA_OPENING = 0.35;
 
 /** The four kinds of things, in the order of the first words on the home page. */
 const allKinds = (["note", "task", "link", "file"] as const).map((kind) => {
@@ -42,7 +44,10 @@ const allKinds = (["note", "task", "link", "file"] as const).map((kind) => {
 });
 
 type FanProps = {
-    /** Up to four. With fewer, the leaves at the back stay empty. */
+    /**
+     * The parts of a form, up to four. With fewer, the leaves at the back stay empty. Without them,
+     * the fan shows the four kinds of things and is as wide as the logo.
+     */
     leaves?: FanLeaf[];
     /** A new value lets the fan say "no" once, after something in a form was wrong. */
     problem?: React.Key;
@@ -54,21 +59,23 @@ type FanProps = {
  * The logo as a large thing in the page: every kind of thing is a leaf, and one point holds them
  * all. It is a picture only, so say the same in words next to it.
  */
-export function Fan({ leaves = allKinds, problem, className }: FanProps) {
+export function Fan({ leaves, problem, className }: FanProps) {
     const fan = useRef<HTMLDivElement>(null);
     useLeanToPointer(fan);
 
-    const filled = leaves.filter(({ isFilled }) => isFilled).length;
-    const opening =
-        FIRST_OPENING + (1 - FIRST_OPENING) * (filled / leaves.length);
-    const emptyLeaves = ANGLES.length - leaves.length;
+    const shown: FanLeaf[] = leaves ?? allKinds;
+    const emptyLeaves = ANGLES.length - shown.length;
 
     return (
         <div
             ref={fan}
             aria-hidden="true"
             className={cn("fan", className)}
-            style={{ "--open": opening } as React.CSSProperties}
+            style={
+                {
+                    "--open": leaves ? opening(leaves) : 1,
+                } as React.CSSProperties
+            }
         >
             <div
                 key={problem}
@@ -81,11 +88,12 @@ export function Fan({ leaves = allKinds, problem, className }: FanProps) {
             >
                 <div className="fan-leaves">
                     {ANGLES.map((angle, index) => {
-                        const leaf = leaves[index - emptyLeaves];
+                        const leaf = shown[index - emptyLeaves];
 
                         return (
                             <span
                                 key={angle}
+                                data-up={leaf?.isUp}
                                 className={cn("fan-leaf", leafColors[index])}
                                 style={
                                     {
@@ -99,7 +107,8 @@ export function Fan({ leaves = allKinds, problem, className }: FanProps) {
                                 <span
                                     className={cn(
                                         "relative transition-[opacity,scale] duration-500 ease-settle motion-reduce:transition-none",
-                                        !leaf?.isFilled && "scale-50 opacity-0",
+                                        !leaf?.isFilled &&
+                                            "scale-85 opacity-35",
                                     )}
                                 >
                                     {leaf?.thing}
@@ -111,6 +120,12 @@ export function Fan({ leaves = allKinds, problem, className }: FanProps) {
             </div>
         </div>
     );
+}
+
+function opening(leaves: FanLeaf[]) {
+    const filled = leaves.filter(({ isFilled }) => isFilled).length;
+
+    return 1 + EXTRA_OPENING * (filled / leaves.length);
 }
 
 /** The shape of one leaf. The one at the front has a folded corner and text, like in the logo. */

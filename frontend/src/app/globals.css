@@ -123,6 +123,7 @@
     --animate-rise: rise 0.8s var(--ease-settle) backwards;
     --animate-fall: fall 0.75s 0.2s var(--ease-drop) backwards;
     --animate-refuse: refuse 0.45s;
+    --animate-sheet-up: sheet-up 0.65s 0.2s var(--ease-settle) both;
     --animate-grow: grow 0.6s var(--ease-settle) backwards;
 
     @keyframes turn {
@@ -151,6 +152,19 @@
     @keyframes rise {
         from {
             transform: translateY(105%);
+        }
+    }
+
+    /* A large sheet comes up from below, and its corner folds back. */
+    @keyframes sheet-up {
+        from {
+            --fold: 14rem;
+
+            transform: translateY(100%) rotate(5deg);
+        }
+
+        to {
+            --fold: 0rem;
         }
     }
 

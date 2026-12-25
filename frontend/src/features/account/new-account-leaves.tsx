@@ -7,7 +7,7 @@ type NewAccount = {
     hasPassword: boolean;
 };
 
-/** A new account starts with three empty leaves. Each one is filled when that part is done. */
+/** A new account starts with three pale leaves. Each one is filled when that part is done. */
 export function newAccountLeaves({
     name = "",
     hasEmail,
@@ -17,7 +17,7 @@ export function newAccountLeaves({
 
     return [
         {
-            name: "person",
+            name: "name",
             thing: initial ? initial.toLocaleUpperCase() : <UserRoundIcon />,
             isFilled: name.trim() !== "",
         },

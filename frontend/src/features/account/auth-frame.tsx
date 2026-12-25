@@ -1,4 +1,6 @@
-import { ViewTransition } from "react";
+"use client";
+
+import { useState, ViewTransition } from "react";
 import { cn } from "cn";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AuthSide, type AuthSideProps } from "./auth-side";
@@ -6,14 +8,25 @@ import { AuthSide, type AuthSideProps } from "./auth-side";
 type AuthFrameProps = AuthSideProps & {
     /** Where the navy side is on large screens. On small ones it is above the form. */
     side: "left" | "right";
+    /** The name of the leaf that stands out while no field is in use. */
+    leafUp?: string;
     children: React.ReactNode;
 };
 
 /**
  * The page around every form of an account: a navy side with a few words and the fan, and the form.
  * When the next page has a navy side too, it moves to its new place.
+ *
+ * A leaf stands out of the fan while the user is in the field with the same name.
  */
-export function AuthFrame({ side, children, ...sideProps }: AuthFrameProps) {
+export function AuthFrame({
+    side,
+    leaves,
+    leafUp,
+    children,
+    ...sideProps
+}: AuthFrameProps) {
+    const [fieldInUse, setFieldInUse] = useState<string | null>(null);
     const isLeft = side === "left";
 
     return (
@@ -36,7 +49,13 @@ export function AuthFrame({ side, children, ...sideProps }: AuthFrameProps) {
                     data-field="brand"
                     className={cn("min-w-0", !isLeft && "lg:order-last")}
                 >
-                    <AuthSide {...sideProps} />
+                    <AuthSide
+                        {...sideProps}
+                        leaves={leaves.map((leaf) => ({
+                            ...leaf,
+                            isUp: leaf.name === (fieldInUse ?? leafUp),
+                        }))}
+                    />
                 </div>
             </ViewTransition>
 
@@ -52,7 +71,13 @@ export function AuthFrame({ side, children, ...sideProps }: AuthFrameProps) {
                         <ThemeToggle />
                     </header>
 
-                    <main className="mx-auto w-full max-w-104 pt-9 lg:my-auto lg:py-4">
+                    <main
+                        onFocus={({ target }) =>
+                            setFieldInUse(target.getAttribute("name"))
+                        }
+                        onBlur={() => setFieldInUse(null)}
+                        className="mx-auto w-full max-w-104 pt-8 lg:my-auto lg:py-4"
+                    >
                         {children}
                     </main>
                 </div>

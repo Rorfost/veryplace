@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api, type ApiError } from "@/lib/api-client";
 import { openFreshPage, reloadPage } from "@/lib/fresh-page";
 import { ACCOUNT_KEY } from "@/lib/query-client";
+import { useReloadOnBack } from "@/lib/use-reload-on-back";
 import { LoginEndedDialog } from "./login-ended-dialog";
 import type { Account } from "./login-state";
 import { onLogoutInAnotherTab } from "./logout-signal";
@@ -48,18 +49,8 @@ export function LoginWatcher({ account, children }: LoginWatcherProps) {
 
     useEffect(() => onLogoutInAnotherTab(() => openFreshPage("/login")), []);
 
-    useEffect(() => {
-        // The Back button can show a page from before the logout without asking the server.
-        function handlePageShow(event: PageTransitionEvent) {
-            if (event.persisted) {
-                reloadPage();
-            }
-        }
-
-        window.addEventListener("pageshow", handlePageShow);
-
-        return () => window.removeEventListener("pageshow", handlePageShow);
-    }, []);
+    // It can be a page from before the logout.
+    useReloadOnBack();
 
     if (isSomeoneElse) {
         return null;

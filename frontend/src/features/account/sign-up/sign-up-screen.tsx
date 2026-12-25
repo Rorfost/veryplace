@@ -48,6 +48,7 @@ export function SignUpScreen() {
                 hasEmail: email.safeParse(values.email).success,
                 hasPassword: password.safeParse(values.password).success,
             })}
+            leafUp={sentTo && "email"}
         >
             {sentTo === undefined ? (
                 <>

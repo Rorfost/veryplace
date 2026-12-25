@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
-import { openFreshPage } from "@/lib/fresh-page";
+import { openFreshPage, reloadPage } from "@/lib/fresh-page";
 import { fakeBackend } from "@/test/fake-backend";
 import { fillIn } from "@/test/fill-in";
 import { LoginScreen } from "./login-screen";
@@ -75,6 +75,20 @@ test("after the login, the page opens that the user wanted at first", async () =
     await waitFor(() =>
         expect(openFreshPage).toHaveBeenCalledWith("/notes?tag=a"),
     );
+});
+
+test("the Back button does not show the end of an old login again", async () => {
+    fakeBackend({ status: 204 });
+    const user = openPage();
+
+    await logIn(user);
+    await waitFor(() => expect(openFreshPage).toHaveBeenCalled());
+
+    window.dispatchEvent(
+        Object.assign(new Event("pageshow"), { persisted: true }),
+    );
+
+    expect(reloadPage).toHaveBeenCalledOnce();
 });
 
 test("the code of a link in an email stays for the page after the login", async () => {
