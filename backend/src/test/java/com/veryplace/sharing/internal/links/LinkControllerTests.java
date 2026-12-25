@@ -3,6 +3,7 @@ package com.veryplace.sharing.internal.links;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -16,6 +17,10 @@ import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.sharing.internal.persistence.ShortLinkRepository;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -40,6 +45,8 @@ import tools.jackson.databind.json.JsonMapper;
 class LinkControllerTests {
 
     private static final String WEBSITE = "https://example.com/goa-trip?day=2";
+    private static final Instant IN_7_DAYS =
+            Instant.now().plus(Duration.ofDays(7)).truncatedTo(ChronoUnit.SECONDS);
 
     private TestUser asha;
     private TestUser ravi;
@@ -69,10 +76,11 @@ class LinkControllerTests {
     void createsALinkForTheUserWhoIsLoggedIn() throws Exception {
         create(asha, WEBSITE)
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$.length()").value(5))
                 .andExpect(jsonPath("$.id").value(notNullValue()))
                 .andExpect(jsonPath("$.shortUrl").value(matchesPattern("http://localhost:3000/s/[2-9b-z]{8}")))
                 .andExpect(jsonPath("$.targetUrl").value(WEBSITE))
+                .andExpect(jsonPath("$.expiresAt").value(nullValue()))
                 .andExpect(jsonPath("$.createdAt").value(matchesPattern(".+Z")));
 
         assertThat(linksOf(asha))
@@ -123,7 +131,6 @@ class LinkControllerTests {
 
         create(asha, WEBSITE, " My-Trip\u00a0")
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.length()").value(4))
                 .andExpect(jsonPath("$.shortUrl").value("http://localhost:3000/s/" + username + "/my-trip"));
 
         assertThat(linksOf(asha))
@@ -157,6 +164,64 @@ class LinkControllerTests {
         create(asha, WEBSITE, "my-trip")
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("USERNAME_NEEDED"));
+
+        assertThat(linksOf(asha)).isEmpty();
+    }
+
+    @Test
+    void createsALinkWithAnEndDate() throws Exception {
+        createUntil(asha, IN_7_DAYS.toString())
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.expiresAt").value(IN_7_DAYS.toString()));
+
+        assertThat(endDateOfTheLinkOf(asha)).isEqualTo(IN_7_DAYS);
+    }
+
+    @Test
+    void understandsAnEndDateFromAnotherTimeZone() throws Exception {
+        var timeInIndia = IN_7_DAYS.atOffset(ZoneOffset.ofHoursMinutes(5, 30)).toString();
+
+        createUntil(asha, timeInIndia)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.expiresAt").value(IN_7_DAYS.toString()));
+
+        assertThat(endDateOfTheLinkOf(asha)).isEqualTo(IN_7_DAYS);
+    }
+
+    @Test
+    void refusesAnEndDateInThePastOrTooFarAway() throws Exception {
+        // JavaScript counts in milliseconds. We read a number as seconds, so it is thousands of years away.
+        var milliseconds = Long.toString(IN_7_DAYS.toEpochMilli());
+
+        for (var date :
+                List.of("2020-01-01T00:00:00Z", "2126-01-01T00:00:00Z", "+999999999-12-31T23:59:59Z", milliseconds)) {
+            assertRefused(createUntil(asha, date), "INVALID_END_DATE")
+                    .andExpect(
+                            jsonPath("$.detail").value("Choose an end date between 1 minute and 10 years from now."));
+        }
+
+        assertThat(linksOf(asha)).isEmpty();
+    }
+
+    // Without an error, the user would think that the link ends some day.
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "\"\"",
+                "\" \"",
+                "\"tomorrow\"",
+                "\"2027-01-01\"",
+                "\"2027-01-01T10:00:00\"",
+                "\"2027-02-30T10:00:00Z\"",
+                "true",
+                "{}"
+            })
+    void refusesAnEndDateThatIsNotADateWithATime(String expiresAt) throws Exception {
+        var body = "{\"targetUrl\": \"%s\", \"expiresAt\": %s}".formatted(WEBSITE, expiresAt);
+
+        assertRefused(send(asha, body), "VALIDATION_FAILED")
+                .andExpect(jsonPath("$.errors.length()").value(1))
+                .andExpect(jsonPath("$.errors[0].field").value("expiresAt"));
 
         assertThat(linksOf(asha)).isEmpty();
     }
@@ -225,11 +290,22 @@ class LinkControllerTests {
         return send(user, json.writeValueAsString(Map.of("targetUrl", targetUrl, "name", name)));
     }
 
+    private ResultActions createUntil(TestUser user, String expiresAt) throws Exception {
+        return send(user, json.writeValueAsString(Map.of("targetUrl", WEBSITE, "expiresAt", expiresAt)));
+    }
+
     private ResultActions send(TestUser user, String body) throws Exception {
         return mvc.perform(post("/api/v1/links")
                 .with(user)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body));
+    }
+
+    private Instant endDateOfTheLinkOf(TestUser user) {
+        return jdbc.sql("SELECT expires_at FROM shared_items WHERE account_id = ?")
+                .param(user.id())
+                .query(Instant.class)
+                .single();
     }
 
     private List<Map<String, Object>> linksOf(TestUser user) {

@@ -5,7 +5,7 @@ import java.time.Instant;
 /**
  * What the owner decides about a shared item. A rule that is {@code null} does not exist for this item.
  *
- * @param expiresAt the item stops working at this time, which must be in the future
+ * @param expiresAt the item stops working at this time, between 1 minute and 10 years from now
  * @param password people need it to open the item
  * @param maxOpens how often the item can be opened in total, at least 1
  */

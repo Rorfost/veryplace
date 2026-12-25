@@ -4,6 +4,7 @@ import com.veryplace.common.ApiErrors;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.common.TooManyRequestsException;
+import com.veryplace.sharing.internal.access.InvalidEndDateException;
 import com.veryplace.sharing.internal.access.ShareNameTakenException;
 import com.veryplace.sharing.internal.access.UsernameNeededException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,11 +35,13 @@ class LinkController {
             description =
                     "Accepts only public websites, and adds https:// when it is missing. The same address twice gives two"
                             + " links. With a name, the link is /s/username/name. The name must be new only among the"
-                            + " links of this user.")
+                            + " links of this user. The link stops working at expiresAt, between 1 minute and 10 years"
+                            + " from now. Without expiresAt, it has no end.")
     @ApiErrors({
         InvalidLinkTargetException.class,
         LinkTargetTooLongException.class,
         LinkTargetOnVeryplaceException.class,
+        InvalidEndDateException.class,
         ShareNameTakenException.class,
         UsernameNeededException.class,
         TooManyRequestsException.class
@@ -48,6 +51,6 @@ class LinkController {
     LinkResponse createLink(@AuthenticationPrincipal UUID accountId, @Valid @RequestBody CreateLinkRequest request) {
         rateLimiter.check(NEW_LINKS, accountId.toString());
 
-        return links.create(accountId, request.targetUrl(), request.name());
+        return links.create(accountId, request);
     }
 }

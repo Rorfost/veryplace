@@ -7,7 +7,9 @@ import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.internal.persistence.SharedItemEntity;
 import com.veryplace.sharing.internal.persistence.SharedItemRepository;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.UUID;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +27,11 @@ class DefaultSharingService implements SharingService {
 
     private static final int MAX_CODE_TRIES = 10;
 
+    private static final Duration MIN_LIFETIME = Duration.ofMinutes(1);
+
+    /** Finds typing mistakes, such as 2062 instead of 2026. */
+    private static final int MAX_LIFETIME_IN_YEARS = 10;
+
     /** The rule in the database that one user has each name only once. */
     private static final String UNIQUE_NAME = "shared_items_name_unique";
 
@@ -37,6 +44,8 @@ class DefaultSharingService implements SharingService {
     @Override
     @Transactional
     public SharedItem share(UUID accountId, SharedItemKind kind, String name, AccessRules rules) {
+        checkEndDate(rules.expiresAt());
+
         String code = findFreeCode(kind);
         String path = name == null ? "/s/" + code : "/s/" + usernameOf(accountId) + "/" + name;
 
@@ -78,6 +87,21 @@ class DefaultSharingService implements SharingService {
     @Transactional
     public void turnOn(UUID accountId, UUID itemId) {
         findOwn(accountId, itemId).turnOn();
+    }
+
+    private static void checkEndDate(Instant expiresAt) {
+        if (expiresAt == null) {
+            return;
+        }
+
+        Instant now = Instant.now();
+        Instant first = now.plus(MIN_LIFETIME);
+        Instant last =
+                now.atOffset(ZoneOffset.UTC).plusYears(MAX_LIFETIME_IN_YEARS).toInstant();
+
+        if (expiresAt.isBefore(first) || expiresAt.isAfter(last)) {
+            throw new InvalidEndDateException();
+        }
     }
 
     private String usernameOf(UUID accountId) {

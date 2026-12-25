@@ -16,6 +16,8 @@ import java.util.stream.IntStream;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -38,6 +40,7 @@ class SharingServiceTests {
     private static final String NOT_FOUND = "SHARED_ITEM_NOT_FOUND";
     private static final String PASSWORD_NEEDED = "SHARE_PASSWORD_NEEDED";
     private static final String WRONG_PASSWORD = "WRONG_SHARE_PASSWORD";
+    private static final String INVALID_END_DATE = "INVALID_END_DATE";
     private static final String NAME_TAKEN = "SHARE_NAME_TAKEN";
     private static final String USERNAME_NEEDED = "USERNAME_NEEDED";
 
@@ -151,6 +154,33 @@ class SharingServiceTests {
         timePasses(item, Duration.ofMinutes(1));
         assertThat(open(item, NO_PASSWORD)).isEqualTo(EXPIRED);
         assertThat(openCountOf(item)).isOne();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"PT61S", "P3651D"})
+    void theEndDateCanBeBetweenOneMinuteAndTenYearsAway(Duration lifetime) {
+        assertThat(open(share(lifetime, NO_PASSWORD, null), NO_PASSWORD)).isEqualTo(OPENED);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"P-1D", "PT0S", "PT59S", "P3654D"})
+    void refusesAnEndDateThatIsTooSoonOrTooFarAway(Duration lifetime) {
+        assertRefused(INVALID_END_DATE, () -> share(lifetime, NO_PASSWORD, null));
+    }
+
+    // Otherwise an old link could suddenly open something else.
+    @Test
+    void anExpiredItemKeepsItsName() {
+        giveUsername(owner);
+        var item = shareAs(owner, "my-trip").id();
+
+        jdbc.sql("UPDATE shared_items SET expires_at = created_at + interval '1 hour' WHERE id = ?")
+                .param(item)
+                .update();
+        timePasses(item, Duration.ofDays(1));
+
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(EXPIRED);
+        assertRefused(NAME_TAKEN, () -> shareAs(owner, "my-trip"));
     }
 
     // Password

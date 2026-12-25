@@ -424,6 +424,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **What:** Links, texts, secrets and files share one table for their rules, `shared_items`: an end date, a password, a limit for opens, and "turned off". Each kind keeps only its content in its own table.
 - **Why:** A rule that is written four times will be wrong in one place some day. With one table, a new kind of item gets all rules at once, and one page can open every kind.
 - **How:** `SharingService` in the `sharing` module saves the rules and opens an item. Other modules, such as `files`, use this service and never look at the rules themselves.
+- **End date:** The owner can choose one between 1 minute and 10 years from now. The limit finds typing mistakes, such as 2062 instead of 2026. Without a date, the item has no end. An expired item stays until its owner deletes it, and it keeps its name. So an old link never suddenly opens something else.
 - **The last open:** The database checks the rules and counts the open in one step. So when two people use the last open at the same moment, only one gets in. An open counts before the content is sent, so nobody gets one too many.
 - **Wrong passwords:** They do not use up an open. Otherwise a stranger could use up a link by guessing. We save only a hash of the password.
 - **Order of the checks:** A closed item says so before it asks for the password, because a password would not help.
