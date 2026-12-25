@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile, the settings, the page with the security activity and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username, saving the theme, changing the password, changing the email, the list of devices, the security history, deleting and restoring an account, the `sharing` module with the access rules and the codes for links (nothing can be shared yet), the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, the security history, sessions, rate limits, shared items, short links and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile, the settings, the page with the security activity and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username, saving the theme, changing the password, changing the email, the list of devices, the security history, deleting and restoring an account, the `sharing` module with the access rules, the codes for links and creating short links (nobody can open them yet), the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, the security history, sessions, rate limits, shared items, short links and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -46,7 +46,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `email` and `common` exist today. In `account`, the settings hold only the theme. In `sharing`, there are only the access rules, the codes and the table for short links. `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `email` and `common` exist today. In `account`, the settings hold only the theme. In `sharing`, there are only the access rules, the codes and creating short links. `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -177,12 +177,14 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `DELETE /api/v1/sessions/{sessionId}` | logs out one device |
 | `DELETE /api/v1/sessions/others` | logs out all other devices |
 | `GET /api/v1/username-availability?username=raj` | says if a username is free |
+| `POST /api/v1/links` | creates a short link for that user. The answer has the address to share, such as `https://veryplace.example/s/k7m2xq9r` |
 
 The rest is **Planned**:
 
 | Address | What it is |
 |---|---|
-| `/api/v1/notes`, `/tasks`, `/bookmarks`, `/files`, `/links` | the data of the user |
+| `/api/v1/notes`, `/tasks`, `/bookmarks`, `/files` | the data of the user |
+| `GET /api/v1/links`, `/api/v1/links/{linkId}` | the short links of the user |
 
 ## Frontend
 

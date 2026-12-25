@@ -1,5 +1,6 @@
 package com.veryplace.account.internal.shared;
 
+import com.veryplace.common.UserInput;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 import jakarta.validation.constraints.NotBlank;

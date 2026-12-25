@@ -1,8 +1,8 @@
 package com.veryplace.account.internal.emailchange;
 
-import com.veryplace.account.internal.shared.UserInput;
 import com.veryplace.account.internal.shared.ValidEmail;
 import com.veryplace.account.internal.shared.ValidPassword;
+import com.veryplace.common.UserInput;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 

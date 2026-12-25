@@ -1,0 +1,35 @@
+package com.veryplace.sharing.internal.links;
+
+import com.veryplace.common.FrontendProperties;
+import com.veryplace.sharing.AccessRules;
+import com.veryplace.sharing.SharedItem;
+import com.veryplace.sharing.SharedItemKind;
+import com.veryplace.sharing.SharingService;
+import com.veryplace.sharing.internal.persistence.ShortLinkEntity;
+import com.veryplace.sharing.internal.persistence.ShortLinkRepository;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Short links. */
+@Service
+@RequiredArgsConstructor
+class LinkService {
+
+    private final TargetUrls targetUrls;
+    private final SharingService sharing;
+    private final ShortLinkRepository links;
+    private final FrontendProperties frontend;
+
+    /** The same address twice gives two links, because each one has its own rules. */
+    @Transactional
+    LinkResponse create(UUID accountId, String typedUrl) {
+        String targetUrl = targetUrls.clean(typedUrl);
+
+        SharedItem item = sharing.share(accountId, SharedItemKind.LINK, new AccessRules(null, null, null));
+        links.save(new ShortLinkEntity(item.id(), targetUrl));
+
+        return new LinkResponse(item.id(), frontend.addressOf("/s/" + item.code()), targetUrl, item.createdAt());
+    }
+}

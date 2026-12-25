@@ -58,8 +58,9 @@ This file lists our important choices, in short form.
 | 44 | New brand: a fan of four leaves | Accepted |
 | 45 | One set of rules for everything that is shared | Accepted |
 | 46 | Short random codes for links | Accepted |
+| 47 | Which addresses a short link accepts | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 46 were made on 2026-12-25.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 47 were made on 2026-12-25.
 
 ## Accepted
 
@@ -439,12 +440,23 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Only websites:** The database saves only addresses that start with `http://` or `https://`, up to 2,048 characters. So a link can never run code with something like `javascript:`.
 - **Other options:** Numbers that count up (short, but everybody can read all links and see how many we have). A hash of the address (two users with the same page would share one link and its rules). Capital letters too (one character less, but hard to read aloud and easy to type wrong).
 
+### 47. Which addresses a short link accepts
+
+- **What:** A short link opens only public websites: `http://` or `https://`, and a domain with a name. We add `https://` when it is missing.
+- **Refused:** Everything that is not a website, such as `javascript:`. Addresses with a user name, because `https://google.com@evil.com` looks like Google and opens `evil.com`. Names that work only at home or in an office, such as `localhost` or `nas.local`. Addresses that are only numbers, such as `http://192.168.1.1`, because they often lead to a router or to a fake page.
+- **Our own website:** Refused too. Otherwise a short link could open another short link, or itself, in a circle.
+- **How:** `TargetUrls` allows only one strict form. We save the domain that we checked, and never a strange spelling that a browser could read in another way. Everything after the domain stays the same, except characters that a web address cannot have, such as a space.
+- **The same address twice:** This gives two links. Each one has its own rules and its own count.
+- **Limit:** One user can create 100 links in one hour.
+- **Limits of this check:** We do not know if a website is dangerous. A check against a list of bad websites needs an outside service, so it is a decision of its own. A public name can also lead to a private network, and we do not look this up.
+- **Other options:** The address parser of Spring (it changes the order of the parts after `?`, and this breaks signed links, such as downloads). Open the page once to see if it works (slow, and our server would visit every address that a stranger types).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 47. Short title
+### 48. Short title
 
 - **What:**
 - **Why:**

@@ -1,7 +1,7 @@
 package com.veryplace.account.internal.deletion;
 
-import com.veryplace.account.internal.shared.UserInput;
 import com.veryplace.account.internal.shared.ValidPassword;
+import com.veryplace.common.UserInput;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Size;
 import java.util.Locale;

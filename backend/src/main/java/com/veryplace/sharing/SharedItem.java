@@ -1,5 +1,6 @@
 package com.veryplace.sharing;
 
+import java.time.Instant;
 import java.util.UUID;
 
 /**
@@ -8,4 +9,4 @@ import java.util.UUID;
  * @param id keep it together with the content
  * @param code the last part of the public link. It never changes
  */
-public record SharedItem(UUID id, String code) {}
+public record SharedItem(UUID id, String code, Instant createdAt) {}

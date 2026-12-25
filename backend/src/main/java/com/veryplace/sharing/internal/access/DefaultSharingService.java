@@ -38,7 +38,7 @@ class DefaultSharingService implements SharingService {
         SharedItemEntity item = items.save(
                 new SharedItemEntity(accountId, kind, code, rules.expiresAt(), passwordHash, rules.maxOpens()));
 
-        return new SharedItem(item.getId(), item.getCode());
+        return new SharedItem(item.getId(), item.getCode(), item.getCreatedAt());
     }
 
     @Override

@@ -1300,6 +1300,79 @@
                 "summary": "Get the first CSRF token"
             }
         },
+        "/api/v1/links": {
+            "post": {
+                "description": "Accepts only public websites, and adds https:// when it is missing. The same address twice gives two links.",
+                "operationId": "createLink",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateLinkRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LinkResponse"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "INVALID_LINK_TARGET",
+                                                        "LINK_TARGET_ON_VERYPLACE",
+                                                        "LINK_TARGET_TOO_LONG",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_LINK_TARGET: Enter the address of a public website, such as https://example.com.\nLINK_TARGET_ON_VERYPLACE: This address is already on VeryPlace. Enter the address of another website.\nLINK_TARGET_TOO_LONG: This address is too long. It can have at most 2,048 characters.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Create a short link"
+            }
+        },
         "/api/v1/sessions": {
             "get": {
                 "description": "This device is first, then the ones that were used last.",
@@ -1752,6 +1825,18 @@
                     "token"
                 ]
             },
+            "CreateLinkRequest": {
+                "type": "object",
+                "properties": {
+                    "targetUrl": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "targetUrl"
+                ]
+            },
             "DeleteAccountRequest": {
                 "type": "object",
                 "properties": {
@@ -1829,6 +1914,31 @@
                     "TOO_MANY_REQUESTS"
                 ]
             },
+            "LinkResponse": {
+                "type": "object",
+                "properties": {
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "shortUrl": {
+                        "type": "string"
+                    },
+                    "targetUrl": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "id",
+                    "shortUrl",
+                    "targetUrl"
+                ]
+            },
             "LoginRequest": {
                 "type": "object",
                 "properties": {
@@ -1867,12 +1977,15 @@
                             "FORBIDDEN",
                             "INTERNAL_SERVER_ERROR",
                             "INVALID_EMAIL_CHANGE_LINK",
+                            "INVALID_LINK_TARGET",
                             "INVALID_RESET_LINK",
                             "INVALID_RESTORE_LINK",
                             "INVALID_UNDO_LINK",
                             "INVALID_VERIFICATION_LINK",
                             "LEAKED_PASSWORD",
                             "LINK_OF_ANOTHER_ACCOUNT",
+                            "LINK_TARGET_ON_VERYPLACE",
+                            "LINK_TARGET_TOO_LONG",
                             "NOT_FOUND",
                             "NO_PASSWORD",
                             "REQUEST_TOO_LARGE",

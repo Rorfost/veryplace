@@ -1,6 +1,6 @@
 package com.veryplace.account.internal.username;
 
-import com.veryplace.account.internal.shared.UserInput;
+import com.veryplace.common.UserInput;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import java.util.Locale;

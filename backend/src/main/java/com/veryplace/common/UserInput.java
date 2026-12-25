@@ -1,4 +1,4 @@
-package com.veryplace.account.internal.shared;
+package com.veryplace.common;
 
 /** Cleans text that a user typed. */
 public final class UserInput {
