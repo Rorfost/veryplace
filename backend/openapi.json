@@ -1686,6 +1686,71 @@
                 "summary": "Change a short link"
             }
         },
+        "/api/v1/links/{linkId}/analytics": {
+            "get": {
+                "description": "The numbers of the last days, for each day, website and kind of device. We save only numbers and nothing about the visitors, so the answer cannot say how many different people came. Bots count only when the link has a limit. We keep the numbers for one year.",
+                "operationId": "showAnalytics",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "linkId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "description": "How many days, together with today.",
+                        "in": "query",
+                        "name": "days",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 30,
+                            "maximum": 365,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "description": "Decides when a day starts, such as Asia/Kolkata.",
+                        "in": "query",
+                        "name": "timeZone",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "UTC"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AnalyticsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/SHARED_ITEM_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show how often people opened my short link"
+            }
+        },
         "/api/v1/sessions": {
             "get": {
                 "description": "This device is first, then the ones that were used last.",
@@ -2555,6 +2620,39 @@
                     "username"
                 ]
             },
+            "AnalyticsResponse": {
+                "type": "object",
+                "properties": {
+                    "days": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DayOpensResponse"
+                        }
+                    },
+                    "devices": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DeviceOpensResponse"
+                        }
+                    },
+                    "opens": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "websites": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WebsiteOpensResponse"
+                        }
+                    }
+                },
+                "required": [
+                    "days",
+                    "devices",
+                    "opens",
+                    "websites"
+                ]
+            },
             "ChangeEmailRequest": {
                 "type": "object",
                 "properties": {
@@ -2638,6 +2736,23 @@
                     "targetUrl"
                 ]
             },
+            "DayOpensResponse": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "opens": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "date",
+                    "opens"
+                ]
+            },
             "DeleteAccountRequest": {
                 "type": "object",
                 "properties": {
@@ -2663,6 +2778,28 @@
                 },
                 "required": [
                     "restorableUntil"
+                ]
+            },
+            "DeviceOpensResponse": {
+                "type": "object",
+                "properties": {
+                    "device": {
+                        "type": "string",
+                        "enum": [
+                            "PHONE",
+                            "TABLET",
+                            "COMPUTER",
+                            "UNKNOWN"
+                        ]
+                    },
+                    "opens": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "device",
+                    "opens"
                 ]
             },
             "EmailChangeResponse": {
@@ -3353,6 +3490,25 @@
                 "required": [
                     "password",
                     "token"
+                ]
+            },
+            "WebsiteOpensResponse": {
+                "type": "object",
+                "properties": {
+                    "opens": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "website": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "opens",
+                    "website"
                 ]
             }
         }

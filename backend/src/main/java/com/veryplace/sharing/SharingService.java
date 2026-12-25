@@ -1,5 +1,6 @@
 package com.veryplace.sharing;
 
+import java.time.ZoneId;
 import java.util.UUID;
 
 /**
@@ -49,6 +50,14 @@ public interface SharingService {
     SharedItemPage findPage(UUID accountId, SharedItemKind kind, UUID cursor);
 
     SharedItem find(UUID accountId, UUID itemId);
+
+    /**
+     * How often people opened the item, for its owner.
+     *
+     * @param days how many, together with today
+     * @param timeZone decides when a day starts
+     */
+    AnalyticsResponse findAnalytics(UUID accountId, UUID itemId, int days, ZoneId timeZone);
 
     /** Stops someone who changes too much. Call it before every {@link #change}, and before a transaction starts. */
     void checkChangeLimit(UUID accountId);

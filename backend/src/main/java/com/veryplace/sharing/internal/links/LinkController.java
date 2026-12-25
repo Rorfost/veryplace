@@ -2,6 +2,7 @@ package com.veryplace.sharing.internal.links;
 
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.TooManyRequestsException;
+import com.veryplace.sharing.AnalyticsResponse;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.internal.access.InvalidEndDateException;
 import com.veryplace.sharing.internal.access.InvalidOpenLimitException;
@@ -12,7 +13,11 @@ import com.veryplace.sharing.internal.access.SharedItemNotFoundException;
 import com.veryplace.sharing.internal.access.UsernameNeededException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import java.time.ZoneId;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -78,6 +83,30 @@ class LinkController {
     @GetMapping("/{linkId}")
     LinkResponse showLink(@AuthenticationPrincipal UUID accountId, @PathVariable UUID linkId) {
         return links.find(accountId, linkId);
+    }
+
+    @Operation(
+            summary = "Show how often people opened my short link",
+            description =
+                    "The numbers of the last days, for each day, website and kind of device. We save only numbers and"
+                            + " nothing about the visitors, so the answer cannot say how many different people came. Bots"
+                            + " count only when the link has a limit. We keep the numbers for one year.")
+    @ApiErrors(SharedItemNotFoundException.class)
+    @GetMapping("/{linkId}/analytics")
+    AnalyticsResponse showAnalytics(
+            @AuthenticationPrincipal UUID accountId,
+            @PathVariable UUID linkId,
+            @Parameter(description = "How many days, together with today.")
+                    @RequestParam(defaultValue = "30")
+                    @Min(1)
+                    @Max(365)
+                    int days,
+            @Parameter(
+                            description = "Decides when a day starts, such as Asia/Kolkata.",
+                            schema = @Schema(type = "string", defaultValue = "UTC"))
+                    @RequestParam(defaultValue = "UTC")
+                    ZoneId timeZone) {
+        return links.findAnalytics(accountId, linkId, days, timeZone);
     }
 
     @Operation(

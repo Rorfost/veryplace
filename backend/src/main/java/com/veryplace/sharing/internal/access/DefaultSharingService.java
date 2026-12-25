@@ -2,6 +2,7 @@ package com.veryplace.sharing.internal.access;
 
 import com.veryplace.account.AccountService;
 import com.veryplace.sharing.AccessRules;
+import com.veryplace.sharing.AnalyticsResponse;
 import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.OpenRules;
 import com.veryplace.sharing.RuleChanges;
@@ -14,6 +15,7 @@ import com.veryplace.sharing.internal.analytics.OpenCounts;
 import com.veryplace.sharing.internal.persistence.SharedItemEntity;
 import com.veryplace.sharing.internal.persistence.SharedItemRepository;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -124,6 +126,16 @@ class DefaultSharingService implements SharingService {
         return items.findByIdAndAccountId(itemId, accountId)
                 .map(this::describe)
                 .orElseThrow(SharedItemNotFoundException::new);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AnalyticsResponse findAnalytics(UUID accountId, UUID itemId, int days, ZoneId timeZone) {
+        if (items.findByIdAndAccountId(itemId, accountId).isEmpty()) {
+            throw new SharedItemNotFoundException();
+        }
+
+        return openCounts.find(itemId, days, timeZone);
     }
 
     @Override

@@ -453,6 +453,26 @@ export interface paths {
         patch: operations["changeLink"];
         trace?: never;
     };
+    "/api/v1/links/{linkId}/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show how often people opened my short link
+         * @description The numbers of the last days, for each day, website and kind of device. We save only numbers and nothing about the visitors, so the answer cannot say how many different people came. Bots count only when the link has a limit. We keep the numbers for one year.
+         */
+        get: operations["showAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions": {
         parameters: {
             query?: never;
@@ -625,6 +645,13 @@ export interface components {
             name: string;
             username: string | null;
         };
+        AnalyticsResponse: {
+            days: components["schemas"]["DayOpensResponse"][];
+            devices: components["schemas"]["DeviceOpensResponse"][];
+            /** Format: int64 */
+            opens: number;
+            websites: components["schemas"]["WebsiteOpensResponse"][];
+        };
         ChangeEmailRequest: {
             currentPassword: string;
             /**
@@ -651,6 +678,12 @@ export interface components {
             password?: string;
             targetUrl: string;
         };
+        DayOpensResponse: {
+            /** Format: date */
+            date: string;
+            /** Format: int64 */
+            opens: number;
+        };
         DeleteAccountRequest: {
             /** @description For an account with a password */
             currentPassword?: string;
@@ -660,6 +693,12 @@ export interface components {
         DeleteAccountResponse: {
             /** Format: date-time */
             restorableUntil: string;
+        };
+        DeviceOpensResponse: {
+            /** @enum {string} */
+            device: "PHONE" | "TABLET" | "COMPUTER" | "UNKNOWN";
+            /** Format: int64 */
+            opens: number;
         };
         EmailChangeResponse: {
             newEmail: string | null;
@@ -845,6 +884,11 @@ export interface components {
         VerifyEmailRequest: {
             password: string;
             token: string;
+        };
+        WebsiteOpensResponse: {
+            /** Format: int64 */
+            opens: number;
+            website: string | null;
         };
     };
     responses: {
@@ -2133,6 +2177,37 @@ export interface operations {
             409: components["responses"]["SHARE_NAME_TAKEN"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showAnalytics: {
+        parameters: {
+            query?: {
+                /** @description How many days, together with today. */
+                days?: number;
+                /** @description Decides when a day starts, such as Asia/Kolkata. */
+                timeZone?: string;
+            };
+            header?: never;
+            path: {
+                linkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };

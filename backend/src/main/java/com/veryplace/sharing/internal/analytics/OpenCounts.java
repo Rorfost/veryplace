@@ -1,9 +1,18 @@
 package com.veryplace.sharing.internal.analytics;
 
+import com.veryplace.sharing.AnalyticsResponse;
+import com.veryplace.sharing.AnalyticsResponse.DayOpensResponse;
+import com.veryplace.sharing.AnalyticsResponse.DeviceOpensResponse;
+import com.veryplace.sharing.AnalyticsResponse.WebsiteOpensResponse;
 import com.veryplace.sharing.Visitor;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +34,8 @@ public class OpenCounts {
     private static final int MAX_WEBSITES = 20;
 
     private static final String UNKNOWN_WEBSITE = "";
+
+    private static final int SHOWN_WEBSITES = 10;
 
     /** One year. The extra day is for owners whose day started before ours. */
     private static final Duration KEPT_FOR = Duration.ofDays(366);
@@ -51,12 +62,79 @@ public class OpenCounts {
                 .update();
     }
 
+    /**
+     * The numbers of the last days. Check first that the item belongs to the user.
+     *
+     * @param days how many, together with today
+     * @param timeZone decides when a day starts
+     */
+    public AnalyticsResponse find(UUID itemId, int days, ZoneId timeZone) {
+        LocalDate today = LocalDate.now(timeZone);
+        LocalDate firstDay = today.minusDays(days - 1);
+        Timestamp start = startOf(firstDay, timeZone);
+        Timestamp end = startOf(today.plusDays(1), timeZone);
+
+        Map<LocalDate, Long> opensByDay = findOpensByDay(itemId, start, end, timeZone);
+        long opens = opensByDay.values().stream().mapToLong(Long::longValue).sum();
+
+        List<DayOpensResponse> everyDay = firstDay.datesUntil(today.plusDays(1))
+                .map(date -> new DayOpensResponse(date, opensByDay.getOrDefault(date, 0L)))
+                .toList();
+
+        List<WebsiteOpensResponse> websites = jdbc.sql("""
+                        SELECT nullif(website, '') AS website, sum(opens) AS opens
+                        FROM open_counts
+                        WHERE shared_item_id = ? AND starts_at >= ? AND starts_at < ?
+                        GROUP BY website
+                        ORDER BY sum(opens) DESC, website
+                        LIMIT ?
+                        """)
+                .params(itemId, start, end, SHOWN_WEBSITES)
+                .query(WebsiteOpensResponse.class)
+                .list();
+
+        List<DeviceOpensResponse> devices = jdbc.sql("""
+                        SELECT device, sum(opens) AS opens
+                        FROM open_counts
+                        WHERE shared_item_id = ? AND starts_at >= ? AND starts_at < ?
+                        GROUP BY device
+                        ORDER BY sum(opens) DESC, device
+                        """)
+                .params(itemId, start, end)
+                .query(DeviceOpensResponse.class)
+                .list();
+
+        return new AnalyticsResponse(opens, everyDay, websites, devices);
+    }
+
     /** Runs in every copy of the backend. The total of an item stays, because it is not here. */
     @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
     public void deleteOld() {
         jdbc.sql("DELETE FROM open_counts WHERE starts_at < ?")
                 .param(Timestamp.from(Instant.now().minus(KEPT_FOR)))
                 .update();
+    }
+
+    /** Java finds the day of each number, because it knows every time zone that a browser can send. */
+    private Map<LocalDate, Long> findOpensByDay(UUID itemId, Timestamp start, Timestamp end, ZoneId timeZone) {
+        Map<LocalDate, Long> opensByDay = new HashMap<>();
+
+        jdbc.sql("""
+                        SELECT starts_at, sum(opens) AS opens
+                        FROM open_counts
+                        WHERE shared_item_id = ? AND starts_at >= ? AND starts_at < ?
+                        GROUP BY starts_at
+                        """).params(itemId, start, end).query(row -> {
+            Instant startsAt = row.getTimestamp("starts_at").toInstant();
+
+            opensByDay.merge(LocalDate.ofInstant(startsAt, timeZone), row.getLong("opens"), Long::sum);
+        });
+
+        return opensByDay;
+    }
+
+    private static Timestamp startOf(LocalDate day, ZoneId timeZone) {
+        return Timestamp.from(day.atStartOfDay(timeZone).toInstant());
     }
 
     private boolean isOneWebsiteTooMany(UUID itemId, String website) {

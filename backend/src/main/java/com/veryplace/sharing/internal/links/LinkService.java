@@ -2,6 +2,7 @@ package com.veryplace.sharing.internal.links;
 
 import com.veryplace.common.FrontendProperties;
 import com.veryplace.sharing.AccessRules;
+import com.veryplace.sharing.AnalyticsResponse;
 import com.veryplace.sharing.SharedItem;
 import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharedItemPage;
@@ -9,6 +10,7 @@ import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.internal.access.SharedItemNotFoundException;
 import com.veryplace.sharing.internal.persistence.ShortLinkEntity;
 import com.veryplace.sharing.internal.persistence.ShortLinkRepository;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -59,6 +61,13 @@ public class LinkService {
         ShortLinkEntity link = findLink(linkId);
 
         return toResponse(sharing.find(accountId, linkId), link.getTargetUrl());
+    }
+
+    @Transactional(readOnly = true)
+    AnalyticsResponse findAnalytics(UUID accountId, UUID linkId, int days, ZoneId timeZone) {
+        findLink(linkId);
+
+        return sharing.findAnalytics(accountId, linkId, days, timeZone);
     }
 
     @Transactional

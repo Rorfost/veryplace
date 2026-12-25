@@ -515,7 +515,8 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **What:** The owner can see how often people opened a link: on which days, from which websites, and with a phone, a tablet or a computer. We save only these numbers.
 - **Why:** People want to know if a link was useful, and where to share the next one. For this they do not need to know who the visitors are.
 - **What we never save:** A network (IP) address, a country, a cookie, an account, or a list with one line for each visit. From the website before, we save only the domain, such as `instagram.com`. The rest of the address can be private.
-- **How:** One row counts everyone who came in the same 15 minutes, from the same website and with the same kind of device. We use 15 minutes because the days of every time zone start at one of these moments. The API gives only whole days to the owner.
+- **How:** One row counts everyone who came in the same 15 minutes, from the same website and with the same kind of device. We use 15 minutes because the days of every time zone start at one of these moments. The API gives only whole days to the owner, in the time zone of the owner.
+- **What the owner sees:** The last 1 to 365 days of one link: all opens, the opens of each day, the 10 websites with the most opens, and the kinds of devices. Nobody else can see these numbers.
 - **Bots do not count:** Chat apps open a link to show a preview, and search engines open it too. They still get through a link without a limit, so previews work. A link with a limit counts every open. Otherwise anyone could pretend to be a bot and open the link again and again.
 - **A browser that loads the page before the click:** The proxy refuses it with the status 503, and the browser asks again at the real click. So a visit counts one time.
 - **How long:** One year. The total of a link stays as long as the link.

@@ -123,12 +123,13 @@ A shared item is something that a user shares: a link, a text, a secret or a fil
 | `look` | says if a visitor needs a password or a click. Refuses a closed item, and counts nothing |
 | `open` | checks all rules and counts one open. Call it before you show any part of the content. A `Visitor` says who opens it |
 | `findPage`, `find` | what the owner sees: the link, the rules, the number of opens, and a `status` that says if it works |
+| `findAnalytics` | how often people opened the item in the last days. Every kind gives the same `AnalyticsResponse` to its owner |
 | `checkChangeLimit` | stops a user who changes more than 300 times in one hour. Call it before every `change`, and before a transaction starts |
 | `change` | changes the name or the rules, and turns the item off or on. Only what you send changes |
 | `delete` | deletes the item for good, together with its content |
 | `block`, `unblock` | only for an admin. The owner cannot undo a block |
 
-The four methods for the owner answer 404 `SHARED_ITEM_NOT_FOUND` for an item of another user. `change` and `delete` refuse a blocked item with 403 `SHARED_ITEM_LOCKED`.
+The methods for the owner answer 404 `SHARED_ITEM_NOT_FOUND` for an item of another user. `change` and `delete` refuse a blocked item with 403 `SHARED_ITEM_LOCKED`.
 
 `share` and `change` refuse an end date that is less than 1 minute or more than 10 years away, with 400 `INVALID_END_DATE`. They refuse a limit for opens below 1 or above 1,000,000 with 400 `INVALID_OPEN_LIMIT`. Without them, the item has no end and no limit. Check a new password with `@ValidPassword` before.
 
@@ -201,6 +202,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `POST /api/v1/links` | creates a short link for that user. The answer has the address to share, such as `https://veryplace.example/s/k7m2xq9r`, or `/s/raj/my-trip` with a name |
 | `GET /api/v1/links` | the short links of that user, 20 at a time |
 | `/api/v1/links/{linkId}` | one of these links. `GET` reads it, `PATCH` changes only the fields that you send or turns it off and on, and `DELETE` deletes it for good |
+| `GET /api/v1/links/{linkId}/analytics?days=30&timeZone=Asia/Kolkata` | how often people opened this link in the last days: each day, the websites they came from, and their kinds of devices |
 
 Two things are open to everyone who has a link, without a login. They are only for visitors, and never show anything about the owner:
 
@@ -363,7 +365,7 @@ Login works with email and password, and with Google. The rest is **Planned** to
 | Headers | No caching, no showing in frames, no guessing of file types |
 | Too many requests | Each module sets its own limits with `RateLimiter`. The numbers are in PostgreSQL, so all copies of the backend share them |
 | Large requests | JSON can have up to 1 MB |
-| Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. Owners can change, turn off and delete their links. Visitors can open links, with a limit for those who guess. There is no address yet to block something |
+| Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. Owners can change, turn off and delete their links, and see how often people opened them. Visitors can open links, with a limit for those who guess. There is no address yet to block something |
 | Security history | Logins and changes such as a new password are saved for 90 days, for the owner of the account. No IP address and no wrong logins |
 | Scripts on our pages | Only our own scripts run, and pages load nothing from other websites (`frontend/src/proxy.ts`) |
 | Address of the user | The address of the connection. Behind a host, `FORWARD_HEADERS_STRATEGY=native` reads it from the proxy |
