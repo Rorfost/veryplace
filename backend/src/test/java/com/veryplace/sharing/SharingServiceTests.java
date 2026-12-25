@@ -8,6 +8,7 @@ import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.common.ApiException;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
@@ -27,6 +28,8 @@ class SharingServiceTests {
 
     private static final String PASSWORD = "blue river";
     private static final String NO_PASSWORD = null;
+    private static final String NO_NAME = null;
+    private static final AccessRules NO_RULES = new AccessRules(null, NO_PASSWORD, null);
 
     private static final String OPENED = "opened";
     private static final String USED_UP = "SHARED_ITEM_USED_UP";
@@ -35,6 +38,8 @@ class SharingServiceTests {
     private static final String NOT_FOUND = "SHARED_ITEM_NOT_FOUND";
     private static final String PASSWORD_NEEDED = "SHARE_PASSWORD_NEEDED";
     private static final String WRONG_PASSWORD = "WRONG_SHARE_PASSWORD";
+    private static final String NAME_TAKEN = "SHARE_NAME_TAKEN";
+    private static final String USERNAME_NEEDED = "USERNAME_NEEDED";
 
     @Autowired
     SharingService sharing;
@@ -70,19 +75,68 @@ class SharingServiceTests {
 
     @Test
     void givesEachItemItsOwnCode() {
-        var noRules = new AccessRules(null, NO_PASSWORD, null);
+        var first = shareAs(owner, NO_NAME);
+        var second = shareAs(owner, NO_NAME);
 
-        var first = sharing.share(owner, SharedItemKind.LINK, noRules);
-        var second = sharing.share(owner, SharedItemKind.LINK, noRules);
+        assertThat(first.path()).matches("/s/[2-9b-z]{8}").isNotEqualTo(second.path());
 
-        assertThat(first.code()).hasSize(8).isNotEqualTo(second.code());
-
-        assertThat(jdbc.sql("SELECT kind, code FROM shared_items WHERE id = ?")
-                        .param(first.id())
-                        .query()
-                        .singleRow())
+        assertThat(rowOf(first))
                 .containsEntry("kind", "LINK")
-                .containsEntry("code", first.code());
+                .containsEntry("code", first.path().substring("/s/".length()))
+                .containsEntry("name", null);
+    }
+
+    // Name
+
+    @Test
+    void aNameComesAfterTheUsername() {
+        var username = giveUsername(owner);
+
+        var item = shareAs(owner, "my-trip");
+
+        assertThat(item.path()).isEqualTo("/s/" + username + "/my-trip");
+        assertThat(rowOf(item)).containsEntry("name", "my-trip").containsKey("code");
+    }
+
+    @Test
+    void twoUsersCanUseTheSameName() {
+        var other = createAccount();
+        giveUsername(owner);
+        giveUsername(other);
+
+        assertThat(shareAs(owner, "my-trip").path())
+                .isNotEqualTo(shareAs(other, "my-trip").path());
+    }
+
+    @Test
+    void oneUserCannotUseANameTwice() {
+        giveUsername(owner);
+        shareAs(owner, "my-trip");
+
+        assertRefused(NAME_TAKEN, () -> shareAs(owner, "my-trip"));
+    }
+
+    @Test
+    void refusesANameThatAnotherTabTakesAtTheSameMoment() {
+        giveUsername(owner);
+        var item = shareAs(owner, NO_NAME).id();
+
+        var answer = whileItChanges(item, "UPDATE shared_items SET name = 'my-trip' WHERE id = ?", () -> {
+            try {
+                return shareAs(owner, "my-trip").path();
+            } catch (ApiException error) {
+                return codeOf(error);
+            }
+        });
+
+        assertThat(answer).isEqualTo(NAME_TAKEN);
+    }
+
+    @Test
+    void aNameNeedsAUsername() {
+        assertRefused(USERNAME_NEEDED, () -> shareAs(owner, "my-trip"));
+
+        assertThat(shareAs(owner, NO_NAME).path()).startsWith("/s/");
     }
 
     // End date
@@ -270,8 +324,29 @@ class SharingServiceTests {
     private UUID share(Duration lifetime, String password, Integer maxOpens) {
         var expiresAt = lifetime == null ? null : Instant.now().plus(lifetime);
 
-        return sharing.share(owner, SharedItemKind.LINK, new AccessRules(expiresAt, password, maxOpens))
+        return sharing.share(owner, SharedItemKind.LINK, NO_NAME, new AccessRules(expiresAt, password, maxOpens))
                 .id();
+    }
+
+    private SharedItem shareAs(UUID accountId, String name) {
+        return sharing.share(accountId, SharedItemKind.LINK, name, NO_RULES);
+    }
+
+    private Map<String, Object> rowOf(SharedItem item) {
+        return jdbc.sql("SELECT kind, code, name FROM shared_items WHERE id = ?")
+                .param(item.id())
+                .query()
+                .singleRow();
+    }
+
+    private String giveUsername(UUID accountId) {
+        var username = "u" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+
+        jdbc.sql("INSERT INTO usernames (username, account_id) VALUES (?, ?)")
+                .params(username, accountId)
+                .update();
+
+        return username;
     }
 
     /** Returns {@link #OPENED}, or the code of the error that the visitor gets. */

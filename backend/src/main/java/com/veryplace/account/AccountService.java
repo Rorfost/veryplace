@@ -8,4 +8,7 @@ public interface AccountService {
 
     /** Empty when no account has this ID, or when its owner deleted it. */
     Optional<Account> findById(UUID id);
+
+    /** The current username. Empty until the user chooses one. */
+    Optional<String> findUsername(UUID accountId);
 }

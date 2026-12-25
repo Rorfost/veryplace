@@ -11,6 +11,8 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
 
     boolean existsByCode(String code);
 
+    boolean existsByAccountIdAndName(UUID accountId, String name);
+
     /** Use it for everything that only the owner may do. */
     Optional<SharedItemEntity> findByIdAndAccountId(UUID id, UUID accountId);
 

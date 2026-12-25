@@ -3,6 +3,8 @@ package com.veryplace.account.internal;
 import com.veryplace.account.Account;
 import com.veryplace.account.AccountService;
 import com.veryplace.account.internal.persistence.AccountRepository;
+import com.veryplace.account.internal.persistence.UsernameEntity;
+import com.veryplace.account.internal.persistence.UsernameRepository;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -14,11 +16,18 @@ import org.springframework.transaction.annotation.Transactional;
 class DefaultAccountService implements AccountService {
 
     private final AccountRepository accounts;
+    private final UsernameRepository usernames;
 
     @Override
     @Transactional(readOnly = true)
     public Optional<Account> findById(UUID id) {
         return accounts.findByIdAndDeletedAtIsNull(id)
                 .map(account -> new Account(account.getId(), account.getEmail(), account.getName()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<String> findUsername(UUID accountId) {
+        return usernames.findCurrent(accountId).map(UsernameEntity::getUsername);
     }
 }

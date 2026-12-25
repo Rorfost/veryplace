@@ -4,6 +4,8 @@ import com.veryplace.common.ApiErrors;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.common.TooManyRequestsException;
+import com.veryplace.sharing.internal.access.ShareNameTakenException;
+import com.veryplace.sharing.internal.access.UsernameNeededException;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import java.time.Duration;
@@ -31,11 +33,14 @@ class LinkController {
             summary = "Create a short link",
             description =
                     "Accepts only public websites, and adds https:// when it is missing. The same address twice gives two"
-                            + " links.")
+                            + " links. With a name, the link is /s/username/name. The name must be new only among the"
+                            + " links of this user.")
     @ApiErrors({
         InvalidLinkTargetException.class,
         LinkTargetTooLongException.class,
         LinkTargetOnVeryplaceException.class,
+        ShareNameTakenException.class,
+        UsernameNeededException.class,
         TooManyRequestsException.class
     })
     @PostMapping
@@ -43,6 +48,6 @@ class LinkController {
     LinkResponse createLink(@AuthenticationPrincipal UUID accountId, @Valid @RequestBody CreateLinkRequest request) {
         rateLimiter.check(NEW_LINKS, accountId.toString());
 
-        return links.create(accountId, request.targetUrl());
+        return links.create(accountId, request.targetUrl(), request.name());
     }
 }

@@ -40,8 +40,8 @@ class UsernameController {
     @Operation(
             summary = "Choose or change the username",
             description =
-                    "The first choice is always possible, and a new username once every 30 days. The old one stays"
-                            + " reserved for 30 days, and the user can take it back at any time.")
+                    "The first choice is always possible, and a new username once every 30 days. An old one stays with"
+                            + " the user forever. The user can take the last one back at any time.")
     @ApiErrors({UsernameTakenException.class, UsernameChangedRecentlyException.class, TooManyRequestsException.class})
     @PatchMapping("/accounts/me/username")
     UsernameResponse changeMyUsername(

@@ -7,6 +7,6 @@ import java.util.UUID;
  * Something new that a user shares.
  *
  * @param id keep it together with the content
- * @param code the last part of the public link. It never changes
+ * @param path the public link without the domain, such as "/s/k7m2xq9r" or "/s/raj/my-trip"
  */
-public record SharedItem(UUID id, String code, Instant createdAt) {}
+public record SharedItem(UUID id, String path, Instant createdAt) {}

@@ -11,6 +11,8 @@ import java.time.Instant;
 import java.util.UUID;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +25,9 @@ class DefaultSharingService implements SharingService {
 
     private static final int MAX_CODE_TRIES = 10;
 
+    /** The rule in the database that one user has each name only once. */
+    private static final String UNIQUE_NAME = "shared_items_name_unique";
+
     private final SharedItemRepository items;
     private final ShareCodes codes;
     private final AccountService accounts;
@@ -31,14 +36,20 @@ class DefaultSharingService implements SharingService {
 
     @Override
     @Transactional
-    public SharedItem share(UUID accountId, SharedItemKind kind, AccessRules rules) {
-        String passwordHash = rules.password() == null ? null : passwordEncoder.encode(rules.password());
+    public SharedItem share(UUID accountId, SharedItemKind kind, String name, AccessRules rules) {
         String code = findFreeCode(kind);
+        String path = name == null ? "/s/" + code : "/s/" + usernameOf(accountId) + "/" + name;
 
-        SharedItemEntity item = items.save(
-                new SharedItemEntity(accountId, kind, code, rules.expiresAt(), passwordHash, rules.maxOpens()));
+        if (name != null && items.existsByAccountIdAndName(accountId, name)) {
+            throw new ShareNameTakenException();
+        }
 
-        return new SharedItem(item.getId(), item.getCode(), item.getCreatedAt());
+        String passwordHash = rules.password() == null ? null : passwordEncoder.encode(rules.password());
+
+        SharedItemEntity item = save(
+                new SharedItemEntity(accountId, kind, code, name, rules.expiresAt(), passwordHash, rules.maxOpens()));
+
+        return new SharedItem(item.getId(), path, item.getCreatedAt());
     }
 
     @Override
@@ -67,6 +78,24 @@ class DefaultSharingService implements SharingService {
     @Transactional
     public void turnOn(UUID accountId, UUID itemId) {
         findOwn(accountId, itemId).turnOn();
+    }
+
+    private String usernameOf(UUID accountId) {
+        return accounts.findUsername(accountId).orElseThrow(UsernameNeededException::new);
+    }
+
+    private SharedItemEntity save(SharedItemEntity item) {
+        try {
+            return items.saveAndFlush(item);
+        } catch (DataIntegrityViolationException exception) {
+            // Another tab took the name after we looked.
+            if (exception.getCause() instanceof ConstraintViolationException broken
+                    && UNIQUE_NAME.equals(broken.getConstraintName())) {
+                throw new ShareNameTakenException();
+            }
+
+            throw exception;
+        }
     }
 
     // Two items can still get the same code at the same moment. Then the database refuses the second one.

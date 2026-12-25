@@ -118,7 +118,7 @@ A shared item is something that a user shares: a link, a text, a secret or a fil
 
 | Method | What it does |
 |---|---|
-| `share` | saves the rules and gives back an ID and a code. The content keeps the ID, and the code is for the link |
+| `share` | saves the rules and the name, and gives back an ID and the link. The content keeps the ID |
 | `open` | checks all rules and counts one open. Call it before you show any part of the content |
 | `turnOff`, `turnOn` | only for the owner |
 
@@ -135,7 +135,7 @@ A shared item is something that a user shares: a link, a text, a secret or a fil
 
 At the end, one step in the database checks the rules again and counts the open. So only one of two people can use the last open at the same moment.
 
-Each item has a random code for its link, such as `k7m2xq9r`. The code never changes. `SharedItemKind` lists what a user can share, and how long the code of each kind is. Today there is only `LINK`, and its content is in the table `short_links`.
+Each item has a random code for its link, such as `/s/k7m2xq9r`. The code never changes. An item can also have a name. Then the link is `/s/raj/my-trip`: first a username of the owner, then the name. The code still works too. `shared_items` holds only the name, never the username, so the link works with every username that the owner ever had. `SharedItemKind` lists what a user can share, and how long the code of each kind is. Today there is only `LINK`, and its content is in the table `short_links`.
 
 ### API Addresses
 
@@ -177,7 +177,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `DELETE /api/v1/sessions/{sessionId}` | logs out one device |
 | `DELETE /api/v1/sessions/others` | logs out all other devices |
 | `GET /api/v1/username-availability?username=raj` | says if a username is free |
-| `POST /api/v1/links` | creates a short link for that user. The answer has the address to share, such as `https://veryplace.example/s/k7m2xq9r` |
+| `POST /api/v1/links` | creates a short link for that user. The answer has the address to share, such as `https://veryplace.example/s/k7m2xq9r`, or `/s/raj/my-trip` with a name |
 
 The rest is **Planned**:
 

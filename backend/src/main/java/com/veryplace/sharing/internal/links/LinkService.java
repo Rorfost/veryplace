@@ -24,12 +24,12 @@ class LinkService {
 
     /** The same address twice gives two links, because each one has its own rules. */
     @Transactional
-    LinkResponse create(UUID accountId, String typedUrl) {
+    LinkResponse create(UUID accountId, String typedUrl, String name) {
         String targetUrl = targetUrls.clean(typedUrl);
 
-        SharedItem item = sharing.share(accountId, SharedItemKind.LINK, new AccessRules(null, null, null));
+        SharedItem item = sharing.share(accountId, SharedItemKind.LINK, name, new AccessRules(null, null, null));
         links.save(new ShortLinkEntity(item.id(), targetUrl));
 
-        return new LinkResponse(item.id(), frontend.addressOf("/s/" + item.code()), targetUrl, item.createdAt());
+        return new LinkResponse(item.id(), frontend.addressOf(item.path()), targetUrl, item.createdAt());
     }
 }

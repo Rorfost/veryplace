@@ -28,14 +28,14 @@ class DefaultSharingServiceTests {
     @BeforeEach
     void useOneCode() {
         when(items.existsByCode("taken222")).thenReturn(true);
-        when(items.save(any())).then(returnsFirstArg());
+        when(items.saveAndFlush(any())).then(returnsFirstArg());
     }
 
     @Test
     void takesAnotherCodeWhenTheFirstOneIsUsed() {
         when(codes.next(anyInt())).thenReturn("taken222", "free2222");
 
-        assertThat(share().code()).isEqualTo("free2222");
+        assertThat(share().path()).isEqualTo("/s/free2222");
     }
 
     @Test
@@ -43,10 +43,10 @@ class DefaultSharingServiceTests {
         when(codes.next(anyInt())).thenReturn("taken222");
 
         assertThatIllegalStateException().isThrownBy(this::share);
-        verify(items, never()).save(any());
+        verify(items, never()).saveAndFlush(any());
     }
 
     private SharedItem share() {
-        return sharing.share(UUID.randomUUID(), SharedItemKind.LINK, new AccessRules(null, null, null));
+        return sharing.share(UUID.randomUUID(), SharedItemKind.LINK, null, new AccessRules(null, null, null));
     }
 }

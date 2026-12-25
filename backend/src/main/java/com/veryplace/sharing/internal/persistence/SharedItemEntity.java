@@ -44,6 +44,9 @@ public class SharedItemEntity {
     @Column(nullable = false, updatable = false)
     private String code;
 
+    /** The end of the link that the user chose. Empty when the link has only the code. */
+    private String name;
+
     /** Empty when the item has no end date. */
     private Instant expiresAt;
 
@@ -66,6 +69,7 @@ public class SharedItemEntity {
             UUID accountId,
             SharedItemKind kind,
             String code,
+            String name,
             Instant expiresAt,
             String passwordHash,
             Integer maxOpens) {
@@ -73,6 +77,7 @@ public class SharedItemEntity {
         this.accountId = accountId;
         this.kind = kind;
         this.code = code;
+        this.name = name;
         this.expiresAt = expiresAt;
         this.passwordHash = passwordHash;
         this.maxOpens = maxOpens;

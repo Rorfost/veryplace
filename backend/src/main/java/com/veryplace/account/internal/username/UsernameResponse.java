@@ -6,7 +6,7 @@ import java.time.Instant;
 /**
  * @param username empty until the user chooses one
  * @param suggestion a free username. Only for a user who has none yet
- * @param oldUsername the one before, while it is reserved. The user can take it back at any time
+ * @param oldUsername the last one, in the 30 days after a change. The user can take it back at any time
  * @param nextChangeAt when the user can choose a new username. Empty when it is possible now
  */
 record UsernameResponse(

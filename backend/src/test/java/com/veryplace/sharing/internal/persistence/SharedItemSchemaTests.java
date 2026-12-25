@@ -86,6 +86,42 @@ class SharedItemSchemaTests {
         assertRefused(OWNER, "LINK", code);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"a", "7", "my-trip", "goa_2026", "a--b"})
+    void acceptsAGoodName(String name) {
+        insertName(OWNER, "k7m2xq9r", name);
+        // Another user can have the same name.
+        insertName(UUID.randomUUID(), "k7m2xq9s", name);
+    }
+
+    @Test
+    void refusesANameThatTheOwnerAlreadyUses() {
+        insertName(OWNER, "k7m2xq9r", "my-trip");
+
+        assertThatThrownBy(() -> insertName(OWNER, "k7m2xq9s", "my-trip")).isInstanceOf(DuplicateKeyException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {"", "My-Trip", "-trip", "trip-", "_trip", "my trip", "my/trip", "my.trip", "यात्रा", "trip\n"})
+    void refusesAWrongName(String name) {
+        assertThatThrownBy(() -> insertName(OWNER, CODE, name)).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void aNameHasAtMost50Characters() {
+        insertName(OWNER, "k7m2xq9r", "a".repeat(50));
+
+        assertThatThrownBy(() -> insertName(OWNER, "k7m2xq9s", "a".repeat(51)))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    private void insertName(UUID accountId, String code, String name) {
+        jdbc.sql("INSERT INTO shared_items (account_id, kind, code, name) VALUES (?, 'LINK', ?, ?)")
+                .params(accountId, code, name)
+                .update();
+    }
+
     private void assertRefused(OffsetDateTime expiresAt, Integer maxOpens, long openCount) {
         assertThatThrownBy(() -> insert(expiresAt, maxOpens, openCount))
                 .isInstanceOf(DataIntegrityViolationException.class);

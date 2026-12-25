@@ -78,15 +78,15 @@ test("shows the username at once, and does not check it", async () => {
     expect(requests.map(({ path }) => path)).toEqual(["/accounts/me/username"]);
 });
 
-test("says before a change that the old username stays reserved", async () => {
+test("says before a change that the old username stays with the user", async () => {
     fakeBackend(ok(canChange), ok({ available: true }));
     const user = openProfile();
-    expect(screen.queryByText(/stays reserved/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/belongs to you/)).not.toBeInTheDocument();
 
     await changeTo(user, "mira");
 
     expect(
-        screen.getByText(/stays reserved for you for 30 days/),
+        screen.getByText(/still belongs to you, and nobody else can take it/),
     ).toBeVisible();
     expect(await screen.findByText("mira is free")).toBeVisible();
 });
@@ -97,7 +97,7 @@ test("the own username with capital letters is not a change", async () => {
 
     await changeTo(user, "ASHA");
 
-    expect(screen.queryByText(/stays reserved/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/belongs to you/)).not.toBeInTheDocument();
     expect(screen.queryByText("asha is free")).not.toBeInTheDocument();
 });
 
@@ -157,7 +157,7 @@ test("after a change, the user can only take the old username back", async () =>
         name: "Take your old username back?",
     });
     expect(dialog).toHaveTextContent("Your username will be mira again");
-    expect(dialog).toHaveTextContent("asha stays reserved for you for 30 days");
+    expect(dialog).toHaveTextContent("asha still belongs to you too");
     expect(requests).toHaveLength(1);
 
     await user.click(screen.getByRole("button", { name: "Take it back" }));

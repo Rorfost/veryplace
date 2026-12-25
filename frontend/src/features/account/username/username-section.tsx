@@ -33,7 +33,7 @@ export function UsernameSection() {
 
     if (details?.oldUsername && details.nextChangeAt) {
         return (
-            <ReservedUsername
+            <ChangedUsername
                 username={username}
                 oldUsername={details.oldUsername}
                 nextChangeAt={details.nextChangeAt}
@@ -56,9 +56,9 @@ export function UsernameSection() {
 
             {isChanged && (
                 <p className="text-sm text-pretty text-muted-foreground">
-                    After the change, <Name>{username}</Name> stays reserved for
-                    you for 30 days. You can choose another username only after
-                    that.
+                    After the change, <Name>{username}</Name> still belongs to
+                    you, and nobody else can take it. You can choose another
+                    username only after 30 days.
                 </p>
             )}
 
@@ -73,7 +73,7 @@ export function UsernameSection() {
     );
 }
 
-type ReservedUsernameProps = {
+type ChangedUsernameProps = {
     username: string;
     oldUsername: string;
     nextChangeAt: string;
@@ -82,12 +82,12 @@ type ReservedUsernameProps = {
 };
 
 /** After a change, the user can only go back to the old username for 30 days. */
-function ReservedUsername({
+function ChangedUsername({
     username,
     oldUsername,
     nextChangeAt,
     takesFocus,
-}: ReservedUsernameProps) {
+}: ChangedUsernameProps) {
     const change = useChangeUsername();
 
     async function takeOldUsernameBack() {
@@ -103,8 +103,8 @@ function ReservedUsername({
                 <PublicAddress username={username} />
                 <FieldDescription>
                     You can choose a new one after {toLongDate(nextChangeAt)}.
-                    Until then, your old username <Name>{oldUsername}</Name>{" "}
-                    stays reserved for you.
+                    Your old username <Name>{oldUsername}</Name> still belongs
+                    to you, and nobody else can take it.
                 </FieldDescription>
             </Field>
 
@@ -115,7 +115,7 @@ function ReservedUsername({
                     </Button>
                 }
                 title="Take your old username back?"
-                description={`Your username will be ${oldUsername} again. Then ${username} stays reserved for you for 30 days, and you can choose a new one only after that.`}
+                description={`Your username will be ${oldUsername} again. ${username} still belongs to you too. You can choose a new one only after 30 days.`}
                 confirmLabel="Take it back"
                 onConfirm={takeOldUsernameBack}
             />

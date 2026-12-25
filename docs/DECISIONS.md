@@ -59,8 +59,9 @@ This file lists our important choices, in short form.
 | 45 | One set of rules for everything that is shared | Accepted |
 | 46 | Short random codes for links | Accepted |
 | 47 | Which addresses a short link accepts | Accepted |
+| 48 | Own names for links | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 47 were made on 2026-12-25.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 48 were made on 2026-12-25.
 
 ## Accepted
 
@@ -332,11 +333,13 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Why:** People need a name for each other that is easy to type and that nobody else has. Names are not unique, and an email is private.
 - **Login:** Still with the email. Sign-up does not ask for a username, because a name that stays free would show that the email already has an account.
 - **Suggestion:** We make it from the name, such as `rajpatel`, and add a number when it is taken. We never use the email, because everyone can see a username.
-- **Changes:** The user can choose a new username once every 30 days. The first choice does not count. The old one stays reserved for 30 days, so nobody can take it and act as the old owner. The owner can take it back at any time.
+- **Changes:** The user can choose a new username once every 30 days. The first choice does not count. An old one stays with its owner forever, so nobody can take it and act as the old owner. The owner can take the last one back at any time, and every older one with the next change.
+- **Deleted accounts:** For 30 days, nobody can take the usernames of a deleted account, because the owner can still restore it (No. 43). After that, we remove the account with its links and everything else, and its usernames are free again.
 - **Where:** A user without a username sees the step to choose one in place of every page, so nobody can skip it. The suggestion is already filled in, so most users need one click. Later changes are in the profile.
 - **Names that nobody can take:** For example `admin`, `support`, and every name with `veryplace` in it, such as `team_veryplace`. `_` does not help, so `ad_min` is blocked too.
 - **How:** The table `usernames` holds the current and the old names together, so the database makes sure that each name has only one owner. Other tables use the ID of the account, never the username. A check shows only if a name is free, never why, and one user can do 100 checks in 10 minutes.
-- **Limits:** A user who is logged in can find out which usernames exist. This is normal for public names.
+- **Limits:** A user who is logged in can find out which usernames exist. This is normal for public names. One user can keep about 12 new names in a year.
+- **Changed on 2026-12-25:** Before, an old username was free for everyone after 30 days. Then an old link, such as `/s/raj/my-trip`, could open something of a stranger. See No. 48.
 - **Other options:** The part of the email before "@" (shows most of the email). A username at sign-up (one more field, and it shows who has an account). A column in `accounts` (the database cannot compare it with the old names).
 
 ### 38. Settings belong to the account
@@ -451,12 +454,24 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits of this check:** We do not know if a website is dangerous. A check against a list of bad websites needs an outside service, so it is a decision of its own. A public name can also lead to a private network, and we do not look this up.
 - **Other options:** The address parser of Spring (it changes the order of the parts after `?`, and this breaks signed links, such as downloads). Open the page once to see if it works (slow, and our server would visit every address that a stranger types).
 
+### 48. Own names for links
+
+- **What:** A user can give a name to everything that they share. The link is then `/s/raj/my-trip`: the username and the name. A name has 1 to 50 letters, numbers, `-` or `_`. Capital letters become small ones.
+- **Why:** People remember a name, and see who shared it. The username comes first, so two users can both have `my-trip`.
+- **Everything shared starts with `/s/`:** So a link can never look like a page of ours, and `/u/raj` is only for the profile.
+- **After a new username:** Old links keep working, because an old username stays with its owner forever (No. 37). The same link also works with the new username.
+- **How:** `shared_items` holds the name together with the account, and the database refuses the same name twice for one account. This is true for links, texts, secrets and files together, because they share one address.
+- **The code still works:** Every item also has its code, such as `/s/k7m2xq9r`.
+- **No blocked words:** `/s/raj/login` clearly belongs to `raj`. The names that nobody can take are only for usernames.
+- **Limits:** A name is easy to guess, so a user with private content needs a password too.
+- **Other options:** One list of names for all users (only one person could ever have `my-trip`). `/u/raj/my-trip` (mixes links with the profile). Save the username in the link (then the link would not work with the new username).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 48. Short title
+### 49. Short title
 
 - **What:**
 - **Why:**

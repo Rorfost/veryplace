@@ -25,7 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 class UsernameSchemaTests {
 
     private static final OffsetDateTime CURRENT = null;
-    private static final OffsetDateTime LATER = OffsetDateTime.now().plusDays(30);
+    private static final OffsetDateTime YESTERDAY = OffsetDateTime.now().minusDays(1);
 
     @Autowired
     JdbcClient jdbc;
@@ -72,8 +72,8 @@ class UsernameSchemaTests {
     }
 
     @Test
-    void refusesTheReservedUsernameOfSomeoneElse() {
-        insert("raj_patel", createAccount(), LATER);
+    void refusesAnOldUsernameOfSomeoneElse() {
+        insert("raj_patel", createAccount(), YESTERDAY);
         var otherId = createAccount();
 
         assertThatThrownBy(() -> insert("raj_patel", otherId, CURRENT)).isInstanceOf(DuplicateKeyException.class);
@@ -82,21 +82,20 @@ class UsernameSchemaTests {
     @Test
     void refusesASecondCurrentUsername() {
         var accountId = createAccount();
-        insert("raj_old", accountId, LATER);
+        insert("raj_old", accountId, YESTERDAY);
         insert("raj_new", accountId, CURRENT);
 
         assertThatThrownBy(() -> insert("raj_other", accountId, CURRENT)).isInstanceOf(DuplicateKeyException.class);
     }
 
-    // Otherwise one user could reserve many good names.
     @Test
-    void refusesASecondOldUsername() {
+    void acceptsManyOldUsernames() {
         var accountId = createAccount();
-        insert("raj_old", accountId, LATER);
+        insert("raj_older", accountId, YESTERDAY.minusDays(30));
+        insert("raj_old", accountId, YESTERDAY);
         insert("raj_new", accountId, CURRENT);
 
-        assertThatThrownBy(() -> insert("raj_older", accountId, LATER.plusDays(1)))
-                .isInstanceOf(DuplicateKeyException.class);
+        assertThat(usernamesOf(accountId)).containsExactlyInAnyOrder("raj_older", "raj_old", "raj_new");
     }
 
     @Test
@@ -108,7 +107,7 @@ class UsernameSchemaTests {
     @Test
     void removesTheUsernamesTogetherWithTheAccount() {
         var accountId = createAccount();
-        insert("raj_old", accountId, LATER);
+        insert("raj_old", accountId, YESTERDAY);
         insert("raj_new", accountId, CURRENT);
 
         jdbc.sql("DELETE FROM accounts WHERE id = ?").param(accountId).update();
@@ -123,9 +122,9 @@ class UsernameSchemaTests {
                 .single();
     }
 
-    private void insert(String username, UUID accountId, OffsetDateTime reservedUntil) {
-        jdbc.sql("INSERT INTO usernames (username, account_id, reserved_until) VALUES (?, ?, ?)")
-                .params(username, accountId, reservedUntil)
+    private void insert(String username, UUID accountId, OffsetDateTime replacedAt) {
+        jdbc.sql("INSERT INTO usernames (username, account_id, replaced_at) VALUES (?, ?, ?)")
+                .params(username, accountId, replacedAt)
                 .update();
     }
 

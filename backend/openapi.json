@@ -540,7 +540,7 @@
                 "summary": "Show the username of the user who is logged in"
             },
             "patch": {
-                "description": "The first choice is always possible, and a new username once every 30 days. The old one stays reserved for 30 days, and the user can take it back at any time.",
+                "description": "The first choice is always possible, and a new username once every 30 days. An old one stays with the user forever. The user can take the last one back at any time.",
                 "operationId": "changeMyUsername",
                 "requestBody": {
                     "content": {
@@ -1302,7 +1302,7 @@
         },
         "/api/v1/links": {
             "post": {
-                "description": "Accepts only public websites, and adds https:// when it is missing. The same address twice gives two links.",
+                "description": "Accepts only public websites, and adds https:// when it is missing. The same address twice gives two links. With a name, the link is /s/username/name. The name must be new only among the links of this user.",
                 "operationId": "createLink",
                 "requestBody": {
                     "content": {
@@ -1358,7 +1358,33 @@
                         "$ref": "#/components/responses/UNAUTHORIZED"
                     },
                     "403": {
-                        "$ref": "#/components/responses/FORBIDDEN"
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "USERNAME_NEEDED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nUSERNAME_NEEDED: Choose a username first. It is a part of the link."
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/SHARE_NAME_TAKEN"
                     },
                     "413": {
                         "$ref": "#/components/responses/REQUEST_TOO_LARGE"
@@ -1655,6 +1681,31 @@
                 },
                 "description": "SESSION_NOT_FOUND: This device is already logged out."
             },
+            "SHARE_NAME_TAKEN": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "SHARE_NAME_TAKEN"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "SHARE_NAME_TAKEN: You already use this name. Choose another one."
+            },
             "TOO_MANY_REQUESTS": {
                 "content": {
                     "application/problem+json": {
@@ -1828,6 +1879,10 @@
             "CreateLinkRequest": {
                 "type": "object",
                 "properties": {
+                    "name": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]([a-z0-9_-]{0,48}[a-z0-9])?$"
+                    },
                     "targetUrl": {
                         "type": "string",
                         "minLength": 1
@@ -1992,9 +2047,11 @@
                             "SAME_EMAIL",
                             "SAME_PASSWORD",
                             "SESSION_NOT_FOUND",
+                            "SHARE_NAME_TAKEN",
                             "TOO_MANY_REQUESTS",
                             "UNAUTHORIZED",
                             "USERNAME_CHANGED_RECENTLY",
+                            "USERNAME_NEEDED",
                             "USERNAME_TAKEN",
                             "VALIDATION_FAILED",
                             "WRONG_CURRENT_PASSWORD",

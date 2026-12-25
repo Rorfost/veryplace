@@ -69,9 +69,6 @@ class UsernameControllerTests {
     TestUsers users;
 
     @Autowired
-    UsernameService usernames;
-
-    @Autowired
     JdbcClient jdbc;
 
     @Autowired
@@ -162,7 +159,7 @@ class UsernameControllerTests {
     }
 
     @Test
-    void addsANumberWhenTheSuggestionIsReservedForSomeoneElse() throws Exception {
+    void addsANumberWhenTheSuggestionIsAnOldUsernameOfSomeoneElse() throws Exception {
         rename(asha, "Raj " + id);
         choose(ravi, "raj" + id);
         choose(ravi, second);
@@ -282,7 +279,7 @@ class UsernameControllerTests {
     // Changes
 
     @Test
-    void changesTheUsernameAndReservesTheOldOne() throws Exception {
+    void changesTheUsernameAndKeepsTheOldOne() throws Exception {
         choose(asha, first);
 
         choose(asha, second)
@@ -346,7 +343,7 @@ class UsernameControllerTests {
                 .andExpect(jsonPath("$.username").value(third))
                 .andExpect(jsonPath("$.oldUsername").value(second));
 
-        assertAvailable(ravi, first, true);
+        assertThat(usernamesOf(asha)).containsExactly(first, second, third);
     }
 
     @Test
@@ -372,35 +369,37 @@ class UsernameControllerTests {
                 .andExpect(jsonPath("$.oldUsername").value(first));
     }
 
+    // Otherwise an old link, such as /s/raj/my-trip, could open something of a stranger.
     @Test
-    void givesAnOldUsernameToSomeoneElseAfter30Days() throws Exception {
+    void neverGivesAnOldUsernameToSomeoneElse() throws Exception {
         choose(asha, first);
         choose(asha, second);
-        daysPass(30);
+        daysPass(10_000);
 
-        assertAvailable(ravi, first, true);
-        choose(ravi, first)
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.username").value(first));
+        assertAvailable(ravi, first, false);
+        choose(ravi, first).andExpect(jsonPath("$.code").value("USERNAME_TAKEN"));
 
-        choose(asha, first).andExpect(jsonPath("$.code").value("USERNAME_TAKEN"));
-        assertThat(usernamesOf(asha)).containsExactly(second);
+        assertThat(usernamesOf(asha)).containsExactly(first, second);
     }
 
     @Test
-    void deletesOldUsernamesOnlyWhenTheyAreFreeAgain() throws Exception {
+    void letsTheOwnerUseAnyOldUsernameAgainAfter30Days() throws Exception {
         choose(asha, first);
         choose(asha, second);
-        choose(ravi, third);
+        daysPass(30);
+        choose(asha, third);
 
-        daysPass(29);
-        usernames.deleteExpired();
-        assertThat(usernamesOf(asha)).containsExactly(first, second);
+        // In the 30 days after a change, only the last one can come back.
+        choose(asha, first).andExpect(jsonPath("$.code").value("USERNAME_CHANGED_RECENTLY"));
+        daysPass(30);
 
-        daysPass(1);
-        usernames.deleteExpired();
-        assertThat(usernamesOf(asha)).containsExactly(second);
-        assertThat(usernamesOf(ravi)).containsExactly(third);
+        assertAvailable(asha, first, true);
+        choose(asha, first)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value(first))
+                .andExpect(jsonPath("$.oldUsername").value(third));
+
+        assertThat(usernamesOf(asha)).containsExactly(second, third, first);
     }
 
     // Two requests at the same moment
@@ -460,7 +459,7 @@ class UsernameControllerTests {
             otherTab.completeAsync(() -> unchecked(() -> choose(asha, third)));
             await().until(this::someoneWaitsForTheDatabase);
 
-            jdbc.sql("UPDATE usernames SET reserved_until = now() + interval '30 days' WHERE username = ?")
+            jdbc.sql("UPDATE usernames SET replaced_at = now() WHERE username = ?")
                     .param(first)
                     .update();
             jdbc.sql("INSERT INTO usernames (username, account_id) VALUES (?, ?)")
@@ -565,7 +564,7 @@ class UsernameControllerTests {
 
     /** The old one first. */
     private List<String> usernamesOf(TestUser user) {
-        return jdbc.sql("SELECT username FROM usernames WHERE account_id = ? ORDER BY reserved_until NULLS LAST")
+        return jdbc.sql("SELECT username FROM usernames WHERE account_id = ? ORDER BY replaced_at NULLS LAST")
                 .param(user.id())
                 .query(String.class)
                 .list();
@@ -573,7 +572,7 @@ class UsernameControllerTests {
 
     private void daysPass(int days) {
         jdbc.sql("""
-                        UPDATE usernames SET reserved_until = reserved_until - make_interval(days => ?)
+                        UPDATE usernames SET replaced_at = replaced_at - make_interval(days => ?)
                         WHERE account_id = ?
                         """).params(days, asha.id()).update();
     }

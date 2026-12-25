@@ -13,18 +13,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Gives every account one unique, public username.
  *
- * <p>After a change, the old username stays reserved for its owner. While it is reserved, the owner cannot choose
- * another new one. So one user can never hold more than two usernames.
+ * <p>An old username stays with its owner forever, because it can be in links that people still have. In the first days
+ * after a change, the owner can only go back to the last one. So nobody can collect many good names.
  */
 @Service
 @RequiredArgsConstructor
@@ -47,20 +45,20 @@ class UsernameService {
             return new UsernameResponse(null, suggestFor(account.getName()), null, null);
         }
 
-        Optional<UsernameEntity> old = usernames.findReserved(accountId, Instant.now());
+        Optional<UsernameEntity> last = findChangedRecently(accountId, Instant.now());
 
         return new UsernameResponse(
                 current.get().getUsername(),
                 null,
-                old.map(UsernameEntity::getUsername).orElse(null),
-                old.map(UsernameEntity::getReservedUntil).orElse(null));
+                last.map(UsernameEntity::getUsername).orElse(null),
+                last.map(old -> old.getReplacedAt().plus(TIME_BETWEEN_CHANGES)).orElse(null));
     }
 
-    /** True when this user can have the username. An own username is always available. */
+    /** True when this user can have the username. An own username is always available, also an old one. */
     @Transactional(readOnly = true)
     public boolean isAvailable(UUID accountId, String username) {
-        return usernames.findTaken(List.of(username), Instant.now()).stream()
-                .findFirst()
+        return usernames
+                .findById(username)
                 .map(taken -> taken.belongsTo(accountId))
                 .orElseGet(() -> !ReservedUsernames.contains(username));
     }
@@ -80,9 +78,9 @@ class UsernameService {
         }
 
         Instant now = Instant.now();
-        Optional<UsernameEntity> old = usernames.findReserved(accountId, now);
+        Optional<UsernameEntity> last = findChangedRecently(accountId, now);
 
-        if (old.isPresent() && !old.get().getUsername().equals(username)) {
+        if (last.isPresent() && !last.get().getUsername().equals(username)) {
             throw new UsernameChangedRecentlyException();
         }
 
@@ -90,11 +88,10 @@ class UsernameService {
             throw new UsernameTakenException();
         }
 
-        usernames.deleteOld(accountId);
-        current.ifPresent(replaced -> replaced.replace(TIME_BETWEEN_CHANGES));
+        current.ifPresent(old -> old.replace(now));
 
         // Someone else can still be faster than us.
-        if (usernames.take(username, accountId, now) == 0) {
+        if (usernames.take(username, accountId) == 0) {
             throw new UsernameTakenException();
         }
 
@@ -103,18 +100,16 @@ class UsernameService {
         }
     }
 
-    /** Runs in every copy of the backend. An expired username is free already, so it does not matter when this runs. */
-    @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
-    @Transactional
-    public void deleteExpired() {
-        usernames.deleteExpired(Instant.now());
+    /** The last old username, while the user cannot choose a new one. */
+    private Optional<UsernameEntity> findChangedRecently(UUID accountId, Instant now) {
+        return usernames.findReplacedAfter(accountId, now.minus(TIME_BETWEEN_CHANGES));
     }
 
     /** Empty only when all suggestions are taken, which should never happen. */
     private String suggestFor(String name) {
         List<String> suggestions = UsernameSuggestions.from(name);
 
-        Set<String> taken = usernames.findTaken(suggestions, Instant.now()).stream()
+        Set<String> taken = usernames.findAllById(suggestions).stream()
                 .map(UsernameEntity::getUsername)
                 .collect(Collectors.toSet());
 
