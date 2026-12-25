@@ -52,8 +52,9 @@ This file lists our important choices, in short form.
 | 38 | Settings belong to the account | Accepted |
 | 39 | Change the password and see the devices | Accepted |
 | 40 | Change the email address | Accepted |
+| 41 | A security history for each account | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 and 40 were made on 2026-12-25.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 41 were made on 2026-12-25.
 
 ## Accepted
 
@@ -360,12 +361,23 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** Someone who can still read the old inbox can take the account back for 7 days, even if the user changed the email because of this person. We tell the new address when it happens. The old address is free after the change. If someone makes a new account with it, the way back is closed. A login with Google in between loses the code of the link, so the user opens the link again.
 - **Other options:** Change it at once and only send a message (a typing mistake locks the user out). A link that also works without a login (after a typing mistake, a stranger could confirm it). Only a message to the old address, without a way back (the owner would have to write to us).
 
+### 41. A security history for each account
+
+- **What:** We remember what happened with the login and the security of an account: logins, logouts, a new password, email or username, and a new Google login. The user can see it in the settings.
+- **Why:** The owner can see when someone else was in the account, and what this person changed.
+- **What we save:** What happened, when, and the names of the browser and the system, such as "Chrome" and "Windows". Never a password, a code or an email address.
+- **No IP address:** We do not save the network (IP) address, for the same reasons as in No. 39. It is private data, most people cannot use it, and a place from it is often wrong.
+- **No wrong logins:** A stranger can type a wrong password for any email, and could fill the history of someone else. The rate limits already stop someone who guesses (see No. 28). For the same reason, we do not save that someone asked for a link to choose a new password.
+- **How:** The table `security_events` has one row for each entry. `SecurityHistory` saves it in the same transaction as the change, so there is never a change without its entry. A login is the only exception: the entry comes first and the login after it. We delete an entry after 90 days, or together with the account.
+- **Limits:** Someone with the same browser and system as the owner looks like the owner in the list. Only the time helps then. We can add more later, but only for new entries.
+- **Other options:** MongoDB (one more database to run, and an entry could not be saved together with the change). A column with extra details as JSON (no entry needs it today, and we can add it later). The logs of the app (users cannot see them, and they must not hold data about people).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 41. Short title
+### 42. Short title
 
 - **What:**
 - **Why:**

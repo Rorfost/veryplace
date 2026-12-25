@@ -118,9 +118,10 @@ class ApiContractConfiguration {
                         Stream.of(own.value()).map(ErrorAnswer::of).toList());
             }
 
-            // Only an address for users who are logged in asks for their ID.
+            // Only an address for users who are logged in needs their ID. The logout also works without one.
             boolean needsLogin = Stream.of(method.getMethodParameters())
-                    .anyMatch(parameter -> parameter.hasParameterAnnotation(AuthenticationPrincipal.class));
+                    .anyMatch(parameter ->
+                            parameter.hasParameterAnnotation(AuthenticationPrincipal.class) && !parameter.isOptional());
 
             if (needsLogin) {
                 operation.addExtension(LOGIN_NEEDED, true);

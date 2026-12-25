@@ -3,6 +3,8 @@ package com.veryplace.account.internal.google;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
 import com.veryplace.account.internal.persistence.EmailVerificationRepository;
+import com.veryplace.account.internal.persistence.SecurityEventKind;
+import com.veryplace.account.internal.shared.SecurityHistory;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +20,7 @@ class GoogleLoginService {
 
     private final AccountRepository accounts;
     private final EmailVerificationRepository verifications;
+    private final SecurityHistory history;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
 
@@ -43,6 +46,8 @@ class GoogleLoginService {
             if (account.isDeleted()) {
                 throw new GoogleLoginException(GoogleLoginProblem.ACCOUNT_DELETED);
             }
+
+            history.record(account.getId(), SecurityEventKind.LOGGED_IN_WITH_GOOGLE);
 
             return account.getId();
         });
@@ -98,6 +103,7 @@ class GoogleLoginService {
         }
 
         account.connectGoogle(user.id());
+        history.record(account.getId(), SecurityEventKind.GOOGLE_CONNECTED);
         events.publishEvent(new GoogleLoginAdded(account.getId()));
     }
 }

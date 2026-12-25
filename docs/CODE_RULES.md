@@ -281,6 +281,7 @@ Never put private data, the wrong value or internal details in an error message.
 - Check every new password with `@ValidPassword` and `NewPasswords`, which also looks for leaked passwords.
 - Before a change that could lock the owner out, such as a new email, ask for the current password and check it with `CurrentPasswords`. All these changes share one limit for wrong tries.
 - A new password stops all links that wait: delete the email change and the password reset of the account in the same transaction.
+- Save every change that matters for the security of an account with `SecurityHistory`, in the same transaction as the change. Do not save what a stranger can do without a login, because it would fill the history of someone else.
 - Check every email address with `@ValidEmail`, and every name of a user with `@ValidName`.
 - A record prints all its fields. If it holds a password or another secret, write a `toString()` that leaves it out.
 - Do not trust any input: text, links, file names or file types.

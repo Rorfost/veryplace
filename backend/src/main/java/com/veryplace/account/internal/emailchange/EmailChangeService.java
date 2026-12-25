@@ -7,10 +7,12 @@ import com.veryplace.account.internal.persistence.EmailChangeRepository;
 import com.veryplace.account.internal.persistence.EmailUndoEntity;
 import com.veryplace.account.internal.persistence.EmailUndoRepository;
 import com.veryplace.account.internal.persistence.PasswordResetRepository;
+import com.veryplace.account.internal.persistence.SecurityEventKind;
 import com.veryplace.account.internal.shared.AccountDeletedException;
 import com.veryplace.account.internal.shared.CurrentPasswords;
 import com.veryplace.account.internal.shared.EmailLink;
 import com.veryplace.account.internal.shared.EmailLinkTokens;
+import com.veryplace.account.internal.shared.SecurityHistory;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import java.time.Duration;
@@ -51,6 +53,7 @@ class EmailChangeService {
     private final EmailAddresses addresses;
     private final EmailUndoService emailUndos;
     private final RateLimiter rateLimiter;
+    private final SecurityHistory history;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
 
@@ -97,6 +100,8 @@ class EmailChangeService {
         }
 
         changes.save(change);
+
+        history.record(accountId, SecurityEventKind.EMAIL_CHANGE_REQUESTED);
         events.publishEvent(new EmailChangeRequested(accountId));
     }
 
@@ -164,6 +169,7 @@ class EmailChangeService {
         // This link is in the old inbox, which may not belong to the user any more.
         resets.deleteById(accountId);
 
+        history.record(accountId, SecurityEventKind.EMAIL_CHANGED);
         events.publishEvent(new EmailChanged(accountId));
     }
 

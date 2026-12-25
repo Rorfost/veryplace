@@ -1,5 +1,7 @@
 package com.veryplace.account.internal.login;
 
+import com.veryplace.account.internal.persistence.SecurityEventKind;
+import com.veryplace.account.internal.shared.SecurityHistory;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.ClientAddress;
 import com.veryplace.common.LoginSessions;
@@ -14,7 +16,9 @@ import java.time.Duration;
 import java.util.Locale;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,6 +41,7 @@ class LoginController {
 
     private final LoginService login;
     private final LoginSessions sessions;
+    private final SecurityHistory history;
     private final RateLimiter rateLimiter;
 
     @Operation(
@@ -53,6 +58,8 @@ class LoginController {
 
         UUID accountId = login.checkPassword(request.email(), request.password());
 
+        // First the history, so there is never a login that the owner cannot see.
+        history.record(accountId, SecurityEventKind.LOGGED_IN_WITH_PASSWORD);
         sessions.start(accountId, request.keepLoggedIn(), http, response);
     }
 
@@ -62,7 +69,13 @@ class LoginController {
             description = "The answer is the same when the login has already ended.")
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void logOut(HttpServletRequest http, HttpServletResponse response) {
+    void logOut(
+            @AuthenticationPrincipal @Nullable UUID accountId, HttpServletRequest http, HttpServletResponse response) {
+
+        if (accountId != null) {
+            history.record(accountId, SecurityEventKind.LOGGED_OUT);
+        }
+
         sessions.end(http, response);
     }
 }

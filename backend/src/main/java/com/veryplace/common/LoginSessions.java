@@ -39,8 +39,12 @@ public interface LoginSessions {
      */
     boolean endOne(UUID accountId, UUID sessionId);
 
-    /** Logs the user out on all browsers, but not on this one. */
-    void endOthers(UUID accountId, HttpServletRequest request);
+    /**
+     * Logs the user out on all browsers, but not on this one.
+     *
+     * @return false when there was no other login
+     */
+    boolean endOthers(UUID accountId, HttpServletRequest request);
 
     /**
      * Logs the user out on all browsers and devices, for example after a new password.

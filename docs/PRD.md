@@ -44,6 +44,7 @@ This is our first guess. We need to check it with real people.
 - Confirm the email address, and reset a forgotten password.
 - Choose a unique username after the first login. Everyone can see it. It can change once every 30 days.
 - Change name, email, password and theme (light or dark). A new email address must be confirmed first.
+- See what happened with the security of my account in the last 90 days, such as logins and a new password.
 - Download my data, and delete my account.
 
 ### 2. Sharing

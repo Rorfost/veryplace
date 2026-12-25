@@ -2,9 +2,11 @@ package com.veryplace.account.internal.username;
 
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
+import com.veryplace.account.internal.persistence.SecurityEventKind;
 import com.veryplace.account.internal.persistence.UsernameEntity;
 import com.veryplace.account.internal.persistence.UsernameRepository;
 import com.veryplace.account.internal.shared.AccountDeletedException;
+import com.veryplace.account.internal.shared.SecurityHistory;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -32,6 +34,7 @@ class UsernameService {
 
     private final AccountRepository accounts;
     private final UsernameRepository usernames;
+    private final SecurityHistory history;
 
     @Transactional(readOnly = true)
     public UsernameResponse show(UUID accountId) {
@@ -93,6 +96,10 @@ class UsernameService {
         // Someone else can still be faster than us.
         if (usernames.take(username, accountId, now) == 0) {
             throw new UsernameTakenException();
+        }
+
+        if (current.isPresent()) {
+            history.record(accountId, SecurityEventKind.USERNAME_CHANGED);
         }
     }
 

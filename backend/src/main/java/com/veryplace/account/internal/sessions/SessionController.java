@@ -1,7 +1,6 @@
 package com.veryplace.account.internal.sessions;
 
 import com.veryplace.common.ApiErrors;
-import com.veryplace.common.LoginSessions;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
@@ -21,16 +20,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 class SessionController {
 
-    private final LoginSessions sessions;
+    private final SessionService sessions;
 
     @Operation(
             summary = "Show the devices where the user is logged in",
             description = "This device is first, then the ones that were used last.")
     @GetMapping
     List<SessionResponse> showMySessions(@AuthenticationPrincipal UUID accountId, HttpServletRequest http) {
-        return sessions.findAll(accountId, http).stream()
-                .map(SessionResponse::from)
-                .toList();
+        return sessions.findAll(accountId, http);
     }
 
     @Operation(summary = "Log out one device", description = "The device needs a new login for its next request.")
@@ -38,9 +35,7 @@ class SessionController {
     @DeleteMapping("/{sessionId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void logOutDevice(@AuthenticationPrincipal UUID accountId, @PathVariable UUID sessionId) {
-        if (!sessions.endOne(accountId, sessionId)) {
-            throw new SessionNotFoundException();
-        }
+        sessions.logOutDevice(accountId, sessionId);
     }
 
     @Operation(
@@ -49,6 +44,6 @@ class SessionController {
     @DeleteMapping("/others")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void logOutOtherDevices(@AuthenticationPrincipal UUID accountId, HttpServletRequest http) {
-        sessions.endOthers(accountId, http);
+        sessions.logOutOtherDevices(accountId, http);
     }
 }

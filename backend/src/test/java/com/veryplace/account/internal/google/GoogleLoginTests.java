@@ -140,6 +140,7 @@ class GoogleLoginTests {
                 .containsEntry("password_hash", null);
         assertThat(account.get("email_verified_at")).isNotNull();
         assertThat(whoAmI(response)).isEqualTo(account.get("id").toString());
+        assertThat(historyOf(email)).containsExactly("LOGGED_IN_WITH_GOOGLE");
     }
 
     @Test
@@ -210,6 +211,7 @@ class GoogleLoginTests {
         await().untilAsserted(() -> assertThat(emails.sentTo(email))
                 .singleElement()
                 .satisfies(message -> assertThat(message.subject()).isEqualTo("Google login was added")));
+        assertThat(historyOf(email)).containsExactly("GOOGLE_CONNECTED", "LOGGED_IN_WITH_GOOGLE");
     }
 
     @Test
@@ -283,6 +285,7 @@ class GoogleLoginTests {
         assertRefused(logIn(user("email", deletedEmail)), "ACCOUNT_DELETED");
 
         assertThat(account(deletedEmail)).containsEntry("google_id", null);
+        assertThat(historyOf(deletedEmail)).isEmpty();
     }
 
     @Test
@@ -671,6 +674,14 @@ class GoogleLoginTests {
                 .param(email)
                 .query()
                 .singleRow();
+    }
+
+    /** What the owner sees in the security history, oldest first. */
+    private List<String> historyOf(String email) {
+        return jdbc.sql("""
+                        SELECT kind FROM security_events
+                        WHERE account_id = (SELECT id FROM accounts WHERE email = ?) ORDER BY id
+                        """).param(email).query(String.class).list();
     }
 
     private int countAccounts(String email) {

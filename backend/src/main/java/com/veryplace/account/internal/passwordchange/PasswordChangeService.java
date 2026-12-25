@@ -3,8 +3,10 @@ package com.veryplace.account.internal.passwordchange;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.EmailChangeRepository;
 import com.veryplace.account.internal.persistence.PasswordResetRepository;
+import com.veryplace.account.internal.persistence.SecurityEventKind;
 import com.veryplace.account.internal.shared.CurrentPasswords;
 import com.veryplace.account.internal.shared.NewPasswords;
+import com.veryplace.account.internal.shared.SecurityHistory;
 import com.veryplace.common.LoginSessions;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +24,7 @@ class PasswordChangeService {
     private final CurrentPasswords currentPasswords;
     private final NewPasswords newPasswords;
     private final LoginSessions sessions;
+    private final SecurityHistory history;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
 
@@ -47,6 +50,8 @@ class PasswordChangeService {
         resets.deleteById(accountId);
         emailChanges.deleteById(accountId);
         sessions.endAll(accountId);
+
+        history.record(accountId, SecurityEventKind.PASSWORD_CHANGED);
         events.publishEvent(new PasswordChangedInSettings(accountId));
     }
 }

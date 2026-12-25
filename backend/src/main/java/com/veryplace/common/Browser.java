@@ -1,13 +1,15 @@
-package com.veryplace.common.internal.security;
+package com.veryplace.common;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Arrays;
+import org.springframework.http.HttpHeaders;
 
 /**
  * The names of a browser and its system, such as "Chrome" and "Windows". A name is null when we do not know it.
  *
- * <p>This is only for the list of devices. Anyone can send a wrong text, so never use it for a decision.
+ * <p>This is only to show users which device it was. Anyone can send a wrong text, so never use it for a decision.
  */
-record Browser(String name, String system) {
+public record Browser(String name, String system) {
 
     // The order counts, because browsers also name others. Edge says "Chrome" and "Safari" too.
     private static final Mark[] BROWSERS = {
@@ -29,6 +31,10 @@ record Browser(String name, String system) {
         new Mark("ChromeOS", "CrOS"),
         new Mark("Linux", "Linux")
     };
+
+    public static Browser of(HttpServletRequest request) {
+        return from(request.getHeader(HttpHeaders.USER_AGENT));
+    }
 
     /** @param userAgent the text that a browser sends about itself. May be null */
     static Browser from(String userAgent) {

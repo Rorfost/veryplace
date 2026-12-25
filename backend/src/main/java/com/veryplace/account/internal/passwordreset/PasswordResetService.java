@@ -6,9 +6,11 @@ import com.veryplace.account.internal.persistence.EmailChangeRepository;
 import com.veryplace.account.internal.persistence.EmailVerificationRepository;
 import com.veryplace.account.internal.persistence.PasswordResetEntity;
 import com.veryplace.account.internal.persistence.PasswordResetRepository;
+import com.veryplace.account.internal.persistence.SecurityEventKind;
 import com.veryplace.account.internal.shared.EmailLink;
 import com.veryplace.account.internal.shared.EmailLinkTokens;
 import com.veryplace.account.internal.shared.NewPasswords;
+import com.veryplace.account.internal.shared.SecurityHistory;
 import com.veryplace.common.LoginSessions;
 import java.time.Duration;
 import java.util.Optional;
@@ -35,6 +37,7 @@ class PasswordResetService {
     private final EmailChangeRepository emailChanges;
     private final NewPasswords newPasswords;
     private final LoginSessions sessions;
+    private final SecurityHistory history;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
 
@@ -101,6 +104,8 @@ class PasswordResetService {
         emailChanges.deleteById(accountId);
 
         sessions.endAll(accountId);
+
+        history.record(accountId, SecurityEventKind.PASSWORD_RESET);
         events.publishEvent(new PasswordChanged(accountId));
     }
 

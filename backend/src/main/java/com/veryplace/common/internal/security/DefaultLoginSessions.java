@@ -1,5 +1,6 @@
 package com.veryplace.common.internal.security;
 
+import com.veryplace.common.Browser;
 import com.veryplace.common.LoginSession;
 import com.veryplace.common.LoginSessions;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,7 +12,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.session.FindByIndexNameSessionRepository;
@@ -90,10 +90,12 @@ class DefaultLoginSessions implements LoginSessions {
     }
 
     @Override
-    public void endOthers(UUID accountId, HttpServletRequest request) {
-        jdbc.sql("DELETE FROM spring_session WHERE principal_name = ? AND session_id <> ?")
+    public boolean endOthers(UUID accountId, HttpServletRequest request) {
+        int ended = jdbc.sql("DELETE FROM spring_session WHERE principal_name = ? AND session_id <> ?")
                 .params(accountId.toString(), request.getSession().getId())
                 .update();
+
+        return ended > 0;
     }
 
     // Spring Session can also delete them, but always in a transaction of its own.
@@ -120,7 +122,7 @@ class DefaultLoginSessions implements LoginSessions {
 
     /** Only the two names, for the list of devices. The full text says more about the device than we need. */
     private static void saveBrowser(HttpSession session, HttpServletRequest request) {
-        Browser browser = Browser.from(request.getHeader(HttpHeaders.USER_AGENT));
+        Browser browser = Browser.of(request);
 
         session.setAttribute(BROWSER, browser.name());
         session.setAttribute(SYSTEM, browser.system());

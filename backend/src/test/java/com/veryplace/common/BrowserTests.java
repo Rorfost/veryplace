@@ -1,4 +1,4 @@
-package com.veryplace.common.internal.security;
+package com.veryplace.common;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

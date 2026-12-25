@@ -6,9 +6,11 @@ import com.veryplace.account.internal.persistence.EmailChangeRepository;
 import com.veryplace.account.internal.persistence.EmailUndoEntity;
 import com.veryplace.account.internal.persistence.EmailUndoRepository;
 import com.veryplace.account.internal.persistence.PasswordResetRepository;
+import com.veryplace.account.internal.persistence.SecurityEventKind;
 import com.veryplace.account.internal.shared.EmailLink;
 import com.veryplace.account.internal.shared.EmailLinkTokens;
 import com.veryplace.account.internal.shared.NewPasswords;
+import com.veryplace.account.internal.shared.SecurityHistory;
 import com.veryplace.common.LoginSessions;
 import java.time.Duration;
 import java.util.Optional;
@@ -39,6 +41,7 @@ class EmailUndoService {
     private final EmailAddresses addresses;
     private final NewPasswords newPasswords;
     private final LoginSessions sessions;
+    private final SecurityHistory history;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
 
@@ -98,6 +101,7 @@ class EmailUndoService {
         changes.deleteById(accountId);
 
         sessions.endAll(accountId);
+        history.record(accountId, SecurityEventKind.EMAIL_CHANGE_UNDONE);
         events.publishEvent(new EmailChangeUndone(removedEmail));
     }
 
