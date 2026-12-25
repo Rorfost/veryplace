@@ -58,9 +58,19 @@ function contrast(colors: Colors, one: string, two: string): number {
 }
 
 const light = readBlocks(":root");
+const dark = { ...light, ...readBlocks(".dark") };
+const onNavy = readBlocks('[data-field="brand"]');
+
+/** The large navy areas have their own colors, in each theme. */
 const themes = {
     light,
-    dark: { ...light, ...readBlocks(".dark") },
+    dark,
+    "light, on navy": { ...light, ...onNavy },
+    "dark, on navy": {
+        ...dark,
+        ...onNavy,
+        ...readBlocks('.dark [data-field="brand"]'),
+    },
 };
 
 const backgrounds = ["bg", "surface", "surface-muted", "overlay"];
@@ -81,13 +91,12 @@ const textPairs = [
     ["on-primary", "primary-hover"],
     ["on-danger", "danger"],
     ["on-danger", "danger-hover"],
-    ["on-accent", "accent"],
-    // The blocks. Cobalt always has Cloud on it.
-    ["cloud", "cobalt"],
-    ["on-ink", "ink"],
-    ["on-sky", "sky"],
-    ["on-mist", "mist"],
-    ["on-peach", "peach"],
+    ["on-soft", "soft"],
+    ["on-mark", "mark"],
+    ["on-leaf-1", "leaf-1"],
+    ["on-leaf-2", "leaf-2"],
+    ["on-leaf-3", "leaf-3"],
+    ["on-leaf-4", "leaf-4"],
 ];
 
 const shapePairs = [
@@ -96,6 +105,7 @@ const shapePairs = [
     "focus",
     "primary",
     "danger",
+    "leaf-4",
 ].flatMap((shape) =>
     ["bg", "surface", "overlay"].map((background) => [shape, background]),
 );

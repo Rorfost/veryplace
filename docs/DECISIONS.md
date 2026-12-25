@@ -21,7 +21,7 @@ This file lists our important choices, in short form.
 | 7 | Login with secure cookies | Accepted |
 | 8 | Feedback and reports inside our own app | Accepted |
 | 9 | AGPL-3.0 license | Accepted |
-| 10 | Our own brand identity | Accepted |
+| 10 | Our own brand identity | Replaced by No. 44 |
 | 11 | Docker for local setup | Accepted |
 | 12 | GitHub Actions for automatic checks | Accepted |
 | 13 | pnpm with a fixed version | Accepted |
@@ -55,6 +55,7 @@ This file lists our important choices, in short form.
 | 41 | A security history for each account | Accepted |
 | 42 | Long lists use a cursor | Accepted |
 | 43 | Delete and restore an account | Accepted |
+| 44 | New brand: a fan of four leaves | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 43 were made on 2026-12-25.
 
@@ -123,6 +124,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **What:** The logo is a V that holds a ball in its place. The tagline is "The very place for everything."
 - **Why:** It shows the idea of the product: everything has its own place.
 - **How:** Use the files and rules in `branding/` for every screen.
+- **Replaced by No. 44** on 2026-12-25. The tagline and the idea are still the same.
 
 ### 11. Docker for local setup
 
@@ -314,11 +316,12 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 ### 36. The menu of the app
 
-- **What:** A desktop has the menu on the left, with large words and no icons. A tablet has a narrow menu with icons and words. A phone has a bar at the bottom, and "Menu" opens a full page.
-- **Why:** The words match the home page, so VeryPlace looks like one product. On a phone, the thumb reaches the bottom of the screen easily.
+- **What:** A desktop has the menu on the left, with icons and words. A tablet has a narrow menu with an icon above each word. A phone has a bar at the bottom, and "Menu" opens a full page.
+- **Why:** Icons help to find a page quickly when the menu gets longer. The navy menu looks like VeryPlace on every screen. On a phone, the thumb reaches the bottom of the screen easily.
 - **How:** One list of pages feeds all menus. CSS picks the right one for the screen, so nothing jumps when the page opens. The details are in [ARCHITECTURE.md](ARCHITECTURE.md#the-layout-of-the-app).
 - **Limits:** The bar on a phone has space for 4 pages. The others are one tap away, in "Menu".
-- **Other options:** Icons and words on a desktop too (looks like most other apps). A menu behind a button on every screen (one more click each time). A menu at the top (no space for many pages).
+- **Changed on 2026-12-25:** On a desktop, the menu had large words without icons. This looked good with one page, but not with ten. See No. 44.
+- **Other options:** Large words only (no space for more pages). A menu behind a button on every screen (one more click each time). A menu at the top (no space for many pages).
 
 ### 37. Usernames
 
@@ -398,12 +401,24 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** A user without a password and without a username cannot delete the account. In the app, this user first has to choose a username. Someone who can read the emails of the owner can bring the account back, in the same way as with a forgotten password (see No. 29). For 7 days after an email change, this is also true for the old inbox (see No. 40).
 - **Other options:** A login restores the account at once (a user who only wants to look would bring it back without wanting it, and it does not help with a forgotten password). Pause an account (one more state in every part of the app, and nobody has asked for it). Remove everything at once (no help after a mistake or a stolen password).
 
+### 44. New brand: a fan of four leaves
+
+- **What:** The logo is a fan of four leaves that one point holds together. Each leaf is a sheet of paper for a kind of thing, such as notes, tasks, links and files. The one at the front has a folded corner and two lines of text, so people see that it is a sheet. The open fan is also a V. The colors are cool blues: deep navy for large areas, ultramarine for actions, and a light ice blue as the marker. Headings use Familjen Grotesk, and all other text uses Atkinson Hyperlegible Next.
+- **Why:** The old look had three strong colors and many colored tiles. It was loud for an app that people use every day, and every new feature needed a new color. The fan shows what the product does, many things in one place, and it also works inside the app: it opens while the user fills in a form, and a leaf comes up when something is saved.
+- **How:** The rules are in [branding/README.md](../branding/README.md), also those for new features. An area with `data-field="brand"` changes the colors of everything inside it. The large fan is `components/fan.tsx`, and the small leaves are in `components/leaf.tsx`.
+- **Themes:** The top of the home page is light blue in the light theme and navy in the dark one. So both themes have their own character and are still one brand.
+- **Fonts:** Atkinson Hyperlegible Next makes letters and numbers easy to tell apart. This matters for links, usernames and one-time secrets.
+- **Animation:** We looked at many effects of [React Bits](https://reactbits.dev). Two ideas fit, "TiltedCard" and "DecryptedText". We wrote small versions of them, because we need only a small part of the original files.
+- **Limits:** Blue is a common color for software. The four leaves together make the look our own, so use the fan and the leaves, and not only blue.
+- **Other options:** A line that dips in one spot, with green and yellow (people did not understand the symbol, and the green did not fit). A box, a cube or two crossing lines (they look like the logos of many other products). One color for each kind of thing (not enough colors that look different, and hard for people who are color-blind).
+- **Date:** 2026-12-25
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 44. Short title
+### 45. Short title
 
 - **What:**
 - **Why:**

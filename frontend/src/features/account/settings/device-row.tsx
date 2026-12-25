@@ -5,7 +5,7 @@ import {
     TabletIcon,
     type LucideIcon,
 } from "lucide-react";
-import { WithFullStop } from "@/components/full-stop";
+import { IconBox } from "@/components/icon-box";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { timeAgo } from "@/lib/time-ago";
@@ -53,15 +53,15 @@ export function DeviceRow({ device, now, onLoggedOut }: DeviceRowProps) {
 
     return (
         <li className="flex items-center gap-4">
-            <DeviceTile device={device} />
+            <IconBox
+                icon={chooseIcon(device)}
+                tone={device.current ? "strong" : "soft"}
+                className="size-12"
+            />
 
             <div className="min-w-0 flex-1">
                 <p className="font-display text-lg leading-snug font-bold tracking-tight wrap-break-word">
-                    {device.current ? (
-                        <WithFullStop>{name}</WithFullStop>
-                    ) : (
-                        name
-                    )}
+                    {name}
                 </p>
                 <p className="text-muted-foreground">
                     {device.current ? "This device" : lastUsed}
@@ -86,19 +86,10 @@ export function DeviceRow({ device, now, onLoggedOut }: DeviceRowProps) {
     );
 }
 
-function DeviceTile({ device }: { device: Device }) {
-    const Icon =
-        device.system === null
-            ? MonitorSmartphoneIcon
-            : (SMALL_DEVICES[device.system] ?? LaptopIcon);
+function chooseIcon({ system }: Device) {
+    if (system === null) {
+        return MonitorSmartphoneIcon;
+    }
 
-    return (
-        <span
-            aria-hidden="true"
-            data-block={device.current ? "cobalt" : "sky"}
-            className="grid size-14 shrink-0 place-items-center"
-        >
-            <Icon className="size-7" />
-        </span>
-    );
+    return SMALL_DEVICES[system] ?? LaptopIcon;
 }

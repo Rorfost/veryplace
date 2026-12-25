@@ -11,10 +11,7 @@ type FormHeadingProps = {
 export function FormHeading({ title, takesFocus, children }: FormHeadingProps) {
     return (
         <div className="mb-7">
-            <MainHeading
-                takesFocus={takesFocus}
-                className="text-3xl tracking-tight"
-            >
+            <MainHeading takesFocus={takesFocus} className="text-3xl">
                 {title}
             </MainHeading>
             <p className="mt-2 text-pretty text-muted-foreground">{children}</p>

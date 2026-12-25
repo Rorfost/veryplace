@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { cn } from "cn";
-import { Reveal } from "../reveal";
-import { revealDelay } from "../reveal-delay";
+import { LinkIcon } from "lucide-react";
+import { Leaf, Shelf } from "@/components/leaf";
+import { SwitchMark } from "@/components/ui/switch-mark";
 import { RecipientView } from "./recipient-view";
 import {
     firstRules,
@@ -24,30 +24,29 @@ export function ShareExample() {
     }
 
     return (
-        <Reveal className="grid md:min-h-[min(46cqw,43.75rem)] md:grid-cols-2">
-            <div
-                data-block="mist"
-                className="reveal-unfold flex flex-col p-[clamp(1.5rem,4cqw,4.5rem)]"
-            >
-                <p className="pb-6.5 font-semibold">You</p>
+        <div className="mt-14 grid items-center gap-y-6 lg:mt-18 lg:grid-cols-[minmax(0,1fr)_11rem_minmax(0,1fr)]">
+            <div className="rounded-xl border bg-card p-5 sm:p-8">
+                <p className="text-muted-foreground">You decide</p>
 
-                <div className="m-auto w-full max-w-117.5">
-                    <label className="mb-2.5 flex items-baseline border-b-2 border-current pb-[0.1em] font-display text-[clamp(1.875rem,3.3cqw,3.5rem)] leading-[1.1] font-bold tracking-[-0.03em] focus-within:border-highlight">
-                        <span aria-hidden="true">/</span>
-                        <input
-                            type="text"
-                            aria-label="Name of the example link"
-                            autoComplete="off"
-                            spellCheck={false}
-                            maxLength={16}
-                            value={name}
-                            onChange={(event) =>
-                                setName(toLinkName(event.target.value))
-                            }
-                            className="w-full min-w-0 bg-transparent outline-none"
-                        />
-                    </label>
+                <label className="mt-2 flex items-baseline rounded-sm font-display text-3xl font-bold tracking-tight outline-offset-4 outline-ring has-focus-visible:outline-2">
+                    <span aria-hidden="true" className="text-muted-foreground">
+                        /
+                    </span>
+                    <input
+                        type="text"
+                        aria-label="Name of the example link"
+                        autoComplete="off"
+                        spellCheck={false}
+                        maxLength={16}
+                        value={name}
+                        onChange={(event) =>
+                            setName(toLinkName(event.target.value))
+                        }
+                        className="min-h-11 w-full min-w-0 bg-transparent outline-none"
+                    />
+                </label>
 
+                <div className="mt-4">
                     {ruleTexts.map(({ rule, title, detail }) => (
                         <RuleSwitch
                             key={rule}
@@ -60,23 +59,20 @@ export function ShareExample() {
                 </div>
             </div>
 
-            <div
-                data-block="sky"
-                style={revealDelay(1)}
-                className="reveal-unfold flex flex-col p-[clamp(1.5rem,4cqw,4.5rem)]"
-            >
-                <p className="pb-6.5 font-semibold">
-                    The person with your link
-                </p>
+            {/* The link between the two. When it is turned off, its leaf goes down. */}
+            <Shelf className="justify-center max-lg:mx-auto max-lg:w-3/4">
+                <Leaf position={rules.isOn ? "up" : "low"}>
+                    <LinkIcon />
+                </Leaf>
+            </Shelf>
 
-                <RecipientView
-                    name={name || "link"}
-                    rules={rules}
-                    isOpened={isOpened}
-                    onOpen={() => setIsOpened(true)}
-                />
-            </div>
-        </Reveal>
+            <RecipientView
+                name={name || "link"}
+                rules={rules}
+                isOpened={isOpened}
+                onOpen={() => setIsOpened(true)}
+            />
+        </div>
     );
 }
 
@@ -87,7 +83,6 @@ type RuleSwitchProps = {
     onClick: () => void;
 };
 
-/** The ball is Coral when the rule is on. */
 function RuleSwitch({ title, detail, isOn, onClick }: RuleSwitchProps) {
     return (
         <button
@@ -95,29 +90,16 @@ function RuleSwitch({ title, detail, isOn, onClick }: RuleSwitchProps) {
             role="switch"
             aria-checked={isOn}
             onClick={onClick}
-            className="flex w-full cursor-pointer items-center justify-between gap-4 border-b border-current/20 py-3.75 text-left text-lg leading-normal font-medium focus-visible:outline-2"
+            className="flex w-full cursor-pointer items-center justify-between gap-4 border-t py-4 text-left text-lg leading-snug font-medium outline-ring focus-visible:outline-2"
         >
             <span>
                 {title}
-                <span className="block text-sm font-normal text-current/75">
+                <span className="block text-base font-normal text-muted-foreground">
                     {detail}
                 </span>
             </span>
 
-            <span
-                aria-hidden="true"
-                className={cn(
-                    "h-7.5 w-13 shrink-0 rounded-full border-2 p-0.75 transition-colors duration-250 motion-reduce:transition-none",
-                    isOn ? "border-brand bg-brand" : "border-current",
-                )}
-            >
-                <span
-                    className={cn(
-                        "block size-5 rounded-full transition-[translate,background-color] duration-350 ease-settle motion-reduce:transition-none",
-                        isOn ? "translate-x-5.5 bg-highlight" : "bg-current",
-                    )}
-                />
-            </span>
+            <SwitchMark isOn={isOn} />
         </button>
     );
 }

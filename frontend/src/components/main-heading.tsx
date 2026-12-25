@@ -31,7 +31,10 @@ export function MainHeading({
         <h1
             ref={heading}
             tabIndex={takesFocus ? -1 : undefined}
-            className={cn("font-display font-bold outline-none", className)}
+            className={cn(
+                "font-display font-bold tracking-tight text-balance outline-none",
+                className,
+            )}
         >
             {children}
         </h1>

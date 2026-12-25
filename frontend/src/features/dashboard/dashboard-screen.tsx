@@ -1,8 +1,16 @@
 "use client";
 
-import { WithFullStop } from "@/components/full-stop";
-import { Tile } from "@/components/tile";
+import { itemIcons } from "@/components/item-kinds";
+import { Leaf, Shelf } from "@/components/leaf";
 import { useAccount } from "@/features/account/session/login-watcher";
+
+/** Every place gets its real list when that part of VeryPlace is ready. */
+const places = [
+    { name: "Notes", icon: itemIcons.note },
+    { name: "Tasks", icon: itemIcons.task },
+    { name: "Bookmarks", icon: itemIcons.bookmark },
+    { name: "Files", icon: itemIcons.file },
+];
 
 /** The first page after the login. It is simple, because there is nothing to show on it yet. */
 export function DashboardScreen() {
@@ -10,25 +18,30 @@ export function DashboardScreen() {
 
     return (
         <>
-            <h1 className="font-display text-[clamp(3rem,10cqw,7.5rem)] leading-[0.9] font-bold tracking-[-0.045em] wrap-anywhere">
-                {/* Takes no space, so the ball never goes alone to a new line after a long name. */}
-                <WithFullStop ballClassName="mr-[-0.27em] motion-safe:animate-drop motion-safe:[animation-delay:0.35s]">
-                    {`Hello, ${firstName}`}
-                </WithFullStop>
+            <h1 className="font-display text-5xl font-bold tracking-tight wrap-anywhere">
+                {`Hello, ${firstName}`}
             </h1>
 
-            <p className="mt-5 max-w-prose text-lg text-pretty text-muted-foreground">
+            <p className="mt-4 max-w-prose text-lg text-pretty text-muted-foreground">
                 Your notes, tasks, bookmarks and files will get their place
                 here.
             </p>
 
-            {/* Reaches the edges of the page. */}
-            <div className="-mx-(--page-x) mt-auto -mb-(--page-bottom) grid grid-cols-4 pt-12 [&_svg]:h-auto [&_svg]:w-[min(50%,10.5rem)] [&>*]:aspect-[1/0.72]">
-                <Tile drawing="note" color="ink" />
-                <Tile drawing="task" color="sky" />
-                <Tile drawing="link" color="mist" />
-                <Tile drawing="file" color="cobalt" />
-            </div>
+            <ul className="mt-14 grid max-w-5xl grid-cols-2 gap-y-12 @4xl:grid-cols-4">
+                {places.map(({ name, icon: Icon }) => (
+                    <li key={name}>
+                        <Shelf>
+                            <Leaf position="low">
+                                <Icon />
+                            </Leaf>
+                        </Shelf>
+
+                        <p className="mt-5 font-display text-xl font-bold tracking-tight">
+                            {name}
+                        </p>
+                    </li>
+                ))}
+            </ul>
         </>
     );
 }

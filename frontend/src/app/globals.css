@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
-@import "../styles/blocks.css";
+@import "../styles/leaves.css";
 @import "../styles/motion.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -10,7 +10,7 @@
 
 /*
  * Gives our brand tokens the names that shadcn/ui uses, so a new shadcn/ui part gets our colors
- * at once. In shadcn/ui, "accent" is the background of a hovered item. Our Coral is "highlight".
+ * at once. In shadcn/ui, "accent" is the background of a hovered item. Our Ice is "mark".
  */
 @theme inline {
     --color-background: var(--vp-bg);
@@ -36,9 +36,23 @@
     --color-destructive-foreground: var(--vp-on-danger);
     --color-destructive-hover: var(--vp-danger-hover);
     --color-link: var(--vp-link);
-    --color-brand: var(--vp-cobalt);
-    --color-highlight: var(--vp-accent);
-    --color-highlight-foreground: var(--vp-on-accent);
+    --color-brand: var(--vp-brand);
+    --color-sky: var(--vp-sky);
+    --color-soft: var(--vp-soft);
+    --color-soft-foreground: var(--vp-on-soft);
+    --color-mark: var(--vp-mark);
+    --color-mark-foreground: var(--vp-on-mark);
+
+    --color-leaf-1: var(--vp-leaf-1);
+    --color-leaf-1-foreground: var(--vp-on-leaf-1);
+    --color-leaf-2: var(--vp-leaf-2);
+    --color-leaf-2-foreground: var(--vp-on-leaf-2);
+    --color-leaf-3: var(--vp-leaf-3);
+    --color-leaf-3-foreground: var(--vp-on-leaf-3);
+    --color-leaf-4: var(--vp-leaf-4);
+    --color-leaf-4-foreground: var(--vp-on-leaf-4);
+    --color-leaf-fold: var(--vp-leaf-fold);
+    --color-leaf-lines: var(--vp-leaf-lines);
 
     --color-border: var(--vp-line);
     --color-input: var(--vp-field);
@@ -56,12 +70,12 @@
 
     --shadow-overlay: var(--vp-shadow);
 
-    --font-sans: var(--font-figtree), system-ui, sans-serif;
-    --font-display: var(--font-bricolage), system-ui, sans-serif;
+    --font-sans: var(--font-atkinson), system-ui, sans-serif;
+    --font-display: var(--font-familjen), system-ui, sans-serif;
 }
 
 @theme {
-    /* The sizes from the brand guide: 14, 16, 18, 22, 28, 36 and 48 px. Larger words follow the window */
+    /* The sizes from the brand guide: 14, 16, 18, 22, 28, 36 and 48 px. The last two grow with the window. */
     --text-xl: 1.375rem;
     --text-xl--line-height: 1.3;
     --text-2xl: 1.75rem;
@@ -69,33 +83,36 @@
     --text-3xl: 2.25rem;
     --text-3xl--line-height: 1.12;
     --text-4xl: 3rem;
-    --text-4xl--line-height: 1.06;
+    --text-4xl--line-height: 1.04;
+    --text-5xl: clamp(2.375rem, 1.5rem + 3.6vw, 4rem);
+    --text-5xl--line-height: 1.02;
+    --text-6xl: clamp(2.75rem, 1.4rem + 3.8vw, 4.875rem);
+    --text-6xl--line-height: 1;
 
     --tracking-tight: -0.02em;
 
-    /* lg is for buttons and inputs, xl is for things that float above the page */
-    --radius-sm: 0.25rem;
-    --radius-md: 0.375rem;
-    --radius-lg: 0.5rem;
-    --radius-xl: 0.75rem;
+    /* lg is for buttons and inputs, xl is for areas and for things that float above the page */
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.625rem;
+    --radius-xl: 0.875rem;
+    --radius-2xl: 1.25rem;
 
     --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-sweep: cubic-bezier(0.65, 0, 0.15, 1);
 
-    /* How a ball falls: faster and faster, then two small jumps */
+    /* How a thing falls over: faster and faster, then one small jump */
     --ease-drop: linear(
         0,
-        0.06 8%,
-        0.25 17%,
-        0.56 25%,
-        1 34%,
-        0.87 41%,
-        0.82 48%,
-        0.87 55%,
-        1 63%,
-        0.965 70%,
-        0.955 75%,
-        1 86%,
+        0.08 10%,
+        0.32 21%,
+        0.72 32%,
+        1 40%,
+        0.92 50%,
+        0.9 57%,
+        0.93 65%,
+        1 76%,
+        0.99 86%,
         1
     );
 
@@ -103,14 +120,10 @@
     --animate-breathe: breathe 1.6s ease-in-out infinite;
     --animate-slide: slide 1.4s ease-in-out infinite;
     --animate-appear: appear 0.4s var(--ease-settle) backwards;
-    --animate-rise: rise 0.9s var(--ease-settle) backwards;
-    --animate-unfold: unfold 0.6s var(--ease-settle) backwards;
-    --animate-drop: drop 0.85s var(--ease-drop) backwards;
-    --animate-hop: hop 0.6s var(--ease-drop);
-    --animate-draw: draw 0.55s var(--ease-settle);
-    --animate-blink: blink 0.4s;
+    --animate-rise: rise 0.8s var(--ease-settle) backwards;
+    --animate-fall: fall 0.75s 0.2s var(--ease-drop) backwards;
     --animate-refuse: refuse 0.45s;
-    --animate-grow: grow 0.5s var(--ease-settle) backwards;
+    --animate-grow: grow 0.6s var(--ease-settle) backwards;
 
     @keyframes turn {
         to {
@@ -141,34 +154,15 @@
         }
     }
 
-    @keyframes unfold {
+    /* A leaf that stood upright now lies on its side. */
+    @keyframes fall {
         from {
-            clip-path: inset(100% 0 0 0);
+            transform: rotate(-78deg);
+            transform-origin: 0 100%;
         }
-    }
 
-    @keyframes drop {
-        from {
-            transform: translateY(-3.6em);
-        }
-    }
-
-    @keyframes hop {
-        0% {
-            transform: translateY(-14px);
-        }
-    }
-
-    /* A line of up to 60 units is drawn from its start. */
-    @keyframes draw {
-        from {
-            stroke-dashoffset: 60;
-        }
-    }
-
-    @keyframes blink {
-        50% {
-            transform: scaleY(0.08);
+        to {
+            transform-origin: 0 100%;
         }
     }
 
@@ -205,6 +199,12 @@
         font-family: var(--font-sans);
     }
 
+    /* A large navy area. "tokens.css" gives everything on it its own colors. */
+    [data-field] {
+        background: var(--vp-bg);
+        color: var(--vp-text);
+    }
+
     button {
         /* No zoom and no gray flash when a button is tapped quickly on a phone */
         touch-action: manipulation;
@@ -212,7 +212,7 @@
     }
 
     ::selection {
-        background: var(--vp-primary);
-        color: var(--vp-on-primary);
+        background: var(--vp-mark);
+        color: var(--vp-on-mark);
     }
 }

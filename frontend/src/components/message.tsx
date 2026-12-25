@@ -1,14 +1,15 @@
 import Link from "next/link";
-import { WithFullStop } from "@/components/full-stop";
+import type { LucideIcon } from "lucide-react";
+import { Leaf, Shelf } from "@/components/leaf";
 import { Logo } from "@/components/logo";
 import { MainHeading } from "@/components/main-heading";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Tile, type BlockColor } from "@/components/tile";
-import type { TileName } from "@/components/tile-drawings";
 
 type MessageProps = {
-    drawing: TileName;
-    color: BlockColor;
+    /** On the leaf above the words. Without an icon, the leaf stays low. */
+    icon?: LucideIcon;
+    /** For something that does not work. The leaf then lies on its side. */
+    isBroken?: boolean;
     title: string;
     text: string;
     /** When it takes the place of something that the user just used. */
@@ -17,24 +18,25 @@ type MessageProps = {
     children: React.ReactNode;
 };
 
-/** In place of a page that we cannot show. The part around it needs the class "@container". */
+/** In place of a page that we cannot show. */
 export function Message({
-    drawing,
-    color,
+    icon: Icon,
+    isBroken = false,
     title,
     text,
     takesFocus,
     children,
 }: MessageProps) {
     return (
-        <div className="my-auto flex flex-col items-start gap-6">
-            <Tile drawing={drawing} color={color} className="size-28" />
+        <div className="my-auto flex w-full max-w-160 flex-col items-start gap-6">
+            <Shelf className="mb-2 w-full">
+                <Leaf position={isBroken ? "fallen" : Icon ? "up" : "low"}>
+                    {Icon && <Icon />}
+                </Leaf>
+            </Shelf>
 
-            <MainHeading
-                takesFocus={takesFocus}
-                className="max-w-[12em] text-[clamp(2.5rem,7cqw,5rem)] leading-[0.95] tracking-[-0.04em]"
-            >
-                <WithFullStop>{title}</WithFullStop>
+            <MainHeading takesFocus={takesFocus} className="text-5xl">
+                {title}
             </MainHeading>
 
             <p className="max-w-prose text-lg wrap-anywhere text-pretty text-muted-foreground">
@@ -50,18 +52,18 @@ export function Message({
 export function MessagePage({ children }: { children: React.ReactNode }) {
     return (
         <div className="flex flex-1 flex-col">
-            <header className="flex h-15.5 items-center justify-between px-5 sm:h-17 sm:px-6 lg:px-10">
+            <header className="flex h-16 items-center justify-between px-5 sm:px-8 lg:px-12">
                 <Link
                     href="/"
                     className="flex min-h-11 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                    <Logo className="h-6.5 w-auto" />
+                    <Logo className="h-7 w-auto" />
                 </Link>
 
                 <ThemeToggle />
             </header>
 
-            <main className="@container flex flex-1 flex-col px-5 pt-6 pb-16 sm:px-6 lg:px-10">
+            <main className="flex flex-1 flex-col items-center px-5 pt-6 pb-16 sm:px-8 lg:px-12">
                 {children}
             </main>
         </div>

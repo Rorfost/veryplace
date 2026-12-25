@@ -10,7 +10,6 @@ import { isInsidePage } from "@/lib/page-address";
 type MenuPage = {
     address: string;
     name: string;
-    /** For tablets and phones. The menu on a desktop has words only. */
     icon: LucideIcon;
 };
 

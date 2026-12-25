@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { MutationStatus } from "@tanstack/react-query";
+import { KeyRoundIcon, MailIcon } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { showServerError } from "@/lib/form-errors";
 import { openFreshPage } from "@/lib/fresh-page";
@@ -12,12 +13,11 @@ import { CheckEmail } from "../check-email";
 import { FormHeading } from "../form-heading";
 import { EmailAddress, textLink } from "../form-parts";
 import { LoginForm } from "./login-form";
-import { LockWall } from "../lock-wall";
 import { useLogin, useResendVerification } from "../mutations";
 import { START_PAGE, withLinkCode } from "../next-page";
 import { emailSchema, loginSchema, type LoginValues } from "../schemas";
 
-/** Long enough to see that the lock opens. */
+/** Long enough to read that it worked. */
 const MILLISECONDS_BEFORE_LEAVING = 700;
 
 type LoginScreenProps = {
@@ -30,7 +30,6 @@ type LoginScreenProps = {
 export function LoginScreen({ nextPage, googleError }: LoginScreenProps) {
     const login = useLogin();
     const sendLink = useResendVerification();
-    const [isPasswordVisible, setIsPasswordVisible] = useState(false);
     const [emailToConfirm, setEmailToConfirm] = useState<string>();
 
     const form = useForm<LoginValues>({
@@ -38,7 +37,7 @@ export function LoginScreen({ nextPage, googleError }: LoginScreenProps) {
         defaultValues: { email: "", password: "", keepLoggedIn: false },
     });
 
-    const email = useWatch({ control: form.control, name: "email" });
+    const { email, password } = useWatch({ control: form.control });
 
     useEffect(() => {
         if (!login.isSuccess) {
@@ -68,16 +67,22 @@ export function LoginScreen({ nextPage, googleError }: LoginScreenProps) {
 
     return (
         <AuthFrame
-            wallSide="left"
-            wall={
-                <LockWall
-                    words={chooseWords(login.status, emailToConfirm)}
-                    isMailSealed={emailSchema.safeParse(email).success}
-                    isEyeOpen={isPasswordVisible}
-                    status={login.status}
-                    submittedAt={login.submittedAt}
-                />
-            }
+            side="left"
+            words={chooseWords(login.status, emailToConfirm)}
+            text="Your notes, tasks, links and files are where you left them."
+            leaves={[
+                {
+                    name: "email",
+                    thing: <MailIcon />,
+                    isFilled: emailSchema.safeParse(email).success,
+                },
+                {
+                    name: "password",
+                    thing: <KeyRoundIcon />,
+                    isFilled: Boolean(password),
+                },
+            ]}
+            problem={login.isError ? login.submittedAt : undefined}
         >
             {emailToConfirm === undefined ? (
                 <>
@@ -95,7 +100,6 @@ export function LoginScreen({ nextPage, googleError }: LoginScreenProps) {
                         isDone={login.isSuccess}
                         googleError={login.isIdle && googleError}
                         onSubmit={submit}
-                        onPasswordVisibilityChange={setIsPasswordVisible}
                         onNewLinkSent={setEmailToConfirm}
                     />
                 </>

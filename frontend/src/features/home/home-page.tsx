@@ -1,4 +1,6 @@
+import { SkipLink } from "@/components/skip-link";
 import { ClosingSection } from "./closing-section";
+import { DaySection } from "./day-section";
 import { FindSection } from "./find/find-section";
 import { Hero } from "./hero/hero";
 import { HomeFooter } from "./home-footer";
@@ -12,27 +14,26 @@ type HomePageProps = {
     isLoggedIn: Promise<boolean>;
 };
 
-/**
- * The first page for everyone who has no account yet. Most sizes use "cqw", which is 1% of the
- * width of the "@container" below, so the whole page grows with the window.
- */
+/** The first page for everyone who has no account yet. */
 export function HomePage({ isLoggedIn }: HomePageProps) {
     return (
         <>
+            <SkipLink />
+
             <HomeHeader isLoggedIn={isLoggedIn} />
 
-            <div className="@container">
-                <main>
-                    <Hero />
-                    <SaveSection />
-                    <FindSection />
-                    <ShareSection />
-                    <PrivacySection />
-                    <ClosingSection />
-                </main>
+            {/* SkipLink moves the focus to here. */}
+            <main id="page" tabIndex={-1} className="outline-none">
+                <Hero />
+                <SaveSection />
+                <FindSection />
+                <ShareSection />
+                <DaySection />
+                <PrivacySection />
+                <ClosingSection />
+            </main>
 
-                <HomeFooter />
-            </div>
+            <HomeFooter />
         </>
     );
 }

@@ -2,9 +2,9 @@
 
 ## The Idea
 
-The symbol is a **V** whose right arm is a seat. The ball rests in that seat, which is shaped exactly for it, and completes the letter.
+Notes, tasks, links and files are the leaves of one fan, and each leaf is a sheet of paper. One point holds them all, and that point is the **very place**. When the fan is open, everything is easy to reach, and the leaves make the V of VeryPlace.
 
-The V is VeryPlace. The ball is anything that matters to you, in its very place.
+The leaf at the front has a folded corner and two lines of text, so people see at once that these are sheets.
 
 **Tagline:** The very place for everything.
 
@@ -15,9 +15,8 @@ Write the name as **VeryPlace** in text. Only the wordmark is lowercase.
 | Need | File |
 |---|---|
 | Website header, documents | `logo/logo-*` |
-| Square or narrow spaces | `logo/logo-stacked-*` |
+| Symbol without the name | `logo/symbol-*` |
 | Name without the symbol | `logo/wordmark-*` |
-| Symbol without the name | `logo/icon-*` |
 | App icon | `app-icon/app-icon.svg` or PNG (192, 512, 1024) |
 | Android maskable icon | `app-icon/app-icon-maskable-512.png` |
 | iOS home screen | `app-icon/apple-touch-icon.png` |
@@ -26,93 +25,126 @@ Write the name as **VeryPlace** in text. Only the wordmark is lowercase.
 | Link and repository previews | `social/social-preview.png` (1280 x 640) |
 | Social profiles | `social/profile-avatar.png`, `social/profile-cover.png` |
 
-Logo endings: `on-light` for light backgrounds, `on-dark` for dark backgrounds, `mono-black` and `mono-white` for one-color use. Prefer SVG. Use PNG where SVG is not supported.
+`on-light` is for light backgrounds. `on-dark` is for dark backgrounds and for navy. Prefer SVG. Use PNG where SVG is not supported.
+
+## Logo Rules
+
+- The leaves have two sets of colors: `on-light` and `on-dark`. The light set has Ink at the back and Ultramarine at the front. The dark set has Paper at the front. The folded corner is `#AAB6FF` in both. Use no other colors.
+- **Clear space:** keep at least half the height of the symbol free on every side.
+- **Minimum size:** 90 px wide for the full logo, 16 px for the favicon.
+- The app icon shows the fan on Navy. The favicon has no lines of text and no shades, because they are not clear at that size.
+- Do not rotate, stretch or outline the logo. Do not add shadows or gradients, and do not change the number of leaves.
+- Do not put anything else on the leaves of the logo. In the interface, the large fan may have icons (see [Visual Language](#visual-language)).
 
 ## Color
 
-The brand has four colors. They never change.
+Cool blues from deep navy to light ice. One color is for actions, and one marks a thing.
 
 | Name | Hex | Use |
 |---|---|---|
-| Cobalt | `#2438E0` | Primary: the V, and on light also buttons and links |
-| Coral | `#FF7A59` | Accent: the ball |
-| Midnight | `#101642` | The name in the logo on light, app icon and banner background, text on Coral |
-| Cloud | `#F4F5FF` | The V and the name on dark |
+| Navy | `#1A2360` | Large areas: the menu of the app, next to a login, the app icon |
+| Ink | `#141B41` | Text on light, text on Ice |
+| Ultramarine | `#3048DC` | The color for actions: main button, links, focus |
+| Periwinkle | `#6F83FF` | A leaf of the logo. Not for text |
+| Ice | `#8FDCF5` | The marker: words that a search found, the open page in a bar, the picture of a user on Navy |
+| Paper | `#F4F6FF` | Text and the main button on Navy |
 
-- Use Coral sparingly, for the one thing that matters most on a screen.
-- Never put Coral text on a light background or on Cobalt, or white text on Coral. The contrast is too low.
-- The brand has no gradients. Flat color keeps the symbol clear at every size.
+- Use Ice like a real marker: for one or two things on a screen, never for large areas or for text on a light background.
+- Every kind of thing (note, task, file, ...) has its own **icon**, not its own color. So the look stays calm, also with many kinds of things.
+- The colors of the leaves give rhythm, but they have no meaning.
+- The brand has no gradients.
 
 ### Themes
 
-The app has a light and a dark theme. The user changes it with one button. Until then, the app uses the theme of the device. Around the brand colors, both use calm blue-gray tones, so the user's own content stands out.
+The app has a light and a dark theme. The user changes it with one button. Until then, the app uses the theme of the device. The light theme is bright and airy, like a clear sky. The dark theme is a deep navy, never black. Both have the same leaves, so both are clearly VeryPlace.
 
 | Use | Token | Light | Dark |
 |---|---|---|---|
-| Page | `--vp-bg` | `#FAFBFD` | `#0E101B` |
-| Inputs and surfaces on the page | `--vp-surface` | `#FFFFFF` | `#161926` |
-| Quiet buttons and areas | `--vp-surface-muted` | `#EFF1F7` | `#212534` |
-| Dialogs and toasts | `--vp-overlay` | `#FFFFFF` | `#1A1D2B` |
-| Text | `--vp-text` | `#12152B` | `#ECEEF6` |
-| Second text | `--vp-text-muted` | `#565C78` | `#A2A8C0` |
-| Links and focus | `--vp-link`, `--vp-focus` | Cobalt | `#9DABFF` |
-| Lines between parts | `--vp-line` | `#DFE2EC` | `#2B3042` |
-| Border of an input | `--vp-field` | `#858BA6` | `#6B7290` |
-| Main button | `--vp-primary` | Cobalt | `#485CEE` |
-| Button that deletes | `--vp-danger` | `#B91C35` | `#D0304A` |
-| Error | `--vp-error` | `#B91C35` | `#FF8F9D` |
-| Success | `--vp-success` | `#0B6B3C` | `#66D99A` |
-| Warning | `--vp-warning` | `#854D00` | `#F2BD55` |
-| Information | `--vp-info` | `#1F4FBF` | `#8AB8FF` |
+| Page | `--vp-bg` | `#F5F7FD` | `#0F1534` |
+| Inputs and surfaces on the page | `--vp-surface` | `#FFFFFF` | `#171F48` |
+| Quiet buttons and areas | `--vp-surface-muted` | `#E8ECFA` | `#1E2858` |
+| Menus, dialogs and toasts | `--vp-overlay` | `#FFFFFF` | `#1B244F` |
+| Top of the home page | `--vp-sky` | `#D9E2FF` | `#1A2466` |
+| Text | `--vp-text` | Ink | `#ECEFFD` |
+| Second text | `--vp-text-muted` | `#525B80` | `#AAB4D9` |
+| Links | `--vp-link` | `#2A3FC9` | `#A9B6FF` |
+| Lines between parts | `--vp-line` | `#D5DCF1` | `#2C376E` |
+| Border of an input | `--vp-field` | `#7781A8` | `#7683BD` |
+| Focus | `--vp-focus` | Ultramarine | Ice |
+| Main button | `--vp-primary` | Ultramarine | `#5468F0` |
+| Something that is chosen, place behind an icon | `--vp-soft` | `#DBE2FF` | `#2D3A88` |
+| Button that deletes | `--vp-danger` | `#BD2440` | `#D0405B` |
+| Error | `--vp-error` | `#B3203B` | `#FF9DAE` |
+| Success | `--vp-success` | `#0F6A55` | `#7CDCC2` |
+| Warning | `--vp-warning` | `#7C4C00` | `#F2C374` |
+| Information | `--vp-info` | `#1C5A8F` | `#93CDF5` |
 
-- Cobalt is too dark for buttons in the dark theme, so they use a lighter shade of it.
 - Each message color also has a `-soft` color, for the background of the message.
 - Never use only a color to say something. Add an icon or words.
 
-### Blocks
+### Navy areas
 
-A block is a large flat area in one color, such as a tile or a whole part of the home page. Blocks are for the home page and the account pages. The app itself stays calm, so the user's own content stands out. There, only tiles and the full menu on a phone are blocks.
+Large navy areas are the frame of the product: the menu of the app, the side of the account pages, and two parts of the home page. The content of the user is never on navy.
 
-| Block | Token | Light | Dark |
-|---|---|---|---|
-| Cobalt | `--vp-cobalt` | Cobalt | Cobalt |
-| Ink | `--vp-ink` | Midnight | `#1B2258` |
-| Sky | `--vp-sky` | `#CBD4FF` | `#2C3787` |
-| Mist | `--vp-mist` | `#E8EBFA` | `#181C33` |
-| Peach | `--vp-peach` | `#FFD5C8` | `#4A2A3A` |
-| Coral | `--vp-accent` | Coral | Coral |
+Give the area `data-field="brand"`. Then every color name inside it has the right value for navy, in both themes. Buttons, inputs and links need no change. The main button is Paper there, like the leaf at the front of the logo.
 
-- Use Coral for at most one block on a screen, for the thing that matters most.
-- Every block has its own text color, such as `--vp-on-sky`.
-
-`tokens.css` holds all colors. A frontend test checks that text has a contrast of at least 4.5:1, and that buttons, inputs and focus lines have at least 3:1 (WCAG AA).
+`tokens.css` holds all colors. A frontend test checks both themes, also on navy: text has a contrast of at least 4.5:1, and buttons, inputs and focus lines have at least 3:1 (WCAG AA).
 
 ## Typography
 
 | Role | Font | Weight |
 |---|---|---|
-| Headings | Bricolage Grotesque | 700 |
-| Subheadings | Bricolage Grotesque | 500 |
-| Body and interface | Figtree | 400, 500, 600 |
+| Headings and large words | Familjen Grotesk | 700 |
+| Text, labels, buttons, menus | Atkinson Hyperlegible Next | 400, 500, 600 |
+
+Familjen Grotesk has wide, open letters and gives the brand its voice. Atkinson Hyperlegible Next was made to be easy to read. In it, `l`, `1`, `I`, `0` and `O` never look the same. This helps with links, codes, usernames and passwords.
 
 Both are free under the SIL Open Font License. Text in the logo files is converted to shapes, so no font is needed to view them.
 
-Sizes in px: 48, 36, 28, 22, 18, 16, 14. The large words on the home page and the account pages grow with the window. Load Bricolage Grotesque with its optical size (`opsz`), which makes large letters narrower. Set headings slightly tight (`-0.02em`) and body text at normal spacing.
+| Class | Size | Use |
+|---|---|---|
+| `text-6xl` | 44 to 78 px | First words of the home page |
+| `text-5xl` | 38 to 64 px | Titles of its parts, a message in place of a page |
+| `text-4xl`, `text-3xl` | 48, 36 px | Title of a page |
+| `text-2xl`, `text-xl` | 28, 22 px | Title of a part, a dialog or a group |
+| `text-lg` | 18 px | First paragraph |
+| `text-base` | 16 px | Text, labels, buttons and inputs |
+| `text-sm` | 14 px | Help text and details. Nothing is smaller |
 
-## Logo Rules
-
-- **Clear space:** keep at least the ball's width free on every side.
-- **Minimum size:** 90 px wide for the full logo, 16 px for the favicon.
-- In the horizontal logo, the symbol stands on the text baseline and matches the height of the letter "l".
-- Do not recolor, rotate, stretch or outline the logo, or add shadows.
-- Do not move the ball or take it out of its seat.
+- Headings are slightly tight (`tracking-tight`) and never in capital letters only.
+- Lines of text have at most 65 to 75 letters.
+- Write numbers that change or stand below each other with `tabular-nums`.
 
 ## Visual Language
 
-- **Icons:** Lucide outlines, with rounded ends and one stroke width.
-- **Tiles:** squares without a gap between them, each with one simple drawing. A tile shows one kind of thing, such as a note, a task or a link.
-- **Full stop:** the ball of the logo ends a large heading. It is Coral, and Cobalt on a Coral block.
-- **"You are here":** the ball also marks the open page in every menu. On a desktop it is the full stop after the word. On a tablet and a phone it lies on the line of the menu. Next to the name of the user, "Profile" always has it after the word. Use no other mark for this.
-- **Motion:** the ball may drop into its place once, when the heading appears. A drawing on a tile moves only to show what it does, such as a lock that opens. Nothing moves for users who want less motion.
-- **Shape:** corners are 8 px for buttons and inputs, and 12 px for dialogs and toasts. Tiles and blocks have no round corners. Only switches and progress bars are fully round.
-- **Shadow:** only for things that float above the page. No blur or glass effects.
+The leaves of the logo have a meaning everywhere:
+
+| What you see | What it says | Component |
+|---|---|---|
+| The large fan | Everything is in one place. Next to a form, it opens a little more with every part that is right | `Fan` |
+| A leaf stands on a line. Like every single leaf, it has a folded corner | It is here: saved, turned on | `Shelf`, `Leaf` |
+| A gray leaf looks out from behind the line | There is nothing here yet | `Leaf` with `position="low"` |
+| A leaf lies on its side | Something is broken | `Leaf` with `position="fallen"`, `Message` with `isBroken` |
+| One item in a navy menu is as light as the front leaf | You are here | `bg-leaf-4` |
+
+- **The large fan** is for the first and the last part of the home page and for the account pages. One screen never has two of them.
+- **On a phone,** a small Ice mark at the edge of the bar shows the open page. The menu of the home page has the same mark.
+- **Icons:** Lucide outlines with one stroke width. In a list, use `IconBox`. The icons for notes, tasks and the other things are in `components/item-kinds.ts`.
+- **Shape:** corners are 10 px for buttons and inputs, and 14 px for areas, menus and dialogs. Only switches and progress bars are fully round.
+- **Space before boxes:** separate parts with space and one thin line. Use a box with a border only for something that is one unit, such as a form or a preview.
+- **Shadow:** only for things that float above the page, and for the product preview. No blur or glass effects.
+- **Motion:** 150 to 300 ms for the answer to a click. The fan opens once, and leans a little to the mouse. A leaf comes up when its thing is saved. Nothing moves without a reason, and nothing moves for users who want less motion.
+
+## When VeryPlace Grows
+
+New parts must fit in without a new design. These rules make that possible:
+
+- **A new page:** one line in `menu-pages.ts` puts it into every menu, with an icon and one word. The menu on the left scrolls. The bar on a phone always shows the first 4 pages, and "Menu" has all of them.
+- **More than about 8 pages:** put them into groups with a small title in the menu on the left, such as "Your things" and "Sharing". Do not add a second menu.
+- **A new kind of thing:** add its icon in `components/item-kinds.ts`. Do not give it a color.
+- **A list:** rows with an `IconBox`, a title, one line of details and a thin line between them. The date or the size is on the right.
+- **An empty page:** a line with a low leaf, one sentence, and the button that adds the first thing.
+- **Charts:** use the main button color and other shades of it for the data, and Ice only for the one value that matters. Always write the numbers too.
+- **The admin pages:** the same parts and the same colors. Say "Admin" in words in the menu.
+
+Run the app and open `/design` to see all parts in both themes.

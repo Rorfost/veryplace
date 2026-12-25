@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { cn } from "cn";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { PageHeading } from "@/components/page-heading";
@@ -53,7 +54,24 @@ export function ProfileScreen() {
         <>
             <PageHeading>Profile</PageHeading>
 
-            <div className="mt-8 mb-10 flex max-w-md flex-col gap-10 md:mt-10">
+            {/* What other people see. It follows the input below. */}
+            <div className="mt-8 flex max-w-xl items-center gap-5 rounded-xl border bg-card p-5 sm:p-6">
+                <UserTile
+                    name={name}
+                    className="size-16 text-3xl sm:size-20 sm:text-4xl"
+                    letterClassName="motion-safe:animate-rise"
+                />
+                <div className="min-w-0">
+                    <p className="truncate font-display text-2xl font-bold tracking-tight">
+                        {name || "Your name"}
+                    </p>
+                    <p className="text-pretty text-muted-foreground">
+                        People see this when you share something with them.
+                    </p>
+                </div>
+            </div>
+
+            <div className="mt-10 flex max-w-xl flex-col gap-10">
                 <Form form={form} onSubmit={submit}>
                     <FormError>{errors.root?.server?.message}</FormError>
 
@@ -79,20 +97,19 @@ export function ProfileScreen() {
                     <dd className="mt-1 text-lg wrap-anywhere">
                         {account.email}
                     </dd>
-                    <dd className="mt-1 text-sm text-pretty text-muted-foreground">
-                        <Link href="/settings" className={textLink}>
+                    <dd className="text-sm">
+                        <Link
+                            href="/settings"
+                            className={cn(
+                                textLink,
+                                "inline-flex min-h-11 items-center",
+                            )}
+                        >
                             Change it in the settings
                         </Link>
                     </dd>
                 </dl>
             </div>
-
-            {/* The same tile as in the menu. It lies in the corner of the page. */}
-            <UserTile
-                name={name}
-                className="mt-auto -mr-(--page-x) -mb-(--page-bottom) aspect-square size-auto w-[50cqw] self-end overflow-hidden text-[32cqw] leading-none lg:w-[36cqw] lg:text-[24cqw]"
-                letterClassName="motion-safe:animate-rise"
-            />
         </>
     );
 }

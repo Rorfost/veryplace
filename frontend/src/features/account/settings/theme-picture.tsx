@@ -1,7 +1,5 @@
 import { cn } from "cn";
-import { WithFullStop } from "@/components/full-stop";
 import { LogoSymbol } from "@/components/logo";
-import { UserTile } from "@/components/user-tile";
 import type { Theme } from "@/lib/theme";
 
 /**
@@ -20,35 +18,32 @@ export function ThemePicture({
             aria-hidden="true"
             className={cn(
                 theme,
-                "@container block overflow-hidden rounded-lg border bg-background text-foreground transition-colors select-none group-hover:border-input-hover motion-reduce:transition-none",
+                "@container block overflow-hidden rounded-xl border bg-background text-foreground transition-colors select-none group-hover:border-input-hover motion-reduce:transition-none",
             )}
         >
-            <span className="flex aspect-[4/3] font-display leading-none font-bold tracking-tight">
-                <span className="shrink-0 border-r px-[4cqw] py-[5cqw] text-[3.8cqw]">
-                    <LogoSymbol className="w-[8cqw]" />
-
-                    {/* Nobody could read these words in the picture on a phone. */}
-                    <span className="mt-[6cqw] hidden w-[22cqw] flex-col items-start gap-[3.4cqw] text-muted-foreground @3xs:flex">
-                        <span className="text-foreground">
-                            <WithFullStop>Dashboard</WithFullStop>
-                        </span>
-                        <span>Notes</span>
-                        <span>Tasks</span>
-                        <span>Files</span>
+            <span className="flex aspect-[4/3]">
+                <span
+                    data-field="brand"
+                    className="flex w-[28cqw] shrink-0 flex-col gap-[3.5cqw] p-[5cqw]"
+                >
+                    <LogoSymbol className="mb-[3cqw] w-[11cqw]" />
+                    <span className="-mx-[2cqw] rounded-[1.6cqw] bg-leaf-4 p-[2cqw]">
+                        <span className="block h-[2.4cqw] w-4/5 rounded-full bg-leaf-4-foreground" />
                     </span>
+                    <span className="h-[2.4cqw] w-3/4 rounded-full bg-secondary-hover" />
+                    <span className="h-[2.4cqw] w-4/5 rounded-full bg-secondary-hover" />
+                    <span className="h-[2.4cqw] w-3/5 rounded-full bg-secondary-hover" />
                 </span>
 
-                <span className="flex min-w-0 flex-1 flex-col pt-[5cqw] pl-[6cqw]">
-                    <span className="truncate pb-[1cqw] text-[8cqw]">
+                <span className="flex min-w-0 flex-1 flex-col gap-[4cqw] px-[6cqw] py-[6cqw]">
+                    <span className="truncate font-display text-[8cqw] leading-tight font-bold tracking-tight">
                         {userName}
                     </span>
-                    <span className="mt-[4cqw] h-[7cqw] w-[36cqw] rounded-[1.4cqw] border border-input bg-card" />
-                    <span className="mt-[3cqw] h-[7cqw] w-[20cqw] rounded-[1.4cqw] bg-primary" />
-
-                    <UserTile
-                        name={userName}
-                        className="mt-auto size-[30cqw] self-end overflow-hidden text-[20cqw] leading-none"
-                    />
+                    <span className="flex flex-1 flex-col gap-[4cqw] rounded-[2.4cqw] border bg-card p-[4cqw]">
+                        <span className="h-[2.4cqw] w-4/5 rounded-full bg-secondary-hover" />
+                        <span className="h-[2.4cqw] w-3/5 rounded-full bg-secondary-hover" />
+                        <span className="mt-auto h-[7cqw] w-[20cqw] rounded-[2cqw] bg-primary" />
+                    </span>
                 </span>
             </span>
         </span>

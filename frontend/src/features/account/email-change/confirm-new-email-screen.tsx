@@ -1,5 +1,12 @@
 "use client";
 
+import {
+    LockIcon,
+    MailCheckIcon,
+    MailIcon,
+    MailOpenIcon,
+    UnlinkIcon,
+} from "lucide-react";
 import { Message } from "@/components/message";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -44,8 +51,7 @@ export function ConfirmNewEmailScreen() {
 
     return (
         <Message
-            drawing="mail"
-            color="cobalt"
+            icon={MailIcon}
             title="Confirm your new email"
             text={`From now on, you log in with ${newEmail ?? "your new email"}.`}
         >
@@ -69,8 +75,7 @@ export function ConfirmNewEmailScreen() {
 function Confirmed() {
     return (
         <Message
-            drawing="task"
-            color="cobalt"
+            icon={MailCheckIcon}
             title="Your new email works"
             text="You log in with it from now on. We told your old email about the change."
             takesFocus
@@ -86,8 +91,7 @@ function Confirmed() {
 function OpenAgain({ newEmail }: { newEmail: string }) {
     return (
         <Message
-            drawing="mail"
-            color="sky"
+            icon={MailOpenIcon}
             title="Open the link once more"
             text={`You are logged in now. Open the link that we sent to ${newEmail} again, and confirm it.`}
         >
@@ -101,8 +105,8 @@ function OpenAgain({ newEmail }: { newEmail: string }) {
 function InvalidLink({ takesFocus }: { takesFocus?: boolean }) {
     return (
         <Message
-            drawing="link"
-            color="peach"
+            icon={UnlinkIcon}
+            isBroken
             title="This link does not work"
             text="It works once, and only for 24 hours. In the settings, you see your email and can change it again."
             takesFocus={takesFocus}
@@ -124,8 +128,8 @@ function OtherAccount({ token }: { token: string }) {
 
     return (
         <Message
-            drawing="lock"
-            color="peach"
+            icon={LockIcon}
+            isBroken
             title="This link is for another account"
             text={`You are logged in as ${email}. Log out, then log in to the account that gets the new email.`}
             takesFocus

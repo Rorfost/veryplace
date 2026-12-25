@@ -3,13 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { MailIcon } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { AuthFrame } from "../auth-frame";
 import { CheckEmail } from "../check-email";
 import { EmailLinkForm } from "../email-link-form";
 import { FormHeading } from "../form-heading";
 import { EmailAddress, textLink } from "../form-parts";
-import { LockWall } from "../lock-wall";
 import { useForgotPassword } from "../mutations";
 import { emailLinkSchema, emailSchema, type EmailValues } from "../schemas";
 
@@ -26,13 +26,16 @@ export function ForgotPasswordScreen() {
 
     return (
         <AuthFrame
-            wallSide="left"
-            wall={
-                <LockWall
-                    words={sentTo === undefined ? "No problem" : "Almost there"}
-                    isMailSealed={emailSchema.safeParse(email).success}
-                />
-            }
+            side="left"
+            words={sentTo === undefined ? "No problem" : "Almost there"}
+            text="It happens to everyone. Your things stay where they are."
+            leaves={[
+                {
+                    name: "email",
+                    thing: <MailIcon />,
+                    isFilled: emailSchema.safeParse(email).success,
+                },
+            ]}
         >
             {sentTo === undefined ? (
                 <>

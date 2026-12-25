@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { EyeOffIcon, LockIcon } from "lucide-react";
+import { LockIcon, UnlinkIcon } from "lucide-react";
+import { DecryptedText } from "@/components/decrypted-text";
+import { IconBox } from "@/components/icon-box";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ShareRules } from "./share-rules";
@@ -13,7 +15,7 @@ type RecipientViewProps = {
     onOpen: () => void;
 };
 
-/** The page that opens behind the link, as large as on a phone. */
+/** The page that opens behind the link. */
 export function RecipientView({ name, ...props }: RecipientViewProps) {
     const { rules, isOpened } = props;
 
@@ -21,7 +23,7 @@ export function RecipientView({ name, ...props }: RecipientViewProps) {
     const page = `${rules.isOn} ${rules.needsPassword} ${isOpened}`;
 
     return (
-        <div className="m-auto w-full max-w-90 overflow-hidden rounded-xl bg-card text-card-foreground shadow-overlay">
+        <div className="w-full overflow-hidden rounded-xl border bg-card">
             <p className="flex items-center gap-2 bg-muted px-4.5 py-3 text-sm text-muted-foreground">
                 <LockIcon
                     aria-hidden="true"
@@ -33,7 +35,7 @@ export function RecipientView({ name, ...props }: RecipientViewProps) {
 
             <div
                 key={page}
-                className="flex min-h-88 flex-col px-7 pt-8.5 pb-7.5 motion-safe:animate-appear"
+                className="flex min-h-96 flex-col items-start p-6 motion-safe:animate-appear sm:p-8"
             >
                 <LinkPage {...props} />
             </div>
@@ -49,9 +51,9 @@ function LinkPage({
     if (!rules.isOn) {
         return (
             <>
-                <EyeOffIcon aria-hidden="true" className="size-7.5" />
+                <IconBox icon={UnlinkIcon} tone="warning" className="size-12" />
                 <Title>This link is turned off</Title>
-                <p className="text-muted-foreground">
+                <p className="text-lg text-pretty text-muted-foreground">
                     Ask the person who sent it for a new one.
                 </p>
             </>
@@ -65,15 +67,15 @@ function LinkPage({
     if (rules.needsPassword) {
         return (
             <form
-                className="flex flex-1 flex-col"
+                className="flex w-full flex-1 flex-col items-start"
                 onSubmit={(event) => {
                     event.preventDefault();
                     onOpen();
                 }}
             >
-                <LockIcon aria-hidden="true" className="size-7.5" />
+                <IconBox icon={LockIcon} className="size-12" />
                 <Title>Enter the password</Title>
-                <p className="text-muted-foreground">
+                <p className="text-lg text-pretty text-muted-foreground">
                     Asha protected this link.
                 </p>
 
@@ -86,7 +88,7 @@ function LinkPage({
                     spellCheck={false}
                     className="mt-4 [-webkit-text-security:disc]"
                 />
-                <Button type="submit" className="mt-4">
+                <Button type="submit" className="mt-3">
                     Open
                 </Button>
                 <Limits rules={rules} />
@@ -96,14 +98,14 @@ function LinkPage({
 
     return (
         <>
-            <LockIcon aria-hidden="true" className="size-7.5" />
+            <IconBox icon={LockIcon} className="size-12" />
             <Title>Asha sent you a secret</Title>
-            <p className="text-muted-foreground">
+            <p className="text-lg text-pretty text-muted-foreground">
                 {rules.opensOnce
                     ? "You can open it once. After that, it is deleted."
                     : "Open it when nobody is looking at your screen."}
             </p>
-            <Button className="mt-4" onClick={onOpen}>
+            <Button className="mt-6" onClick={onOpen}>
                 Show it
             </Button>
             <Limits rules={rules} />
@@ -119,13 +121,11 @@ function Secret({ opensOnce }: { opensOnce: boolean }) {
 
     return (
         <>
-            <LockIcon aria-hidden="true" className="size-7.5" />
+            <IconBox icon={LockIcon} className="size-12" />
             <Title ref={title}>Goa hotel Wi-Fi</Title>
-            <p className="text-xl leading-normal font-semibold">
-                SeaBreeze Guest
-            </p>
-            <p className="text-xl leading-normal font-semibold">
-                mango-lassi-42
+            <p className="text-lg text-muted-foreground">SeaBreeze Guest</p>
+            <p className="mt-1 text-2xl font-semibold">
+                <DecryptedText text="mango-lassi-42" />
             </p>
             <Footnote>
                 {opensOnce
@@ -147,7 +147,7 @@ function Title({
         <p
             ref={ref}
             tabIndex={ref ? -1 : undefined}
-            className="mt-4.5 mb-2 font-display text-2xl font-bold tracking-tight outline-none"
+            className="mt-5 mb-2 font-display text-2xl font-bold tracking-tight outline-none"
         >
             {children}
         </p>

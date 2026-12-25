@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { Toaster } from "@/components/ui/toast";
 import { AuthFrame } from "../auth-frame";
+import type { FanLeaf } from "@/components/fan";
 import { FormHeading } from "../form-heading";
 import { EmailAddress, FormError, textLink } from "../form-parts";
 import { useUsernameDetails } from "../queries";
@@ -12,7 +13,8 @@ import { useLogOut } from "../session/log-out";
 import { useAccount } from "../session/login-watcher";
 import { useUsernameForm } from "./use-username-form";
 import { UsernameField } from "./username-field";
-import { UsernameWall } from "./username-wall";
+
+const LETTERS_ON_THE_FAN = 3;
 
 /** The last step of a new account. Most users only need one click, because we suggest a free name. */
 export function ChooseUsernameScreen() {
@@ -28,13 +30,10 @@ export function ChooseUsernameScreen() {
 
     return (
         <AuthFrame
-            wallSide="right"
-            wall={
-                <UsernameWall
-                    typed={typed}
-                    isSuggestion={typed === suggestion}
-                />
-            }
+            side="right"
+            words="This is you"
+            text="People find you with this name when you share something with them."
+            leaves={firstLetters(typed)}
         >
             <FormHeading title="Choose your username">
                 This is your public name in VeryPlace. You can change it later,
@@ -73,4 +72,15 @@ export function ChooseUsernameScreen() {
             <Toaster />
         </AuthFrame>
     );
+}
+
+/** The first letters of the username. Each one gets its own leaf while the user types. */
+function firstLetters(typed: string): FanLeaf[] {
+    const letters = typed.toLowerCase().replace(/[^a-z0-9_]/g, "");
+
+    return Array.from({ length: LETTERS_ON_THE_FAN }, (_, index) => ({
+        name: `letter ${index + 1}`,
+        thing: letters[index],
+        isFilled: index < letters.length,
+    }));
 }

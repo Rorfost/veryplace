@@ -2,6 +2,7 @@
 
 import { Suspense } from "react";
 import Link from "next/link";
+import { cn } from "cn";
 import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -21,7 +22,6 @@ type LoginFormProps = {
     isDone: boolean;
     googleError?: React.ReactNode;
     onSubmit: (event: React.FormEvent) => void;
-    onPasswordVisibilityChange: (isVisible: boolean) => void;
     /** Runs after we sent a new link to a user who has not confirmed the email yet. */
     onNewLinkSent: (email: string) => void;
 };
@@ -33,7 +33,6 @@ export function LoginForm({
     isDone,
     googleError,
     onSubmit,
-    onPasswordVisibilityChange,
     onNewLinkSent,
 }: LoginFormProps) {
     const { errors } = form.formState;
@@ -59,13 +58,19 @@ export function LoginForm({
             <Field invalid={errors.password !== undefined}>
                 <div className="flex items-baseline justify-between gap-4">
                     <FieldLabel>Password</FieldLabel>
-                    <Link href="/forgot-password" className={textLink}>
+                    <Link
+                        href="/forgot-password"
+                        className={cn(
+                            textLink,
+                            // An invisible area makes it easy to tap.
+                            "relative after:absolute after:inset-x-0 after:-top-3.5 after:-bottom-1.5",
+                        )}
+                    >
                         Forgot password?
                     </Link>
                 </div>
                 <PasswordInput
                     autoComplete="current-password"
-                    onVisibilityChange={onPasswordVisibilityChange}
                     {...form.register("password")}
                 />
                 <FieldError>{errors.password?.message}</FieldError>

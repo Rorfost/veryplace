@@ -17,9 +17,8 @@ export function UserTile({
     return (
         <span
             aria-hidden="true"
-            data-block="sky"
             className={cn(
-                "grid size-10 shrink-0 place-items-center font-display text-lg font-bold",
+                "grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-soft font-display text-lg font-bold text-soft-foreground",
                 className,
             )}
         >

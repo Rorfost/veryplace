@@ -1,7 +1,7 @@
-import { WithFullStop } from "@/components/full-stop";
-import { Logo } from "@/components/logo";
-import { Tile, type BlockColor } from "@/components/tile";
-import type { TileName } from "@/components/tile-drawings";
+import { BookmarkIcon, FileTextIcon } from "lucide-react";
+import { IconBox } from "@/components/icon-box";
+import { Leaf, Shelf } from "@/components/leaf";
+import { Logo, LogoSymbol } from "@/components/logo";
 import { Example } from "./section";
 
 // Tailwind finds class names by reading the code, so each one is written in full.
@@ -30,7 +30,14 @@ const colorGroups = [
             "bg-secondary-hover",
             "bg-destructive",
             "bg-destructive-hover",
-            "bg-highlight",
+            "bg-soft",
+            "bg-mark",
+            "bg-leaf-1",
+            "bg-leaf-2",
+            "bg-leaf-3",
+            "bg-leaf-4",
+            "bg-brand",
+            "bg-sky",
         ],
     },
     {
@@ -49,6 +56,16 @@ const colorGroups = [
 ];
 
 const typeSizes = [
+    {
+        name: "text-6xl",
+        use: "First words of the home page",
+        className: "font-display text-6xl font-bold",
+    },
+    {
+        name: "text-5xl",
+        use: "Large words, such as in a message",
+        className: "font-display text-5xl font-bold",
+    },
     {
         name: "text-4xl",
         use: "Largest title in the app",
@@ -74,60 +91,38 @@ const typeSizes = [
     { name: "text-sm", use: "Help text, small buttons", className: "text-sm" },
 ];
 
-const blocks: { color: BlockColor; drawings: TileName[] }[] = [
-    { color: "cobalt", drawings: ["note", "file"] },
-    { color: "ink", drawings: ["task", "bookmark"] },
-    { color: "sky", drawings: ["link", "search"] },
-    { color: "mist", drawings: ["code", "arrow"] },
-    { color: "peach", drawings: ["person", "symbol"] },
-    { color: "coral", drawings: ["note", "task"] },
-];
-
 export function LogoExamples() {
     return (
-        <div className="flex flex-wrap items-center gap-6">
-            <Logo className="h-9 w-auto max-w-full" />
-
-            <div data-block="cobalt" className="p-4">
-                <Logo tone="cloud" className="h-9 w-auto max-w-full" />
-            </div>
+        <div className="flex flex-wrap items-center gap-8">
+            <Logo className="h-10 w-auto max-w-full" />
+            <LogoSymbol className="h-10 w-auto" />
         </div>
     );
 }
 
-export function TileExamples() {
+export function LeafExamples() {
     return (
         <>
-            <Example title="Blocks: cobalt, ink, sky, mist, peach, coral">
-                <div className="grid grid-cols-4 sm:grid-cols-6">
-                    {blocks.flatMap(({ color, drawings }) =>
-                        drawings.map((drawing) => (
-                            <Tile
-                                key={`${color} ${drawing}`}
-                                color={color}
-                                drawing={drawing}
-                                className="aspect-square"
-                            />
-                        )),
-                    )}
-                </div>
+            <Example title="On a line: it is here, nothing here yet, something does not work">
+                <Shelf>
+                    <Leaf>
+                        <FileTextIcon />
+                    </Leaf>
+                    <Leaf position="low">
+                        <FileTextIcon />
+                    </Leaf>
+                    <Leaf position="fallen">
+                        <FileTextIcon />
+                    </Leaf>
+                </Shelf>
             </Example>
 
-            <Example title="Two states: mail with data-sealed, eye with data-closed, lock with data-open">
-                <div className="grid grid-cols-6">
-                    <Tile color="sky" drawing="mail" />
-                    <Tile color="sky" drawing="mail" data-sealed="" />
-                    <Tile color="mist" drawing="eye" />
-                    <Tile color="mist" drawing="eye" data-closed="" />
-                    <Tile color="ink" drawing="lock" />
-                    <Tile color="ink" drawing="lock" data-open="" />
+            <Example title="In front of an item in a list: soft, strong, warning">
+                <div className="flex gap-3">
+                    <IconBox icon={BookmarkIcon} />
+                    <IconBox icon={BookmarkIcon} tone="strong" />
+                    <IconBox icon={BookmarkIcon} tone="warning" />
                 </div>
-            </Example>
-
-            <Example title="Large words with the ball as the full stop">
-                <p className="font-display text-4xl font-bold tracking-tight">
-                    <WithFullStop>Find your place</WithFullStop>
-                </p>
             </Example>
         </>
     );

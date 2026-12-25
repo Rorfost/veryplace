@@ -9,7 +9,9 @@ import {
     MotionConfig,
 } from "motion/react";
 import * as m from "motion/react-m";
-import { itemIcons, itemNames } from "../item-icon";
+import { IconBox } from "@/components/icon-box";
+import { itemIcons } from "@/components/item-kinds";
+import { itemNames } from "../item-names";
 import { MarkedText } from "../marked-text";
 import { findItems, type SampleItem } from "../sample-data";
 import { useTypedExample } from "./use-typed-example";
@@ -35,15 +37,14 @@ export function SearchExample() {
     }
 
     return (
-        <div className="px-5 sm:px-6 lg:px-10">
+        <div className="min-w-0">
             <label
                 ref={field}
-                className="flex items-center gap-[0.22em] border-b-3 border-current font-display text-[clamp(3.25rem,9.4cqw,11.875rem)] leading-[1.1] font-bold tracking-[-0.04em] focus-within:border-highlight"
+                className="flex h-18 items-center gap-4 rounded-xl border-2 border-input bg-card px-5 font-display text-2xl font-bold tracking-tight transition-colors focus-within:border-mark motion-reduce:transition-none sm:h-20 sm:gap-5 sm:px-6 sm:text-3xl"
             >
                 <SearchIcon
                     aria-hidden="true"
-                    strokeWidth={2.4}
-                    className="size-[0.62em] shrink-0"
+                    className="size-6 shrink-0 text-muted-foreground sm:size-7"
                 />
                 <input
                     type="text"
@@ -54,18 +55,18 @@ export function SearchExample() {
                     maxLength={24}
                     value={text}
                     onChange={(event) => search(event.target.value)}
-                    className="w-full min-w-0 bg-transparent pt-[0.02em] pb-[0.1em] caret-highlight outline-none placeholder:text-current/40"
+                    className="h-full w-full min-w-0 bg-transparent caret-mark outline-none placeholder:text-muted-foreground"
                 />
             </label>
 
-            <div className="mt-4.5 flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                <span>Try</span>
+            <div className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-1 text-muted-foreground">
+                <span className="mr-1">Try</span>
                 {EXAMPLE_WORDS.map((word) => (
                     <button
                         key={word}
                         type="button"
                         onClick={() => search(word)}
-                        className="min-h-11 cursor-pointer rounded-sm px-2.5 font-semibold underline decoration-1 underline-offset-5 hover:decoration-3 focus-visible:outline-2"
+                        className="min-h-11 cursor-pointer rounded-lg px-3 font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
                     >
                         {word}
                     </button>
@@ -74,7 +75,7 @@ export function SearchExample() {
                 {/* Screen readers must not read this out while we type the example. */}
                 <p
                     aria-live={hasOwnText ? "polite" : "off"}
-                    className="min-h-6 max-sm:-order-1 max-sm:w-full sm:ml-auto"
+                    className="min-h-6 max-sm:w-full sm:ml-auto"
                 >
                     {describeResults(text, found.length)}
                 </p>
@@ -85,7 +86,7 @@ export function SearchExample() {
                     reducedMotion="user"
                     transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 >
-                    <ul className="relative mt-4.5 min-h-[24em] text-[clamp(1.0625rem,1.6cqw,1.625rem)] sm:min-h-[21.5em]">
+                    <ul className="relative mt-6 min-h-105 text-lg sm:min-h-86">
                         <AnimatePresence initial={false} mode="popLayout">
                             {found.slice(0, MAX_RESULTS).map((item) => (
                                 <Result
@@ -112,8 +113,6 @@ function Result({
     item: SampleItem;
     search: string;
 }) {
-    const Icon = itemIcons[item.kind];
-
     return (
         <m.li
             ref={ref}
@@ -121,16 +120,19 @@ function Result({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, transition: { duration: 0.12 } }}
-            className="grid w-full grid-cols-[1.6em_1fr] items-center gap-x-[0.8em] gap-y-[0.1em] border-t border-current/25 py-[0.62em] sm:grid-cols-[1.6em_7em_1fr_auto]"
+            className="grid min-h-17 w-full grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-4 border-t py-3 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto]"
         >
-            <Icon aria-hidden="true" className="size-[1.15em]" />
-            <span className="opacity-85 max-sm:sr-only">
-                {itemNames[item.kind]}
-            </span>
-            <span className="font-semibold">
+            <IconBox
+                icon={itemIcons[item.kind]}
+                className="max-sm:row-span-2"
+            />
+            <span className="truncate font-medium">
+                <span className="sr-only">{itemNames[item.kind]}: </span>
                 <MarkedText text={item.title} search={search} />
             </span>
-            <span className="opacity-85 max-sm:col-start-2">{item.detail}</span>
+            <span className="text-base text-muted-foreground max-sm:col-start-2">
+                {item.detail}
+            </span>
         </m.li>
     );
 }

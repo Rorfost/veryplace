@@ -36,7 +36,7 @@ export function HomeMenu({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
                             onClick={close}
                             className={cn(
                                 largeMenuWord,
-                                "text-[clamp(2.75rem,10svh,4rem)]",
+                                "text-[clamp(2.25rem,8svh,3.5rem)]",
                             )}
                         >
                             {label}
@@ -54,20 +54,12 @@ export function HomeMenu({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
     );
 }
 
-const mainLink =
-    "bg-(--vp-cloud) text-brand not-data-disabled:hover:bg-(--vp-cloud)/90";
-
 type MenuLinksProps = { isLoggedIn: Promise<boolean>; onOpen: () => void };
 
 function MenuLinks({ isLoggedIn, onOpen }: MenuLinksProps) {
     if (use(isLoggedIn)) {
         return (
-            <ButtonLink
-                href="/dashboard"
-                onClick={onOpen}
-                size="lg"
-                className={mainLink}
-            >
+            <ButtonLink href="/dashboard" onClick={onOpen} size="lg">
                 Open VeryPlace
             </ButtonLink>
         );
@@ -75,20 +67,14 @@ function MenuLinks({ isLoggedIn, onOpen }: MenuLinksProps) {
 
     return (
         <>
-            <ButtonLink
-                href="/signup"
-                onClick={onOpen}
-                size="lg"
-                className={mainLink}
-            >
-                Create your account
+            <ButtonLink href="/signup" onClick={onOpen} size="lg">
+                Get started
             </ButtonLink>
             <ButtonLink
                 href="/login"
                 onClick={onOpen}
                 size="lg"
-                variant="ghost"
-                className="border-current/50 text-inherit not-data-disabled:hover:bg-(--vp-cloud)/15"
+                variant="outline"
             >
                 Log in
             </ButtonLink>

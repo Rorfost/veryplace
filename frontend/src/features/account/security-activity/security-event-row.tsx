@@ -9,17 +9,17 @@ import {
     RotateCcwIcon,
     Trash2Icon,
 } from "lucide-react";
-import type { BlockColor } from "@/components/tile";
+import { IconBox } from "@/components/icon-box";
 import { toDeviceName } from "../device-name";
 import type { SecurityEvent } from "../queries";
 
-type Look = { text: string; Icon: LucideIcon; color: BlockColor };
+type Look = { text: string; icon: LucideIcon; tone?: "strong" };
 
-const LOGIN = { Icon: LogInIcon, color: "sky" } as const;
-const LOGOUT = { Icon: LogOutIcon, color: "mist" } as const;
+const LOGIN = { icon: LogInIcon };
+const LOGOUT = { icon: LogOutIcon };
 
 /** Someone who wants to take over the account needs one of these, so they stand out. */
-const CHANGE = { color: "cobalt" } as const;
+const CHANGE = { tone: "strong" } as const;
 
 const LOOKS: Record<SecurityEvent["kind"], Look> = {
     LOGGED_IN_WITH_PASSWORD: { ...LOGIN, text: "Logged in" },
@@ -32,47 +32,47 @@ const LOOKS: Record<SecurityEvent["kind"], Look> = {
     },
     PASSWORD_CHANGED: {
         ...CHANGE,
-        Icon: KeyRoundIcon,
+        icon: KeyRoundIcon,
         text: "Changed the password",
     },
     PASSWORD_RESET: {
         ...CHANGE,
-        Icon: KeyRoundIcon,
+        icon: KeyRoundIcon,
         text: "Chose a new password with a link from an email",
     },
     EMAIL_CHANGE_REQUESTED: {
         ...CHANGE,
-        Icon: MailIcon,
+        icon: MailIcon,
         text: "Asked for a new email address",
     },
     EMAIL_CHANGED: {
         ...CHANGE,
-        Icon: MailIcon,
+        icon: MailIcon,
         text: "Changed the email address",
     },
     EMAIL_CHANGE_UNDONE: {
         ...CHANGE,
-        Icon: MailIcon,
+        icon: MailIcon,
         text: "Took the account back with the old email address",
     },
     GOOGLE_CONNECTED: {
         ...CHANGE,
-        Icon: LogInIcon,
+        icon: LogInIcon,
         text: "Added the login with Google",
     },
     USERNAME_CHANGED: {
         ...CHANGE,
-        Icon: AtSignIcon,
+        icon: AtSignIcon,
         text: "Changed the username",
     },
     ACCOUNT_DELETED: {
         ...CHANGE,
-        Icon: Trash2Icon,
+        icon: Trash2Icon,
         text: "Deleted the account",
     },
     ACCOUNT_RESTORED: {
         ...CHANGE,
-        Icon: RotateCcwIcon,
+        icon: RotateCcwIcon,
         text: "Restored the account",
     },
 };
@@ -80,7 +80,7 @@ const LOOKS: Record<SecurityEvent["kind"], Look> = {
 /** An open page can be older than the backend, and then it does not know the newest kinds. */
 const UNKNOWN: Look = {
     ...CHANGE,
-    Icon: CircleDotIcon,
+    icon: CircleDotIcon,
     text: "Changed something else",
 };
 
@@ -93,7 +93,7 @@ type SecurityEventRowProps = {
 };
 
 export function SecurityEventRow({ event, now }: SecurityEventRowProps) {
-    const { text, Icon, color } = LOOKS[event.kind] ?? UNKNOWN;
+    const { text, icon, tone } = LOOKS[event.kind] ?? UNKNOWN;
 
     const canTakeBack =
         event.kind === "EMAIL_CHANGED" &&
@@ -101,15 +101,9 @@ export function SecurityEventRow({ event, now }: SecurityEventRowProps) {
 
     return (
         <li className="flex gap-4">
-            <span
-                aria-hidden="true"
-                data-block={color}
-                className="grid min-h-16 w-14 shrink-0 place-items-center md:w-16"
-            >
-                <Icon className="size-6" />
-            </span>
+            <IconBox icon={icon} tone={tone} className="mt-3" />
 
-            <div className="flex min-w-0 flex-1 items-baseline gap-4 self-center py-2.5">
+            <div className="flex min-w-0 flex-1 items-baseline gap-4 py-2.5">
                 <div className="min-w-0 flex-1">
                     <p className="font-semibold text-pretty">{text}</p>
                     <p className="text-muted-foreground">

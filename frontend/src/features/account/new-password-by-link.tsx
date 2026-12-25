@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { KeyRoundIcon } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -12,16 +13,19 @@ import { FormHeading } from "./form-heading";
 import { FormError } from "./form-parts";
 import { FreshVisit } from "./fresh-visit";
 import { isInvalidLink } from "./link-problem";
-import { LockWall } from "./lock-wall";
 import { type NewPasswordAddress, useNewPasswordByLink } from "./mutations";
 import { NewPasswordField } from "./new-password-field";
-import { resetPasswordSchema, type ResetPasswordValues } from "./schemas";
+import {
+    newPasswordSchema,
+    resetPasswordSchema,
+    type ResetPasswordValues,
+} from "./schemas";
 import { useLinkToken } from "./use-link-token";
 
 type NewPasswordByLinkProps = {
     /** The address of our API that gets the code and the new password. */
     address: NewPasswordAddress;
-    wallWords: string;
+    words: string;
     form: { title: string; text: string; button: string };
     success: { title: string; text: string };
     invalidLink: { text: string; nextPage: string; button: string };
@@ -56,8 +60,8 @@ type NewPasswordProps = NewPasswordByLinkProps & {
 
 function NewPassword({
     address,
-    wallWords,
-    form: words,
+    words,
+    form: formTexts,
     success,
     invalidLink,
     token,
@@ -65,7 +69,6 @@ function NewPassword({
     onDone,
 }: NewPasswordProps) {
     const save = useNewPasswordByLink(address);
-    const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
     const form = useForm<ResetPasswordValues>({
         resolver: zodResolver(resetPasswordSchema),
@@ -96,16 +99,18 @@ function NewPassword({
 
     return (
         <AuthFrame
-            wallSide="left"
-            wall={
-                <LockWall
-                    words={isDone ? "All set" : wallWords}
-                    isMailSealed
-                    isEyeOpen={isPasswordVisible}
-                    status={isDone ? "success" : save.status}
-                    submittedAt={save.submittedAt}
-                />
-            }
+            side="left"
+            words={isDone ? "All set" : words}
+            text="Only you know your password. We save it in a form that nobody can read."
+            leaves={[
+                {
+                    name: "password",
+                    thing: <KeyRoundIcon />,
+                    isFilled:
+                        isDone || newPasswordSchema.safeParse(password).success,
+                },
+            ]}
+            problem={save.isError ? save.submittedAt : undefined}
         >
             {isDone ? (
                 <>
@@ -129,7 +134,9 @@ function NewPassword({
                 </>
             ) : (
                 <>
-                    <FormHeading title={words.title}>{words.text}</FormHeading>
+                    <FormHeading title={formTexts.title}>
+                        {formTexts.text}
+                    </FormHeading>
 
                     <Form form={form} onSubmit={submit}>
                         <FormError>{errors.root?.server?.message}</FormError>
@@ -138,12 +145,11 @@ function NewPassword({
                             label="New password"
                             password={password}
                             error={errors.newPassword}
-                            onVisibilityChange={setIsPasswordVisible}
                             {...form.register("newPassword")}
                         />
 
                         <Button type="submit" loading={save.isPending}>
-                            {words.button}
+                            {formTexts.button}
                         </Button>
                     </Form>
                 </>

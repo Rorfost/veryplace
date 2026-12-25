@@ -1,16 +1,19 @@
-import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Familjen_Grotesk } from "next/font/google";
 
-const bricolage = Bricolage_Grotesque({
-    variable: "--font-bricolage",
+/** For headings. The name in the logo has the same letters. */
+const familjen = Familjen_Grotesk({
+    variable: "--font-familjen",
     subsets: ["latin"],
-    // Large headings get narrower letters with finer details. Browsers do this by themselves.
-    axes: ["opsz"],
 });
 
-const figtree = Figtree({
-    variable: "--font-figtree",
+/**
+ * For everything else. It was made for people who do not see well, so letters that look the same in
+ * other fonts are different here, such as l, I and 1. That also helps with links and usernames.
+ */
+const atkinson = Atkinson_Hyperlegible_Next({
+    variable: "--font-atkinson",
     subsets: ["latin"],
 });
 
 /** For the <html> of a page. "globals.css" uses the names of these two fonts. */
-export const fontClasses = `${bricolage.variable} ${figtree.variable}`;
+export const fontClasses = `${familjen.variable} ${atkinson.variable}`;

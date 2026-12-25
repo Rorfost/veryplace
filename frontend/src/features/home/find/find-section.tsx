@@ -1,19 +1,25 @@
-import { ChapterHeading } from "../chapter-heading";
+import { cn } from "cn";
+import { Chapter, ChapterHeading } from "../chapter-heading";
+import { pageWidth } from "../page-width";
 import { SearchExample } from "./search-example";
 
+/** On navy, so the marked words are the brightest thing on the screen. */
 export function FindSection() {
     return (
-        <section
-            id="find"
-            data-block="cobalt"
-            className="mt-[clamp(5.5rem,10cqw,10rem)] scroll-mt-15 pt-[clamp(3.5rem,6.5cqw,6.875rem)] pb-[clamp(4rem,7cqw,7.5rem)] sm:scroll-mt-16.5"
-        >
-            <ChapterHeading title="Find">
-                You remember one word. That is enough. One search looks through
-                your notes, tasks, bookmarks, files and links together.
-            </ChapterHeading>
+        <Chapter id="find" data-field="brand">
+            <div
+                className={cn(
+                    pageWidth,
+                    "grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-[5fr_7fr]",
+                )}
+            >
+                <ChapterHeading title="One word is enough">
+                    You remember a part of it. One search looks through your
+                    notes, tasks, bookmarks, files and links together.
+                </ChapterHeading>
 
-            <SearchExample />
-        </section>
+                <SearchExample />
+            </div>
+        </Chapter>
     );
 }

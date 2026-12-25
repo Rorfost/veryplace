@@ -137,7 +137,7 @@ test("says that the username is public, and shows the future address", async () 
     await suggestionIsThere();
 
     expect(screen.getByText(/Everyone can see your username/)).toBeVisible();
-    expect(screen.getByText("/u/rajpatel")).toBeVisible();
+    expect(await screen.findByText("/u/rajpatel")).toBeVisible();
 });
 
 test("checks a name only after the user stops typing", async () => {
@@ -354,7 +354,7 @@ test("the user can log out in place of choosing", async () => {
     expect(requests.at(-1)?.path).toBe("/auth/logout");
 });
 
-test("the wall shows the first letters while the user types", async () => {
+test("the first letters fall into their places while the user types", async () => {
     fakeBackend(suggests(null));
     const user = openPage();
 

@@ -257,6 +257,9 @@ Never put private data, the wrong value or internal details in an error message.
 - When a page needs something from another website, such as an image, add only that address to the policy in `src/proxy.ts`. Never allow inline scripts.
 - Use the color names from `src/app/globals.css`, such as `bg-primary` or `text-muted-foreground`. Do not write color codes inside components, and do not use `dark:` for colors. The names already change with the theme.
 - Check every screen in the light and the dark theme.
+- Follow the [brand guide](../branding/README.md). It also says how a new page, list, empty page or chart must look.
+- For a large navy area, use `data-field="brand"`. Everything inside gets the right colors by itself.
+- Take the icon of a note, task or another thing from `src/components/item-kinds.ts`, and show it in a list with `IconBox`.
 - Change the theme only with `chooseTheme` from `src/lib/theme.ts`. It works without a login, and it is saved in the account after one.
 - Use `PageHeading` for the title of a page after the login. Only the dashboard has its own large title. Put each part of the settings into a `SettingsSection`.
 - Make everything that people tap at least 44 px high.

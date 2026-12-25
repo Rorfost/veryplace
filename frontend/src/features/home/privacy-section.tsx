@@ -1,56 +1,63 @@
-import { ChapterHeading } from "./chapter-heading";
-import { Reveal } from "./reveal";
-import { revealDelay } from "./reveal-delay";
+import { cn } from "cn";
+import { DownloadIcon, EyeOffIcon, HandIcon, Trash2Icon } from "lucide-react";
+import { IconBox } from "@/components/icon-box";
+import { Chapter, ChapterHeading } from "./chapter-heading";
+import { pageWidth } from "./page-width";
 
 const promises = [
     {
-        title: "Only you see what you save.",
+        icon: EyeOffIcon,
+        title: "Only you see what you save",
         text: "Nothing is public until you share it yourself.",
     },
     {
-        title: "We never sell your data.",
+        icon: HandIcon,
+        title: "We never sell your data",
         text: "We collect only what we need, and we tell you what it is.",
     },
     {
+        icon: Trash2Icon,
         title: "Deleted the wrong thing?",
         text: "It waits in the trash for 30 days, so you can put it back.",
     },
     {
-        title: "Leave whenever you like.",
+        icon: DownloadIcon,
+        title: "Leave whenever you like",
         text: "Download your data or delete your account. Nobody has to help you with it.",
     },
 ];
 
 export function PrivacySection() {
     return (
-        <section
-            id="yours"
-            data-block="ink"
-            className="mt-[clamp(5.5rem,10cqw,10rem)] scroll-mt-15 pt-[clamp(4rem,7cqw,7.5rem)] pb-[clamp(4rem,7cqw,7.5rem)] sm:scroll-mt-16.5"
-        >
-            <ChapterHeading title="Yours">
-                You are putting real life in here. So the rules are short, and
-                they are on your side.
-            </ChapterHeading>
+        <Chapter id="privacy">
+            <div className={pageWidth}>
+                <ChapterHeading title="Your things stay yours">
+                    You are putting real life in here. So the rules are short,
+                    and they are on your side.
+                </ChapterHeading>
 
-            <Reveal className="px-5 sm:px-6 lg:px-10">
-                <ul>
-                    {promises.map(({ title, text }, index) => (
+                <ul className="mt-14 grid gap-x-16 sm:grid-cols-2 lg:mt-18">
+                    {promises.map(({ icon, title, text }, index) => (
                         <li
                             key={title}
-                            style={revealDelay(index)}
-                            className="reveal-fade grid items-baseline gap-x-12 gap-y-3 border-t border-current/25 py-[clamp(1.25rem,2.3cqw,2.375rem)] sm:grid-cols-[1.5fr_1fr]"
+                            className={cn(
+                                "flex gap-5 border-t py-8",
+                                index % 2 === 0 ? "lg:pr-10" : "",
+                            )}
                         >
-                            <h3 className="font-display text-[clamp(1.875rem,4cqw,4.5rem)] leading-[1.04] font-bold tracking-[-0.03em] text-balance">
-                                {title}
-                            </h3>
-                            <p className="text-[clamp(1rem,1.35cqw,1.3125rem)] text-pretty text-current/85">
-                                {text}
-                            </p>
+                            <IconBox icon={icon} className="size-12" />
+                            <div>
+                                <h3 className="font-display text-2xl font-bold tracking-tight text-balance">
+                                    {title}
+                                </h3>
+                                <p className="mt-2 max-w-[30em] text-lg text-pretty text-muted-foreground">
+                                    {text}
+                                </p>
+                            </div>
                         </li>
                     ))}
                 </ul>
-            </Reveal>
-        </section>
+            </div>
+        </Chapter>
     );
 }

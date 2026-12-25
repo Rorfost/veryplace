@@ -169,10 +169,10 @@ frontend/src/
 │   ├── (app)/        every page that needs a login: dashboard, notes, tasks, files
 │   └── (admin)/      reports page
 ├── features/         screens and data code for each feature
-├── components/       shared parts, such as the logo, the tiles and the theme button
+├── components/       shared parts, such as the logo, the fan, the leaves and the theme button
 │   └── ui/           buttons, inputs, menus, dialogs, messages and progress
 ├── lib/              theme, API client and helpers
-├── styles/           brand colors, blocks and movement
+├── styles/           brand colors and movement
 ├── test/             helpers for tests
 └── proxy.ts          runs before every page: sets the rule for scripts, opens the login page
 ```
@@ -228,11 +228,12 @@ The browser keeps the theme, so a page has the right colors from the start. The 
 
 | Screen | Menu |
 |---|---|
-| Desktop, from 1024 px | On the left, with large words |
+| Desktop, from 1024 px | On the left, with icons and words |
 | Tablet, from 768 px | On the left and narrow, with an icon above each word |
 | Phone | A bar at the bottom with the first 4 pages. "Menu" opens a full page with all pages, the profile, the settings, the theme and the logout |
 
 - All menus use one list, `menu-pages.ts`.
+- The open page in the menu is as light as the front leaf of the logo. In the bar on a phone, it has a small mark. `aria-current` says the same to screen readers.
 - The menu on the left ends with the user menu: name, email, profile, settings, theme and logout.
 - The layout stays while the user moves between pages. Only the part inside `<main>` changes.
 

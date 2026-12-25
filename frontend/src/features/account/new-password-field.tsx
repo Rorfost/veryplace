@@ -3,7 +3,7 @@ import type {
     UseFormRegisterReturn,
 } from "react-hook-form";
 import { cn } from "cn";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, CircleIcon } from "lucide-react";
 import {
     Field,
     FieldDescription,
@@ -18,7 +18,6 @@ type NewPasswordFieldProps = UseFormRegisterReturn & {
     /** What the user has typed so far. */
     password: string;
     error?: FormFieldError;
-    onVisibilityChange?: (isVisible: boolean) => void;
 };
 
 /** The user types the password once and can show it, so there is no second field to repeat it. */
@@ -44,8 +43,10 @@ export function NewPasswordField({
     );
 }
 
-/** The only rule for a password. The check turns green when the password is long enough. */
+/** The only rule for a password. The circle becomes a check when the password is long enough. */
 function PasswordRule({ isMet }: { isMet: boolean }) {
+    const Icon = isMet ? CheckIcon : CircleIcon;
+
     return (
         <FieldDescription
             className={cn(
@@ -53,10 +54,10 @@ function PasswordRule({ isMet }: { isMet: boolean }) {
                 isMet && "text-success",
             )}
         >
-            <CheckIcon
+            <Icon
                 aria-hidden="true"
                 strokeWidth={2.5}
-                className={cn("size-4 shrink-0", !isMet && "opacity-45")}
+                className={cn("shrink-0", isMet ? "size-4" : "mx-0.5 size-3")}
             />
             At least 6 characters
         </FieldDescription>

@@ -14,7 +14,7 @@ async function openHeader(isLoggedIn: Promise<boolean>) {
 test("a visitor can log in or create an account", async () => {
     await openHeader(Promise.resolve(false));
 
-    expect(names()).toEqual(["Log in", "Create your account"]);
+    expect(names()).toEqual(["Log in", "Get started"]);
 });
 
 test("a user who is logged in can open the app", async () => {

@@ -1,15 +1,18 @@
-import { SiteHeader } from "@/components/site-header";
+import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Toaster } from "@/components/ui/toast";
 import { ButtonExamples } from "./button-examples";
 import { DialogExamples, MenuExamples } from "./dialog-examples";
+import { FieldAreaExamples } from "./field-area-examples";
 import { FieldExamples } from "./field-examples";
 import {
     ColorExamples,
     LogoExamples,
-    TileExamples,
+    LeafExamples,
     TypeExamples,
 } from "./foundation-examples";
 import {
+    BrokenMessageExample,
     LoadingExamples,
     MessageExamples,
     PageMessageExamples,
@@ -20,7 +23,10 @@ import { Section, ThemePair } from "./section";
 export function DesignReference() {
     return (
         <>
-            <SiteHeader />
+            <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
+                <Logo className="h-7 w-auto" />
+                <ThemeToggle />
+            </header>
 
             <main className="mx-auto flex w-full max-w-6xl flex-col px-5 pt-8 pb-24 sm:px-8">
                 <h1 className="font-display text-3xl font-bold tracking-tight">
@@ -33,7 +39,7 @@ export function DesignReference() {
 
                 <Section
                     title="Logo"
-                    description='The Logo component picks the right colors for the theme. On a Cobalt or Ink block, use the tone "cloud".'
+                    description="Four leaves, one for each kind of thing, held at one point: the very place. The Logo component picks the right colors by itself, also on navy."
                 >
                     <ThemePair>
                         <LogoExamples />
@@ -50,17 +56,26 @@ export function DesignReference() {
                 </Section>
 
                 <Section
-                    title="Tiles and blocks"
-                    description="Large flat areas for the home page and the account pages. The app itself stays calm. Point at a tile to see it move."
+                    title="Leaves"
+                    description="A leaf that stands on a line says how a thing is, without words. Its color has no meaning."
                 >
                     <ThemePair>
-                        <TileExamples />
+                        <LeafExamples />
+                    </ThemePair>
+                </Section>
+
+                <Section
+                    title="Navy areas"
+                    description="Everything inside gets its colors by itself. The open page is as light as the leaf at the front of the logo."
+                >
+                    <ThemePair>
+                        <FieldAreaExamples />
                     </ThemePair>
                 </Section>
 
                 <Section
                     title="Type"
-                    description="Bricolage Grotesque for headings, Figtree for everything else."
+                    description="Familjen Grotesk for headings, Atkinson Hyperlegible Next for everything else."
                 >
                     <TypeExamples />
                 </Section>
@@ -94,11 +109,16 @@ export function DesignReference() {
 
                 <Section
                     title="Message in place of a page"
-                    description="When there is no page to show. One drawing, a few large words, and what the user can do now."
+                    description="When there is no page to show. A leaf, a few large words, and what the user can do now. When something is broken, the leaf lies on its side."
                 >
                     <ThemePair>
                         <PageMessageExamples />
                     </ThemePair>
+                    <div className="mt-4">
+                        <ThemePair>
+                            <BrokenMessageExample />
+                        </ThemePair>
+                    </div>
                 </Section>
 
                 <Section

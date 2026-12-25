@@ -24,22 +24,24 @@ export function SettingsSection({
         <section
             id={id}
             aria-labelledby={headingId}
-            className="max-w-3xl scroll-mt-8"
+            className="max-w-5xl scroll-mt-8 border-t pt-8 @4xl:grid @4xl:grid-cols-[17rem_minmax(0,1fr)] @4xl:gap-x-14"
         >
-            <h2
-                ref={headingRef}
-                id={headingId}
-                tabIndex={headingRef ? -1 : undefined}
-                className="w-fit rounded-sm font-display text-xl font-bold tracking-tight outline-offset-4 outline-ring focus-visible:outline-2"
-            >
-                {title}
-            </h2>
+            <div>
+                <h2
+                    ref={headingRef}
+                    id={headingId}
+                    tabIndex={headingRef ? -1 : undefined}
+                    className="w-fit rounded-sm font-display text-xl font-bold tracking-tight outline-offset-4 outline-ring focus-visible:outline-2"
+                >
+                    {title}
+                </h2>
 
-            <p className="mt-1 max-w-prose text-pretty text-muted-foreground">
-                {help}
-            </p>
+                <p className="mt-1.5 max-w-prose text-pretty text-muted-foreground">
+                    {help}
+                </p>
+            </div>
 
-            <div className="mt-5">{children}</div>
+            <div className="mt-6 min-w-0 @4xl:mt-0">{children}</div>
         </section>
     );
 }

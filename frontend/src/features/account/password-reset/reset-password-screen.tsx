@@ -4,7 +4,7 @@ export function ResetPasswordScreen() {
     return (
         <NewPasswordByLink
             address="/auth/reset-password"
-            wallWords="Fresh start"
+            words="Fresh start"
             form={{
                 title: "Choose a new password",
                 text: "We will log you out on all devices.",

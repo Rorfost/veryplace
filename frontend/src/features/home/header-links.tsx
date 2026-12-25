@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 /** The buttons on the right of the header. Small screens have them in the menu. */
 export function HeaderLinks({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
     return (
-        <div className="hidden gap-1.5 sm:flex">
+        <div className="hidden gap-2 sm:flex">
             {/* Keeps the space empty for a moment, so the wrong buttons never show. */}
             <Suspense
                 fallback={
@@ -35,7 +35,7 @@ function VisitorLinks() {
             <ButtonLink href="/login" variant="ghost">
                 Log in
             </ButtonLink>
-            <ButtonLink href="/signup">Create your account</ButtonLink>
+            <ButtonLink href="/signup">Get started</ButtonLink>
         </>
     );
 }

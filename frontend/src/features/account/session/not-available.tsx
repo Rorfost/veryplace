@@ -1,5 +1,6 @@
 "use client";
 
+import { UnplugIcon } from "lucide-react";
 import { Message, MessagePage } from "@/components/message";
 import { Button } from "@/components/ui/button";
 import { reloadPage } from "@/lib/fresh-page";
@@ -9,8 +10,8 @@ export function NotAvailable() {
     return (
         <MessagePage>
             <Message
-                drawing="symbol"
-                color="cobalt"
+                icon={UnplugIcon}
+                isBroken
                 title="VeryPlace is not available"
                 text="We cannot open your page right now. Your things are safe. Try again in a few minutes."
             >

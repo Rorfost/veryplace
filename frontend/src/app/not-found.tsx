@@ -14,8 +14,6 @@ export default function NotFound() {
     return (
         <MessagePage>
             <Message
-                drawing="apart"
-                color="sky"
                 title="There is nothing in this place"
                 text="The link may be old, or the address has a small mistake."
             >

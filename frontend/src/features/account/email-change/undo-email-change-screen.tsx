@@ -5,7 +5,7 @@ export function UndoEmailChangeScreen() {
     return (
         <NewPasswordByLink
             address="/auth/undo-email-change"
-            wallWords="Welcome back"
+            words="Welcome back"
             form={{
                 title: "Take your account back",
                 text: "Choose a new password. Your old email comes back, and we log out everyone who is in your account.",

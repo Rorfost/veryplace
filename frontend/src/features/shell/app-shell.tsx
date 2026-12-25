@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "cn";
 import { Logo } from "@/components/logo";
-import { buttonVariants } from "@/components/ui/button-variants";
+import { SkipLink } from "@/components/skip-link";
 import { Toaster } from "@/components/ui/toast";
 import { PhoneBar } from "./phone-bar";
 import { SideMenu } from "./side-menu";
@@ -13,16 +13,8 @@ import { SideMenu } from "./side-menu";
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
     return (
-        <div className="flex flex-1 flex-col md:grid md:grid-cols-[6rem_minmax(0,1fr)] lg:grid-cols-[16.5rem_minmax(0,1fr)]">
-            <a
-                href="#page"
-                className={cn(
-                    buttonVariants(),
-                    "fixed top-3 left-1/2 z-50 -translate-x-1/2 not-focus:sr-only",
-                )}
-            >
-                Skip to the page
-            </a>
+        <div className="flex flex-1 flex-col md:grid md:grid-cols-[6rem_minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)]">
+            <SkipLink />
 
             <SideMenu />
 
@@ -32,18 +24,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         href="/dashboard"
                         className="flex min-h-11 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
-                        <Logo className="h-6.5 w-auto" />
+                        <Logo className="h-7 w-auto" />
                     </Link>
                 </header>
 
                 <main
                     id="page"
-                    // The link above moves the focus to here.
+                    // SkipLink moves the focus to here.
                     tabIndex={-1}
                     className={cn(
                         "@container flex flex-1 flex-col px-(--page-x) pt-6 pb-(--page-bottom) outline-none md:pt-10",
                         "[--page-bottom:--spacing(8)] md:[--page-bottom:--spacing(14)]",
-                        "[--page-x:--spacing(5)] md:[--page-x:--spacing(8)] lg:[--page-x:--spacing(14)]",
+                        "[--page-x:--spacing(5)] md:[--page-x:--spacing(8)] lg:[--page-x:--spacing(16)]",
                         // On a phone, a part that gets the focus never hides behind the bar.
                         "max-md:**:scroll-mb-20",
                     )}

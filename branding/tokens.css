@@ -2,17 +2,25 @@
 
 /* The brand. These are the same in both themes. */
 :root {
-    --vp-cobalt: #2438e0;
-    --vp-coral: #ff7a59;
-    --vp-midnight: #101642;
-    --vp-cloud: #f4f5ff;
+    --vp-navy: #1a2360;
+    --vp-ink: #141b41;
+    --vp-ultramarine: #3048dc;
+    --vp-periwinkle: #6f83ff;
+    --vp-ice: #8fdcf5;
+    --vp-paper: #f4f6ff;
 
-    --vp-font-display: "Bricolage Grotesque", system-ui, sans-serif;
-    --vp-font-body: "Figtree", system-ui, sans-serif;
+    --vp-font-display: "Familjen Grotesk", system-ui, sans-serif;
+    --vp-font-body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
 
-    /* Coral is too light for white text, so text on it is always dark. */
-    --vp-accent: var(--vp-coral);
-    --vp-on-accent: var(--vp-midnight);
+    /* Ice marks one thing, such as the words that a search found. Text on it is always dark. */
+    --vp-mark: var(--vp-ice);
+    --vp-on-mark: var(--vp-ink);
+
+    /* The shade of one leaf on the leaf behind it */
+    --vp-leaf-shade: rgb(11 16 48 / 0.24);
+
+    /* The corner of a sheet that is turned over */
+    --vp-leaf-fold: #aab6ff;
 }
 
 :root,
@@ -20,109 +28,182 @@
     color-scheme: light;
 
     /* Backgrounds, from the page up to things that float above it */
-    --vp-bg: #fafbfd;
+    --vp-bg: #f5f7fd;
     --vp-surface: #ffffff;
-    --vp-surface-muted: #eff1f7;
-    --vp-surface-muted-hover: #e3e6f0;
+    --vp-surface-muted: #e8ecfa;
+    --vp-surface-muted-hover: #d9e0f6;
     --vp-overlay: #ffffff;
-    --vp-scrim: rgb(16 22 66 / 0.4);
+    --vp-scrim: rgb(16 22 58 / 0.5);
 
     /* Text */
-    --vp-text: #12152b;
-    --vp-text-muted: #565c78;
-    --vp-link: var(--vp-cobalt);
+    --vp-text: var(--vp-ink);
+    --vp-text-muted: #525b80;
+    --vp-link: #2a3fc9;
 
     /* Lines. "field" is strong enough to show where an input is. */
-    --vp-line: #dfe2ec;
-    --vp-field: #858ba6;
-    --vp-field-hover: #565c78;
-    --vp-focus: var(--vp-cobalt);
+    --vp-line: #d5dcf1;
+    --vp-field: #7781a8;
+    --vp-field-hover: #525b80;
+    --vp-focus: var(--vp-ultramarine);
 
     /* Main button */
-    --vp-primary: var(--vp-cobalt);
-    --vp-primary-hover: #1b2cbd;
+    --vp-primary: var(--vp-ultramarine);
+    --vp-primary-hover: #2437b4;
     --vp-on-primary: #ffffff;
 
+    /* A quiet blue: something that is chosen, and the place behind an icon */
+    --vp-soft: #dbe2ff;
+    --vp-on-soft: #2334a3;
+
     /* Button for actions that delete or cannot be undone */
-    --vp-danger: #b91c35;
-    --vp-danger-hover: #98142a;
+    --vp-danger: #bd2440;
+    --vp-danger-hover: #991a32;
     --vp-on-danger: #ffffff;
 
     /* Messages. The "soft" color goes behind the message. */
-    --vp-error: #b91c35;
-    --vp-error-soft: #fdecee;
-    --vp-success: #0b6b3c;
-    --vp-success-soft: #e6f5ec;
-    --vp-warning: #854d00;
-    --vp-warning-soft: #fdf2dc;
-    --vp-info: #1f4fbf;
-    --vp-info-soft: #e8f0fd;
+    --vp-error: #b3203b;
+    --vp-error-soft: #fde9ed;
+    --vp-success: #0f6a55;
+    --vp-success-soft: #dcf3ed;
+    --vp-warning: #7c4c00;
+    --vp-warning-soft: #fbefd9;
+    --vp-info: #1c5a8f;
+    --vp-info-soft: #e0f0fb;
 
-    --vp-shadow: 0 12px 32px -8px rgb(16 22 66 / 0.18);
+    --vp-shadow:
+        0 2px 6px rgb(20 27 65 / 0.06), 0 24px 56px -20px rgb(20 27 65 / 0.35);
 
-    /* Blocks: flat areas in one color, such as the tiles. They stand next to Cobalt and Coral. */
-    --vp-ink: var(--vp-midnight);
-    --vp-on-ink: var(--vp-cloud);
-    --vp-sky: #cbd4ff;
-    --vp-on-sky: var(--vp-midnight);
-    --vp-mist: #e8ebfa;
-    --vp-on-mist: var(--vp-midnight);
-    --vp-peach: #ffd5c8;
-    --vp-on-peach: var(--vp-midnight);
+    /* The four leaves of the logo, from the back to the front, and what is drawn on them */
+    --vp-leaf-1: var(--vp-ink);
+    --vp-on-leaf-1: var(--vp-paper);
+    --vp-leaf-2: var(--vp-periwinkle);
+    --vp-on-leaf-2: var(--vp-ink);
+    --vp-leaf-3: var(--vp-ice);
+    --vp-on-leaf-3: var(--vp-ink);
+    --vp-leaf-4: var(--vp-ultramarine);
+    --vp-on-leaf-4: #ffffff;
 
-    /* The V and the name in the logo */
-    --vp-logo-symbol: var(--vp-cobalt);
-    --vp-logo-name: var(--vp-midnight);
+    /* The lines of text on the sheet at the front */
+    --vp-leaf-lines: #e3e8ff;
+
+    /* The top of the home page. It is light in the light theme, and navy in the dark one. */
+    --vp-sky: #d9e2ff;
+
+    /* The large navy areas: the menu of the app, next to a login, the end of the home page */
+    --vp-brand: var(--vp-navy);
 }
 
 .dark {
     color-scheme: dark;
 
-    --vp-bg: #0e101b;
-    --vp-surface: #161926;
-    --vp-surface-muted: #212534;
-    --vp-surface-muted-hover: #2c3145;
-    --vp-overlay: #1a1d2b;
-    --vp-scrim: rgb(5 6 12 / 0.7);
+    --vp-bg: #0f1534;
+    --vp-surface: #171f48;
+    --vp-surface-muted: #1e2858;
+    --vp-surface-muted-hover: #2a3570;
+    --vp-overlay: #1b244f;
+    --vp-scrim: rgb(4 6 18 / 0.7);
 
-    --vp-text: #eceef6;
-    --vp-text-muted: #a2a8c0;
-    --vp-link: #9dabff;
+    --vp-text: #eceffd;
+    --vp-text-muted: #aab4d9;
+    --vp-link: #a9b6ff;
 
-    --vp-line: #2b3042;
-    --vp-field: #6b7290;
-    --vp-field-hover: #a2a8c0;
-    --vp-focus: #9dabff;
+    --vp-line: #2c376e;
+    --vp-field: #7683bd;
+    --vp-field-hover: #aab4d9;
+    --vp-focus: var(--vp-ice);
 
-    /* Cobalt is too dark here, so the button uses a lighter shade of it. */
-    --vp-primary: #485cee;
-    --vp-primary-hover: #5467f2;
+    --vp-primary: #5468f0;
+    --vp-primary-hover: #475be4;
     --vp-on-primary: #ffffff;
 
-    --vp-danger: #d0304a;
-    --vp-danger-hover: #bd2740;
+    --vp-soft: #2d3a88;
+    --vp-on-soft: #d3dbff;
+
+    --vp-danger: #d0405b;
+    --vp-danger-hover: #b32d46;
     --vp-on-danger: #ffffff;
 
-    --vp-error: #ff8f9d;
-    --vp-error-soft: #33191f;
-    --vp-success: #66d99a;
-    --vp-success-soft: #122b20;
-    --vp-warning: #f2bd55;
-    --vp-warning-soft: #30260f;
-    --vp-info: #8ab8ff;
-    --vp-info-soft: #16263f;
+    --vp-error: #ff9dae;
+    --vp-error-soft: #421c36;
+    --vp-success: #7cdcc2;
+    --vp-success-soft: #143c49;
+    --vp-warning: #f2c374;
+    --vp-warning-soft: #3c2f36;
+    --vp-info: #93cdf5;
+    --vp-info-soft: #17375f;
 
-    --vp-shadow: 0 16px 40px -8px rgb(0 0 0 / 0.6);
+    --vp-shadow:
+        0 2px 6px rgb(0 0 0 / 0.3), 0 28px 64px -20px rgb(0 0 0 / 0.75);
 
-    --vp-ink: #1b2258;
-    --vp-on-ink: var(--vp-cloud);
-    --vp-sky: #2c3787;
-    --vp-on-sky: var(--vp-cloud);
-    --vp-mist: #181c33;
-    --vp-on-mist: #eceef6;
-    --vp-peach: #4a2a3a;
-    --vp-on-peach: #ffe6de;
+    --vp-leaf-1: #8496ff;
+    --vp-on-leaf-1: var(--vp-ink);
+    --vp-leaf-2: #4358e8;
+    --vp-on-leaf-2: #ffffff;
+    --vp-leaf-4: var(--vp-paper);
+    --vp-on-leaf-4: var(--vp-ink);
+    --vp-leaf-lines: #5468f0;
 
-    --vp-logo-symbol: var(--vp-cloud);
-    --vp-logo-name: var(--vp-cloud);
+    /* A little brighter than Navy, so an area is not lost on the dark page. */
+    --vp-sky: #1a2466;
+    --vp-brand: #1a2466;
+}
+
+/*
+ * Everything on a large navy area. The names stay the same, so every button, input and link works
+ * there without a change. Its main button is as light as the leaf at the front of the logo.
+ */
+[data-field="brand"] {
+    color-scheme: dark;
+
+    --vp-bg: var(--vp-brand);
+    --vp-surface: #121a4c;
+    --vp-surface-muted: #28337e;
+    --vp-surface-muted-hover: #344094;
+    --vp-overlay: #121a4c;
+
+    --vp-text: var(--vp-paper);
+    --vp-text-muted: #c1caf3;
+    --vp-link: var(--vp-paper);
+
+    --vp-line: #36428f;
+    --vp-field: #8794da;
+    --vp-field-hover: #c1caf3;
+    --vp-focus: var(--vp-ice);
+
+    --vp-primary: var(--vp-paper);
+    --vp-primary-hover: #d6deff;
+    --vp-on-primary: var(--vp-ink);
+
+    --vp-soft: #344094;
+    --vp-on-soft: var(--vp-paper);
+
+    --vp-danger: #ffc4cd;
+    --vp-danger-hover: #ffd8de;
+    --vp-on-danger: var(--vp-ink);
+
+    --vp-error: #ffc4cd;
+    --vp-error-soft: #121a4c;
+    --vp-success: #9ce9d4;
+    --vp-success-soft: #121a4c;
+    --vp-warning: #f8d595;
+    --vp-warning-soft: #121a4c;
+    --vp-info: #b5defa;
+    --vp-info-soft: #121a4c;
+
+    --vp-leaf-1: #8496ff;
+    --vp-on-leaf-1: var(--vp-ink);
+    --vp-leaf-2: #4358e8;
+    --vp-on-leaf-2: #ffffff;
+    --vp-leaf-4: var(--vp-paper);
+    --vp-on-leaf-4: var(--vp-ink);
+    --vp-leaf-lines: #5468f0;
+}
+
+.dark [data-field="brand"] {
+    --vp-surface: #121a4e;
+    --vp-surface-muted: #29347f;
+    --vp-surface-muted-hover: #344093;
+    --vp-overlay: #121a4e;
+    --vp-line: #364190;
+    --vp-soft: #344093;
 }

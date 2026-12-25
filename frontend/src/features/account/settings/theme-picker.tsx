@@ -1,16 +1,17 @@
 import { useMutationState } from "@tanstack/react-query";
 import { cn } from "cn";
-import { WithFullStop } from "@/components/full-stop";
+import { CircleCheckIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { chooseTheme, type Theme, useTheme } from "@/lib/theme";
 import { SAVE_THEME_KEY } from "../mutations";
 import { useAccount } from "../session/login-watcher";
+import { SettingsSection } from "./settings-section";
 import { ThemePicture } from "./theme-picture";
 
 /** CSS shows the marks, so the right theme has them before our code is loaded. */
 const themes: { theme: Theme; name: string; mark: string }[] = [
     { theme: "light", name: "Light", mark: "dark:hidden" },
-    { theme: "dark", name: "Dark", mark: "hidden dark:inline-block" },
+    { theme: "dark", name: "Dark", mark: "not-dark:hidden" },
 ];
 
 /** Two pictures of the app. A click changes the page at once, and "AccountTheme" saves it. */
@@ -19,26 +20,25 @@ export function ThemePicker() {
     const { name: userName } = useAccount();
 
     return (
-        <fieldset aria-describedby="theme-help" className="max-w-3xl">
-            <legend className="font-display text-xl font-bold tracking-tight">
-                Theme
-            </legend>
+        <SettingsSection
+            title="Theme"
+            help={
+                <>
+                    <span className="in-data-theme:hidden">
+                        Until you choose, VeryPlace uses the theme of your
+                        device.
+                    </span>{" "}
+                    Your choice counts on all your devices.
+                </>
+            }
+        >
+            <fieldset className="grid max-w-xl grid-cols-2 gap-4 sm:gap-6">
+                <legend className="sr-only">Theme</legend>
 
-            <p
-                id="theme-help"
-                className="mt-1 max-w-prose text-pretty text-muted-foreground"
-            >
-                <span className="in-data-theme:hidden">
-                    Until you choose, VeryPlace uses the theme of your device.
-                </span>{" "}
-                Your choice counts on all your devices.
-            </p>
-
-            <div className="mt-6 grid grid-cols-2 gap-5 md:gap-8">
                 {themes.map(({ theme, name, mark }) => (
                     <label
                         key={theme}
-                        className="group relative cursor-pointer rounded-lg outline-offset-8 outline-ring has-focus-visible:outline-2"
+                        className="group cursor-pointer rounded-xl outline-offset-6 outline-ring has-focus-visible:outline-2"
                     >
                         <input
                             type="radio"
@@ -54,28 +54,25 @@ export function ThemePicker() {
                             <ThemePicture theme={theme} userName={userName} />
                             <span
                                 className={cn(
-                                    "absolute -inset-0.5 rounded-[0.625rem] border-3 border-primary",
+                                    "absolute -inset-0.5 rounded-[1rem] border-3 border-primary",
                                     mark,
                                 )}
                             />
                         </span>
 
-                        <span className="mt-4 block font-display text-2xl font-bold tracking-tight">
-                            <WithFullStop
-                                ballClassName={cn(
-                                    "motion-safe:animate-drop",
-                                    mark,
-                                )}
-                            >
-                                {name}
-                            </WithFullStop>
+                        <span className="mt-3 flex min-h-6 items-center justify-between gap-2 font-medium">
+                            {name}
+                            <CircleCheckIcon
+                                aria-hidden="true"
+                                className={cn("size-5 text-primary", mark)}
+                            />
                         </span>
                     </label>
                 ))}
-            </div>
+            </fieldset>
 
             <NotSavedYet />
-        </fieldset>
+        </SettingsSection>
     );
 }
 

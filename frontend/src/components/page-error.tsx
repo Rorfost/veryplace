@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import { usePathname } from "next/navigation";
+import { WrenchIcon } from "lucide-react";
 import { Message } from "@/components/message";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -20,8 +21,8 @@ export function PageError({ retry, otherPage }: PageErrorProps) {
 
     return (
         <Message
-            drawing="problem"
-            color="peach"
+            icon={WrenchIcon}
+            isBroken
             title="This page did not open"
             text="Something went wrong on our side. Your things are safe."
         >

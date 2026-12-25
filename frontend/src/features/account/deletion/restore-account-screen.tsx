@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { RotateCcwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { AuthFrame } from "../auth-frame";
 import { FormHeading } from "../form-heading";
 import { FormError, textLink } from "../form-parts";
 import { isInvalidLink } from "../link-problem";
-import { LockWall } from "../lock-wall";
 import { useRestoreAccount } from "../mutations";
 import { useLinkToken } from "../use-link-token";
 
@@ -21,15 +21,17 @@ export function RestoreAccountScreen() {
 
     return (
         <AuthFrame
-            wallSide="left"
-            wall={
-                <LockWall
-                    words={restore.isSuccess ? "All set" : "Welcome back"}
-                    isMailSealed
-                    status={restore.status}
-                    submittedAt={restore.submittedAt}
-                />
-            }
+            side="left"
+            words={restore.isSuccess ? "All set" : "Welcome back"}
+            text="We kept everything for you."
+            leaves={[
+                {
+                    name: "account",
+                    thing: <RotateCcwIcon />,
+                    isFilled: restore.isSuccess,
+                },
+            ]}
+            problem={restore.isError ? restore.submittedAt : undefined}
         >
             {restore.isSuccess ? (
                 <Restored />

@@ -11,8 +11,10 @@ import { FormHeading } from "../form-heading";
 import { EmailAddress, textLink } from "../form-parts";
 import { useResendVerification, useSignUp } from "../mutations";
 import { signUpSchema, type SignUpValues } from "../schemas";
+import { newAccountLeaves } from "../new-account-leaves";
 import { SignUpForm } from "./sign-up-form";
-import { SignUpWall } from "./sign-up-wall";
+
+const { email, password } = signUpSchema.shape;
 
 export function SignUpScreen() {
     const signUp = useSignUp();
@@ -36,13 +38,16 @@ export function SignUpScreen() {
 
     return (
         <AuthFrame
-            wallSide="right"
-            wall={
-                <SignUpWall
-                    values={values}
-                    isWaitingForEmail={sentTo !== undefined}
-                />
+            side="right"
+            words={
+                sentTo === undefined ? "A place for all of it" : "Almost there"
             }
+            text="Notes, tasks, bookmarks, files and the links you share. One account, one search."
+            leaves={newAccountLeaves({
+                name: values.name,
+                hasEmail: email.safeParse(values.email).success,
+                hasPassword: password.safeParse(values.password).success,
+            })}
         >
             {sentTo === undefined ? (
                 <>

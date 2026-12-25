@@ -1,0 +1,106 @@
+/*
+ * The large fan, with the measures of the logo. "--leaf" is the width of one leaf, and "--open" is
+ * how far the fan is open: 0 is closed, 1 is the logo.
+ */
+
+@utility fan {
+    position: relative;
+    flex-shrink: 0;
+    width: calc(var(--leaf) * 3.47);
+    height: calc(var(--leaf) * 3.28);
+    perspective: calc(var(--leaf) * 8);
+}
+
+/* All leaves together lean to the pointer. "--lean-x" and "--lean-y" go from -1 to 1. */
+@utility fan-leaves {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateX(calc(var(--lean-y, 0) * -7deg))
+        rotateY(calc(var(--lean-x, 0) * 11deg));
+    transition: transform 0.6s var(--ease-settle);
+}
+
+/* The point that holds the leaves is in the middle of their round end. */
+@utility fan-leaf {
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - var(--leaf) / 2);
+    display: flex;
+    justify-content: center;
+    width: var(--leaf);
+    height: calc(var(--leaf) * 98 / 30);
+    padding-top: calc(var(--leaf) * 0.6);
+    font-family: var(--font-display);
+    font-size: calc(var(--leaf) * 0.44);
+    font-weight: 700;
+    line-height: 1;
+    transform-origin: 50% calc(100% - var(--leaf) * 0.4);
+    transform: rotate(calc(var(--angle) * var(--open)))
+        translateZ(calc(var(--leaf) * 0.2 * var(--layer)));
+    transition: transform 0.8s var(--ease-settle);
+
+    /* The next leaf covers the right side, so the icon is a little more to the left. */
+    &:not(:last-child) {
+        padding-right: calc(var(--leaf) * 0.2);
+    }
+
+    & .lucide {
+        width: calc(var(--leaf) * 0.38);
+        height: calc(var(--leaf) * 0.38);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+@utility fan-sheet {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    filter: drop-shadow(
+        calc(var(--leaf) * -0.06) 0 calc(var(--leaf) * 0.06)
+            var(--vp-leaf-shade)
+    );
+}
+
+/* The fan opens once, when the page appears. */
+@utility fan-opens {
+    & .fan-leaf {
+        animation: fan-open 1.1s 0.1s var(--ease-settle) backwards;
+    }
+}
+
+@keyframes fan-open {
+    from {
+        transform: rotate(0deg)
+            translateZ(calc(var(--leaf) * 0.2 * var(--layer)));
+    }
+}
+
+/* A small sheet with its corner turned over. "--fold" is the size of the corner. */
+@utility folded {
+    --fold: 1rem;
+
+    position: relative;
+    clip-path: polygon(
+        0 0,
+        calc(100% - var(--fold)) 0,
+        100% var(--fold),
+        100% 100%,
+        0 100%
+    );
+
+    &::after {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: var(--fold);
+        height: var(--fold);
+        border-bottom-left-radius: 0.3rem;
+        background-color: var(--vp-leaf-fold);
+        transition: background-color 0.7s var(--ease-settle);
+        content: "";
+    }
+}

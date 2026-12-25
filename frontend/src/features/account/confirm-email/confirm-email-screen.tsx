@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { KeyRoundIcon, MailIcon } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { ButtonLink } from "@/components/ui/button-link";
 import { showServerError } from "@/lib/form-errors";
@@ -12,7 +13,6 @@ import { textLink } from "../form-parts";
 import { FreshVisit } from "../fresh-visit";
 import { isInvalidLink } from "../link-problem";
 import { useConfirmEmail } from "../mutations";
-import { PlacesWall } from "../places-wall";
 import { confirmEmailSchema, type ConfirmEmailValues } from "../schemas";
 import { useLinkToken } from "../use-link-token";
 import { ConfirmEmailForm } from "./confirm-email-form";
@@ -70,14 +70,19 @@ function ConfirmEmail({ token, isConfirmed, onConfirmed }: ConfirmEmailProps) {
 
     return (
         <AuthFrame
-            wallSide="right"
-            wall={
-                <PlacesWall
-                    words={isConfirmed ? "All set" : "Almost there"}
-                    isPersonFilled
-                    isMailFilled={isConfirmed}
-                    isLockFilled={isConfirmed || password !== ""}
-                />
+            side="right"
+            words={isConfirmed ? "All set" : "Almost there"}
+            text="This shows us that the email is really yours. Nobody can use it without you."
+            leaves={[
+                { name: "email", thing: <MailIcon />, isFilled: isConfirmed },
+                {
+                    name: "password",
+                    thing: <KeyRoundIcon />,
+                    isFilled: isConfirmed || password !== "",
+                },
+            ]}
+            problem={
+                confirmEmail.isError ? confirmEmail.submittedAt : undefined
             }
         >
             {isConfirmed ? (

@@ -3,8 +3,7 @@
  * the whole page tells one story. Nothing here is a real person, link or file.
  */
 
-export type ItemKind =
-    "note" | "task" | "bookmark" | "file" | "link" | "secret";
+import type { ItemKind } from "@/components/item-kinds";
 
 export type SampleItem = {
     kind: ItemKind;
@@ -15,6 +14,7 @@ export type SampleItem = {
 export type SampleTask = {
     title: string;
     when: string;
+    isToday?: boolean;
     isDone?: boolean;
     isUrgent?: boolean;
 };
@@ -89,41 +89,75 @@ export function findItems(text: string): SampleItem[] {
 
 /* ---- What the app preview shows ---- */
 
-export const tasksDueSoon: SampleTask[] = [
-    { title: "Pay the rent", when: "Today", isUrgent: true },
-    { title: "Book a taxi to the airport", when: "Tomorrow", isDone: true },
-    { title: "Pack for Goa", when: "Friday" },
-    { title: "Renew passport", when: "Next month" },
-];
-
-export const tasksToday: SampleTask[] = [
-    { title: "Pay the rent", when: "High", isUrgent: true },
-    { title: "Call the bank about the new card", when: "" },
-    { title: "Send Meera the photos", when: "", isDone: true },
-];
-
-export const tasksLater: SampleTask[] = [
+export const tasks: SampleTask[] = [
+    { title: "Pay the rent", when: "Today", isToday: true, isUrgent: true },
+    {
+        title: "Send Meera the photos",
+        when: "Today",
+        isToday: true,
+        isDone: true,
+    },
+    { title: "Book a taxi to the airport", when: "Tomorrow" },
     { title: "Pack for Goa", when: "Friday" },
     { title: "Order the cake for Mum", when: "In 2 weeks" },
     { title: "Renew passport", when: "Next month" },
 ];
 
 export const notes = [
-    { title: "Goa trip plan", start: "Fly on Friday evening" },
-    { title: "Gift ideas for Mum", start: "Pottery class, silk scarf" },
-    { title: "Books to read", start: "Start with the short one" },
-    { title: "Lemon rice", start: "The way Nani makes it" },
-    { title: "Rent agreement", start: "11 months, notice 30 days" },
+    {
+        title: "Goa trip plan",
+        start: "Fly on Friday evening",
+        edited: "Today",
+    },
+    {
+        title: "Gift ideas for Mum",
+        start: "Pottery class, silk scarf",
+        edited: "Yesterday",
+    },
+    {
+        title: "Books to read",
+        start: "Start with the short one",
+        edited: "Last week",
+    },
+    { title: "Lemon rice", start: "The way Nani makes it", edited: "May" },
+    {
+        title: "Rent agreement",
+        start: "11 months, notice 30 days",
+        edited: "March",
+    },
 ];
 
 export const bookmarks = [
-    { title: "Ferry times, Panaji to Divar", site: "ferry.example" },
-    { title: "The best dosa batter, step by step", site: "kitchen.example" },
-    { title: "How to renew your passport", site: "passport.example" },
-    { title: "Pottery classes for Mum", site: "claystudio.example" },
-    { title: "Monsoon walks near Panaji", site: "trails.example" },
-    { title: "A quiet reading list for the plane", site: "reader.example" },
-    { title: "How to ask for a window seat", site: "voyage.example" },
+    {
+        title: "Ferry times, Panaji to Divar",
+        site: "ferry.example",
+        group: "Travel",
+    },
+    {
+        title: "The best dosa batter, step by step",
+        site: "kitchen.example",
+        group: "Food",
+    },
+    {
+        title: "How to renew your passport",
+        site: "passport.example",
+        group: "Papers",
+    },
+    {
+        title: "Pottery classes for Mum",
+        site: "claystudio.example",
+        group: "Gifts",
+    },
+    {
+        title: "Monsoon walks near Panaji",
+        site: "trails.example",
+        group: "Travel",
+    },
+    {
+        title: "A quiet reading list for the plane",
+        site: "reader.example",
+        group: "Books",
+    },
 ];
 
 export const files: SampleItem[] = [

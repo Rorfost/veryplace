@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { cn } from "cn";
 import { LogOutIcon, MenuIcon, MoonIcon, SunIcon } from "lucide-react";
 import { FullScreenMenu, largeMenuWord } from "@/components/full-screen-menu";
-import { WithFullStop } from "@/components/full-stop";
 import { Spinner } from "@/components/ui/spinner";
 import { SwitchMark } from "@/components/ui/switch-mark";
 import { UserTile } from "@/components/user-tile";
@@ -17,7 +16,7 @@ import { menuPages, useCurrentMark, userPages } from "./menu-pages";
 import { phoneBarItem } from "./phone-bar-item";
 
 const row =
-    "flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg text-left font-medium focus-visible:outline-2 [&>svg]:size-5";
+    "flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&>svg]:size-5";
 
 /** Everything that is not in the bar of a phone: all pages, the theme and the logout. */
 export function PhoneMenu() {
@@ -55,12 +54,10 @@ export function PhoneMenu() {
                                 aria-current={currentMark(page)}
                                 className={cn(
                                     largeMenuWord,
-                                    "text-[clamp(2.25rem,min(12vw,8.2svh),4rem)]",
+                                    "text-[clamp(2.25rem,min(12vw,8.2svh),4rem)] text-muted-foreground aria-current:text-foreground",
                                 )}
                             >
-                                <WithFullStop ballClassName="not-group-aria-current:hidden">
-                                    {page.name}
-                                </WithFullStop>
+                                {page.name}
                             </Link>
                         </li>
                     ))}
@@ -79,9 +76,12 @@ function UserRows({ onOpenPage }: { onOpenPage: () => void }) {
     const currentMark = useCurrentMark();
 
     return (
-        <div className="border-t border-current/30 pt-3.5">
-            <div className="flex min-h-14 items-center gap-3">
-                <UserTile name={name} />
+        <div className="-mx-3 border-t pt-3.5">
+            <div className="flex min-h-14 items-center gap-3 px-3">
+                <UserTile
+                    name={name}
+                    className="bg-leaf-3 text-leaf-3-foreground"
+                />
                 <div className="min-w-0 leading-snug wrap-anywhere">
                     <p className="font-semibold">{name}</p>
                     <p className="text-sm">{email}</p>
@@ -94,14 +94,10 @@ function UserRows({ onOpenPage }: { onOpenPage: () => void }) {
                     href={page.address}
                     onClick={onOpenPage}
                     aria-current={currentMark(page)}
-                    className={cn("group", row)}
+                    className={cn(row, "aria-current:bg-muted")}
                 >
                     <page.icon aria-hidden="true" />
-                    <span>
-                        <WithFullStop ballClassName="ml-0.75 size-1.5 not-group-aria-current:hidden">
-                            {page.name}
-                        </WithFullStop>
-                    </span>
+                    {page.name}
                 </Link>
             ))}
 

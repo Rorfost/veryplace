@@ -13,7 +13,7 @@ export function SettingsScreen() {
         <>
             <PageHeading>Settings</PageHeading>
 
-            <div className="mt-8 flex flex-col gap-14 md:mt-10 md:gap-16">
+            <div className="mt-8 flex flex-col gap-10 md:gap-12">
                 <ThemePicker />
                 <EmailSection />
                 <PasswordSection />

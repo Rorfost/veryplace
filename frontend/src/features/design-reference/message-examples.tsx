@@ -1,5 +1,6 @@
 "use client";
 
+import { WrenchIcon } from "lucide-react";
 import { Message } from "@/components/message";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -48,12 +49,25 @@ export function PageMessageExamples() {
     return (
         <div className="@container">
             <Message
-                drawing="apart"
-                color="sky"
                 title="There is nothing in this place"
                 text="The link may be old, or the address has a small mistake."
             >
                 <Button size="lg">Go to the dashboard</Button>
+            </Message>
+        </div>
+    );
+}
+
+export function BrokenMessageExample() {
+    return (
+        <div className="@container">
+            <Message
+                icon={WrenchIcon}
+                isBroken
+                title="Something broke on our side"
+                text="Your things are safe. Try again in a minute."
+            >
+                <Button size="lg">Try again</Button>
             </Message>
         </div>
     );
