@@ -1062,6 +1062,7 @@ export interface operations {
                     "application/json": components["schemas"]["SecurityEventsResponse"];
                 };
             };
+            400: components["responses"]["VALIDATION_FAILED"];
             401: components["responses"]["UNAUTHORIZED"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };

@@ -198,7 +198,7 @@ class ApiContractConfiguration {
             errors.addAll(ERRORS_OF_A_BODY);
         }
 
-        if (hasRequiredParameter(operation)) {
+        if (hasParameter(operation)) {
             errors.add(VALIDATION_FAILED);
         }
 
@@ -220,11 +220,9 @@ class ApiContractConfiguration {
         return errors;
     }
 
-    /** For example "?username=raj". It can be missing or wrong. */
-    private static boolean hasRequiredParameter(Operation operation) {
-        return operation.getParameters() != null
-                && operation.getParameters().stream()
-                        .anyMatch(parameter -> Boolean.TRUE.equals(parameter.getRequired()));
+    /** For example "?username=raj". It can be wrong, also when it may be left out. */
+    private static boolean hasParameter(Operation operation) {
+        return operation.getParameters() != null && !operation.getParameters().isEmpty();
     }
 
     private static void addErrors(Components components, Operation operation, List<ErrorAnswer> errors) {

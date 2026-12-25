@@ -140,6 +140,16 @@ class ApiContractTests {
     }
 
     @Test
+    void contractSaysThatAnOptionalQuestionCanBeWrongToo() throws Exception {
+        Map<String, Object> history =
+                JsonPath.read(contractFromCode(), "$.paths['/api/v1/accounts/me/security-events'].get");
+
+        assertThat(JsonPath.<List<Boolean>>read(history, "$.parameters[*].required"))
+                .containsExactly(false);
+        assertThat(JsonPath.<Map<String, Object>>read(history, "$.responses")).containsKeys("200", "400", "401");
+    }
+
+    @Test
     void contractShowsTheRealErrorFormat() throws Exception {
         var error = mvc.perform(post("/api/v1/auth/login")
                         .with(csrf())
