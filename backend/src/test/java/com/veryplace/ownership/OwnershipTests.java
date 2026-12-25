@@ -8,6 +8,7 @@ import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUsers;
 import com.veryplace.account.internal.sessions.SessionItem;
+import com.veryplace.sharing.internal.links.LinkItem;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -31,7 +32,8 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     TestUsers.class,
     OwnershipCheck.class,
     // Add every PrivateItem here.
-    SessionItem.class
+    SessionItem.class,
+    LinkItem.class
 })
 @SpringBootTest
 @AutoConfigureMockMvc

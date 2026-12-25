@@ -1,9 +1,14 @@
 package com.veryplace.sharing.internal.persistence;
 
+import com.veryplace.sharing.SharedItemKind;
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
@@ -25,8 +30,23 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
             nativeQuery = true)
     int lockNewItemsOf(UUID accountId);
 
-    /** Use it for everything that only the owner may do. */
+    /** Use it for everything that only the owner may see. */
     Optional<SharedItemEntity> findByIdAndAccountId(UUID id, UUID accountId);
+
+    /** For everything that only the owner may change. Other changes to this item wait until our transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT i FROM SharedItemEntity i WHERE i.id = :id AND i.accountId = :accountId")
+    Optional<SharedItemEntity> findAndLockByIdAndAccountId(UUID id, UUID accountId);
+
+    @Query("SELECT i FROM SharedItemEntity i WHERE i.accountId = :accountId AND i.kind = :kind ORDER BY i.id DESC")
+    List<SharedItemEntity> findNewest(UUID accountId, SharedItemKind kind, Limit limit);
+
+    @Query("""
+            SELECT i FROM SharedItemEntity i
+            WHERE i.accountId = :accountId AND i.kind = :kind AND i.id < :id
+            ORDER BY i.id DESC
+            """)
+    List<SharedItemEntity> findOlderThan(UUID accountId, SharedItemKind kind, UUID id, Limit limit);
 
     /**
      * Counts one open, and returns 0 when the rules do not allow it.

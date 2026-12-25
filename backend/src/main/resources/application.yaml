@@ -28,6 +28,9 @@ spring:
             allow-coercion-of-scalars: false
         deserialization:
             accept-float-as-int: false
+            # A field of the type Optional is null when it is missing, and empty when it is null. Without this, both would
+            # be empty, and a request that changes one rule would remove all others.
+            use-null-for-missing-reference-values: true
         datatype:
             enum:
                 # A fixed word, such as a theme, must be the word itself. Without this, 0 means the first one.

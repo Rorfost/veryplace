@@ -11,6 +11,7 @@ import com.veryplace.common.RateLimiter;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
@@ -41,6 +42,7 @@ class SharingServiceTests {
     private static final String TURNED_OFF = "SHARED_ITEM_TURNED_OFF";
     private static final String EXPIRED = "SHARED_ITEM_EXPIRED";
     private static final String BLOCKED = "SHARED_ITEM_BLOCKED";
+    private static final String LOCKED = "SHARED_ITEM_LOCKED";
     private static final String NEW_ACCOUNT_LIMIT = "NEW_ACCOUNT_LIMIT";
     private static final String NOT_FOUND = "SHARED_ITEM_NOT_FOUND";
     private static final String PASSWORD_NEEDED = "SHARE_PASSWORD_NEEDED";
@@ -336,10 +338,10 @@ class SharingServiceTests {
     void theOwnerCanTurnItOffAndOnAgain() {
         var item = share(null, NO_PASSWORD, null);
 
-        sharing.turnOff(owner, item);
+        turnOff(owner, item);
         assertThat(open(item, NO_PASSWORD)).isEqualTo(TURNED_OFF);
 
-        sharing.turnOn(owner, item);
+        turnOn(owner, item);
         assertThat(open(item, NO_PASSWORD)).isEqualTo(OPENED);
     }
 
@@ -348,8 +350,8 @@ class SharingServiceTests {
         var item = share(null, NO_PASSWORD, 1);
         open(item, NO_PASSWORD);
 
-        sharing.turnOff(owner, item);
-        sharing.turnOn(owner, item);
+        turnOff(owner, item);
+        turnOn(owner, item);
 
         assertThat(open(item, NO_PASSWORD)).isEqualTo(USED_UP);
     }
@@ -359,11 +361,11 @@ class SharingServiceTests {
         var stranger = createAccount();
         var item = share(null, NO_PASSWORD, null);
 
-        assertRefused(NOT_FOUND, () -> sharing.turnOff(stranger, item));
+        assertRefused(NOT_FOUND, () -> turnOff(stranger, item));
         assertThat(open(item, NO_PASSWORD)).isEqualTo(OPENED);
 
-        sharing.turnOff(owner, item);
-        assertRefused(NOT_FOUND, () -> sharing.turnOn(stranger, item));
+        turnOff(owner, item);
+        assertRefused(NOT_FOUND, () -> turnOn(stranger, item));
         assertThat(open(item, NO_PASSWORD)).isEqualTo(TURNED_OFF);
     }
 
@@ -383,7 +385,7 @@ class SharingServiceTests {
     @Test
     void lookingAtAClosedItemSaysWhy() {
         var item = share(null, PASSWORD, null);
-        sharing.turnOff(owner, item);
+        turnOff(owner, item);
 
         assertRefused(TURNED_OFF, () -> sharing.look(item));
         assertRefused(NOT_FOUND, () -> sharing.look(UUID.randomUUID()));
@@ -398,10 +400,7 @@ class SharingServiceTests {
         sharing.block(item, BlockReason.PHISHING);
         assertThat(open(item, NO_PASSWORD)).isEqualTo(BLOCKED);
 
-        sharing.turnOff(owner, item);
-        assertThat(open(item, NO_PASSWORD)).isEqualTo(BLOCKED);
-
-        sharing.turnOn(owner, item);
+        assertRefused(LOCKED, () -> turnOn(owner, item));
         assertThat(open(item, NO_PASSWORD)).isEqualTo(BLOCKED);
         assertThat(openCountOf(item)).isZero();
     }
@@ -419,7 +418,7 @@ class SharingServiceTests {
     @Test
     void anItemThatTheOwnerTurnedOffStaysClosedAfterAMistake() {
         var item = share(null, NO_PASSWORD, null);
-        sharing.turnOff(owner, item);
+        turnOff(owner, item);
 
         sharing.block(item, BlockReason.HARMFUL);
         sharing.unblock(item);
@@ -462,7 +461,8 @@ class SharingServiceTests {
         assertRefused(NEW_ACCOUNT_LIMIT, () -> shareAs(owner, NO_NAME));
         assertThat(shareAs(createAccount(), NO_NAME)).isNotNull();
 
-        jdbc.sql("UPDATE accounts SET created_at = now() - interval '24 hours' WHERE id = ?")
+        // One minute more, because the clock of the database can be a little ahead of ours.
+        jdbc.sql("UPDATE accounts SET created_at = now() - interval '24 hours 1 minute' WHERE id = ?")
                 .param(owner)
                 .update();
         assertThat(shareAs(owner, NO_NAME)).isNotNull();
@@ -586,7 +586,7 @@ class SharingServiceTests {
         var item = share(null, NO_PASSWORD, null);
 
         var turnedOff = whileItChanges(item, "UPDATE shared_items SET open_count = open_count + 1 WHERE id = ?", () -> {
-            sharing.turnOff(owner, item);
+            turnOff(owner, item);
 
             return true;
         });
@@ -594,6 +594,36 @@ class SharingServiceTests {
         assertThat(turnedOff).isTrue();
         assertThat(openCountOf(item)).isOne();
         assertThat(open(item, NO_PASSWORD)).isEqualTo(TURNED_OFF);
+    }
+
+    @Test
+    void theOwnerCannotHideAnItemWhileVeryPlaceBlocksIt() {
+        var block = "UPDATE shared_items SET blocked_at = now(), block_reason = 'SPAM' WHERE id = ?";
+        var changed = share(null, NO_PASSWORD, null);
+        var deleted = share(null, NO_PASSWORD, null);
+
+        assertThat(whileItChanges(changed, block, () -> codeFrom(() -> turnOff(owner, changed))))
+                .isEqualTo(LOCKED);
+        assertThat(whileItChanges(deleted, block, () -> codeFrom(() -> sharing.delete(owner, deleted))))
+                .isEqualTo(LOCKED);
+
+        assertThat(sharing.find(owner, changed).status()).isEqualTo(SharedItemStatus.BLOCKED);
+        assertThat(sharing.find(owner, deleted).status()).isEqualTo(SharedItemStatus.BLOCKED);
+    }
+
+    @Test
+    void refusesANewNameThatAnotherTabTakesAtTheSameMoment() {
+        giveUsername(owner);
+        var first = share(null, NO_PASSWORD, null);
+        var second = share(null, NO_PASSWORD, null);
+        var newName = new RuleChanges(Optional.of("my-trip"), null, null, null, null);
+
+        var answer = whileItChanges(
+                first,
+                "UPDATE shared_items SET name = 'my-trip' WHERE id = ?",
+                () -> codeFrom(() -> sharing.change(owner, second, newName)));
+
+        assertThat(answer).isEqualTo(NAME_TAKEN);
     }
 
     private UUID share(Duration lifetime, String password, Integer maxOpens) {
@@ -634,6 +664,25 @@ class SharingServiceTests {
             sharing.open(item, password, visitorAddress);
 
             return OPENED;
+        } catch (ApiException error) {
+            return codeOf(error);
+        }
+    }
+
+    private void turnOff(UUID accountId, UUID item) {
+        sharing.change(accountId, item, new RuleChanges(null, null, null, null, true));
+    }
+
+    private void turnOn(UUID accountId, UUID item) {
+        sharing.change(accountId, item, new RuleChanges(null, null, null, null, false));
+    }
+
+    /** Returns the code of the error, or nothing when there is none. */
+    private static String codeFrom(Runnable action) {
+        try {
+            action.run();
+
+            return null;
         } catch (ApiException error) {
             return codeOf(error);
         }

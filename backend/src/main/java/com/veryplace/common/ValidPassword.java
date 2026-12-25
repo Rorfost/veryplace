@@ -12,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 
 /** The length rules for a new password. Use it everywhere a user chooses one. */
 @Constraint(validatedBy = ValidPassword.Validator.class)
-@Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT})
+@Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT, ElementType.TYPE_USE})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidPassword {
 

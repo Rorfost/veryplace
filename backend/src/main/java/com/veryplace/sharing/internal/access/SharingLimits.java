@@ -19,6 +19,9 @@ class SharingLimits {
     private static final RateLimit PER_HOUR = new RateLimit("share-hour", 100, Duration.ofHours(1));
     private static final RateLimit PER_DAY = new RateLimit("share-day", 500, Duration.ofDays(1));
 
+    /** Enough to change many items by hand. Every change can need a slow check, such as a new password. */
+    private static final RateLimit CHANGES_PER_HOUR = new RateLimit("share-change", 300, Duration.ofHours(1));
+
     /** People who send spam often use a new account for it. */
     private static final Duration NEW_ACCOUNT_TIME = Duration.ofHours(24);
 
@@ -32,6 +35,10 @@ class SharingLimits {
     void checkTries(UUID accountId) {
         rateLimiter.check(PER_HOUR, accountId.toString());
         rateLimiter.check(PER_DAY, accountId.toString());
+    }
+
+    void checkChanges(UUID accountId) {
+        rateLimiter.check(CHANGES_PER_HOUR, accountId.toString());
     }
 
     /** Counts only what the user really shared. Call it in the transaction that saves the new item. */

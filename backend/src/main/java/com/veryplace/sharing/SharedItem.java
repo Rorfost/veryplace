@@ -4,9 +4,24 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Something new that a user shares.
+ * Something that a user shares, the way its owner sees it. Never show this to a visitor.
  *
  * @param id keep it together with the content
  * @param path the public link without the domain, such as "/s/k7m2xq9r" or "/s/raj/my-trip"
+ * @param name the end of the link that the user chose. Empty when the link has only a code
+ * @param status when several things stop the item, only the one that counts first
+ * @param blockReason empty when VeryPlace did not block it
+ * @param expiresAt empty when it has no end
+ * @param maxOpens empty when there is no limit
  */
-public record SharedItem(UUID id, String path, Instant createdAt) {}
+public record SharedItem(
+        UUID id,
+        String path,
+        String name,
+        SharedItemStatus status,
+        BlockReason blockReason,
+        Instant expiresAt,
+        boolean hasPassword,
+        Integer maxOpens,
+        long openCount,
+        Instant createdAt) {}

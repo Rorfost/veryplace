@@ -4,10 +4,15 @@ import com.veryplace.common.FrontendProperties;
 import com.veryplace.sharing.AccessRules;
 import com.veryplace.sharing.SharedItem;
 import com.veryplace.sharing.SharedItemKind;
+import com.veryplace.sharing.SharedItemPage;
 import com.veryplace.sharing.SharingService;
+import com.veryplace.sharing.internal.access.SharedItemNotFoundException;
 import com.veryplace.sharing.internal.persistence.ShortLinkEntity;
 import com.veryplace.sharing.internal.persistence.ShortLinkRepository;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,18 +36,61 @@ public class LinkService {
         SharedItem item = sharing.share(accountId, SharedItemKind.LINK, request.name(), rules);
         links.save(new ShortLinkEntity(item.id(), targetUrl));
 
-        return new LinkResponse(
-                item.id(),
-                frontend.addressOf(item.path()),
-                targetUrl,
-                request.expiresAt(),
-                request.password() != null,
-                request.maxOpens(),
-                item.createdAt());
+        return toResponse(item, targetUrl);
+    }
+
+    @Transactional(readOnly = true)
+    LinksResponse findPage(UUID accountId, UUID cursor) {
+        SharedItemPage page = sharing.findPage(accountId, SharedItemKind.LINK, cursor);
+
+        List<UUID> ids = page.items().stream().map(SharedItem::id).toList();
+        Map<UUID, String> targetUrls = links.findAllById(ids).stream()
+                .collect(Collectors.toMap(ShortLinkEntity::getSharedItemId, ShortLinkEntity::getTargetUrl));
+
+        List<LinkResponse> items = page.items().stream()
+                .map(item -> toResponse(item, targetUrls.get(item.id())))
+                .toList();
+
+        return new LinksResponse(items, page.nextCursor());
+    }
+
+    @Transactional(readOnly = true)
+    LinkResponse find(UUID accountId, UUID linkId) {
+        ShortLinkEntity link = findLink(linkId);
+
+        return toResponse(sharing.find(accountId, linkId), link.getTargetUrl());
+    }
+
+    @Transactional
+    LinkResponse update(UUID accountId, UUID linkId, UpdateLinkRequest request) {
+        ShortLinkEntity link = findLink(linkId);
+        SharedItem item = sharing.change(accountId, linkId, request.toRuleChanges());
+
+        if (request.targetUrl() != null) {
+            link.changeTargetUrl(targetUrls.clean(request.targetUrl()));
+        }
+
+        return toResponse(item, link.getTargetUrl());
+    }
+
+    /** The database deletes the address of the website together with the shared item. */
+    @Transactional
+    void delete(UUID accountId, UUID linkId) {
+        findLink(linkId);
+        sharing.delete(accountId, linkId);
     }
 
     /** Call {@link SharingService#open} before, because it checks if the visitor may see this. */
     public String findTargetUrl(UUID itemId) {
-        return links.findById(itemId).orElseThrow().getTargetUrl();
+        return findLink(itemId).getTargetUrl();
+    }
+
+    /** Refuses the ID of another kind, such as a text. The sharing service checks the owner. */
+    private ShortLinkEntity findLink(UUID linkId) {
+        return links.findById(linkId).orElseThrow(SharedItemNotFoundException::new);
+    }
+
+    private LinkResponse toResponse(SharedItem item, String targetUrl) {
+        return LinkResponse.from(item, frontend.addressOf(item.path()), targetUrl);
     }
 }

@@ -4,19 +4,21 @@ import com.veryplace.account.AccountService;
 import com.veryplace.sharing.AccessRules;
 import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.OpenRules;
+import com.veryplace.sharing.RuleChanges;
 import com.veryplace.sharing.SharedItem;
 import com.veryplace.sharing.SharedItemKind;
+import com.veryplace.sharing.SharedItemPage;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.internal.persistence.SharedItemEntity;
 import com.veryplace.sharing.internal.persistence.SharedItemRepository;
-import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -27,12 +29,7 @@ class DefaultSharingService implements SharingService {
 
     private static final int MAX_CODE_TRIES = 10;
 
-    private static final Duration MIN_LIFETIME = Duration.ofMinutes(1);
-
-    /** Finds typing mistakes, such as 2062 instead of 2026. */
-    private static final int MAX_LIFETIME_IN_YEARS = 10;
-
-    private static final int MAX_OPEN_LIMIT = 1_000_000;
+    private static final int PAGE_SIZE = 20;
 
     /** The rule in the database that one user has each name only once. */
     private static final String UNIQUE_NAME = "shared_items_name_unique";
@@ -52,23 +49,21 @@ class DefaultSharingService implements SharingService {
     @Override
     @Transactional
     public SharedItem share(UUID accountId, SharedItemKind kind, String name, AccessRules rules) {
-        checkEndDate(rules.expiresAt());
-        checkOpenLimit(rules.maxOpens());
+        RuleLimits.checkEndDate(rules.expiresAt());
+        RuleLimits.checkOpenLimit(rules.maxOpens());
         limits.checkNewAccount(accountId);
 
-        String code = findFreeCode(kind);
-        String path = name == null ? "/s/" + code : "/s/" + usernameOf(accountId) + "/" + name;
-
-        if (name != null && items.existsByAccountIdAndName(accountId, name)) {
-            throw new ShareNameTakenException();
+        if (name != null) {
+            checkNewName(accountId, name);
         }
 
+        String code = findFreeCode(kind);
         String passwordHash = rules.password() == null ? null : passwords.hash(rules.password());
 
         SharedItemEntity item = save(
                 new SharedItemEntity(accountId, kind, code, name, rules.expiresAt(), passwordHash, rules.maxOpens()));
 
-        return new SharedItem(item.getId(), path, item.getCreatedAt());
+        return describe(item);
     }
 
     @Override
@@ -97,15 +92,80 @@ class DefaultSharingService implements SharingService {
     }
 
     @Override
-    @Transactional
-    public void turnOff(UUID accountId, UUID itemId) {
-        findOwn(accountId, itemId).turnOff();
+    @Transactional(readOnly = true)
+    public SharedItemPage findPage(UUID accountId, SharedItemKind kind, UUID cursor) {
+        // One more than we show, so we know if there is another page.
+        Limit limit = Limit.of(PAGE_SIZE + 1);
+
+        List<SharedItemEntity> found = cursor == null
+                ? items.findNewest(accountId, kind, limit)
+                : items.findOlderThan(accountId, kind, cursor, limit);
+
+        String username = accounts.findUsername(accountId).orElse(null);
+        List<SharedItem> page = found.stream()
+                .limit(PAGE_SIZE)
+                .map(item -> describe(item, username))
+                .toList();
+        UUID nextCursor = found.size() > PAGE_SIZE ? page.getLast().id() : null;
+
+        return new SharedItemPage(page, nextCursor);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public SharedItem find(UUID accountId, UUID itemId) {
+        return items.findByIdAndAccountId(itemId, accountId)
+                .map(this::describe)
+                .orElseThrow(SharedItemNotFoundException::new);
+    }
+
+    @Override
+    public void checkChangeLimit(UUID accountId) {
+        limits.checkChanges(accountId);
     }
 
     @Override
     @Transactional
-    public void turnOn(UUID accountId, UUID itemId) {
-        findOwn(accountId, itemId).turnOn();
+    public SharedItem change(UUID accountId, UUID itemId, RuleChanges changes) {
+        SharedItemEntity item = findOwnAndLock(accountId, itemId);
+
+        if (changes.name() != null) {
+            rename(item, changes.name().orElse(null));
+        }
+
+        if (changes.expiresAt() != null) {
+            Instant expiresAt = changes.expiresAt().orElse(null);
+
+            RuleLimits.checkEndDate(expiresAt);
+            item.changeEndDate(expiresAt);
+        }
+
+        if (changes.password() != null) {
+            item.changePassword(changes.password().map(passwords::hash).orElse(null));
+        }
+
+        if (changes.maxOpens() != null) {
+            Integer maxOpens = changes.maxOpens().orElse(null);
+
+            RuleLimits.checkOpenLimit(maxOpens);
+            item.changeOpenLimit(maxOpens);
+        }
+
+        if (changes.turnedOff() != null) {
+            if (changes.turnedOff()) {
+                item.turnOff();
+            } else {
+                item.turnOn();
+            }
+        }
+
+        return describe(save(item));
+    }
+
+    @Override
+    @Transactional
+    public void delete(UUID accountId, UUID itemId) {
+        items.delete(findOwnAndLock(accountId, itemId));
     }
 
     @Override
@@ -120,25 +180,42 @@ class DefaultSharingService implements SharingService {
         find(itemId).unblock();
     }
 
-    private static void checkEndDate(Instant expiresAt) {
-        if (expiresAt == null) {
-            return;
+    private void rename(SharedItemEntity item, String name) {
+        if (name != null && !name.equals(item.getName())) {
+            checkNewName(item.getAccountId(), name);
         }
 
-        Instant now = Instant.now();
-        Instant first = now.plus(MIN_LIFETIME);
-        Instant last =
-                now.atOffset(ZoneOffset.UTC).plusYears(MAX_LIFETIME_IN_YEARS).toInstant();
+        item.rename(name);
+    }
 
-        if (expiresAt.isBefore(first) || expiresAt.isAfter(last)) {
-            throw new InvalidEndDateException();
+    private void checkNewName(UUID accountId, String name) {
+        // The name comes after the username in the link.
+        usernameOf(accountId);
+
+        if (items.existsByAccountIdAndName(accountId, name)) {
+            throw new ShareNameTakenException();
         }
     }
 
-    private static void checkOpenLimit(Integer maxOpens) {
-        if (maxOpens != null && (maxOpens < 1 || maxOpens > MAX_OPEN_LIMIT)) {
-            throw new InvalidOpenLimitException();
-        }
+    private SharedItem describe(SharedItemEntity item) {
+        return describe(item, item.getName() == null ? null : usernameOf(item.getAccountId()));
+    }
+
+    private static SharedItem describe(SharedItemEntity item, String username) {
+        String name = item.getName();
+        String path = name == null ? "/s/" + item.getCode() : "/s/" + username + "/" + name;
+
+        return new SharedItem(
+                item.getId(),
+                path,
+                name,
+                item.getStatus(),
+                item.getBlockReason(),
+                item.getExpiresAt(),
+                item.getPasswordHash() != null,
+                item.getMaxOpens(),
+                item.getOpenCount(),
+                item.getCreatedAt());
     }
 
     private String usernameOf(UUID accountId) {
@@ -172,25 +249,29 @@ class DefaultSharingService implements SharingService {
         return items.findById(itemId).orElseThrow(SharedItemNotFoundException::new);
     }
 
-    private SharedItemEntity findOwn(UUID accountId, UUID itemId) {
-        return items.findByIdAndAccountId(itemId, accountId).orElseThrow(SharedItemNotFoundException::new);
+    /** For changes of the owner. The lock makes sure that nobody changes an item while VeryPlace blocks it. */
+    private SharedItemEntity findOwnAndLock(UUID accountId, UUID itemId) {
+        SharedItemEntity item =
+                items.findAndLockByIdAndAccountId(itemId, accountId).orElseThrow(SharedItemNotFoundException::new);
+
+        if (item.isBlocked()) {
+            throw new SharedItemLockedException();
+        }
+
+        return item;
     }
 
     private void refuseClosedItem(SharedItemEntity item) {
-        if (item.isBlocked()) {
-            throw new SharedItemBlockedException();
-        }
-
-        if (item.isTurnedOff() || isOwnerGone(item)) {
+        if (!item.isBlocked() && isOwnerGone(item)) {
             throw new SharedItemTurnedOffException();
         }
 
-        if (item.isExpired()) {
-            throw new SharedItemExpiredException();
-        }
-
-        if (item.isUsedUp()) {
-            throw new SharedItemUsedUpException();
+        switch (item.getStatus()) {
+            case ACTIVE -> {}
+            case BLOCKED -> throw new SharedItemBlockedException();
+            case TURNED_OFF -> throw new SharedItemTurnedOffException();
+            case EXPIRED -> throw new SharedItemExpiredException();
+            case USED_UP -> throw new SharedItemUsedUpException();
         }
     }
 

@@ -37,14 +37,29 @@ public interface SharingService {
      */
     void open(UUID itemId, String password, String visitorAddress);
 
-    /** Stops the item at once. The owner can turn it on again. */
-    void turnOff(UUID accountId, UUID itemId);
-
     /** Says what a visitor needs before {@link #open}. Refuses a closed item, and counts nothing. */
     OpenRules look(UUID itemId);
 
-    /** The other rules still count, so an expired item stays closed. */
-    void turnOn(UUID accountId, UUID itemId);
+    /**
+     * Everything of one kind that the user shares, 20 at a time. The newest is first.
+     *
+     * @param cursor the last item of the page before, or {@code null} for the first page
+     */
+    SharedItemPage findPage(UUID accountId, SharedItemKind kind, UUID cursor);
+
+    SharedItem find(UUID accountId, UUID itemId);
+
+    /** Stops someone who changes too much. Call it before every {@link #change}, and before a transaction starts. */
+    void checkChangeLimit(UUID accountId);
+
+    /** Changes the rules of the owner. Refuses an item that VeryPlace blocked. */
+    SharedItem change(UUID accountId, UUID itemId, RuleChanges changes);
+
+    /**
+     * Deletes the item for good, and its content too when that table has "ON DELETE CASCADE". Its name is free again.
+     * Refuses an item that VeryPlace blocked.
+     */
+    void delete(UUID accountId, UUID itemId);
 
     /**
      * VeryPlace stops the item at once, for example after a report. The owner cannot undo this. Only an admin may do it,

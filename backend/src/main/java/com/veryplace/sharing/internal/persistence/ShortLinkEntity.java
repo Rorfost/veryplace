@@ -27,4 +27,8 @@ public class ShortLinkEntity {
         this.sharedItemId = sharedItemId;
         this.targetUrl = targetUrl;
     }
+
+    public void changeTargetUrl(String newTargetUrl) {
+        targetUrl = newTargetUrl;
+    }
 }

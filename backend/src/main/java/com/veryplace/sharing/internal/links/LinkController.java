@@ -7,16 +7,24 @@ import com.veryplace.sharing.internal.access.InvalidEndDateException;
 import com.veryplace.sharing.internal.access.InvalidOpenLimitException;
 import com.veryplace.sharing.internal.access.NewAccountLimitException;
 import com.veryplace.sharing.internal.access.ShareNameTakenException;
+import com.veryplace.sharing.internal.access.SharedItemLockedException;
+import com.veryplace.sharing.internal.access.SharedItemNotFoundException;
 import com.veryplace.sharing.internal.access.UsernameNeededException;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -53,5 +61,61 @@ class LinkController {
         sharing.checkLimits(accountId);
 
         return links.create(accountId, request);
+    }
+
+    @Operation(summary = "Show my short links", description = "The newest is first.")
+    @GetMapping
+    LinksResponse showMyLinks(
+            @AuthenticationPrincipal UUID accountId,
+            @Parameter(description = "The \"nextCursor\" of the page before. Leave it out for the first page.")
+                    @RequestParam(required = false)
+                    UUID cursor) {
+        return links.findPage(accountId, cursor);
+    }
+
+    @Operation(summary = "Show one of my short links")
+    @ApiErrors(SharedItemNotFoundException.class)
+    @GetMapping("/{linkId}")
+    LinkResponse showLink(@AuthenticationPrincipal UUID accountId, @PathVariable UUID linkId) {
+        return links.find(accountId, linkId);
+    }
+
+    @Operation(
+            summary = "Change a short link",
+            description =
+                    "Changes only the fields that the request has. null removes the name, the end date, the password or"
+                            + " the limit. An old name stops at once, but the link with the code always works. Opens from"
+                            + " before still count for a new limit. With turnedOff, the link stops or starts again. A"
+                            + " link that VeryPlace blocked cannot be changed.")
+    @ApiErrors({
+        SharedItemNotFoundException.class,
+        SharedItemLockedException.class,
+        InvalidLinkTargetException.class,
+        LinkTargetTooLongException.class,
+        LinkTargetOnVeryplaceException.class,
+        InvalidEndDateException.class,
+        InvalidOpenLimitException.class,
+        ShareNameTakenException.class,
+        UsernameNeededException.class,
+        TooManyRequestsException.class
+    })
+    @PatchMapping("/{linkId}")
+    LinkResponse changeLink(
+            @AuthenticationPrincipal UUID accountId,
+            @PathVariable UUID linkId,
+            @Valid @RequestBody UpdateLinkRequest request) {
+        sharing.checkChangeLimit(accountId);
+
+        return links.update(accountId, linkId, request);
+    }
+
+    @Operation(
+            summary = "Delete a short link",
+            description = "Nobody can undo this. A link that VeryPlace blocked cannot be deleted.")
+    @ApiErrors({SharedItemNotFoundException.class, SharedItemLockedException.class})
+    @DeleteMapping("/{linkId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteLink(@AuthenticationPrincipal UUID accountId, @PathVariable UUID linkId) {
+        links.delete(accountId, linkId);
     }
 }

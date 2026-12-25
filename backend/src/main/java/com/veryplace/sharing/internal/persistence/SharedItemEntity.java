@@ -2,6 +2,7 @@ package com.veryplace.sharing.internal.persistence;
 
 import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.SharedItemKind;
+import com.veryplace.sharing.SharedItemStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -96,16 +97,45 @@ public class SharedItemEntity {
         return blockedAt != null;
     }
 
-    public boolean isTurnedOff() {
-        return turnedOffAt != null;
+    /** When several things stop the item, the first one counts. */
+    public SharedItemStatus getStatus() {
+        if (isBlocked()) {
+            return SharedItemStatus.BLOCKED;
+        }
+
+        if (turnedOffAt != null) {
+            return SharedItemStatus.TURNED_OFF;
+        }
+
+        if (expiresAt != null && !Instant.now().isBefore(expiresAt)) {
+            return SharedItemStatus.EXPIRED;
+        }
+
+        if (maxOpens != null && openCount >= maxOpens) {
+            return SharedItemStatus.USED_UP;
+        }
+
+        return SharedItemStatus.ACTIVE;
     }
 
-    public boolean isExpired() {
-        return expiresAt != null && !Instant.now().isBefore(expiresAt);
+    /** @param newName {@code null} removes the name, so only the code is left */
+    public void rename(String newName) {
+        name = newName;
     }
 
-    public boolean isUsedUp() {
-        return maxOpens != null && openCount >= maxOpens;
+    /** @param newEndDate {@code null} when the item has no end */
+    public void changeEndDate(Instant newEndDate) {
+        expiresAt = newEndDate;
+    }
+
+    /** @param newPasswordHash {@code null} when everyone can open the item */
+    public void changePassword(String newPasswordHash) {
+        passwordHash = newPasswordHash;
+    }
+
+    /** @param newLimit {@code null} when there is no limit */
+    public void changeOpenLimit(Integer newLimit) {
+        maxOpens = newLimit;
     }
 
     public void block(BlockReason reason) {

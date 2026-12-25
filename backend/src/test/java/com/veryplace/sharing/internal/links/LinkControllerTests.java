@@ -90,10 +90,12 @@ class LinkControllerTests {
     void createsALinkForTheUserWhoIsLoggedIn() throws Exception {
         create(asha, WEBSITE)
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.length()").value(7))
+                .andExpect(jsonPath("$.length()").value(11))
                 .andExpect(jsonPath("$.id").value(notNullValue()))
                 .andExpect(jsonPath("$.shortUrl").value(matchesPattern("http://localhost:3000/s/[2-9b-z]{8}")))
                 .andExpect(jsonPath("$.targetUrl").value(WEBSITE))
+                .andExpect(jsonPath("$.status").value("ACTIVE"))
+                .andExpect(jsonPath("$.openCount").value(0))
                 .andExpect(jsonPath("$.expiresAt").value(nullValue()))
                 .andExpect(jsonPath("$.hasPassword").value(false))
                 .andExpect(jsonPath("$.maxOpens").value(nullValue()))

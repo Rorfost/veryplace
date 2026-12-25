@@ -168,6 +168,7 @@ Records do not need Lombok. Write a constructor by hand when it does more than s
 - Every new address needs a login by default. To make one public, add the full address to `SecurityConfiguration`, never a pattern such as `/auth/**`.
 - Use the correct HTTP method: `GET` reads, `POST` creates, `PATCH` changes, `DELETE` deletes.
 - Describe every address with `@Operation`, and list its own errors in `@ApiErrors`. The API contract gets the rest from the code.
+- In a `PATCH` request, a missing field stays the same. When the user can also remove the value, use `Optional` and `@Schema(nullable = true)`: a missing field is `null` in Java, and `null` in the request is an empty `Optional`. `UpdateLinkRequest` is the example.
 - When a field of an answer can be empty, add `@Schema(nullable = true)` to it. Then TypeScript makes the frontend check for it.
 - After every change to the API, run `make api` and read the difference in `backend/openapi.json`. The other checks fail until you do.
 - Return errors in one format. See [Errors](#errors).

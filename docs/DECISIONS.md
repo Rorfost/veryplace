@@ -62,8 +62,9 @@ This file lists our important choices, in short form.
 | 48 | Own names for links | Accepted |
 | 49 | Stop spam and harmful links | Accepted |
 | 50 | How a shared link opens | Accepted |
+| 51 | What owners can change later | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 50 were made on 2026-12-25.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 51 were made on 2026-12-25.
 
 ## Accepted
 
@@ -495,12 +496,25 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** The page of a closed link has the status 200 and not 410, because Next.js starts to send a page before it knows more. A preview of a chat app counts as an open when the link has no limit. The number of opens is then a little too high, but nobody loses anything. When someone guesses a lot, the other people in the same network must wait too.
 - **Other options:** Always show a page with the address of the website first (safer, but one more click for every link). The backend sends the redirect itself (then the pages for passwords and errors would live in two places).
 
+### 51. What owners can change later
+
+- **What:** Owners see a list of their links. They can change the address of the website, the name and all rules, turn a link off and on, and delete it. Texts, secrets and files will use the same code.
+- **Why:** People make typing mistakes, also in links that they already sent. Without this, they would have to send a new link to everyone.
+- **A new address for the website:** It goes through the same checks as the first one, and works at once. The number of opens stays.
+- **A new name:** The old name stops at once, and the owner can use it for something else. The link with the code always works. So does a link with an old username.
+- **A new limit:** Opens from before still count. So a link that is used up works again only with a higher limit.
+- **Deleting is final:** Links do not go to the trash of No. 17, because "turn off" already stops a link and keeps it. The app must ask before it deletes.
+- **A blocked link cannot be changed or deleted:** The owner sees that VeryPlace blocked it, and why. Otherwise someone could remove the proof, or change the address after a report.
+- **How:** In a `PATCH` request, a missing field stays the same and `null` removes the rule. Every item has one `status`: active, turned off, expired, used up or blocked. When several things stop it, the owner sees the same one as the visitors.
+- **Limits:** Someone can share a good website and change the address later. So the check against a list of bad websites (No. 49) must also look at a link when it opens, not only when it is new. One user can change 300 things in one hour.
+- **Other options:** Never change an address (safer, but a mistake would stay forever). Keep the old name for 30 days (the owner could not use it for a new link). A trash for links (one more place to look, for something that is quick to make again).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 51. Short title
+### 52. Short title
 
 - **What:**
 - **Why:**

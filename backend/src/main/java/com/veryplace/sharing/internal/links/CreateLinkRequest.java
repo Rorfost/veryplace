@@ -2,10 +2,10 @@ package com.veryplace.sharing.internal.links;
 
 import com.veryplace.common.UserInput;
 import com.veryplace.common.ValidPassword;
+import com.veryplace.sharing.ShareName;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import java.time.Instant;
-import java.util.Locale;
 
 /**
  * @param targetUrl the page that the short link opens. {@link TargetUrls} checks it
@@ -17,9 +17,7 @@ import java.util.Locale;
 record CreateLinkRequest(
         @NotBlank String targetUrl,
 
-        @Pattern(
-                regexp = "^[a-z0-9]([a-z0-9_-]{0,48}[a-z0-9])?$",
-                message = "must have 1 to 50 letters, numbers, - or _, and start and end with a letter or number")
+        @Pattern(regexp = ShareName.FORMAT, message = ShareName.FORMAT_MESSAGE)
         String name,
 
         Instant expiresAt,
@@ -30,7 +28,7 @@ record CreateLinkRequest(
         targetUrl = UserInput.removeSpacesAround(targetUrl);
 
         if (name != null) {
-            name = UserInput.removeSpacesAround(name).toLowerCase(Locale.ROOT);
+            name = ShareName.clean(name);
         }
     }
 
