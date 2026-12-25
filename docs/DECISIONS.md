@@ -50,8 +50,9 @@ This file lists our important choices, in short form.
 | 36 | The menu of the app | Accepted |
 | 37 | Usernames | Accepted |
 | 38 | Settings belong to the account | Accepted |
+| 39 | Change the password and see the devices | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decision 39 was made on 2026-12-25.
 
 ## Accepted
 
@@ -179,7 +180,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 - **What:** We save sessions in our own database, with Spring Session. The browser holds only a random session ID in a secure cookie. By default a user must log in again after closing the browser, or after 1 day without use. At login, a user can choose to stay logged in for 30 days.
 - **Why:** We can end a session at once, for example when a phone is lost. Users stay logged in when we update the app, and more than one copy of the backend can run.
-- **How:** Spring Session stores them in the `spring_session` tables and deletes them when they expire. A session holds only the account ID, as text, so an update of Spring cannot make it unreadable.
+- **How:** Spring Session stores them in the `spring_session` tables and deletes them when they expire. A session holds only simple texts, so an update of Spring cannot make it unreadable: the account ID and the names of the browser and the system (see No. 39).
 - **Other options:** JWT, a signed token that holds the login itself (it keeps working until it expires, so we could not end it at once without extra code). Server memory (every update logs everyone out). Redis (faster, but one more service to run).
 
 ### 21. Sign-up and password rules
@@ -335,12 +336,22 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** On a new device, the first page after the login starts in the theme of the device and changes a moment later.
 - **Other options:** One JSON column for all settings (the database cannot check the values). Columns in `accounts` (login and every other feature would load them too). Only in the browser (each device starts from zero).
 
+### 39. Change the password and see the devices
+
+- **What:** In the settings, a user can change the password, see where they are logged in, and log out one device or all others.
+- **Password:** The user types the current password first. After the change, this device stays logged in with a new session, and all others are logged out. We also send an email. The link for a forgotten password (see No. 29) still logs out every device, because there we do not know who has the old password.
+- **Only Google:** A user without a password gets a link by email to choose the first one. Without it, anyone at an open laptop could add a password and come back later.
+- **Devices:** We save only three things: the name of the browser, the name of the system and the last use. We do not save the network (IP) address or a place, because a place from an IP address is often wrong, and we do not want to keep private data without a good reason.
+- **How:** The two names are in the session itself, so they go away with it and need no new table. The session ID in the cookie is a secret, so the list uses a second ID that opens nothing. A user can try to change the password 10 times in 15 minutes.
+- **Limits:** A login from before this change shows as "Unknown device" until the next login. Safari on an iPad often says that it is a Mac.
+- **Other options:** Log out this device too (safe, but annoying, and the user just typed the current password). A library that knows every browser (much more than we need). Show the IP address (most people cannot use it).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 39. Short title
+### 40. Short title
 
 - **What:**
 - **Why:**

@@ -1,6 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError } from "@/lib/api-client";
-import { ACCOUNT_KEY, SETTINGS_KEY, USERNAME_KEY } from "@/lib/query-client";
+import { withIds } from "@/lib/api-path";
+import {
+    ACCOUNT_KEY,
+    SESSIONS_KEY,
+    SETTINGS_KEY,
+    USERNAME_KEY,
+} from "@/lib/query-client";
 import { markThemeAsSaved, type Theme } from "@/lib/theme";
 import {
     type Settings,
@@ -8,6 +14,7 @@ import {
     type UsernameDetails,
 } from "./queries";
 import type {
+    ChangePasswordValues,
     ConfirmEmailValues,
     LoginValues,
     ProfileValues,
@@ -65,6 +72,53 @@ export function useResetPassword() {
             mutationFn: (values) => api.post("/auth/reset-password", values),
         },
     );
+}
+
+/** Only this device stays logged in. It gets a new session. */
+export function useChangePassword() {
+    const queryClient = useQueryClient();
+
+    return useMutation<void, ApiError, ChangePasswordValues>({
+        gcTime: FORGET_AT_ONCE,
+        mutationFn: (values) => api.patch("/accounts/me/password", values),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: SESSIONS_KEY });
+        },
+    });
+}
+
+/** Logs out one other device. Ends when the list of devices is new. */
+export function useLogOutDevice() {
+    const refreshDevices = useRefreshDevices();
+
+    return useMutation<void, ApiError, string>({
+        mutationFn: (sessionId) =>
+            api.delete(withIds("/sessions/{sessionId}", { sessionId })),
+        onSettled: refreshDevices,
+    });
+}
+
+/** Logs out all other devices. Ends when the list of devices is new. */
+export function useLogOutOtherDevices() {
+    const refreshDevices = useRefreshDevices();
+
+    return useMutation<void, ApiError>({
+        mutationFn: () => api.delete("/sessions/others"),
+        onSettled: refreshDevices,
+    });
+}
+
+function useRefreshDevices() {
+    const queryClient = useQueryClient();
+
+    return (_: unknown, error: ApiError | null) => {
+        const refreshed = queryClient.invalidateQueries({
+            queryKey: SESSIONS_KEY,
+        });
+
+        // Without internet the list needs seconds to fail, and the message must not wait for it.
+        return error ? undefined : refreshed;
+    };
 }
 
 /** Changes the account of the user who is logged in. The whole app shows the new name at once. */

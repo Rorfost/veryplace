@@ -1,0 +1,55 @@
+package com.veryplace.common.internal.security;
+
+import java.util.Arrays;
+
+/**
+ * The names of a browser and its system, such as "Chrome" and "Windows". A name is null when we do not know it.
+ *
+ * <p>This is only for the list of devices. Anyone can send a wrong text, so never use it for a decision.
+ */
+record Browser(String name, String system) {
+
+    // The order counts, because browsers also name others. Edge says "Chrome" and "Safari" too.
+    private static final Mark[] BROWSERS = {
+        new Mark("Edge", "Edg/", "EdgA/", "EdgiOS/"),
+        new Mark("Opera", "OPR/", "OPT/"),
+        new Mark("Samsung Internet", "SamsungBrowser/"),
+        new Mark("Firefox", "Firefox/", "FxiOS/"),
+        new Mark("Chrome", "Chrome/", "CriOS/"),
+        new Mark("Safari", "Safari/")
+    };
+
+    // An iPhone also says "Mac OS X", and Android says "Linux".
+    private static final Mark[] SYSTEMS = {
+        new Mark("iPhone", "iPhone"),
+        new Mark("iPad", "iPad"),
+        new Mark("Android", "Android"),
+        new Mark("Windows", "Windows"),
+        new Mark("Mac", "Mac OS X"),
+        new Mark("ChromeOS", "CrOS"),
+        new Mark("Linux", "Linux")
+    };
+
+    /** @param userAgent the text that a browser sends about itself. May be null */
+    static Browser from(String userAgent) {
+        String text = userAgent == null ? "" : userAgent;
+
+        return new Browser(firstName(BROWSERS, text), firstName(SYSTEMS, text));
+    }
+
+    private static String firstName(Mark[] marks, String userAgent) {
+        return Arrays.stream(marks)
+                .filter(mark -> mark.isIn(userAgent))
+                .map(Mark::name)
+                .findFirst()
+                .orElse(null);
+    }
+
+    /** What a browser or a system writes in the text, and the name that people know. */
+    private record Mark(String name, String... words) {
+
+        boolean isIn(String userAgent) {
+            return Arrays.stream(words).anyMatch(userAgent::contains);
+        }
+    }
+}

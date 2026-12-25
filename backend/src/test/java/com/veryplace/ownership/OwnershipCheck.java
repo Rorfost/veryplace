@@ -97,16 +97,26 @@ class OwnershipCheck {
                 .isBetween(200, 299);
     }
 
-    /** The item itself, or the list when nobody can open a single item. */
+    /** The item itself, or its place in the list when nobody can open a single item. */
     private String whatTheOwnerSees(PrivateItem item, String created, TestUser owner) throws Exception {
-        String readable = canRead(item.address()) ? created : withoutLastPart(created);
-        var answer = send(HttpMethod.GET, readable, null, owner);
+        boolean canReadItem = canRead(item.address());
+        var answer = send(HttpMethod.GET, canReadItem ? created : withoutLastPart(created), null, owner);
 
         assertThat(answer.getStatus())
                 .as("The owner must be able to read %s", item.address())
                 .isEqualTo(200);
 
-        return answer.getContentAsString();
+        if (canReadItem) {
+            return answer.getContentAsString();
+        }
+
+        List<Object> inTheList =
+                JsonPath.read(answer.getContentAsString(), "$..[?(@.id == '%s')]".formatted(lastPart(created)));
+        assertThat(inTheList)
+                .as("The owner must see %s in the list", item.address())
+                .hasSize(1);
+
+        return inTheList.toString();
     }
 
     private boolean canRead(String path) {

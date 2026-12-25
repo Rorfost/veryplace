@@ -60,10 +60,24 @@ class AccountControllerTests {
                         entry("id", accountId.toString()),
                         entry("name", "Asha"),
                         entry("email", email),
-                        entry("username", null));
+                        entry("username", null),
+                        entry("hasPassword", true));
     }
 
     /** The page asks for this again and again, so an old answer would show a user who already logged out. */
+    @Test
+    void saysWhenTheUserOnlyLogsInWithGoogle() throws Exception {
+        var email = newEmail();
+        var accountId = createAccount("Asha", email);
+        var session = logIn(email);
+        jdbc.sql("UPDATE accounts SET password_hash = NULL WHERE id = ?")
+                .param(accountId)
+                .update();
+
+        assertThat(JsonPath.<Boolean>read(getMe(session).body(), "$.hasPassword"))
+                .isFalse();
+    }
+
     @Test
     void letsNobodyKeepTheAnswer() throws Exception {
         var email = newEmail();
@@ -109,7 +123,8 @@ class AccountControllerTests {
                         entry("id", accountId.toString()),
                         entry("name", "Asha Rao"),
                         entry("email", email),
-                        entry("username", null));
+                        entry("username", null),
+                        entry("hasPassword", true));
         assertThat(JsonPath.<String>read(getMe(otherDevice).body(), "$.name")).isEqualTo("Asha Rao");
     }
 

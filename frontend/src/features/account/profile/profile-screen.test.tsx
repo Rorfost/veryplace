@@ -20,6 +20,7 @@ const asha = {
     name: "Asha",
     email: "asha@example.com",
     username: "asha",
+    hasPassword: true,
 };
 
 /** Any other part of the app that shows the name, such as the menu. */

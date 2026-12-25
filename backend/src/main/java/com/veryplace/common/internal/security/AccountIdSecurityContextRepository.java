@@ -16,7 +16,7 @@ import org.springframework.session.FindByIndexNameSessionRepository;
 /**
  * Tells Spring Security who is logged in.
  *
- * <p>The session holds only the account ID, as text. By default, Spring saves its own Java objects there. After an
+ * <p>The session holds the account ID as text. By default, Spring saves its own Java objects there. After an
  * update of Spring they may be unreadable, and every logged-in user would get an error.
  */
 class AccountIdSecurityContextRepository implements SecurityContextRepository {

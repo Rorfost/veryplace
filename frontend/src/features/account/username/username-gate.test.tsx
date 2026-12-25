@@ -17,6 +17,7 @@ const raj = {
     name: "Raj Patel",
     email: "raj@example.com",
     username: null as string | null,
+    hasPassword: true,
 };
 
 const nothingChosen = {

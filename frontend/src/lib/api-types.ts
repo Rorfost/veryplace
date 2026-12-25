@@ -28,6 +28,26 @@ export interface paths {
         patch: operations["updateMyAccount"];
         trace?: never;
     };
+    "/api/v1/accounts/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change the password
+         * @description Needs the current password. Logs out all other devices and gives this one a new session.
+         */
+        patch: operations["changeMyPassword"];
+        trace?: never;
+    };
     "/api/v1/accounts/me/settings": {
         parameters: {
             query?: never;
@@ -256,6 +276,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the devices where the user is logged in
+         * @description This device is first, then the ones that were used last.
+         */
+        get: operations["showMySessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/others": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Log out all other devices
+         * @description Only this device stays logged in. The answer is the same when there is no other device.
+         */
+        delete: operations["logOutOtherDevices"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Log out one device
+         * @description The device needs a new login for its next request.
+         */
+        delete: operations["logOutDevice"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/username-availability": {
         parameters: {
             query?: never;
@@ -282,10 +362,16 @@ export interface components {
     schemas: {
         AccountResponse: {
             email: string;
+            hasPassword: boolean;
             /** Format: uuid */
             id: string;
             name: string;
             username: string | null;
+        };
+        ChangePasswordRequest: {
+            currentPassword: string;
+            /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
+            newPassword: string;
         };
         ForgotPasswordRequest: {
             /**
@@ -313,7 +399,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "BAD_REQUEST" | "EMAIL_NOT_CONFIRMED" | "FORBIDDEN" | "INTERNAL_SERVER_ERROR" | "INVALID_RESET_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "NOT_FOUND" | "REQUEST_TOO_LARGE" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WRONG_LOGIN" | "WRONG_PASSWORD";
+            code: "BAD_REQUEST" | "EMAIL_NOT_CONFIRMED" | "FORBIDDEN" | "INTERNAL_SERVER_ERROR" | "INVALID_RESET_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "NOT_FOUND" | "NO_PASSWORD" | "REQUEST_TOO_LARGE" | "SAME_PASSWORD" | "SESSION_NOT_FOUND" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -344,6 +430,17 @@ export interface components {
             /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
             newPassword: string;
             token: string;
+        };
+        SessionResponse: {
+            /** @example Chrome */
+            browser: string | null;
+            current: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastUsedAt: string;
+            /** @example Windows */
+            system: string | null;
         };
         SettingsResponse: {
             /** @enum {string|null} */
@@ -409,6 +506,18 @@ export interface components {
                 };
             };
         };
+        /** @description NO_PASSWORD: You have no password yet. We can send you a link to choose one. */
+        NO_PASSWORD: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "NO_PASSWORD";
+                };
+            };
+        };
         /** @description REQUEST_TOO_LARGE: This request is too large. Send less at once. */
         REQUEST_TOO_LARGE: {
             headers: {
@@ -418,6 +527,18 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "REQUEST_TOO_LARGE";
+                };
+            };
+        };
+        /** @description SESSION_NOT_FOUND: This device is already logged out. */
+        SESSION_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "SESSION_NOT_FOUND";
                 };
             };
         };
@@ -529,6 +650,52 @@ export interface operations {
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["FORBIDDEN"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeMyPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     LEAKED_PASSWORD: This password was found in a data leak. Choose another one.
+             *     SAME_PASSWORD: This is already your password. Choose another one.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             *     WRONG_CURRENT_PASSWORD: This is not your current password. Try again.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "LEAKED_PASSWORD" | "SAME_PASSWORD" | "VALIDATION_FAILED" | "WRONG_CURRENT_PASSWORD";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            409: components["responses"]["NO_PASSWORD"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
@@ -1003,6 +1170,74 @@ export interface operations {
                 };
                 content?: never;
             };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showMySessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionResponse"][];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    logOutOtherDevices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    logOutDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["SESSION_NOT_FOUND"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };

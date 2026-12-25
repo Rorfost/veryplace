@@ -16,12 +16,14 @@ const asha = {
     name: "Asha",
     email: "asha@example.com",
     username: "asha",
+    hasPassword: true,
 };
 const ravi = {
     id: "2",
     name: "Ravi",
     email: "ravi@example.com",
     username: "ravi",
+    hasPassword: true,
 };
 
 const loginNeeded = {

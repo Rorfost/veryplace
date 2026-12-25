@@ -14,6 +14,7 @@ const account = {
     name: "Asha",
     email: "asha@example.com",
     username: "asha",
+    hasPassword: true,
 };
 
 beforeEach(() => void vi.mocked(findLogin).mockReset());

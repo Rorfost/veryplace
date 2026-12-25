@@ -15,6 +15,9 @@ export const USERNAME_KEY = [...ACCOUNT_KEY, "username"];
 /** What that user chose in the settings. */
 export const SETTINGS_KEY = [...ACCOUNT_KEY, "settings"];
 
+/** The devices where that user is logged in. */
+export const SESSIONS_KEY = ["sessions"];
+
 const MAX_RETRIES = 2;
 
 /** True for a lost connection or a problem on our side. Other answers would be the same again. */

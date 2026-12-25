@@ -2,6 +2,7 @@ package com.veryplace.common;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -18,8 +19,28 @@ public interface LoginSessions {
      */
     void start(UUID accountId, boolean keepLoggedIn, HttpServletRequest request, HttpServletResponse response);
 
+    /**
+     * Gives this browser a new login that lasts as long as the one before. Use it after {@link #endAll}, when the user
+     * should stay logged in here.
+     */
+    void renew(UUID accountId, HttpServletRequest request, HttpServletResponse response);
+
+    /** All logins of this account that still work. This browser is first, then the ones that were used last. */
+    List<LoginSession> findAll(UUID accountId, HttpServletRequest request);
+
     /** Logs the user out on this browser. Does nothing when nobody is logged in. */
     void end(HttpServletRequest request, HttpServletResponse response);
+
+    /**
+     * Logs the user out on one browser.
+     *
+     * @param sessionId the ID from {@link LoginSession}
+     * @return false when this account has no such login
+     */
+    boolean endOne(UUID accountId, UUID sessionId);
+
+    /** Logs the user out on all browsers, but not on this one. */
+    void endOthers(UUID accountId, HttpServletRequest request);
 
     /**
      * Logs the user out on all browsers and devices, for example after a new password.

@@ -30,7 +30,8 @@ class AccountController {
         Account account = accounts.findById(accountId).orElseThrow(AccountDeletedException::new);
         String username = profiles.findUsername(accountId).orElse(null);
 
-        return new AccountResponse(account.id(), account.name(), account.email(), username);
+        return new AccountResponse(
+                account.id(), account.name(), account.email(), username, profiles.hasPassword(accountId));
     }
 
     @Operation(

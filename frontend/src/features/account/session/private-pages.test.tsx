@@ -23,6 +23,7 @@ const asha = {
     name: "Asha",
     email: "asha@example.com",
     username: "asha",
+    hasPassword: true,
 };
 
 function backendSays(state: LoginState) {

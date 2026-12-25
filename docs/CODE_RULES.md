@@ -243,6 +243,7 @@ Never put private data, the wrong value or internal details in an error message.
 - Use Server Components by default. Add `"use client"` only when the browser must run the code.
 - Do not use `any`. Give data a real type.
 - Send every request with `api` from `src/lib/api-client.ts`, inside `useQuery` or `useMutation`. Do not call `fetch` yourself.
+- Put an ID into an address with `withIds` from `src/lib/api-path.ts`, such as `withIds("/sessions/{sessionId}", { sessionId })`.
 - Put every page that needs a login in `src/app/(app)/`. That folder checks the login. Also add the new folder to `PRIVATE_PAGES` in `src/features/account/session/page-redirect.ts`. A test fails when you forget it.
 - Add a page to the menu with one line in `src/features/shell/menu-pages.ts`, but only when the page works.
 - Do not write `<main>` in a page of `src/app/(app)/`, because the layout already has it. To reach the edge of the page, use `--page-x` and `--page-bottom` (see `AppShell`).
@@ -256,7 +257,7 @@ Never put private data, the wrong value or internal details in an error message.
 - Use the color names from `src/app/globals.css`, such as `bg-primary` or `text-muted-foreground`. Do not write color codes inside components, and do not use `dark:` for colors. The names already change with the theme.
 - Check every screen in the light and the dark theme.
 - Change the theme only with `chooseTheme` from `src/lib/theme.ts`. It works without a login, and it is saved in the account after one.
-- Use `PageHeading` for the title of a page after the login. Only the dashboard has its own large title.
+- Use `PageHeading` for the title of a page after the login. Only the dashboard has its own large title. Put each part of the settings into a `SettingsSection`.
 - Make everything that people tap at least 44 px high.
 - A page file with the name `page.dev.tsx` exists only while you develop. It is never part of the real site.
 - Handle every state: loading, empty, error, success and disabled.
@@ -272,7 +273,8 @@ Never put private data, the wrong value or internal details in an error message.
 - Check on the server that the user is allowed to do each action. Hiding a button is not enough.
 - Every new API address needs a login by default. To make one public, add it to `PUBLIC_POST_ADDRESSES` or `PUBLIC_ADDRESSES` in `SecurityConfiguration` and to the list in `OwnershipTests`, and add a test for it.
 - Every query for private data must filter by the owner. A controller gets the ID of the logged-in account with `@AuthenticationPrincipal UUID accountId`. Never take it from the request.
-- Start and end every login with `LoginSessions`. After a password change, end all logins of the account.
+- Start and end every login with `LoginSessions`. After every new password, end all logins of the account in the same transaction. Only a user who knew the old password may stay logged in on this device, with a new session (`renew`).
+- The session ID in the cookie is a secret. Never put it in an answer or a log. `LoginSession` has a second ID that opens nothing.
 - Never put passwords, keys or tokens in the code, in logs or in Git.
 - Add every new setting to `backend/.env.example` or `frontend/.env.example`, with the value for development and for production.
 - Save passwords only as a hash (a one-way code that cannot be turned back).

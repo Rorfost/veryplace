@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile, the settings and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username and saving the theme, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile, the settings and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username, saving the theme, changing the password and the list of devices, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, sessions, rate limits and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -135,14 +135,16 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `/api/v1/accounts/me` | the account of the user who is logged in. `GET` reads it and `PATCH` changes the name |
 | `/api/v1/accounts/me/username` | the username of that user. `GET` also gives a suggestion before the first choice, and `PATCH` chooses or changes it |
 | `/api/v1/accounts/me/settings` | the settings of that user. `GET` reads them and `PATCH` changes only the ones you send. Today it is only the theme |
+| `PATCH /api/v1/accounts/me/password` | changes the password of that user and logs out all other devices |
+| `/api/v1/sessions` | the devices where that user is logged in |
+| `DELETE /api/v1/sessions/{sessionId}` | logs out one device |
+| `DELETE /api/v1/sessions/others` | logs out all other devices |
 | `GET /api/v1/username-availability?username=raj` | says if a username is free |
 
 The rest is **Planned**:
 
 | Address | What it is |
 |---|---|
-| `/api/v1/sessions`, `/api/v1/sessions/{sessionId}` | the devices where the user is logged in |
-| `DELETE /api/v1/sessions/others` | logs out all other devices |
 | `/api/v1/notes`, `/tasks`, `/bookmarks`, `/files`, `/links` | the data of the user |
 
 ## Frontend
@@ -262,7 +264,7 @@ Login works with email and password, and with Google. The rest is **Planned** to
 | Topic | Rule |
 |---|---|
 | Access | Every address needs a login, unless it is in the list of public addresses |
-| Session | Saved in PostgreSQL. The browser holds only its ID, in a cookie that JavaScript cannot read. It ends when the browser closes, or after 1 day without use. A user can choose to stay logged in for 30 days |
+| Session | Saved in PostgreSQL. The browser holds only its ID, in a cookie that JavaScript cannot read. It ends when the browser closes, or after 1 day without use. A user can choose to stay logged in for 30 days. It also holds the names of the browser and the system, for the list of devices in the settings |
 | Login with Google | Two addresses with their own rules, in `account/internal/google`. It is off without the keys from Google |
 | Requests from other websites (CSRF) | Every change needs the token from the `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header |
 | Other websites that read our API (CORS) | Not allowed |

@@ -12,6 +12,7 @@ test("greets the user with the first name", () => {
                 name: "Asha Rao",
                 email: "asha@example.com",
                 username: "asha",
+                hasPassword: true,
             }}
         >
             <DashboardScreen />

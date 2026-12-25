@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUsers;
+import com.veryplace.account.internal.sessions.SessionItem;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -24,8 +25,13 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 /** Checks every address of our API, also the ones that we add later. */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class, OwnershipCheck.class
+@Import({
+    TestcontainersConfiguration.class,
+    AccountTestConfiguration.class,
+    TestUsers.class,
+    OwnershipCheck.class,
     // Add every PrivateItem here.
+    SessionItem.class
 })
 @SpringBootTest
 @AutoConfigureMockMvc

@@ -25,6 +25,7 @@ function appOn(address: string) {
                 name: "asha Rao",
                 email: "asha@example.com",
                 username: "asha",
+                hasPassword: true,
             }}
         >
             <AppShell>

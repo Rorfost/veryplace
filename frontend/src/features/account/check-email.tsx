@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/button";
 import type { ApiError } from "@/lib/api-client";
 import { FormHeading } from "./form-heading";
 import { FormError, textLink } from "./form-parts";
-import { useCountdown } from "./use-countdown";
-
-/** The backend sends at most one link per minute. */
-const SECONDS_BETWEEN_LINKS = 60;
+import {
+    SECONDS_BETWEEN_LINKS,
+    toShortTime,
+    useCountdown,
+} from "./use-countdown";
 
 type CheckEmailProps = {
     email: string;
@@ -79,8 +80,4 @@ export function CheckEmail({
             </div>
         </>
     );
-}
-
-function toShortTime(seconds: number) {
-    return seconds > 60 ? `${Math.ceil(seconds / 60)} min` : `${seconds} s`;
 }

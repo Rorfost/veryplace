@@ -1,5 +1,6 @@
 package com.veryplace.account.internal.profile;
 
+import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
 import com.veryplace.account.internal.persistence.UsernameEntity;
 import com.veryplace.account.internal.persistence.UsernameRepository;
@@ -21,6 +22,14 @@ class ProfileService {
     @Transactional(readOnly = true)
     public Optional<String> findUsername(UUID accountId) {
         return usernames.findCurrent(accountId).map(UsernameEntity::getUsername);
+    }
+
+    /** False for people who only log in with Google. */
+    @Transactional(readOnly = true)
+    public boolean hasPassword(UUID accountId) {
+        return accounts.findByIdAndDeletedAtIsNull(accountId)
+                .map(AccountEntity::getPasswordHash)
+                .isPresent();
     }
 
     /** Changes nothing when the account was deleted. */

@@ -1,16 +1,20 @@
 "use client";
 
 import { PageHeading } from "@/components/page-heading";
+import { DeviceSection } from "./device-section";
+import { PasswordSection } from "./password-section";
 import { ThemePicker } from "./theme-picker";
 
-/** What the user prefers. Who the user is, such as the name, is in the profile. */
+/** What the user prefers, and who can open the account. The name and username are in the profile. */
 export function SettingsScreen() {
     return (
         <>
             <PageHeading>Settings</PageHeading>
 
-            <div className="mt-8 md:mt-10">
+            <div className="mt-8 flex flex-col gap-14 md:mt-10 md:gap-16">
                 <ThemePicker />
+                <PasswordSection />
+                <DeviceSection />
             </div>
         </>
     );

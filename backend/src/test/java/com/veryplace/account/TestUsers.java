@@ -29,6 +29,11 @@ public class TestUsers {
 
     /** Uses the real login, so the tests also notice when the login itself gives the wrong user. */
     public TestUser createAndLogIn() throws Exception {
+        return createAndLogIn("A test");
+    }
+
+    /** @param userAgent the text that a browser sends about itself */
+    public TestUser createAndLogIn(String userAgent) throws Exception {
         var email = UUID.randomUUID() + "@example.com";
 
         var id = jdbc.sql("""
@@ -36,8 +41,18 @@ public class TestUsers {
                         VALUES (?, 'Test user', ?, now()) RETURNING id
                         """).params(email, passwordHash).query(UUID.class).single();
 
+        return logIn(id, email, userAgent);
+    }
+
+    /** The same user on one more device. */
+    public TestUser logInAgain(TestUser user, String userAgent) throws Exception {
+        return logIn(user.id(), user.email(), userAgent);
+    }
+
+    private TestUser logIn(UUID id, String email, String userAgent) throws Exception {
         var session = mvc.perform(post("/api/v1/auth/login")
                         .with(csrf())
+                        .header("User-Agent", userAgent)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"email": "%s", "password": "%s"}

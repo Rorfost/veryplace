@@ -17,6 +17,7 @@ const account = {
     name: "Asha",
     email: "asha@example.com",
     username: "asha",
+    hasPassword: true,
 };
 
 function backendAnswers(answer: () => Response | Promise<Response>) {

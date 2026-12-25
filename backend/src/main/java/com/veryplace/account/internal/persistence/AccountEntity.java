@@ -110,6 +110,11 @@ public class AccountEntity {
         connectGoogle(googleId);
     }
 
+    /** Only for a user who knows the current password. */
+    public void changePassword(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
     /**
      * Only for someone who opened a link from an email that we sent. This proves that the email is theirs, so it is
      * confirmed too.
