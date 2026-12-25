@@ -92,6 +92,32 @@ class DefaultRateLimiterTests {
     }
 
     @Test
+    void aTryThatWeGiveBackDoesNotCount() {
+        for (int i = 0; i < 10; i++) {
+            limiter.check(THREE_PER_HOUR, who);
+            limiter.giveBack(THREE_PER_HOUR, who);
+        }
+
+        useAllTries();
+        assertThat(limiter.tryOnce(THREE_PER_HOUR, who)).isFalse();
+
+        limiter.giveBack(THREE_PER_HOUR, who);
+        assertThat(limiter.tryOnce(THREE_PER_HOUR, who)).isTrue();
+    }
+
+    @Test
+    void givingBackTooOftenGivesNoExtraTries() {
+        limiter.check(THREE_PER_HOUR, who);
+
+        for (int i = 0; i < 5; i++) {
+            limiter.giveBack(THREE_PER_HOUR, who);
+        }
+
+        useAllTries();
+        assertThat(limiter.tryOnce(THREE_PER_HOUR, who)).isFalse();
+    }
+
+    @Test
     void usesChangedNumbersAtOnce() {
         useAllTries();
 

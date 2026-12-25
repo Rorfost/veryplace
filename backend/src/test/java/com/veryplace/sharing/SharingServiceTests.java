@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
@@ -40,6 +41,7 @@ class SharingServiceTests {
     private static final String NOT_FOUND = "SHARED_ITEM_NOT_FOUND";
     private static final String PASSWORD_NEEDED = "SHARE_PASSWORD_NEEDED";
     private static final String WRONG_PASSWORD = "WRONG_SHARE_PASSWORD";
+    private static final String TOO_MANY_TRIES = "TOO_MANY_REQUESTS";
     private static final String INVALID_END_DATE = "INVALID_END_DATE";
     private static final String INVALID_OPEN_LIMIT = "INVALID_OPEN_LIMIT";
     private static final String NAME_TAKEN = "SHARE_NAME_TAKEN";
@@ -224,6 +226,64 @@ class SharingServiceTests {
                 .doesNotContain(PASSWORD);
     }
 
+    // bcrypt cannot use more than 72 bytes, so a longer one is always wrong.
+    @Test
+    void aVeryLongPasswordIsOnlyWrong() {
+        assertThat(open(share(null, PASSWORD, null), "a".repeat(10_000))).isEqualTo(WRONG_PASSWORD);
+    }
+
+    // Limits for wrong passwords
+
+    @Test
+    void oneVisitorHas10WrongTriesForEachItem() {
+        var item = share(null, PASSWORD, null);
+        var otherItem = share(null, PASSWORD, null);
+
+        for (int i = 0; i < 10; i++) {
+            assertThat(openFrom("192.0.2.1", item, "wrong")).isEqualTo(WRONG_PASSWORD);
+        }
+
+        // Also the right one, because otherwise the answer would show that it is right.
+        assertThat(openFrom("192.0.2.1", item, "wrong")).isEqualTo(TOO_MANY_TRIES);
+        assertThat(openFrom("192.0.2.1", item, PASSWORD)).isEqualTo(TOO_MANY_TRIES);
+        assertThat(openCountOf(item)).isZero();
+
+        assertThat(openFrom("192.0.2.2", item, PASSWORD)).isEqualTo(OPENED);
+        assertThat(openFrom("192.0.2.1", otherItem, PASSWORD)).isEqualTo(OPENED);
+    }
+
+    @Test
+    void manyVisitorsTogetherHave100WrongTriesForOneItem() {
+        var item = share(null, PASSWORD, null);
+
+        try (var visitors = Executors.newFixedThreadPool(6)) {
+            var answers = IntStream.range(0, 100)
+                    .mapToObj(
+                            i -> CompletableFuture.supplyAsync(() -> openFrom("visitor " + i, item, "wrong"), visitors))
+                    .toList()
+                    .stream()
+                    .map(CompletableFuture::join)
+                    .toList();
+
+            assertThat(answers).containsOnly(WRONG_PASSWORD);
+        }
+
+        assertThat(openFrom("one more visitor", item, PASSWORD)).isEqualTo(TOO_MANY_TRIES);
+        assertThat(open(share(null, PASSWORD, null), PASSWORD)).isEqualTo(OPENED);
+    }
+
+    @Test
+    void onlyWrongPasswordsCount() {
+        var item = share(null, PASSWORD, null);
+
+        for (int i = 0; i < 15; i++) {
+            assertThat(open(item, NO_PASSWORD)).isEqualTo(PASSWORD_NEEDED);
+            assertThat(open(item, PASSWORD)).isEqualTo(OPENED);
+        }
+
+        assertThat(openCountOf(item)).isEqualTo(15);
+    }
+
     // Limit for opens
 
     @Test
@@ -406,8 +466,12 @@ class SharingServiceTests {
 
     /** Returns {@link #OPENED}, or the code of the error that the visitor gets. */
     private String open(UUID item, String password) {
+        return openFrom("192.0.2.200", item, password);
+    }
+
+    private String openFrom(String visitorAddress, UUID item, String password) {
         try {
-            sharing.open(item, password);
+            sharing.open(item, password, visitorAddress);
 
             return OPENED;
         } catch (ApiException error) {

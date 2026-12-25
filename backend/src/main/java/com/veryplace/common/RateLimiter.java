@@ -17,4 +17,7 @@ public interface RateLimiter {
 
     /** Counts one try and returns false when there are no tries left. Use it when the user should not see an error. */
     boolean tryOnce(RateLimit limit, String who);
+
+    /** Takes back one counted try. Use it when only failed tries should count, such as wrong passwords. */
+    void giveBack(RateLimit limit, String who);
 }

@@ -10,6 +10,7 @@ import java.util.UUID;
  * @param shortUrl the address that people share
  * @param targetUrl the page that it opens
  * @param expiresAt when it stops working. Empty when it has no end
+ * @param hasPassword true when people need a password to open it
  * @param maxOpens how often it can be opened. Empty when there is no limit
  */
 record LinkResponse(
@@ -17,5 +18,6 @@ record LinkResponse(
         String shortUrl,
         String targetUrl,
         @Schema(nullable = true) Instant expiresAt,
+        boolean hasPassword,
         @Schema(nullable = true) Integer maxOpens,
         Instant createdAt) {}

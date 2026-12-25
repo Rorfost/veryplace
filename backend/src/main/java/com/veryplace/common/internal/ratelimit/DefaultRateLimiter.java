@@ -7,6 +7,7 @@ import com.veryplace.common.TooManyRequestsException;
 import io.github.bucket4j.BucketConfiguration;
 import io.github.bucket4j.ConsumptionProbe;
 import io.github.bucket4j.TimeMeter;
+import io.github.bucket4j.distributed.BucketProxy;
 import io.github.bucket4j.distributed.ExpirationAfterWriteStrategy;
 import io.github.bucket4j.postgresql.Bucket4jPostgreSQL;
 import io.github.bucket4j.postgresql.PostgreSQLSelectForUpdateBasedProxyManager;
@@ -53,6 +54,12 @@ class DefaultRateLimiter implements RateLimiter {
         return countOneTry(limit, who).isConsumed();
     }
 
+    @Override
+    public void giveBack(RateLimit limit, String who) {
+        // Never more than a full bucket.
+        bucketOf(limit, who).addTokens(1);
+    }
+
     /** Runs in every copy of the backend. They skip the rows that another copy is already deleting. */
     @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
     void deleteOldRows() {
@@ -64,6 +71,10 @@ class DefaultRateLimiter implements RateLimiter {
     }
 
     private ConsumptionProbe countOneTry(RateLimit limit, String who) {
+        return bucketOf(limit, who).tryConsumeAndReturnRemaining(1);
+    }
+
+    private BucketProxy bucketOf(RateLimit limit, String who) {
         // The limit is part of the ID with its numbers, so changed numbers work at once.
         byte[] id = Sha256.hash(limit + " " + who);
 
@@ -71,6 +82,6 @@ class DefaultRateLimiter implements RateLimiter {
                 .addLimit(bandwidth -> bandwidth.capacity(limit.times()).refillGreedy(limit.times(), limit.period()))
                 .build();
 
-        return buckets.builder().build(id, () -> configuration).tryConsumeAndReturnRemaining(1);
+        return buckets.builder().build(id, () -> configuration);
     }
 }

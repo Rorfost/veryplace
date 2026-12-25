@@ -15,11 +15,9 @@ import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.util.StringUtils;
 
 @Service
 @RequiredArgsConstructor
@@ -40,7 +38,7 @@ class DefaultSharingService implements SharingService {
     private final SharedItemRepository items;
     private final ShareCodes codes;
     private final AccountService accounts;
-    private final PasswordEncoder passwordEncoder;
+    private final SharePasswords passwords;
     private final TransactionTemplate transaction;
 
     @Override
@@ -56,7 +54,7 @@ class DefaultSharingService implements SharingService {
             throw new ShareNameTakenException();
         }
 
-        String passwordHash = rules.password() == null ? null : passwordEncoder.encode(rules.password());
+        String passwordHash = rules.password() == null ? null : passwords.hash(rules.password());
 
         SharedItemEntity item = save(
                 new SharedItemEntity(accountId, kind, code, name, rules.expiresAt(), passwordHash, rules.maxOpens()));
@@ -65,11 +63,11 @@ class DefaultSharingService implements SharingService {
     }
 
     @Override
-    public void open(UUID itemId, String password) {
+    public void open(UUID itemId, String password, String visitorAddress) {
         SharedItemEntity item = find(itemId);
 
         refuseClosedItem(item);
-        checkPassword(item, password);
+        passwords.check(item, password, visitorAddress);
 
         if (!countOpen(item)) {
             // Something changed while we checked the password. Look again to tell the visitor what it was.
@@ -165,20 +163,6 @@ class DefaultSharingService implements SharingService {
     /** The account service does not find a deleted account, but finds it again after a restore. */
     private boolean isOwnerGone(SharedItemEntity item) {
         return accounts.findById(item.getAccountId()).isEmpty();
-    }
-
-    private void checkPassword(SharedItemEntity item, String password) {
-        if (item.getPasswordHash() == null) {
-            return;
-        }
-
-        if (!StringUtils.hasLength(password)) {
-            throw new SharePasswordNeededException();
-        }
-
-        if (!passwordEncoder.matches(password, item.getPasswordHash())) {
-            throw new WrongSharePasswordException();
-        }
     }
 
     /** Checks the rules once more in the database, so two people cannot both use the last open. */

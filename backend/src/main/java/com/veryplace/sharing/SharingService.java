@@ -1,5 +1,6 @@
 package com.veryplace.sharing;
 
+import com.veryplace.common.ClientAddress;
 import java.util.UUID;
 
 /**
@@ -26,8 +27,9 @@ public interface SharingService {
      * <p>Checking a password is slow, so call it before a transaction starts.
      *
      * @param password what the visitor typed, or {@code null}
+     * @param visitorAddress the network address from {@link ClientAddress}, to stop someone who guesses passwords
      */
-    void open(UUID itemId, String password);
+    void open(UUID itemId, String password, String visitorAddress);
 
     /** Stops the item at once. The owner can turn it on again. */
     void turnOff(UUID accountId, UUID itemId);

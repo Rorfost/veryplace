@@ -122,7 +122,7 @@ A shared item is something that a user shares: a link, a text, a secret or a fil
 | `open` | checks all rules and counts one open. Call it before you show any part of the content |
 | `turnOff`, `turnOn` | only for the owner |
 
-`share` refuses an end date that is less than 1 minute or more than 10 years away, with 400 `INVALID_END_DATE`. It refuses a limit for opens below 1 or above 1,000,000 with 400 `INVALID_OPEN_LIMIT`. Without them, the item has no end and no limit.
+`share` refuses an end date that is less than 1 minute or more than 10 years away, with 400 `INVALID_END_DATE`. It refuses a limit for opens below 1 or above 1,000,000 with 400 `INVALID_OPEN_LIMIT`. Without them, the item has no end and no limit. Check a new password with `@ValidPassword` before.
 
 `open` checks the rules in this order. The visitor gets the first error that fits:
 
@@ -133,6 +133,7 @@ A shared item is something that a user shares: a link, a text, a secret or a fil
 | Its end date is not over | 410 `SHARED_ITEM_EXPIRED` |
 | It has an open left | 410 `SHARED_ITEM_USED_UP` |
 | The visitor sent a password, if it needs one | 403 `SHARE_PASSWORD_NEEDED` |
+| Not too many wrong passwords before: 10 in 15 minutes for one visitor, 100 in one hour for one item | 429 `TOO_MANY_REQUESTS` |
 | The password is right | 400 `WRONG_SHARE_PASSWORD` |
 
 At the end, one step in the database checks the rules again and counts the open. So only one of two people can use the last open at the same moment.
@@ -314,7 +315,7 @@ Login works with email and password, and with Google. The rest is **Planned** to
 | Headers | No caching, no showing in frames, no guessing of file types |
 | Too many requests | Each module sets its own limits with `RateLimiter`. The numbers are in PostgreSQL, so all copies of the backend share them |
 | Large requests | JSON can have up to 1 MB |
-| Shared items | End date, password, limit for opens and "turned off" work inside the backend. A new link can have an end date and a limit. There is no address to open something yet, and no limit for wrong passwords |
+| Shared items | End date, password, limit for opens and "turned off" work inside the backend, with limits for wrong passwords. A new link can have an end date, a password and a limit. There is no address yet to open something or to turn it off |
 | Security history | Logins and changes such as a new password are saved for 90 days, for the owner of the account. No IP address and no wrong logins |
 | Scripts on our pages | Only our own scripts run, and pages load nothing from other websites (`frontend/src/proxy.ts`) |
 | Address of the user | The address of the connection. Behind a host, `FORWARD_HEADERS_STRATEGY=native` reads it from the proxy |

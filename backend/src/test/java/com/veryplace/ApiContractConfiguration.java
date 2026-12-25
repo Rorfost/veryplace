@@ -2,10 +2,10 @@ package com.veryplace;
 
 import com.veryplace.account.internal.shared.ValidEmail;
 import com.veryplace.account.internal.shared.ValidName;
-import com.veryplace.account.internal.shared.ValidPassword;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.ApiException;
 import com.veryplace.common.TooManyRequestsException;
+import com.veryplace.common.ValidPassword;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
@@ -95,16 +95,30 @@ class ApiContractConfiguration {
                 schema.example("asha@example.com");
             }
 
-            if (rules.contains(ValidPassword.class)) {
+            ValidPassword password = findPasswordRule(type.getCtxAnnotations());
+
+            if (password != null) {
                 schema.minLength(ValidPassword.MIN_CHARACTERS)
                         .maxLength(ValidPassword.MAX_BYTES)
                         .description(
                                 "The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3.");
-                type.getParent().addRequiredItem(type.getPropertyName());
+
+                if (!password.optional()) {
+                    type.getParent().addRequiredItem(type.getPropertyName());
+                }
             }
 
             return schema;
         };
+    }
+
+    private static ValidPassword findPasswordRule(Annotation[] annotations) {
+        return Stream.ofNullable(annotations)
+                .flatMap(Stream::of)
+                .filter(ValidPassword.class::isInstance)
+                .map(ValidPassword.class::cast)
+                .findFirst()
+                .orElse(null);
     }
 
     @Bean

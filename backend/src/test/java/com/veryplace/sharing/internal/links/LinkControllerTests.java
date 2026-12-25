@@ -1,13 +1,18 @@
 package com.veryplace.sharing.internal.links;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -16,6 +21,8 @@ import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
+import com.veryplace.common.ApiException;
+import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.internal.persistence.ShortLinkRepository;
 import java.time.Duration;
 import java.time.Instant;
@@ -26,10 +33,13 @@ import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -42,6 +52,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
 @SpringBootTest
 @AutoConfigureMockMvc
+@ExtendWith(OutputCaptureExtension.class)
 class LinkControllerTests {
 
     private static final String WEBSITE = "https://example.com/goa-trip?day=2";
@@ -56,6 +67,9 @@ class LinkControllerTests {
 
     @Autowired
     TestUsers users;
+
+    @Autowired
+    SharingService sharing;
 
     @Autowired
     JdbcClient jdbc;
@@ -76,11 +90,12 @@ class LinkControllerTests {
     void createsALinkForTheUserWhoIsLoggedIn() throws Exception {
         create(asha, WEBSITE)
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.length()").value(6))
+                .andExpect(jsonPath("$.length()").value(7))
                 .andExpect(jsonPath("$.id").value(notNullValue()))
                 .andExpect(jsonPath("$.shortUrl").value(matchesPattern("http://localhost:3000/s/[2-9b-z]{8}")))
                 .andExpect(jsonPath("$.targetUrl").value(WEBSITE))
                 .andExpect(jsonPath("$.expiresAt").value(nullValue()))
+                .andExpect(jsonPath("$.hasPassword").value(false))
                 .andExpect(jsonPath("$.maxOpens").value(nullValue()))
                 .andExpect(jsonPath("$.createdAt").value(matchesPattern(".+Z")));
 
@@ -259,6 +274,55 @@ class LinkControllerTests {
     }
 
     @Test
+    void createsALinkWithAPasswordThatNobodyCanRead(CapturedOutput output) throws Exception {
+        createWithPassword(asha, "goa2026")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.hasPassword").value(true))
+                .andExpect(content().string(not(containsString("goa2026"))));
+
+        assertThat(linksOf(asha))
+                .singleElement()
+                .satisfies(link -> assertThat((String) link.get("password_hash"))
+                        .startsWith("{bcrypt}")
+                        .doesNotContain("goa2026"));
+
+        assertThat(output).doesNotContain("goa2026");
+    }
+
+    @Test
+    void savesThePasswordExactlyAsTyped() throws Exception {
+        createWithPassword(asha, " गोवा 26 ").andExpect(status().isCreated());
+
+        var link = (UUID) linksOf(asha).getFirst().get("id");
+
+        assertThatExceptionOfType(ApiException.class).isThrownBy(() -> sharing.open(link, "गोवा 26", "192.0.2.1"));
+        assertThatNoException().isThrownBy(() -> sharing.open(link, " गोवा 26 ", "192.0.2.1"));
+    }
+
+    @Test
+    void refusesAPasswordThatIsTooShortOrTooLong() throws Exception {
+        // One Hindi letter needs 3 bytes, so 25 of them are more than 72 bytes.
+        var messages = Map.of(
+                "",
+                "must have at least 6 characters",
+                "12345",
+                "must have at least 6 characters",
+                "a".repeat(73),
+                "is too long",
+                "क".repeat(25),
+                "is too long");
+
+        for (var password : messages.keySet()) {
+            assertRefused(createWithPassword(asha, password), "VALIDATION_FAILED")
+                    .andExpect(jsonPath("$.errors.length()").value(1))
+                    .andExpect(jsonPath("$.errors[0].field").value("password"))
+                    .andExpect(jsonPath("$.errors[0].message").value(messages.get(password)));
+        }
+
+        assertThat(linksOf(asha)).isEmpty();
+    }
+
+    @Test
     void refusesAnAddressThatIsNotAWebsite() throws Exception {
         assertRefused(create(asha, "javascript:alert(1)"), "INVALID_LINK_TARGET");
         assertRefused(create(asha, "https://example.com/" + "a".repeat(2048)), "LINK_TARGET_TOO_LONG");
@@ -324,6 +388,10 @@ class LinkControllerTests {
 
     private ResultActions createUntil(TestUser user, String expiresAt) throws Exception {
         return send(user, json.writeValueAsString(Map.of("targetUrl", WEBSITE, "expiresAt", expiresAt)));
+    }
+
+    private ResultActions createWithPassword(TestUser user, String password) throws Exception {
+        return send(user, json.writeValueAsString(Map.of("targetUrl", WEBSITE, "password", password)));
     }
 
     private ResultActions createWithLimit(TestUser user, String maxOpens) throws Exception {

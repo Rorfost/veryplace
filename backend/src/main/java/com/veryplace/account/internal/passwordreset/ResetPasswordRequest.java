@@ -1,6 +1,6 @@
 package com.veryplace.account.internal.passwordreset;
 
-import com.veryplace.account.internal.shared.ValidPassword;
+import com.veryplace.common.ValidPassword;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 

@@ -415,7 +415,7 @@ export interface paths {
         put?: never;
         /**
          * Create a short link
-         * @description Accepts only public websites, and adds https:// when it is missing. The same address twice gives two links. With a name, the link is /s/username/name. The name must be new only among the links of this user. The link stops working at expiresAt, between 1 minute and 10 years from now, or after maxOpens opens, between 1 and 1,000,000. Without them, it has no end and no limit.
+         * @description Accepts only public websites, and adds https:// when it is missing. The same address twice gives two links. With a name, the link is /s/username/name. The name must be new only among the links of this user. The link stops working at expiresAt, between 1 minute and 10 years from now, or after maxOpens opens, between 1 and 1,000,000. Without them, it has no end and no limit. The answer never contains the password.
          */
         post: operations["createLink"];
         delete?: never;
@@ -538,6 +538,8 @@ export interface components {
             /** Format: int32 */
             maxOpens?: number;
             name?: string;
+            /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
+            password?: string;
             targetUrl: string;
         };
         DeleteAccountRequest: {
@@ -572,6 +574,7 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             expiresAt: string | null;
+            hasPassword: boolean;
             /** Format: uuid */
             id: string;
             /** Format: int32 */

@@ -38,7 +38,7 @@ class LinkController {
                             + " links. With a name, the link is /s/username/name. The name must be new only among the"
                             + " links of this user. The link stops working at expiresAt, between 1 minute and 10 years"
                             + " from now, or after maxOpens opens, between 1 and 1,000,000. Without them, it has no"
-                            + " end and no limit.")
+                            + " end and no limit. The answer never contains the password.")
     @ApiErrors({
         InvalidLinkTargetException.class,
         LinkTargetTooLongException.class,

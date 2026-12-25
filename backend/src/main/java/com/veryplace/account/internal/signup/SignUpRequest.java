@@ -2,8 +2,8 @@ package com.veryplace.account.internal.signup;
 
 import com.veryplace.account.internal.shared.ValidEmail;
 import com.veryplace.account.internal.shared.ValidName;
-import com.veryplace.account.internal.shared.ValidPassword;
 import com.veryplace.common.UserInput;
+import com.veryplace.common.ValidPassword;
 
 record SignUpRequest(
         @ValidName String name,
