@@ -1,7 +1,10 @@
 package com.veryplace.sharing.internal.persistence;
 
+import com.veryplace.sharing.SharedItemKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
@@ -33,6 +36,14 @@ public class SharedItemEntity {
     @Column(nullable = false)
     private UUID accountId;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, updatable = false)
+    private SharedItemKind kind;
+
+    /** The last part of the public link. It never changes, because people keep old links. */
+    @Column(nullable = false, updatable = false)
+    private String code;
+
     /** Empty when the item has no end date. */
     private Instant expiresAt;
 
@@ -51,8 +62,17 @@ public class SharedItemEntity {
     @Column(nullable = false)
     private Instant createdAt;
 
-    public SharedItemEntity(UUID accountId, Instant expiresAt, String passwordHash, Integer maxOpens) {
+    public SharedItemEntity(
+            UUID accountId,
+            SharedItemKind kind,
+            String code,
+            Instant expiresAt,
+            String passwordHash,
+            Integer maxOpens) {
+
         this.accountId = accountId;
+        this.kind = kind;
+        this.code = code;
         this.expiresAt = expiresAt;
         this.passwordHash = passwordHash;
         this.maxOpens = maxOpens;

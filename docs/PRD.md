@@ -53,7 +53,7 @@ A user can share four things: a **short link**, a **text**, a **secret** or a **
 
 | Control | What it does |
 |---|---|
-| Custom name | Choose the end of the link, such as `/my-trip` |
+| Custom name | Choose the end of the link, such as `my-trip` |
 | Expiry | The link stops working after a set time |
 | Password | People need a password to open it |
 | Open limit | Only the first few opens work |

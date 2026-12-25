@@ -2,11 +2,14 @@ package com.veryplace.sharing.internal.access;
 
 import com.veryplace.account.AccountService;
 import com.veryplace.sharing.AccessRules;
+import com.veryplace.sharing.SharedItem;
+import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.internal.persistence.SharedItemEntity;
 import com.veryplace.sharing.internal.persistence.SharedItemRepository;
 import java.time.Instant;
 import java.util.UUID;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -18,18 +21,24 @@ import org.springframework.util.StringUtils;
 @RequiredArgsConstructor
 class DefaultSharingService implements SharingService {
 
+    private static final int MAX_CODE_TRIES = 10;
+
     private final SharedItemRepository items;
+    private final ShareCodes codes;
     private final AccountService accounts;
     private final PasswordEncoder passwordEncoder;
     private final TransactionTemplate transaction;
 
     @Override
     @Transactional
-    public UUID share(UUID accountId, AccessRules rules) {
+    public SharedItem share(UUID accountId, SharedItemKind kind, AccessRules rules) {
         String passwordHash = rules.password() == null ? null : passwordEncoder.encode(rules.password());
+        String code = findFreeCode(kind);
 
-        return items.save(new SharedItemEntity(accountId, rules.expiresAt(), passwordHash, rules.maxOpens()))
-                .getId();
+        SharedItemEntity item = items.save(
+                new SharedItemEntity(accountId, kind, code, rules.expiresAt(), passwordHash, rules.maxOpens()));
+
+        return new SharedItem(item.getId(), item.getCode());
     }
 
     @Override
@@ -58,6 +67,15 @@ class DefaultSharingService implements SharingService {
     @Transactional
     public void turnOn(UUID accountId, UUID itemId) {
         findOwn(accountId, itemId).turnOn();
+    }
+
+    // Two items can still get the same code at the same moment. Then the database refuses the second one.
+    private String findFreeCode(SharedItemKind kind) {
+        return Stream.generate(() -> codes.next(kind.getCodeLength()))
+                .limit(MAX_CODE_TRIES)
+                .filter(code -> !items.existsByCode(code))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Found no free code for a new " + kind));
     }
 
     private SharedItemEntity find(UUID itemId) {

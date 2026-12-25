@@ -57,8 +57,9 @@ This file lists our important choices, in short form.
 | 43 | Delete and restore an account | Accepted |
 | 44 | New brand: a fan of four leaves | Accepted |
 | 45 | One set of rules for everything that is shared | Accepted |
+| 46 | Short random codes for links | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 45 were made on 2026-12-25.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 46 were made on 2026-12-25.
 
 ## Accepted
 
@@ -427,12 +428,23 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** If our server stops in the short time between the count and the answer, the visitor loses this open. For a secret, this is the safe side, because nobody can ever see it twice.
 - **Other options:** The same columns in every table (every rule and every count would exist four times). Lock the row while we check the password (this check is slow on purpose, so all other visitors would wait).
 
+### 46. Short random codes for links
+
+- **What:** Everything that a user shares gets a random code, such as `k7m2xq9r`. The public link is `/s/` and this code. A short link has 8 characters.
+- **Why:** People send these links in chats, print them and read them aloud, so they must be short. But nobody should find the links of other people by trying codes in order.
+- **How:** Each character comes from a secure random generator. We use 28 characters: small letters and numbers without 0, 1 and l, because they look like other characters, and without vowels, so a code almost never spells a word. This gives about 378 billion codes. With one million links, about one of 378,000 guesses finds a link.
+- **Never the same code twice:** We look first and try another code if it is taken. The database also refuses a used code, so a new link can never replace an old one.
+- **The code never changes:** It also works when the link gets an own name later.
+- **Limits:** A code is not a password. A short link can be found by luck, so a user with private content needs a password too. Each new kind chooses its own length, and secrets and files must use longer codes.
+- **Only websites:** The database saves only addresses that start with `http://` or `https://`, up to 2,048 characters. So a link can never run code with something like `javascript:`.
+- **Other options:** Numbers that count up (short, but everybody can read all links and see how many we have). A hash of the address (two users with the same page would share one link and its rules). Capital letters too (one character less, but hard to read aloud and easy to type wrong).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 46. Short title
+### 47. Short title
 
 - **What:**
 - **Why:**

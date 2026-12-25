@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile, the settings, the page with the security activity and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username, saving the theme, changing the password, changing the email, the list of devices, the security history, deleting and restoring an account, the `sharing` module with the access rules (nothing can be shared yet), the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, the security history, sessions, rate limits, shared items and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile, the settings, the page with the security activity and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username, saving the theme, changing the password, changing the email, the list of devices, the security history, deleting and restoring an account, the `sharing` module with the access rules and the codes for links (nothing can be shared yet), the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, the security history, sessions, rate limits, shared items, short links and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -46,7 +46,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `email` and `common` exist today. In `account`, the settings hold only the theme. In `sharing`, there are only the access rules. `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `email` and `common` exist today. In `account`, the settings hold only the theme. In `sharing`, there are only the access rules, the codes and the table for short links. `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -118,7 +118,7 @@ A shared item is something that a user shares: a link, a text, a secret or a fil
 
 | Method | What it does |
 |---|---|
-| `share` | saves the rules and gives back an ID. The content keeps this ID |
+| `share` | saves the rules and gives back an ID and a code. The content keeps the ID, and the code is for the link |
 | `open` | checks all rules and counts one open. Call it before you show any part of the content |
 | `turnOff`, `turnOn` | only for the owner |
 
@@ -134,6 +134,8 @@ A shared item is something that a user shares: a link, a text, a secret or a fil
 | The password is right | 400 `WRONG_SHARE_PASSWORD` |
 
 At the end, one step in the database checks the rules again and counts the open. So only one of two people can use the last open at the same moment.
+
+Each item has a random code for its link, such as `k7m2xq9r`. The code never changes. `SharedItemKind` lists what a user can share, and how long the code of each kind is. Today there is only `LINK`, and its content is in the table `short_links`.
 
 ### API Addresses
 

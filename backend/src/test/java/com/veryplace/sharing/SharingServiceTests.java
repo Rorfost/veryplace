@@ -68,6 +68,23 @@ class SharingServiceTests {
         assertThat(open(UUID.randomUUID(), NO_PASSWORD)).isEqualTo(NOT_FOUND);
     }
 
+    @Test
+    void givesEachItemItsOwnCode() {
+        var noRules = new AccessRules(null, NO_PASSWORD, null);
+
+        var first = sharing.share(owner, SharedItemKind.LINK, noRules);
+        var second = sharing.share(owner, SharedItemKind.LINK, noRules);
+
+        assertThat(first.code()).hasSize(8).isNotEqualTo(second.code());
+
+        assertThat(jdbc.sql("SELECT kind, code FROM shared_items WHERE id = ?")
+                        .param(first.id())
+                        .query()
+                        .singleRow())
+                .containsEntry("kind", "LINK")
+                .containsEntry("code", first.code());
+    }
+
     // End date
 
     @Test
@@ -253,7 +270,8 @@ class SharingServiceTests {
     private UUID share(Duration lifetime, String password, Integer maxOpens) {
         var expiresAt = lifetime == null ? null : Instant.now().plus(lifetime);
 
-        return sharing.share(owner, new AccessRules(expiresAt, password, maxOpens));
+        return sharing.share(owner, SharedItemKind.LINK, new AccessRules(expiresAt, password, maxOpens))
+                .id();
     }
 
     /** Returns {@link #OPENED}, or the code of the error that the visitor gets. */

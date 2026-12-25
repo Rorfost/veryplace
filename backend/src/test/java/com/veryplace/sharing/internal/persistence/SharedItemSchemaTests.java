@@ -8,11 +8,13 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 class SharedItemSchemaTests {
 
     private static final UUID OWNER = UUID.randomUUID();
+    private static final String CODE = "k7m2xq9r";
     private static final OffsetDateTime TOMORROW = OffsetDateTime.now().plusDays(1);
 
     @Autowired
@@ -29,7 +32,7 @@ class SharedItemSchemaTests {
 
     @Test
     void acceptsAnItemWithoutRules() {
-        var id = insert(OWNER, null, null, 0);
+        var id = insert(null, null, 0);
 
         assertThat(jdbc.sql("SELECT open_count FROM shared_items WHERE id = ?")
                         .param(id)
@@ -40,42 +43,71 @@ class SharedItemSchemaTests {
 
     @Test
     void acceptsAnItemWithRules() {
-        assertThat(insert(OWNER, TOMORROW, 1, 0)).isNotNull();
-    }
-
-    @Test
-    void refusesAnItemWithoutAnOwner() {
-        assertRefused(null, null, null, 0);
+        assertThat(insert(TOMORROW, 1, 0)).isNotNull();
     }
 
     @Test
     void refusesAnEndDateInThePast() {
-        assertRefused(OWNER, OffsetDateTime.now().minusMinutes(1), null, 0);
+        assertRefused(OffsetDateTime.now().minusMinutes(1), null, 0);
     }
 
     @ParameterizedTest
     @ValueSource(ints = {0, -1})
     void refusesAnItemThatNobodyCouldOpen(int maxOpens) {
-        assertRefused(OWNER, null, maxOpens, 0);
+        assertRefused(null, maxOpens, 0);
     }
 
     @Test
     void refusesANegativeCount() {
-        assertRefused(OWNER, null, null, -1);
+        assertRefused(null, null, -1);
     }
 
-    private void assertRefused(UUID accountId, OffsetDateTime expiresAt, Integer maxOpens, long openCount) {
-        assertThatThrownBy(() -> insert(accountId, expiresAt, maxOpens, openCount))
+    @Test
+    void refusesAnItemWithoutAnOwner() {
+        assertRefused(null, "LINK", CODE);
+    }
+
+    @Test
+    void refusesAnItemWithoutAKind() {
+        assertRefused(OWNER, null, CODE);
+    }
+
+    @Test
+    void refusesACodeThatIsUsed() {
+        insert(OWNER, "LINK", CODE);
+
+        assertThatThrownBy(() -> insert(OWNER, "LINK", CODE)).isInstanceOf(DuplicateKeyException.class);
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", "k7m2xq9", "K7M2XQ9R", "k7m2xq9a", "k7m2xq90", "k7m2xq9l", "k7m2-q9r", "k7m2xq9r\n"})
+    void refusesAWrongCode(String code) {
+        assertRefused(OWNER, "LINK", code);
+    }
+
+    private void assertRefused(OffsetDateTime expiresAt, Integer maxOpens, long openCount) {
+        assertThatThrownBy(() -> insert(expiresAt, maxOpens, openCount))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
-    private UUID insert(UUID accountId, OffsetDateTime expiresAt, Integer maxOpens, long openCount) {
+    private void assertRefused(UUID accountId, String kind, String code) {
+        assertThatThrownBy(() -> insert(accountId, kind, code)).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    private UUID insert(OffsetDateTime expiresAt, Integer maxOpens, long openCount) {
         return jdbc.sql("""
-                        INSERT INTO shared_items (account_id, expires_at, max_opens, open_count)
-                        VALUES (?, ?, ?, ?) RETURNING id
+                        INSERT INTO shared_items (account_id, kind, code, expires_at, max_opens, open_count)
+                        VALUES (?, 'LINK', ?, ?, ?, ?) RETURNING id
                         """)
-                .params(accountId, expiresAt, maxOpens, openCount)
+                .params(OWNER, CODE, expiresAt, maxOpens, openCount)
                 .query(UUID.class)
                 .single();
+    }
+
+    private void insert(UUID accountId, String kind, String code) {
+        jdbc.sql("INSERT INTO shared_items (account_id, kind, code) VALUES (?, ?, ?)")
+                .params(accountId, kind, code)
+                .update();
     }
 }

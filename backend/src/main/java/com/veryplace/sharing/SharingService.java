@@ -12,11 +12,10 @@ import java.util.UUID;
 public interface SharingService {
 
     /**
-     * Saves the rules for something new that a user shares. Call it in the same transaction that saves the content.
-     *
-     * @return the ID of the shared item
+     * Saves the rules for something new that a user shares, and gives it a code for its link. Call it in the same
+     * transaction that saves the content.
      */
-    UUID share(UUID accountId, AccessRules rules);
+    SharedItem share(UUID accountId, SharedItemKind kind, AccessRules rules);
 
     /**
      * Checks all rules and counts one open. Call it before you show any part of the content. The visitor gets an error

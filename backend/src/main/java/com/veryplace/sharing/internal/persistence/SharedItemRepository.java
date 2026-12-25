@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UUID> {
 
+    boolean existsByCode(String code);
+
     /** Use it for everything that only the owner may do. */
     Optional<SharedItemEntity> findByIdAndAccountId(UUID id, UUID accountId);
 
