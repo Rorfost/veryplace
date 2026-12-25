@@ -6,6 +6,8 @@ import { afterEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { fakeBackend } from "@/test/fake-backend";
 import { LoginScreen } from "./login/login-screen";
+import { ProfileScreen } from "./profile/profile-screen";
+import { LoginWatcher } from "./session/login-watcher";
 import { SignUpScreen } from "./sign-up/sign-up-screen";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -16,6 +18,22 @@ const pages = [
     { name: "login", page: <LoginScreen />, button: "Log in" },
     { name: "sign-up", page: <SignUpScreen />, button: "Create account" },
 ];
+
+const asha = {
+    id: "1",
+    name: "Asha",
+    email: "asha@example.com",
+    username: "asha_k",
+    hasPassword: true,
+};
+
+const profile = (
+    <QueryProvider>
+        <LoginWatcher account={asha}>
+            <ProfileScreen />
+        </LoginWatcher>
+    </QueryProvider>
+);
 
 afterEach(() => document.body.replaceChildren());
 
@@ -62,3 +80,34 @@ test.each(pages)(
         act(() => root.unmount());
     },
 );
+
+test("profile: the name and the username are there from the start", () => {
+    showWithoutReact(profile);
+
+    expect(screen.getByLabelText("Name")).toHaveValue("Asha");
+    expect(screen.getByLabelText("Username")).toHaveValue("asha_k");
+});
+
+test("profile: what the user typed early stays, and can be saved", async () => {
+    const requests = fakeBackend(
+        { status: 200, body: {} },
+        { status: 200, body: { ...asha, name: "Asha Rao" } },
+    );
+    const container = showWithoutReact(profile);
+    const early = container.querySelector<HTMLInputElement>("[name=name]")!;
+    early.value = "Asha Rao";
+
+    const root = await act(async () => hydrateRoot(container, profile));
+    expect(early).toHaveValue("Asha Rao");
+
+    await userEvent.click(screen.getByRole("button", { name: "Save name" }));
+
+    await waitFor(() =>
+        expect(requests).toContainEqual({
+            path: "/accounts/me",
+            body: { name: "Asha Rao" },
+        }),
+    );
+
+    act(() => root.unmount());
+});

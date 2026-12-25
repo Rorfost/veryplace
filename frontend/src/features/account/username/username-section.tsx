@@ -50,6 +50,7 @@ export function UsernameSection() {
                 typed={typed}
                 check={isChanged ? check : undefined}
                 error={errors.username}
+                defaultValue={username}
                 {...form.register("username")}
             />
 

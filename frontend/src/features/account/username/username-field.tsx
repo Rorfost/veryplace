@@ -24,6 +24,8 @@ type UsernameFieldProps = UseFormRegisterReturn & {
     /** Without it, the field says nothing about the name. */
     check?: UsernameCheck;
     error?: FormFieldError;
+    /** A name that is already known. Without it, the input stays empty until React is ready. */
+    defaultValue?: string;
 };
 
 /** Says while the user types if the username is free, and what other people will see. */

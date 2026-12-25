@@ -77,7 +77,12 @@ export function ProfileScreen() {
 
                     <Field invalid={errors.name !== undefined}>
                         <FieldLabel>Name</FieldLabel>
-                        <Input autoComplete="name" {...form.register("name")} />
+                        <Input
+                            autoComplete="name"
+                            // Without it, the input stays empty until React is ready.
+                            defaultValue={account.name}
+                            {...form.register("name")}
+                        />
                         <FieldError>{errors.name?.message}</FieldError>
                     </Field>
 
