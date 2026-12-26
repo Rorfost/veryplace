@@ -43,7 +43,7 @@ class ShortLinkSchemaTests {
 
     @Test
     void savesALink() {
-        links.saveAndFlush(new ShortLinkEntity(item, WEBSITE));
+        links.saveAndFlush(new ShortLinkEntity(item, WEBSITE, null));
 
         assertThat(targetsOf(item)).containsExactly(WEBSITE);
     }

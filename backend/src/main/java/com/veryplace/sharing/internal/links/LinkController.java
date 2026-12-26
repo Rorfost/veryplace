@@ -58,6 +58,7 @@ class LinkController {
     @ApiErrors({
         InvalidLinkTargetException.class,
         LinkTargetTooLongException.class,
+        DangerousLinkTargetException.class,
         LinkTargetOnVeryplaceException.class,
         InvalidEndDateException.class,
         InvalidOpenLimitException.class,
@@ -153,6 +154,7 @@ class LinkController {
         SharedItemLockedException.class,
         InvalidLinkTargetException.class,
         LinkTargetTooLongException.class,
+        DangerousLinkTargetException.class,
         LinkTargetOnVeryplaceException.class,
         InvalidEndDateException.class,
         InvalidOpenLimitException.class,

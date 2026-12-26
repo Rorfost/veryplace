@@ -13,6 +13,7 @@ flowchart LR
     BE --> DB[(PostgreSQL)]
     BE --> PW[Leaked passwords<br>Have I Been Pwned]
     BE --> GO[Google login]
+    BE -.->|Off without a key| WR[Bad websites<br>Google Web Risk]
     BE -.->|Planned| ST[File storage<br>ImageKit]
     BE --> EM[Email<br>Gmail API]
 ```
@@ -20,7 +21,7 @@ flowchart LR
 - The **frontend** shows the screens. It gets all data from the backend API. The browser talks only to the frontend, and the frontend passes every address that starts with `/api/` on to the backend.
 - The **backend** holds all business rules and security checks.
 - **PostgreSQL** stores the data. Later it will also handle search and background jobs.
-- **Outside services** send emails, log users in with Google and tell us when a password was leaked. Later one will also store files.
+- **Outside services** send emails, log users in with Google, and tell us when a password was leaked or a website is dangerous. Later one will also store files.
 
 ## Main Ideas
 
@@ -128,6 +129,7 @@ A shared item is something that a user shares: a link, a text, a secret or a fil
 | `change` | changes the name or the rules, and turns the item off or on. Only what you send changes |
 | `delete` | deletes the item for good, together with its content |
 | `block`, `unblock` | only for an admin. The owner cannot undo a block |
+| `blockWhileDangerous` | only for the check of websites. It never touches a block that a person made |
 
 The methods for the owner answer 404 `SHARED_ITEM_NOT_FOUND` for an item of another user. `change` and `delete` refuse a blocked item with 403 `SHARED_ITEM_LOCKED`.
 
@@ -145,7 +147,7 @@ All kinds count together for these limits:
 | Rule | Error |
 |---|---|
 | The item exists | 404 `SHARED_ITEM_NOT_FOUND` |
-| VeryPlace did not block it | 410 `SHARED_ITEM_BLOCKED` |
+| VeryPlace did not block it | 410 `SHARED_ITEM_BLOCKED`, or `SHARED_ITEM_DANGEROUS` when Google warns about its website |
 | It is not turned off, and its owner still has an account | 410 `SHARED_ITEM_TURNED_OFF` |
 | Its end date is not over | 410 `SHARED_ITEM_EXPIRED` |
 | It has an open left | 410 `SHARED_ITEM_USED_UP`, or `SECRET_ALREADY_OPENED` for a secret |
@@ -227,6 +229,20 @@ The rest is **Planned**:
 | Address | What it is |
 |---|---|
 | `/api/v1/notes`, `/tasks`, `/bookmarks`, `/files` | the data of the user |
+
+### Checking Websites
+
+`WebRisk` in `sharing/internal/links` asks Google Web Risk if a website is known as dangerous. It is the only class that talks to Google about links, and it is off without a key. `WebsiteChecks` decides when to ask:
+
+| When | What happens with a dangerous website |
+|---|---|
+| Someone creates a link or changes its address | 400 `LINK_TARGET_DANGEROUS`, and nothing is saved |
+| Someone opens a link, or its owner looks at it, and the last answer is too old | The link gets the block `DANGEROUS_WEBSITE`. The next check removes it when the website is fine again |
+
+- `short_links.check_again_at` says how long an answer is good: one day for a safe website, and as long as Google says for a dangerous one.
+- Google gets the address without the parts after `?` and `#`, because they can be private.
+- We wait at most about one second. Without an answer, the link works, and the next visitor after one minute asks again. Only one of many visitors asks at the same moment.
+- Never ask Google inside a database transaction.
 
 ### Opening a Shared Link
 
@@ -376,7 +392,7 @@ We start with ImageKit and plan to move to Cloudflare R2. To make this easy:
 | Login | Email and password, or Google |
 | Private data | The backend checks the owner on every request |
 | Shared items | The backend checks expiry, password and open limit before it shows anything |
-| Bad content | Anyone can report a shared link. An admin can block it |
+| Bad content | Links to dangerous websites are found automatically. Anyone can report a shared link, and an admin can block it |
 | Too many requests | Rate limits on login, sharing and public pages |
 | Secrets | Stored in settings outside the code, never in Git |
 
@@ -392,7 +408,7 @@ Login works with email and password, and with Google. The rest is **Planned** to
 | Headers | No caching, no showing in frames, no guessing of file types |
 | Too many requests | Each module sets its own limits with `RateLimiter`. The numbers are in PostgreSQL, so all copies of the backend share them |
 | Large requests | JSON can have up to 1 MB |
-| Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. Owners can change, turn off and delete their links, and see how often people opened them. Visitors can open links, with a limit for those who guess. There is no address yet to block something |
+| Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. Owners can change, turn off and delete their links, and see how often people opened them. Visitors can open links, with a limit for those who guess. With a key, links to websites that Google knows as dangerous are refused or stopped. There is no address yet to block something by hand |
 | Security history | Logins and changes such as a new password are saved for 90 days, for the owner of the account. No IP address and no wrong logins |
 | Scripts on our pages | Only our own scripts run, and pages load nothing from other websites (`frontend/src/proxy.ts`) |
 | Address of the user | The address of the connection. Behind a host, `FORWARD_HEADERS_STRATEGY=native` reads it from the proxy |

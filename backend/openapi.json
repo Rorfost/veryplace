@@ -1401,6 +1401,7 @@
                                                         "INVALID_END_DATE",
                                                         "INVALID_LINK_TARGET",
                                                         "INVALID_OPEN_LIMIT",
+                                                        "LINK_TARGET_DANGEROUS",
                                                         "LINK_TARGET_ON_VERYPLACE",
                                                         "LINK_TARGET_TOO_LONG",
                                                         "VALIDATION_FAILED"
@@ -1412,7 +1413,7 @@
                                 }
                             }
                         },
-                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.\nINVALID_LINK_TARGET: Enter the address of a public website, such as https://example.com.\nINVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.\nLINK_TARGET_ON_VERYPLACE: This address is already on VeryPlace. Enter the address of another website.\nLINK_TARGET_TOO_LONG: This address is too long. It can have at most 2,048 characters.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.\nINVALID_LINK_TARGET: Enter the address of a public website, such as https://example.com.\nINVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.\nLINK_TARGET_DANGEROUS: This website may be dangerous, so we cannot make a short link for it.\nLINK_TARGET_ON_VERYPLACE: This address is already on VeryPlace. Enter the address of another website.\nLINK_TARGET_TOO_LONG: This address is too long. It can have at most 2,048 characters.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
                     },
                     "401": {
                         "$ref": "#/components/responses/UNAUTHORIZED"
@@ -1643,6 +1644,7 @@
                                                         "INVALID_END_DATE",
                                                         "INVALID_LINK_TARGET",
                                                         "INVALID_OPEN_LIMIT",
+                                                        "LINK_TARGET_DANGEROUS",
                                                         "LINK_TARGET_ON_VERYPLACE",
                                                         "LINK_TARGET_TOO_LONG",
                                                         "VALIDATION_FAILED",
@@ -1655,7 +1657,7 @@
                                 }
                             }
                         },
-                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.\nINVALID_LINK_TARGET: Enter the address of a public website, such as https://example.com.\nINVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.\nLINK_TARGET_ON_VERYPLACE: This address is already on VeryPlace. Enter the address of another website.\nLINK_TARGET_TOO_LONG: This address is too long. It can have at most 2,048 characters.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.\nINVALID_LINK_TARGET: Enter the address of a public website, such as https://example.com.\nINVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.\nLINK_TARGET_DANGEROUS: This website may be dangerous, so we cannot make a short link for it.\nLINK_TARGET_ON_VERYPLACE: This address is already on VeryPlace. Enter the address of another website.\nLINK_TARGET_TOO_LONG: This address is too long. It can have at most 2,048 characters.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
                     },
                     "401": {
                         "$ref": "#/components/responses/UNAUTHORIZED"
@@ -2209,6 +2211,7 @@
                                                     "enum": [
                                                         "SECRET_ALREADY_OPENED",
                                                         "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_DANGEROUS",
                                                         "SHARED_ITEM_EXPIRED",
                                                         "SHARED_ITEM_TURNED_OFF",
                                                         "SHARED_ITEM_USED_UP"
@@ -2220,7 +2223,7 @@
                                 }
                             }
                         },
-                        "description": "SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.\nSHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
+                        "description": "SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.\nSHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_DANGEROUS: This link may lead to a dangerous website.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
                     },
                     "429": {
                         "$ref": "#/components/responses/TOO_MANY_REQUESTS"
@@ -2340,6 +2343,7 @@
                                                     "enum": [
                                                         "SECRET_ALREADY_OPENED",
                                                         "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_DANGEROUS",
                                                         "SHARED_ITEM_EXPIRED",
                                                         "SHARED_ITEM_TURNED_OFF",
                                                         "SHARED_ITEM_USED_UP"
@@ -2351,7 +2355,7 @@
                                 }
                             }
                         },
-                        "description": "SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.\nSHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
+                        "description": "SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.\nSHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_DANGEROUS: This link may lead to a dangerous website.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
                     },
                     "413": {
                         "$ref": "#/components/responses/REQUEST_TOO_LARGE"
@@ -2421,6 +2425,7 @@
                                                     "enum": [
                                                         "SECRET_ALREADY_OPENED",
                                                         "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_DANGEROUS",
                                                         "SHARED_ITEM_EXPIRED",
                                                         "SHARED_ITEM_TURNED_OFF",
                                                         "SHARED_ITEM_USED_UP"
@@ -2432,7 +2437,7 @@
                                 }
                             }
                         },
-                        "description": "SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.\nSHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
+                        "description": "SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.\nSHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_DANGEROUS: This link may lead to a dangerous website.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
                     },
                     "429": {
                         "$ref": "#/components/responses/TOO_MANY_REQUESTS"
@@ -2560,6 +2565,7 @@
                                                     "enum": [
                                                         "SECRET_ALREADY_OPENED",
                                                         "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_DANGEROUS",
                                                         "SHARED_ITEM_EXPIRED",
                                                         "SHARED_ITEM_TURNED_OFF",
                                                         "SHARED_ITEM_USED_UP"
@@ -2571,7 +2577,7 @@
                                 }
                             }
                         },
-                        "description": "SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.\nSHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
+                        "description": "SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.\nSHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_DANGEROUS: This link may lead to a dangerous website.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
                     },
                     "413": {
                         "$ref": "#/components/responses/REQUEST_TOO_LARGE"
@@ -3771,6 +3777,7 @@
                             "SPAM",
                             "PHISHING",
                             "HARMFUL",
+                            "DANGEROUS_WEBSITE",
                             null
                         ]
                     },
@@ -3981,6 +3988,7 @@
                             "INVALID_VERIFICATION_LINK",
                             "LEAKED_PASSWORD",
                             "LINK_OF_ANOTHER_ACCOUNT",
+                            "LINK_TARGET_DANGEROUS",
                             "LINK_TARGET_ON_VERYPLACE",
                             "LINK_TARGET_TOO_LONG",
                             "NEW_ACCOUNT_LIMIT",
@@ -3992,6 +4000,7 @@
                             "SECRET_ALREADY_OPENED",
                             "SESSION_NOT_FOUND",
                             "SHARED_ITEM_BLOCKED",
+                            "SHARED_ITEM_DANGEROUS",
                             "SHARED_ITEM_EXPIRED",
                             "SHARED_ITEM_LOCKED",
                             "SHARED_ITEM_NOT_FOUND",
@@ -4118,6 +4127,7 @@
                             "SPAM",
                             "PHISHING",
                             "HARMFUL",
+                            "DANGEROUS_WEBSITE",
                             null
                         ]
                     },
@@ -4399,6 +4409,7 @@
                             "SPAM",
                             "PHISHING",
                             "HARMFUL",
+                            "DANGEROUS_WEBSITE",
                             null
                         ]
                     },
@@ -4495,6 +4506,7 @@
                             "SPAM",
                             "PHISHING",
                             "HARMFUL",
+                            "DANGEROUS_WEBSITE",
                             null
                         ]
                     },

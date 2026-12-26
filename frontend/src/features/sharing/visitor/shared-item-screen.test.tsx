@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { FreshVisit } from "@/components/fresh-visit";
@@ -239,6 +239,7 @@ test("asks for a password that the owner just added", async () => {
 test.each([
     ["SHARED_ITEM_TURNED_OFF", "This link is turned off"],
     ["SHARED_ITEM_BLOCKED", "VeryPlace turned off this link"],
+    ["SHARED_ITEM_DANGEROUS", "This link may be dangerous"],
     ["SHARED_ITEM_EXPIRED", "This link has expired"],
     ["SHARED_ITEM_USED_UP", "This link is used up"],
     ["SHARED_ITEM_NOT_FOUND", "This link does not exist"],
@@ -250,6 +251,21 @@ test.each([
         screen.getByRole("link", { name: "Go to the home page" }),
     ).toHaveAttribute("href", "/");
     expect(screen.queryByRole("button", { name: "Open link" })).toBeNull();
+});
+
+test("only a warning of Google names Google", async () => {
+    openPage({ problem: "SHARED_ITEM_DANGEROUS" });
+    expect(
+        await screen.findByRole("link", {
+            name: "Advisory provided by Google",
+        }),
+    ).toBeVisible();
+
+    cleanup();
+
+    openPage({ problem: "SHARED_ITEM_BLOCKED" });
+    expect(await heading("VeryPlace turned off this link")).toBeVisible();
+    expect(screen.queryByText(/Google/)).toBeNull();
 });
 
 test("a link that closes while the page is open says why", async () => {

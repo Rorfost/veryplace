@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface ShortLinkRepository extends JpaRepository<ShortLinkEntity, UUID> {
@@ -36,4 +37,23 @@ public interface ShortLinkRepository extends JpaRepository<ShortLinkEntity, UUID
             """)
     List<ShortLinkEntity> search(
             UUID accountId, String search, Collection<Boolean> working, UUID before, Instant now, Limit limit);
+
+    /**
+     * Starts a new check of the website when the last answer is too old. Returns 0 when it is not, or when somebody else
+     * started a moment ago.
+     */
+    @Modifying
+    @Query("""
+            UPDATE ShortLinkEntity l SET l.checkAgainAt = :nextTry
+            WHERE l.sharedItemId = :id AND (l.checkAgainAt IS NULL OR l.checkAgainAt <= :now)
+            """)
+    int startCheck(UUID id, Instant now, Instant nextTry);
+
+    /** Returns 0 when the link opens another address by now. */
+    @Modifying
+    @Query("""
+            UPDATE ShortLinkEntity l SET l.checkAgainAt = :checkAgainAt
+            WHERE l.sharedItemId = :id AND l.targetUrl = :checkedUrl
+            """)
+    int finishCheck(UUID id, String checkedUrl, Instant checkAgainAt);
 }

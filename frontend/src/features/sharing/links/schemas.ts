@@ -22,6 +22,7 @@ export const targetUrlErrors = {
     INVALID_LINK_TARGET: "targetUrl",
     LINK_TARGET_ON_VERYPLACE: "targetUrl",
     LINK_TARGET_TOO_LONG: "targetUrl",
+    LINK_TARGET_DANGEROUS: "targetUrl",
 } as const;
 
 export function toNewLink({ targetUrl, ...options }: LinkValues) {

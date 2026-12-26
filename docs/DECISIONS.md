@@ -68,8 +68,9 @@ This file lists our important choices, in short form.
 | 54 | Secrets open one time, and we cannot read them | Accepted |
 | 55 | QR codes in our own look | Accepted |
 | 56 | Our own small chart | Accepted |
+| 57 | Check links with Google Web Risk | Accepted. Off until we have a key |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 56 were made on 2026-12-26.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 57 were made on 2026-12-26.
 
 ## Accepted
 
@@ -463,7 +464,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **How:** `TargetUrls` allows only one strict form. We save the domain that we checked, and never a strange spelling that a browser could read in another way. Everything after the domain stays the same, except characters that a web address cannot have, such as a space.
 - **The same address twice:** This gives two links. Each one has its own rules and its own count.
 - **Limit:** The same as for everything that a user shares (No. 49).
-- **Limits of this check:** We do not know if a website is dangerous. A check against a list of bad websites needs an outside service, so it is a decision of its own. A public name can also lead to a private network, and we do not look this up.
+- **Limits of this check:** It does not know if a website is dangerous. For this, there is the check of No. 57. A public name can also lead to a private network, and we do not look this up.
 - **Other options:** The address parser of Spring (it changes the order of the parts after `?`, and this breaks signed links, such as downloads). Open the page once to see if it works (slow, and our server would visit every address that a stranger types).
 
 ### 48. Own names for links
@@ -487,7 +488,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** An account can share 20 things in its first 24 hours, because people who send spam often use new accounts. After that, it is 100 in one hour and 500 in one day. Links, texts, secrets and files count together. We chose these numbers ourselves, and they are easy to change.
 - **What counts:** For new accounts, only what is really saved, so a typing mistake costs nothing. For the other two limits, every try counts, because they also protect the server.
 - **How:** `SharingService` has `block`, `unblock` and `checkLimits`. For a new account, the requests of one user wait for each other, so many requests at the same moment cannot pass the limit.
-- **Limits of this decision:** We block something only after somebody finds it. The report form, the admin page and a check of new addresses against a list of bad websites are still missing. All three must be ready before public sharing opens.
+- **Limits of this decision:** We block something only after somebody finds it. The report form and the admin page are still missing, and the check against a list of bad websites (No. 57) has no key yet. All three must be ready before public sharing opens.
 - **Other options:** Delete a bad item (nobody could undo a mistake, and the proof would be gone). Block the whole account at once (one mistake would stop all links of a good user). A limit for each kind (one user could share four times as much).
 
 ### 50. How a shared link opens
@@ -511,7 +512,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Deleting is final:** Links do not go to the trash of No. 17, because "turn off" already stops a link and keeps it. The app must ask before it deletes.
 - **A blocked link cannot be changed or deleted:** The owner sees that VeryPlace blocked it, and why. Otherwise someone could remove the proof, or change the address after a report.
 - **How:** In a `PATCH` request, a missing field stays the same and `null` removes the rule. Every item has one `status`: active, turned off, expired, used up or blocked. When several things stop it, the owner sees the same one as the visitors.
-- **Limits:** Someone can share a good website and change the address later. So the check against a list of bad websites (No. 49) must also look at a link when it opens, not only when it is new. One user can change 300 things in one hour.
+- **Limits:** Someone can share a good website and change the address later. So the check against a list of bad websites (No. 57) also looks at a link when it opens, not only when it is new. One user can change 300 things in one hour.
 - **Other options:** Never change an address (safer, but a mistake would stay forever). Keep the old name for 30 days (the owner could not use it for a new link). A trash for links (one more place to look, for something that is quick to make again).
 
 ### 52. Count opens, and nothing about the visitors
@@ -573,12 +574,25 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** It can show only one row of numbers. If we need lines, more colors or zoom later, we should look at a library again.
 - **Other options:** Recharts or a similar library (many kinds of charts that we do not need today).
 
+### 57. Check links with Google Web Risk
+
+- **What:** Before we save a short link, we ask Google Web Risk if the website is known for phishing, malware or unwanted software. When a link opens, we ask again if the last answer is older than one day. We refuse a dangerous new link, and stop a link that became dangerous.
+- **Why:** People use short links to hide bad websites. Google already knows many of them. Without this check, we would find one only after somebody was hurt and told us.
+- **It is off until we have a key:** Google asks for a card, also for the free part. Without a key, nothing goes to Google and everything else works. We must have the key before strangers can use the site.
+- **What Google gets:** Only the address of the website, without the parts after `?` and `#`, because they can hold private codes. Google does not learn who made or opened the link. The privacy policy must say this.
+- **When Google does not answer:** The link works. We wait at most about one second, and ask again at a later open. A problem at Google must not stop all links of VeryPlace.
+- **It can end by itself:** Google often warns about a good website that someone attacked, until it is clean again. So a stopped link works again when Google does not warn any more. This is only for blocks of this check. A block that a person made always stays (No. 49).
+- **What people see:** That the website **may** be dangerous, and "Advisory provided by Google". The rules of Google ask for both.
+- **Cost:** 100,000 questions in one month were free in December 2026. We ask at most 3,000 times in one day, so we never pay. After that, links work without the check until the next day.
+- **Limits:** Google does not know every bad website, and a new one is often missing for some hours. We do not see where another short link leads, and we do not check links inside a text or a secret. The report form and the admin page are still needed.
+- **Other options:** Google Safe Browsing (free, but not allowed for a product that earns money). A free list of bad websites that we download (fewer websites, and we would have to keep it new). Only reports from people (always too late for the first ones).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 57. Short title
+### 58. Short title
 
 - **What:**
 - **Why:**

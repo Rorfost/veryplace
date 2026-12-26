@@ -87,4 +87,10 @@ public interface SharingService {
 
     /** For a mistake. The rules of the owner still count, so an item that the owner turned off stays closed. */
     void unblock(UUID itemId);
+
+    /**
+     * For an automatic check of the website behind a link. Blocks the item, and unblocks it when the website is fine
+     * again. A block that a person made always stays.
+     */
+    void blockWhileDangerous(UUID itemId, boolean isDangerous);
 }

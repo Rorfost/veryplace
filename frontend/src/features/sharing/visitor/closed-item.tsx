@@ -7,6 +7,7 @@ import {
     UnlinkIcon,
     UnplugIcon,
 } from "lucide-react";
+import { GoogleAdvisory } from "@/components/google-advisory";
 import { Message } from "@/components/message";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -31,6 +32,11 @@ const closedReasons: Partial<Record<ApiErrorCode, Reason>> = {
         icon: ShieldAlertIcon,
         title: "VeryPlace turned off this link",
         text: "It may be harmful, so nobody can open it.",
+    },
+    SHARED_ITEM_DANGEROUS: {
+        icon: ShieldAlertIcon,
+        title: "This link may be dangerous",
+        text: "The website behind it may try to steal your data or harm your device. Nobody can open the link as long as Google warns about this website.",
     },
     SHARED_ITEM_EXPIRED: {
         icon: CalendarXIcon,
@@ -81,6 +87,10 @@ export function ClosedItem({ problem, takesFocus }: ClosedItemProps) {
                 <ButtonLink href="/" size="lg">
                     Go to the home page
                 </ButtonLink>
+
+                {problem === "SHARED_ITEM_DANGEROUS" && (
+                    <GoogleAdvisory className="self-center" />
+                )}
             </Message>
         );
     }

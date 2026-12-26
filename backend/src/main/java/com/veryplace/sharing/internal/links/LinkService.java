@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** Short links. */
 @Service
@@ -36,17 +37,21 @@ public class LinkService {
     private final SharingService sharing;
     private final ShortLinkRepository links;
     private final FrontendProperties frontend;
+    private final WebsiteChecks websites;
+    private final TransactionTemplate transaction;
 
     /** The same address twice gives two links, because each one has its own rules. */
-    @Transactional
     LinkResponse create(UUID accountId, CreateLinkRequest request) {
         String targetUrl = targetUrls.clean(request.targetUrl());
+        Instant checkAgainAt = websites.refuseDangerous(targetUrl);
         AccessRules rules = new AccessRules(request.expiresAt(), request.password(), request.maxOpens());
 
-        SharedItem item = sharing.share(accountId, SharedItemKind.LINK, request.name(), rules);
-        links.save(new ShortLinkEntity(item.id(), targetUrl));
+        return transaction.execute(_ -> {
+            SharedItem item = sharing.share(accountId, SharedItemKind.LINK, request.name(), rules);
+            links.save(new ShortLinkEntity(item.id(), targetUrl, checkAgainAt));
 
-        return toResponse(item, targetUrl);
+            return toResponse(item, targetUrl);
+        });
     }
 
     /**
@@ -77,8 +82,9 @@ public class LinkService {
         return new LinksResponse(answer, found.size() > SharedItemPage.SIZE ? ids.getLast() : null);
     }
 
-    @Transactional(readOnly = true)
     LinkResponse find(UUID accountId, UUID linkId) {
+        websites.checkAgain(linkId);
+
         ShortLinkEntity link = findLink(linkId);
 
         return toResponse(sharing.find(accountId, linkId), link.getTargetUrl());
@@ -99,16 +105,20 @@ public class LinkService {
         return frontend.addressOf(sharing.find(accountId, linkId).codePath());
     }
 
-    @Transactional
     LinkResponse update(UUID accountId, UUID linkId, UpdateLinkRequest request) {
-        ShortLinkEntity link = findLink(linkId);
-        SharedItem item = sharing.change(accountId, linkId, request.toRuleChanges());
+        String newTargetUrl = request.targetUrl() == null ? null : targetUrls.clean(request.targetUrl());
+        Instant checkAgainAt = newTargetUrl == null ? null : websites.refuseDangerous(newTargetUrl);
 
-        if (request.targetUrl() != null) {
-            link.changeTargetUrl(targetUrls.clean(request.targetUrl()));
-        }
+        return transaction.execute(_ -> {
+            ShortLinkEntity link = findLink(linkId);
+            SharedItem item = sharing.change(accountId, linkId, request.toRuleChanges());
 
-        return toResponse(item, link.getTargetUrl());
+            if (newTargetUrl != null) {
+                link.changeTargetUrl(newTargetUrl, checkAgainAt);
+            }
+
+            return toResponse(item, link.getTargetUrl());
+        });
     }
 
     /** The database deletes the address of the website together with the shared item. */

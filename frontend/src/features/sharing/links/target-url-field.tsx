@@ -2,6 +2,7 @@ import type {
     FieldError as FormFieldError,
     UseFormRegisterReturn,
 } from "react-hook-form";
+import { GoogleAdvisory } from "@/components/google-advisory";
 import {
     Field,
     FieldDescription,
@@ -38,6 +39,7 @@ export function TargetUrlField({
                 {...input}
             />
             <FieldError>{error?.message}</FieldError>
+            {error?.type === "LINK_TARGET_DANGEROUS" && <GoogleAdvisory />}
             {children && <FieldDescription>{children}</FieldDescription>}
         </Field>
     );

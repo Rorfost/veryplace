@@ -898,7 +898,7 @@ export interface components {
         GoogleLoginProblem: "GOOGLE_LOGIN_OFF" | "GOOGLE_LOGIN_CANCELLED" | "GOOGLE_LOGIN_FAILED" | "GOOGLE_EMAIL_NOT_VERIFIED" | "PASSWORD_LOGIN_NEEDED" | "OTHER_GOOGLE_ACCOUNT" | "ACCOUNT_DELETED" | "TOO_MANY_REQUESTS";
         LinkResponse: {
             /** @enum {string|null} */
-            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | null;
+            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -951,7 +951,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_DELETED" | "BAD_REQUEST" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FORBIDDEN" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME";
+            code: "ACCOUNT_DELETED" | "BAD_REQUEST" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FORBIDDEN" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -988,7 +988,7 @@ export interface components {
         };
         SecretResponse: {
             /** @enum {string|null} */
-            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | null;
+            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -1059,7 +1059,7 @@ export interface components {
         };
         TextPreviewResponse: {
             /** @enum {string|null} */
-            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | null;
+            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -1082,7 +1082,7 @@ export interface components {
         };
         TextResponse: {
             /** @enum {string|null} */
-            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | null;
+            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
             content: string;
             /** Format: date-time */
             createdAt: string;
@@ -2272,6 +2272,7 @@ export interface operations {
              *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
              *     INVALID_LINK_TARGET: Enter the address of a public website, such as https://example.com.
              *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
+             *     LINK_TARGET_DANGEROUS: This website may be dangerous, so we cannot make a short link for it.
              *     LINK_TARGET_ON_VERYPLACE: This address is already on VeryPlace. Enter the address of another website.
              *     LINK_TARGET_TOO_LONG: This address is too long. It can have at most 2,048 characters.
              *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
@@ -2283,7 +2284,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "VALIDATION_FAILED";
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "VALIDATION_FAILED";
                     };
                 };
             };
@@ -2419,6 +2420,7 @@ export interface operations {
              *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
              *     INVALID_LINK_TARGET: Enter the address of a public website, such as https://example.com.
              *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
+             *     LINK_TARGET_DANGEROUS: This website may be dangerous, so we cannot make a short link for it.
              *     LINK_TARGET_ON_VERYPLACE: This address is already on VeryPlace. Enter the address of another website.
              *     LINK_TARGET_TOO_LONG: This address is too long. It can have at most 2,048 characters.
              *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
@@ -2431,7 +2433,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "VALIDATION_FAILED" | "VALIDATION_FAILED";
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "VALIDATION_FAILED" | "VALIDATION_FAILED";
                     };
                 };
             };
@@ -2765,6 +2767,7 @@ export interface operations {
             /**
              * @description SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.
              *     SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_DANGEROUS: This link may lead to a dangerous website.
              *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
              *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
              *     SHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one.
@@ -2776,7 +2779,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "SECRET_ALREADY_OPENED" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
+                        code?: "SECRET_ALREADY_OPENED" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
                     };
                 };
             };
@@ -2844,6 +2847,7 @@ export interface operations {
             /**
              * @description SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.
              *     SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_DANGEROUS: This link may lead to a dangerous website.
              *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
              *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
              *     SHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one.
@@ -2855,7 +2859,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "SECRET_ALREADY_OPENED" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
+                        code?: "SECRET_ALREADY_OPENED" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
                     };
                 };
             };
@@ -2890,6 +2894,7 @@ export interface operations {
             /**
              * @description SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.
              *     SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_DANGEROUS: This link may lead to a dangerous website.
              *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
              *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
              *     SHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one.
@@ -2901,7 +2906,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "SECRET_ALREADY_OPENED" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
+                        code?: "SECRET_ALREADY_OPENED" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
                     };
                 };
             };
@@ -2970,6 +2975,7 @@ export interface operations {
             /**
              * @description SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.
              *     SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_DANGEROUS: This link may lead to a dangerous website.
              *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
              *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
              *     SHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one.
@@ -2981,7 +2987,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "SECRET_ALREADY_OPENED" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
+                        code?: "SECRET_ALREADY_OPENED" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
                     };
                 };
             };

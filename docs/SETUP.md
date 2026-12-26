@@ -136,6 +136,23 @@ To try the login, open `http://localhost:3000/login` and choose "Continue with G
 
 If Google shows `redirect_uri_mismatch`, the address in step 4 is not exactly the same.
 
+## Check Links with Google Web Risk
+
+This is optional on your computer. Without the key, short links work, but nobody checks if a website is dangerous. The real site needs it before strangers can use it.
+
+1. Open the project in the [Google Cloud Console](https://console.cloud.google.com/) and turn on billing. Google asks for a card, also when you use only the free part.
+2. Turn on the **Web Risk API**.
+3. Create an API key. Restrict it to the Web Risk API, and to the address of the server if it has a fixed one.
+4. Fill in the setting, in `backend/.env` or at your host, and restart the backend:
+
+    ```
+    WEB_RISK_API_KEY=...
+    ```
+
+To try it, create a short link to `http://testsafebrowsing.appspot.com/s/malware.html`. This is a harmless test page of Google, and VeryPlace must refuse it.
+
+The backend asks at most 3,000 times in one day. So it stays below the 100,000 questions in one month that were free in December 2026. Look at the [prices](https://cloud.google.com/web-risk/pricing) before you turn it on, and set a budget alert.
+
 ## Run Everything in Docker
 
 Use this to test the app in a way that is close to production:

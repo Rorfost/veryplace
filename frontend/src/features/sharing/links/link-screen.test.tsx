@@ -173,6 +173,21 @@ test("a blocked link has no buttons to change it", async () => {
     expect(screen.queryByRole("button")).toBeNull();
 });
 
+test("a warning of Google says where it comes from, and that it can end", async () => {
+    fakeBackend(
+        answer({ status: "BLOCKED", blockReason: "DANGEROUS_WEBSITE" }),
+    );
+    await openLink();
+
+    expect(
+        screen.getByText("The website of this link may be dangerous"),
+    ).toBeVisible();
+    expect(screen.getByText(/works again when Google/)).toBeVisible();
+    expect(
+        screen.getByRole("link", { name: "Advisory provided by Google" }),
+    ).toBeVisible();
+});
+
 test("a blocked link shows its address, but nobody can click it", async () => {
     fakeBackend(answer({ status: "BLOCKED", blockReason: "PHISHING" }));
     await openLink();

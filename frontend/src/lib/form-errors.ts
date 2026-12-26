@@ -8,7 +8,7 @@ function toSentence(message: string) {
 
 /**
  * Shows an error of the backend in the form. Errors about an input go next to it, and the first one
- * gets the focus. Any other error goes to "root.server", with its code as the type.
+ * gets the focus. Any other error goes to "root.server". The type of an error is its code.
  *
  * "inputs" says which codes belong to an input, such as { LEAKED_PASSWORD: "password" }.
  */
@@ -20,7 +20,11 @@ export function showServerError<Values extends FieldValues>(
     const input = inputs[error.code];
 
     if (input) {
-        form.setError(input, { message: error.message }, { shouldFocus: true });
+        form.setError(
+            input,
+            { type: error.code, message: error.message },
+            { shouldFocus: true },
+        );
         return;
     }
 

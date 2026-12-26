@@ -101,6 +101,20 @@ test.each([
     expect(screen.getByLabelText("Long address")).toBeInvalid();
 });
 
+test("a dangerous website is refused, and the warning says who found it", async () => {
+    fakeBackend(refuseWith("LINK_TARGET_DANGEROUS", "It may be dangerous."));
+    const user = openForm();
+
+    await fillIn(user, "Long address", "bad.example");
+    await user.click(createButton());
+
+    expect(await screen.findByText("It may be dangerous.")).toBeVisible();
+    expect(screen.getByLabelText("Long address")).toBeInvalid();
+    expect(
+        screen.getByRole("link", { name: "Advisory provided by Google" }),
+    ).toBeVisible();
+});
+
 test.each([
     ["SHARE_NAME_TAKEN", "Name", "goa"],
     ["INVALID_OPEN_LIMIT", "Open limit", "5"],

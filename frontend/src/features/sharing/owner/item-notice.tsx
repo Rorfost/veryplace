@@ -1,3 +1,4 @@
+import { GoogleAdvisory } from "@/components/google-advisory";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { toLongDate } from "@/lib/long-date";
 import type { SharedItem } from "./item-state";
@@ -21,6 +22,25 @@ export function ItemNotice({ item, kind }: ItemNoticeProps) {
             return null;
 
         case "BLOCKED":
+            if (item.blockReason === "DANGEROUS_WEBSITE") {
+                return (
+                    <Alert variant="error">
+                        <AlertTitle>
+                            The website of this {kind} may be dangerous
+                        </AlertTitle>
+                        <AlertDescription>
+                            <p>
+                                Nobody can open the {kind}, because its website
+                                may try to steal data or harm a device. It works
+                                again when Google does not warn about the
+                                website any more.
+                            </p>
+                            <GoogleAdvisory className="mt-2 block" />
+                        </AlertDescription>
+                    </Alert>
+                );
+            }
+
             return (
                 <Alert variant="error">
                     <AlertTitle>VeryPlace blocked this {kind}</AlertTitle>

@@ -6,6 +6,7 @@ import com.veryplace.sharing.Visitor;
 import com.veryplace.sharing.internal.access.SecretAlreadyOpenedException;
 import com.veryplace.sharing.internal.access.SharePasswordNeededException;
 import com.veryplace.sharing.internal.access.SharedItemBlockedException;
+import com.veryplace.sharing.internal.access.SharedItemDangerousException;
 import com.veryplace.sharing.internal.access.SharedItemExpiredException;
 import com.veryplace.sharing.internal.access.SharedItemNotFoundException;
 import com.veryplace.sharing.internal.access.SharedItemTurnedOffException;
@@ -51,6 +52,7 @@ class VisitorController {
     @ApiErrors({
         SharedItemNotFoundException.class,
         SharedItemBlockedException.class,
+        SharedItemDangerousException.class,
         SharedItemTurnedOffException.class,
         SharedItemExpiredException.class,
         SharedItemUsedUpException.class,
@@ -70,6 +72,7 @@ class VisitorController {
     @ApiErrors({
         SharedItemNotFoundException.class,
         SharedItemBlockedException.class,
+        SharedItemDangerousException.class,
         SharedItemTurnedOffException.class,
         SharedItemExpiredException.class,
         SharedItemUsedUpException.class,
@@ -88,6 +91,7 @@ class VisitorController {
     @ApiErrors({
         SharedItemNotFoundException.class,
         SharedItemBlockedException.class,
+        SharedItemDangerousException.class,
         SharedItemTurnedOffException.class,
         SharedItemExpiredException.class,
         SharedItemUsedUpException.class,
@@ -109,6 +113,7 @@ class VisitorController {
     @ApiErrors({
         SharedItemNotFoundException.class,
         SharedItemBlockedException.class,
+        SharedItemDangerousException.class,
         SharedItemTurnedOffException.class,
         SharedItemExpiredException.class,
         SharedItemUsedUpException.class,

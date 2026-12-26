@@ -205,6 +205,20 @@ class DefaultSharingService implements SharingService {
         find(itemId).unblock();
     }
 
+    @Override
+    @Transactional
+    public void blockWhileDangerous(UUID itemId, boolean isDangerous) {
+        SharedItemEntity item = find(itemId);
+
+        if (isDangerous && !item.isBlocked()) {
+            item.block(BlockReason.DANGEROUS_WEBSITE);
+        }
+
+        if (!isDangerous && item.getBlockReason() == BlockReason.DANGEROUS_WEBSITE) {
+            item.unblock();
+        }
+    }
+
     private void rename(SharedItemEntity item, String name) {
         if (name != null && !name.equals(item.getName())) {
             checkNewName(item.getAccountId(), name);
@@ -302,7 +316,10 @@ class DefaultSharingService implements SharingService {
 
         switch (item.getStatus()) {
             case ACTIVE -> {}
-            case BLOCKED -> throw new SharedItemBlockedException();
+            case BLOCKED ->
+                throw item.getBlockReason() == BlockReason.DANGEROUS_WEBSITE
+                        ? new SharedItemDangerousException()
+                        : new SharedItemBlockedException();
             case TURNED_OFF -> throw new SharedItemTurnedOffException();
             case EXPIRED -> throw new SharedItemExpiredException();
             case USED_UP ->
