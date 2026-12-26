@@ -86,6 +86,14 @@ public interface SharingService {
     void delete(UUID accountId, UUID itemId);
 
     /**
+     * For content that is gone for good, such as a file after its time in the trash. An item that VeryPlace blocked
+     * stays, so an admin can still see and undo the block.
+     *
+     * @return false when the item is blocked. Then the same content must not come back in a new item
+     */
+    boolean deleteUnlessBlocked(UUID itemId);
+
+    /**
      * VeryPlace stops the item at once, for example after a report. The owner cannot undo this. Only an admin may do it,
      * so check that first.
      */

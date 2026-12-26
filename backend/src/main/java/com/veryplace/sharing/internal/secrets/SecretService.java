@@ -9,6 +9,7 @@ import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.errors.SharedItemExpiredException;
 import com.veryplace.sharing.errors.SharedItemNotFoundException;
 import com.veryplace.sharing.internal.persistence.SecretInfo;
+import com.veryplace.sharing.internal.persistence.SharedItemRepository;
 import com.veryplace.sharing.internal.persistence.SharedSecretEntity;
 import com.veryplace.sharing.internal.persistence.SharedSecretRepository;
 import java.time.Duration;
@@ -35,10 +36,14 @@ public class SecretService {
     /** 30 days, and one hour more for a browser whose clock is a little ahead. */
     private static final Duration MAX_LIFETIME = Duration.ofDays(30).plusHours(1);
 
+    /** After somebody opened it, or after its end. For this time, the owner can still look it up. */
+    private static final Duration TIME_BEFORE_DELETION = Duration.ofDays(30);
+
     private static final int ONLY_ONE_OPEN = 1;
 
     private final SharingService sharing;
     private final SharedSecretRepository secrets;
+    private final SharedItemRepository items;
     private final FrontendProperties frontend;
 
     @Transactional
@@ -101,6 +106,13 @@ public class SecretService {
     @Transactional
     public void emptyExpired() {
         secrets.emptyExpired(Instant.now());
+    }
+
+    /** Runs in every copy of the backend. The content is already gone, so this deletes only the label and the time. */
+    @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
+    @Transactional
+    public void deleteOld() {
+        items.deleteSecretsThatEndedBefore(Instant.now().minus(TIME_BEFORE_DELETION));
     }
 
     private static Instant findEndDate(Instant chosen) {

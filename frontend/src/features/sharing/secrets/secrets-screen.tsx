@@ -66,8 +66,7 @@ export function SecretsScreen() {
                             problem="We could not load the older secrets"
                         >
                             {!secrets.hasNextPage &&
-                                secrets.data?.pages.length !== 1 &&
-                                "That is everything."}
+                                "A secret leaves this list 30 days after it was opened or expired."}
                         </ListEnd>
                     </>
                 )}

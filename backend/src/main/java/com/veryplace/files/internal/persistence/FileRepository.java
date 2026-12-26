@@ -82,8 +82,12 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     @NativeQuery("SELECT pg_database_size(current_database())")
     long countBytesOfTheDatabase();
 
-    /** The links of all users to files with this content, also of files in the trash. */
-    @NativeQuery("SELECT shared_item_id FROM files WHERE sha256 = :sha256 AND shared_item_id IS NOT NULL")
+    /** The links of all users to files with this content, also of files in the trash and of blocked files after it. */
+    @NativeQuery("""
+            SELECT shared_item_id FROM files WHERE sha256 = :sha256 AND shared_item_id IS NOT NULL
+            UNION
+            SELECT shared_item_id FROM blocked_files WHERE sha256 = :sha256
+            """)
     List<UUID> findLinksWithContent(byte[] sha256);
 
     /** From now on, the owner sees the file. */
@@ -92,9 +96,37 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     @NativeQuery("UPDATE files SET uploaded_at = :now WHERE id = :id")
     void markAsUploaded(UUID id, Instant now);
 
+    /** The oldest uploads that never arrived. */
+    @NativeQuery("""
+            SELECT id FROM files WHERE uploaded_at IS NULL AND created_at < :startedBefore
+            ORDER BY created_at LIMIT :max
+            """)
+    List<UUID> findFailedUploads(Instant startedBefore, int max);
+
+    @NativeQuery("SELECT * FROM files WHERE id = :id AND uploaded_at IS NULL")
+    Optional<FileEntity> findUnfinished(UUID id);
+
     /** Only for a file that never arrived. Delete its content first, because only the row knows the key. */
     @Modifying
     @Transactional
     @NativeQuery("DELETE FROM files WHERE id = :id AND uploaded_at IS NULL")
     void deleteUnfinished(UUID id);
+
+    /** The files that are in the trash for the longest time. */
+    @NativeQuery("SELECT id FROM files WHERE deleted_at < :deletedBefore ORDER BY deleted_at LIMIT :max")
+    List<UUID> findOldInTheTrash(Instant deletedBefore, int max);
+
+    /** Other changes to this file wait until our transaction ends, and we wait for the ones that run already. */
+    @NativeQuery("SELECT * FROM files WHERE id = :id AND deleted_at < :deletedBefore FOR UPDATE")
+    Optional<FileEntity> findAndLockOldInTheTrash(UUID id, Instant deletedBefore);
+
+    /** Delete its content first, because only the row knows the key. */
+    @Modifying
+    @NativeQuery("DELETE FROM files WHERE id = :id")
+    void deleteForGood(UUID id);
+
+    /** Nobody can share the same content again as long as this link is blocked, also after the file is gone. */
+    @Modifying
+    @NativeQuery("INSERT INTO blocked_files (shared_item_id, sha256) VALUES (:sharedItemId, :sha256)")
+    void rememberBlocked(UUID sharedItemId, byte[] sha256);
 }

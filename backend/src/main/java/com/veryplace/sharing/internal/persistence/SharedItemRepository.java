@@ -57,6 +57,22 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
     @Query("DELETE FROM SharedItemEntity i WHERE i.accountId IS NULL AND i.expiresAt < :time")
     void deleteGuestItemsThatEndedBefore(Instant time);
 
+    /** Secrets that somebody opened, or that nobody can open anymore. Blocked ones stay. */
+    @Modifying
+    @Query("""
+            DELETE FROM SharedItemEntity i
+            WHERE i.kind = SECRET
+                AND i.blockedAt IS NULL
+                AND (i.expiresAt < :time
+                    OR i.id IN (SELECT s.sharedItemId FROM SharedSecretEntity s WHERE s.openedAt < :time))
+            """)
+    void deleteSecretsThatEndedBefore(Instant time);
+
+    /** One step in the database, so nobody can block the item in between. Returns 0 when it is blocked. */
+    @Modifying
+    @Query("DELETE FROM SharedItemEntity i WHERE i.id = :id AND i.blockedAt IS NULL")
+    int deleteUnlessBlocked(UUID id);
+
     @Query("SELECT i FROM SharedItemEntity i WHERE i.accountId = :accountId AND i.kind = :kind ORDER BY i.id DESC")
     List<SharedItemEntity> findNewest(UUID accountId, SharedItemKind kind, Limit limit);
 

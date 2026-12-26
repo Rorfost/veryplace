@@ -304,13 +304,7 @@ class SecretControllerTests {
 
     @Test
     void aLinkIsNotASecret() throws Exception {
-        var link = UUID.fromString(JsonPath.read(
-                bodyOf(mvc.perform(post("/api/v1/links")
-                                .with(asha)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"targetUrl\": \"https://example.com\"}"))
-                        .andExpect(status().isCreated())),
-                "$.id"));
+        var link = createLink(asha);
 
         show(asha, link).andExpect(status().isNotFound());
         remove(asha, link).andExpect(status().isNotFound());
@@ -339,6 +333,38 @@ class SecretControllerTests {
     }
 
     @Test
+    void leavesTheList30DaysAfterItWasOpenedOrExpired() throws Exception {
+        var openedLongAgo = share(asha, Map.of("encryptedText", LOCKED, "label", "Opened long ago"));
+        var opened = share(asha, Map.of("encryptedText", LOCKED, "label", "Opened"));
+        var expiredLongAgo = share(asha, Map.of("encryptedText", LOCKED, "label", "Expired long ago"));
+        var expired = share(asha, Map.of("encryptedText", LOCKED, "label", "Expired"));
+        share(asha, Map.of("encryptedText", LOCKED, "label", "Waiting"));
+        openedAgo(openedLongAgo, 31);
+        openedAgo(opened, 29);
+        expiredAgo(expiredLongAgo, 31);
+        expiredAgo(expired, 29);
+
+        secrets.deleteOld();
+
+        assertThat(labelsOf(asha)).containsExactly("Waiting", "Expired", "Opened");
+    }
+
+    @Test
+    void theJobNeverTouchesBlockedSecretsAndOtherKinds() throws Exception {
+        var secret = share(asha, Map.of("encryptedText", LOCKED));
+        sharing.block(secret, BlockReason.HARMFUL);
+        expiredAgo(secret, 400);
+        var link = createLink(asha);
+        expiredAgo(link, 400);
+
+        secrets.deleteOld();
+
+        show(asha, secret).andExpect(jsonPath("$.status").value("BLOCKED"));
+        mvc.perform(get("/api/v1/links/{id}", link).with(asha))
+                .andExpect(jsonPath("$.status").value("EXPIRED"));
+    }
+
+    @Test
     void aSecretThatEndsWhileItOpensStaysClosed() throws Exception {
         var secret = share(asha, Map.of("encryptedText", LOCKED));
         jdbc.sql("UPDATE shared_secrets SET encrypted_text = NULL WHERE shared_item_id = ?")
@@ -361,6 +387,37 @@ class SecretControllerTests {
         assertThat(output).doesNotContain(LOCKED, "privateSecret", "privatePassword");
         assertThat(new CreateSecretRequest("private", "private", null, "private").toString())
                 .doesNotContain("private");
+    }
+
+    private UUID createLink(TestUser user) throws Exception {
+        return UUID.fromString(JsonPath.read(
+                bodyOf(mvc.perform(post("/api/v1/links")
+                                .with(user)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"targetUrl\": \"https://example.com\"}"))
+                        .andExpect(status().isCreated())),
+                "$.id"));
+    }
+
+    /** The end date is still in the future, so only the opening counts. */
+    private void openedAgo(UUID secret, int days) throws Exception {
+        open(secret, null).andExpect(status().isOk());
+        jdbc.sql("UPDATE shared_secrets SET opened_at = now() - make_interval(days => ?) WHERE shared_item_id = ?")
+                .params(days, secret)
+                .update();
+    }
+
+    private void expiredAgo(UUID item, int days) {
+        jdbc.sql("""
+                        UPDATE shared_items
+                        SET created_at = now() - make_interval(days => ? + 7),
+                            expires_at = now() - make_interval(days => ?)
+                        WHERE id = ?
+                        """).params(days, days, item).update();
+    }
+
+    private List<String> labelsOf(TestUser user) throws Exception {
+        return JsonPath.read(bodyOf(list(user)), "$.items[*].label");
     }
 
     private void endNow(UUID secret) {

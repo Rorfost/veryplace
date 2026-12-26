@@ -79,8 +79,9 @@ This file lists our important choices, in short form.
 | 65 | How uploads work in the browser | Accepted |
 | 66 | Sharing on the page of a file | Accepted |
 | 67 | Background jobs without an extra library | Accepted |
+| 68 | What we delete by ourselves, and when | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 67 were made on 2026-12-26.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 68 were made on 2026-12-26.
 
 ## Accepted
 
@@ -565,7 +566,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **What the visitor sees:** First a page with a button, because chat apps open links by themselves. If the end of the link is missing, the page says so and does not open the secret. If somebody else was faster, the page says: tell the person who sent it.
 - **What the owner sees:** A private label, and if and when the secret was opened. The exact time is important here: a time that does not fit means that the wrong person was faster. We save nothing else about this person, so a secret has no numbers like a link (No. 52).
 - **No own name:** A name is easy to guess, and a stranger who opens the link also deletes the secret. So a secret has only its code with 22 characters.
-- **End date:** 7 days without a choice, and at most 30 days. A job deletes the content of expired secrets every hour. A password is possible.
+- **End date:** 7 days without a choice, and at most 30 days. A job deletes the content of expired secrets every hour. The label and the time leave the list of the owner 30 days later (No. 68). A password is possible.
 - **No changes later:** The owner can only delete a secret and make a new one.
 - **Limits:** Nobody can show the complete link again later, also not the owner. If the connection breaks while a secret opens, it is gone. We cannot check if a secret is harmful, only block it after a report. Someone who controls our website could change the page that locks the secrets.
 - **Other options:** Lock it on our server (we could read every secret, and so could a thief who gets the server and the key). Several opens (then the owner never knows who saw it). Show it without a click (a preview in a chat app would delete it).
@@ -623,7 +624,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Why not on day 60:** Nobody can use an item after day 30, so we have no reason to keep it. Our host also makes copies of the database for safety. These copies must end after at most 30 days. Then everything is really gone by day 60, as No. 17 promises.
 - **In the trash:** The user cannot find, change or share the item, and gets no reminders for it. A file still takes up space until it is gone.
 - **Shared links:** They stop as soon as the item is in the trash. After a restore, they work again with the same rules, as after the restore of an account (No. 43). "Delete forever" also deletes the links.
-- **Files:** First the file leaves the storage, then its row leaves the database. When the storage does not answer, we try again one hour later. Until then, nobody can open the file.
+- **Files:** First the file leaves the storage, then its row leaves the database. When the storage does not answer, we try again later (No. 67). Until then, nobody can open the file.
 - **What has no trash:** Short links, texts and secrets. Deleting them is final, and the page says so before. To stop a link or a text only for some time, the owner can turn it off.
 - **How:** Each table has the time of the deletion, and every module looks after its own items. See [Trash](ARCHITECTURE.md#trash-planned).
 - **Other options:** One table for all deleted things (we would have to copy each item there and back, and a mistake could lose it). Links stay off after a restore (safer for someone who deleted the item because of the link, but then a deletion by mistake breaks every link that people already have). Keep the row until day 60 (more private data for longer, and no use for the user).
@@ -710,12 +711,31 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **The price:** Something that is due can start one minute later. There is no page that shows all jobs, only the logs.
 - **Other options:** JobRunr (the second copy above, and one more thing to update). A cron job of the host (each host works in another way, and it does not know our data). A queue such as RabbitMQ (one more server to run).
 
+### 68. What we delete by ourselves, and when
+
+- **What:** Jobs delete what nobody can use anymore. Each one runs once an hour.
+
+| What | When it is deleted for good |
+|---|---|
+| A file in the trash, with its link | after 30 days |
+| An upload that broke off | after one hour |
+| The content of a secret | when somebody opens it, or after its end date |
+| The label of a secret, and when it was opened | 30 days after that |
+| A link or a text of a guest | 30 days after its end |
+| A link or a text of a user | never. Only the owner deletes it |
+
+- **Why links and texts of a user stay:** The owner chose the end date and may want to open the item again. Without its row, the name would be free, and an old link could suddenly show something else (No. 45).
+- **Why the label of a secret goes away:** After 30 days, nobody asks anymore if the secret was opened. A label such as "Password of the bank" is private, so we do not keep it without a reason.
+- **Blocked files:** They leave the storage like all others. We keep only a checksum of the content, so nobody can share the same file again (No. 63). Nobody can get the file back from a checksum. A blocked link and a blocked secret stay, so an admin can still see and undo the block.
+- **The order:** First the file leaves the storage, then its row leaves the database. The other way round, a crash could leave a file in the storage that nobody knows about.
+- **Other options:** Delete expired links after some time (old links could open something new). Keep a blocked file forever (it uses our small space, and we would keep harmful content). Delete the checksum too (then the same file could come back after 30 days).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 68. Short title
+### 69. Short title
 
 - **What:**
 - **Why:**

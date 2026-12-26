@@ -130,6 +130,7 @@ A shared item is something that a user shares: a link, a text, a secret or a fil
 | `checkChangeLimit` | stops a user who changes more than 300 times in one hour. Call it before every `change`, and before a transaction starts |
 | `change` | changes the name or the rules, and turns the item off or on. Only what you send changes |
 | `delete` | deletes the item for good, together with its content |
+| `deleteUnlessBlocked` | only for a job, when the content is gone for good. A blocked item stays |
 | `block`, `unblock` | only for an admin. The owner cannot undo a block |
 | `blockWhileDangerous` | only for the check of websites. It never touches a block that a person made |
 
@@ -172,7 +173,7 @@ Each item has a random code for its link, such as `/s/k7m2xq9r`. The code never 
 
 The module `files` uses `sharing`, so `sharing` must not use `files` back. It has the interface `SharedFiles` for what a visitor needs from a file, and `files` answers it.
 
-A secret is locked in the browser (`secret-lock.ts`), and the key is only in the link, after `#`. So the backend saves something that it cannot read. The first open deletes the content, and a job deletes the content of expired secrets every hour. The row stays with its label and the time of the open, so the owner can see what happened.
+A secret is locked in the browser (`secret-lock.ts`), and the key is only in the link, after `#`. So the backend saves something that it cannot read. The first open deletes the content, and a job deletes the content of expired secrets every hour. The row stays with its label and the time of the open, so the owner can see what happened. 30 days after the secret was opened or expired, a job deletes the row too.
 
 ### API Addresses
 
@@ -308,7 +309,7 @@ Notes, tasks, files and bookmarks have a trash (No. 59 in [DECISIONS.md](DECISIO
 - **`deleted_at`:** It is empty for a normal item. "Delete" fills it in, and "Restore" makes it empty again. "Delete forever" deletes the row.
 - **Normal queries never return a deleted item.** Its normal address answers 404, also for the owner. Only the trash reads deleted items. One shared test tries this for every kind of item, like `OwnershipTests`.
 - **One page for all kinds:** Each module keeps its own deleted items, and gives them to the module `trash` through one small interface. `trash` knows no other module, so there is no circle.
-- **After 30 days:** Every module has a job that runs once an hour. It must be safe to run twice. It checks the time again in the query that deletes, because the user may restore the item at the same moment.
+- **After 30 days:** Every module has a job that runs once an hour and gives its old items to `DueWork`. Files have it already, see [Deleting Files for Good](#deleting-files-for-good). It locks the item and checks the time again, because the user may restore it at the same moment. "Restore" must refuse an item that is in the trash for more than 30 days.
 - **Files:** The file leaves the storage first, and then the row goes. Otherwise a file could stay there and nobody would know about it.
 - **Shared links:** The rows in `shared_items` stay. A visitor gets the content only from the module, and a deleted item gives none. So nobody has to turn a link off and on. "Delete forever" also calls `SharingService.delete`.
 - **Restore:** An item goes back to its folder. When the folder is gone, it goes to the top.
@@ -514,7 +515,7 @@ We use ImageKit and can move to another service later, such as Cloudflare R2. Th
 4. The content goes to the storage. A web page gets 400 `WEB_PAGE_NOT_ALLOWED`, and nothing of it stays.
 5. The row gets its `uploaded_at`. Only now the owner can see the file.
 
-When the storage does not answer in step 4, the row stays without `uploaded_at`, because the content may still arrive later. Nobody sees such a row. After 10 minutes, it does not count as used space anymore. A job that deletes the old ones is **Planned**.
+When the storage does not answer in step 4, the row stays without `uploaded_at`, because the content may still arrive later. Nobody sees such a row. After 10 minutes, it does not count as used space anymore. After one hour, a job deletes its content and the row.
 
 ### Downloading and Deleting a File
 
@@ -556,6 +557,19 @@ Two kinds of files cannot have a link (No. 63 in [DECISIONS.md](DECISIONS.md)):
 - A file with the same content as one that VeryPlace blocked. `files.sha256` finds it.
 
 A file in the trash keeps its `shared_item_id`, but nobody finds it, so the visitor sees that the link is turned off.
+
+### Deleting Files for Good
+
+`FileCleanup` has two jobs that run once an hour (No. 68 in [DECISIONS.md](DECISIONS.md)). They do nothing while no storage service is connected:
+
+| Job | What it deletes |
+|---|---|
+| `delete-failed-uploads` | an upload that did not arrive within one hour |
+| `delete-old-files` | a file that is in the trash for more than 30 days, together with its link |
+
+- The content leaves the storage first, and then the row goes. When the storage does not answer, the row stays, and `DueWork` tries again later.
+- **A blocked link stays.** Its file goes away like every other one, but the table `blocked_files` keeps the checksum. So nobody can share the same content again. When an admin unblocks the link, the checksum does not count anymore.
+- To take a file out of the trash, lock its row and refuse a file that is there for more than 30 days. The job locks the row too, so only one of them wins.
 
 The website passes uploads and downloads on to the backend, so Next.js has its own limits for the size and the time of a request. They are in `next.config.ts`.
 

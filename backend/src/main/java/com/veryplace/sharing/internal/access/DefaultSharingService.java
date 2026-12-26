@@ -215,6 +215,12 @@ class DefaultSharingService implements SharingService {
 
     @Override
     @Transactional
+    public boolean deleteUnlessBlocked(UUID itemId) {
+        return items.deleteUnlessBlocked(itemId) == 1;
+    }
+
+    @Override
+    @Transactional
     public void block(UUID itemId, BlockReason reason) {
         find(itemId).block(reason);
     }

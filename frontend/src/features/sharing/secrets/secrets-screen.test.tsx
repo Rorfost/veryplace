@@ -60,6 +60,11 @@ test("says what happened with each secret", async () => {
     expect(expired).toHaveTextContent("Expired. Nobody opened it.");
     expect(blocked).toHaveTextContent("Blocked by VeryPlace");
     expect(within(blocked).queryByRole("button")).toBeNull();
+    expect(
+        screen.getByText(
+            "A secret leaves this list 30 days after it was opened or expired.",
+        ),
+    ).toBeVisible();
 
     // The link without its key opens nothing, so it is not here.
     expect(screen.queryByText(/k7m2xq9r/)).toBeNull();
