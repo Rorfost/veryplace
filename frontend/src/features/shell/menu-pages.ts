@@ -5,6 +5,7 @@ import {
     SettingsIcon,
     UserRoundIcon,
 } from "lucide-react";
+import { itemIcons } from "@/components/item-kinds";
 import { isInsidePage } from "@/lib/page-address";
 
 type MenuPage = {
@@ -16,6 +17,7 @@ type MenuPage = {
 /** The pages in the menu, the most important ones first. Add a page only when it works. */
 export const menuPages: MenuPage[] = [
     { address: "/dashboard", name: "Dashboard", icon: LayoutDashboardIcon },
+    { address: "/links", name: "Links", icon: itemIcons.link },
 ];
 
 /** Next to the name of the user, not between the other pages. */

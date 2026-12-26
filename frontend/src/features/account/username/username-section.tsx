@@ -3,11 +3,10 @@
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
-import { Form } from "@/components/ui/form";
+import { Form, FormError } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { toLongDate } from "@/lib/long-date";
-import { FormError } from "../form-parts";
 import { useChangeUsername } from "../mutations";
 import { useUsernameDetails } from "../queries";
 import { useAccount } from "../session/login-watcher";

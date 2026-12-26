@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ChoiceGroup } from "@/components/ui/choice-group";
 import {
     Field,
     FieldDescription,
@@ -11,7 +13,16 @@ import {
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 
+const lifetimes = [
+    { value: "1 day", label: "1 day" },
+    { value: "7 days", label: "7 days" },
+    { value: "30 days", label: "30 days" },
+] as const;
+
 export function FieldExamples() {
+    const [lifetime, setLifetime] =
+        useState<(typeof lifetimes)[number]["value"]>("7 days");
+
     return (
         <FieldGroup>
             <Field>
@@ -51,6 +62,15 @@ export function FieldExamples() {
                 <FieldDescription>
                     Can be copied, but not changed.
                 </FieldDescription>
+            </Field>
+
+            <Field>
+                <FieldLabel>How long it works</FieldLabel>
+                <ChoiceGroup
+                    options={lifetimes}
+                    value={lifetime}
+                    onValueChange={setLifetime}
+                />
             </Field>
 
             <Field>

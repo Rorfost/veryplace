@@ -7,6 +7,7 @@ import { findLogin, LOGIN_COOKIE } from "./login-state";
 export const PRIVATE_PAGES = [
     "/confirm-new-email",
     "/dashboard",
+    "/links",
     "/profile",
     "/settings",
 ];

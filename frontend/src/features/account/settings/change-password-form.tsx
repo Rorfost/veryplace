@@ -1,9 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { Form } from "@/components/ui/form";
+import { Form, FormError } from "@/components/ui/form";
 import { showServerError } from "@/lib/form-errors";
-import { FormError } from "../form-parts";
 import { useChangePassword } from "../mutations";
 import { NewPasswordField } from "../new-password-field";
 import { changePasswordSchema, type ChangePasswordValues } from "../schemas";

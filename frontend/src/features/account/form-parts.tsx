@@ -2,22 +2,8 @@ import type {
     FieldError as FormFieldError,
     UseFormRegisterReturn,
 } from "react-hook-form";
-import { Alert } from "@/components/ui/alert";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-
-/** An error that is not about one input. Without a message it shows nothing. */
-export function FormError({ children }: { children: React.ReactNode }) {
-    if (!children) {
-        return null;
-    }
-
-    return (
-        <Alert variant="error" className="motion-safe:animate-appear">
-            {children}
-        </Alert>
-    );
-}
 
 /** Browsers save the email as the username of the account. */
 export function EmailField({

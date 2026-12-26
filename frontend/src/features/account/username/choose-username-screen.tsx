@@ -2,12 +2,12 @@
 
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Form } from "@/components/ui/form";
+import { Form, FormError } from "@/components/ui/form";
 import { Toaster } from "@/components/ui/toast";
 import { AuthFrame } from "../auth-frame";
 import type { FanLeaf } from "@/components/fan";
 import { FormHeading } from "../form-heading";
-import { EmailAddress, FormError, textLink } from "../form-parts";
+import { EmailAddress, textLink } from "../form-parts";
 import { useUsernameDetails } from "../queries";
 import { useLogOut } from "../session/log-out";
 import { useAccount } from "../session/login-watcher";

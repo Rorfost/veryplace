@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { FormError } from "@/components/ui/form";
 import { toast } from "@/components/ui/toast";
-import { EmailAddress, FormError } from "../form-parts";
+import { EmailAddress } from "../form-parts";
 import { FreshVisit } from "@/components/fresh-visit";
 import { useForgotPassword } from "../mutations";
 import { useAccount } from "../session/login-watcher";

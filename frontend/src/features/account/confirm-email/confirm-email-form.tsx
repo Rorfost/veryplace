@@ -1,9 +1,8 @@
 import type { UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Form } from "@/components/ui/form";
+import { Form, FormError } from "@/components/ui/form";
 import { PasswordInput } from "@/components/ui/password-input";
-import { FormError } from "../form-parts";
 import type { ConfirmEmailValues } from "../schemas";
 
 type ConfirmEmailFormProps = {

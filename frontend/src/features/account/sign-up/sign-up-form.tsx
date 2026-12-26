@@ -3,9 +3,9 @@
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Form } from "@/components/ui/form";
+import { Form, FormError } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { EmailField, FormError, OrLine } from "../form-parts";
+import { EmailField, OrLine } from "../form-parts";
 import { GoogleButton } from "../google-button";
 import { NewPasswordField } from "../new-password-field";
 import type { SignUpValues } from "../schemas";

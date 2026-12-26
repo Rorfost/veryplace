@@ -4,9 +4,10 @@ import { useState } from "react";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { FormError } from "@/components/ui/form";
 import type { ApiError } from "@/lib/api-client";
 import { FormHeading } from "./form-heading";
-import { FormError, textLink } from "./form-parts";
+import { textLink } from "./form-parts";
 import {
     SECONDS_BETWEEN_LINKS,
     toShortTime,

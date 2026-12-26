@@ -2,6 +2,7 @@
 
 import { DownloadIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Example } from "./section";
 
 const variants = [
@@ -53,6 +54,18 @@ export function ButtonExamples() {
                     <Button size="sm">New note</Button>
                     <Button>New note</Button>
                     <Button size="lg">New note</Button>
+                </div>
+            </Example>
+
+            <Example title="Copy: it says on the button if it worked">
+                <div className="flex flex-wrap items-center gap-3">
+                    <CopyButton text="example.com/s/7f3k9" label="Copy link" />
+                    <CopyButton
+                        text="example.com/s/7f3k9"
+                        label="Copy link"
+                        hasOnlyIcon
+                        variant="ghost"
+                    />
                 </div>
             </Example>
 

@@ -3,10 +3,10 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import type { UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { Form } from "@/components/ui/form";
+import { Form, FormError } from "@/components/ui/form";
 import type { ApiError } from "@/lib/api-client";
 import { showServerError } from "@/lib/form-errors";
-import { EmailField, FormError } from "./form-parts";
+import { EmailField } from "./form-parts";
 import type { EmailValues } from "./schemas";
 
 type EmailLinkFormProps = {

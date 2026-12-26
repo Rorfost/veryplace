@@ -270,6 +270,7 @@ Never put private data, the wrong value or internal details in an error message.
 - For a short wait, use `LoadingIndicator` or the loading state of a button. When a task can take more than a few seconds and we know how much is done, such as an upload, use `Progress` with the percentage. Never show a made-up percentage.
 - Use `PasswordInput` for every password, so the user can show it. Put a page or form with a password inside `FreshVisit`, because Next.js keeps what the user typed after they leave.
 - Use `ButtonLink` to open a page and `Button` to do something.
+- To copy something, use `CopyButton`. To let the user choose one of a few short options, use `ChoiceGroup`.
 - Make every screen work on mobile, tablet and desktop.
 - Make every screen work with a keyboard and a screen reader. Never put `outline-none` next to `focus-visible:outline-2`, because it hides the focus.
 - Use small animations only when they help the user. Respect the "reduced motion" setting.

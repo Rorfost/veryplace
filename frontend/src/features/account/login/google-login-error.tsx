@@ -1,4 +1,4 @@
-import { FormError } from "../form-parts";
+import { FormError } from "@/components/ui/form";
 import { googleLoginMessage } from "./google-login-problem";
 
 type GoogleLoginErrorProps = {
