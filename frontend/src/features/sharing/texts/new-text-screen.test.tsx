@@ -32,10 +32,7 @@ test("shares a text and shows its link", async () => {
     expect(await screen.findByText("Your text is ready")).toBeVisible();
     expect(screen.getByText("veryplace.example/s/t3xt9abc")).toBeVisible();
     expect(press("Copy link")).toHaveFocus();
-    expect(screen.getByRole("link", { name: "Change text" })).toHaveAttribute(
-        "href",
-        `/texts/${someText.id}`,
-    );
+    expect(press("QR code")).toBeVisible();
 
     // The spaces at the start stay, because they mean something in code.
     expect(requests[0]).toEqual({

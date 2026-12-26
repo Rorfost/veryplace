@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { withoutScheme } from "@/lib/short-address";
 import { ReadyLink } from "../owner/ready-link";
 import { CreateLinkForm } from "./create-link-form";
+import { LinkQrCode } from "./link-qr-code";
 import type { Link } from "./queries";
 
 /** Makes a short link, and then shows it in the same place. */
@@ -37,6 +38,7 @@ export function NewLink({ username }: { username?: string }) {
                 </>
             }
         >
+            <LinkQrCode link={created} />
             <Button variant="outline" onClick={() => setCreated(null)}>
                 Create another
             </Button>

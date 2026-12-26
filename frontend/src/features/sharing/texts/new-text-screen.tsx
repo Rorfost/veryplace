@@ -4,11 +4,11 @@ import { useState } from "react";
 import { BackLink } from "@/components/back-link";
 import { PageHeading } from "@/components/page-heading";
 import { Button } from "@/components/ui/button";
-import { ButtonLink } from "@/components/ui/button-link";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { ReadyLink } from "../owner/ready-link";
 import { CreateTextForm } from "./create-text-form";
 import type { SharedText } from "./queries";
+import { TextQrCode } from "./text-qr-code";
 
 /** Shares a text, and then shows its link in the same place. */
 export function NewTextScreen() {
@@ -28,12 +28,7 @@ export function NewTextScreen() {
                         url={created.url}
                         text="Everyone with this link can read your text. You can change the text later, and the link stays the same."
                     >
-                        <ButtonLink
-                            variant="outline"
-                            href={`/texts/${created.id}`}
-                        >
-                            Change text
-                        </ButtonLink>
+                        <TextQrCode text={created} />
                         <Button
                             variant="outline"
                             onClick={() => setCreated(null)}

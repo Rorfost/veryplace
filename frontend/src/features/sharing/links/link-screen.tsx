@@ -15,6 +15,7 @@ import { ItemNotice } from "../owner/item-notice";
 import { ItemProblem } from "../owner/item-problem";
 import { StopSection } from "../owner/stop-section";
 import { EditLinkForm } from "./edit-link-form";
+import { LinkQrCode } from "./link-qr-code";
 import { useDeleteLink, useUpdateLink } from "./mutations";
 import { type Link, linkKey, useLink } from "./queries";
 
@@ -74,6 +75,7 @@ function LinkDetails({ link }: { link: Link }) {
                 {!isBlocked && (
                     <div className="flex flex-wrap gap-3">
                         <CopyButton text={link.shortUrl} label="Copy link" />
+                        <LinkQrCode link={link} />
                     </div>
                 )}
             </div>

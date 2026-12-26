@@ -16,6 +16,7 @@ import { StopSection } from "../owner/stop-section";
 import { EditTextForm } from "./edit-text-form";
 import { useDeleteText, useUpdateText } from "./mutations";
 import { type SharedText, textKey, useText } from "./queries";
+import { TextQrCode } from "./text-qr-code";
 
 /** Everything about one text that the user shares. */
 export function TextScreen({ textId }: { textId: string }) {
@@ -75,6 +76,7 @@ function TextDetails({ text }: { text: SharedText }) {
                 {!isBlocked && (
                     <div className="flex flex-wrap gap-3">
                         <CopyButton text={text.url} label="Copy link" />
+                        <TextQrCode text={text} />
                     </div>
                 )}
             </div>
