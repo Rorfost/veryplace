@@ -73,6 +73,14 @@ public class TextService {
         return sharing.findAnalytics(accountId, textId, days, timeZone);
     }
 
+    /** The link with the code. It stays the same when the user changes the name. */
+    @Transactional(readOnly = true)
+    String findCodeUrl(UUID accountId, UUID textId) {
+        refuseOtherKinds(textId);
+
+        return frontend.addressOf(sharing.find(accountId, textId).codePath());
+    }
+
     @Transactional
     TextResponse update(UUID accountId, UUID textId, UpdateTextRequest request) {
         refuseOtherKinds(textId);

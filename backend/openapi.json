@@ -1751,6 +1751,68 @@
                 "summary": "Show how often people opened my short link"
             }
         },
+        "/api/v1/links/{linkId}/qr-code": {
+            "get": {
+                "description": "A picture in the look of VeryPlace that opens the link with the code, so a printed one still works after a new name. SVG is best for printing, and PNG has 1024 x 1024 pixels.",
+                "operationId": "showQrCode_1",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "linkId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "format",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "SVG",
+                            "enum": [
+                                "SVG",
+                                "PNG"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "image/png": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "image/svg+xml": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/SHARED_ITEM_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Get a QR code for my short link"
+            }
+        },
         "/api/v1/secrets": {
             "get": {
                 "description": "The newest is first. The list says when each one was opened, and never has the content.",
@@ -2947,6 +3009,68 @@
                     }
                 },
                 "summary": "Show how often people opened my shared text"
+            }
+        },
+        "/api/v1/texts/{textId}/qr-code": {
+            "get": {
+                "description": "A picture in the look of VeryPlace that opens the link with the code, so a printed one still works after a new name. SVG is best for printing, and PNG has 1024 x 1024 pixels.",
+                "operationId": "showQrCode",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "textId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "format",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "SVG",
+                            "enum": [
+                                "SVG",
+                                "PNG"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "image/png": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "image/svg+xml": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/SHARED_ITEM_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Get a QR code for my shared text"
             }
         },
         "/api/v1/username-availability": {

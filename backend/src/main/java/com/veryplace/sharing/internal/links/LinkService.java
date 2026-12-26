@@ -70,6 +70,14 @@ public class LinkService {
         return sharing.findAnalytics(accountId, linkId, days, timeZone);
     }
 
+    /** The link with the code. It stays the same when the user changes the name. */
+    @Transactional(readOnly = true)
+    String findCodeUrl(UUID accountId, UUID linkId) {
+        findLink(linkId);
+
+        return frontend.addressOf(sharing.find(accountId, linkId).codePath());
+    }
+
     @Transactional
     LinkResponse update(UUID accountId, UUID linkId, UpdateLinkRequest request) {
         ShortLinkEntity link = findLink(linkId);

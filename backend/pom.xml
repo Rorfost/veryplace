@@ -41,6 +41,7 @@
         <java.version>25</java.version>
         <spring-modulith.version>2.2.0</spring-modulith.version>
         <bucket4j.version>8.23.0</bucket4j.version>
+        <zxing.version>3.6.0</zxing.version>
         <springdoc.version>3.3.0</springdoc.version>
         <!-- The version that springdoc uses. -->
         <swagger-annotations.version>3.0.0</swagger-annotations.version>
@@ -102,6 +103,13 @@
             <groupId>com.bucket4j</groupId>
             <artifactId>bucket4j_jdk17-postgresql</artifactId>
             <version>${bucket4j.version}</version>
+        </dependency>
+
+        <!-- Finds the squares of a QR code. We draw them ourselves. -->
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>${zxing.version}</version>
         </dependency>
 
         <!-- Only the annotations that describe the API. springdoc itself runs in the tests. -->

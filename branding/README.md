@@ -136,6 +136,15 @@ The leaves of the logo have a meaning everywhere:
 - **Shadow:** only for things that float above the page, and for the product preview. No blur or glass effects.
 - **Motion:** 150 to 300 ms for the answer to a click. The fan opens once, and leans a little to the mouse. A leaf comes up when its thing is saved. Nothing moves without a reason, and nothing moves for users who want less motion.
 
+## QR Codes
+
+The backend draws our QR codes (`sharing/internal/qrcodes`). They look the same in both themes, because readers need dark squares on white.
+
+- The squares are Navy and melt together. The three eyes are Navy with an Ultramarine center. The small app icon is in the middle.
+- Keep the white border. Never put the code on Navy without it, and never change its colors.
+- Print it at least 2.5 cm wide. Use the SVG for printing.
+- The backend has its own copy of the leaves from `app-icon/favicon.svg`. When the logo changes, change `AppIcon.java` too.
+
 ## When VeryPlace Grows
 
 New parts must fit in without a new design. These rules make that possible:

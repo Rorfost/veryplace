@@ -227,11 +227,13 @@ class DefaultSharingService implements SharingService {
 
     private static SharedItem describe(SharedItemEntity item, String username) {
         String name = item.getName();
-        String path = name == null ? "/s/" + item.getCode() : "/s/" + username + "/" + name;
+        String codePath = "/s/" + item.getCode();
+        String path = name == null ? codePath : "/s/" + username + "/" + name;
 
         return new SharedItem(
                 item.getId(),
                 path,
+                codePath,
                 name,
                 item.getStatus(),
                 item.getBlockReason(),

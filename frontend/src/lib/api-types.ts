@@ -473,6 +473,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/links/{linkId}/qr-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a QR code for my short link
+         * @description A picture in the look of VeryPlace that opens the link with the code, so a printed one still works after a new name. SVG is best for printing, and PNG has 1024 x 1024 pixels.
+         */
+        get: operations["showQrCode_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/secrets": {
         parameters: {
             query?: never;
@@ -719,6 +739,26 @@ export interface paths {
          * @description The same numbers as for a short link. We save nothing about the visitors.
          */
         get: operations["showAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/texts/{textId}/qr-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a QR code for my shared text
+         * @description A picture in the look of VeryPlace that opens the link with the code, so a printed one still works after a new name. SVG is best for printing, and PNG has 1024 x 1024 pixels.
+         */
+        get: operations["showQrCode"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2446,6 +2486,35 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    showQrCode_1: {
+        parameters: {
+            query?: {
+                format?: "SVG" | "PNG";
+            };
+            header?: never;
+            path: {
+                linkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/svg+xml": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     showMySecrets: {
         parameters: {
             query?: {
@@ -3174,6 +3243,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnalyticsResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showQrCode: {
+        parameters: {
+            query?: {
+                format?: "SVG" | "PNG";
+            };
+            header?: never;
+            path: {
+                textId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/svg+xml": string;
                 };
             };
             400: components["responses"]["VALIDATION_FAILED"];

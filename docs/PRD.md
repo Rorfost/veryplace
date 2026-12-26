@@ -58,7 +58,7 @@ A user can share four things: a **short link**, a **text**, a **secret** or a **
 | Password | People need a password to open it |
 | Open limit | Only the first few opens work |
 | One-time view | A secret can be seen only once |
-| QR code | Open the link by scanning a code |
+| QR code | Open the link by scanning a code. For links and texts, in the look of VeryPlace |
 | Turn off | The owner can stop the link at any time |
 
 Rules:

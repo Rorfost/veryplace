@@ -11,6 +11,8 @@ import com.veryplace.sharing.internal.access.ShareNameTakenException;
 import com.veryplace.sharing.internal.access.SharedItemLockedException;
 import com.veryplace.sharing.internal.access.SharedItemNotFoundException;
 import com.veryplace.sharing.internal.access.UsernameNeededException;
+import com.veryplace.sharing.internal.qrcodes.QrCodeFormat;
+import com.veryplace.sharing.internal.qrcodes.QrCodes;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -20,7 +22,10 @@ import jakarta.validation.constraints.Min;
 import java.time.ZoneId;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -107,6 +112,22 @@ class LinkController {
                     @RequestParam(defaultValue = "UTC")
                     ZoneId timeZone) {
         return links.findAnalytics(accountId, linkId, days, timeZone);
+    }
+
+    @Operation(
+            summary = "Get a QR code for my short link",
+            description =
+                    "A picture in the look of VeryPlace that opens the link with the code, so a printed one still works"
+                            + " after a new name. SVG is best for printing, and PNG has 1024 x 1024 pixels.")
+    @ApiErrors(SharedItemNotFoundException.class)
+    @GetMapping(
+            path = "/{linkId}/qr-code",
+            produces = {"image/svg+xml", MediaType.IMAGE_PNG_VALUE})
+    ResponseEntity<Resource> showQrCode(
+            @AuthenticationPrincipal UUID accountId,
+            @PathVariable UUID linkId,
+            @RequestParam(defaultValue = "SVG") QrCodeFormat format) {
+        return QrCodes.answer(links.findCodeUrl(accountId, linkId), format);
     }
 
     @Operation(

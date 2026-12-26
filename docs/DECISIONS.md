@@ -66,8 +66,9 @@ This file lists our important choices, in short form.
 | 52 | Count opens, and nothing about the visitors | Accepted |
 | 53 | Shared texts are only text | Accepted |
 | 54 | Secrets open one time, and we cannot read them | Accepted |
+| 55 | QR codes in our own look | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 and 54 were made on 2026-12-26.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 55 were made on 2026-12-26.
 
 ## Accepted
 
@@ -551,12 +552,23 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** Nobody can show the complete link again later, also not the owner. If the connection breaks while a secret opens, it is gone. We cannot check if a secret is harmful, only block it after a report. Someone who controls our website could change the page that locks the secrets.
 - **Other options:** Lock it on our server (we could read every secret, and so could a thief who gets the server and the key). Several opens (then the owner never knows who saw it). Show it without a click (a preview in a chat app would delete it).
 
+### 55. QR codes in our own look
+
+- **What:** The owner of a link or a text can get a QR code for it, as SVG for printing or as PNG with 1024 x 1024 pixels. It has our colors, soft shapes and our app icon in the middle.
+- **Why:** People put a QR code on a poster, a table or a slide. With our look, everyone sees that it is from VeryPlace.
+- **It always has the link with the code:** The link with an own name stops when the user changes the name. The link with the code works as long as the item, so a printed QR code does too.
+- **Easy to read first:** The highest error correction (H) lets a reader lose about 30% of the code, and the icon hides less than 10%. We compared our look with plain QR codes on small, turned, noisy and tilted pictures, with two different readers. Gaps between the squares, thin lines and folded corners in the eyes were harder to read, so we do not use them. Tests read our codes again after every change.
+- **How:** The library ZXing finds the squares, and we draw them ourselves. We make the picture for each request and do not save it, because it is always the same.
+- **Not for secrets:** A secret needs the key at the end of its link, and only the browser of the owner has it (No. 54). So our server cannot make a QR code that works.
+- **Limits:** The QR code has the address of our website in it. If we move to another domain, the old address must still work. We cannot count scans on their own: they count as opens from an unknown website.
+- **Other options:** A library that also draws the look (one more package that we would have to trust, and we need only one look). Let users choose colors and a logo (nice, but many colors make a code hard to read. We can add it later).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 55. Short title
+### 56. Short title
 
 - **What:**
 - **Why:**

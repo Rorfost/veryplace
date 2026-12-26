@@ -8,6 +8,7 @@ import java.util.UUID;
  *
  * @param id keep it together with the content
  * @param path the public link without the domain, such as "/s/k7m2xq9r" or "/s/raj/my-trip"
+ * @param codePath the link with the code, such as "/s/k7m2xq9r". It works forever, also after the user changes the name
  * @param name the end of the link that the user chose. Empty when the link has only a code
  * @param status when several things stop the item, only the one that counts first
  * @param blockReason empty when VeryPlace did not block it
@@ -17,6 +18,7 @@ import java.util.UUID;
 public record SharedItem(
         UUID id,
         String path,
+        String codePath,
         String name,
         SharedItemStatus status,
         BlockReason blockReason,
