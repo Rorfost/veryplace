@@ -266,6 +266,19 @@ It works only with `GUEST_SHARING_ENABLED=true`. Without it, the error is 403 `G
 - We wait at most about one second. Without an answer, the link works, and the next visitor after one minute asks again. Only one of many visitors asks at the same moment.
 - Never ask Google inside a database transaction.
 
+### Trash (Planned)
+
+Notes, tasks, files and bookmarks have a trash (No. 59 in [DECISIONS.md](DECISIONS.md)). Each module with one follows the same rules:
+
+- **`deleted_at`:** It is empty for a normal item. "Delete" fills it in, and "Restore" makes it empty again. "Delete forever" deletes the row.
+- **Normal queries never return a deleted item.** Its normal address answers 404, also for the owner. Only the trash reads deleted items. One shared test tries this for every kind of item, like `OwnershipTests`.
+- **One page for all kinds:** Each module keeps its own deleted items, and gives them to the module `trash` through one small interface. `trash` knows no other module, so there is no circle.
+- **After 30 days:** Every module has a job that runs once an hour. It must be safe to run twice. It checks the time again in the query that deletes, because the user may restore the item at the same moment.
+- **Files:** The file leaves the storage first, and then the row goes. Otherwise a file could stay there and nobody would know about it.
+- **Shared links:** The rows in `shared_items` stay. A visitor gets the content only from the module, and a deleted item gives none. So nobody has to turn a link off and on. "Delete forever" also calls `SharingService.delete`.
+- **Restore:** An item goes back to its folder. When the folder is gone, it goes to the top.
+- **Unique names:** A rule such as "each folder name only once" must count only items that are not in the trash.
+
 ### Opening a Shared Link
 
 Visitors need no login. They open `/s/k7m2xq9r` or `/s/raj/my-trip`, and capital letters are fine.

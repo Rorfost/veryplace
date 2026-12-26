@@ -109,8 +109,10 @@ Rules:
 ### 6. Trash and Restore
 
 - Deleted notes, tasks, files and bookmarks go to the trash.
-- The user can restore them for 30 days, or delete them forever.
-- When an item is deleted, its shared links stop working at once.
+- The user can restore them for 30 days, delete one forever, or empty the whole trash.
+- After 30 days, they are deleted for good.
+- When an item is deleted, its shared links stop working at once. After a restore, they work again.
+- Short links, texts and secrets do not go to the trash. Deleting them is final.
 
 ### 7. Dashboard
 

@@ -70,8 +70,9 @@ This file lists our important choices, in short form.
 | 56 | Our own small chart | Accepted |
 | 57 | Check links with Google Web Risk | Accepted. Off until we have a key |
 | 58 | Share without an account | Accepted. Off on the real site until it is safe |
+| 59 | How the trash works | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 58 were made on 2026-12-26.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 59 were made on 2026-12-26.
 
 ## Accepted
 
@@ -182,6 +183,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Why:** People delete things by mistake. After that, we should not keep data that nobody needs.
 - **How:** Stored files are removed on day 30. All other data is removed from the database by day 60, counted from the day of deletion. This also applies when a user deletes their account: they can log in again within 30 days to restore it, and their email stays reserved until the account is removed. One-time secrets are removed as soon as they are seen.
 - **Changed on 2026-12-25:** A login alone does not restore a deleted account anymore. The owner opens a link in an email. See No. 43.
+- **Changed on 2026-12-26:** We do not wait until day 60. Everything is deleted right after day 30. Day 60 is only the last day for copies that our host makes for safety. See No. 59.
 
 ### 18. UUID version 7 for IDs
 
@@ -602,12 +604,23 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** Whoever clears the data of the browser, or uses another one, cannot delete or keep the items any more. They end by themselves. Someone could take many names, but only 50 in one day and for 60 days. Someone can later choose a username that is already the name of a guest. Then `/s/raj` is not a link of `raj`.
 - **Other options:** One key for the whole browser (simpler, but we could see everything that one guest shared together). A test against bots (it needs a script of another company on our pages. We can add it if spam comes). An account for everything (safer, but people cannot try it first).
 
+### 59. How the trash works
+
+- **What:** Deleted notes, tasks, files and bookmarks go to the trash. For 30 days, the user can restore them, delete them forever, or empty the trash. Right after day 30, we delete them for good.
+- **Why not on day 60:** Nobody can use an item after day 30, so we have no reason to keep it. Our host also makes copies of the database for safety. These copies must end after at most 30 days. Then everything is really gone by day 60, as No. 17 promises.
+- **In the trash:** The user cannot find, change or share the item, and gets no reminders for it. A file still takes up space until it is gone.
+- **Shared links:** They stop as soon as the item is in the trash. After a restore, they work again with the same rules, as after the restore of an account (No. 43). "Delete forever" also deletes the links.
+- **Files:** First the file leaves the storage, then its row leaves the database. When the storage does not answer, we try again one hour later. Until then, nobody can open the file.
+- **What has no trash:** Short links, texts and secrets. Deleting them is final, and the page says so before. To stop a link or a text only for some time, the owner can turn it off.
+- **How:** Each table has the time of the deletion, and every module looks after its own items. See [Trash](ARCHITECTURE.md#trash-planned).
+- **Other options:** One table for all deleted things (we would have to copy each item there and back, and a mistake could lose it). Links stay off after a restore (safer for someone who deleted the item because of the link, but then a deletion by mistake breaks every link that people already have). Keep the row until day 60 (more private data for longer, and no use for the user).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 59. Short title
+### 60. Short title
 
 - **What:**
 - **Why:**
