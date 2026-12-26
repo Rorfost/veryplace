@@ -2813,7 +2813,6 @@ export interface operations {
              *     LINK_TARGET_ON_VERYPLACE: This address is already on VeryPlace. Enter the address of another website.
              *     LINK_TARGET_TOO_LONG: This address is too long. It can have at most 2,048 characters.
              *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
-             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
              */
             400: {
                 headers: {
@@ -2822,7 +2821,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "VALIDATION_FAILED" | "VALIDATION_FAILED";
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "VALIDATION_FAILED";
                     };
                 };
             };
@@ -3203,7 +3202,6 @@ export interface operations {
             /**
              * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
              *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
-             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
              *     WRONG_SHARE_PASSWORD: This password is not correct. Check it and try again.
              */
             400: {
@@ -3213,7 +3211,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "VALIDATION_FAILED" | "VALIDATION_FAILED" | "WRONG_SHARE_PASSWORD";
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED" | "WRONG_SHARE_PASSWORD";
                     };
                 };
             };
@@ -3331,7 +3329,6 @@ export interface operations {
             /**
              * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
              *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
-             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
              *     WRONG_SHARE_PASSWORD: This password is not correct. Check it and try again.
              */
             400: {
@@ -3341,7 +3338,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "VALIDATION_FAILED" | "VALIDATION_FAILED" | "WRONG_SHARE_PASSWORD";
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED" | "WRONG_SHARE_PASSWORD";
                     };
                 };
             };
@@ -3582,7 +3579,6 @@ export interface operations {
              *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
              *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
              *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
-             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
              */
             400: {
                 headers: {
@@ -3591,7 +3587,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED" | "VALIDATION_FAILED";
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
                     };
                 };
             };

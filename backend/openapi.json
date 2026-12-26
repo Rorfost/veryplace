@@ -1995,7 +1995,6 @@
                                                         "LINK_TARGET_DANGEROUS",
                                                         "LINK_TARGET_ON_VERYPLACE",
                                                         "LINK_TARGET_TOO_LONG",
-                                                        "VALIDATION_FAILED",
                                                         "VALIDATION_FAILED"
                                                     ]
                                                 }
@@ -2005,7 +2004,7 @@
                                 }
                             }
                         },
-                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.\nINVALID_LINK_TARGET: Enter the address of a public website, such as https://example.com.\nINVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.\nLINK_TARGET_DANGEROUS: This website may be dangerous, so we cannot make a short link for it.\nLINK_TARGET_ON_VERYPLACE: This address is already on VeryPlace. Enter the address of another website.\nLINK_TARGET_TOO_LONG: This address is too long. It can have at most 2,048 characters.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.\nINVALID_LINK_TARGET: Enter the address of a public website, such as https://example.com.\nINVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.\nLINK_TARGET_DANGEROUS: This website may be dangerous, so we cannot make a short link for it.\nLINK_TARGET_ON_VERYPLACE: This address is already on VeryPlace. Enter the address of another website.\nLINK_TARGET_TOO_LONG: This address is too long. It can have at most 2,048 characters.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
                     },
                     "401": {
                         "$ref": "#/components/responses/UNAUTHORIZED"
@@ -2634,7 +2633,6 @@
                                                     "enum": [
                                                         "BAD_REQUEST",
                                                         "VALIDATION_FAILED",
-                                                        "VALIDATION_FAILED",
                                                         "WRONG_SHARE_PASSWORD"
                                                     ]
                                                 }
@@ -2644,7 +2642,7 @@
                                 }
                             }
                         },
-                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nWRONG_SHARE_PASSWORD: This password is not correct. Check it and try again."
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nWRONG_SHARE_PASSWORD: This password is not correct. Check it and try again."
                     },
                     "403": {
                         "content": {
@@ -2856,7 +2854,6 @@
                                                     "enum": [
                                                         "BAD_REQUEST",
                                                         "VALIDATION_FAILED",
-                                                        "VALIDATION_FAILED",
                                                         "WRONG_SHARE_PASSWORD"
                                                     ]
                                                 }
@@ -2866,7 +2863,7 @@
                                 }
                             }
                         },
-                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nWRONG_SHARE_PASSWORD: This password is not correct. Check it and try again."
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nWRONG_SHARE_PASSWORD: This password is not correct. Check it and try again."
                     },
                     "403": {
                         "content": {
@@ -3259,7 +3256,6 @@
                                                         "BAD_REQUEST",
                                                         "INVALID_END_DATE",
                                                         "INVALID_OPEN_LIMIT",
-                                                        "VALIDATION_FAILED",
                                                         "VALIDATION_FAILED"
                                                     ]
                                                 }
@@ -3269,7 +3265,7 @@
                                 }
                             }
                         },
-                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.\nINVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.\nINVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
                     },
                     "401": {
                         "$ref": "#/components/responses/UNAUTHORIZED"

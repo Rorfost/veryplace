@@ -245,7 +245,8 @@ class ApiContractConfiguration {
             own.forEach(error -> errors.add((ErrorAnswer) error));
         }
 
-        return errors;
+        // A wrong body and a wrong parameter can give the same error.
+        return errors.stream().distinct().toList();
     }
 
     /** For example "?username=raj". It can be wrong, also when it may be left out. */
