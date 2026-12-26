@@ -17,6 +17,6 @@ public record TestUser(UUID id, String email, Cookie session) implements Request
     public MockHttpServletRequest postProcessRequest(MockHttpServletRequest request) {
         request.setCookies(session);
 
-        return SecurityMockMvcRequestPostProcessors.csrf().postProcessRequest(request);
+        return SecurityMockMvcRequestPostProcessors.csrf().asHeader().postProcessRequest(request);
     }
 }

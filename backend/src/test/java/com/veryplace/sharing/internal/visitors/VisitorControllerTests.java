@@ -333,7 +333,7 @@ class VisitorControllerTests {
         var body = Map.of("referrer", "https://www.instagram.com/");
 
         send(post("/api/v1/shared-items/" + link + "/opens")
-                        .with(csrf())
+                        .with(csrf().asHeader())
                         .header("Referer", "https://veryplace.example/s/" + link)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(body)))
@@ -348,7 +348,7 @@ class VisitorControllerTests {
 
         for (var referrer : List.of("", "nonsense \u0000", "https://" + "a".repeat(100_000) + ".com")) {
             send(post("/api/v1/shared-items/" + link + "/opens")
-                            .with(csrf())
+                            .with(csrf().asHeader())
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(json.writeValueAsString(Map.of("referrer", referrer))))
                     .andExpect(status().isOk());
@@ -405,7 +405,7 @@ class VisitorControllerTests {
 
     private ResultActions open(String link, String password) throws Exception {
         return send(post("/api/v1/shared-items/" + link + "/opens")
-                .with(csrf())
+                .with(csrf().asHeader())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(password == null ? "{}" : json.writeValueAsString(Map.of("password", password))));
     }

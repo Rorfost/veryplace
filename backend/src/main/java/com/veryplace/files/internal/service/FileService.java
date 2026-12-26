@@ -66,6 +66,10 @@ public class FileService {
     public FileDetails rename(UUID accountId, UUID fileId, String newName) {
         FileEntity file = findAndLock(accountId, fileId);
 
+        if (file.getSharedItemId() != null && ProgramNames.isProgram(newName)) {
+            throw new ProgramNotShareableException();
+        }
+
         file.rename(newName);
 
         return describe(file);

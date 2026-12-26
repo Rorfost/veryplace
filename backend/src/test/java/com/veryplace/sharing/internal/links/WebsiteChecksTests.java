@@ -323,7 +323,7 @@ class WebsiteChecksTests {
 
     private ResultActions open(UUID link) throws Exception {
         return mvc.perform(post("/api/v1/shared-items/" + codeOf(link) + "/opens")
-                .with(csrf())
+                .with(csrf().asHeader())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{}"));
     }

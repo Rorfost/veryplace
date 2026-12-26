@@ -13,6 +13,7 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
+import org.springframework.security.web.header.writers.CrossOriginResourcePolicyHeaderWriter.CrossOriginResourcePolicy;
 import org.springframework.session.web.http.CookieSerializer;
 
 /** The security rules for every request. See {@link SessionCookie} for the login cookie. */
@@ -71,9 +72,13 @@ class SecurityConfiguration {
             requests.anyRequest().authenticated();
         });
 
-        http.csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokens));
+        http.csrf(csrf -> csrf.csrfTokenRepository(csrfTokens).csrfTokenRequestHandler(new CsrfHeader()));
         http.securityContext(context -> context.securityContextRepository(new AccountIdSecurityContextRepository()));
-        http.headers(headers -> headers.contentSecurityPolicy(policy -> policy.policyDirectives(CONTENT_POLICY)));
+        http.headers(headers -> {
+            headers.contentSecurityPolicy(policy -> policy.policyDirectives(CONTENT_POLICY));
+            // No other website can show a file or a QR code from here as if it were its own.
+            headers.crossOriginResourcePolicy(policy -> policy.policy(CrossOriginResourcePolicy.SAME_ORIGIN));
+        });
         http.exceptionHandling(errors -> errors.authenticationEntryPoint(unauthorized()));
 
         // Not needed: our frontend has its own login page, and it decides which page to open after login.

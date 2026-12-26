@@ -74,6 +74,7 @@ This file lists our important choices, in short form.
 | 60 | One module for all stored files | Accepted |
 | 61 | What people can upload | Accepted |
 | 62 | How people share a file | Accepted |
+| 63 | Harmful files | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 61 were made on 2026-12-26.
 
@@ -640,7 +641,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Why all other types:** A list of allowed types always misses something that people need. We never open or run a file, and the browser saves it and does not show it.
 - **Why a limit for each day:** The free plan of ImageKit has 3 GB of space for all users and 20 GB of traffic in one month. Without a limit, one person could use all of it. A limit for the whole space of one user comes later.
 - **How:** ImageKit tells us the real type of a file after the upload, so another name does not help. Files that the user deleted on the same day count too.
-- **Still open:** Before people can share files with others, we decide about programs such as `.exe`.
+- **Programs:** People can keep a program such as `.exe` for themselves, but cannot share it (No. 63).
 
 ### 62. How people share a file
 
@@ -652,12 +653,22 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **A blocked link:** The owner keeps the private file, but cannot delete the link or make a new one for this file. Otherwise a block would end after two clicks. When the file is deleted for good, the blocked link stays, without the file.
 - **Other options:** A download that starts with the first click on the link (a chat app that makes a preview would use up a download). Many links for one file (more to explain, and turning one off would not stop the others). The address of the storage service (it cannot stop at once, see No. 60).
 
+### 63. Harmful files
+
+- **What:** People can keep every program for themselves, but a program such as `.exe`, `.apk` or `.js` cannot have a link. A shared file also cannot get such a name later. Visitors read that the file comes from another person before they download it.
+- **Why:** A link to a program is a common way to attack people, and such links would give our whole address a bad name in browsers. A device decides by the ending of the name what it does with a file, so we look at the ending too. The list starts with the types that Gmail refuses.
+- **After a block:** When VeryPlace blocks a link to a file, nobody can share a file with exactly the same content, from any account. When the block was a mistake, unblocking the link is enough.
+- **Reports:** The page to report a file comes later. It only has to call `SharingService.block`, which stops the link and every prepared download at once.
+- **Virus scanner:** The backend can ask ClamAV about every new file. ClamAV is free and runs on our own server, so no file goes to another company. It needs about 1 GB of memory, and free hosts do not have this. So it is off until we have a larger server, like Web Risk without its key. When it is on but does not answer, we refuse the upload, because an unchecked file is worse than a second try.
+- **What stays possible:** A program inside a ZIP file, and a harmful document. Only the scanner can find these. Files from before we turn it on are not checked.
+- **Other options:** No programs at all (people could not keep their own installers). A service such as VirusTotal (its free version is not for products, and files would go to another company). A separate address for downloads, as Google has (safer when a browser shows files, but ours only saves them).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 63. Short title
+### 64. Short title
 
 - **What:**
 - **Why:**

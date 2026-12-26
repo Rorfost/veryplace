@@ -423,7 +423,7 @@ class EmailVerificationControllerTests {
 
     private ResultActions send(String address, Map<String, String> body) throws Exception {
         return mvc.perform(MockMvcRequestBuilders.post(address)
-                .with(csrf())
+                .with(csrf().asHeader())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(body)));
     }

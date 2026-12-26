@@ -214,7 +214,7 @@ class AccountRateLimitTests {
 
     private ResultActions send(String address, String path, Map<String, String> body) throws Exception {
         return mvc.perform(post(path)
-                .with(csrf())
+                .with(csrf().asHeader())
                 .with(request -> {
                     request.setRemoteAddr(address);
 

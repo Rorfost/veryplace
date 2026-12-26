@@ -97,7 +97,7 @@ class OwnershipTests {
         var open = Stream.<String>builder();
 
         for (ApiAddress address : addresses) {
-            if (statusOf(requestTo(address).with(csrf())) != 401) {
+            if (statusOf(requestTo(address).with(csrf().asHeader())) != 401) {
                 open.add(address.toString());
             }
         }

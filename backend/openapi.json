@@ -1458,6 +1458,7 @@
                                                     "enum": [
                                                         "BAD_REQUEST",
                                                         "FILE_EMPTY",
+                                                        "HARMFUL_FILE",
                                                         "WEB_PAGE_NOT_ALLOWED"
                                                     ]
                                                 }
@@ -1467,7 +1468,7 @@
                                 }
                             }
                         },
-                        "description": "BAD_REQUEST: The file is missing, or it did not arrive as a whole. Try again.\nFILE_EMPTY: This file is empty. Choose another one.\nWEB_PAGE_NOT_ALLOWED: We cannot keep a web page (HTML). Put it in a ZIP file and upload that."
+                        "description": "BAD_REQUEST: The file is missing, or it did not arrive as a whole. Try again.\nFILE_EMPTY: This file is empty. Choose another one.\nHARMFUL_FILE: This file contains a virus, so we did not keep it.\nWEB_PAGE_NOT_ALLOWED: We cannot keep a web page (HTML). Put it in a ZIP file and upload that."
                     },
                     "401": {
                         "$ref": "#/components/responses/UNAUTHORIZED"
@@ -1621,7 +1622,7 @@
                 "summary": "Show one of my files"
             },
             "patch": {
-                "description": "Send the whole name with its ending, such as \"goa.jpg\".",
+                "description": "Send the whole name with its ending, such as \"goa.jpg\". A file with a link cannot get the name of a program.",
                 "operationId": "renameFile",
                 "parameters": [
                     {
@@ -1670,6 +1671,7 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "BAD_REQUEST",
+                                                        "PROGRAM_NOT_SHAREABLE",
                                                         "VALIDATION_FAILED"
                                                     ]
                                                 }
@@ -1679,7 +1681,7 @@
                                 }
                             }
                         },
-                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nPROGRAM_NOT_SHAREABLE: Files of this type can run as a program and harm a device, so they cannot have a link. You can still keep them here.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
                     },
                     "401": {
                         "$ref": "#/components/responses/UNAUTHORIZED"
@@ -2140,7 +2142,7 @@
                 "summary": "Change the link to a file"
             },
             "post": {
-                "description": "Makes a link that everyone can use without a login. All rules are optional, and they are the same as for a short link. Without a name, the link ends with a long code that nobody can guess. The answer never contains the password.",
+                "description": "Makes a link that everyone can use without a login. All rules are optional, and they are the same as for a short link. Without a name, the link ends with a long code that nobody can guess. The answer never contains the password. A program, such as a file that ends with .exe, cannot have a link.",
                 "operationId": "shareFile",
                 "parameters": [
                     {
@@ -2191,6 +2193,7 @@
                                                         "BAD_REQUEST",
                                                         "INVALID_END_DATE",
                                                         "INVALID_OPEN_LIMIT",
+                                                        "PROGRAM_NOT_SHAREABLE",
                                                         "VALIDATION_FAILED"
                                                     ]
                                                 }
@@ -2200,7 +2203,7 @@
                                 }
                             }
                         },
-                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.\nINVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.\nINVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.\nPROGRAM_NOT_SHAREABLE: Files of this type can run as a program and harm a device, so they cannot have a link. You can still keep them here.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
                     },
                     "401": {
                         "$ref": "#/components/responses/UNAUTHORIZED"
@@ -2219,6 +2222,7 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
+                                                        "FILE_BLOCKED",
                                                         "FORBIDDEN",
                                                         "USERNAME_NEEDED"
                                                     ]
@@ -2229,7 +2233,7 @@
                                 }
                             }
                         },
-                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nUSERNAME_NEEDED: Choose a username first. It is a part of the link."
+                        "description": "FILE_BLOCKED: This file may be harmful, so nobody can share it.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nUSERNAME_NEEDED: Choose a username first. It is a part of the link."
                     },
                     "404": {
                         "$ref": "#/components/responses/FILE_NOT_FOUND"
@@ -5766,6 +5770,7 @@
                             "EMAIL_USED",
                             "FILES_OFF",
                             "FILE_ALREADY_SHARED",
+                            "FILE_BLOCKED",
                             "FILE_EMPTY",
                             "FILE_NOT_FOUND",
                             "FILE_NOT_SHARED",
@@ -5774,6 +5779,7 @@
                             "GUEST_LIMIT",
                             "GUEST_NAME_TAKEN",
                             "GUEST_SHARING_OFF",
+                            "HARMFUL_FILE",
                             "INTERNAL_SERVER_ERROR",
                             "INVALID_EMAIL_CHANGE_LINK",
                             "INVALID_END_DATE",
@@ -5792,6 +5798,7 @@
                             "NEW_ACCOUNT_LIMIT",
                             "NOT_FOUND",
                             "NO_PASSWORD",
+                            "PROGRAM_NOT_SHAREABLE",
                             "REQUEST_TOO_LARGE",
                             "SAME_EMAIL",
                             "SAME_PASSWORD",

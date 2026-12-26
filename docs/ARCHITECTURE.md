@@ -458,11 +458,12 @@ We use ImageKit and can move to another service later, such as Cloudflare R2. Th
 `POST /api/v1/files` takes a form with one file:
 
 1. The server puts the file on its own disk for a moment and counts the size. A larger file gets 413 `FILE_TOO_LARGE`, and one that did not arrive as a whole gets 400.
-2. `UploadService` saves a row in `files` without `uploaded_at`. In the same transaction, it checks that the user stays below 500 MB in one day.
-3. The content goes to the storage. A web page gets 400 `WEB_PAGE_NOT_ALLOWED`, and nothing of it stays.
-4. The row gets its `uploaded_at`. Only now the owner can see the file.
+2. When a virus scanner is connected, it checks the file. A virus gets 400 `HARMFUL_FILE`. When the scanner does not answer, the user gets the general error, and nothing is saved.
+3. `UploadService` saves a row in `files` without `uploaded_at`. In the same transaction, it checks that the user stays below 500 MB in one day.
+4. The content goes to the storage. A web page gets 400 `WEB_PAGE_NOT_ALLOWED`, and nothing of it stays.
+5. The row gets its `uploaded_at`. Only now the owner can see the file.
 
-When the storage does not answer in step 3, the row stays without `uploaded_at`, because the content may still arrive later. Nobody sees such a row. A job that deletes the old ones is **Planned**.
+When the storage does not answer in step 4, the row stays without `uploaded_at`, because the content may still arrive later. Nobody sees such a row. A job that deletes the old ones is **Planned**.
 
 ### Downloading and Deleting a File
 
@@ -487,6 +488,11 @@ When the storage does not answer in step 3, the row stays without `uploaded_at`,
 3. The browser loads the file from this address. It works for 10 minutes and 10 downloads. Each time, `checkStillOpen` looks if the owner stopped the link.
 4. A job deletes old keys every hour.
 
+Two kinds of files cannot have a link (No. 63 in [DECISIONS.md](DECISIONS.md)):
+
+- A program. `ProgramNames` has the list of endings. A shared file cannot get such a name later.
+- A file with the same content as one that VeryPlace blocked. `files.sha256` finds it.
+
 A file in the trash keeps its `shared_item_id`, but nobody finds it, so the visitor sees that the link is turned off.
 
 The website passes uploads and downloads on to the backend, so Next.js has its own limits for the size and the time of a request. They are in `next.config.ts`.
@@ -509,9 +515,10 @@ Almost all of this works today. Reporting a shared link and an admin who can blo
 | Access | Every address needs a login, unless it is in the list of public addresses |
 | Session | Saved in PostgreSQL. The browser holds only its ID, in a cookie that JavaScript cannot read. It ends when the browser closes, or after 1 day without use. A user can choose to stay logged in for 30 days. It also holds the names of the browser and the system, for the list of devices in the settings |
 | Login with Google | Two addresses with their own rules, in `account/internal/google`. It is off without the keys from Google |
-| Requests from other websites (CSRF) | Every change needs the token from the `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header |
+| Requests from other websites (CSRF) | Every change needs the token from the `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header. A token in a form does not count, so the server never reads an upload that it then refuses |
 | Other websites that read our API (CORS) | Not allowed |
-| Headers | No caching, no showing in frames, no guessing of file types |
+| Headers | No caching, no showing in frames, no guessing of file types, and no use of our files on other websites |
+| Files | The browser saves a file and never shows it. Programs cannot be shared. A virus scanner can check every new file, but is off until we have a larger server |
 | Too many requests | Each module sets its own limits with `RateLimiter`. The numbers are in PostgreSQL, so all copies of the backend share them |
 | Large requests | JSON can have up to 1 MB, and an upload 21 MB. Only the address for files reads an upload |
 | Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. Owners can change, turn off and delete their links, and see how often people opened them. Visitors can open links, with a limit for those who guess. With a key, links to websites that Google knows as dangerous are refused or stopped. There is no address yet to block something by hand |

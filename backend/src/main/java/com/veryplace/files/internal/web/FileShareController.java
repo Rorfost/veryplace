@@ -3,9 +3,11 @@ package com.veryplace.files.internal.web;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.TooManyRequestsException;
 import com.veryplace.files.internal.service.FileAlreadySharedException;
+import com.veryplace.files.internal.service.FileBlockedException;
 import com.veryplace.files.internal.service.FileNotFoundException;
 import com.veryplace.files.internal.service.FileNotSharedException;
 import com.veryplace.files.internal.service.FileShareService;
+import com.veryplace.files.internal.service.ProgramNotShareableException;
 import com.veryplace.sharing.AnalyticsResponse;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.errors.InvalidEndDateException;
@@ -55,10 +57,13 @@ class FileShareController {
             description =
                     "Makes a link that everyone can use without a login. All rules are optional, and they are the same as"
                             + " for a short link. Without a name, the link ends with a long code that nobody can guess. The"
-                            + " answer never contains the password.")
+                            + " answer never contains the password. A program, such as a file that ends with .exe, cannot"
+                            + " have a link.")
     @ApiErrors({
         FileNotFoundException.class,
         FileAlreadySharedException.class,
+        ProgramNotShareableException.class,
+        FileBlockedException.class,
         InvalidEndDateException.class,
         InvalidOpenLimitException.class,
         ShareNameTakenException.class,

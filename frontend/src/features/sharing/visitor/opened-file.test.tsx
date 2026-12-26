@@ -48,6 +48,7 @@ test("shows the file and downloads it only after a click", async () => {
     expect(await heading("This file is ready to download")).toBeVisible();
     expect(screen.getByText("goa.jpg")).toBeVisible();
     expect(screen.getByText("5 KB")).toBeVisible();
+    expect(screen.getByText(/only if you trust/)).toBeVisible();
     expect(requests).toEqual([]);
 
     await user.click(downloadButton());

@@ -71,6 +71,7 @@ Rules:
 - If two people open the last allowed view at the same moment, only one gets in.
 - A file can be up to 20 MB. It is private until its owner makes a link for it.
 - People see the name and the size of a shared file first. The download starts only after a click.
+- A program, such as a file that ends with `.exe`, cannot be shared, because it could harm the device of a visitor.
 - The owner can see how many times a link was opened.
 
 **Without an account**, people can try sharing with the basics:

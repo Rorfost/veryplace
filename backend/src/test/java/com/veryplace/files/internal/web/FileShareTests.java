@@ -36,6 +36,8 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -60,7 +62,6 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 class FileShareTests {
 
     private static final String BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0.0.0 Safari/537.36";
-    private static final String CONTENT = "hello";
 
     // A new network for each test, because the limits really save their numbers.
     private final String visitor = AccountTestConfiguration.newAddress();
@@ -88,6 +89,9 @@ class FileShareTests {
 
     TestUser asha;
     String fileId;
+
+    /** Different in each test, because a blocked file blocks all copies. */
+    String content = "photo " + UUID.randomUUID();
 
     @BeforeEach
     void uploadAFile() throws Exception {
@@ -133,11 +137,7 @@ class FileShareTests {
     void aNewNameOfTheFileKeepsItsLink() throws Exception {
         String url = urlOf(share("{}"));
 
-        mvc.perform(patch("/api/v1/files/" + fileId)
-                        .with(asha)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\": \"beach.jpg\"}"))
-                .andExpect(jsonPath("$.share.url").value(url));
+        rename("beach.jpg").andExpect(jsonPath("$.share.url").value(url));
 
         look(url).andExpect(jsonPath("$.file.name").value("beach.jpg"));
     }
@@ -187,7 +187,7 @@ class FileShareTests {
         String url = urlOf(share("{\"name\": \"Goa-Photo\"}"));
 
         assertThat(url).endsWith("/s/" + username + "/goa-photo");
-        download(open(url, "{}")).andExpect(content().string(CONTENT));
+        download(open(url, "{}")).andExpect(content().string(content));
     }
 
     @Test
@@ -256,6 +256,54 @@ class FileShareTests {
                 .andExpect(content().contentType("image/svg+xml"));
     }
 
+    // Harmful files
+
+    @ParameterizedTest
+    @ValueSource(strings = {"game.exe", "invoice.pdf.EXE", "photo.jpg.lnk", "app.apk"})
+    void aProgramStaysPrivate(String name) throws Exception {
+        fileId = upload(name);
+
+        share("{}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("PROGRAM_NOT_SHAREABLE"));
+
+        assertThat(countLinks()).isZero();
+        mvc.perform(get("/api/v1/files/" + fileId + "/content").with(asha)).andExpect(status().isOk());
+    }
+
+    @Test
+    void aSharedFileCannotBecomeAProgram() throws Exception {
+        String url = urlOf(share("{}"));
+
+        rename("goa.exe")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("PROGRAM_NOT_SHAREABLE"));
+        look(url).andExpect(jsonPath("$.file.name").value("goa.jpg"));
+
+        stopSharing();
+        rename("goa.exe").andExpect(status().isOk());
+    }
+
+    @Test
+    void aBlockedFileCannotComeBackAsACopy() throws Exception {
+        share("{}");
+        UUID blockedLink = linkId();
+        sharing.block(blockedLink, BlockReason.HARMFUL);
+        mvc.perform(delete("/api/v1/files/" + fileId).with(asha));
+
+        // Another account, another name, the same content.
+        asha = users.createAndLogIn();
+        fileId = upload("b.pdf");
+        share("{}")
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FILE_BLOCKED"));
+        assertThat(countLinks()).isZero();
+
+        // The block was a mistake.
+        sharing.unblock(blockedLink);
+        share("{}").andExpect(status().isCreated());
+    }
+
     // Visitors
 
     @Test
@@ -269,7 +317,7 @@ class FileShareTests {
                     .andExpect(jsonPath("$.hasOpenLimit").value(true))
                     .andExpect(jsonPath("$.file.name").value("goa.jpg"))
                     .andExpect(jsonPath("$.file.contentType").value("image/jpeg"))
-                    .andExpect(jsonPath("$.file.sizeBytes").value(5));
+                    .andExpect(jsonPath("$.file.sizeBytes").value(content.length()));
         }
 
         assertThat(countOpens()).isZero();
@@ -281,12 +329,13 @@ class FileShareTests {
 
         download(open(url, "{}"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(CONTENT))
-                .andExpect(header().longValue("Content-Length", 5))
+                .andExpect(content().string(content))
+                .andExpect(header().longValue("Content-Length", content.length()))
                 .andExpect(header().string("Content-Type", "image/jpeg"))
                 .andExpect(header().string("Content-Disposition", containsString("attachment")))
                 .andExpect(header().string("Content-Disposition", containsString("goa.jpg")))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("Cross-Origin-Resource-Policy", "same-origin"))
                 .andExpect(header().string("Cache-Control", containsString("no-store")));
 
         assertThat(countOpens()).isEqualTo(1);
@@ -307,7 +356,7 @@ class FileShareTests {
                 .andExpect(jsonPath("$.code").value("WRONG_SHARE_PASSWORD"));
         mvc.perform(openRequest(url, "{}")).andExpect(status().isForbidden());
 
-        download(open(url, "{\"password\": \"goa2026\"}")).andExpect(content().string(CONTENT));
+        download(open(url, "{\"password\": \"goa2026\"}")).andExpect(content().string(content));
         assertThat(countOpens()).isEqualTo(1);
     }
 
@@ -453,7 +502,7 @@ class FileShareTests {
                 .update();
 
         look(url).andExpect(status().isOk());
-        download(open(url, "{\"password\": \"goa2026\"}")).andExpect(content().string(CONTENT));
+        download(open(url, "{\"password\": \"goa2026\"}")).andExpect(content().string(content));
     }
 
     // Blocked by VeryPlace
@@ -498,7 +547,7 @@ class FileShareTests {
         download(address).andExpect(status().isInternalServerError());
 
         storage.reset();
-        download(address).andExpect(content().string(CONTENT));
+        download(address).andExpect(content().string(content));
     }
 
     // Limits
@@ -543,10 +592,17 @@ class FileShareTests {
     }
 
     private String upload(String name) throws Exception {
-        var file = new MockMultipartFile("file", name, "image/jpeg", CONTENT.getBytes(StandardCharsets.UTF_8));
+        var file = new MockMultipartFile("file", name, "image/jpeg", content.getBytes(StandardCharsets.UTF_8));
         var answer = mvc.perform(multipart("/api/v1/files").file(file).with(asha));
 
         return JsonPath.read(textOf(answer), "$.id");
+    }
+
+    private ResultActions rename(String name) throws Exception {
+        return mvc.perform(patch("/api/v1/files/" + fileId)
+                .with(asha)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\": \"%s\"}".formatted(name)));
     }
 
     private MockHttpServletRequestBuilder shareRequest(String rules) {
@@ -580,7 +636,7 @@ class FileShareTests {
 
     private MockHttpServletRequestBuilder openRequest(String url, String body) {
         return post(apiAddressOf(url) + "/opens")
-                .with(csrf())
+                .with(csrf().asHeader())
                 .with(this::asVisitor)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body);

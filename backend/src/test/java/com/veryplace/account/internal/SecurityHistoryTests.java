@@ -272,8 +272,9 @@ class SecurityHistoryTests {
     }
 
     private ResultActions send(MockHttpServletRequestBuilder request, Object body) throws Exception {
-        return mvc.perform(
-                request.with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)));
+        return mvc.perform(request.with(csrf().asHeader())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(body)));
     }
 
     private String tokenSentTo(String address) {

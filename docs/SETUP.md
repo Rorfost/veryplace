@@ -173,6 +173,25 @@ Choose the folder once. After a change, the app looks for all files in the new f
 
 The tests never use these keys. They have their own small copy of ImageKit.
 
+## Check Files for Viruses
+
+The backend can ask [ClamAV](https://www.clamav.net/) about every new file. It is off without a host, and everything else works the same.
+
+ClamAV needs about 1 GB of memory, or 2 GB while it loads new virus definitions. Start it with:
+
+```
+docker run -d --name clamav -p 127.0.0.1:3310:3310 clamav/clamav:stable
+```
+
+It is ready after about one minute. Then fill in `backend/.env` and start the backend again:
+
+```
+CLAMAV_HOST=localhost
+CLAMAV_PORT=3310
+```
+
+ClamAV has no password, so keep its port inside your own network. When it is on but does not answer, nobody can upload files.
+
 ## Run Everything in Docker
 
 Use this to test the app in a way that is close to production:

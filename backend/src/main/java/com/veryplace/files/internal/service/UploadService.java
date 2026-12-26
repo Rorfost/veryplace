@@ -5,6 +5,7 @@ import com.veryplace.common.RateLimiter;
 import com.veryplace.common.Sha256;
 import com.veryplace.files.internal.persistence.FileEntity;
 import com.veryplace.files.internal.persistence.FileRepository;
+import com.veryplace.files.internal.scan.VirusScanner;
 import com.veryplace.storage.FileKey;
 import com.veryplace.storage.FileStorage;
 import com.veryplace.storage.StorageException;
@@ -44,6 +45,7 @@ public class UploadService {
 
     private final FileStorage storage;
     private final FileRepository files;
+    private final VirusScanner scanner;
     private final RateLimiter rateLimiter;
     private final TransactionOperations transactions;
 
@@ -57,6 +59,10 @@ public class UploadService {
 
         if (content.isEmpty()) {
             throw new EmptyFileException();
+        }
+
+        if (scanner.isOn() && scanner.findsVirus(content)) {
+            throw new HarmfulFileException();
         }
 
         FileEntity file = new FileEntity(

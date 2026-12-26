@@ -10,8 +10,10 @@ import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.storage.FileKey;
 import com.veryplace.storage.FileStorageTestConfiguration;
 import com.veryplace.storage.FileStorageTestConfiguration.FakeFileStorage;
+import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.net.Socket;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -198,6 +200,33 @@ class LargeFileTests {
         // The server writes to the log after it closed the file.
         Thread.sleep(300);
         assertThat(output).doesNotContain("API request failed", "Servlet.service()");
+    }
+
+    /** Otherwise a stranger could make the server read 20 MB again and again. */
+    @ParameterizedTest
+    @ValueSource(strings = {"", "_csrf"})
+    void refusesAnUploadWithoutTheHeaderBeforeItReadsTheFile(String tokenInTheForm) throws Exception {
+        String token = tokenInTheForm.isEmpty()
+                ? ""
+                : "--end\r\nContent-Disposition: form-data; name=\"_csrf\"\r\n\r\n" + CSRF_TOKEN + "\r\n";
+        String startOfTheRequest = """
+                POST /api/v1/files HTTP/1.1\r
+                Host: localhost\r
+                Cookie: %s\r
+                Content-Type: multipart/form-data; boundary=end\r
+                Content-Length: %d\r
+                \r
+                %s--end\r
+                """.formatted(cookies(), LARGEST, token);
+
+        try (var socket = new Socket("127.0.0.1", port)) {
+            socket.setSoTimeout(5_000);
+            socket.getOutputStream().write(startOfTheRequest.getBytes(StandardCharsets.US_ASCII));
+
+            // The rest of the file never comes, so an answer proves that the server does not wait for it.
+            var answer = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            assertThat(answer.readLine()).startsWith("HTTP/1.1 403");
+        }
     }
 
     /** Only one address takes files. All others must not read 20 MB before they refuse. */

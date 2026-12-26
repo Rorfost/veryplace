@@ -160,7 +160,7 @@ class ApiContractTests {
     @Test
     void contractShowsTheRealErrorFormat() throws Exception {
         var error = mvc.perform(post("/api/v1/auth/login")
-                        .with(csrf())
+                        .with(csrf().asHeader())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andReturn()

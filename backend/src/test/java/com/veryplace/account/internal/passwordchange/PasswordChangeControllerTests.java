@@ -225,7 +225,7 @@ class PasswordChangeControllerTests {
 
     @Test
     void anOlderResetLinkStopsWorking() throws Exception {
-        send(post("/api/v1/auth/forgot-password").with(csrf()), Map.of("email", email));
+        send(post("/api/v1/auth/forgot-password").with(csrf().asHeader()), Map.of("email", email));
         await().untilAsserted(() -> assertThat(emails.sentTo(email)).hasSize(1));
         var link = emails.sentTo(email).getFirst().button().address();
 
@@ -233,7 +233,7 @@ class PasswordChangeControllerTests {
 
         var token = link.substring(link.indexOf('=') + 1);
         send(
-                        post("/api/v1/auth/reset-password").with(csrf()),
+                        post("/api/v1/auth/reset-password").with(csrf().asHeader()),
                         Map.of("token", token, "newPassword", "password of a stranger"))
                 .andExpect(jsonPath("$.code").value("INVALID_RESET_LINK"));
     }
@@ -266,7 +266,7 @@ class PasswordChangeControllerTests {
 
     private ResultActions change(Cookie session, String currentPassword, String newPassword) throws Exception {
         return send(
-                patch(CHANGE).with(csrf()).cookie(session),
+                patch(CHANGE).with(csrf().asHeader()).cookie(session),
                 Map.of("currentPassword", currentPassword, "newPassword", newPassword));
     }
 
@@ -280,7 +280,7 @@ class PasswordChangeControllerTests {
 
     private ResultActions tryLogIn(String password, boolean keepLoggedIn) throws Exception {
         return send(
-                post("/api/v1/auth/login").with(csrf()),
+                post("/api/v1/auth/login").with(csrf().asHeader()),
                 Map.of("email", email, "password", password, "keepLoggedIn", keepLoggedIn));
     }
 

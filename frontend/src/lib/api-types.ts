@@ -471,7 +471,7 @@ export interface paths {
         head?: never;
         /**
          * Rename a file
-         * @description Send the whole name with its ending, such as "goa.jpg".
+         * @description Send the whole name with its ending, such as "goa.jpg". A file with a link cannot get the name of a program.
          */
         patch: operations["renameFile"];
         trace?: never;
@@ -547,7 +547,7 @@ export interface paths {
         put?: never;
         /**
          * Share a file
-         * @description Makes a link that everyone can use without a login. All rules are optional, and they are the same as for a short link. Without a name, the link ends with a long code that nobody can guess. The answer never contains the password.
+         * @description Makes a link that everyone can use without a login. All rules are optional, and they are the same as for a short link. Without a name, the link ends with a long code that nobody can guess. The answer never contains the password. A program, such as a file that ends with .exe, cannot have a link.
          */
         post: operations["shareFile"];
         /**
@@ -1289,7 +1289,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_DELETED" | "BAD_REQUEST" | "DOWNLOAD_ENDED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME";
+            code: "ACCOUNT_DELETED" | "BAD_REQUEST" | "DOWNLOAD_ENDED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "PROGRAM_NOT_SHAREABLE" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -2742,6 +2742,7 @@ export interface operations {
             /**
              * @description BAD_REQUEST: The file is missing, or it did not arrive as a whole. Try again.
              *     FILE_EMPTY: This file is empty. Choose another one.
+             *     HARMFUL_FILE: This file contains a virus, so we did not keep it.
              *     WEB_PAGE_NOT_ALLOWED: We cannot keep a web page (HTML). Put it in a ZIP file and upload that.
              */
             400: {
@@ -2751,7 +2752,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "FILE_EMPTY" | "WEB_PAGE_NOT_ALLOWED";
+                        code?: "BAD_REQUEST" | "FILE_EMPTY" | "HARMFUL_FILE" | "WEB_PAGE_NOT_ALLOWED";
                     };
                 };
             };
@@ -2869,6 +2870,7 @@ export interface operations {
             };
             /**
              * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     PROGRAM_NOT_SHAREABLE: Files of this type can run as a program and harm a device, so they cannot have a link. You can still keep them here.
              *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
              */
             400: {
@@ -2878,7 +2880,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                        code?: "BAD_REQUEST" | "PROGRAM_NOT_SHAREABLE" | "VALIDATION_FAILED";
                     };
                 };
             };
@@ -3033,6 +3035,7 @@ export interface operations {
              * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
              *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
              *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
+             *     PROGRAM_NOT_SHAREABLE: Files of this type can run as a program and harm a device, so they cannot have a link. You can still keep them here.
              *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
              */
             400: {
@@ -3042,13 +3045,14 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPEN_LIMIT" | "PROGRAM_NOT_SHAREABLE" | "VALIDATION_FAILED";
                     };
                 };
             };
             401: components["responses"]["UNAUTHORIZED"];
             /**
-             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             * @description FILE_BLOCKED: This file may be harmful, so nobody can share it.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
              *     USERNAME_NEEDED: Choose a username first. It is a part of the link.
              */
             403: {
@@ -3058,7 +3062,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "FORBIDDEN" | "USERNAME_NEEDED";
+                        code?: "FILE_BLOCKED" | "FORBIDDEN" | "USERNAME_NEEDED";
                     };
                 };
             };

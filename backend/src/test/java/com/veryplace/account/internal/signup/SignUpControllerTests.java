@@ -274,7 +274,7 @@ class SignUpControllerTests {
                 json.createObjectNode().put("name", name).put("email", email).put("password", password);
 
         return mvc.perform(post("/api/v1/auth/signup")
-                .with(csrf())
+                .with(csrf().asHeader())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(request.toString()));
     }

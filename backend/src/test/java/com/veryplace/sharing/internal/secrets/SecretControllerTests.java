@@ -413,7 +413,7 @@ class SecretControllerTests {
 
     private ResultActions open(String code, String password) throws Exception {
         return mvc.perform(post("/api/v1/shared-items/{code}/opens", code)
-                .with(csrf())
+                .with(csrf().asHeader())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(password == null ? "{}" : json.writeValueAsString(Map.of("password", password))));
     }

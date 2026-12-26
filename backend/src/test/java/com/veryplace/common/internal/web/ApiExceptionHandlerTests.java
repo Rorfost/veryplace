@@ -87,7 +87,7 @@ class ApiExceptionHandlerTests {
     @Test
     void keepsMessagesInEnglishForEveryBrowserLanguage() throws Exception {
         mvc.perform(post("/test/items")
-                        .with(csrf())
+                        .with(csrf().asHeader())
                         .header("Accept-Language", "de")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -128,7 +128,7 @@ class ApiExceptionHandlerTests {
     @Test
     void leavesTheFieldOutWhenTheWholeRequestIsWrong() throws Exception {
         mvc.perform(post("/test/ranges")
-                        .with(csrf())
+                        .with(csrf().asHeader())
                         .param("size", "10")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -216,7 +216,7 @@ class ApiExceptionHandlerTests {
 
     @Test
     void explainsAWrongMethod() throws Exception {
-        mvc.perform(post("/test/crash").with(csrf()))
+        mvc.perform(post("/test/crash").with(csrf().asHeader()))
                 .andExpect(status().isMethodNotAllowed())
                 .andExpect(header().string("Allow", "GET"))
                 .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"));
@@ -269,7 +269,7 @@ class ApiExceptionHandlerTests {
 
     private ResultActions postJson(String address, String json) throws Exception {
         return mvc.perform(post(address)
-                .with(csrf())
+                .with(csrf().asHeader())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json));
     }

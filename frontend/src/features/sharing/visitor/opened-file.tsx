@@ -14,7 +14,7 @@ export function OpenedFile({ file }: OpenedFileProps) {
         <Message
             icon={DownloadIcon}
             title="Your download starts now"
-            text="If nothing happens or the download stops, start it again. This works for 10 minutes."
+            text="If nothing happens or the download stops, start it again. This works for 10 minutes. Open the file only if you trust the person who sent you the link."
             takesFocus
         >
             <FileFacts {...file} />

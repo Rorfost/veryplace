@@ -142,6 +142,12 @@ class DefaultSharingService implements SharingService {
 
     @Override
     @Transactional(readOnly = true)
+    public boolean isAnyBlocked(Collection<UUID> itemIds) {
+        return items.existsByIdInAndBlockedAtIsNotNull(itemIds);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public SharedItem find(UUID accountId, UUID itemId) {
         return items.findByIdAndAccountId(itemId, accountId)
                 .map(this::describe)

@@ -513,7 +513,7 @@ class TextControllerTests {
 
     private MockHttpServletRequestBuilder opening(UUID text, String password) {
         return post("/api/v1/shared-items/{code}/opens", codeOf(text))
-                .with(csrf())
+                .with(csrf().asHeader())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(password == null ? "{}" : json.writeValueAsString(Map.of("password", password)));
     }

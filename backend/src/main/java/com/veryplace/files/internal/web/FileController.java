@@ -8,7 +8,9 @@ import com.veryplace.files.internal.service.EmptyFileException;
 import com.veryplace.files.internal.service.FileNotFoundException;
 import com.veryplace.files.internal.service.FileService;
 import com.veryplace.files.internal.service.FilesOffException;
+import com.veryplace.files.internal.service.HarmfulFileException;
 import com.veryplace.files.internal.service.OpenedFile;
+import com.veryplace.files.internal.service.ProgramNotShareableException;
 import com.veryplace.files.internal.service.UploadService;
 import com.veryplace.files.internal.service.WebPageNotAllowedException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -51,6 +53,7 @@ class FileController {
     @ApiErrors({
         EmptyFileException.class,
         WebPageNotAllowedException.class,
+        HarmfulFileException.class,
         FileTooLargeException.class,
         FilesOffException.class,
         DailyUploadLimitException.class,
@@ -92,8 +95,12 @@ class FileController {
         return FileContent.answer(file);
     }
 
-    @Operation(summary = "Rename a file", description = "Send the whole name with its ending, such as \"goa.jpg\".")
-    @ApiErrors(FileNotFoundException.class)
+    @Operation(
+            summary = "Rename a file",
+            description =
+                    "Send the whole name with its ending, such as \"goa.jpg\". A file with a link cannot get the name of a"
+                            + " program.")
+    @ApiErrors({FileNotFoundException.class, ProgramNotShareableException.class})
     @PatchMapping("/{fileId}")
     FileResponse renameFile(
             @AuthenticationPrincipal UUID accountId,

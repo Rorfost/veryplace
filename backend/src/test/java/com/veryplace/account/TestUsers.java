@@ -51,7 +51,7 @@ public class TestUsers {
 
     private TestUser logIn(UUID id, String email, String userAgent) throws Exception {
         var session = mvc.perform(post("/api/v1/auth/login")
-                        .with(csrf())
+                        .with(csrf().asHeader())
                         .header("User-Agent", userAgent)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""

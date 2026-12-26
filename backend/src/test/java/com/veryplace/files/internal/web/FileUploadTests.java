@@ -1,6 +1,9 @@
 package com.veryplace.files.internal.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -12,6 +15,7 @@ import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.Sha256;
+import com.veryplace.files.internal.scan.VirusScanner;
 import com.veryplace.storage.FileKey;
 import com.veryplace.storage.FileStorageTestConfiguration;
 import com.veryplace.storage.FileStorageTestConfiguration.FakeFileStorage;
@@ -31,6 +35,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -58,6 +63,10 @@ class FileUploadTests {
 
     @Autowired
     FakeFileStorage storage;
+
+    /** Off, unless a test says something else. VirusScannerTests looks at the real one. */
+    @MockitoBean
+    VirusScanner scanner;
 
     TestUser asha;
 
@@ -95,6 +104,44 @@ class FileUploadTests {
         assertThat(row.get("deleted_at")).isNull();
         assertThat(storage.contentOf(new FileKey((String) row.get("storage_key"))))
                 .isEqualTo("hello".getBytes(StandardCharsets.UTF_8));
+    }
+
+    // Viruses
+
+    @Test
+    void keepsNothingOfAVirus() throws Exception {
+        when(scanner.isOn()).thenReturn(true);
+        when(scanner.findsVirus(any())).thenReturn(true);
+        int savedBefore = storage.size();
+
+        upload("a.txt", "text/plain", "hello")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("HARMFUL_FILE"));
+
+        assertThat(rows()).isZero();
+        assertThat(storage.size()).isEqualTo(savedBefore);
+    }
+
+    @Test
+    void acceptsAGoodFileWhileTheScannerIsOn() throws Exception {
+        when(scanner.isOn()).thenReturn(true);
+
+        upload("a.txt", "text/plain", "hello").andExpect(status().isCreated());
+
+        verify(scanner).findsVirus(any());
+    }
+
+    /** The user can try again later. An unchecked file would be worse. */
+    @Test
+    void keepsNothingWhileTheScannerIsBroken() throws Exception {
+        when(scanner.isOn()).thenReturn(true);
+        when(scanner.findsVirus(any())).thenThrow(new IllegalStateException("ClamAV did not answer"));
+
+        upload("a.txt", "text/plain", "hello")
+                .andExpect(status().isInternalServerError())
+                .andExpect(content().string(Matchers.not(Matchers.containsString("ClamAV"))));
+
+        assertThat(rows()).isZero();
     }
 
     /** The key opens the file in the storage, so nobody outside may see it. */

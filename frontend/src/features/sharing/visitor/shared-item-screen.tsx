@@ -23,6 +23,8 @@ type ClosedOrOpenItem = Exclude<FoundItem, { problem: unknown }>;
 
 const LIMITED_OPENS = "It opens only a limited number of times.";
 const NO_LIMIT = "Use the button to open it.";
+const TRUST_THE_SENDER =
+    "It comes from another person, not from VeryPlace. Download it only if you trust the person who sent you the link.";
 const ONE_FOR_EACH_CLICK = "Each click on the button uses one of them.";
 
 /** The words of each kind. "limit" is for an item that opens only some times. */
@@ -61,7 +63,7 @@ const kinds = {
         ready: "This file is ready to download",
         limit: "People can download it only a limited number of times.",
         whatAClickDoes: ONE_FOR_EACH_CLICK,
-        withoutLimit: "The button saves it on your device.",
+        withoutLimit: TRUST_THE_SENDER,
     },
 } satisfies Record<ClosedOrOpenItem["kind"], unknown>;
 
@@ -149,7 +151,15 @@ function ReadyItem({ item, opening }: ReadyItemProps) {
             return "Someone without an account made it. Open it only if you know this website, or trust the person who sent the link.";
         }
 
-        return item.hasOpenLimit ? `${limit} ${whatAClickDoes}` : withoutLimit;
+        if (!item.hasOpenLimit) {
+            return withoutLimit;
+        }
+
+        const aboutTheLimit = `${limit} ${whatAClickDoes}`;
+
+        return item.kind === "FILE"
+            ? `${TRUST_THE_SENDER} ${aboutTheLimit}`
+            : aboutTheLimit;
     }
 
     if (opensByItself) {

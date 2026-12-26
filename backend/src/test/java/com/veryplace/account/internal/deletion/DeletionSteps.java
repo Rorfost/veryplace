@@ -65,8 +65,9 @@ class DeletionSteps {
     }
 
     ResultActions send(MockHttpServletRequestBuilder request, Object body) throws Exception {
-        return mvc.perform(
-                request.with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)));
+        return mvc.perform(request.with(csrf().asHeader())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(body)));
     }
 
     int statusOfMe(TestUser user) throws Exception {

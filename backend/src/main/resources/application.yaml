@@ -121,6 +121,11 @@ veryplace:
             url-endpoint: ${IMAGEKIT_URL_ENDPOINT:}
             folder: ${IMAGEKIT_FOLDER:veryplace-development}
 
+    virus-scan:
+        # New files are not checked for viruses while the host is empty.
+        host: ${CLAMAV_HOST:}
+        port: ${CLAMAV_PORT:3310}
+
     guest-sharing:
         # People without an account can share links and texts. Off, so nobody opens it to strangers by mistake.
         enabled: ${GUEST_SHARING_ENABLED:false}

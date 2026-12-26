@@ -39,6 +39,15 @@ public class FileShareService {
             throw new FileAlreadySharedException();
         }
 
+        if (ProgramNames.isProgram(file.getName())) {
+            throw new ProgramNotShareableException();
+        }
+
+        // Otherwise the owner could upload a blocked file again, or share it from another account.
+        if (sharing.isAnyBlocked(files.findLinksWithContent(file.getSha256()))) {
+            throw new FileBlockedException();
+        }
+
         SharedItem item = sharing.share(accountId, SharedItemKind.FILE, name, rules);
         file.share(item.id());
 

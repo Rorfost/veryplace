@@ -625,7 +625,7 @@ class LinkManagementTests {
     private String openAs(UUID link, String password) throws Exception {
         var body = password == null ? "{}" : "{\"password\": \"%s\"}".formatted(password);
         var answer = bodyOf(mvc.perform(post("/api/v1/shared-items/{code}/opens", codeOf(link))
-                .with(csrf())
+                .with(csrf().asHeader())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body)));
 

@@ -55,6 +55,10 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
             """)
     long countUploadedBytes(UUID accountId, Instant since, Instant failedBefore);
 
+    /** The links of all users to files with this content, also of files in the trash. */
+    @NativeQuery("SELECT shared_item_id FROM files WHERE sha256 = :sha256 AND shared_item_id IS NOT NULL")
+    List<UUID> findLinksWithContent(byte[] sha256);
+
     /** From now on, the owner sees the file. */
     @Modifying
     @Transactional

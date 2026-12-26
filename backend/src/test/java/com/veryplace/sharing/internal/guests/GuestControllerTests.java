@@ -444,14 +444,14 @@ class GuestControllerTests {
 
     private ResultActions create(String address, Map<String, Object> body) throws Exception {
         return mvc.perform(post("/api/v1" + address)
-                .with(csrf())
+                .with(csrf().asHeader())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(body)));
     }
 
     private ResultActions createFrom(String network) throws Exception {
         return mvc.perform(post("/api/v1/guest-links")
-                .with(csrf())
+                .with(csrf().asHeader())
                 .with(request -> {
                     request.setRemoteAddr(network);
 
@@ -462,7 +462,8 @@ class GuestControllerTests {
     }
 
     private ResultActions deleteItem(UUID id, String key) throws Exception {
-        return mvc.perform(delete("/api/v1/guest-items/" + id).with(csrf()).header("X-Item-Key", key));
+        return mvc.perform(
+                delete("/api/v1/guest-items/" + id).with(csrf().asHeader()).header("X-Item-Key", key));
     }
 
     private ResultActions keep(TestUser user, Item... items) throws Exception {
@@ -484,7 +485,7 @@ class GuestControllerTests {
 
     private ResultActions open(String end) throws Exception {
         return mvc.perform(post("/api/v1/shared-items/" + end + "/opens")
-                .with(csrf())
+                .with(csrf().asHeader())
                 .header("User-Agent", "Mozilla/5.0 Chrome/140")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{}"));
