@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -58,7 +59,8 @@ public class SecretService {
         return toResponse(item, new SecretInfo(item.id(), request.label(), null));
     }
 
-    @Transactional(readOnly = true)
+    /** Both queries see the same moment, so an item that the user deletes in between cannot break the list. */
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     SecretsResponse findPage(UUID accountId, UUID cursor) {
         SharedItemPage page = sharing.findPage(accountId, SharedItemKind.SECRET, cursor);
 

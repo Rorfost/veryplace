@@ -24,6 +24,7 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -75,10 +76,12 @@ public class LinkService {
     }
 
     /**
+     * Both queries see the same moment, so an item that the user deletes in between cannot break the list.
+     *
      * @param search {@code null} finds everything
      * @param working {@code null} finds links that people can open now, and the others
      */
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     LinksResponse findPage(UUID accountId, String search, Boolean working, UUID cursor) {
         List<ShortLinkEntity> found = links.search(
                 accountId,

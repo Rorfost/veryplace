@@ -22,6 +22,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Shared texts. */
@@ -60,7 +61,8 @@ public class TextService {
         return item;
     }
 
-    @Transactional(readOnly = true)
+    /** Both queries see the same moment, so an item that the user deletes in between cannot break the list. */
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     TextsResponse findPage(UUID accountId, UUID cursor) {
         SharedItemPage page = sharing.findPage(accountId, SharedItemKind.TEXT, cursor);
 
