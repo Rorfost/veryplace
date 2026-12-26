@@ -123,6 +123,7 @@ A shared item is something that a user shares: a link, a text, a secret or a fil
 | `checkLimits` | stops a user who shares too much. Call it before every `share`, and before a transaction starts |
 | `share` | saves the rules and the name, and gives back an ID and the link. The content keeps the ID |
 | `look` | says if a visitor needs a password or a click. Refuses a closed item, and counts nothing |
+| `checkStillOpen` | for content that a visitor loads a moment after `open`, such as a file. Refuses a closed item, but not one without an open left |
 | `open` | checks all rules, counts one open and gives back the content. Give it the code that reads the content, and never show any part without it. A `Visitor` says who opens it |
 | `findPage`, `find` | what the owner sees: the link, the rules, the number of opens, and a `status` that says if it works |
 | `findAnalytics` | how often people opened the item in the last days. Every kind gives the same `AnalyticsResponse` to its owner |
@@ -167,6 +168,9 @@ Each item has a random code for its link, such as `/s/k7m2xq9r`. The code never 
 | `LINK` | the address of a website | `short_links` | 8 characters |
 | `TEXT` | a title and up to 100,000 characters, as normal text or code | `shared_texts` | 22 characters |
 | `SECRET` | a text with up to 10,000 characters that opens only one time | `shared_secrets` | 22 characters |
+| `FILE` | a file of the user | `files` | 22 characters |
+
+The module `files` uses `sharing`, so `sharing` must not use `files` back. It has the interface `SharedFiles` for what a visitor needs from a file, and `files` answers it.
 
 A secret is locked in the browser (`secret-lock.ts`), and the key is only in the link, after `#`. So the backend saves something that it cannot read. The first open deletes the content, and a job deletes the content of expired secrets every hour. The row stays with its label and the time of the open, so the owner can see what happened.
 
@@ -216,6 +220,9 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `GET /api/v1/links/{linkId}/analytics?days=30&timeZone=Asia/Kolkata` | how often people opened this link in the last days: each day, the websites they came from, and their kinds of devices |
 | `/api/v1/texts`, `/api/v1/texts/{textId}` and `/api/v1/texts/{textId}/analytics` | the same for shared texts. The list has only the first 200 characters of each text |
 | `GET /api/v1/links/{linkId}/qr-code?format=SVG` and `GET /api/v1/texts/{textId}/qr-code?format=SVG` | a picture that opens the link when somebody scans it, as SVG or PNG |
+| `/api/v1/files` and `/api/v1/files/{fileId}` | the files of that user. See [Downloading and Deleting a File](#downloading-and-deleting-a-file) |
+| `/api/v1/files/{fileId}/share` | the link to a file. `POST` makes it, `PATCH` changes its rules, and `DELETE` deletes it, so the file is private again. The file itself shows the link in `share` |
+| `/api/v1/files/{fileId}/analytics` and `/qr-code` | the same as for links |
 | `/api/v1/secrets` and `/api/v1/secrets/{secretId}` | the secrets of that user. `POST` saves a locked secret, `GET` says if and when somebody opened it, and `DELETE` deletes it for good. No answer has the content |
 
 People without an account can share links and texts too. Only the last address here needs a login:
@@ -227,18 +234,19 @@ People without an account can share links and texts too. Only the last address h
 | `DELETE /api/v1/guest-items/{itemId}` | deletes it, with the key in the header `X-Item-Key` |
 | `POST /api/v1/accounts/me/guest-items` | moves such items into the account of the user who is logged in, with their keys |
 
-Two things are open to everyone who has a link, without a login. They are only for visitors, and never show anything about the owner:
+Three things are open to everyone who has a link, without a login. They are only for visitors, and never show anything about the owner:
 
 | Address | What it is |
 |---|---|
 | `GET /api/v1/shared-items/{code}` or `/{username}/{name}` | the kind of the item, and what the visitor needs: a password, a click or nothing. If it is nothing, a link opens with this request. Our page then opens every other kind by itself |
-| `POST /api/v1/shared-items/{code}/opens` or `/{username}/{name}/opens` | opens the item, with the password if it needs one. The answer has the address of the website, the text or the locked secret |
+| `POST /api/v1/shared-items/{code}/opens` or `/{username}/{name}/opens` | opens the item, with the password if it needs one. The answer has the address of the website, the text, the locked secret or the address of a download |
+| `GET /api/v1/shared-files/{downloadKey}` | the file that this visitor just opened |
 
 The rest is **Planned**:
 
 | Address | What it is |
 |---|---|
-| `/api/v1/notes`, `/tasks`, `/bookmarks`, `/files` | the data of the user |
+| `/api/v1/notes`, `/tasks`, `/bookmarks` | the data of the user |
 
 ### Sharing Without an Account
 
@@ -289,12 +297,13 @@ Visitors need no login. They open `/s/k7m2xq9r` or `/s/raj/my-trip`, and capital
 | Has no password and no limit | `proxy.ts` sends the visitor to the website at once, with the status 307 |
 | Was made without an account | A page that says where it goes, such as `example.com`, with the button "Open link" |
 | Has a limit | A page with the button "Open link". Only the button counts an open |
+| Goes to a file | A page with the name, the size and the button "Download file". Only the button counts an open |
 | Has a password | A page that asks for the password. The page never contains the address of the website or anything about the owner |
 | Does not exist | The page for unknown addresses, with the status 404 |
 | Is closed, or the visitor must wait | A page that says why, with the status 200. Next.js starts to send a page before it knows more. The API answers with the right status |
 
 1. `findSharedItem` in `features/sharing/visitor` runs inside `proxy.ts`. It asks the backend one time, before the page starts.
-2. The proxy gives the answer to the page in the header `x-shared-item`. It always writes this header itself, so a visitor cannot send a false one.
+2. The proxy gives the answer to the page in the header `x-shared-item`, written like a part of an address, because a header cannot hold every letter of a file name. It always writes this header itself, so a visitor cannot send a false one.
 3. The button and the password form send a `POST`. The answer has the address of the website, and the browser goes there. The Back button skips our page.
 
 In the backend, `VisitorController` in `sharing/internal/visitors` is the only code that a visitor can reach. After 100 links that do not exist in 10 minutes, `SharedItemFinder` refuses every link for this network address, also the right ones. So nobody can search for links by guessing.
@@ -468,6 +477,17 @@ When the storage does not answer in step 3, the row stays without `uploaded_at`,
 - The file of another user, a file in the trash and a file that never arrived all get the same 404 `FILE_NOT_FOUND`. `FileEntity` has this rule in one place, so no search can forget it.
 - The content goes from the storage to the visitor in small parts. When it breaks in the middle, the connection ends with an error, so half of a file never looks like the whole file.
 - The browser always saves a file and never shows it (`Content-Disposition: attachment`). So a file can never run as a page of VeryPlace.
+
+### Sharing a File
+
+`files.shared_item_id` is the link of a file. It is empty when the file is private. `FileShareService` is for the owner, and `SharedFileService` for the visitors:
+
+1. The visitor clicks on "Download file". `sharing` checks all rules and counts the open.
+2. In the same step, `SharedFileService` makes a random key for the download and saves only its hash in `shared_file_downloads`. The answer has the address with the key.
+3. The browser loads the file from this address. It works for 10 minutes and 10 downloads. Each time, `checkStillOpen` looks if the owner stopped the link.
+4. A job deletes old keys every hour.
+
+A file in the trash keeps its `shared_item_id`, but nobody finds it, so the visitor sees that the link is turned off.
 
 The website passes uploads and downloads on to the backend, so Next.js has its own limits for the size and the time of a request. They are in `next.config.ts`.
 

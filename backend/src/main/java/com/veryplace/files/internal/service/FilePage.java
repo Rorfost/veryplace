@@ -1,6 +1,5 @@
 package com.veryplace.files.internal.service;
 
-import com.veryplace.files.internal.persistence.FileEntity;
 import java.util.List;
 import java.util.UUID;
 
@@ -9,4 +8,4 @@ import java.util.UUID;
  *
  * @param nextCursor asks for the next page. Empty on the last page
  */
-public record FilePage(List<FileEntity> files, UUID nextCursor) {}
+public record FilePage(List<FileDetails> files, UUID nextCursor) {}

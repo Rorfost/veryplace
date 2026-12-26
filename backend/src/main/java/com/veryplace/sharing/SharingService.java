@@ -48,6 +48,12 @@ public interface SharingService {
     OpenRules look(UUID itemId);
 
     /**
+     * For content that a visitor loads a moment after {@link #open}, such as a file. Refuses a closed item, but not one
+     * without an open left, because this visitor may have used the last one.
+     */
+    void checkStillOpen(UUID itemId);
+
+    /**
      * Everything of one kind that the user shares, 20 at a time. The newest is first.
      *
      * @param cursor the last item of the page before, or {@code null} for the first page

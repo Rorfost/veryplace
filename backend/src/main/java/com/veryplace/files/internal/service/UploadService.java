@@ -48,7 +48,7 @@ public class UploadService {
     private final TransactionOperations transactions;
 
     /** Takes seconds for a large file. Do not call it inside a transaction. */
-    public FileEntity upload(UUID accountId, MultipartFile content) {
+    public FileDetails upload(UUID accountId, MultipartFile content) {
         if (!storage.isOn()) {
             throw new FilesOffException();
         }
@@ -71,7 +71,7 @@ public class UploadService {
         sendToStorage(file, content);
         files.markAsUploaded(file.getId(), Instant.now());
 
-        return file;
+        return new FileDetails(file, null);
     }
 
     private void saveWithinDailyLimit(FileEntity file) {

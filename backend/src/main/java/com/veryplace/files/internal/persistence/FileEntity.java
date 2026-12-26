@@ -58,6 +58,9 @@ public class FileEntity {
     /** Empty when the file is not in the trash. */
     private Instant deletedAt;
 
+    /** The link to this file. Empty when the file is private. It stays while the file is in the trash. */
+    private UUID sharedItemId;
+
     public FileEntity(
             UUID accountId, FileKey storageKey, String name, String contentType, long sizeBytes, byte[] sha256) {
 
@@ -78,7 +81,15 @@ public class FileEntity {
         name = newName;
     }
 
-    /** From now on, no search finds the file. Its content stays in the storage. */
+    public void share(UUID itemId) {
+        sharedItemId = itemId;
+    }
+
+    public void stopSharing() {
+        sharedItemId = null;
+    }
+
+    /** From now on, no search finds the file, so its link stops too. Its content stays in the storage. */
     public void moveToTrash() {
         deletedAt = Instant.now();
     }

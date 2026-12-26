@@ -416,7 +416,7 @@ class TextControllerTests {
 
         look(text)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(5))
+                .andExpect(jsonPath("$.length()").value(6))
                 .andExpect(jsonPath("$.kind").value("TEXT"))
                 .andExpect(jsonPath("$.needsPassword").value(false))
                 .andExpect(jsonPath("$.hasOpenLimit").value(false))
@@ -426,7 +426,7 @@ class TextControllerTests {
         open(text, null)
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", containsString("no-store")))
-                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$.length()").value(4))
                 .andExpect(jsonPath("$.encryptedText").value(nullValue()))
                 .andExpect(jsonPath("$.targetUrl").value(nullValue()))
                 .andExpect(jsonPath("$.text.length()").value(3))

@@ -1,5 +1,8 @@
-/** Files: uploads, and the list of files of a user. The content itself is in the module {@code storage}. */
-@ApplicationModule(allowedDependencies = {"common", "storage"})
+/**
+ * Files: uploads, the list of files of a user, and the links to them. The content itself is in the module
+ * {@code storage}, and the rules of a link are in {@code sharing}.
+ */
+@ApplicationModule(allowedDependencies = {"common", "storage", "sharing", "sharing :: errors", "sharing :: qr-codes"})
 package com.veryplace.files;
 
 import org.springframework.modulith.ApplicationModule;

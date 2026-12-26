@@ -1,14 +1,20 @@
 package com.veryplace.sharing.internal.visitors;
 
+import com.veryplace.common.RateLimit;
+import com.veryplace.common.RateLimiter;
 import com.veryplace.sharing.OpenRules;
+import com.veryplace.sharing.SharedFile;
+import com.veryplace.sharing.SharedFiles;
 import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.Visitor;
+import com.veryplace.sharing.errors.SharedItemTurnedOffException;
 import com.veryplace.sharing.internal.links.LinkService;
 import com.veryplace.sharing.internal.links.WebsiteChecks;
 import com.veryplace.sharing.internal.persistence.SharedItemEntity;
 import com.veryplace.sharing.internal.secrets.SecretService;
 import com.veryplace.sharing.internal.texts.TextService;
+import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -17,11 +23,16 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 class VisitorService {
 
+    /** Every download uses our traffic. High enough for a college, where many people share one network. */
+    private static final RateLimit FILES_PER_HOUR = new RateLimit("shared-file-open", 300, Duration.ofHours(1));
+
     private final SharingService sharing;
     private final LinkService links;
     private final WebsiteChecks websites;
     private final TextService texts;
     private final SecretService secrets;
+    private final SharedFiles files;
+    private final RateLimiter rateLimiter;
 
     /**
      * Opens a link at once when the visitor needs no password and the open uses nothing up. Otherwise it counts nothing,
@@ -40,12 +51,23 @@ class VisitorService {
         boolean opensAtOnce = isLink && website == null && !rules.hasPassword() && !rules.hasOpenLimit();
 
         String targetUrl = opensAtOnce ? count(item, null, visitor).targetUrl() : null;
+        SharedFile file = item.getKind() == SharedItemKind.FILE ? findFile(item) : null;
 
-        return new SharedItemResponse(item.getKind(), rules.hasPassword(), rules.hasOpenLimit(), website, targetUrl);
+        return new SharedItemResponse(
+                item.getKind(),
+                rules.hasPassword(),
+                rules.hasOpenLimit(),
+                website,
+                targetUrl,
+                file == null || rules.hasPassword() ? null : SharedFileResponse.from(file));
     }
 
     OpenedItemResponse open(SharedItemEntity item, String password, Visitor visitor) {
         checkWebsite(item);
+
+        if (item.getKind() == SharedItemKind.FILE) {
+            rateLimiter.check(FILES_PER_HOUR, visitor.address());
+        }
 
         return count(item, password, visitor);
     }
@@ -66,6 +88,13 @@ class VisitorService {
             case LINK -> OpenedItemResponse.link(links.findTargetUrl(item.getId()));
             case TEXT -> OpenedItemResponse.text(texts.findOpened(item.getId()));
             case SECRET -> OpenedItemResponse.secret(secrets.takeEncryptedText(item.getId()));
+            case FILE ->
+                OpenedItemResponse.file(OpenedFileResponse.from(findFile(item), files.allowDownload(item.getId())));
         };
+    }
+
+    /** The file can be in the trash. For a visitor, this is the same as a link that is turned off. */
+    private SharedFile findFile(SharedItemEntity item) {
+        return files.find(item.getId()).orElseThrow(SharedItemTurnedOffException::new);
     }
 }

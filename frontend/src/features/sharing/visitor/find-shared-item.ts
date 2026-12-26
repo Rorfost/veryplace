@@ -12,6 +12,15 @@ export type FoundItem =
 /** The proxy tells the page in this header what it found. */
 export const FOUND_ITEM_HEADER = "x-shared-item";
 
+/** A header cannot hold every letter, but a file can have a name such as "यात्रा.pdf". */
+export function writeFoundItem(item: FoundItem) {
+    return encodeURIComponent(JSON.stringify(item));
+}
+
+export function readFoundItem(header: string): FoundItem {
+    return JSON.parse(decodeURIComponent(header));
+}
+
 const LONGEST_WAIT_IN_MILLISECONDS = 5000;
 
 /**

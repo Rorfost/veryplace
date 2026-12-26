@@ -28,6 +28,9 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     @Query("SELECT f FROM FileEntity f WHERE f.id = :id AND f.accountId = :accountId")
     Optional<FileEntity> findAndLockByIdAndAccountId(UUID id, UUID accountId);
 
+    /** For visitors. The sharing service checks if they may see the file. */
+    Optional<FileEntity> findBySharedItemId(UUID sharedItemId);
+
     @Query("SELECT f FROM FileEntity f WHERE f.accountId = :accountId ORDER BY f.id DESC")
     List<FileEntity> findNewest(UUID accountId, Limit limit);
 

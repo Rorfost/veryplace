@@ -5,6 +5,7 @@ import { MessagePage } from "@/components/message";
 import { readSharedLink } from "@/features/sharing/shared-link";
 import {
     FOUND_ITEM_HEADER,
+    readFoundItem,
     type FoundItem,
 } from "@/features/sharing/visitor/find-shared-item";
 import { SharedItemScreen } from "@/features/sharing/visitor/shared-item-screen";
@@ -33,7 +34,7 @@ export default async function SharedItemPage({
     const found = (await headers()).get(FOUND_ITEM_HEADER);
 
     const item: FoundItem = found
-        ? JSON.parse(found)
+        ? readFoundItem(found)
         : { problem: "SERVER_UNAVAILABLE" };
 
     return (

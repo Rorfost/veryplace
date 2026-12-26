@@ -476,6 +476,26 @@ export interface paths {
         patch: operations["renameFile"];
         trace?: never;
     };
+    "/api/v1/files/{fileId}/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show how often people downloaded my shared file
+         * @description The same numbers as for a short link. We save nothing about the visitors.
+         */
+        get: operations["showFileAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files/{fileId}/content": {
         parameters: {
             query?: never;
@@ -494,6 +514,54 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/{fileId}/qr-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a QR code for my shared file
+         * @description A picture in the look of VeryPlace that opens the link with the code, so a printed one still works after a new name. SVG is best for printing, and PNG has 1024 x 1024 pixels.
+         */
+        get: operations["showFileQrCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/{fileId}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Share a file
+         * @description Makes a link that everyone can use without a login. All rules are optional, and they are the same as for a short link. Without a name, the link ends with a long code that nobody can guess. The answer never contains the password.
+         */
+        post: operations["shareFile"];
+        /**
+         * Stop sharing a file
+         * @description Deletes the link and its numbers, and nobody can undo this. The file stays and is private again. A link that VeryPlace blocked cannot be deleted.
+         */
+        delete: operations["stopSharingFile"];
+        options?: never;
+        head?: never;
+        /**
+         * Change the link to a file
+         * @description Changes only the fields that the request has. null removes the name, the end date, the password or the limit. A link that VeryPlace blocked cannot be changed.
+         */
+        patch: operations["changeFileShare"];
         trace?: never;
     };
     "/api/v1/guest-items/{itemId}": {
@@ -770,6 +838,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shared-files/{downloadKey}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download a shared file
+         * @description Needs no login. The key comes from opening the shared link, and works for 10 minutes. It stops at once when the owner turns the link off or deletes the file. A broken download can start again with the same key, up to 10 times.
+         */
+        get: operations["downloadSharedFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/shared-items/{code}": {
         parameters: {
             query?: never;
@@ -779,7 +867,7 @@ export interface paths {
         };
         /**
          * Look at a shared item, with its code or the name of a guest
-         * @description Needs no login. A short link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. A link that somebody made without an account does not open at once: website says where it goes. Everything else says only what it is and what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait.
+         * @description Needs no login. A short link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. A link that somebody made without an account does not open at once: website says where it goes. Everything else says only what it is and what the visitor needs, and nothing counts. A file without a password also shows its name and size. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait.
          */
         get: operations["lookWithCode"];
         put?: never;
@@ -801,7 +889,7 @@ export interface paths {
         put?: never;
         /**
          * Open a shared item, with its code or the name of a guest
-         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.
+         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, and file for a file. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.
          */
         post: operations["openWithCode"];
         delete?: never;
@@ -819,7 +907,7 @@ export interface paths {
         };
         /**
          * Look at a shared item, with its own name
-         * @description Needs no login. A short link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. A link that somebody made without an account does not open at once: website says where it goes. Everything else says only what it is and what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait. An old username of the owner works too.
+         * @description Needs no login. A short link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. A link that somebody made without an account does not open at once: website says where it goes. Everything else says only what it is and what the visitor needs, and nothing counts. A file without a password also shows its name and size. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait. An old username of the owner works too.
          */
         get: operations["lookWithName"];
         put?: never;
@@ -841,7 +929,7 @@ export interface paths {
         put?: never;
         /**
          * Open a shared item, with its own name
-         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.
+         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, and file for a file. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.
          */
         post: operations["openWithName"];
         delete?: never;
@@ -1077,8 +1165,26 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+            share: components["schemas"]["FileShareResponse"] | null;
             /** Format: int64 */
             sizeBytes: number;
+        };
+        FileShareResponse: {
+            /** @enum {string|null} */
+            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string | null;
+            hasPassword: boolean;
+            /** Format: int32 */
+            maxOpens: number | null;
+            name: string | null;
+            /** Format: int64 */
+            openCount: number;
+            /** @enum {string} */
+            status: "ACTIVE" | "TURNED_OFF" | "EXPIRED" | "USED_UP" | "BLOCKED";
+            url: string;
         };
         FilesResponse: {
             items: components["schemas"]["FileResponse"][];
@@ -1159,8 +1265,16 @@ export interface components {
             /** @description The address of the page before ours. We save only its domain, such as instagram.com. */
             referrer?: string;
         };
+        OpenedFileResponse: {
+            contentType: string;
+            downloadUrl: string;
+            name: string;
+            /** Format: int64 */
+            sizeBytes: number;
+        };
         OpenedItemResponse: {
             encryptedText: string | null;
+            file: components["schemas"]["OpenedFileResponse"] | null;
             targetUrl: string | null;
             text: components["schemas"]["OpenedTextResponse"] | null;
         };
@@ -1175,7 +1289,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_DELETED" | "BAD_REQUEST" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FILES_OFF" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME";
+            code: "ACCOUNT_DELETED" | "BAD_REQUEST" | "DOWNLOAD_ENDED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -1267,10 +1381,26 @@ export interface components {
             /** @enum {string|null} */
             theme: "light" | "dark" | null;
         };
+        ShareFileRequest: {
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: int32 */
+            maxOpens?: number;
+            name?: string;
+            /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
+            password?: string;
+        };
+        SharedFileResponse: {
+            contentType: string;
+            name: string;
+            /** Format: int64 */
+            sizeBytes: number;
+        };
         SharedItemResponse: {
+            file: components["schemas"]["SharedFileResponse"] | null;
             hasOpenLimit: boolean;
             /** @enum {string} */
-            kind: "LINK" | "TEXT" | "SECRET";
+            kind: "LINK" | "TEXT" | "SECRET" | "FILE";
             needsPassword: boolean;
             targetUrl: string | null;
             website: string | null;
@@ -1343,6 +1473,15 @@ export interface components {
         };
         UpdateAccountRequest: {
             name: string;
+        };
+        UpdateFileShareRequest: {
+            /** Format: date-time */
+            expiresAt?: string | null;
+            /** Format: int32 */
+            maxOpens?: number | null;
+            name?: string | null;
+            password?: string | null;
+            turnedOff?: boolean;
         };
         UpdateLinkRequest: {
             /** Format: date-time */
@@ -2750,6 +2889,51 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    showFileAnalytics: {
+        parameters: {
+            query?: {
+                /** @description How many days, together with today. */
+                days?: number;
+                /** @description Decides when a day starts, such as Asia/Kolkata. */
+                timeZone?: string;
+            };
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FILE_NOT_FOUND: This file does not exist. Maybe it was deleted.
+             *     FILE_NOT_SHARED: This file has no link. Share it first.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FILE_NOT_FOUND" | "FILE_NOT_SHARED";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     downloadFile: {
         parameters: {
             query?: never;
@@ -2774,6 +2958,275 @@ export interface operations {
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["FILES_OFF"];
             404: components["responses"]["FILE_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showFileQrCode: {
+        parameters: {
+            query?: {
+                format?: "SVG" | "PNG";
+            };
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/svg+xml": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FILE_NOT_FOUND: This file does not exist. Maybe it was deleted.
+             *     FILE_NOT_SHARED: This file has no link. Share it first.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FILE_NOT_FOUND" | "FILE_NOT_SHARED";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    shareFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareFileRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileShareResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     USERNAME_NEEDED: Choose a username first. It is a part of the link.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "USERNAME_NEEDED";
+                    };
+                };
+            };
+            404: components["responses"]["FILE_NOT_FOUND"];
+            /**
+             * @description FILE_ALREADY_SHARED: This file already has a link. Change that link instead.
+             *     SHARE_NAME_TAKEN: You already use this name. Choose another one.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FILE_ALREADY_SHARED" | "SHARE_NAME_TAKEN";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            /**
+             * @description NEW_ACCOUNT_LIMIT: New accounts can share 20 things in the first 24 hours. After that, you can share more.
+             *     TOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.
+             */
+            429: {
+                headers: {
+                    /** @description How many seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NEW_ACCOUNT_LIMIT" | "TOO_MANY_REQUESTS";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    stopSharingFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_LOCKED";
+                    };
+                };
+            };
+            /**
+             * @description FILE_NOT_FOUND: This file does not exist. Maybe it was deleted.
+             *     FILE_NOT_SHARED: This file has no link. Share it first.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FILE_NOT_FOUND" | "FILE_NOT_SHARED";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeFileShare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFileShareRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileShareResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it.
+             *     USERNAME_NEEDED: Choose a username first. It is a part of the link.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_LOCKED" | "USERNAME_NEEDED";
+                    };
+                };
+            };
+            /**
+             * @description FILE_NOT_FOUND: This file does not exist. Maybe it was deleted.
+             *     FILE_NOT_SHARED: This file has no link. Share it first.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FILE_NOT_FOUND" | "FILE_NOT_SHARED";
+                    };
+                };
+            };
+            409: components["responses"]["SHARE_NAME_TAKEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
@@ -3482,6 +3935,50 @@ export interface operations {
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["FORBIDDEN"];
             404: components["responses"]["SESSION_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    downloadSharedFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                downloadKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            403: components["responses"]["FILES_OFF"];
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            /**
+             * @description DOWNLOAD_ENDED: This download does not work any more. Open the shared link again.
+             *     SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "DOWNLOAD_ENDED" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };

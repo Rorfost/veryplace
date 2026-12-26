@@ -22,6 +22,7 @@ const withLimit = {
     hasOpenLimit: true,
     website: null,
     targetUrl: null,
+    file: null,
 } as const;
 const withPassword = {
     ...withLimit,

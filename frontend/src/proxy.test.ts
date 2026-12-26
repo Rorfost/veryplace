@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { afterEach, expect, test, vi } from "vitest";
+import { readFoundItem } from "@/features/sharing/visitor/find-shared-item";
 import { config, proxy } from "./proxy";
 
 afterEach(() => {
@@ -122,6 +123,9 @@ test("a visitor who opens a private page gets a real redirect", async () => {
 
 const WEBSITE = "https://example.com/goa-trip?day=2";
 
+const foundItemForThePage = (response: Response) =>
+    readFoundItem(headerForThePage(response, "x-shared-item") ?? "");
+
 function openSharedLink(answer: unknown, status = 200, headers?: HeadersInit) {
     vi.stubGlobal("fetch", async () => Response.json(answer, { status }));
 
@@ -152,15 +156,15 @@ test("tells the page what the visitor needs, also when the visitor sends somethi
         hasOpenLimit: false,
         website: null,
         targetUrl: null,
+        // A header cannot hold these letters as they are.
+        file: { name: "यात्रा 🌴 100%.pdf", sizeBytes: 5 },
     };
     const response = await openSharedLink(item, 200, {
         "x-shared-item": '{"needsPassword":false}',
     });
 
     expect(response.headers.get("Location")).toBeNull();
-    expect(headerForThePage(response, "x-shared-item")).toBe(
-        JSON.stringify(item),
-    );
+    expect(foundItemForThePage(response)).toEqual(item);
     expect(policyOf(response).get("script-src")).toContain(
         `'nonce-${headerForThePage(response, "x-nonce")}'`,
     );
@@ -172,9 +176,9 @@ test("tells the page why a link is closed", async () => {
         410,
     );
 
-    expect(headerForThePage(response, "x-shared-item")).toBe(
-        '{"problem":"SHARED_ITEM_EXPIRED"}',
-    );
+    expect(foundItemForThePage(response)).toEqual({
+        problem: "SHARED_ITEM_EXPIRED",
+    });
 });
 
 test("a link that does not exist gets the page for unknown addresses", async () => {

@@ -58,7 +58,7 @@ A user can share four things: a **short link**, a **text**, a **secret** or a **
 | Password | People need a password to open it |
 | Open limit | Only the first few opens work |
 | One-time view | A secret can be seen only once |
-| QR code | Open the link by scanning a code. For links and texts, in the look of VeryPlace |
+| QR code | Open the link by scanning a code. For links, texts and files, in the look of VeryPlace |
 | Turn off | The owner can stop the link at any time |
 
 Rules:
@@ -69,7 +69,8 @@ Rules:
 - Nobody at VeryPlace can read a secret. The browser locks it, and only the complete link opens it.
 - A secret that nobody opens is deleted after 7 days, or on another date in the next 30 days.
 - If two people open the last allowed view at the same moment, only one gets in.
-- A file can be up to 20 MB.
+- A file can be up to 20 MB. It is private until its owner makes a link for it.
+- People see the name and the size of a shared file first. The download starts only after a click.
 - The owner can see how many times a link was opened.
 
 **Without an account**, people can try sharing with the basics:

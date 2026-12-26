@@ -11,18 +11,58 @@ import { LoadingIndicator } from "@/components/ui/spinner";
 import { useSecretKey } from "../secret-lock";
 import type { SharedLink } from "../shared-link";
 import { ClosedItem, isClosed } from "./closed-item";
+import { FileFacts } from "./file-facts";
 import type { FoundItem } from "./find-shared-item";
 import { type OpenedItem, useOpenSharedItem } from "./open-shared-item";
+import { OpenedFile } from "./opened-file";
 import { MissingKey, OpenedSecret } from "./opened-secret";
 import { OpenedText } from "./opened-text";
 import { SharePasswordForm } from "./share-password-form";
 
 type ClosedOrOpenItem = Exclude<FoundItem, { problem: unknown }>;
 
+const LIMITED_OPENS = "It opens only a limited number of times.";
+const NO_LIMIT = "Use the button to open it.";
+const ONE_FOR_EACH_CLICK = "Each click on the button uses one of them.";
+
+/** The words of each kind. "limit" is for an item that opens only some times. */
 const kinds = {
-    LINK: { name: "link", icon: itemIcons.link },
-    TEXT: { name: "text", icon: itemIcons.text },
-    SECRET: { name: "secret", icon: itemIcons.secret },
+    LINK: {
+        name: "link",
+        icon: itemIcons.link,
+        button: "Open link",
+        ready: "This link is ready to open",
+        limit: LIMITED_OPENS,
+        whatAClickDoes: ONE_FOR_EACH_CLICK,
+        withoutLimit: NO_LIMIT,
+    },
+    TEXT: {
+        name: "text",
+        icon: itemIcons.text,
+        button: "Open text",
+        ready: "This text is ready to open",
+        limit: LIMITED_OPENS,
+        whatAClickDoes: ONE_FOR_EACH_CLICK,
+        withoutLimit: NO_LIMIT,
+    },
+    SECRET: {
+        name: "secret",
+        icon: itemIcons.secret,
+        button: "Open secret",
+        ready: "This secret is ready to open",
+        limit: "It opens only one time and is then gone.",
+        whatAClickDoes: "Open it when you are ready to save it.",
+        withoutLimit: NO_LIMIT,
+    },
+    FILE: {
+        name: "file",
+        icon: itemIcons.file,
+        button: "Download file",
+        ready: "This file is ready to download",
+        limit: "People can download it only a limited number of times.",
+        whatAClickDoes: ONE_FOR_EACH_CLICK,
+        withoutLimit: "The button saves it on your device.",
+    },
 } satisfies Record<ClosedOrOpenItem["kind"], unknown>;
 
 type SharedItemScreenProps = {
@@ -66,9 +106,13 @@ type ReadyItemProps = {
 
 function ReadyItem({ item, opening }: ReadyItemProps) {
     // Without a password and a limit, there is nothing to ask the visitor. The proxy already does
-    // this for links, so here it is always an item with a page of ours.
+    // this for links, so here it is always an item with a page of ours. Only a file never starts to
+    // download by itself.
     const [opensByItself, setOpensByItself] = useState(
-        !item.needsPassword && !item.hasOpenLimit && !item.website,
+        !item.needsPassword &&
+            !item.hasOpenLimit &&
+            !item.website &&
+            item.kind !== "FILE",
     );
     const hasStarted = useRef(false);
 
@@ -97,24 +141,15 @@ function ReadyItem({ item, opening }: ReadyItemProps) {
 
     useEffect(() => start(), []);
 
-    const { name, icon } = kinds[item.kind];
-    const buttonText = `Open ${name}`;
-    const isSecret = item.kind === "SECRET";
-    const limit = isSecret
-        ? "It opens only one time and is then gone."
-        : "It opens only a limited number of times.";
-    const whatAClickDoes = isSecret
-        ? "Open it when you are ready to save it."
-        : "Each click on the button uses one of them.";
+    const { name, icon, button, ready, limit, whatAClickDoes, withoutLimit } =
+        kinds[item.kind];
 
     function textBeforeOpening() {
         if (item.website) {
             return "Someone without an account made it. Open it only if you know this website, or trust the person who sent the link.";
         }
 
-        return item.hasOpenLimit
-            ? `${limit} ${whatAClickDoes}`
-            : "Use the button to open it.";
+        return item.hasOpenLimit ? `${limit} ${whatAClickDoes}` : withoutLimit;
     }
 
     if (opensByItself) {
@@ -137,7 +172,7 @@ function ReadyItem({ item, opening }: ReadyItemProps) {
                 takesFocus={hasNewPassword}
             >
                 <SharePasswordForm
-                    buttonText={buttonText}
+                    buttonText={button}
                     isPending={opening.isPending}
                     open={opening.mutate}
                 />
@@ -148,13 +183,11 @@ function ReadyItem({ item, opening }: ReadyItemProps) {
     return (
         <Message
             icon={icon}
-            title={
-                item.website
-                    ? `This link goes to ${item.website}`
-                    : `This ${name} is ready to open`
-            }
+            title={item.website ? `This link goes to ${item.website}` : ready}
             text={textBeforeOpening()}
         >
+            {item.file && <FileFacts {...item.file} />}
+
             {opening.error && (
                 <Alert variant="error" className="w-full">
                     {opening.error.message}
@@ -162,20 +195,24 @@ function ReadyItem({ item, opening }: ReadyItemProps) {
             )}
 
             <Button size="lg" loading={opening.isPending} onClick={open}>
-                {buttonText}
+                {button}
             </Button>
         </Message>
     );
 }
 
 /** Only the field of its kind has a value. */
-function Opened({ targetUrl, text, encryptedText }: OpenedItem) {
+function Opened({ targetUrl, text, encryptedText, file }: OpenedItem) {
     if (text) {
         return <OpenedText text={text} />;
     }
 
     if (encryptedText) {
         return <OpenedSecret encryptedText={encryptedText} />;
+    }
+
+    if (file) {
+        return <OpenedFile file={file} />;
     }
 
     return targetUrl && <OpenedLink targetUrl={targetUrl} />;

@@ -14,6 +14,7 @@ const secret = {
     hasOpenLimit: true,
     website: null,
     targetUrl: null,
+    file: null,
 } as const;
 
 afterEach(() => void (window.location.hash = ""));

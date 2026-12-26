@@ -9,6 +9,7 @@ import com.veryplace.sharing.RuleChanges;
 import com.veryplace.sharing.SharedItem;
 import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharedItemPage;
+import com.veryplace.sharing.SharedItemStatus;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.Visitor;
 import com.veryplace.sharing.errors.SecretAlreadyOpenedException;
@@ -87,6 +88,11 @@ class DefaultSharingService implements SharingService {
         refuseClosedItem(item);
 
         return new OpenRules(item.getPasswordHash() != null, item.getMaxOpens() != null);
+    }
+
+    @Override
+    public void checkStillOpen(UUID itemId) {
+        refuseStoppedItem(find(itemId));
     }
 
     @Override
@@ -303,22 +309,29 @@ class DefaultSharingService implements SharingService {
     }
 
     private void refuseClosedItem(SharedItemEntity item) {
+        refuseStoppedItem(item);
+
+        if (item.getStatus() == SharedItemStatus.USED_UP) {
+            throw item.getKind() == SharedItemKind.SECRET
+                    ? new SecretAlreadyOpenedException()
+                    : new SharedItemUsedUpException();
+        }
+    }
+
+    /** Everything that closes an item, only not the limit for opens. */
+    private void refuseStoppedItem(SharedItemEntity item) {
         if (!item.isBlocked() && isOwnerGone(item)) {
             throw new SharedItemTurnedOffException();
         }
 
         switch (item.getStatus()) {
-            case ACTIVE -> {}
+            case ACTIVE, USED_UP -> {}
             case BLOCKED ->
                 throw item.getBlockReason() == BlockReason.DANGEROUS_WEBSITE
                         ? new SharedItemDangerousException()
                         : new SharedItemBlockedException();
             case TURNED_OFF -> throw new SharedItemTurnedOffException();
             case EXPIRED -> throw new SharedItemExpiredException();
-            case USED_UP ->
-                throw item.getKind() == SharedItemKind.SECRET
-                        ? new SecretAlreadyOpenedException()
-                        : new SharedItemUsedUpException();
         }
     }
 

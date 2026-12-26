@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { findRedirect } from "@/features/account/session/page-redirect";
 import {
     FOUND_ITEM_HEADER,
+    writeFoundItem,
     findSharedItem,
     type FoundItem,
 } from "@/features/sharing/visitor/find-shared-item";
@@ -92,7 +93,7 @@ export async function proxy(request: NextRequest) {
     headers.set("Content-Security-Policy", policy);
 
     if (sharedItem) {
-        headers.set(FOUND_ITEM_HEADER, JSON.stringify(sharedItem));
+        headers.set(FOUND_ITEM_HEADER, writeFoundItem(sharedItem));
     }
 
     const response = isUnknown(sharedItem)

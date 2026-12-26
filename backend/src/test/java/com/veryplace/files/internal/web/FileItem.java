@@ -1,21 +1,25 @@
 package com.veryplace.files.internal.web;
 
+import com.veryplace.files.internal.service.FileShareService;
 import com.veryplace.files.internal.service.UploadService;
 import com.veryplace.ownership.PrivateItem;
+import com.veryplace.sharing.AccessRules;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.boot.test.context.TestComponent;
 import org.springframework.mock.web.MockMultipartFile;
 
-/** A small file. */
+/** A small file with a link. */
 @TestComponent
 public class FileItem implements PrivateItem {
 
     private final UploadService uploads;
+    private final FileShareService shares;
 
-    FileItem(UploadService uploads) {
+    FileItem(UploadService uploads, FileShareService shares) {
         this.uploads = uploads;
+        this.shares = shares;
     }
 
     @Override
@@ -25,14 +29,30 @@ public class FileItem implements PrivateItem {
 
     @Override
     public String create(UUID ownerId) {
+        UUID fileId = upload(ownerId);
+        shares.share(ownerId, fileId, null, new AccessRules(null, null, null));
+
+        return "/api/v1/files/" + fileId;
+    }
+
+    /** Only a file without a link can get one. */
+    @Override
+    public String createFor(String address, UUID ownerId) {
+        return address.startsWith("POST ") ? "/api/v1/files/" + upload(ownerId) : create(ownerId);
+    }
+
+    private UUID upload(UUID ownerId) {
         var content =
                 new MockMultipartFile("file", "trip.txt", "text/plain", "Meet at 9".getBytes(StandardCharsets.UTF_8));
 
-        return "/api/v1/files/" + uploads.upload(ownerId, content).getId();
+        return uploads.upload(ownerId, content).file().getId();
     }
 
     @Override
     public Map<String, String> bodies() {
-        return Map.of("PATCH /api/v1/files/{fileId}", "{\"name\": \"plan.txt\"}");
+        return Map.of(
+                "PATCH /api/v1/files/{fileId}", "{\"name\": \"plan.txt\"}",
+                "POST /api/v1/files/{fileId}/share", "{}",
+                "PATCH /api/v1/files/{fileId}/share", "{\"maxOpens\": 5}");
     }
 }

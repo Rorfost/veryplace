@@ -91,7 +91,7 @@ class VisitorControllerTests {
 
         look(link)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(5))
+                .andExpect(jsonPath("$.length()").value(6))
                 .andExpect(jsonPath("$.kind").value("LINK"))
                 .andExpect(jsonPath("$.needsPassword").value(false))
                 .andExpect(jsonPath("$.hasOpenLimit").value(false))
@@ -162,9 +162,10 @@ class VisitorControllerTests {
 
         open(link, null)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$.length()").value(4))
                 .andExpect(jsonPath("$.targetUrl").value(WEBSITE))
-                .andExpect(jsonPath("$.text").value(nullValue()));
+                .andExpect(jsonPath("$.text").value(nullValue()))
+                .andExpect(jsonPath("$.file").value(nullValue()));
 
         assertRefused(open(link, null), 410, "SHARED_ITEM_USED_UP");
         assertRefused(look(link), 410, "SHARED_ITEM_USED_UP");

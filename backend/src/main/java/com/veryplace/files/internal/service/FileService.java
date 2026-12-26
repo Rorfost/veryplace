@@ -7,6 +7,7 @@ import com.veryplace.files.internal.persistence.FileRepository;
 import com.veryplace.storage.FileStorage;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
@@ -24,10 +25,12 @@ public class FileService {
     private static final RateLimit DOWNLOADS_PER_HOUR = new RateLimit("file-download", 300, Duration.ofHours(1));
 
     private final FileRepository files;
+    private final FileShareService shares;
     private final FileStorage storage;
     private final RateLimiter rateLimiter;
 
     /** @param cursor the last file of the page before. Empty for the first page */
+    @Transactional(readOnly = true)
     public FilePage findPage(UUID accountId, UUID cursor) {
         // One more than a page has, so we know if there is a next page.
         Limit limit = Limit.of(PAGE_SIZE + 1);
@@ -35,46 +38,60 @@ public class FileService {
         List<FileEntity> found =
                 cursor == null ? files.findNewest(accountId, limit) : files.findOlderThan(accountId, cursor, limit);
 
-        if (found.size() <= PAGE_SIZE) {
-            return new FilePage(found, null);
-        }
+        List<FileEntity> page = found.stream().limit(PAGE_SIZE).toList();
+        UUID nextCursor = found.size() > PAGE_SIZE ? page.getLast().getId() : null;
 
-        List<FileEntity> page = found.subList(0, PAGE_SIZE);
-
-        return new FilePage(page, page.getLast().getId());
+        return new FilePage(describeAll(accountId, page), nextCursor);
     }
 
-    public FileEntity find(UUID accountId, UUID fileId) {
-        return files.findByIdAndAccountId(fileId, accountId).orElseThrow(FileNotFoundException::new);
+    @Transactional(readOnly = true)
+    public FileDetails find(UUID accountId, UUID fileId) {
+        return describe(findEntity(accountId, fileId));
     }
 
     /** Do not call it inside a transaction, because the visitor may need minutes to read the content. */
     public OpenedFile open(UUID accountId, UUID fileId) {
         rateLimiter.check(DOWNLOADS_PER_HOUR, accountId.toString());
 
-        FileEntity file = find(accountId, fileId);
+        FileEntity file = findEntity(accountId, fileId);
 
         if (!storage.isOn()) {
             throw new FilesOffException();
         }
 
-        return new OpenedFile(
-                file.getName(), file.getContentType(), file.getSizeBytes(), storage.open(file.getStorageKey()));
+        return OpenedFile.from(file, storage.open(file.getStorageKey()));
     }
 
     @Transactional
-    public FileEntity rename(UUID accountId, UUID fileId, String newName) {
+    public FileDetails rename(UUID accountId, UUID fileId, String newName) {
         FileEntity file = findAndLock(accountId, fileId);
 
         file.rename(newName);
 
-        return file;
+        return describe(file);
     }
 
     /** The content stays in the storage, so the owner can restore the file. */
     @Transactional
     public void moveToTrash(UUID accountId, UUID fileId) {
         findAndLock(accountId, fileId).moveToTrash();
+    }
+
+    private FileDetails describe(FileEntity file) {
+        return describeAll(file.getAccountId(), List.of(file)).getFirst();
+    }
+
+    private List<FileDetails> describeAll(UUID accountId, List<FileEntity> found) {
+        Map<UUID, FileShare> links = shares.findLinks(accountId, found);
+
+        return found.stream()
+                .map(file -> new FileDetails(
+                        file, file.getSharedItemId() == null ? null : links.get(file.getSharedItemId())))
+                .toList();
+    }
+
+    private FileEntity findEntity(UUID accountId, UUID fileId) {
+        return files.findByIdAndAccountId(fileId, accountId).orElseThrow(FileNotFoundException::new);
     }
 
     /** Two changes at the same moment must wait for each other. Otherwise a new name could undo the deletion. */

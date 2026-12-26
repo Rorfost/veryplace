@@ -14,12 +14,9 @@ import com.veryplace.files.internal.service.WebPageNotAllowedException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
-import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.InputStreamResource;
-import org.springframework.http.ContentDisposition;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -92,16 +89,7 @@ class FileController {
             @AuthenticationPrincipal UUID accountId, @PathVariable UUID fileId) {
         OpenedFile file = files.open(accountId, fileId);
 
-        ContentDisposition saveAs = ContentDisposition.attachment()
-                .filename(file.name(), StandardCharsets.UTF_8)
-                .build();
-
-        // Spring sends the content in small parts and closes it.
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, saveAs.toString())
-                .contentType(MediaType.parseMediaType(file.contentType()))
-                .contentLength(file.sizeBytes())
-                .body(new InputStreamResource(file.content()));
+        return FileContent.answer(file);
     }
 
     @Operation(summary = "Rename a file", description = "Send the whole name with its ending, such as \"goa.jpg\".")

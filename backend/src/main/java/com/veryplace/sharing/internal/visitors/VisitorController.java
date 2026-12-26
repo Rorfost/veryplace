@@ -38,13 +38,14 @@ class VisitorController {
             "Needs no login. A short link without a password and without a limit opens at once: targetUrl is the page, and"
                     + " this counts as one open. A bot, such as the preview of a chat app, does not count. A link that somebody"
                     + " made without an account does not open at once: website says where it goes. Everything else"
-                    + " says only what it is and what the visitor needs, and nothing counts. Capital letters are fine."
+                    + " says only what it is and what the visitor needs, and nothing counts. A file without a password also"
+                    + " shows its name and size. Capital letters are fine."
                     + " After 100 links that do not exist in 10 minutes, the visitor must wait.";
 
     private static final String OPEN_DESCRIPTION =
             "Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link,"
-                    + " text for a text, encryptedText for a secret. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the"
-                    + " visitor must wait.";
+                    + " text for a text, encryptedText for a secret, and file for a file. A secret is deleted with this. A"
+                    + " wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.";
 
     private final SharedItemFinder items;
     private final VisitorService visitors;

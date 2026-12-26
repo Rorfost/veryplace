@@ -73,6 +73,7 @@ This file lists our important choices, in short form.
 | 59 | How the trash works | Accepted |
 | 60 | One module for all stored files | Accepted |
 | 61 | What people can upload | Accepted |
+| 62 | How people share a file | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 61 were made on 2026-12-26.
 
@@ -641,12 +642,22 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **How:** ImageKit tells us the real type of a file after the upload, so another name does not help. Files that the user deleted on the same day count too.
 - **Still open:** Before people can share files with others, we decide about programs such as `.exe`.
 
+### 62. How people share a file
+
+- **What:** A file is private until its owner makes a link for it. One file has one link, with the same rules as a link or a text: name, end date, password, limit for downloads, turning it off, numbers and a QR code.
+- **What visitors see:** The name and the size, and then a button. With a password, they see the name only after the password, because a name such as "salary-raj.pdf" can already say too much. A download never starts by itself.
+- **How the download works:** The click counts one open and gives this browser a secret address for the file. It works for 10 minutes, so a broken download can start again without using up another open. When the owner turns the link off, deletes it or moves the file to the trash, the address stops at once too.
+- **Limits:** One network can open 300 shared files in one hour, which is enough for a college. One address works for 10 downloads, so nobody can use it as a free server for a file. Making links counts together with links, texts and secrets.
+- **In the trash:** Visitors see that the link is turned off. After a restore, it works again with the same rules (No. 59).
+- **A blocked link:** The owner keeps the private file, but cannot delete the link or make a new one for this file. Otherwise a block would end after two clicks. When the file is deleted for good, the blocked link stays, without the file.
+- **Other options:** A download that starts with the first click on the link (a chat app that makes a preview would use up a download). Many links for one file (more to explain, and turning one off would not stop the others). The address of the storage service (it cannot stop at once, see No. 60).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 62. Short title
+### 63. Short title
 
 - **What:**
 - **Why:**

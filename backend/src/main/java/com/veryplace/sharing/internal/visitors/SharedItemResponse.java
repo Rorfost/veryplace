@@ -11,10 +11,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param website where a link of a guest goes, such as "example.com". Nobody knows who made it, so the visitor must see
  *     this and click first
  * @param targetUrl the page behind a link that needs neither a password nor a click. It is open now
+ * @param file what a visitor can download. Empty while the visitor still needs a password, because the name can say a lot
  */
 record SharedItemResponse(
         SharedItemKind kind,
         boolean needsPassword,
         boolean hasOpenLimit,
         @Schema(nullable = true) String website,
-        @Schema(nullable = true) String targetUrl) {}
+        @Schema(nullable = true) String targetUrl,
+        @Schema(nullable = true) SharedFileResponse file) {}

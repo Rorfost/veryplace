@@ -72,7 +72,7 @@ class OwnershipCheck {
             throws Exception {
 
         // A new item each time, because the owner may delete it at the end.
-        String created = item.create(owner.id());
+        String created = item.createFor(address.toString(), owner.id());
         String missing = withoutLastPart(created) + "/" + UUID.randomUUID();
         String below = address.path().substring(item.address().length());
         String body = item.bodies().get(address.toString());

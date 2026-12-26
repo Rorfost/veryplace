@@ -64,6 +64,7 @@ class OwnershipTests {
             "GET /api/v1/shared-items/{username}/{name}",
             "POST /api/v1/shared-items/{code}/opens",
             "POST /api/v1/shared-items/{username}/{name}/opens",
+            "GET /api/v1/shared-files/{downloadKey}",
             // Guests share something without an account.
             "GET /api/v1/guest-sharing",
             "POST /api/v1/guest-links",

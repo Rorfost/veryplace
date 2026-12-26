@@ -3,11 +3,15 @@ import { api, type ApiError } from "@/lib/api-client";
 import type { ApiAnswer } from "@/lib/api-contract";
 import { withIds } from "@/lib/api-path";
 import { leaveTo } from "@/lib/fresh-page";
+import { startDownload } from "@/lib/start-download";
 import type { SharedLink } from "../shared-link";
 
 export type OpenedItem = ApiAnswer<"post", "/shared-items/{code}/opens">;
 
-/** Counts one open and gives the content. For a link, the browser then goes to the website. */
+/**
+ * Counts one open and gives the content. For a link, the browser then goes to the website. For a
+ * file, it starts the download.
+ */
 export function useOpenSharedItem(link: SharedLink) {
     return useMutation<OpenedItem, ApiError, { password?: string }>({
         // Otherwise the password would stay in memory for five minutes.
@@ -23,9 +27,13 @@ export function useOpenSharedItem(link: SharedLink) {
                       body,
                   );
         },
-        onSuccess: ({ targetUrl }) => {
+        onSuccess: ({ targetUrl, file }) => {
             if (targetUrl) {
                 leaveTo(targetUrl);
+            }
+
+            if (file) {
+                startDownload(file.downloadUrl);
             }
         },
     });

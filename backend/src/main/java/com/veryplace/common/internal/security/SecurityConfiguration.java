@@ -24,7 +24,10 @@ class SecurityConfiguration {
 
     /** Public only for GET. Visitors look at what other people shared. */
     static final String[] PUBLIC_GET_ADDRESSES = {
-        "/api/v1/shared-items/{code}", "/api/v1/shared-items/{username}/{name}", "/api/v1/guest-sharing"
+        "/api/v1/shared-items/{code}",
+        "/api/v1/shared-items/{username}/{name}",
+        "/api/v1/shared-files/{downloadKey}",
+        "/api/v1/guest-sharing"
     };
 
     /**

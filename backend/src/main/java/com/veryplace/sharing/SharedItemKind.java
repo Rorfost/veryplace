@@ -9,7 +9,8 @@ import lombok.RequiredArgsConstructor;
 public enum SharedItemKind {
     LINK(8),
     TEXT(22),
-    SECRET(22);
+    SECRET(22),
+    FILE(22);
 
     /**
      * A longer code is harder to guess. A short link has a short one, because people type it. Everything private needs 22

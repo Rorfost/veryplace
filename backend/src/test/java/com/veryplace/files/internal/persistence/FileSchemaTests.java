@@ -89,6 +89,14 @@ class FileSchemaTests {
         assertRefused(Map.of("storage_key", key));
     }
 
+    @Test
+    void oneLinkCannotBelongToTwoFiles() {
+        UUID link = UUID.randomUUID();
+        insert(Map.of("shared_item_id", link));
+
+        assertRefused(Map.of("shared_item_id", link));
+    }
+
     /** Nobody can see a file before it arrived, so nobody can delete it. */
     @Test
     void refusesAFileInTheTrashThatNeverArrived() {
