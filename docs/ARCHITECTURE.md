@@ -48,7 +48,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `email`, `storage` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `common` has the errors, the security rules and the rate limits. `storage` has only its interface: no storage service is connected yet, so it refuses everything. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `email`, `storage` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has only its table. `common` has the errors, the security rules and the rate limits. `storage` has only its interface: no storage service is connected yet, so it refuses everything. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
