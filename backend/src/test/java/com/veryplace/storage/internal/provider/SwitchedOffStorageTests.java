@@ -8,7 +8,6 @@ import com.veryplace.storage.FileStorage;
 import com.veryplace.storage.StorageException;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
-import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.core.io.ByteArrayResource;
 
 class SwitchedOffStorageTests {
@@ -17,10 +16,8 @@ class SwitchedOffStorageTests {
     private final FileStorage storage = new SwitchedOffStorage();
 
     @Test
-    void theAppUsesItWhileNoStorageServiceIsConnected() {
-        try (var app = new AnnotationConfigApplicationContext("com.veryplace.storage")) {
-            assertThat(app.getBean(FileStorage.class).isOn()).isFalse();
-        }
+    void saysThatItIsOff() {
+        assertThat(storage.isOn()).isFalse();
     }
 
     // Nobody may think that a file was saved or deleted when nothing happened.

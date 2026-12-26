@@ -20,7 +20,10 @@ public interface FileStorage {
      * <p>This can take several seconds. Save the key in the database before, or nobody can find and delete the file
      * after a crash. Never keep a database transaction open during this call.
      *
+     * <p>After an exception, a part of the file can be there. Call {@link #delete} before you forget the key.
+     *
      * @param content is read again for a second try, so it must be possible to open it more than once
+     * @throws UnsupportedContentException when the storage would never give this file back, such as a web page
      */
     void save(FileKey key, Resource content);
 

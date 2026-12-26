@@ -5,10 +5,8 @@ import com.veryplace.storage.FileStorage;
 import com.veryplace.storage.StorageException;
 import java.io.InputStream;
 import org.springframework.core.io.Resource;
-import org.springframework.stereotype.Component;
 
 /** Used while no storage service is connected. It refuses everything, so nobody believes that a file was saved. */
-@Component
 class SwitchedOffStorage implements FileStorage {
 
     @Override

@@ -50,6 +50,9 @@ services:
             GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
             GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
             WEB_RISK_API_KEY: ${WEB_RISK_API_KEY:-}
+            IMAGEKIT_PRIVATE_KEY: ${IMAGEKIT_PRIVATE_KEY:-}
+            IMAGEKIT_URL_ENDPOINT: ${IMAGEKIT_URL_ENDPOINT:-}
+            IMAGEKIT_FOLDER: ${IMAGEKIT_FOLDER:-veryplace-development}
             GUEST_SHARING_ENABLED: ${GUEST_SHARING_ENABLED:-false}
         ports:
             - "127.0.0.1:8080:8080"

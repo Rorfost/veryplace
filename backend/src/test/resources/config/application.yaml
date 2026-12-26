@@ -1,0 +1,7 @@
+# Only for the tests. These values win over src/main/resources/application.yaml and over backend/.env, so a test can never
+# reach the real storage service, also not with your own keys in .env.
+veryplace:
+    storage:
+        imagekit:
+            private-key: ""
+            url-endpoint: ""

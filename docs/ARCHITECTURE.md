@@ -14,14 +14,14 @@ flowchart LR
     BE --> PW[Leaked passwords<br>Have I Been Pwned]
     BE --> GO[Google login]
     BE -.->|Off without a key| WR[Bad websites<br>Google Web Risk]
-    BE -.->|Planned| ST[File storage<br>ImageKit]
+    BE -.->|Off without a key| ST[File storage<br>ImageKit]
     BE --> EM[Email<br>Gmail API]
 ```
 
 - The **frontend** shows the screens. It gets all data from the backend API. The browser talks only to the frontend, and the frontend passes every address that starts with `/api/` on to the backend.
 - The **backend** holds all business rules and security checks.
 - **PostgreSQL** stores the data. Later it will also handle search and background jobs.
-- **Outside services** send emails, log users in with Google, and tell us when a password was leaked or a website is dangerous. Later one will also store files.
+- **Outside services** send emails, log users in with Google, and tell us when a password was leaked or a website is dangerous, and store files.
 
 ## Main Ideas
 
@@ -48,7 +48,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `email`, `storage` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has only its table. `common` has the errors, the security rules and the rate limits. `storage` has only its interface: no storage service is connected yet, so it refuses everything. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `email`, `storage` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has only its table. `common` has the errors, the security rules and the rate limits. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -428,17 +428,18 @@ The module `storage` keeps the content of files. Every other module uses it only
 | Method | What it does |
 |---|---|
 | `isOn` | says if a storage service is connected. Without one, all other methods refuse |
-| `save` | saves a file under our own random key (`FileKey`) |
+| `save` | saves a file under our own random key (`FileKey`). It refuses a web page (`UnsupportedContentException`), because ImageKit never gives one back |
 | `open` | gives back the content exactly as it was saved |
 | `delete` | deletes the file. A file that is already gone is fine |
 
-**No storage service is connected yet**, so files cannot be used. We start with ImageKit (**Planned**) and can move to another service later, such as Cloudflare R2. To make this easy:
+We use ImageKit and can move to another service later, such as Cloudflare R2. The three settings are in "Store Files with ImageKit" in [SETUP.md](SETUP.md). Without them, `SwitchedOffStorage` takes the place of ImageKit and refuses everything.
 
-- The code for one service is one class in `storage/internal/provider/`. Another service is another class with the same interface.
-- The database stores our own file key and the storage name, never an address of the service.
+- The code for one service is one class in `storage/internal/provider/`, such as `ImageKitStorage`. Another service is another class with the same interface.
+- The database stores our own file key and the storage name, never an address of the service. ImageKit deletes a file only by its own ID, so the small table `stored_files` remembers it. Only `storage` uses this table.
 - `storage` does not know who owns a file. The module that uses it checks the owner, or the rules of a shared link, before it opens a file.
 - Uploads and downloads go through our backend (No. 60 in [DECISIONS.md](DECISIONS.md)). An address of the storage service never leaves it, also not in an error.
 - A file goes through in small parts. It never sits in our memory as a whole.
+- `save` tries again after a short problem, such as no answer. When it still fails, a part of the file can be there, so the module that called it must delete the key.
 - Save the key in the database first, then the file. After a crash, we still know the key and can delete the file. Deleting goes the other way: first the file, then the row.
 - Never keep a database transaction open while a file goes to the storage or comes back. It can take seconds.
 - The size limit is 20 MB for each file. The module `files` checks it.

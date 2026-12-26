@@ -153,6 +153,26 @@ To try it, create a short link to `http://testsafebrowsing.appspot.com/s/malware
 
 The backend asks at most 3,000 times in one day. So it stays below the 100,000 questions in one month that were free in December 2026. Look at the [prices](https://cloud.google.com/web-risk/pricing) before you turn it on, and set a budget alert.
 
+## Store Files with ImageKit
+
+This is optional on your computer. Without the keys, everything else works and only files are off.
+
+1. Create a free account at [ImageKit](https://imagekit.io/). Use a separate account for the real site, so a mistake on your computer can never touch the files of real users.
+2. Open "Developer options" in the ImageKit dashboard. Copy the **private key** and the **URL endpoint**. The public key is not needed.
+3. Fill in the settings, in `backend/.env` or at your host, and restart the backend:
+
+    ```
+    IMAGEKIT_PRIVATE_KEY=...
+    IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/your-id
+    IMAGEKIT_FOLDER=veryplace-development
+    ```
+
+Anyone who has the private key can read and delete every file. If it leaks, create a new one in the dashboard and delete the old one.
+
+Choose the folder once. After a change, the app looks for all files in the new folder and does not find the older ones.
+
+The tests never use these keys. They have their own small copy of ImageKit.
+
 ## Run Everything in Docker
 
 Use this to test the app in a way that is close to production:
