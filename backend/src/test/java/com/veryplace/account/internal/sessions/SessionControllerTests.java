@@ -117,7 +117,8 @@ class SessionControllerTests {
                 .map(bytes -> new String(bytes, StandardCharsets.ISO_8859_1))
                 .toList();
 
-        assertThat(saved).hasSize(3).noneMatch(text -> text.contains("Mozilla") || text.contains("143"));
+        // Look for the version only next to the name, because a random ID can contain "143" too.
+        assertThat(saved).hasSize(3).noneMatch(text -> text.contains("Mozilla") || text.matches("(?s).*Chrome.?143.*"));
     }
 
     // People who logged in before we saved the browser.
