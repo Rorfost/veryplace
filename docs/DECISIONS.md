@@ -76,8 +76,9 @@ This file lists our important choices, in short form.
 | 62 | How people share a file | Accepted |
 | 63 | Harmful files | Accepted |
 | 64 | Space and traffic for files | Accepted |
+| 65 | How uploads work in the browser | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 64 were made on 2026-12-26.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 65 were made on 2026-12-26.
 
 ## Accepted
 
@@ -676,12 +677,23 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **How we count:** Space comes from the list of files itself. For traffic, we add the size of the file when a download starts, also when it stops in the middle. So we count a little too much and never too little.
 - **Other options:** Ask the storage service for its numbers (they come late, and it does not know our users). A limit for each user from the start (users would meet it before the app needs it). No limit for visitors (one shared video could close the files of everybody).
 
+### 65. How uploads work in the browser
+
+- **What:** The user chooses files with a button, or drops them anywhere on the page "Files". They go up one after the other, with the progress of the current one. The user can open other pages of VeryPlace while they run.
+- **Why one after the other:** On a slow connection, five uploads at once all take very long, and all of them break together. Our server also has less to do at the same time.
+- **Why it goes on over all pages:** A large file can need some minutes. A small message says when everything is done, on every page.
+- **When something fails:** Each file says why. One wrong file does not stop the others. When there is no space or no internet, the rest waits for "Try again", because every file would fail.
+- **Who can see a file:** Every row says "Only you can see it", so nobody has to guess if an upload is public.
+- **The menu on a phone:** The bar has place for 4 pages. Files is one of them now, and Secrets moved into "Menu".
+- **A new name:** The user can change every part of the name, also the ending. The page warns when the ending is gone, because the device then does not know how to open the file.
+- **Other options:** Start again in the middle after a broken connection (needs much more code, and 20 MB are quick to send again). A preview of pictures (every view would use our small traffic, see No. 64). A library for uploads (our queue is one small file).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 65. Short title
+### 66. Short title
 
 - **What:**
 - **Why:**

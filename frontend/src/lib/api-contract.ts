@@ -26,6 +26,15 @@ type Operation<
     Path extends string,
 > = `/api/v1${Path}` extends keyof paths ? paths[`/api/v1${Path}`][M] : never;
 
+/** Every address that takes a file. */
+export type UploadPath = {
+    [Path in ApiPath<"post">]: Operation<"post", Path> extends {
+        requestBody: { content: { "multipart/form-data": unknown } };
+    }
+        ? Path
+        : never;
+}[ApiPath<"post">];
+
 /** What the address answers when it works. Many answers are empty. */
 export type ApiAnswer<M extends Method, Path extends string> =
     Operation<M, Path> extends { responses: { 200: Json<infer Answer> } }

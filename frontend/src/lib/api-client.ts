@@ -5,6 +5,7 @@ import type {
     FieldError,
     OptionsWithQuery,
     Problem,
+    UploadPath,
 } from "./api-contract";
 
 /** The codes of the backend, and two for when the backend did not answer. */
@@ -58,6 +59,13 @@ type RequestOptions = {
 
 type SendOptions = RequestOptions & { query?: Record<string, string> };
 
+export type UploadOptions = {
+    /** Cancels the upload. */
+    signal: AbortSignal;
+    /** Gets how much is sent, from 0 to 1. At 1, our server is still saving the file. */
+    onProgress: (sent: number) => void;
+};
+
 /**
  * Sends requests to our backend, from the browser only. The address has no website name, so the
  * browser sends the login cookie by itself. "next.config.ts" passes the request on to the backend.
@@ -84,6 +92,12 @@ export const api = {
         path: Path,
         options?: RequestOptions,
     ) => send<ApiAnswer<"delete", Path>>("DELETE", path, undefined, options),
+
+    upload: <Path extends UploadPath>(
+        path: Path,
+        file: File,
+        options: UploadOptions,
+    ) => sendFile<ApiAnswer<"post", Path>>(path, file, options),
 };
 
 async function send<T>(
@@ -116,11 +130,7 @@ async function send<T>(
         signal: options?.signal,
     });
 
-    if (!response.ok) {
-        throw await toApiError(response);
-    }
-
-    return (await readData(response)) as T;
+    return readAnswer<T>(response);
 }
 
 async function fetchFromApi(path: string, options: RequestInit) {
@@ -133,11 +143,51 @@ async function fetchFromApi(path: string, options: RequestInit) {
             throw error;
         }
 
-        throw new ApiError(
-            "We could not reach VeryPlace. Check your internet connection and try again.",
-            { status: 0, code: "NO_CONNECTION" },
-        );
+        throw noConnection();
     }
+}
+
+/** "fetch" cannot say how much of a file is sent, so only uploads use the older way. */
+async function sendFile<T>(
+    path: string,
+    file: File,
+    { signal, onProgress }: UploadOptions,
+): Promise<T> {
+    const csrfToken = await getCsrfToken();
+
+    signal.throwIfAborted();
+
+    const form = new FormData();
+    form.append("file", file);
+
+    const response = await new Promise<Response>((resolve, reject) => {
+        const request = new XMLHttpRequest();
+
+        request.upload.onprogress = ({ loaded, total }) =>
+            onProgress(loaded / total);
+
+        request.onload = () => resolve(toResponse(request));
+        request.onerror = () => reject(noConnection());
+        request.onabort = () => reject(signal.reason);
+        signal.addEventListener("abort", () => request.abort());
+
+        request.open("POST", `/api/v1${path}`);
+        request.setRequestHeader("Accept", "application/json");
+        request.setRequestHeader("X-XSRF-TOKEN", csrfToken);
+        request.send(form);
+    });
+
+    return readAnswer<T>(response);
+}
+
+/** So an upload reads its answer in the same way as every other request. */
+function toResponse(request: XMLHttpRequest) {
+    const retryAfter = request.getResponseHeader("Retry-After");
+
+    return new Response(request.responseText, {
+        status: request.status,
+        headers: retryAfter ? { "Retry-After": retryAfter } : {},
+    });
 }
 
 /* ---- CSRF ---- */
@@ -184,6 +234,14 @@ function isProblem(value: unknown): value is Problem {
     );
 }
 
+async function readAnswer<T>(response: Response) {
+    if (!response.ok) {
+        throw await toApiError(response);
+    }
+
+    return (await readData(response)) as T;
+}
+
 async function readData(response: Response): Promise<unknown> {
     const text = await response.text();
 
@@ -226,6 +284,13 @@ function toMinutes(seconds: number) {
     const minutes = Math.ceil(seconds / 60);
 
     return minutes === 1 ? "1 minute" : `${minutes} minutes`;
+}
+
+function noConnection() {
+    return new ApiError(
+        "We could not reach VeryPlace. Check your internet connection and try again.",
+        { status: 0, code: "NO_CONNECTION" },
+    );
 }
 
 /** The answer did not come from our backend, for example because it is starting again. */

@@ -14,6 +14,9 @@ test.each([
     [1.24 * MB, "1.2 MB"],
     [20 * MB - 1, "20 MB"],
     [20 * MB, "20 MB"],
+    [1023.9 * MB, "1023.9 MB"],
+    [1023.96 * MB, "1 GB"],
+    [2.5 * 1024 * MB, "2.5 GB"],
 ])("%d bytes are %s", (bytes, text) => {
     expect(fileSize(bytes)).toBe(text);
 });

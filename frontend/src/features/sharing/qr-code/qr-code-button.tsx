@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { cn } from "cn";
-import { DownloadIcon, QrCodeIcon } from "lucide-react";
+import { QrCodeIcon } from "lucide-react";
 import { LoadingProblem } from "@/components/loading-problem";
 import { Button } from "@/components/ui/button";
-import { buttonVariants } from "@/components/ui/button-variants";
 import {
     Dialog,
     DialogContent,
@@ -12,6 +11,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
+import { DownloadLink } from "@/components/ui/download-link";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import type { ApiPath } from "@/lib/api-contract";
 import { withoutScheme } from "@/lib/short-address";
@@ -57,19 +57,17 @@ export function QrCodeButton({ kind, path, url }: QrCodeButtonProps) {
                 </p>
 
                 <div className="grid gap-3 sm:grid-cols-2">
-                    <Download
+                    <DownloadLink
                         href={`${address}?format=PNG`}
                         fileName={`${fileName}.png`}
-                        isMain
-                    >
-                        Save as PNG
-                    </Download>
-                    <Download
+                        label="Save as PNG"
+                    />
+                    <DownloadLink
                         href={`${address}?format=SVG`}
                         fileName={`${fileName}.svg`}
-                    >
-                        Save as SVG
-                    </Download>
+                        label="Save as SVG"
+                        variant="outline"
+                    />
                 </div>
             </DialogContent>
         </Dialog>
@@ -113,28 +111,5 @@ function Picture({ src, alt }: { src: string; alt: string }) {
                 )}
             />
         </div>
-    );
-}
-
-type DownloadProps = {
-    href: string;
-    fileName: string;
-    isMain?: boolean;
-    children: React.ReactNode;
-};
-
-/** A normal link, because Next.js would load the picture as a page. */
-function Download({ href, fileName, isMain, children }: DownloadProps) {
-    return (
-        <a
-            href={href}
-            download={fileName}
-            className={cn(
-                buttonVariants({ variant: isMain ? "default" : "outline" }),
-            )}
-        >
-            <DownloadIcon aria-hidden="true" />
-            {children}
-        </a>
     );
 }

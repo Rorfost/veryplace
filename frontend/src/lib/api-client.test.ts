@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { fakeUploads } from "@/test/fake-uploads";
 import { api as realApi, ApiError } from "./api-client";
 
 // Most tests only check how a request is sent, so they use invented addresses.
@@ -307,5 +308,81 @@ describe("a request that fails", () => {
 
         await expect(request).rejects.toBe(cancelled);
         expect(fetchMock.mock.calls[0][1]?.signal).toBe(controller.signal);
+    });
+});
+
+describe("an upload", () => {
+    const file = new File(["hello"], "a.txt");
+
+    function start(signal = new AbortController().signal) {
+        const uploads = fakeUploads();
+        const onProgress = vi.fn();
+        const saved = realApi.upload("/files", file, { signal, onProgress });
+
+        return { uploads, onProgress, saved };
+    }
+
+    test("sends the file with the token and says how much is done", async () => {
+        const { uploads, onProgress, saved } = start();
+        await vi.waitFor(() => expect(uploads).toHaveLength(1));
+
+        expect(uploads[0]).toMatchObject({
+            address: "POST /api/v1/files",
+            headers: { "X-XSRF-TOKEN": "token", Accept: "application/json" },
+        });
+        expect(uploads[0].file.name).toBe("a.txt");
+
+        uploads[0].send(0.25);
+        expect(onProgress).toHaveBeenCalledExactlyOnceWith(0.25);
+
+        await uploads[0].answer(201, { id: "1" });
+        await expect(saved).resolves.toEqual({ id: "1" });
+    });
+
+    test("has the same errors as every other request", async () => {
+        const { uploads, saved } = start();
+        const error = errorOf(saved);
+        await vi.waitFor(() => expect(uploads).toHaveLength(1));
+
+        await uploads[0].answer(
+            429,
+            { code: "TOO_MANY_REQUESTS", detail: "Too many." },
+            { "Retry-After": "61" },
+        );
+
+        expect(await error).toMatchObject({
+            status: 429,
+            code: "TOO_MANY_REQUESTS",
+            message: "Too many tries. Try again in 2 minutes.",
+        });
+    });
+
+    test("says when there is no connection", async () => {
+        const { uploads, saved } = start();
+        const error = errorOf(saved);
+        await vi.waitFor(() => expect(uploads).toHaveLength(1));
+
+        await uploads[0].loseConnection();
+
+        expect(await error).toMatchObject({ status: 0, code: "NO_CONNECTION" });
+    });
+
+    test("stops when somebody cancels it", async () => {
+        const controller = new AbortController();
+        const { uploads, saved } = start(controller.signal);
+        const result = saved.catch((reason: unknown) => reason);
+        await vi.waitFor(() => expect(uploads).toHaveLength(1));
+
+        controller.abort();
+
+        expect(await result).toBe(controller.signal.reason);
+        expect(uploads[0].wasCancelled).toBe(true);
+    });
+
+    test("does not start when it was cancelled before", async () => {
+        const { uploads, saved } = start(AbortSignal.abort());
+
+        await expect(saved).rejects.toThrow();
+        expect(uploads).toHaveLength(0);
     });
 });

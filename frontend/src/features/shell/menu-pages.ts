@@ -18,6 +18,7 @@ type MenuPage = {
 export const menuPages: MenuPage[] = [
     { address: "/dashboard", name: "Dashboard", icon: LayoutDashboardIcon },
     { address: "/links", name: "Links", icon: itemIcons.link },
+    { address: "/files", name: "Files", icon: itemIcons.file },
     { address: "/texts", name: "Texts", icon: itemIcons.text },
     { address: "/secrets", name: "Secrets", icon: itemIcons.secret },
 ];

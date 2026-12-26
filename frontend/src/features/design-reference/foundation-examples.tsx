@@ -1,5 +1,6 @@
 import { BookmarkIcon, FileTextIcon } from "lucide-react";
 import { IconBox } from "@/components/icon-box";
+import { ItemRow } from "@/components/item-row";
 import { Leaf, Shelf } from "@/components/leaf";
 import { Logo, LogoSymbol } from "@/components/logo";
 import { Example } from "./section";
@@ -123,6 +124,26 @@ export function LeafExamples() {
                     <IconBox icon={BookmarkIcon} tone="strong" />
                     <IconBox icon={BookmarkIcon} tone="warning" />
                 </div>
+            </Example>
+
+            <Example title="In a list: it works, it does not work anymore">
+                <ul className="px-3">
+                    <ItemRow
+                        icon={BookmarkIcon}
+                        href="/design"
+                        title="Train to Goa"
+                        details="example.com"
+                        side={["12 opens", "Today"]}
+                    />
+                    <ItemRow
+                        icon={BookmarkIcon}
+                        isQuiet
+                        href="/design"
+                        title="Old timetable"
+                        details="example.com"
+                        side={["3 opens", "Expired"]}
+                    />
+                </ul>
             </Example>
         </>
     );

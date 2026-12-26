@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile, the settings, the page with the security activity, the pages for links, texts and secrets with their numbers and QR codes, and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username, saving the theme, changing the password, changing the email, the list of devices, the security history, deleting and restoring an account, the `sharing` module with the access rules, short links, shared texts, secrets, opening them, counting opens and QR codes, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, the security history, sessions, rate limits, shared items, short links and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile, the settings, the page with the security activity, the pages for links, texts and secrets with their numbers and QR codes, the pages for files, and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username, saving the theme, changing the password, changing the email, the list of devices, the security history, deleting and restoring an account, the `sharing` module with the access rules, short links, shared texts, secrets, opening them, counting opens and QR codes, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, the security history, sessions, rate limits, shared items, short links and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -48,7 +48,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `email`, `storage` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but no page yet, and nobody can restore a deleted file yet. `common` has the errors, the security rules and the rate limits. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `email`, `storage` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `common` has the errors, the security rules and the rate limits. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -331,13 +331,14 @@ frontend/src/
 └── proxy.ts          runs before every page: sets the rule for scripts, opens the login page and shared links
 ```
 
-Today `app/` has `(public)` with the home page, `/share` and shared links, `(auth)` with the pages of an account, `(app)` with links, texts, secrets, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page, `/share` and shared links, `(auth)` with the pages of an account, `(app)` with links, files, texts, secrets, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
 
 ### Data from the API
 
 - The backend and the frontend share one **API contract**. A backend test makes `backend/openapi.json` from the code, and `lib/api-types.ts` is made from that file. `make api` updates both.
 - `lib/api-client.ts` sends every request. TypeScript checks the address and the fields with these types. It adds the CSRF token and turns every error into one `ApiError` with a message for the user.
 - Use it inside `useQuery` and `useMutation` from TanStack Query. They keep the loading, error and saved data for the screen.
+- `api.upload` sends one file and says how much of it is sent. It is the only request that uses the older `XMLHttpRequest`, because `fetch` cannot do this.
 - It works only in the browser. Pages on the server load only three things: who is logged in (see [Pages that need a login](#pages-that-need-a-login)), what a visitor needs for a [shared link](#opening-a-shared-link), and if [sharing without an account](#pages-for-sharing-without-an-account) is on.
 
 ### Pages for links, texts and secrets
@@ -356,6 +357,24 @@ The code is in `features/sharing`. Links, texts and secrets each have their own 
 - **After a change, the screen shows the answer of the backend.** `useItemCache` puts it into the page at once, and loads the list again in the background.
 - **A form keeps what the user is typing** when newer data arrives. After saving, `rememberSent` makes the saved values the new start.
 - **The browser locks a secret** before it sends it. The key is only in the link that we show one time. The page forgets it when the user leaves.
+
+### Pages for files
+
+The code is in `features/files`. `/files` shows the list, and `/files/{id}` is the page of one file. The folder `upload/` sends new files:
+
+| File | What it does |
+|---|---|
+| `upload-queue.ts` | Sends the files one after the other, and knows what waits, runs and failed. It has no React code |
+| `uploads-provider.tsx` | Keeps one queue around all private pages, so an upload goes on while the user opens another page |
+| `check-file.ts` | Finds an empty or a too large file before the upload |
+| `use-file-drop.ts` | Takes files that the user drops anywhere on the page `/files` |
+| `upload-card.tsx` | The button to choose files, the progress and the files that failed |
+
+- **At 100%, the file is not saved yet.** Our server still sends it to the storage service. So the screen says "Saving…", and the user cannot cancel anymore.
+- **When one file is wrong, the others go on.** Without space, without a login or without internet, the queue stops, because the next files would fail too. "Try again" sends all files that can still work.
+- **When the answer gets lost, the queue asks if the login has ended.** The server refuses a large file before it has all of it, and then the browser shows only a broken connection.
+- **The browser asks before the user closes the tab** during an upload.
+- **A download is a normal link** to the backend, so the browser shows its own progress. `DownloadLink` is the shared part for it.
 
 ### Pages for sharing without an account
 

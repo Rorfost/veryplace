@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PrivatePages } from "@/features/account/session/private-pages";
+import { UploadsProvider } from "@/features/files/upload/uploads-provider";
 import { AppShell } from "@/features/shell/app-shell";
 
 export const metadata: Metadata = {
@@ -21,7 +22,9 @@ export default function PrivateLayout({
 }) {
     return (
         <PrivatePages>
-            <AppShell>{children}</AppShell>
+            <UploadsProvider>
+                <AppShell>{children}</AppShell>
+            </UploadsProvider>
         </PrivatePages>
     );
 }

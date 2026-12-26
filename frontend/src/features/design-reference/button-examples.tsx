@@ -1,8 +1,9 @@
 "use client";
 
-import { DownloadIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react";
+import { PlusIcon, SearchIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
+import { DownloadLink } from "@/components/ui/download-link";
 import { Example } from "./section";
 
 const variants = [
@@ -69,6 +70,18 @@ export function ButtonExamples() {
                 </div>
             </Example>
 
+            <Example title="Download: a link that looks like a button">
+                <div className="flex flex-wrap items-center gap-3">
+                    <DownloadLink href="/icon.svg" label="Download" />
+                    <DownloadLink
+                        href="/icon.svg"
+                        label="Download"
+                        hasOnlyIcon
+                        variant="ghost"
+                    />
+                </div>
+            </Example>
+
             <Example title="With an icon">
                 <div className="flex flex-wrap items-center gap-3">
                     <Button>
@@ -76,8 +89,8 @@ export function ButtonExamples() {
                         New note
                     </Button>
                     <Button variant="outline">
-                        <DownloadIcon aria-hidden="true" />
-                        Download
+                        <SearchIcon aria-hidden="true" />
+                        Search
                     </Button>
                     <Button variant="ghost" size="icon" aria-label="Search">
                         <SearchIcon aria-hidden="true" />

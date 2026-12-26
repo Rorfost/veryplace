@@ -1,6 +1,6 @@
 import { DownloadIcon } from "lucide-react";
 import { Message } from "@/components/message";
-import { buttonVariants } from "@/components/ui/button-variants";
+import { DownloadLink } from "@/components/ui/download-link";
 import { FileFacts } from "./file-facts";
 import type { OpenedItem } from "./open-shared-item";
 
@@ -19,15 +19,12 @@ export function OpenedFile({ file }: OpenedFileProps) {
         >
             <FileFacts {...file} />
 
-            {/* A normal link, because Next.js would load the file as a page. */}
-            <a
+            <DownloadLink
                 href={file.downloadUrl}
-                download
-                className={buttonVariants({ variant: "outline", size: "lg" })}
-            >
-                <DownloadIcon aria-hidden="true" />
-                Download again
-            </a>
+                label="Download again"
+                variant="outline"
+                size="lg"
+            />
         </Message>
     );
 }

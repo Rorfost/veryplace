@@ -5,12 +5,11 @@ import { Leaf, Shelf } from "@/components/leaf";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { KeepGuestItems } from "@/features/sharing/guests/keep-guest-items";
 
-/** Every place gets its real list when that part of VeryPlace is ready. */
+/** What does not have its own page yet. */
 const places = [
     { name: "Notes", icon: itemIcons.note },
     { name: "Tasks", icon: itemIcons.task },
     { name: "Bookmarks", icon: itemIcons.bookmark },
-    { name: "Files", icon: itemIcons.file },
 ];
 
 /** The first page after the login. It is simple, because there is nothing to show on it yet. */
@@ -24,13 +23,12 @@ export function DashboardScreen() {
             </h1>
 
             <p className="mt-4 max-w-prose text-lg text-pretty text-muted-foreground">
-                Your notes, tasks, bookmarks and files will get their place
-                here.
+                Your notes, tasks and bookmarks will get their place here.
             </p>
 
             <KeepGuestItems className="mt-10" />
 
-            <ul className="mt-14 grid max-w-5xl grid-cols-2 gap-y-12 @4xl:grid-cols-4">
+            <ul className="mt-14 grid max-w-5xl grid-cols-2 gap-y-12 @2xl:grid-cols-3">
                 {places.map(({ name, icon: Icon }) => (
                     <li key={name}>
                         <Shelf>
