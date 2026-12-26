@@ -163,6 +163,18 @@ class PhotoControllerTests {
 
     // Wrong files and problems
 
+    /** A browser keeps a photo for one year, so it must never get only a half. */
+    @Test
+    void neverSendsHalfAPhoto() throws Exception {
+        String url = urlOf(save(BLUE));
+        storage.breakEveryDownloadInTheMiddle();
+
+        open(url)
+                .andExpect(status().isInternalServerError())
+                .andExpect(header().string("Cache-Control", containsString("no-store")));
+        assertThat(storage.openStreams()).isZero();
+    }
+
     @Test
     void refusesAFileThatIsNoPictureAndKeepsTheOldPhoto() throws Exception {
         String url = urlOf(save(BLUE));

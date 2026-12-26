@@ -8,10 +8,11 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.io.InputStream;
 import java.time.Duration;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -82,11 +83,14 @@ class PhotoController {
     @Operation(summary = "Show my profile photo", description = "A JPEG. Only the user can see it.")
     @ApiErrors({PhotoNotFoundException.class, PhotosOffException.class, TooManyRequestsException.class})
     @GetMapping(path = "/profile-photos/{photoId}", produces = MediaType.IMAGE_JPEG_VALUE)
-    ResponseEntity<InputStreamResource> showPhoto(@AuthenticationPrincipal UUID accountId, @PathVariable UUID photoId) {
+    ResponseEntity<ByteArrayResource> showPhoto(@AuthenticationPrincipal UUID accountId, @PathVariable UUID photoId)
+            throws IOException {
 
-        // Spring sends the content in small parts and closes it.
-        InputStreamResource photo = new InputStreamResource(photos.open(accountId, photoId));
+        try (InputStream photo = photos.open(accountId, photoId)) {
+            // First the whole photo, which is small. Otherwise a browser could get a half and keep it for one year.
+            ByteArrayResource content = new ByteArrayResource(photo.readAllBytes());
 
-        return ResponseEntity.ok().cacheControl(KEEP_IN_THIS_BROWSER).body(photo);
+            return ResponseEntity.ok().cacheControl(KEEP_IN_THIS_BROWSER).body(content);
+        }
     }
 }

@@ -1,7 +1,6 @@
 package com.veryplace.files.internal.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIOException;
 import static org.awaitility.Awaitility.await;
 
 import com.jayway.jsonpath.JsonPath;
@@ -26,6 +25,7 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.ExecutionException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -176,13 +176,16 @@ class LargeFileTests {
         assertThat(storage.openStreams()).isZero();
     }
 
-    /** Half of a file must never look like the whole file. */
+    /** Half of a file must never look like the whole file. The visitor sees the error at once and can try again. */
     @Test
     void aDownloadThatBreaksEndsWithAnError() throws Exception {
         String id = upload(randomBytes(1_000_000));
         storage.breakEveryDownloadInTheMiddle();
 
-        assertThatIOException().isThrownBy(() -> client.send(download(id), BodyHandlers.ofByteArray()));
+        assertThat(client.sendAsync(download(id), BodyHandlers.ofByteArray()))
+                .failsWithin(Duration.ofSeconds(5))
+                .withThrowableOfType(ExecutionException.class)
+                .withCauseInstanceOf(IOException.class);
         assertThat(storage.openStreams()).isZero();
     }
 

@@ -19,8 +19,10 @@ final class FileContent {
                 .filename(file.name(), StandardCharsets.UTF_8)
                 .build();
 
-        // Spring sends the content in small parts and closes it.
+        // Spring sends the content in small parts and closes it. When the storage breaks in the middle, only a closed
+        // connection tells the browser that the rest never comes. Without it, the browser would wait for a minute.
         return ResponseEntity.ok()
+                .header(HttpHeaders.CONNECTION, "close")
                 .header(HttpHeaders.CONTENT_DISPOSITION, saveAs.toString())
                 .contentType(MediaType.parseMediaType(file.contentType()))
                 .contentLength(file.sizeBytes())
