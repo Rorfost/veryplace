@@ -3,7 +3,7 @@ package com.veryplace.sharing.internal.links;
 import com.veryplace.common.ApiException;
 import org.springframework.http.HttpStatus;
 
-class LinkTargetTooLongException extends ApiException {
+public class LinkTargetTooLongException extends ApiException {
 
     LinkTargetTooLongException() {
         super(

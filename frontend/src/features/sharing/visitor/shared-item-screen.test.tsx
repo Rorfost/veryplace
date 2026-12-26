@@ -20,6 +20,7 @@ const withLimit = {
     kind: "LINK",
     needsPassword: false,
     hasOpenLimit: true,
+    website: null,
     targetUrl: null,
 } as const;
 const withPassword = {
@@ -266,6 +267,23 @@ test("only a warning of Google names Google", async () => {
     openPage({ problem: "SHARED_ITEM_BLOCKED" });
     expect(await heading("VeryPlace turned off this link")).toBeVisible();
     expect(screen.queryByText(/Google/)).toBeNull();
+});
+
+test("a link of a guest says where it goes, and opens only after a click", async () => {
+    const requests = fakeBackend({ status: 200, body: openedLink });
+    const user = openPage({
+        ...withLimit,
+        hasOpenLimit: false,
+        website: "example.com",
+    });
+
+    expect(await heading("This link goes to example.com")).toBeVisible();
+    expect(screen.getByText(/without an account made it/)).toBeVisible();
+    expect(requests).toEqual([]);
+
+    await pressOpen(user);
+
+    expect(leaveTo).toHaveBeenCalledExactlyOnceWith(WEBSITE);
 });
 
 test("a link that closes while the page is open says why", async () => {

@@ -8,10 +8,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
  *
  * @param needsPassword the visitor must type a password
  * @param hasOpenLimit the item can be opened only a limited number of times, so the visitor must click first
+ * @param website where a link of a guest goes, such as "example.com". Nobody knows who made it, so the visitor must see
+ *     this and click first
  * @param targetUrl the page behind a link that needs neither a password nor a click. It is open now
  */
 record SharedItemResponse(
         SharedItemKind kind,
         boolean needsPassword,
         boolean hasOpenLimit,
+        @Schema(nullable = true) String website,
         @Schema(nullable = true) String targetUrl) {}

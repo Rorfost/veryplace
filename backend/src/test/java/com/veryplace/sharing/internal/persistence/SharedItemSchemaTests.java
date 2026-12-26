@@ -116,6 +116,37 @@ class SharedItemSchemaTests {
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
+    @Test
+    void acceptsAnItemOfAGuest() {
+        insertGuest("k7m2xq9r", "my-trip");
+
+        assertThatThrownBy(() -> insertGuest("k7m2xq9s", "my-trip")).isInstanceOf(DuplicateKeyException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "My-Trip", "my trip", "k7m2xq9s", "k7m2xq9sk7m2xq9sk7m2xq9sk7m2xq9sk7m2xq9s"})
+    void refusesANameOfAGuestThatIsWrongOrLooksLikeACode(String name) {
+        assertThatThrownBy(() -> insertGuest(CODE, name)).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "expires_at = NULL",
+                "guest_key_hash = NULL",
+                "account_id = uuidv7()",
+                "name = 'my-trip'",
+                "password_hash = 'hash'",
+                "max_opens = 5"
+            })
+    void aGuestHasAKeyAndAnEndAndNoOtherRules(String change) {
+        insertGuest(CODE, "my-trip");
+
+        assertThatThrownBy(() -> jdbc.sql("UPDATE shared_items SET %s WHERE guest_name = 'my-trip'".formatted(change))
+                        .update())
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"blocked_at = now()", "block_reason = 'SPAM'"})
     void aBlockNeedsATimeAndAReason(String change) {
@@ -125,6 +156,13 @@ class SharedItemSchemaTests {
                         .param(item)
                         .update())
                 .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    private void insertGuest(String code, String name) {
+        jdbc.sql("""
+                        INSERT INTO shared_items (kind, code, guest_name, guest_key_hash, expires_at)
+                        VALUES ('LINK', ?, ?, 'hash', ?)
+                        """).params(code, name, TOMORROW).update();
     }
 
     private void insertName(UUID accountId, String code, String name) {

@@ -18,4 +18,11 @@ public interface AccountService {
      * @param username in small letters
      */
     Optional<UUID> findIdByUsername(String username);
+
+    /**
+     * False when somebody has or had this username, or when nobody can take it, such as "admin".
+     *
+     * @param username in small letters. It can also have "-", which no real username has
+     */
+    boolean isUsernameFree(String username);
 }

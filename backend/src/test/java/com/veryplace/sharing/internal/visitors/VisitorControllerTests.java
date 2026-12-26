@@ -91,10 +91,11 @@ class VisitorControllerTests {
 
         look(link)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$.length()").value(5))
                 .andExpect(jsonPath("$.kind").value("LINK"))
                 .andExpect(jsonPath("$.needsPassword").value(false))
                 .andExpect(jsonPath("$.hasOpenLimit").value(false))
+                .andExpect(jsonPath("$.website").value(nullValue()))
                 .andExpect(jsonPath("$.targetUrl").value(WEBSITE));
 
         assertThat(openCountOf(link)).isOne();

@@ -7,9 +7,12 @@ import com.veryplace.sharing.SharedItem;
 import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharedItemPage;
 import com.veryplace.sharing.SharingService;
+import com.veryplace.sharing.internal.access.GuestItem;
+import com.veryplace.sharing.internal.access.GuestItems;
 import com.veryplace.sharing.internal.access.SharedItemNotFoundException;
 import com.veryplace.sharing.internal.persistence.SharedTextEntity;
 import com.veryplace.sharing.internal.persistence.SharedTextRepository;
+import com.veryplace.sharing.internal.persistence.TextFormat;
 import com.veryplace.sharing.internal.persistence.TextPreview;
 import java.time.ZoneId;
 import java.util.List;
@@ -31,6 +34,7 @@ public class TextService {
     private final SharingService sharing;
     private final SharedTextRepository texts;
     private final FrontendProperties frontend;
+    private final GuestItems guests;
 
     @Transactional
     TextResponse create(UUID accountId, CreateTextRequest request) {
@@ -41,6 +45,19 @@ public class TextService {
                 texts.save(new SharedTextEntity(item.id(), request.title(), request.content(), request.format()));
 
         return toResponse(item, text);
+    }
+
+    /**
+     * For somebody without an account.
+     *
+     * @param name the end of the link. {@code null} gives a link with only a code
+     */
+    @Transactional
+    public GuestItem createForGuest(String title, String content, TextFormat format, String name) {
+        GuestItem item = guests.share(SharedItemKind.TEXT, name);
+        texts.save(new SharedTextEntity(item.id(), title, content, format));
+
+        return item;
     }
 
     @Transactional(readOnly = true)

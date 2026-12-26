@@ -316,6 +316,76 @@
                 "summary": "Ask for a new email"
             }
         },
+        "/api/v1/accounts/me/guest-items": {
+            "post": {
+                "description": "Moves items of a guest into the account of this user. They have no end any more, and their links stay the same. Items that do not exist any more are left out.",
+                "operationId": "keepGuestItems",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/KeepGuestItemsRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/KeptGuestItemsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Keep what I shared before the login"
+            }
+        },
         "/api/v1/accounts/me/password": {
             "patch": {
                 "description": "Needs the current password. Logs out all other devices and gives this one a new session.",
@@ -1300,6 +1370,284 @@
                 "summary": "Get the first CSRF token"
             }
         },
+        "/api/v1/guest-items/{itemId}": {
+            "delete": {
+                "description": "Needs no login, but the key from the answer when the item was made. Nobody can undo this.",
+                "operationId": "deleteGuestItem",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "itemId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "X-Item-Key",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "SHARED_ITEM_LOCKED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nSHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/SHARED_ITEM_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Delete something that a guest shared"
+            }
+        },
+        "/api/v1/guest-links": {
+            "post": {
+                "description": "Needs no login. The link works for 30 days. With a name, it is /s/name, and the name must be free in all of VeryPlace. A password, an end date and a limit need an account. One network can share 20 things in one hour and 50 in one day.",
+                "operationId": "createGuestLink",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateGuestLinkRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GuestItemResponse"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "INVALID_LINK_TARGET",
+                                                        "LINK_TARGET_DANGEROUS",
+                                                        "LINK_TARGET_ON_VERYPLACE",
+                                                        "LINK_TARGET_TOO_LONG",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_LINK_TARGET: Enter the address of a public website, such as https://example.com.\nLINK_TARGET_DANGEROUS: This website may be dangerous, so we cannot make a short link for it.\nLINK_TARGET_ON_VERYPLACE: This address is already on VeryPlace. Enter the address of another website.\nLINK_TARGET_TOO_LONG: This address is too long. It can have at most 2,048 characters.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "GUEST_SHARING_OFF"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nGUEST_SHARING_OFF: You need an account to share something. It is free."
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/GUEST_NAME_TAKEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/GUEST_LIMIT"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Create a short link without an account"
+            }
+        },
+        "/api/v1/guest-sharing": {
+            "get": {
+                "description": "Needs no login. We can turn this off at any time, for example when somebody sends spam.",
+                "operationId": "showGuestSharing",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GuestSharingResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Ask if people can share without an account"
+            }
+        },
+        "/api/v1/guest-texts": {
+            "post": {
+                "description": "Needs no login. The same rules as for a short link, with up to 10,000 characters.",
+                "operationId": "createGuestText",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateGuestTextRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GuestItemResponse"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "GUEST_SHARING_OFF"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nGUEST_SHARING_OFF: You need an account to share something. It is free."
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/GUEST_NAME_TAKEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/GUEST_LIMIT"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Share a text without an account"
+            }
+        },
         "/api/v1/links": {
             "get": {
                 "description": "The newest is first.",
@@ -2166,7 +2514,7 @@
         },
         "/api/v1/shared-items/{code}": {
             "get": {
-                "description": "Needs no login. A short link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. Everything else says only what it is and what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait.",
+                "description": "Needs no login. A short link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. A link that somebody made without an account does not open at once: website says where it goes. Everything else says only what it is and what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait.",
                 "operationId": "lookWithCode",
                 "parameters": [
                     {
@@ -2232,7 +2580,7 @@
                         "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
                     }
                 },
-                "summary": "Look at a shared item, with its code"
+                "summary": "Look at a shared item, with its code or the name of a guest"
             }
         },
         "/api/v1/shared-items/{code}/opens": {
@@ -2367,12 +2715,12 @@
                         "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
                     }
                 },
-                "summary": "Open a shared item, with its code"
+                "summary": "Open a shared item, with its code or the name of a guest"
             }
         },
         "/api/v1/shared-items/{username}/{name}": {
             "get": {
-                "description": "Needs no login. A short link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. Everything else says only what it is and what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait. An old username of the owner works too.",
+                "description": "Needs no login. A short link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. A link that somebody made without an account does not open at once: website says where it goes. Everything else says only what it is and what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait. An old username of the owner works too.",
                 "operationId": "lookWithName",
                 "parameters": [
                     {
@@ -3194,6 +3542,65 @@
                 },
                 "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this."
             },
+            "GUEST_LIMIT": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "GUEST_LIMIT"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "GUEST_LIMIT: Your network shared too much without an account. Log in to share more, or try again later.",
+                "headers": {
+                    "Retry-After": {
+                        "description": "How many seconds to wait.",
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                }
+            },
+            "GUEST_NAME_TAKEN": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "GUEST_NAME_TAKEN"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "GUEST_NAME_TAKEN: This name is taken. Choose another one, or use it under your own username with a free account."
+            },
             "INTERNAL_SERVER_ERROR": {
                 "content": {
                     "application/problem+json": {
@@ -3547,6 +3954,51 @@
                     "token"
                 ]
             },
+            "CreateGuestLinkRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]([a-z0-9_-]{0,48}[a-z0-9])?$"
+                    },
+                    "targetUrl": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "targetUrl"
+                ]
+            },
+            "CreateGuestTextRequest": {
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "string",
+                        "maxLength": 10000,
+                        "minLength": 1
+                    },
+                    "format": {
+                        "type": "string",
+                        "description": "Without it, the text is PLAIN.",
+                        "enum": [
+                            "PLAIN",
+                            "CODE"
+                        ]
+                    },
+                    "name": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]([a-z0-9_-]{0,48}[a-z0-9])?$"
+                    },
+                    "title": {
+                        "type": "string",
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "content"
+                ]
+            },
             "CreateLinkRequest": {
                 "type": "object",
                 "properties": {
@@ -3765,6 +4217,92 @@
                     "TOO_MANY_REQUESTS"
                 ]
             },
+            "GuestItemResponse": {
+                "type": "object",
+                "properties": {
+                    "expiresAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "key": {
+                        "type": "string",
+                        "description": "Keep it secret, and keep it in the browser. Whoever has it can delete the item, or move it into an account. We show it only this one time."
+                    },
+                    "shortUrl": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "expiresAt",
+                    "id",
+                    "key",
+                    "shortUrl"
+                ]
+            },
+            "GuestSharingResponse": {
+                "type": "object",
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "enabled"
+                ]
+            },
+            "Item": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "key": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "id",
+                    "key"
+                ]
+            },
+            "KeepGuestItemsRequest": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Item"
+                        },
+                        "maxItems": 100,
+                        "minItems": 0
+                    }
+                },
+                "required": [
+                    "items"
+                ]
+            },
+            "KeptGuestItemsResponse": {
+                "type": "object",
+                "properties": {
+                    "keptIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                },
+                "required": [
+                    "keptIds"
+                ]
+            },
             "LinkResponse": {
                 "type": "object",
                 "properties": {
@@ -3976,6 +4514,9 @@
                             "EMAIL_NOT_CONFIRMED",
                             "EMAIL_USED",
                             "FORBIDDEN",
+                            "GUEST_LIMIT",
+                            "GUEST_NAME_TAKEN",
+                            "GUEST_SHARING_OFF",
                             "INTERNAL_SERVER_ERROR",
                             "INVALID_EMAIL_CHANGE_LINK",
                             "INVALID_END_DATE",
@@ -4360,13 +4901,20 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "website": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
                     "hasOpenLimit",
                     "kind",
                     "needsPassword",
-                    "targetUrl"
+                    "targetUrl",
+                    "website"
                 ]
             },
             "SignUpRequest": {

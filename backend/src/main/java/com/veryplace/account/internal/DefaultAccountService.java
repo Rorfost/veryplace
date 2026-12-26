@@ -5,6 +5,7 @@ import com.veryplace.account.AccountService;
 import com.veryplace.account.internal.persistence.AccountRepository;
 import com.veryplace.account.internal.persistence.UsernameEntity;
 import com.veryplace.account.internal.persistence.UsernameRepository;
+import com.veryplace.account.internal.username.ReservedUsernames;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -36,5 +37,11 @@ class DefaultAccountService implements AccountService {
     @Transactional(readOnly = true)
     public Optional<UUID> findIdByUsername(String username) {
         return usernames.findById(username).map(UsernameEntity::getAccountId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isUsernameFree(String username) {
+        return !ReservedUsernames.contains(username) && !usernames.existsById(username);
     }
 }

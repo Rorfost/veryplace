@@ -59,7 +59,12 @@ class OwnershipTests {
             "GET /api/v1/shared-items/{code}",
             "GET /api/v1/shared-items/{username}/{name}",
             "POST /api/v1/shared-items/{code}/opens",
-            "POST /api/v1/shared-items/{username}/{name}/opens");
+            "POST /api/v1/shared-items/{username}/{name}/opens",
+            // Guests share something without an account.
+            "GET /api/v1/guest-sharing",
+            "POST /api/v1/guest-links",
+            "POST /api/v1/guest-texts",
+            "DELETE /api/v1/guest-items/{itemId}");
 
     @Autowired
     MockMvc mvc;

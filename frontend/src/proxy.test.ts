@@ -135,6 +135,7 @@ test("a simple shared link goes to the website at once", async () => {
         kind: "LINK",
         needsPassword: false,
         hasOpenLimit: false,
+        website: null,
         targetUrl: WEBSITE,
     });
 
@@ -149,6 +150,7 @@ test("tells the page what the visitor needs, also when the visitor sends somethi
         kind: "LINK",
         needsPassword: true,
         hasOpenLimit: false,
+        website: null,
         targetUrl: null,
     };
     const response = await openSharedLink(item, 200, {

@@ -72,6 +72,22 @@ Rules:
 - A file can be up to 20 MB.
 - The owner can see how many times a link was opened.
 
+**Without an account**, people can try sharing with the basics:
+
+| | Without an account | With an account |
+|---|---|---|
+| Short links and texts | yes, texts up to 10,000 characters | yes, texts up to 100,000 characters |
+| Own name | `/s/my-trip`, if nobody else has it | `/s/raj/my-trip`, always free for other users |
+| How long it works | 30 days | as long as the owner wants |
+| Password, end date, open limit | no | yes |
+| List, changes, numbers, QR code | no | yes |
+| Secrets and files | no | yes |
+
+- We say how long the link works before it is made.
+- The browser remembers what the guest shared. The guest can delete it, or keep it after a sign-up or login. Then the link stays the same and has no end.
+- A link of a guest first shows where it goes, because nobody knows who made it.
+- We can turn off sharing without an account at any time.
+
 ### 3. Notes
 
 - Create, edit and delete notes.

@@ -22,6 +22,11 @@ class SharingLimits {
     /** Enough to change many items by hand. Every change can need a slow check, such as a new password. */
     private static final RateLimit CHANGES_PER_HOUR = new RateLimit("share-change", 300, Duration.ofHours(1));
 
+    /** Low, because spam comes first from guests. High enough for a college, where many people share one network. */
+    private static final RateLimit GUESTS_PER_HOUR = new RateLimit("guest-share-hour", 20, Duration.ofHours(1));
+
+    private static final RateLimit GUESTS_PER_DAY = new RateLimit("guest-share-day", 50, Duration.ofDays(1));
+
     /** People who send spam often use a new account for it. */
     private static final Duration NEW_ACCOUNT_TIME = Duration.ofHours(24);
 
@@ -35,6 +40,13 @@ class SharingLimits {
     void checkTries(UUID accountId) {
         rateLimiter.check(PER_HOUR, accountId.toString());
         rateLimiter.check(PER_DAY, accountId.toString());
+    }
+
+    /** Counts every try of everyone in this network who has no account. Call it before a transaction starts. */
+    void checkGuest(String network) {
+        if (!rateLimiter.tryOnce(GUESTS_PER_HOUR, network) || !rateLimiter.tryOnce(GUESTS_PER_DAY, network)) {
+            throw new GuestLimitException();
+        }
     }
 
     void checkChanges(UUID accountId) {

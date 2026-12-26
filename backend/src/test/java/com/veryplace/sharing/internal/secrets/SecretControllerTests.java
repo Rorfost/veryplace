@@ -174,10 +174,11 @@ class SecretControllerTests {
         for (int i = 0; i < 3; i++) {
             look(secret)
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.length()").value(4))
+                    .andExpect(jsonPath("$.length()").value(5))
                     .andExpect(jsonPath("$.kind").value("SECRET"))
                     .andExpect(jsonPath("$.needsPassword").value(false))
                     .andExpect(jsonPath("$.hasOpenLimit").value(true))
+                    .andExpect(jsonPath("$.website").value(nullValue()))
                     .andExpect(jsonPath("$.targetUrl").value(nullValue()));
         }
 

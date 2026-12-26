@@ -27,17 +27,21 @@ class VisitorService {
      * Opens a link at once when the visitor needs no password and the open uses nothing up. Otherwise it counts nothing,
      * so previews of chat apps and reloading the page are harmless.
      *
+     * <p>A link of a guest never opens at once. The visitor first sees where it goes.
+     *
      * <p>Every other kind has a page of ours, and this page opens it.
      */
     SharedItemResponse look(SharedItemEntity item, Visitor visitor) {
         checkWebsite(item);
 
         OpenRules rules = sharing.look(item.getId());
-        boolean opensAtOnce = item.getKind() == SharedItemKind.LINK && !rules.hasPassword() && !rules.hasOpenLimit();
+        boolean isLink = item.getKind() == SharedItemKind.LINK;
+        String website = isLink && item.isFromGuest() ? links.findWebsite(item.getId()) : null;
+        boolean opensAtOnce = isLink && website == null && !rules.hasPassword() && !rules.hasOpenLimit();
 
         String targetUrl = opensAtOnce ? count(item, null, visitor).targetUrl() : null;
 
-        return new SharedItemResponse(item.getKind(), rules.hasPassword(), rules.hasOpenLimit(), targetUrl);
+        return new SharedItemResponse(item.getKind(), rules.hasPassword(), rules.hasOpenLimit(), website, targetUrl);
     }
 
     OpenedItemResponse open(SharedItemEntity item, String password, Visitor visitor) {

@@ -36,7 +36,8 @@ class VisitorController {
 
     private static final String LOOK_DESCRIPTION =
             "Needs no login. A short link without a password and without a limit opens at once: targetUrl is the page, and"
-                    + " this counts as one open. A bot, such as the preview of a chat app, does not count. Everything else"
+                    + " this counts as one open. A bot, such as the preview of a chat app, does not count. A link that somebody"
+                    + " made without an account does not open at once: website says where it goes. Everything else"
                     + " says only what it is and what the visitor needs, and nothing counts. Capital letters are fine."
                     + " After 100 links that do not exist in 10 minutes, the visitor must wait.";
 
@@ -48,7 +49,7 @@ class VisitorController {
     private final SharedItemFinder items;
     private final VisitorService visitors;
 
-    @Operation(summary = "Look at a shared item, with its code", description = LOOK_DESCRIPTION)
+    @Operation(summary = "Look at a shared item, with its code or the name of a guest", description = LOOK_DESCRIPTION)
     @ApiErrors({
         SharedItemNotFoundException.class,
         SharedItemBlockedException.class,
@@ -87,7 +88,7 @@ class VisitorController {
         return visitors.look(items.findByName(username, name, visitor.address()), visitor);
     }
 
-    @Operation(summary = "Open a shared item, with its code", description = OPEN_DESCRIPTION)
+    @Operation(summary = "Open a shared item, with its code or the name of a guest", description = OPEN_DESCRIPTION)
     @ApiErrors({
         SharedItemNotFoundException.class,
         SharedItemBlockedException.class,

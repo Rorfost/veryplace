@@ -24,7 +24,7 @@ class SecurityConfiguration {
 
     /** Public only for GET. Visitors look at what other people shared. */
     static final String[] PUBLIC_GET_ADDRESSES = {
-        "/api/v1/shared-items/{code}", "/api/v1/shared-items/{username}/{name}"
+        "/api/v1/shared-items/{code}", "/api/v1/shared-items/{username}/{name}", "/api/v1/guest-sharing"
     };
 
     /**
@@ -44,8 +44,13 @@ class SecurityConfiguration {
         "/api/v1/auth/undo-email-change",
         "/api/v1/auth/restore-account",
         "/api/v1/shared-items/{code}/opens",
-        "/api/v1/shared-items/{username}/{name}/opens"
+        "/api/v1/shared-items/{username}/{name}/opens",
+        "/api/v1/guest-links",
+        "/api/v1/guest-texts"
     };
+
+    /** Public only for DELETE. A guest proves with a secret key that the item belongs to them. */
+    static final String[] PUBLIC_DELETE_ADDRESSES = {"/api/v1/guest-items/{itemId}"};
 
     /** The API sends only data, so a browser must not load or run anything from an answer. */
     private static final String CONTENT_POLICY = "default-src 'none'; frame-ancestors 'none'";
@@ -59,6 +64,7 @@ class SecurityConfiguration {
             requests.requestMatchers(PUBLIC_ADDRESSES).permitAll();
             requests.requestMatchers(HttpMethod.GET, PUBLIC_GET_ADDRESSES).permitAll();
             requests.requestMatchers(HttpMethod.POST, PUBLIC_POST_ADDRESSES).permitAll();
+            requests.requestMatchers(HttpMethod.DELETE, PUBLIC_DELETE_ADDRESSES).permitAll();
             requests.anyRequest().authenticated();
         });
 

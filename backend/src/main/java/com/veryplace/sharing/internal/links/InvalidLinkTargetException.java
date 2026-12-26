@@ -3,7 +3,7 @@ package com.veryplace.sharing.internal.links;
 import com.veryplace.common.ApiException;
 import org.springframework.http.HttpStatus;
 
-class InvalidLinkTargetException extends ApiException {
+public class InvalidLinkTargetException extends ApiException {
 
     InvalidLinkTargetException() {
         super(

@@ -21,7 +21,11 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
 
     long countByAccountId(UUID accountId);
 
-    Optional<SharedItemEntity> findByCode(String code);
+    boolean existsByGuestName(String guestName);
+
+    /** The end of a link such as /s/my-trip. It is never both, because the name of a guest cannot look like a code. */
+    @Query("SELECT i FROM SharedItemEntity i WHERE i.code = :end OR i.guestName = :end")
+    Optional<SharedItemEntity> findByCodeOrGuestName(String end);
 
     Optional<SharedItemEntity> findByAccountIdAndName(UUID accountId, String name);
 
@@ -40,6 +44,16 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT i FROM SharedItemEntity i WHERE i.id = :id AND i.accountId = :accountId")
     Optional<SharedItemEntity> findAndLockByIdAndAccountId(UUID id, UUID accountId);
+
+    /** For the guest who shared this item. Other changes to it wait until our transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT i FROM SharedItemEntity i WHERE i.id = :id AND i.guestKeyHash = :keyHash")
+    Optional<SharedItemEntity> findAndLockByIdAndGuestKeyHash(UUID id, byte[] keyHash);
+
+    /** The database deletes the content together with the items. */
+    @Modifying
+    @Query("DELETE FROM SharedItemEntity i WHERE i.accountId IS NULL AND i.expiresAt < :time")
+    void deleteGuestItemsThatEndedBefore(Instant time);
 
     @Query("SELECT i FROM SharedItemEntity i WHERE i.accountId = :accountId AND i.kind = :kind ORDER BY i.id DESC")
     List<SharedItemEntity> findNewest(UUID accountId, SharedItemKind kind, Limit limit);

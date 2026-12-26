@@ -35,7 +35,7 @@ public class SharedItemEntity {
     @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
     private UUID id;
 
-    @Column(nullable = false)
+    /** Empty when a guest shared it, so somebody without an account. */
     private UUID accountId;
 
     @Enumerated(EnumType.STRING)
@@ -48,6 +48,13 @@ public class SharedItemEntity {
 
     /** The end of the link that the user chose. Empty when the link has only the code. */
     private String name;
+
+    /** The end of the link that a guest chose, such as "my-trip" in /s/my-trip. It stays when the item gets an owner. */
+    @Column(updatable = false)
+    private String guestName;
+
+    /** Only the browser of the guest knows the key. Empty when the item belongs to an account. */
+    private byte[] guestKeyHash;
 
     /** Empty when the item has no end date. */
     private Instant expiresAt;
@@ -91,6 +98,34 @@ public class SharedItemEntity {
         this.passwordHash = passwordHash;
         this.maxOpens = maxOpens;
         this.createdAt = Instant.now();
+    }
+
+    /** Something without an owner. It has only the basic rules, and always an end. */
+    public static SharedItemEntity ofGuest(
+            SharedItemKind kind, String code, String guestName, byte[] guestKeyHash, Instant expiresAt) {
+
+        SharedItemEntity item = new SharedItemEntity(null, kind, code, null, expiresAt, null, null);
+
+        item.guestName = guestName;
+        item.guestKeyHash = guestKeyHash;
+
+        return item;
+    }
+
+    public boolean isFromGuest() {
+        return accountId == null;
+    }
+
+    /** From now on, it is like everything else that this user shares. */
+    public void moveToAccount(UUID newAccountId) {
+        accountId = newAccountId;
+        guestKeyHash = null;
+        expiresAt = null;
+    }
+
+    /** The link that works without a username, such as "/s/my-trip" or "/s/k7m2xq9r". */
+    public String getPublicPath() {
+        return "/s/" + (guestName == null ? code : guestName);
     }
 
     public boolean isBlocked() {

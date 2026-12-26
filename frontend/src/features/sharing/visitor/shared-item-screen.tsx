@@ -32,7 +32,8 @@ type SharedItemScreenProps = {
 
 /**
  * What a visitor sees at a public link. Before the item opens, it never shows the content or where a
- * link goes, because this is what the password or the limit protects.
+ * link goes, because this is what the password or the limit protects. Only a link of somebody without
+ * an account says where it goes, so the visitor can decide.
  */
 export function SharedItemScreen({ link, item }: SharedItemScreenProps) {
     const opening = useOpenSharedItem(link);
@@ -67,7 +68,7 @@ function ReadyItem({ item, opening }: ReadyItemProps) {
     // Without a password and a limit, there is nothing to ask the visitor. The proxy already does
     // this for links, so here it is always an item with a page of ours.
     const [opensByItself, setOpensByItself] = useState(
-        !item.needsPassword && !item.hasOpenLimit,
+        !item.needsPassword && !item.hasOpenLimit && !item.website,
     );
     const hasStarted = useRef(false);
 
@@ -106,6 +107,16 @@ function ReadyItem({ item, opening }: ReadyItemProps) {
         ? "Open it when you are ready to save it."
         : "Each click on the button uses one of them.";
 
+    function textBeforeOpening() {
+        if (item.website) {
+            return "Someone without an account made it. Open it only if you know this website, or trust the person who sent the link.";
+        }
+
+        return item.hasOpenLimit
+            ? `${limit} ${whatAClickDoes}`
+            : "Use the button to open it.";
+    }
+
     if (opensByItself) {
         return <LoadingIndicator>Opening the {name}…</LoadingIndicator>;
     }
@@ -137,12 +148,12 @@ function ReadyItem({ item, opening }: ReadyItemProps) {
     return (
         <Message
             icon={icon}
-            title={`This ${name} is ready to open`}
-            text={
-                item.hasOpenLimit
-                    ? `${limit} ${whatAClickDoes}`
-                    : "Use the button to open it."
+            title={
+                item.website
+                    ? `This link goes to ${item.website}`
+                    : `This ${name} is ready to open`
             }
+            text={textBeforeOpening()}
         >
             {opening.error && (
                 <Alert variant="error" className="w-full">

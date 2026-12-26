@@ -25,6 +25,7 @@ public interface ShortLinkRepository extends JpaRepository<ShortLinkEntity, UUID
                 AND i.id < :before
                 AND (LOCATE(:search, LOWER(l.targetUrl)) > 0
                     OR LOCATE(:search, i.name) > 0
+                    OR LOCATE(:search, i.guestName) > 0
                     OR LOCATE(:search, i.code) > 0)
                 AND CASE
                     WHEN i.blockedAt IS NULL

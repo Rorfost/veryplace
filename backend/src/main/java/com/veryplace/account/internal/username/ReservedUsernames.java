@@ -3,7 +3,7 @@ package com.veryplace.account.internal.username;
 import java.util.Set;
 
 /** Usernames that nobody can take, because other people could believe that VeryPlace itself is writing. */
-final class ReservedUsernames {
+public final class ReservedUsernames {
 
     private static final String OUR_NAME = "veryplace";
 
@@ -109,9 +109,9 @@ final class ReservedUsernames {
 
     private ReservedUsernames() {}
 
-    static boolean contains(String username) {
-        String withoutUnderscores = username.replace("_", "");
+    public static boolean contains(String username) {
+        String onlyLettersAndNumbers = username.replaceAll("[_-]", "");
 
-        return withoutUnderscores.contains(OUR_NAME) || NAMES.contains(withoutUnderscores);
+        return onlyLettersAndNumbers.contains(OUR_NAME) || NAMES.contains(onlyLettersAndNumbers);
     }
 }

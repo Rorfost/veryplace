@@ -31,6 +31,7 @@ test("asks the backend about the link", async () => {
         kind: "LINK",
         needsPassword: false,
         hasOpenLimit: false,
+        website: null,
         targetUrl: WEBSITE,
     };
     const send = backendAnswers(() => Response.json(answer));

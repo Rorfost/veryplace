@@ -8,6 +8,8 @@ import com.veryplace.sharing.SharedItem;
 import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharedItemPage;
 import com.veryplace.sharing.SharingService;
+import com.veryplace.sharing.internal.access.GuestItem;
+import com.veryplace.sharing.internal.access.GuestItems;
 import com.veryplace.sharing.internal.access.SharedItemNotFoundException;
 import com.veryplace.sharing.internal.persistence.ShortLinkEntity;
 import com.veryplace.sharing.internal.persistence.ShortLinkRepository;
@@ -38,6 +40,7 @@ public class LinkService {
     private final ShortLinkRepository links;
     private final FrontendProperties frontend;
     private final WebsiteChecks websites;
+    private final GuestItems guests;
     private final TransactionTemplate transaction;
 
     /** The same address twice gives two links, because each one has its own rules. */
@@ -51,6 +54,23 @@ public class LinkService {
             links.save(new ShortLinkEntity(item.id(), targetUrl, checkAgainAt));
 
             return toResponse(item, targetUrl);
+        });
+    }
+
+    /**
+     * For somebody without an account.
+     *
+     * @param name the end of the link. {@code null} gives a link with only a code
+     */
+    public GuestItem createForGuest(String typedUrl, String name) {
+        String targetUrl = targetUrls.clean(typedUrl);
+        Instant checkAgainAt = websites.refuseDangerous(targetUrl);
+
+        return transaction.execute(_ -> {
+            GuestItem item = guests.share(SharedItemKind.LINK, name);
+            links.save(new ShortLinkEntity(item.id(), targetUrl, checkAgainAt));
+
+            return item;
         });
     }
 
@@ -131,6 +151,13 @@ public class LinkService {
     /** Only {@link SharingService#open} may run this, because it checks if the visitor may see it. */
     public String findTargetUrl(UUID itemId) {
         return findLink(itemId).getTargetUrl();
+    }
+
+    /** Only the domain, such as "example.com". The rest of the address can be private. */
+    public String findWebsite(UUID itemId) {
+        String withoutScheme = findLink(itemId).getTargetUrl().replaceFirst("^https?://(www\\.)?", "");
+
+        return withoutScheme.split("[/?#]", 2)[0];
     }
 
     /** A user can also search for a whole short link. We save only its end: the name or the code. */

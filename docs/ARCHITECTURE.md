@@ -217,6 +217,15 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `GET /api/v1/links/{linkId}/qr-code?format=SVG` and `GET /api/v1/texts/{textId}/qr-code?format=SVG` | a picture that opens the link when somebody scans it, as SVG or PNG |
 | `/api/v1/secrets` and `/api/v1/secrets/{secretId}` | the secrets of that user. `POST` saves a locked secret, `GET` says if and when somebody opened it, and `DELETE` deletes it for good. No answer has the content |
 
+People without an account can share links and texts too. Only the last address here needs a login:
+
+| Address | What it is |
+|---|---|
+| `GET /api/v1/guest-sharing` | says if sharing without an account is on |
+| `POST /api/v1/guest-links` and `POST /api/v1/guest-texts` | shares something for 30 days. The answer has the link, and a secret key that only this browser gets |
+| `DELETE /api/v1/guest-items/{itemId}` | deletes it, with the key in the header `X-Item-Key` |
+| `POST /api/v1/accounts/me/guest-items` | moves such items into the account of the user who is logged in, with their keys |
+
 Two things are open to everyone who has a link, without a login. They are only for visitors, and never show anything about the owner:
 
 | Address | What it is |
@@ -229,6 +238,19 @@ The rest is **Planned**:
 | Address | What it is |
 |---|---|
 | `/api/v1/notes`, `/tasks`, `/bookmarks`, `/files` | the data of the user |
+
+### Sharing Without an Account
+
+`GuestItems` in `sharing/internal/access` holds the rules for guests, and `sharing/internal/guests` their API. An item of a guest is a normal row in `shared_items`, with these differences:
+
+- `account_id` is empty, and `guest_key_hash` has the hash of the key. The database refuses a row with both or with none.
+- It always has an end, 30 days after it was made. A job deletes it 30 days after the end, so nobody else can take its name before.
+- `guest_name` is for links such as `/s/my-trip`. `name` is only for links with a username. Both can exist after the item moved into an account, and both links work.
+- A code and a name of a guest have the same address. So a name cannot have 8 or more characters that all could be in a code. A username, or a word such as `login`, cannot be a name of a guest either.
+- A password, an end date or a limit gives an error with the field and "needs an account". We never ignore them.
+- One network can share 20 things in one hour and 50 in one day. Then the error is 429 `GUEST_LIMIT`.
+
+It works only with `GUEST_SHARING_ENABLED=true`. Without it, the error is 403 `GUEST_SHARING_OFF`. Links from before still open.
 
 ### Checking Websites
 
@@ -251,6 +273,7 @@ Visitors need no login. They open `/s/k7m2xq9r` or `/s/raj/my-trip`, and capital
 | The link | What happens |
 |---|---|
 | Has no password and no limit | `proxy.ts` sends the visitor to the website at once, with the status 307 |
+| Was made without an account | A page that says where it goes, such as `example.com`, with the button "Open link" |
 | Has a limit | A page with the button "Open link". Only the button counts an open |
 | Has a password | A page that asks for the password. The page never contains the address of the website or anything about the owner |
 | Does not exist | The page for unknown addresses, with the status 404 |

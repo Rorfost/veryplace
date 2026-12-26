@@ -69,8 +69,9 @@ This file lists our important choices, in short form.
 | 55 | QR codes in our own look | Accepted |
 | 56 | Our own small chart | Accepted |
 | 57 | Check links with Google Web Risk | Accepted. Off until we have a key |
+| 58 | Share without an account | Accepted. Off on the real site until it is safe |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 57 were made on 2026-12-26.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 58 were made on 2026-12-26.
 
 ## Accepted
 
@@ -493,7 +494,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 ### 50. How a shared link opens
 
-- **What:** A link without a password and without a limit goes to the website at once. Every other link first shows a page of ours, with a button or a field for the password.
+- **What:** A link without a password and without a limit goes to the website at once, if somebody with an account made it (No. 58). Every other link first shows a page of ours, with a button or a field for the password.
 - **Why:** Most people only want to see the website, so an extra page would be in their way. But an open that uses something up needs a click, because chat apps open links by themselves to show a preview.
 - **A temporary redirect (307), never a permanent one:** Browsers remember a permanent redirect and do not ask us again. Then a link that is turned off, expired or blocked would still open for some people.
 - **The page says nothing about the website or the owner:** The address of the website is the content that the password protects. The preview in a chat app says only "Shared link". Search engines do not list these pages.
@@ -587,12 +588,26 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** Google does not know every bad website, and a new one is often missing for some hours. We do not see where another short link leads, and we do not check links inside a text or a secret. The report form and the admin page are still needed.
 - **Other options:** Google Safe Browsing (free, but not allowed for a product that earns money). A free list of bad websites that we download (fewer websites, and we would have to keep it new). Only reports from people (always too late for the first ones).
 
+### 58. Share without an account
+
+- **What:** Everyone can make a short link or share a text without an account. It works for 30 days. Everything else needs an account: a password, an own end date, a limit, changes, numbers, a QR code, secrets and files.
+- **Why:** People see in a few seconds what VeryPlace does. They have a good reason to sign up later, and nothing that they made before is lost.
+- **Names:** A guest can choose a name too: `/s/my-trip`. It must be free in all of VeryPlace. With an account, the link has the username (`/s/raj/my-trip`), so a name is only taken by the own links.
+- **Names that no guest gets:** A username that somebody has or had, words such as `login` or `support`, everything with `veryplace`, and everything that looks like one of our codes.
+- **The key:** The browser gets a secret key for each item, and we save only its hash. With the key, a guest can delete the item, or keep it after a sign-up or login. Then the link stays the same and has no end.
+- **After the end:** The name stays taken for 30 more days. Otherwise a stranger could take it at once, and send the people who still have the old link to another website. When a guest deletes an item, the name is free at once, because this is how a typing mistake is fixed.
+- **A page before the website:** A link of a guest first says "This link goes to example.com", and opens after a click. Nobody knows who made it, so the visitor must be able to decide. After the item moves into an account, it opens at once.
+- **Against spam:** One network can share 20 things in one hour and 50 in one day. Texts have at most 10,000 characters. Websites are checked like all others (No. 57), and an admin can block everything.
+- **It can be turned off:** With one setting (`GUEST_SHARING_ENABLED`), nobody can share something new without an account. On the real site, it stays off until the check of websites has its key, and people can report a link and an admin can block it (No. 49).
+- **Limits:** Whoever clears the data of the browser, or uses another one, cannot delete or keep the items any more. They end by themselves. Someone could take many names, but only 50 in one day and for 60 days. Someone can later choose a username that is already the name of a guest. Then `/s/raj` is not a link of `raj`.
+- **Other options:** One key for the whole browser (simpler, but we could see everything that one guest shared together). A test against bots (it needs a script of another company on our pages. We can add it if spam comes). An account for everything (safer, but people cannot try it first).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 58. Short title
+### 59. Short title
 
 - **What:**
 - **Why:**

@@ -23,7 +23,6 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
-import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
@@ -33,8 +32,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 @RequiredArgsConstructor
 class DefaultSharingService implements SharingService {
-
-    private static final int MAX_CODE_TRIES = 10;
 
     /** The rule in the database that one user has each name only once. */
     private static final String UNIQUE_NAME = "shared_items_name_unique";
@@ -63,7 +60,7 @@ class DefaultSharingService implements SharingService {
             checkNewName(accountId, name);
         }
 
-        String code = findFreeCode(kind);
+        String code = codes.findFree(kind);
         String passwordHash = rules.password() == null ? null : passwords.hash(rules.password());
 
         SharedItemEntity item = save(
@@ -249,13 +246,12 @@ class DefaultSharingService implements SharingService {
 
     private static SharedItem describe(SharedItemEntity item, String username) {
         String name = item.getName();
-        String codePath = "/s/" + item.getCode();
-        String path = name == null ? codePath : "/s/" + username + "/" + name;
+        String path = name == null ? item.getPublicPath() : "/s/" + username + "/" + name;
 
         return new SharedItem(
                 item.getId(),
                 path,
-                codePath,
+                "/s/" + item.getCode(),
                 name,
                 item.getStatus(),
                 item.getBlockReason(),
@@ -275,22 +271,8 @@ class DefaultSharingService implements SharingService {
             return items.saveAndFlush(item);
         } catch (DataIntegrityViolationException exception) {
             // Another tab took the name after we looked.
-            if (exception.getCause() instanceof ConstraintViolationException broken
-                    && UNIQUE_NAME.equals(broken.getConstraintName())) {
-                throw new ShareNameTakenException();
-            }
-
-            throw exception;
+            throw BrokenRule.is(UNIQUE_NAME, exception) ? new ShareNameTakenException() : exception;
         }
-    }
-
-    // Two items can still get the same code at the same moment. Then the database refuses the second one.
-    private String findFreeCode(SharedItemKind kind) {
-        return Stream.generate(() -> codes.next(kind.getCodeLength()))
-                .limit(MAX_CODE_TRIES)
-                .filter(code -> !items.existsByCode(code))
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Found no free code for a new " + kind));
     }
 
     private SharedItemEntity find(UUID itemId) {
@@ -331,7 +313,7 @@ class DefaultSharingService implements SharingService {
 
     /** The account service does not find a deleted account, but finds it again after a restore. */
     private boolean isOwnerGone(SharedItemEntity item) {
-        return accounts.findById(item.getAccountId()).isEmpty();
+        return !item.isFromGuest() && accounts.findById(item.getAccountId()).isEmpty();
     }
 
     /** Checks the rules once more in the database, so two people cannot both use the last open. */

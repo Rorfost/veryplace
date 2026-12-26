@@ -28,8 +28,9 @@ class SharedItemFinder {
     private final AccountService accounts;
     private final RateLimiter rateLimiter;
 
-    SharedItemEntity findByCode(String code, String visitorAddress) {
-        return find(() -> items.findByCode(inSmallLetters(code)), visitorAddress);
+    /** @param end the code, or the name that a guest chose */
+    SharedItemEntity findByCode(String end, String visitorAddress) {
+        return find(() -> items.findByCodeOrGuestName(inSmallLetters(end)), visitorAddress);
     }
 
     /** @param username the current username of the owner, or an old one */
