@@ -48,7 +48,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `email`, `storage` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` can take a new file, but cannot show or delete it yet. `common` has the errors, the security rules and the rate limits. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `email`, `storage` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but no page yet, and nobody can restore a deleted file yet. `common` has the errors, the security rules and the rate limits. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -455,7 +455,21 @@ We use ImageKit and can move to another service later, such as Cloudflare R2. Th
 
 When the storage does not answer in step 3, the row stays without `uploaded_at`, because the content may still arrive later. Nobody sees such a row. A job that deletes the old ones is **Planned**.
 
-The website passes the upload on to the backend, so Next.js has its own limits for the size and the time of a request. They are in `next.config.ts`.
+### Downloading and Deleting a File
+
+| Address | What it does |
+|---|---|
+| `GET /api/v1/files` | The newest files first, 20 on each page |
+| `GET /api/v1/files/{fileId}` | The facts of one file, such as its name and size |
+| `GET /api/v1/files/{fileId}/content` | The file itself |
+| `PATCH /api/v1/files/{fileId}` | A new name |
+| `DELETE /api/v1/files/{fileId}` | Moves the file to the trash. Its content stays in the storage |
+
+- The file of another user, a file in the trash and a file that never arrived all get the same 404 `FILE_NOT_FOUND`. `FileEntity` has this rule in one place, so no search can forget it.
+- The content goes from the storage to the visitor in small parts. When it breaks in the middle, the connection ends with an error, so half of a file never looks like the whole file.
+- The browser always saves a file and never shows it (`Content-Disposition: attachment`). So a file can never run as a page of VeryPlace.
+
+The website passes uploads and downloads on to the backend, so Next.js has its own limits for the size and the time of a request. They are in `next.config.ts`.
 
 ## Security
 

@@ -1,11 +1,13 @@
 package com.veryplace.storage;
 
 import java.io.ByteArrayInputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
@@ -26,10 +28,12 @@ public class FileStorageTestConfiguration {
     public static class FakeFileStorage implements FileStorage {
 
         private final Map<FileKey, byte[]> files = new ConcurrentHashMap<>();
+        private final AtomicInteger openStreams = new AtomicInteger();
 
         private volatile boolean isOn;
         private volatile boolean isBroken;
         private volatile boolean cannotDelete;
+        private volatile boolean breaksInTheMiddle;
 
         FakeFileStorage() {
             reset();
@@ -39,6 +43,7 @@ public class FileStorageTestConfiguration {
             isOn = true;
             isBroken = false;
             cannotDelete = false;
+            breaksInTheMiddle = false;
         }
 
         public void switchOff() {
@@ -53,6 +58,15 @@ public class FileStorageTestConfiguration {
             cannotDelete = true;
         }
 
+        public void breakEveryDownloadInTheMiddle() {
+            breaksInTheMiddle = true;
+        }
+
+        /** Downloads that nobody closed yet. Each one keeps a connection to the real service. */
+        public int openStreams() {
+            return openStreams.get();
+        }
+
         /** Empty when the storage does not have this file. */
         public byte[] contentOf(FileKey key) {
             return files.get(key);
@@ -60,10 +74,6 @@ public class FileStorageTestConfiguration {
 
         public int size() {
             return files.size();
-        }
-
-        public void put(FileKey key, byte[] content) {
-            files.put(key, content);
         }
 
         @Override
@@ -92,7 +102,9 @@ public class FileStorageTestConfiguration {
                 throw new StorageException("The test has no such file");
             }
 
-            return new ByteArrayInputStream(files.get(key));
+            openStreams.incrementAndGet();
+
+            return new CountedStream(files.get(key));
         }
 
         @Override
@@ -114,6 +126,35 @@ public class FileStorageTestConfiguration {
 
             if (isBroken) {
                 throw new StorageException("Expected by the test");
+            }
+        }
+
+        /** Breaks in the middle when the test wants it, like a connection to the real service. */
+        private class CountedStream extends FilterInputStream {
+
+            private int left;
+
+            CountedStream(byte[] content) {
+                super(new ByteArrayInputStream(content));
+                left = breaksInTheMiddle ? content.length / 2 : Integer.MAX_VALUE;
+            }
+
+            @Override
+            public int read(byte[] target, int start, int length) throws IOException {
+                if (left <= 0) {
+                    throw new IOException("Expected by the test");
+                }
+
+                int count = super.read(target, start, Math.min(length, left));
+                left -= count;
+
+                return count;
+            }
+
+            @Override
+            public void close() throws IOException {
+                openStreams.decrementAndGet();
+                super.close();
             }
         }
 

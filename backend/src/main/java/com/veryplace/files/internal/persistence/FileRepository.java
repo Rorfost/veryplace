@@ -1,10 +1,16 @@
 package com.veryplace.files.internal.persistence;
 
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.NativeQuery;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -13,6 +19,20 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>The queries in SQL see all rows.
  */
 public interface FileRepository extends JpaRepository<FileEntity, UUID> {
+
+    /** Use it for everything that only the owner may see. */
+    Optional<FileEntity> findByIdAndAccountId(UUID id, UUID accountId);
+
+    /** For everything that only the owner may change. Other changes to this file wait until our transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT f FROM FileEntity f WHERE f.id = :id AND f.accountId = :accountId")
+    Optional<FileEntity> findAndLockByIdAndAccountId(UUID id, UUID accountId);
+
+    @Query("SELECT f FROM FileEntity f WHERE f.accountId = :accountId ORDER BY f.id DESC")
+    List<FileEntity> findNewest(UUID accountId, Limit limit);
+
+    @Query("SELECT f FROM FileEntity f WHERE f.accountId = :accountId AND f.id < :id ORDER BY f.id DESC")
+    List<FileEntity> findOlderThan(UUID accountId, UUID id, Limit limit);
 
     /** Lets only one transaction at a time add files for this account. The lock ends with the transaction. */
     @NativeQuery("SELECT 1 FROM pg_advisory_xact_lock(hashtextextended('files ' || :accountId, 0))")

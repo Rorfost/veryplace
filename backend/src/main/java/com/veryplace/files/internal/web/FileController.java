@@ -5,17 +5,33 @@ import com.veryplace.common.FileTooLargeException;
 import com.veryplace.common.TooManyRequestsException;
 import com.veryplace.files.internal.service.DailyUploadLimitException;
 import com.veryplace.files.internal.service.EmptyFileException;
+import com.veryplace.files.internal.service.FileNotFoundException;
+import com.veryplace.files.internal.service.FileService;
 import com.veryplace.files.internal.service.FilesOffException;
+import com.veryplace.files.internal.service.OpenedFile;
 import com.veryplace.files.internal.service.UploadService;
 import com.veryplace.files.internal.service.WebPageNotAllowedException;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import jakarta.validation.Valid;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -27,6 +43,7 @@ import org.springframework.web.multipart.MultipartFile;
 class FileController {
 
     private final UploadService uploads;
+    private final FileService files;
 
     @Operation(
             summary = "Upload a file",
@@ -46,5 +63,64 @@ class FileController {
     @ResponseStatus(HttpStatus.CREATED)
     FileResponse uploadFile(@AuthenticationPrincipal UUID accountId, @RequestPart MultipartFile file) {
         return FileResponse.from(uploads.upload(accountId, file));
+    }
+
+    @Operation(summary = "Show my files", description = "The newest is first. Files in the trash are not in the list.")
+    @GetMapping
+    FilesResponse showMyFiles(
+            @AuthenticationPrincipal UUID accountId,
+            @Parameter(description = "The \"nextCursor\" of the page before. Leave it out for the first page.")
+                    @RequestParam(required = false)
+                    UUID cursor) {
+        return FilesResponse.from(files.findPage(accountId, cursor));
+    }
+
+    @Operation(summary = "Show one of my files", description = "Only the facts, such as the name. Not the content.")
+    @ApiErrors(FileNotFoundException.class)
+    @GetMapping("/{fileId}")
+    FileResponse showFile(@AuthenticationPrincipal UUID accountId, @PathVariable UUID fileId) {
+        return FileResponse.from(files.find(accountId, fileId));
+    }
+
+    @Operation(
+            summary = "Download one of my files",
+            description =
+                    "Gives the file back exactly as it was. The browser saves it under its name and never shows it.")
+    @ApiErrors({FileNotFoundException.class, FilesOffException.class, TooManyRequestsException.class})
+    @GetMapping(path = "/{fileId}/content", produces = MediaType.ALL_VALUE)
+    ResponseEntity<InputStreamResource> downloadFile(
+            @AuthenticationPrincipal UUID accountId, @PathVariable UUID fileId) {
+        OpenedFile file = files.open(accountId, fileId);
+
+        ContentDisposition saveAs = ContentDisposition.attachment()
+                .filename(file.name(), StandardCharsets.UTF_8)
+                .build();
+
+        // Spring sends the content in small parts and closes it.
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, saveAs.toString())
+                .contentType(MediaType.parseMediaType(file.contentType()))
+                .contentLength(file.sizeBytes())
+                .body(new InputStreamResource(file.content()));
+    }
+
+    @Operation(summary = "Rename a file", description = "Send the whole name with its ending, such as \"goa.jpg\".")
+    @ApiErrors(FileNotFoundException.class)
+    @PatchMapping("/{fileId}")
+    FileResponse renameFile(
+            @AuthenticationPrincipal UUID accountId,
+            @PathVariable UUID fileId,
+            @Valid @RequestBody RenameFileRequest request) {
+        return FileResponse.from(files.rename(accountId, fileId, request.name()));
+    }
+
+    @Operation(
+            summary = "Delete a file",
+            description = "The file goes to the trash. From now on, nobody can see or download it.")
+    @ApiErrors(FileNotFoundException.class)
+    @DeleteMapping("/{fileId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteFile(@AuthenticationPrincipal UUID accountId, @PathVariable UUID fileId) {
+        files.moveToTrash(accountId, fileId);
     }
 }

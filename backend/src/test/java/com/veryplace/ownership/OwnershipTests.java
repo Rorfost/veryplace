@@ -8,9 +8,11 @@ import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUsers;
 import com.veryplace.account.internal.sessions.SessionItem;
+import com.veryplace.files.internal.web.FileItem;
 import com.veryplace.sharing.internal.links.LinkItem;
 import com.veryplace.sharing.internal.secrets.SecretItem;
 import com.veryplace.sharing.internal.texts.TextItem;
+import com.veryplace.storage.FileStorageTestConfiguration;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -37,7 +39,9 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     SessionItem.class,
     LinkItem.class,
     TextItem.class,
-    SecretItem.class
+    SecretItem.class,
+    FileItem.class,
+    FileStorageTestConfiguration.class
 })
 @SpringBootTest
 @AutoConfigureMockMvc

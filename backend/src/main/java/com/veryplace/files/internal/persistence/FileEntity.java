@@ -73,4 +73,13 @@ public class FileEntity {
     public FileKey getStorageKey() {
         return new FileKey(storageKey);
     }
+
+    public void rename(String newName) {
+        name = newName;
+    }
+
+    /** From now on, no search finds the file. Its content stays in the storage. */
+    public void moveToTrash() {
+        deletedAt = Instant.now();
+    }
 }

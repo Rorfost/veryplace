@@ -1,6 +1,8 @@
 package com.veryplace.files.internal.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIOException;
+import static org.awaitility.Awaitility.await;
 
 import com.jayway.jsonpath.JsonPath;
 import com.veryplace.TestcontainersConfiguration;
@@ -18,25 +20,31 @@ import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-/** Uses a real server, because only this one checks the size and reads the form. */
+/** Uses a real server, because only this one checks the size, reads the form and notices a broken connection. */
 @Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, FileStorageTestConfiguration.class})
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@ExtendWith(OutputCaptureExtension.class)
 class LargeFileTests {
 
     private static final int LARGEST = 20 * 1024 * 1024;
@@ -84,6 +92,11 @@ class LargeFileTests {
                 .map(cookie -> cookie.split(";")[0] + "; ")
                 .findFirst()
                 .orElseThrow();
+    }
+
+    @AfterEach
+    void repairTheStorage() {
+        storage.reset();
     }
 
     @Test
@@ -148,12 +161,61 @@ class LargeFileTests {
         assertThat(rows()).isZero();
     }
 
+    @Test
+    void givesALargeFileBack() throws Exception {
+        byte[] content = randomBytes(LARGEST);
+        String id = upload(content);
+
+        var answer = client.send(download(id), BodyHandlers.ofByteArray());
+
+        assertThat(answer.statusCode()).isEqualTo(200);
+        assertThat(answer.headers().firstValueAsLong("Content-Length")).hasValue(LARGEST);
+        assertThat(answer.body()).isEqualTo(content);
+        assertThat(storage.openStreams()).isZero();
+    }
+
+    /** Half of a file must never look like the whole file. */
+    @Test
+    void aDownloadThatBreaksEndsWithAnError() throws Exception {
+        String id = upload(randomBytes(1_000_000));
+        storage.breakEveryDownloadInTheMiddle();
+
+        assertThatIOException().isThrownBy(() -> client.send(download(id), BodyHandlers.ofByteArray()));
+        assertThat(storage.openStreams()).isZero();
+    }
+
+    /** People often close the page during a download. It is not an error, and we must close the file. */
+    @Test
+    void aVisitorMayStopTheDownload(CapturedOutput output) throws Exception {
+        String id = upload(randomBytes(LARGEST));
+
+        try (var body = client.send(download(id), BodyHandlers.ofInputStream()).body()) {
+            assertThat(body.readNBytes(1000)).hasSize(1000);
+            assertThat(storage.openStreams()).isEqualTo(1);
+        }
+
+        await().atMost(Duration.ofSeconds(10)).until(() -> storage.openStreams() == 0);
+        // The server writes to the log after it closed the file.
+        Thread.sleep(300);
+        assertThat(output).doesNotContain("API request failed", "Servlet.service()");
+    }
+
     /** Only one address takes files. All others must not read 20 MB before they refuse. */
     @Test
     void refusesAFileAtAnotherAddress() throws Exception {
         var answer = send("/api/v1/texts", form("a.bin", new byte[10]));
 
         assertThat(answer.statusCode()).isEqualTo(415);
+    }
+
+    private String upload(byte[] content) throws Exception {
+        return JsonPath.read(send("/api/v1/files", form("a.bin", content)).body(), "$.id");
+    }
+
+    private HttpRequest download(String id) {
+        return HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/files/" + id + "/content"))
+                .header("Cookie", cookies())
+                .build();
     }
 
     private HttpResponse<String> send(String path, byte[] form) throws Exception {
