@@ -1,6 +1,8 @@
 package com.veryplace.common.internal.security;
 
+import com.veryplace.common.AdminAccess;
 import jakarta.servlet.DispatcherType;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -11,10 +13,12 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.header.writers.CrossOriginResourcePolicyHeaderWriter.CrossOriginResourcePolicy;
 import org.springframework.session.web.http.CookieSerializer;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /** The security rules for every request. See {@link SessionCookie} for the login cookie. */
 @Configuration(proxyBeanMethods = false)
@@ -60,7 +64,12 @@ class SecurityConfiguration {
     private static final String CONTENT_POLICY = "default-src 'none'; frame-ancestors 'none'";
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, CsrfTokenRepository csrfTokens) {
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            CsrfTokenRepository csrfTokens,
+            AdminAccess admins,
+            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver errorAnswers) {
+
         http.authorizeHttpRequests(requests -> {
             // Lets the server show an error. The request itself was already checked.
             requests.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
@@ -71,6 +80,7 @@ class SecurityConfiguration {
             requests.requestMatchers(HttpMethod.DELETE, PUBLIC_DELETE_ADDRESSES).permitAll();
             requests.anyRequest().authenticated();
         });
+        http.addFilterAfter(new AdminAreaFilter(admins, errorAnswers), AuthorizationFilter.class);
 
         http.csrf(csrf -> csrf.csrfTokenRepository(csrfTokens).csrfTokenRequestHandler(new CsrfHeader()));
         http.securityContext(context -> context.securityContextRepository(new AccountIdSecurityContextRepository()));

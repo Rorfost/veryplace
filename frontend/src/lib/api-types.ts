@@ -228,6 +228,34 @@ export interface paths {
         patch: operations["changeMyUsername"];
         trace?: never;
     };
+    "/api/v1/admin/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show if the admin area is open
+         * @description This does not count as a use, so the area can still lock by itself.
+         */
+        get: operations["showAccess"];
+        put?: never;
+        /**
+         * Open the admin area
+         * @description Needs the password and a code from the authenticator app. The area is open only in this browser. It locks after 30 minutes without use, and after 8 hours at the latest.
+         */
+        post: operations["openArea"];
+        /**
+         * Lock the admin area
+         * @description The normal login of the admin stays.
+         */
+        delete: operations["lockArea"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/confirm-email-change": {
         parameters: {
             query?: never;
@@ -1141,10 +1169,15 @@ export interface components {
             hasPassword: boolean;
             /** Format: uuid */
             id: string;
+            isAdmin: boolean;
             name: string;
             photoUrl: string | null;
             photosEnabled: boolean;
             username: string | null;
+        };
+        AdminAccessResponse: {
+            /** Format: date-time */
+            openUntil: string | null;
         };
         AnalyticsResponse: {
             days: components["schemas"]["DayOpensResponse"][];
@@ -1359,6 +1392,11 @@ export interface components {
             keepLoggedIn?: boolean;
             password: string;
         };
+        OpenAdminAreaRequest: {
+            /** @example 123456 */
+            code: string;
+            password: string;
+        };
         OpenRequest: {
             password?: string;
             /** @description The address of the page before ours. We save only its domain, such as instagram.com. */
@@ -1391,7 +1429,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_DELETED" | "BAD_REQUEST" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
+            code: "ACCOUNT_DELETED" | "ADMIN_LOCKED" | "BAD_REQUEST" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -1459,7 +1497,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "LOGGED_IN_WITH_PASSWORD" | "LOGGED_IN_WITH_GOOGLE" | "LOGGED_OUT" | "DEVICE_LOGGED_OUT" | "OTHER_DEVICES_LOGGED_OUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "EMAIL_CHANGE_REQUESTED" | "EMAIL_CHANGED" | "EMAIL_CHANGE_UNDONE" | "GOOGLE_CONNECTED" | "USERNAME_CHANGED" | "ACCOUNT_DELETED" | "ACCOUNT_RESTORED";
+            kind: "LOGGED_IN_WITH_PASSWORD" | "LOGGED_IN_WITH_GOOGLE" | "LOGGED_OUT" | "DEVICE_LOGGED_OUT" | "OTHER_DEVICES_LOGGED_OUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "EMAIL_CHANGE_REQUESTED" | "EMAIL_CHANGED" | "EMAIL_CHANGE_UNDONE" | "GOOGLE_CONNECTED" | "USERNAME_CHANGED" | "ACCOUNT_DELETED" | "ACCOUNT_RESTORED" | "ADMIN_AREA_OPENED";
             /** @example Windows */
             system: string | null;
         };
@@ -1743,6 +1781,18 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "INTERNAL_SERVER_ERROR";
+                };
+            };
+        };
+        /** @description NOT_FOUND: This address does not exist. */
+        NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "NOT_FOUND";
                 };
             };
         };
@@ -2458,6 +2508,97 @@ export interface operations {
             };
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAccessResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    openArea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenAdminAreaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAccessResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             *     WRONG_ADMIN_LOGIN: The password or the code is wrong. Each code works only once, so wait for the next one.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED" | "WRONG_ADMIN_LOGIN";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["NOT_FOUND"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    lockArea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["NOT_FOUND"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };

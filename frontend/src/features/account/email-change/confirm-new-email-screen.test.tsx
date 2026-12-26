@@ -4,7 +4,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { LoginWatcher } from "@/features/account/session/login-watcher";
 import { openFreshPage } from "@/lib/fresh-page";
-import { noPhoto } from "@/test/asha";
+import { usualAccount } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { ConfirmNewEmailScreen } from "./confirm-new-email-screen";
 
@@ -16,7 +16,7 @@ const asha = {
     email: "asha@example.com",
     username: "asha",
     hasPassword: true,
-    ...noPhoto,
+    ...usualAccount,
 };
 
 const waiting = {

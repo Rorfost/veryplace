@@ -280,6 +280,7 @@ Never put private data, the wrong value or internal details in an error message.
 
 - Check on the server that the user is allowed to do each action. Hiding a button is not enough.
 - Every new API address needs a login by default. To make one public, add it to `PUBLIC_POST_ADDRESSES` or `PUBLIC_ADDRESSES` in `SecurityConfiguration` and to the list in `OwnershipTests`, and add a test for it.
+- An address that is only for the admin starts with `/api/v1/admin/`. Then it is protected by itself, and the controller needs no check of its own.
 - Every query for private data must filter by the owner. A controller gets the ID of the logged-in account with `@AuthenticationPrincipal UUID accountId`. Never take it from the request.
 - Start and end every login with `LoginSessions`. After every new password, end all logins of the account in the same transaction. Only a user who knew the old password may stay logged in on this device, with a new session (`renew`).
 - The session ID in the cookie is a secret. Never put it in an answer or a log. `LoginSession` has a second ID that opens nothing.

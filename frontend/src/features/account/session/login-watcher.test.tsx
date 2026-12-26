@@ -5,7 +5,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { api } from "@/lib/api-client";
 import { openFreshPage, reloadPage } from "@/lib/fresh-page";
-import { noPhoto } from "@/test/asha";
+import { usualAccount } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { openAnotherTab } from "@/test/open-another-tab";
 import { LoginWatcher, useAccount } from "./login-watcher";
@@ -18,7 +18,7 @@ const asha = {
     email: "asha@example.com",
     username: "asha",
     hasPassword: true,
-    ...noPhoto,
+    ...usualAccount,
 };
 const ravi = {
     id: "2",
@@ -26,7 +26,7 @@ const ravi = {
     email: "ravi@example.com",
     username: "ravi",
     hasPassword: true,
-    ...noPhoto,
+    ...usualAccount,
 };
 
 const loginNeeded = {

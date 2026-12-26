@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { LoginWatcher } from "@/features/account/session/login-watcher";
-import { noPhoto } from "@/test/asha";
+import { usualAccount } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { SettingsScreen } from "./settings-screen";
 
@@ -14,7 +14,7 @@ const asha = {
     email: "asha@example.com",
     username: "asha",
     hasPassword: true,
-    ...noPhoto,
+    ...usualAccount,
 };
 
 const device = (id: string, browser: string, current: boolean) => ({

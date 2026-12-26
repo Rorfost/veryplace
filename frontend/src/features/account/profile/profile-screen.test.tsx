@@ -8,7 +8,7 @@ import {
     LoginWatcher,
     useAccount,
 } from "@/features/account/session/login-watcher";
-import { noPhoto } from "@/test/asha";
+import { usualAccount } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { fakeUploads } from "@/test/fake-uploads";
 import { cutOut, preparePicture, type Area } from "../photo/picture";
@@ -39,7 +39,7 @@ const asha = {
     email: "asha@example.com",
     username: "asha",
     hasPassword: true,
-    ...noPhoto,
+    ...usualAccount,
 };
 
 /** Any other part of the app that shows the name, such as the menu. */

@@ -45,10 +45,11 @@ backend/src/main/java/com/veryplace/
 ├── notification/    reminders and other messages to users
 ├── email/           sends emails for every module
 ├── storage/         keeps the content of files for every module
+├── admin/           the admin area
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `email`, `storage` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -109,6 +110,7 @@ Spring Modulith is a tool that checks the borders between modules. `ModuleBorder
 - Each module owns its tables. No other module may read them directly.
 - Two modules must not depend on each other in a circle.
 - Almost every module uses `account`, so `account` must not use them back. It may use only shared basics, such as errors, sending email and storing files. These must not know about accounts: `email` gets an address and a message, and `storage` gets a key and a file.
+- `admin` may use the public services of every module, but no module may use `admin`. See [The admin area](#the-admin-area).
 - When other modules only need to react to a change, publish an event. For example: an account is removed for good, and each module removes its own data.
 - A deleted account stays for 30 days, and `AccountService` does not find it. Ask this service for the owner before you show something to other people, such as a shared link. Then the link stops at once, and works again when the owner restores the account.
 - Put only IDs in an event, never emails or private content. Events are saved in the `event_publication` table until they are handled. A failed event stays there, and a job tries it again. See [Background jobs](#background-jobs).
@@ -281,6 +283,25 @@ It works only with `GUEST_SHARING_ENABLED=true`. Without it, the error is 403 `G
 - We wait at most about one second. Without an answer, the link works, and the next visitor after one minute asks again. Only one of many visitors asks at the same moment.
 - Never ask Google inside a database transaction.
 
+### The Admin Area
+
+One account is the admin (No. 70 in [DECISIONS.md](DECISIONS.md)). Everything for the admin has an address below `/api/v1/admin/`.
+
+- **One rule protects all of them.** `AdminAreaFilter` in `common` checks every request below this address before it reaches a controller. So a controller for the admin needs no check of its own, and nobody can forget it.
+- **It asks the interface `AdminAccess`.** The module `admin` answers it, because `common` must not know about accounts.
+
+| Who asks | Answer |
+|---|---|
+| Nobody is logged in | 401, like every other address |
+| A user | 404, exactly like an address that does not exist |
+| The admin, while the area is locked | 403 `ADMIN_LOCKED`. Only `/api/v1/admin/access` works, which shows, opens and locks the area |
+| The admin, while the area is open | the normal answer. Each request starts the 30 minutes again |
+
+- **The login remembers that the area is open.** It is saved in the session of this browser, so every logout locks the area too.
+- **`isAdmin` in `/accounts/me`** tells the website if it should show the link. It is not a protection.
+
+To add something for the admin, put its controller in `admin` with an address below `/api/v1/admin/`. The tests in `OwnershipTests` check the new address by themselves.
+
 ### Background Jobs
 
 A job is a method with `@Scheduled`. It runs in every copy of the backend, a minute after the start and then again and again. We need no extra library for it (No. 67 in [DECISIONS.md](DECISIONS.md)).
@@ -351,7 +372,7 @@ frontend/src/
 │   ├── (public)/     home page, sharing without an account, shared links
 │   ├── (auth)/       login, sign-up, links from emails
 │   ├── (app)/        every page that needs a login: dashboard, notes, tasks, files
-│   └── (admin)/      reports page
+│   └── (admin)/      the admin area
 ├── features/         screens and data code for each feature
 ├── components/       shared parts, such as the logo, the fan, the leaves and the theme button
 │   └── ui/           buttons, inputs, menus, dialogs, messages and progress
@@ -361,7 +382,7 @@ frontend/src/
 └── proxy.ts          runs before every page: sets the rule for scripts, opens the login page and shared links
 ```
 
-Today `app/` has `(public)` with the home page, `/share` and shared links, `(auth)` with the pages of an account, `(app)` with links, files, texts, secrets, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page, `/share` and shared links, `(auth)` with the pages of an account, `(app)` with links, files, texts, secrets, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has only its lock. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
 
 ### Data from the API
 
@@ -442,6 +463,14 @@ Every page in `app/(app)` needs a login. The code for this is in `features/accou
 - **After a login and a logout, the browser loads the page completely.** Next.js and TanStack Query keep pages and data in memory, and the next user must not see them.
 - **Only our own pages open after a login.** `pageAfterLogin` checks the address, and the backend gives it back only to our login page.
 - **"1 Insight" is expected here while you develop.** Next.js shows it when a message or the username step takes the place of a page, because it cannot check the page behind it.
+
+### Pages for the admin
+
+Every page in `app/(admin)` is only for the admin. The code for this is in `features/admin/access`.
+
+- **For everybody else, the page does not exist.** `proxy.ts` asks the backend who the user is and shows the 404 page, also when nobody is logged in. `AdminPages` checks it again on the server, before it sends anything of the page.
+- **`AdminGate` shows the page only while the area is open.** While it is locked, the form for the password and the code is in its place, and the address stays the same.
+- **The page goes away by itself.** The browser asks again at the time when the area should lock. After that, it loads the page completely, so it forgets everything from the admin area.
 
 ### The theme
 
@@ -607,6 +636,7 @@ Almost all of this works today. Reporting a shared link and an admin who can blo
 | Topic | Rule |
 |---|---|
 | Access | Every address needs a login, unless it is in the list of public addresses |
+| Admin area | Only for the account from `ADMIN_EMAIL`, with the password and a code from an app. For everybody else, its addresses do not exist |
 | Session | Saved in PostgreSQL. The browser holds only its ID, in a cookie that JavaScript cannot read. It ends when the browser closes, or after 1 day without use. A user can choose to stay logged in for 30 days. It also holds the names of the browser and the system, for the list of devices in the settings |
 | Login with Google | Two addresses with their own rules, in `account/internal/google`. It is off without the keys from Google |
 | Requests from other websites (CSRF) | Every change needs the token from the `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header. A token in a form does not count, so the server never reads an upload that it then refuses |

@@ -48,7 +48,7 @@ export const newPasswordSchema = z
     );
 
 /** A password that the user already has. Its rules may have been different before. */
-const passwordSchema = z
+export const passwordSchema = z
     .string()
     .min(1, "Enter your password.")
     .max(MAX_PASSWORD_BYTES, "This password is too long.");

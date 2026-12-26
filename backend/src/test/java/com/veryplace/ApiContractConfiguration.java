@@ -2,6 +2,7 @@ package com.veryplace;
 
 import com.veryplace.account.internal.shared.ValidEmail;
 import com.veryplace.account.internal.shared.ValidName;
+import com.veryplace.common.AdminLockedException;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.ApiException;
 import com.veryplace.common.TooManyRequestsException;
@@ -69,8 +70,10 @@ class ApiContractConfiguration {
     private static final ErrorAnswer BROKEN_UPLOAD =
             new ErrorAnswer(400, "BAD_REQUEST", "The file is missing, or it did not arrive as a whole. Try again.");
 
-    /** No address of the contract has it yet, but the app can already get it. */
+    /** For an address that does not exist. Addresses of the admin area look like this to all other users. */
     private static final ErrorAnswer NOT_FOUND = new ErrorAnswer(404, "NOT_FOUND", "This address does not exist.");
+
+    private static final ErrorAnswer ADMIN_LOCKED = ErrorAnswer.of(AdminLockedException.class);
 
     @Bean
     OpenAPI contract() {
@@ -215,11 +218,17 @@ class ApiContractConfiguration {
         return contract -> {
             var codes = new TreeSet<String>();
             codes.add(NOT_FOUND.code());
+            // The admin area has only its lock today, so no address can answer this yet.
+            codes.add(ADMIN_LOCKED.code());
 
             contract.getPaths()
-                    .values()
-                    .forEach(path -> path.readOperationsMap().forEach((method, operation) -> {
-                        List<ErrorAnswer> errors = errorsOf(method, operation);
+                    .forEach((address, path) -> path.readOperationsMap().forEach((method, operation) -> {
+                        // Two rules can give the same error, such as a wrong body and a wrong parameter.
+                        List<ErrorAnswer> errors = Stream.concat(
+                                        errorsOf(method, operation).stream(), errorsOfTheAdminArea(address).stream())
+                                .distinct()
+                                .toList();
+
                         errors.forEach(error -> codes.add(error.code()));
                         addErrors(contract.getComponents(), operation, errors);
                     }));
@@ -256,8 +265,18 @@ class ApiContractConfiguration {
             own.forEach(error -> errors.add((ErrorAnswer) error));
         }
 
-        // A wrong body and a wrong parameter can give the same error.
-        return errors.stream().distinct().toList();
+        return errors;
+    }
+
+    private static List<ErrorAnswer> errorsOfTheAdminArea(String address) {
+        if (!address.startsWith("/api/v1/admin/")) {
+            return List.of();
+        }
+
+        // This address opens the area, so it works while the area is locked.
+        return address.equals("/api/v1/admin/access")
+                ? List.of(UNAUTHORIZED, NOT_FOUND)
+                : List.of(UNAUTHORIZED, NOT_FOUND, ADMIN_LOCKED);
     }
 
     private static boolean takesAFile(Operation operation) {

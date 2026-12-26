@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { findRedirect } from "@/features/account/session/page-redirect";
+import { isHiddenPage } from "@/features/admin/access/is-hidden-page";
 import {
     FOUND_ITEM_HEADER,
     writeFoundItem,
@@ -98,7 +99,9 @@ export async function proxy(request: NextRequest) {
         headers.set(FOUND_ITEM_HEADER, writeFoundItem(sharedItem));
     }
 
-    const response = isUnknown(sharedItem)
+    const isMissing = isUnknown(sharedItem) || (await isHiddenPage(request));
+
+    const response = isMissing
         ? // No page has the address "/s", so Next.js shows "not-found.tsx" with the status 404.
           NextResponse.rewrite(new URL("/s", request.url), {
               request: { headers },

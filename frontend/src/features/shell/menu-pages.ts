@@ -3,9 +3,11 @@ import {
     LayoutDashboardIcon,
     type LucideIcon,
     SettingsIcon,
+    ShieldIcon,
     UserRoundIcon,
 } from "lucide-react";
 import { itemIcons } from "@/components/item-kinds";
+import { useAccount } from "@/features/account/session/login-watcher";
 import { isInsidePage } from "@/lib/page-address";
 
 type MenuPage = {
@@ -28,6 +30,17 @@ export const userPages: MenuPage[] = [
     { address: "/profile", name: "Profile", icon: UserRoundIcon },
     { address: "/settings", name: "Settings", icon: SettingsIcon },
 ];
+
+const adminPage: MenuPage = {
+    address: "/admin",
+    name: "Admin",
+    icon: ShieldIcon,
+};
+
+/** Only the admin sees the link to the admin area. */
+export function useUserPages() {
+    return useAccount().isAdmin ? [...userPages, adminPage] : userPages;
+}
 
 /** For "aria-current". The menu also marks a page while the user is on a page inside it. */
 export function useCurrentMark() {

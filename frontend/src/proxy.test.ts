@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { afterEach, expect, test, vi } from "vitest";
 import { readFoundItem } from "@/features/sharing/visitor/find-shared-item";
+import { asha } from "@/test/asha";
 import { config, proxy } from "./proxy";
 
 afterEach(() => {
@@ -218,4 +219,43 @@ test("a browser may load our other pages before the click", async () => {
     const response = await openPage({ "Sec-Purpose": "prefetch" });
 
     expect(response.status).toBe(200);
+});
+
+/* ---- The admin area ---- */
+
+function openAdminArea(answer?: Response) {
+    vi.stubGlobal("fetch", async () => answer);
+
+    return proxy(
+        new NextRequest("https://veryplace.example/admin/users", {
+            headers: answer ? { cookie: "__Host-session=abc" } : {},
+        }),
+    );
+}
+
+const isMissing = (response: Response) =>
+    response.headers.has("x-middleware-rewrite");
+
+test("for everybody else, the admin area is an address that does not exist", async () => {
+    const forVisitor = await openAdminArea();
+    const withOldLogin = await openAdminArea(
+        new Response(null, { status: 401 }),
+    );
+    const forUser = await openAdminArea(Response.json(asha));
+
+    [forVisitor, withOldLogin, forUser].forEach((response) =>
+        expect(isMissing(response)).toBe(true),
+    );
+});
+
+test("the admin area opens for the admin, and without an answer of the backend", async () => {
+    const forAdmin = await openAdminArea(
+        Response.json({ ...asha, isAdmin: true }),
+    );
+    const withoutBackend = await openAdminArea(
+        new Response(null, { status: 503 }),
+    );
+
+    expect(isMissing(forAdmin)).toBe(false);
+    expect(isMissing(withoutBackend)).toBe(false);
 });

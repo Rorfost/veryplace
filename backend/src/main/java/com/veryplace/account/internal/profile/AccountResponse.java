@@ -9,6 +9,7 @@ import java.util.UUID;
  * @param photoUrl where the profile photo is. Empty when the user has none
  * @param photosEnabled false when no storage service is connected, so the user cannot add a photo
  * @param hasGooglePhoto true after a login with Google, when the user can use the photo from there
+ * @param isAdmin true only for our team. It shows the way to the admin area, but opens nothing
  */
 record AccountResponse(
         UUID id,
@@ -18,4 +19,5 @@ record AccountResponse(
         boolean hasPassword,
         @Schema(nullable = true) String photoUrl,
         boolean photosEnabled,
-        boolean hasGooglePhoto) {}
+        boolean hasGooglePhoto,
+        boolean isAdmin) {}

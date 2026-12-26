@@ -65,7 +65,8 @@ class AccountControllerTests {
                         entry("hasPassword", true),
                         entry("photoUrl", null),
                         entry("photosEnabled", true),
-                        entry("hasGooglePhoto", false));
+                        entry("hasGooglePhoto", false),
+                        entry("isAdmin", false));
     }
 
     /** The page asks for this again and again, so an old answer would show a user who already logged out. */
@@ -131,7 +132,8 @@ class AccountControllerTests {
                         entry("hasPassword", true),
                         entry("photoUrl", null),
                         entry("photosEnabled", true),
-                        entry("hasGooglePhoto", false));
+                        entry("hasGooglePhoto", false),
+                        entry("isAdmin", false));
         assertThat(JsonPath.<String>read(getMe(otherDevice).body(), "$.name")).isEqualTo("Asha Rao");
     }
 

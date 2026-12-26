@@ -9,6 +9,13 @@ public interface AccountService {
     /** Empty when no account has this ID, or when its owner deleted it. */
     Optional<Account> findById(UUID id);
 
+    /**
+     * True when this account works and its confirmed email address is this one.
+     *
+     * @param email in any letter case
+     */
+    boolean hasConfirmedEmail(UUID accountId, String email);
+
     /** The current username. Empty until the user chooses one. */
     Optional<String> findUsername(UUID accountId);
 

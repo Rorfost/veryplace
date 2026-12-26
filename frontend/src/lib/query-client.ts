@@ -24,6 +24,9 @@ export const SECURITY_EVENTS_KEY = [...ACCOUNT_KEY, "security-events"];
 /** The devices where that user is logged in. */
 export const SESSIONS_KEY = ["sessions"];
 
+/** If the admin area is open in this browser. "AdminGate" keeps it up to date. */
+export const ADMIN_ACCESS_KEY = ["admin", "access"];
+
 /**
  * The "gcTime" of a mutation with a password or a secret. Otherwise, TanStack Query keeps what was
  * sent for five minutes.

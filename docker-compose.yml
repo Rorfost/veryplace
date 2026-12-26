@@ -61,6 +61,8 @@ services:
             MAX_FILE_STORAGE_PER_USER: ${MAX_FILE_STORAGE_PER_USER:-}
             TEAM_EMAIL: ${TEAM_EMAIL:-}
             GUEST_SHARING_ENABLED: ${GUEST_SHARING_ENABLED:-false}
+            ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+            ADMIN_CODE_KEY: ${ADMIN_CODE_KEY:-}
         ports:
             - "127.0.0.1:8080:8080"
         depends_on:

@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
-import { noPhoto } from "@/test/asha";
+import { usualAccount } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { getLoginState, type LoginState } from "./login-state";
 import { PrivatePages } from "./private-pages";
@@ -25,7 +25,7 @@ const asha = {
     email: "asha@example.com",
     username: "asha",
     hasPassword: true,
-    ...noPhoto,
+    ...usualAccount,
 };
 
 function backendSays(state: LoginState) {

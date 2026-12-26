@@ -29,6 +29,12 @@ class DefaultAccountService implements AccountService {
 
     @Override
     @Transactional(readOnly = true)
+    public boolean hasConfirmedEmail(UUID accountId, String email) {
+        return accounts.hasConfirmedEmail(accountId, email);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Optional<String> findUsername(UUID accountId) {
         return usernames.findCurrent(accountId).map(UsernameEntity::getUsername);
     }

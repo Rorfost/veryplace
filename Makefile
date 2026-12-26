@@ -24,6 +24,7 @@ VeryPlace commands
 
 First time
     make setup             create the .env files and install the frontend packages
+    make admin-key         show a new key for ADMIN_CODE_KEY
 
 Run for daily work
     make dev               start the database, backend and frontend together
@@ -73,7 +74,7 @@ Build and clean
 
 endef
 
-.PHONY: help setup install dev backend frontend \
+.PHONY: help setup install admin-key dev backend frontend \
     db db-stop db-shell db-logs db-reset \
     up down restart images ps logs \
     format format-backend format-frontend format-check api api-docs \
@@ -94,6 +95,10 @@ backend/.env frontend/.env:
 
 install:
 	$(FRONTEND) install
+
+# Only shows the key. Each one is new, and it is saved nowhere.
+admin-key:
+	@node -e "console.log(Array.from(require('crypto').randomBytes(32), b => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'[b % 32]).join(''))"
 
 # ---- Run ----
 

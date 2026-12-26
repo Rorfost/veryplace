@@ -27,4 +27,14 @@ public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
     Optional<AccountEntity> findAndLockById(UUID id);
 
     Optional<AccountEntity> findByIdAndDeletedAtIsNull(UUID id);
+
+    /** Accepts any letter case. False for a deleted account. */
+    @Query("""
+            SELECT count(a) > 0 FROM AccountEntity a
+            WHERE a.id = :id
+                AND a.email = lower(trim(:email))
+                AND a.emailVerifiedAt IS NOT NULL
+                AND a.deletedAt IS NULL
+            """)
+    boolean hasConfirmedEmail(UUID id, String email);
 }

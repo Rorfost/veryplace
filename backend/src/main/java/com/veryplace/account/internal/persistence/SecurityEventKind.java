@@ -27,5 +27,8 @@ public enum SecurityEventKind {
     USERNAME_CHANGED,
 
     ACCOUNT_DELETED,
-    ACCOUNT_RESTORED
+    ACCOUNT_RESTORED,
+
+    /** Only in the history of the admin. */
+    ADMIN_AREA_OPENED
 }

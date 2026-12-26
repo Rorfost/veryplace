@@ -5,6 +5,7 @@ import com.veryplace.account.AccountService;
 import com.veryplace.account.internal.google.GooglePhotos;
 import com.veryplace.account.internal.photo.PhotoService;
 import com.veryplace.account.internal.shared.AccountDeletedException;
+import com.veryplace.common.AdminAccess;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.servlet.http.HttpSession;
@@ -27,6 +28,7 @@ class AccountController {
     private final ProfileService profiles;
     private final PhotoService photos;
     private final GooglePhotos googlePhotos;
+    private final AdminAccess admins;
 
     @Operation(
             summary = "Show the account of the user who is logged in",
@@ -45,7 +47,8 @@ class AccountController {
                 profiles.hasPassword(accountId),
                 photos.findAddress(accountId).orElse(null),
                 photos.isOn(),
-                photos.isOn() && googlePhotos.hasPhoto(session));
+                photos.isOn() && googlePhotos.hasPhoto(session),
+                admins.isAdmin(accountId));
     }
 
     @Operation(

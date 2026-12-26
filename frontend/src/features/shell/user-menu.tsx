@@ -20,7 +20,7 @@ import { UserTile } from "@/components/user-tile";
 import { useLogOut } from "@/features/account/session/log-out";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { chooseTheme, useTheme } from "@/lib/theme";
-import { useCurrentMark, userPages } from "./menu-pages";
+import { useCurrentMark, useUserPages } from "./menu-pages";
 
 type UserMenuProps = {
     /** The user is on one of the pages in this menu. */
@@ -32,6 +32,7 @@ export function UserMenu({ isCurrent }: UserMenuProps) {
     const { name, email, photoUrl } = useAccount();
     const { logOut, isLeaving } = useLogOut();
     const isDark = useTheme() === "dark";
+    const userPages = useUserPages();
     const currentMark = useCurrentMark();
 
     return (

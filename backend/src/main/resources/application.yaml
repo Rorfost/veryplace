@@ -154,6 +154,11 @@ veryplace:
         # Gets a warning before something is used up. Without it, the warning is only in the logs.
         team-email: ${TEAM_EMAIL:}
 
+    admin:
+        # Who the admin is. The admin area is off while one of them is empty.
+        email: ${ADMIN_EMAIL:}
+        code-key: ${ADMIN_CODE_KEY:}
+
     guest-sharing:
         # People without an account can share links and texts. Off, so nobody opens it to strangers by mistake.
         enabled: ${GUEST_SHARING_ENABLED:false}

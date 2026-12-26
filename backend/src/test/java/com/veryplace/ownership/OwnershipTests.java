@@ -2,10 +2,13 @@ package com.veryplace.ownership;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
+import com.jayway.jsonpath.JsonPath;
 import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.account.internal.photo.PhotoItem;
 import com.veryplace.account.internal.sessions.SessionItem;
@@ -15,6 +18,7 @@ import com.veryplace.sharing.internal.secrets.SecretItem;
 import com.veryplace.sharing.internal.texts.TextItem;
 import com.veryplace.storage.FileStorageTestConfiguration;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -80,6 +84,9 @@ class OwnershipTests {
     RequestMappingHandlerMapping requestMappingHandlerMapping;
 
     @Autowired
+    TestUsers users;
+
+    @Autowired
     OwnershipCheck ownership;
 
     @Autowired
@@ -116,10 +123,14 @@ class OwnershipTests {
         }
     }
 
-    /** Without the ID of the user, a method cannot know whose data it may show or change. */
+    /**
+     * Without the ID of the user, a method cannot know whose data it may show or change. The admin area is not about
+     * the data of one user. Its own check is in {@link #onlyTheAdminReachesTheAdminArea}.
+     */
     @Test
     void everyPrivateAddressAsksWhoIsLoggedIn() {
         var forgotten = privateAddresses()
+                .filter(address -> !isForAdmin(address))
                 .filter(address -> Stream.of(address.handler().getMethodParameters())
                         .noneMatch(parameter -> parameter.hasParameterAnnotation(AuthenticationPrincipal.class)
                                 && parameter.getParameterType().equals(UUID.class)));
@@ -140,6 +151,44 @@ class OwnershipTests {
         for (PrivateItem item : privateItems) {
             ownership.check(item);
         }
+    }
+
+    /** For all other users, the admin area looks like addresses that do not exist. */
+    @Test
+    void onlyTheAdminReachesTheAdminArea() throws Exception {
+        TestUser admin = users.createAdminAndLogIn();
+        TestUser stranger = users.createAndLogIn();
+        var missing = problemOf(get("/api/v1/nothing").with(stranger));
+
+        for (ApiAddress address : adminAddresses()) {
+            assertThat(problemOf(requestTo(address).with(stranger)))
+                    .as("%s must look like an address that does not exist", address)
+                    .isEqualTo(missing);
+
+            // The admin has not opened the area with the second check yet.
+            if (!address.path().equals("/api/v1/admin/access")) {
+                assertThat(problemOf(requestTo(address).with(admin)))
+                        .as(address.toString())
+                        .containsEntry("code", "ADMIN_LOCKED");
+            }
+        }
+    }
+
+    private List<ApiAddress> adminAddresses() {
+        return addresses.stream().filter(OwnershipTests::isForAdmin).toList();
+    }
+
+    private static boolean isForAdmin(ApiAddress address) {
+        return address.path().startsWith("/api/v1/admin/");
+    }
+
+    /** Without the address, which every error repeats. */
+    private Map<String, Object> problemOf(MockHttpServletRequestBuilder request) throws Exception {
+        Map<String, Object> problem =
+                JsonPath.read(mvc.perform(request).andReturn().getResponse().getContentAsString(), "$");
+        problem.remove("instance");
+
+        return problem;
     }
 
     private Stream<ApiAddress> privateAddresses() {

@@ -16,6 +16,9 @@ public class TestUsers {
 
     public static final String PASSWORD = "correct horse battery";
 
+    /** The tests set this address as "veryplace.admin.email". */
+    public static final String ADMIN_EMAIL = "admin@example.com";
+
     private final MockMvc mvc;
     private final JdbcClient jdbc;
     private final String passwordHash;
@@ -34,8 +37,19 @@ public class TestUsers {
 
     /** @param userAgent the text that a browser sends about itself */
     public TestUser createAndLogIn(String userAgent) throws Exception {
-        var email = UUID.randomUUID() + "@example.com";
+        return createAndLogIn(UUID.randomUUID() + "@example.com", userAgent);
+    }
 
+    /** A new account each time. The admin of the test before becomes a normal user. */
+    public TestUser createAdminAndLogIn() throws Exception {
+        jdbc.sql("UPDATE accounts SET email = id || '@example.com' WHERE email = ?")
+                .param(ADMIN_EMAIL)
+                .update();
+
+        return createAndLogIn(ADMIN_EMAIL, "A test");
+    }
+
+    private TestUser createAndLogIn(String email, String userAgent) throws Exception {
         var id = jdbc.sql("""
                         INSERT INTO accounts (email, name, password_hash, email_verified_at)
                         VALUES (?, 'Test user', ?, now()) RETURNING id

@@ -8,7 +8,7 @@ import {
     useAccount,
 } from "@/features/account/session/login-watcher";
 import { openFreshPage } from "@/lib/fresh-page";
-import { noPhoto } from "@/test/asha";
+import { usualAccount } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { fakeUploads } from "@/test/fake-uploads";
 import type { Account } from "../session/login-state";
@@ -22,7 +22,7 @@ const raj = {
     email: "raj@example.com",
     username: null as string | null,
     hasPassword: true,
-    ...noPhoto,
+    ...usualAccount,
 };
 
 const nothingChosen = {

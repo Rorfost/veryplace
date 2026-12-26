@@ -4,7 +4,7 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
-import { noPhoto } from "@/test/asha";
+import { usualAccount } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { LoginScreen } from "./login/login-screen";
 import { ProfileScreen } from "./profile/profile-screen";
@@ -26,7 +26,7 @@ const asha = {
     email: "asha@example.com",
     username: "asha_k",
     hasPassword: true,
-    ...noPhoto,
+    ...usualAccount,
 };
 
 const profile = (

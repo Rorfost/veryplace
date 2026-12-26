@@ -7,6 +7,7 @@ import {
     type LucideIcon,
     MailIcon,
     RotateCcwIcon,
+    ShieldIcon,
     Trash2Icon,
 } from "lucide-react";
 import { IconBox } from "@/components/icon-box";
@@ -74,6 +75,11 @@ const LOOKS: Record<SecurityEvent["kind"], Look> = {
         ...CHANGE,
         icon: RotateCcwIcon,
         text: "Restored the account",
+    },
+    ADMIN_AREA_OPENED: {
+        ...CHANGE,
+        icon: ShieldIcon,
+        text: "Opened the admin area",
     },
 };
 

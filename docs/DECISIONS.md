@@ -81,6 +81,7 @@ This file lists our important choices, in short form.
 | 67 | Background jobs without an extra library | Accepted |
 | 68 | What we delete by ourselves, and when | Accepted |
 | 69 | Profile photos | Accepted |
+| 70 | Who the admin is, and how the admin area opens | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 69 were made on 2026-12-26.
 
@@ -742,12 +743,23 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** One user can save 20 photos in one hour. Photos count for the space of the whole app, but a full storage does not stop them, because 1,000 of them need less than 100 MB. Their traffic is not counted, because each browser loads a photo only once. Google may send a picture with a letter for people who have no photo, and we cannot see the difference for sure. A picture that this browser cannot open does not work, for example a HEIC photo in Chrome on Windows. Safari on an iPhone can open it.
 - **Other options:** Put the photo in the file library (it is not a file that the user wants to see there, and it would count for the user's own space). Show the photo directly from Google (Google would see when our users open a page). Let the storage service make it small (then the original with its hidden data would stay there). Gravatar (one more company that would learn about our users).
 
+### 70. Who the admin is, and how the admin area opens
+
+- **What:** One account is the admin: the one with the confirmed email from the setting `ADMIN_EMAIL`. The admin area asks for the password again, and for a code from an app on the phone. It is open only in this browser. It locks after 30 minutes without use, and after 8 hours at the latest.
+- **Why a setting and not a field in the database:** A mistake in our code, or a change in the database, can then never make somebody an admin. Only a person who can change the settings of the server can do that. The email must be confirmed, so nobody becomes the admin by signing up with that address.
+- **Why a second lock:** A normal login can last 30 days. Somebody who finds an open laptop, or who steals a login, still does not get in. The password alone is not enough either, because people can guess it or trick us.
+- **Codes from an app (TOTP):** They work without internet, cost nothing, and no other company takes part. The key is in the setting `ADMIN_CODE_KEY`. Each code works only once, and 20 wrong tries in one day are the limit.
+- **For everybody else, the area does not exist:** The pages and all addresses below `/api/v1/admin/` give the same 404 as an address that nobody has made. One rule in front of all of them checks this, so a new address cannot forget it. A test opens every address as a visitor, as a user, and as an admin whose area is locked.
+- **After opening:** The login of the browser gets a new ID. If somebody has stolen the old one, it stops working. Every opening is in the security history of the admin.
+- **Limits:** There is one admin. If the phone is lost, the way back is a new key in the settings. Somebody who can read the settings of the server can also read the key, but they could read the database anyway.
+- **Other options:** A role in the database (a mistake could give it away, and we need only one admin). A code by email (whoever gets into the inbox can also reset the password). A passkey (a good choice, and we can add it later, but it is much more code today). A separate website only for the admin (one more app to build, host and protect).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 70. Short title
+### 71. Short title
 
 - **What:**
 - **Why:**

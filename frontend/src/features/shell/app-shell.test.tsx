@@ -6,7 +6,7 @@ import { QueryProvider } from "@/components/query-provider";
 import { LoginWatcher } from "@/features/account/session/login-watcher";
 import { PRIVATE_PAGES } from "@/features/account/session/page-redirect";
 import { openFreshPage } from "@/lib/fresh-page";
-import { noPhoto } from "@/test/asha";
+import { usualAccount } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { AppShell } from "./app-shell";
 import { menuPages, userPages } from "./menu-pages";
@@ -16,7 +16,7 @@ vi.mock("@/lib/fresh-page");
 
 beforeEach(() => void vi.mocked(openFreshPage).mockReset());
 
-function appOn(address: string) {
+function appOn(address: string, isAdmin = false) {
     vi.mocked(usePathname).mockReturnValue(address);
 
     return (
@@ -27,7 +27,8 @@ function appOn(address: string) {
                 email: "asha@example.com",
                 username: "asha",
                 hasPassword: true,
-                ...noPhoto,
+                ...usualAccount,
+                isAdmin,
             }}
         >
             <AppShell>
@@ -37,8 +38,8 @@ function appOn(address: string) {
     );
 }
 
-function openApp(address = "/dashboard") {
-    return render(appOn(address), { wrapper: QueryProvider });
+function openApp(address = "/dashboard", isAdmin = false) {
+    return render(appOn(address, isAdmin), { wrapper: QueryProvider });
 }
 
 /** The test browser has no window size, so it shows the menu of the computer and of the phone. */
@@ -130,6 +131,27 @@ test.each([
         app.rerender(appOn(address));
 
         expect(link).toHaveAttribute("aria-current", "page");
+    },
+);
+
+test.each([true, false])(
+    "only the admin sees the link to the admin area (admin: %s)",
+    async (isAdmin) => {
+        const user = userEvent.setup();
+        openApp("/dashboard", isAdmin);
+
+        await user.click(
+            screen.getByRole("button", { name: /^Your account:/ }),
+        );
+        await screen.findByRole("menuitem", { name: "Settings" });
+
+        const link = screen.queryByRole("menuitem", { name: "Admin" });
+
+        if (isAdmin) {
+            expect(link).toHaveAttribute("href", "/admin");
+        } else {
+            expect(link).not.toBeInTheDocument();
+        }
     },
 );
 

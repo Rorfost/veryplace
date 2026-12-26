@@ -212,6 +212,39 @@ After a warning:
 
 To give each user a limit, set `MAX_FILE_STORAGE_PER_USER`, such as `1GB`. Nobody loses a file. People who have more already can only not upload more.
 
+## Become the Admin
+
+The admin area at `/admin` is only for one account, and it is off without these two settings.
+
+1. Sign up on VeryPlace with your email and confirm it, like every other user. The account needs a password, also when you usually log in with Google.
+2. Make a key:
+
+    ```bash
+    make admin-key
+    ```
+
+    Without Make, copy the command below `admin-key:` from the `Makefile`.
+
+3. Fill in the settings, in `backend/.env` or at your host, and restart the backend:
+
+    ```
+    ADMIN_EMAIL=the email of your account
+    ADMIN_CODE_KEY=the key
+    ```
+
+4. Open an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator or Aegis. Choose "Enter a setup key", write `VeryPlace admin` as the name, enter the same key, and choose "time based".
+5. Log in on VeryPlace and choose "Admin" in the menu with your name. Enter your password and the 6 digits from the app.
+
+For everybody else, `/admin` shows the same page as an address that does not exist.
+
+The area is open only in this browser. It locks after 30 minutes without use, after 8 hours at the latest, or when you choose "Lock". Every opening is in your security activity.
+
+- **A code is always wrong:** The clock of the phone or of the server is wrong. Let both set their time by themselves. Each code works only once, so wait for the next one after you locked the area.
+- **You lost the phone, or somebody saw the key:** Make a new key, change the setting, and restart the backend. The old key stops at once.
+- **You change the email of your account:** Change `ADMIN_EMAIL` too. Until then, nobody is the admin.
+
+Use another key for the real site than on your computer, and never commit it.
+
 ## Run Everything in Docker
 
 Use this to test the app in a way that is close to production:
