@@ -47,7 +47,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `email` and `common` exist today. In `account`, the settings hold only the theme. In `sharing`, there are only the access rules, the codes and creating short links. `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `email` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -429,7 +429,7 @@ We start with ImageKit and plan to move to Cloudflare R2. To make this easy:
 | Too many requests | Rate limits on login, sharing and public pages |
 | Secrets | Stored in settings outside the code, never in Git |
 
-Login works with email and password, and with Google. The rest is **Planned** too, or works only in part. What works today, mostly in `common/internal/security` and `application.yaml`:
+Almost all of this works today. Reporting a shared link and an admin who can block it are still **Planned**. The rules that work today are mostly in `common/internal/security` and `application.yaml`:
 
 | Topic | Rule |
 |---|---|

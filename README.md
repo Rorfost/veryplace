@@ -9,7 +9,7 @@
 
 VeryPlace is a web app that keeps your digital life in one place. You can save your things, find them quickly, and share them safely.
 
-> **Status:** early development. You can already sign up with email or Google, choose a username, change your profile and settings, and see the security activity of your account. Saving and sharing your things comes next.
+> **Status:** early development. You can already sign up with email or Google, choose a username, change your profile and settings, see the security activity of your account, and share short links, texts and secrets. Files, notes, tasks and bookmarks come next.
 
 ## Planned Features
 
