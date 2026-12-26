@@ -107,6 +107,14 @@ public class OpenCounts {
         return new AnalyticsResponse(opens, everyDay, websites, devices);
     }
 
+    /** The opens of everything that people share. */
+    long countAll(Instant since) {
+        return jdbc.sql("SELECT COALESCE(sum(opens), 0) FROM open_counts WHERE starts_at >= ?")
+                .param(Timestamp.from(since))
+                .query(Long.class)
+                .single();
+    }
+
     /** Runs in every copy of the backend. The total of an item stays, because it is not here. */
     @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
     public void deleteOld() {

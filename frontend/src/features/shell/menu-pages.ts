@@ -10,7 +10,7 @@ import { itemIcons } from "@/components/item-kinds";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { isInsidePage } from "@/lib/page-address";
 
-type MenuPage = {
+export type MenuPage = {
     address: string;
     name: string;
     icon: LucideIcon;

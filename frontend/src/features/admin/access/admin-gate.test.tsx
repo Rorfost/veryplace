@@ -1,15 +1,18 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useQuery } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { LoginWatcher } from "@/features/account/session/login-watcher";
+import { api } from "@/lib/api-client";
 import { reloadPage } from "@/lib/fresh-page";
 import { asha } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { fillIn } from "@/test/fill-in";
 import { AdminGate } from "./admin-gate";
-import { OpenAdminArea } from "./open-admin-area";
+import { AdminShell } from "../shell/admin-shell";
 
+vi.mock("next/navigation", () => ({ usePathname: () => "/admin" }));
 vi.mock("@/lib/fresh-page");
 
 beforeEach(() => void vi.mocked(reloadPage).mockReset());
@@ -36,7 +39,11 @@ const page = () => screen.queryByText("All users");
 test("a locked area opens with the password and the code", async () => {
     const requests = fakeBackend(LOCKED, openFor(30));
     const user = userEvent.setup();
-    openArea(<p>All users</p>);
+    openArea(
+        <main id="page" tabIndex={-1}>
+            All users
+        </main>,
+    );
 
     expect(await screen.findByLabelText("Current password")).toHaveFocus();
     expect(page()).not.toBeInTheDocument();
@@ -46,7 +53,7 @@ test("a locked area opens with the password and the code", async () => {
     await fillIn(user, "Code", "123 456");
     await user.click(screen.getByRole("button", { name: "Open" }));
 
-    await waitFor(() => expect(page()).toBeVisible());
+    await waitFor(() => expect(page()).toHaveFocus());
     expect(requests).toEqual([
         { path: "/admin/access", body: null },
         {
@@ -117,12 +124,37 @@ test("the page goes away by itself when the area locks", async () => {
     expect(reloadPage).toHaveBeenCalledOnce();
 });
 
+test("the page goes away when a request finds the area locked", async () => {
+    function Users() {
+        const { error } = useQuery({
+            queryKey: ["admin", "users"],
+            queryFn: () => api.get("/admin/overview"),
+        });
+
+        return <p>{error ? "No users" : "All users"}</p>;
+    }
+
+    fakeBackend(
+        openFor(30),
+        {
+            status: 403,
+            body: { code: "ADMIN_LOCKED", detail: "The area is locked." },
+        },
+        LOCKED,
+    );
+    openArea(<Users />);
+
+    await waitFor(() => expect(reloadPage).toHaveBeenCalledOnce());
+    expect(page()).not.toBeInTheDocument();
+});
+
 test("the admin locks the area", async () => {
     const requests = fakeBackend(openFor(30), { status: 204 });
     const user = userEvent.setup();
-    openArea(<OpenAdminArea />);
+    openArea(<AdminShell>All users</AdminShell>);
 
-    await user.click(await screen.findByRole("button", { name: "Lock" }));
+    const [lock] = await screen.findAllByRole("button", { name: "Lock" });
+    await user.click(lock!);
 
     await waitFor(() => expect(reloadPage).toHaveBeenCalledOnce());
     expect(requests).toHaveLength(2);

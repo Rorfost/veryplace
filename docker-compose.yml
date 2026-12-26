@@ -63,6 +63,7 @@ services:
             GUEST_SHARING_ENABLED: ${GUEST_SHARING_ENABLED:-false}
             ADMIN_EMAIL: ${ADMIN_EMAIL:-}
             ADMIN_CODE_KEY: ${ADMIN_CODE_KEY:-}
+            ADMIN_LOGS_ADDRESS: ${ADMIN_LOGS_ADDRESS:-}
         ports:
             - "127.0.0.1:8080:8080"
         depends_on:

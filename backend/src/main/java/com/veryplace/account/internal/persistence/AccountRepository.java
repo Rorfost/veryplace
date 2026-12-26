@@ -1,6 +1,7 @@
 package com.veryplace.account.internal.persistence;
 
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -37,4 +38,12 @@ public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
                 AND a.deletedAt IS NULL
             """)
     boolean hasConfirmedEmail(UUID id, String email);
+
+    long countByEmailVerifiedAtIsNotNullAndDeletedAtIsNull();
+
+    long countByEmailVerifiedAtIsNotNullAndDeletedAtIsNullAndCreatedAtAfter(Instant time);
+
+    long countByEmailVerifiedAtIsNullAndDeletedAtIsNull();
+
+    long countByDeletedAtIsNotNull();
 }

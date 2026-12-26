@@ -106,6 +106,15 @@ class DefaultLoginSessions implements LoginSessions {
                 .update();
     }
 
+    // Spring Session deletes old logins only from time to time.
+    @Override
+    public long countAccounts() {
+        return jdbc.sql("SELECT count(DISTINCT principal_name) FROM spring_session WHERE expiry_time > ?")
+                .param(System.currentTimeMillis())
+                .query(Long.class)
+                .single();
+    }
+
     /**
      * The ID in the cookie is a secret, because whoever knows it is logged in. Spring Session gives every row a second
      * ID that opens nothing, but we can read it only from the table.

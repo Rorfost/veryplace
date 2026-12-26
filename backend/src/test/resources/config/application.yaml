@@ -5,6 +5,7 @@ veryplace:
         # The address is in TestUsers. The key is the example of the standard for these codes (RFC 6238).
         email: admin@example.com
         code-key: GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ
+        logs-address: https://logs.example.com
     usage:
         # Many tests save large numbers as the size of a file. FileUsageTests has its own small limits.
         max-files: 1TB

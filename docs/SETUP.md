@@ -243,6 +243,8 @@ The area is open only in this browser. It locks after 30 minutes without use, af
 - **You lost the phone, or somebody saw the key:** Make a new key, change the setting, and restart the backend. The old key stops at once.
 - **You change the email of your account:** Change `ADMIN_EMAIL` too. Until then, nobody is the admin.
 
+The start page can also link to the page where your host shows the logs. Write its address in `ADMIN_LOGS_ADDRESS`. Without it, the link is not there.
+
 Use another key for the real site than on your computer, and never commit it.
 
 ## Run Everything in Docker

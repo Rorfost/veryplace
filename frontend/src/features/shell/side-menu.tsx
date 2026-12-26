@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { cn } from "cn";
 import { Logo, LogoSymbol } from "@/components/logo";
-import { menuPages, useCurrentMark, userPages } from "./menu-pages";
-import { UserMenu } from "./user-menu";
+import { type MenuPage, useCurrentMark } from "./menu-pages";
 
-const menuLink = cn(
-    "flex items-center rounded-lg font-medium text-muted-foreground transition-colors not-aria-current:hover:bg-muted not-aria-current:hover:text-foreground aria-current:bg-leaf-4 aria-current:text-leaf-4-foreground motion-reduce:transition-none",
+/** A link or a button in this menu, always with an icon in front. */
+export const sideMenuItem = cn(
+    "flex w-full cursor-pointer items-center rounded-lg font-medium text-muted-foreground transition-colors not-aria-current:hover:bg-muted not-aria-current:hover:text-foreground aria-current:bg-leaf-4 aria-current:text-leaf-4-foreground motion-reduce:transition-none",
     "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
     // Tablet
     "max-lg:min-h-15.5 max-lg:flex-col max-lg:justify-center max-lg:gap-1 max-lg:text-sm",
@@ -15,10 +15,19 @@ const menuLink = cn(
     "lg:min-h-11 lg:gap-3 lg:px-3",
 );
 
+type SideMenuProps = {
+    /** Where the logo leads. */
+    startPage: string;
+    /** For a part of VeryPlace with its own menu, such as "Admin area". */
+    title?: string;
+    pages: MenuPage[];
+    /** Below the pages, at the bottom. */
+    children: React.ReactNode;
+};
+
 /** On a desktop with icons and words. On a tablet it is narrow, with an icon above each word. */
-export function SideMenu() {
+export function SideMenu({ startPage, title, pages, children }: SideMenuProps) {
     const currentMark = useCurrentMark();
-    const isUserPage = userPages.some((page) => currentMark(page));
 
     return (
         <div
@@ -27,7 +36,7 @@ export function SideMenu() {
         >
             <div className="flex h-19 shrink-0 items-center max-lg:justify-center lg:px-6">
                 <Link
-                    href="/dashboard"
+                    href={startPage}
                     className="flex min-h-11 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                     <LogoSymbol className="h-6 w-auto lg:hidden" />
@@ -39,13 +48,19 @@ export function SideMenu() {
                 aria-label="Main"
                 className="flex-1 overflow-y-auto px-2 py-1 lg:px-3"
             >
+                {title && (
+                    <p className="px-3 pb-3 font-medium text-muted-foreground max-lg:hidden">
+                        {title}
+                    </p>
+                )}
+
                 <ul className="flex flex-col gap-1">
-                    {menuPages.map((page) => (
+                    {pages.map((page) => (
                         <li key={page.address}>
                             <Link
                                 href={page.address}
                                 aria-current={currentMark(page)}
-                                className={menuLink}
+                                className={sideMenuItem}
                             >
                                 <page.icon
                                     aria-hidden="true"
@@ -58,7 +73,7 @@ export function SideMenu() {
                 </ul>
             </nav>
 
-            <UserMenu isCurrent={isUserPage} />
+            {children}
         </div>
     );
 }

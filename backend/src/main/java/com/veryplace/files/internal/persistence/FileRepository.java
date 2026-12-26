@@ -78,6 +78,12 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
             """)
     long countBytesInTheTrashOf(UUID accountId);
 
+    @NativeQuery("SELECT count(*) FROM files WHERE deleted_at IS NOT NULL")
+    long countInTheTrash();
+
+    @NativeQuery("SELECT COALESCE(SUM(size_bytes), 0) FROM files WHERE deleted_at IS NOT NULL")
+    long countBytesInTheTrash();
+
     /** Everything that PostgreSQL saves for the whole app. */
     @NativeQuery("SELECT pg_database_size(current_database())")
     long countBytesOfTheDatabase();

@@ -1,6 +1,7 @@
 package com.veryplace.sharing.internal.persistence;
 
 import com.veryplace.sharing.SharedItemKind;
+import com.veryplace.sharing.SharedKindNumbers;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Collection;
@@ -20,6 +21,22 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
     boolean existsByAccountIdAndName(UUID accountId, String name);
 
     long countByAccountId(UUID accountId);
+
+    /** What guests shared. */
+    long countByAccountIdIsNull();
+
+    /** Only the kinds that somebody has shared already. */
+    @Query("""
+            SELECT new com.veryplace.sharing.SharedKindNumbers(
+                i.kind,
+                count(i),
+                count(i) FILTER (WHERE i.createdAt > :since),
+                count(i) FILTER (WHERE i.blockedAt IS NOT NULL),
+                sum(i.openCount))
+            FROM SharedItemEntity i
+            GROUP BY i.kind
+            """)
+    List<SharedKindNumbers> countKinds(Instant since);
 
     boolean existsByGuestName(String guestName);
 

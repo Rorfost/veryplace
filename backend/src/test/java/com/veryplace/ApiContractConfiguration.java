@@ -203,11 +203,13 @@ class ApiContractConfiguration {
         return field.getTypes() != null && field.getTypes().contains("null");
     }
 
-    /** Our answers always have all their fields. Without this, the frontend would have to check each one. */
+    /**
+     * Our answers and their parts always have all their fields. Without this, the frontend would have to check each one.
+     */
     @Bean
     OpenApiCustomizer fieldsOfAnswers() {
         return contract -> contract.getComponents().getSchemas().forEach((name, schema) -> {
-            if (name.endsWith("Response")) {
+            if (!name.endsWith("Request") && schema.getProperties() != null) {
                 schema.setRequired(List.copyOf(schema.getProperties().keySet()));
             }
         });
@@ -218,8 +220,6 @@ class ApiContractConfiguration {
         return contract -> {
             var codes = new TreeSet<String>();
             codes.add(NOT_FOUND.code());
-            // The admin area has only its lock today, so no address can answer this yet.
-            codes.add(ADMIN_LOCKED.code());
 
             contract.getPaths()
                     .forEach((address, path) -> path.readOperationsMap().forEach((method, operation) -> {

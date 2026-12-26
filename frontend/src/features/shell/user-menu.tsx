@@ -22,18 +22,14 @@ import { useAccount } from "@/features/account/session/login-watcher";
 import { chooseTheme, useTheme } from "@/lib/theme";
 import { useCurrentMark, useUserPages } from "./menu-pages";
 
-type UserMenuProps = {
-    /** The user is on one of the pages in this menu. */
-    isCurrent: boolean;
-};
-
 /** At the bottom of the side menu. A tablet has only space for the tile. */
-export function UserMenu({ isCurrent }: UserMenuProps) {
+export function UserMenu() {
     const { name, email, photoUrl } = useAccount();
     const { logOut, isLeaving } = useLogOut();
     const isDark = useTheme() === "dark";
     const userPages = useUserPages();
     const currentMark = useCurrentMark();
+    const isCurrent = userPages.some((page) => currentMark(page));
 
     return (
         <Menu>

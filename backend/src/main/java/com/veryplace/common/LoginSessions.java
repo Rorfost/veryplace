@@ -52,4 +52,7 @@ public interface LoginSessions {
      * <p>Works inside the transaction of the caller. If that one fails, the user stays logged in.
      */
     void endAll(UUID accountId);
+
+    /** How many accounts have a login that still works. Two devices of one user count once. */
+    long countAccounts();
 }

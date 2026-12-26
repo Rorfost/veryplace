@@ -256,6 +256,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the numbers of the whole app
+         * @description New users, new items and new opens are from the last 7 days.
+         */
+        get: operations["showOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/confirm-email-change": {
         parameters: {
             query?: never;
@@ -1163,6 +1183,18 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AccountNumbers: {
+            /** Format: int64 */
+            deleted: number;
+            /** Format: int64 */
+            loggedIn: number;
+            /** Format: int64 */
+            newUsers: number;
+            /** Format: int64 */
+            users: number;
+            /** Format: int64 */
+            waiting: number;
+        };
         AccountResponse: {
             email: string;
             hasGooglePhoto: boolean;
@@ -1277,6 +1309,17 @@ export interface components {
             newEmail: string | null;
             /** Format: date-time */
             nextChangeAt: string | null;
+        };
+        FileNumbers: {
+            /** Format: int64 */
+            bytesInTheTrash: number;
+            database: components["schemas"]["Space"];
+            /** Format: int64 */
+            files: number;
+            /** Format: int64 */
+            filesInTheTrash: number;
+            storage: components["schemas"]["Space"];
+            traffic: components["schemas"]["Space"];
         };
         FileResponse: {
             contentType: string;
@@ -1421,6 +1464,12 @@ export interface components {
             format: "PLAIN" | "CODE";
             title: string | null;
         };
+        OverviewResponse: {
+            accounts: components["schemas"]["AccountNumbers"];
+            files: components["schemas"]["FileNumbers"];
+            logsAddress: string | null;
+            sharing: components["schemas"]["SharingNumbers"];
+        };
         PhotoResponse: {
             url: string;
         };
@@ -1545,6 +1594,25 @@ export interface components {
             targetUrl: string | null;
             website: string | null;
         };
+        SharedKindNumbers: {
+            /** Format: int64 */
+            blockedItems: number;
+            /** Format: int64 */
+            items: number;
+            /** @enum {string} */
+            kind: "LINK" | "TEXT" | "SECRET" | "FILE";
+            /** Format: int64 */
+            newItems: number;
+            /** Format: int64 */
+            opens: number;
+        };
+        SharingNumbers: {
+            /** Format: int64 */
+            itemsOfGuests: number;
+            kinds: components["schemas"]["SharedKindNumbers"][];
+            /** Format: int64 */
+            newOpens: number;
+        };
         SignUpRequest: {
             /**
              * Format: email
@@ -1554,6 +1622,12 @@ export interface components {
             name: string;
             /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
             password: string;
+        };
+        Space: {
+            /** Format: int64 */
+            maxBytes: number;
+            /** Format: int64 */
+            usedBytes: number;
         };
         TextPreviewResponse: {
             /** @enum {string|null} */
@@ -1674,6 +1748,18 @@ export interface components {
         };
     };
     responses: {
+        /** @description ADMIN_LOCKED: The admin area is locked. Open it again to continue. */
+        ADMIN_LOCKED: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "ADMIN_LOCKED";
+                };
+            };
+        };
         /** @description EMAIL_USED: This email address now belongs to another account, so it cannot come back to this one. */
         EMAIL_USED: {
             headers: {
@@ -2598,6 +2684,30 @@ export interface operations {
             };
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["ADMIN_LOCKED"];
             404: components["responses"]["NOT_FOUND"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };

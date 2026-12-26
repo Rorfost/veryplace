@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LoadingProblem } from "@/components/loading-problem";
 import { MessagePage } from "@/components/message";
 import { LoadingIndicator } from "@/components/ui/spinner";
@@ -27,6 +27,18 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
             reloadPage();
         }
     }, [hasLocked]);
+
+    const hadForm = useRef(false);
+
+    useEffect(() => {
+        if (access && !isOpen) {
+            hadForm.current = true;
+        } else if (isOpen && hadForm.current) {
+            // The button that had the focus is gone, so the page gets it.
+            document.getElementById("page")?.focus();
+            hadForm.current = false;
+        }
+    }, [access, isOpen]);
 
     if (hasLocked) {
         return null;

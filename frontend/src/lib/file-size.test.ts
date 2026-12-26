@@ -5,6 +5,7 @@ const KB = 1024;
 const MB = KB * KB;
 
 test.each([
+    [0, "0 KB"],
     [1, "1 KB"],
     [KB, "1 KB"],
     [840 * KB, "840 KB"],

@@ -1,0 +1,17 @@
+package com.veryplace.admin.internal.overview;
+
+import com.veryplace.account.AccountNumbers;
+import com.veryplace.files.FileNumbers;
+import com.veryplace.sharing.SharingNumbers;
+import io.swagger.v3.oas.annotations.media.Schema;
+
+/**
+ * Only numbers about all users together, and nothing about one of them.
+ *
+ * @param logsAddress the page with the logs. Empty when the setting for it is empty
+ */
+record OverviewResponse(
+        AccountNumbers accounts,
+        SharingNumbers sharing,
+        FileNumbers files,
+        @Schema(nullable = true) String logsAddress) {}

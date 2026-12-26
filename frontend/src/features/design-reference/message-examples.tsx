@@ -4,6 +4,7 @@ import { WrenchIcon } from "lucide-react";
 import { Message } from "@/components/message";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Meter } from "@/components/ui/meter";
 import { Progress } from "@/components/ui/progress";
 import { LoadingIndicator, Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
@@ -102,6 +103,23 @@ export function LoadingExamples() {
 
             <Example title="Progress, when we do not know it yet">
                 <Progress label="Preparing your files…" value={null} />
+            </Example>
+
+            <Example title="Meter, for something that has a limit">
+                <div className="flex flex-col gap-6">
+                    <Meter
+                        label="Files"
+                        used={12}
+                        max={40}
+                        detail="1.2 GB of 4 GB"
+                    />
+                    <Meter
+                        label="Database"
+                        used={85}
+                        max={100}
+                        detail="850 MB of 1000 MB"
+                    />
+                </div>
             </Example>
         </>
     );

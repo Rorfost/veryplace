@@ -982,6 +982,37 @@
                 "summary": "Open the admin area"
             }
         },
+        "/api/v1/admin/overview": {
+            "get": {
+                "description": "New users, new items and new opens are from the last 7 days.",
+                "operationId": "showOverview",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OverviewResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ADMIN_LOCKED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show the numbers of the whole app"
+            }
+        },
         "/api/v1/auth/confirm-email-change": {
             "post": {
                 "description": "Needs the code from the link, and a login to the account that asked for the change.",
@@ -4942,6 +4973,31 @@
     },
     "components": {
         "responses": {
+            "ADMIN_LOCKED": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ADMIN_LOCKED"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "ADMIN_LOCKED: The admin area is locked. Open it again to continue."
+            },
             "EMAIL_USED": {
                 "content": {
                     "application/problem+json": {
@@ -5462,6 +5518,38 @@
             }
         },
         "schemas": {
+            "AccountNumbers": {
+                "type": "object",
+                "properties": {
+                    "deleted": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "loggedIn": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "newUsers": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "users": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "waiting": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "deleted",
+                    "loggedIn",
+                    "newUsers",
+                    "users",
+                    "waiting"
+                ]
+            },
             "AccountResponse": {
                 "type": "object",
                 "properties": {
@@ -5846,6 +5934,40 @@
                 "required": [
                     "newEmail",
                     "nextChangeAt"
+                ]
+            },
+            "FileNumbers": {
+                "type": "object",
+                "properties": {
+                    "bytesInTheTrash": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "database": {
+                        "$ref": "#/components/schemas/Space"
+                    },
+                    "files": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "filesInTheTrash": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "storage": {
+                        "$ref": "#/components/schemas/Space"
+                    },
+                    "traffic": {
+                        "$ref": "#/components/schemas/Space"
+                    }
+                },
+                "required": [
+                    "bytesInTheTrash",
+                    "database",
+                    "files",
+                    "filesInTheTrash",
+                    "storage",
+                    "traffic"
                 ]
             },
             "FileResponse": {
@@ -6380,6 +6502,32 @@
                     "title"
                 ]
             },
+            "OverviewResponse": {
+                "type": "object",
+                "properties": {
+                    "accounts": {
+                        "$ref": "#/components/schemas/AccountNumbers"
+                    },
+                    "files": {
+                        "$ref": "#/components/schemas/FileNumbers"
+                    },
+                    "logsAddress": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "sharing": {
+                        "$ref": "#/components/schemas/SharingNumbers"
+                    }
+                },
+                "required": [
+                    "accounts",
+                    "files",
+                    "logsAddress",
+                    "sharing"
+                ]
+            },
             "PhotoResponse": {
                 "type": "object",
                 "properties": {
@@ -6898,6 +7046,67 @@
                     "website"
                 ]
             },
+            "SharedKindNumbers": {
+                "type": "object",
+                "properties": {
+                    "blockedItems": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "items": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "LINK",
+                            "TEXT",
+                            "SECRET",
+                            "FILE"
+                        ]
+                    },
+                    "newItems": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "opens": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "blockedItems",
+                    "items",
+                    "kind",
+                    "newItems",
+                    "opens"
+                ]
+            },
+            "SharingNumbers": {
+                "type": "object",
+                "properties": {
+                    "itemsOfGuests": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "kinds": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SharedKindNumbers"
+                        }
+                    },
+                    "newOpens": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "itemsOfGuests",
+                    "kinds",
+                    "newOpens"
+                ]
+            },
             "SignUpRequest": {
                 "type": "object",
                 "properties": {
@@ -6924,6 +7133,23 @@
                     "email",
                     "name",
                     "password"
+                ]
+            },
+            "Space": {
+                "type": "object",
+                "properties": {
+                    "maxBytes": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "usedBytes": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "maxBytes",
+                    "usedBytes"
                 ]
             },
             "TextPreviewResponse": {

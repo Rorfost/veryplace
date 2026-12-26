@@ -158,6 +158,8 @@ veryplace:
         # Who the admin is. The admin area is off while one of them is empty.
         email: ${ADMIN_EMAIL:}
         code-key: ${ADMIN_CODE_KEY:}
+        # A link on the start page of the area. Without it, the page shows no link.
+        logs-address: ${ADMIN_LOGS_ADDRESS:}
 
     guest-sharing:
         # People without an account can share links and texts. Off, so nobody opens it to strangers by mistake.

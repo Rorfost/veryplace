@@ -49,7 +49,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area and the numbers for its start page. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -299,6 +299,7 @@ One account is the admin (No. 70 in [DECISIONS.md](DECISIONS.md)). Everything fo
 
 - **The login remembers that the area is open.** It is saved in the session of this browser, so every logout locks the area too.
 - **`isAdmin` in `/accounts/me`** tells the website if it should show the link. It is not a protection.
+- **Each module counts its own data.** `AccountStatistics`, `SharingStatistics` and `FileStatistics` give the numbers for the start page, `GET /api/v1/admin/overview`. They are only totals, with nothing about one user (No. 71 in [DECISIONS.md](DECISIONS.md)).
 
 To add something for the admin, put its controller in `admin` with an address below `/api/v1/admin/`. The tests in `OwnershipTests` check the new address by themselves.
 
@@ -382,7 +383,7 @@ frontend/src/
 └── proxy.ts          runs before every page: sets the rule for scripts, opens the login page and shared links
 ```
 
-Today `app/` has `(public)` with the home page, `/share` and shared links, `(auth)` with the pages of an account, `(app)` with links, files, texts, secrets, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has only its lock. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page, `/share` and shared links, `(auth)` with the pages of an account, `(app)` with links, files, texts, secrets, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has its lock and its start page. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
 
 ### Data from the API
 
@@ -471,6 +472,7 @@ Every page in `app/(admin)` is only for the admin. The code for this is in `feat
 - **For everybody else, the page does not exist.** `proxy.ts` asks the backend who the user is and shows the 404 page, also when nobody is logged in. `AdminPages` checks it again on the server, before it sends anything of the page.
 - **`AdminGate` shows the page only while the area is open.** While it is locked, the form for the password and the code is in its place, and the address stays the same.
 - **The page goes away by itself.** The browser asks again at the time when the area should lock. After that, it loads the page completely, so it forgets everything from the admin area.
+- **`AdminShell` in `features/admin/shell` is the layout, with its own menu.** To add a page, put it in the list `adminPages` when it works. See [The layout of the app](#the-layout-of-the-app).
 
 ### The theme
 
@@ -497,6 +499,7 @@ The browser keeps the theme, so a page has the right colors from the start. The 
 | Phone | A bar at the bottom with the first 4 pages. "Menu" opens a full page with all pages, the profile, the settings, the theme and the logout |
 
 - All menus use one list, `menu-pages.ts`.
+- `PageFrame` is the layout itself: the menu on the left, the bar on a phone and the part in the middle. `AppShell` and `AdminShell` both use it, and only their menus are different.
 - The open page in the menu is as light as the front leaf of the logo. In the bar on a phone, it has a small mark. `aria-current` says the same to screen readers.
 - The menu on the left ends with the user menu: name, email, profile, settings, theme and logout.
 - The layout stays while the user moves between pages. Only the part inside `<main>` changes.

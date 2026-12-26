@@ -82,6 +82,7 @@ This file lists our important choices, in short form.
 | 68 | What we delete by ourselves, and when | Accepted |
 | 69 | Profile photos | Accepted |
 | 70 | Who the admin is, and how the admin area opens | Accepted |
+| 71 | The admin panel is a part of our website | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 69 were made on 2026-12-26.
 
@@ -754,12 +755,22 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** There is one admin. If the phone is lost, the way back is a new key in the settings. Somebody who can read the settings of the server can also read the key, but they could read the database anyway.
 - **Other options:** A role in the database (a mistake could give it away, and we need only one admin). A code by email (whoever gets into the inbox can also reset the password). A passkey (a good choice, and we can add it later, but it is much more code today). A separate website only for the admin (one more app to build, host and protect).
 
+### 71. The admin panel is a part of our website
+
+- **What:** The admin has an own panel at `/admin`, with its own menu. Its start page shows the numbers of the whole app: users, what people share, files, space, traffic and the database. It is part of the first release.
+- **Why our own panel:** The numbers are already in our database, and only our app knows what they mean. A ready-made tool would need its own login and its own access to the database, so there would be one more door to protect.
+- **An own menu:** The panel looks like VeryPlace, but it has other pages. So the admin always sees where they are, and nothing for the admin comes into the pages of the users.
+- **Only numbers on the start page:** It counts all users together. It shows no names, no emails and no content.
+- **Counted when the page opens:** There are no saved totals that could be wrong. This is fast enough for the size of our first release. If it gets slow, we can keep the result for some minutes.
+- **Logs stay where they are:** The host keeps them. The panel only has a link to them, from the setting `ADMIN_LOGS_ADDRESS`. Showing them ourselves would mean to save them a second time, and logs can hold private details.
+- **Other options:** Metabase, Grafana or a ready-made admin tool (good for charts, but one more service to run and to protect). Only looking into the database by hand (easy to break something, and hard on a phone).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 71. Short title
+### 72. Short title
 
 - **What:**
 - **Why:**

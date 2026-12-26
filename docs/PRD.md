@@ -21,7 +21,7 @@ This is our first guess. We need to check it with real people.
 | Students and professionals | Keep notes, tasks and links together |
 | People who share often | Send a link, file or secret, and control who can open it |
 | People who open a shared link | See the content fast, without creating an account |
-| Admin (our team) | Read reports and stop bad content |
+| Admin (our team) | See how the whole app is doing, read reports and stop bad content |
 
 ## Goals
 
@@ -136,6 +136,13 @@ Rules:
 - The admin page lists all reports, with filters and a status: New, In progress or Resolved.
 - An admin can turn off a reported link.
 - Our team gets an email for each new report.
+
+### 10. Admin Panel
+
+- Only one account can open it. It needs the password again, and a code from an app on the phone.
+- For everybody else, the pages of the panel do not exist.
+- The start page shows the numbers of the whole app: users, shared things, files, space, traffic and the database.
+- The panel shows only numbers here, never the private content of a user.
 
 ## Quality Needs
 

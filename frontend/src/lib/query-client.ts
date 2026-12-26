@@ -43,13 +43,22 @@ function mayGoAway(error: Error) {
 }
 
 export function createQueryClient() {
-    /** When any request finds out that the login has ended, the whole app must know it. */
+    /**
+     * When any request finds out that the login has ended, or that the admin area has locked, the
+     * whole app must know it.
+     */
     function checkLoginAfter(error: Error) {
-        if (error instanceof ApiError && error.code === "UNAUTHORIZED") {
+        const code = error instanceof ApiError ? error.code : undefined;
+
+        if (code === "UNAUTHORIZED") {
             void queryClient.invalidateQueries({
                 queryKey: ACCOUNT_KEY,
                 exact: true,
             });
+        }
+
+        if (code === "ADMIN_LOCKED") {
+            void queryClient.invalidateQueries({ queryKey: ADMIN_ACCESS_KEY });
         }
     }
 
