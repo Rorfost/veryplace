@@ -113,6 +113,11 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Why:** ImageKit has a free plan that is easy to start with. R2 is better for file sharing later, because it does not charge for downloads.
 - **How:** All file code uses one storage interface. The limit is 20 MB for each file.
 - **Check first:** Test that private ZIP and PDF files work on the ImageKit free plan.
+- **Checked on 2026-12-26:** They work. PDF, ZIP, Word, pictures, programs and unknown types come back without a change, also with 20 MB. Nobody can open a file without a signature, and a link ends after its time.
+- **Pictures:** ImageKit makes them smaller and changes their type, unless the link has `tr=orig-true`. The signature covers this, so nobody can remove it.
+- **HTML:** ImageKit saves an HTML file but refuses to open it, also when it has another name. It looks into the file. It does not save an empty file.
+- **Names:** When a visitor opens an ImageKit link, some files get a second ending, such as `setup.exe.dll` or `README.md.markdown`.
+- **Deleting:** A link from before can still open the file until its time is over.
 
 ### 7. Login with secure cookies
 
