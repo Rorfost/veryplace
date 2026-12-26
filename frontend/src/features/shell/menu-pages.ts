@@ -19,6 +19,7 @@ export const menuPages: MenuPage[] = [
     { address: "/dashboard", name: "Dashboard", icon: LayoutDashboardIcon },
     { address: "/links", name: "Links", icon: itemIcons.link },
     { address: "/texts", name: "Texts", icon: itemIcons.text },
+    { address: "/secrets", name: "Secrets", icon: itemIcons.secret },
 ];
 
 /** Next to the name of the user, not between the other pages. */

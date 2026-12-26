@@ -20,3 +20,26 @@ export function toDayName(date: string, now: number) {
         ? day.toLocaleDateString("en-GB", { day: "numeric", month: "long" })
         : toLongDate(date);
 }
+
+/** The same inside a sentence, such as "today" or "23 January". */
+export function toDayInSentence(date: string, now: number) {
+    const day = toDayName(date, now);
+
+    return day.charAt(0).toLowerCase() + day.slice(1);
+}
+
+/** Such as "today at 14:05" or "23 January at 14:05". */
+export function toDayAndTime(date: string, now: number) {
+    const time = new Date(date).toLocaleTimeString("en-GB", {
+        timeStyle: "short",
+    });
+
+    return `${toDayInSentence(date, now)} at ${time}`;
+}
+
+/** When something stops. The time only helps on the last day, such as "today at 14:05". */
+export function toEndInSentence(date: string, now: number) {
+    const isToday = toDayName(date, now) === "Today";
+
+    return isToday ? toDayAndTime(date, now) : toDayInSentence(date, now);
+}

@@ -1,14 +1,16 @@
 import { useId } from "react";
+import { cn } from "cn";
 import { CopyButton } from "@/components/ui/copy-button";
 import { withoutScheme } from "@/lib/short-address";
+
+/** Such as the link of a secret, which has its key at the end. */
+const LONG_ADDRESS = 70;
 
 type ReadyLinkProps = {
     /** Such as "Your short link is ready". */
     title: string;
     /** What goes to the clipboard. */
     url: string;
-    /** What the page shows, when it is not the same as "url". */
-    shownUrl?: string;
     /** What the user should know now. */
     text: React.ReactNode;
     /** The buttons after "Copy link". */
@@ -19,14 +21,9 @@ type ReadyLinkProps = {
  * Right after the user shared something, in place of the form. The focus is on "Copy link", because
  * this is what almost everyone does next.
  */
-export function ReadyLink({
-    title,
-    url,
-    shownUrl = withoutScheme(url),
-    text,
-    children,
-}: ReadyLinkProps) {
+export function ReadyLink({ title, url, text, children }: ReadyLinkProps) {
     const titleId = useId();
+    const shownUrl = withoutScheme(url);
 
     return (
         <section
@@ -39,7 +36,14 @@ export function ReadyLink({
                     {title}
                 </h2>
 
-                <p className="font-display text-2xl font-bold tracking-tight wrap-anywhere sm:text-3xl">
+                <p
+                    className={cn(
+                        "wrap-anywhere",
+                        shownUrl.length > LONG_ADDRESS
+                            ? "text-lg font-medium"
+                            : "font-display text-2xl font-bold tracking-tight sm:text-3xl",
+                    )}
+                >
                     {shownUrl}
                 </p>
 

@@ -1,5 +1,5 @@
 import { countOf } from "@/lib/count-of";
-import { toDayName } from "@/lib/day-name";
+import { toDayInSentence, toEndInSentence } from "@/lib/day-name";
 import type { Link } from "../links/queries";
 
 /** What a link and a text have in common for their owner. */
@@ -18,8 +18,8 @@ export function describeState(item: SharedItem, now: number) {
     switch (item.status) {
         case "ACTIVE":
             return item.expiresAt
-                ? `Works until ${withSmallStart(toDayName(item.expiresAt, now))}`
-                : `Created ${withSmallStart(toDayName(item.createdAt, now))}`;
+                ? `Works until ${toEndInSentence(item.expiresAt, now)}`
+                : `Created ${toDayInSentence(item.createdAt, now)}`;
 
         case "TURNED_OFF":
             return "Turned off";
@@ -40,9 +40,4 @@ export function describeOpens({ openCount, maxOpens }: SharedItem) {
     return maxOpens === null
         ? countOf(openCount, "open")
         : `${openCount.toLocaleString("en")} of ${countOf(maxOpens, "open")}`;
-}
-
-/** "Today" becomes "today" inside a sentence. */
-function withSmallStart(day: string) {
-    return day.charAt(0).toLowerCase() + day.slice(1);
 }
