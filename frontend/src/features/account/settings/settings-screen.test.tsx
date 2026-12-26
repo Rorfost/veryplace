@@ -98,12 +98,15 @@ test.each(["Change email", "Change password"])(
         await user.type(screen.getByLabelText("Current password"), "my secret");
 
         rerender(page("hidden"));
-        rerender(page("visible"));
 
+        await waitFor(() =>
+            expect(
+                screen.queryByLabelText("Current password"),
+            ).not.toBeInTheDocument(),
+        );
+
+        rerender(page("visible"));
         expect(screen.getByRole("button", { name: form })).toBeVisible();
-        expect(
-            screen.queryByLabelText("Current password"),
-        ).not.toBeInTheDocument();
     },
 );
 

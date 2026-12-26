@@ -7,8 +7,12 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum SharedItemKind {
-    LINK(8);
+    LINK(8),
+    TEXT(22);
 
-    /** A longer code is harder to guess. Private things, such as files, need more than a link. */
+    /**
+     * A longer code is harder to guess. A short link has a short one, because people type it. Everything private needs 22
+     * characters, which are as strong as a normal secret key.
+     */
     private final int codeLength;
 }

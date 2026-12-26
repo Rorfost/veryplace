@@ -64,8 +64,9 @@ This file lists our important choices, in short form.
 | 50 | How a shared link opens | Accepted |
 | 51 | What owners can change later | Accepted |
 | 52 | Count opens, and nothing about the visitors | Accepted |
+| 53 | Shared texts are only text | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decision 53 was made on 2026-12-26.
 
 ## Accepted
 
@@ -523,12 +524,24 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** We cannot say how many different people came, because we do not know the visitors. Bots say who they are by themselves, so one that pretends to be a browser counts. Many apps do not say where the click was, and this shows as unknown. An iPad often says that it is a Mac. After 20 different websites in 15 minutes, the others count as unknown, so nobody can fill our database with made-up ones.
 - **Other options:** A service such as Google Analytics (it gets data about our visitors, and needs a cookie banner). One row for each visit (more questions would have an answer, but it is private data and grows without end).
 
+### 53. Shared texts are only text
+
+- **What:** A user can share a text with up to 100,000 characters and a title. It is normal text or code. It has the same rules as a link: an own name, a password, an end date, a limit, numbers, and a way to turn it off.
+- **Why:** People want to send a long message, a list or a piece of code without a file, also to someone without an account.
+- **Only text, no HTML and no Markdown:** Our page shows every character as it is. So nobody can hide a script, a picture or a fake login form in a text on our website. Code gets letters with the same width, and long lines stay whole.
+- **A longer code in the link:** 22 characters and not 8. A text shows its content at once, so nobody may find one by trying codes. Nobody reads a link to a text aloud, so it can be long.
+- **How:** The page asks for the text only when it opens. So the first answer, and the preview in a chat app, never have a part of it. A text without a password and a limit opens by itself, without a click.
+- **Lists show only the start:** The owner sees the first 200 characters of each text, so a page with 20 long texts stays fast.
+- **What we change in a text:** Only characters that the database cannot save. Spaces and empty lines stay, because they matter in code.
+- **Limits:** There is no limit for all texts of one account together. The limits of No. 49 are the only ones, so one account could save up to 50 million characters in a day. We can add a limit later.
+- **Other options:** Markdown (nicer, but links with other words can hide a bad website, and everybody would need to learn it). Colors for code (needs one more package, so the design of the page decides). Save a text as a file (needs the file storage, and a text can then not be changed so easily).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 53. Short title
+### 54. Short title
 
 - **What:**
 - **Why:**

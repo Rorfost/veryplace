@@ -21,6 +21,7 @@ const passwordSchema = z.object({
 type PasswordValues = z.infer<typeof passwordSchema>;
 
 type SharePasswordFormProps = {
+    buttonText: string;
     isPending: boolean;
     open: (
         values: PasswordValues,
@@ -28,7 +29,11 @@ type SharePasswordFormProps = {
     ) => void;
 };
 
-export function SharePasswordForm({ isPending, open }: SharePasswordFormProps) {
+export function SharePasswordForm({
+    buttonText,
+    isPending,
+    open,
+}: SharePasswordFormProps) {
     const form = useForm<PasswordValues>({
         resolver: zodResolver(passwordSchema),
         defaultValues: { password: "" },
@@ -66,7 +71,7 @@ export function SharePasswordForm({ isPending, open }: SharePasswordFormProps) {
                 loading={isPending}
                 className="self-start"
             >
-                Open link
+                {buttonText}
             </Button>
         </Form>
     );

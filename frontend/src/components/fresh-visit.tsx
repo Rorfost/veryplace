@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useLayoutEffect, useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 
 /**
  * Next.js keeps a page in memory when the user opens another one. This makes the page inside start
@@ -9,7 +9,22 @@ import { Fragment, useLayoutEffect, useState } from "react";
 export function FreshVisit({ children }: { children: React.ReactNode }) {
     const [visit, setVisit] = useState(0);
 
-    useLayoutEffect(() => () => setVisit((current) => current + 1), []);
+    const isHere = useRef(false);
+
+    useLayoutEffect(() => {
+        isHere.current = true;
+
+        return () => {
+            isHere.current = false;
+
+            // While we develop, React pretends one time that the user left, and comes back at once.
+            queueMicrotask(() => {
+                if (!isHere.current) {
+                    setVisit((current) => current + 1);
+                }
+            });
+        };
+    }, []);
 
     return <Fragment key={visit}>{children}</Fragment>;
 }

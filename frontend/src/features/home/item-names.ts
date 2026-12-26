@@ -6,5 +6,6 @@ export const itemNames: Record<ItemKind, string> = {
     bookmark: "Bookmark",
     file: "File",
     link: "Link",
+    text: "Text",
     secret: "Secret",
 };

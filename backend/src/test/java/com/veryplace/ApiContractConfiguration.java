@@ -28,6 +28,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
@@ -153,6 +154,7 @@ class ApiContractConfiguration {
                 if (schema.getProperties() != null) {
                     schema.getProperties().values().forEach(ApiContractConfiguration::correctShortestText);
                     schema.getProperties().values().forEach(ApiContractConfiguration::allowNoChoice);
+                    schema.getProperties().replaceAll((name, field) -> allowNoRecord(field));
                 }
             }
         };
@@ -170,11 +172,23 @@ class ApiContractConfiguration {
 
     /** For a list of words that may be empty, springdoc leaves the empty value out of the list. */
     private static void allowNoChoice(Schema<?> field) {
-        boolean canBeEmpty = field.getTypes() != null && field.getTypes().contains("null");
-
-        if (canBeEmpty && field.getEnum() != null) {
+        if (canBeEmpty(field) && field.getEnum() != null) {
             field.getEnum().add(null);
         }
+    }
+
+    /** For a record inside a record that may be empty, springdoc writes a type that nothing can match. */
+    private static Schema<?> allowNoRecord(Schema<?> field) {
+        if (!canBeEmpty(field) || field.get$ref() == null) {
+            return field;
+        }
+
+        return new Schema<>()
+                .anyOf(List.of(new Schema<>().$ref(field.get$ref()), new Schema<>().types(Set.of("null"))));
+    }
+
+    private static boolean canBeEmpty(Schema<?> field) {
+        return field.getTypes() != null && field.getTypes().contains("null");
     }
 
     /** Our answers always have all their fields. Without this, the frontend would have to check each one. */

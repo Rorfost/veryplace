@@ -28,6 +28,7 @@ beforeEach(() => vi.stubEnv("BACKEND_ADDRESS", "http://localhost:8080"));
 
 test("asks the backend about the link", async () => {
     const answer = {
+        kind: "LINK",
         needsPassword: false,
         hasOpenLimit: false,
         targetUrl: WEBSITE,

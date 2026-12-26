@@ -33,14 +33,15 @@ import org.springframework.web.bind.annotation.RestController;
 class VisitorController {
 
     private static final String LOOK_DESCRIPTION =
-            "Needs no login. A link without a password and without a limit opens at once: targetUrl is the page, and this"
-                    + " counts as one open. A bot, such as the preview of a chat app, does not count. Every other link says"
-                    + " only what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do"
-                    + " not exist in 10 minutes, the visitor must wait.";
+            "Needs no login. A short link without a password and without a limit opens at once: targetUrl is the page, and"
+                    + " this counts as one open. A bot, such as the preview of a chat app, does not count. Everything else"
+                    + " says only what it is and what the visitor needs, and nothing counts. Capital letters are fine."
+                    + " After 100 links that do not exist in 10 minutes, the visitor must wait.";
 
     private static final String OPEN_DESCRIPTION =
-            "Needs no login. Checks the password, counts one open and gives back the page behind the link. A wrong"
-                    + " password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.";
+            "Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link,"
+                    + " text for a text. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the"
+                    + " visitor must wait.";
 
     private final SharedItemFinder items;
     private final VisitorService visitors;

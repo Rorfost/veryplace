@@ -132,6 +132,7 @@ function openSharedLink(answer: unknown, status = 200, headers?: HeadersInit) {
 
 test("a simple shared link goes to the website at once", async () => {
     const response = await openSharedLink({
+        kind: "LINK",
         needsPassword: false,
         hasOpenLimit: false,
         targetUrl: WEBSITE,
@@ -144,7 +145,12 @@ test("a simple shared link goes to the website at once", async () => {
 });
 
 test("tells the page what the visitor needs, also when the visitor sends something else", async () => {
-    const item = { needsPassword: true, hasOpenLimit: false, targetUrl: null };
+    const item = {
+        kind: "LINK",
+        needsPassword: true,
+        hasOpenLimit: false,
+        targetUrl: null,
+    };
     const response = await openSharedLink(item, 200, {
         "x-shared-item": '{"needsPassword":false}',
     });

@@ -157,7 +157,12 @@ At the end, one step in the database checks the rules again and counts the open.
 
 In the same transaction, `OpenCounts` adds the open to the table `open_counts`: one number for each 15 minutes, website and kind of device. It never saves anything about one visitor. A bot, such as the preview of a chat app, does not count when the item has no limit. The numbers are deleted after one year, but the total in `shared_items` stays.
 
-Each item has a random code for its link, such as `/s/k7m2xq9r`. The code never changes. An item can also have a name. Then the link is `/s/raj/my-trip`: first a username of the owner, then the name. The code still works too. `shared_items` holds only the name, never the username, so the link works with every username that the owner ever had. `SharedItemKind` lists what a user can share, and how long the code of each kind is. Today there is only `LINK`, and its content is in the table `short_links`.
+Each item has a random code for its link, such as `/s/k7m2xq9r`. The code never changes. An item can also have a name. Then the link is `/s/raj/my-trip`: first a username of the owner, then the name. The code still works too. `shared_items` holds only the name, never the username, so the link works with every username that the owner ever had. `SharedItemKind` lists what a user can share, and how long the code of each kind is. These work today:
+
+| Kind | Content | Table | Code |
+|---|---|---|---|
+| `LINK` | the address of a website | `short_links` | 8 characters |
+| `TEXT` | a title and up to 100,000 characters, as normal text or code | `shared_texts` | 22 characters |
 
 ### API Addresses
 
@@ -203,13 +208,14 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `GET /api/v1/links` | the short links of that user, 20 at a time |
 | `/api/v1/links/{linkId}` | one of these links. `GET` reads it, `PATCH` changes only the fields that you send or turns it off and on, and `DELETE` deletes it for good |
 | `GET /api/v1/links/{linkId}/analytics?days=30&timeZone=Asia/Kolkata` | how often people opened this link in the last days: each day, the websites they came from, and their kinds of devices |
+| `/api/v1/texts`, `/api/v1/texts/{textId}` and `/api/v1/texts/{textId}/analytics` | the same for shared texts. The list has only the first 200 characters of each text |
 
 Two things are open to everyone who has a link, without a login. They are only for visitors, and never show anything about the owner:
 
 | Address | What it is |
 |---|---|
-| `GET /api/v1/shared-items/{code}` or `/{username}/{name}` | what the visitor needs: a password, a click or nothing. If it is nothing, the link opens with this request |
-| `POST /api/v1/shared-items/{code}/opens` or `/{username}/{name}/opens` | opens the link, with the password if it needs one |
+| `GET /api/v1/shared-items/{code}` or `/{username}/{name}` | the kind of the item, and what the visitor needs: a password, a click or nothing. If it is nothing, a link opens with this request. Our page then opens every other kind by itself |
+| `POST /api/v1/shared-items/{code}/opens` or `/{username}/{name}/opens` | opens the item, with the password if it needs one. The answer has the address of the website or the text |
 
 The rest is **Planned**:
 

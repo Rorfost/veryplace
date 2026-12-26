@@ -464,7 +464,7 @@ export interface paths {
          * Show how often people opened my short link
          * @description The numbers of the last days, for each day, website and kind of device. We save only numbers and nothing about the visitors, so the answer cannot say how many different people came. Bots count only when the link has a limit. We keep the numbers for one year.
          */
-        get: operations["showAnalytics"];
+        get: operations["showAnalytics_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -542,7 +542,7 @@ export interface paths {
         };
         /**
          * Look at a shared item, with its code
-         * @description Needs no login. A link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. Every other link says only what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait.
+         * @description Needs no login. A short link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. Everything else says only what it is and what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait.
          */
         get: operations["lookWithCode"];
         put?: never;
@@ -564,7 +564,7 @@ export interface paths {
         put?: never;
         /**
          * Open a shared item, with its code
-         * @description Needs no login. Checks the password, counts one open and gives back the page behind the link. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.
+         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.
          */
         post: operations["openWithCode"];
         delete?: never;
@@ -582,7 +582,7 @@ export interface paths {
         };
         /**
          * Look at a shared item, with its own name
-         * @description Needs no login. A link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. Every other link says only what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait. An old username of the owner works too.
+         * @description Needs no login. A short link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. Everything else says only what it is and what the visitor needs, and nothing counts. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait. An old username of the owner works too.
          */
         get: operations["lookWithName"];
         put?: never;
@@ -604,9 +604,78 @@ export interface paths {
         put?: never;
         /**
          * Open a shared item, with its own name
-         * @description Needs no login. Checks the password, counts one open and gives back the page behind the link. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.
+         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.
          */
         post: operations["openWithName"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/texts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show my shared texts
+         * @description The newest is first. The list has only the first 200 characters of each text.
+         */
+        get: operations["showMyTexts"];
+        put?: never;
+        /**
+         * Share a text
+         * @description The text has up to 100,000 characters and stays exactly as it is. The title and all rules are optional, and the rules are the same as for a short link. Without a name, the link ends with a long code that nobody can guess. The answer never contains the password.
+         */
+        post: operations["shareText"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/texts/{textId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show one of my shared texts */
+        get: operations["showText"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a shared text
+         * @description Nobody can undo this. A text that VeryPlace blocked cannot be deleted.
+         */
+        delete: operations["deleteText"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a shared text
+         * @description Changes only the fields that the request has. null removes the title, the name, the end date, the password or the limit. Visitors see a new text at once. The rules work in the same way as for a short link. A text that VeryPlace blocked cannot be changed.
+         */
+        patch: operations["changeText"];
+        trace?: never;
+    };
+    "/api/v1/texts/{textId}/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show how often people opened my shared text
+         * @description The same numbers as for a short link. We save nothing about the visitors.
+         */
+        get: operations["showAnalytics"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -677,6 +746,22 @@ export interface components {
             /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
             password?: string;
             targetUrl: string;
+        };
+        CreateTextRequest: {
+            content: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            /**
+             * @description Without it, the text is PLAIN.
+             * @enum {string}
+             */
+            format?: "PLAIN" | "CODE";
+            /** Format: int32 */
+            maxOpens?: number;
+            name?: string;
+            /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
+            password?: string;
+            title?: string;
         };
         DayOpensResponse: {
             /** Format: date */
@@ -757,7 +842,14 @@ export interface components {
             referrer?: string;
         };
         OpenedItemResponse: {
-            targetUrl: string;
+            targetUrl: string | null;
+            text: components["schemas"]["OpenedTextResponse"] | null;
+        };
+        OpenedTextResponse: {
+            content: string;
+            /** @enum {string} */
+            format: "PLAIN" | "CODE";
+            title: string | null;
         };
         Problem: {
             /**
@@ -833,6 +925,8 @@ export interface components {
         };
         SharedItemResponse: {
             hasOpenLimit: boolean;
+            /** @enum {string} */
+            kind: "LINK" | "TEXT";
             needsPassword: boolean;
             targetUrl: string | null;
         };
@@ -845,6 +939,57 @@ export interface components {
             name: string;
             /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
             password: string;
+        };
+        TextPreviewResponse: {
+            /** @enum {string|null} */
+            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string | null;
+            /** @enum {string} */
+            format: "PLAIN" | "CODE";
+            hasPassword: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            maxOpens: number | null;
+            name: string | null;
+            /** Format: int64 */
+            openCount: number;
+            preview: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "TURNED_OFF" | "EXPIRED" | "USED_UP" | "BLOCKED";
+            title: string | null;
+            url: string;
+        };
+        TextResponse: {
+            /** @enum {string|null} */
+            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | null;
+            content: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string | null;
+            /** @enum {string} */
+            format: "PLAIN" | "CODE";
+            hasPassword: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            maxOpens: number | null;
+            name: string | null;
+            /** Format: int64 */
+            openCount: number;
+            /** @enum {string} */
+            status: "ACTIVE" | "TURNED_OFF" | "EXPIRED" | "USED_UP" | "BLOCKED";
+            title: string | null;
+            url: string;
+        };
+        TextsResponse: {
+            items: components["schemas"]["TextPreviewResponse"][];
+            /** Format: uuid */
+            nextCursor: string | null;
         };
         UndoEmailChangeRequest: {
             /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
@@ -867,6 +1012,19 @@ export interface components {
         UpdateSettingsRequest: {
             /** @enum {string} */
             theme?: "light" | "dark";
+        };
+        UpdateTextRequest: {
+            content?: string;
+            /** Format: date-time */
+            expiresAt?: string | null;
+            /** @enum {string} */
+            format?: "PLAIN" | "CODE";
+            /** Format: int32 */
+            maxOpens?: number | null;
+            name?: string | null;
+            password?: string | null;
+            title?: string | null;
+            turnedOff?: boolean;
         };
         UsernameAvailabilityResponse: {
             available: boolean;
@@ -2180,7 +2338,7 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
-    showAnalytics: {
+    showAnalytics_1: {
         parameters: {
             query?: {
                 /** @description How many days, together with today. */
@@ -2522,6 +2680,271 @@ export interface operations {
             };
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showMyTexts: {
+        parameters: {
+            query?: {
+                /** @description The "nextCursor" of the page before. Leave it out for the first page. */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextsResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    shareText: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTextRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     USERNAME_NEEDED: Choose a username first. It is a part of the link.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "USERNAME_NEEDED";
+                    };
+                };
+            };
+            409: components["responses"]["SHARE_NAME_TAKEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            /**
+             * @description NEW_ACCOUNT_LIMIT: New accounts can share 20 things in the first 24 hours. After that, you can share more.
+             *     TOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.
+             */
+            429: {
+                headers: {
+                    /** @description How many seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NEW_ACCOUNT_LIMIT" | "TOO_MANY_REQUESTS";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showText: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                textId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    deleteText: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                textId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_LOCKED";
+                    };
+                };
+            };
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeText: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                textId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTextRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it.
+             *     USERNAME_NEEDED: Choose a username first. It is a part of the link.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_LOCKED" | "USERNAME_NEEDED";
+                    };
+                };
+            };
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            409: components["responses"]["SHARE_NAME_TAKEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showAnalytics: {
+        parameters: {
+            query?: {
+                /** @description How many days, together with today. */
+                days?: number;
+                /** @description Decides when a day starts, such as Asia/Kolkata. */
+                timeZone?: string;
+            };
+            header?: never;
+            path: {
+                textId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };

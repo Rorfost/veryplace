@@ -1,6 +1,8 @@
+import { StrictMode } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
+import { FreshVisit } from "@/components/fresh-visit";
 import { QueryProvider } from "@/components/query-provider";
 import { leaveTo } from "@/lib/fresh-page";
 import { fakeBackend } from "@/test/fake-backend";
@@ -13,12 +15,30 @@ vi.mock("@/lib/fresh-page");
 beforeEach(() => void vi.mocked(leaveTo).mockReset());
 
 const WEBSITE = "https://example.com/goa-trip?day=2";
-const withLimit = { needsPassword: false, hasOpenLimit: true, targetUrl: null };
+const openedLink = { targetUrl: WEBSITE, text: null };
+const withLimit = {
+    kind: "LINK",
+    needsPassword: false,
+    hasOpenLimit: true,
+    targetUrl: null,
+} as const;
 const withPassword = {
+    ...withLimit,
     needsPassword: true,
     hasOpenLimit: false,
-    targetUrl: null,
+} as const;
+
+const simpleText = {
+    ...withLimit,
+    kind: "TEXT",
+    hasOpenLimit: false,
+} as const;
+const tripPlan = {
+    title: "Goa trip",
+    content: "Day 1: beach\n\nDay 2: <b>fort</b>",
+    format: "PLAIN",
 };
+const openedText = { targetUrl: null, text: tripPlan };
 
 function openPage(item: FoundItem) {
     render(<SharedItemScreen link={{ code: "k7m2xq9r" }} item={item} />, {
@@ -29,11 +49,11 @@ function openPage(item: FoundItem) {
 }
 
 const heading = (name: string) => screen.findByRole("heading", { name });
-const pressOpen = (user: UserEvent) =>
-    user.click(screen.getByRole("button", { name: "Open link" }));
+const pressOpen = (user: UserEvent, name = "Open link") =>
+    user.click(screen.getByRole("button", { name }));
 
 test("a link with a limit opens only after a click", async () => {
-    const requests = fakeBackend({ status: 200, body: { targetUrl: WEBSITE } });
+    const requests = fakeBackend({ status: 200, body: openedLink });
     const user = openPage(withLimit);
 
     expect(await heading("This link is ready to open")).toBeVisible();
@@ -55,7 +75,7 @@ test("a link with a limit opens only after a click", async () => {
 });
 
 test("a link with a name asks for the same name", async () => {
-    const requests = fakeBackend({ status: 200, body: { targetUrl: WEBSITE } });
+    const requests = fakeBackend({ status: 200, body: openedLink });
     render(
         <SharedItemScreen
             link={{ username: "raj", name: "my-trip" }}
@@ -74,7 +94,7 @@ test("says where the visitor came from", async () => {
     vi.spyOn(document, "referrer", "get").mockReturnValue(
         "https://www.instagram.com/",
     );
-    const requests = fakeBackend({ status: 200, body: { targetUrl: WEBSITE } });
+    const requests = fakeBackend({ status: 200, body: openedLink });
     const user = openPage(withPassword);
 
     await fillIn(user, "Password", "goa 2026");
@@ -98,7 +118,7 @@ test("the button does not open the link twice", async () => {
 });
 
 test("the right password opens the link", async () => {
-    const requests = fakeBackend({ status: 200, body: { targetUrl: WEBSITE } });
+    const requests = fakeBackend({ status: 200, body: openedLink });
     const user = openPage(withPassword);
 
     expect(await heading("This link needs a password")).toBeVisible();
@@ -144,7 +164,7 @@ test("after a wrong password, the visitor can try again", async () => {
                 detail: "This password is not correct.",
             },
         },
-        { status: 200, body: { targetUrl: WEBSITE } },
+        { status: 200, body: openedLink },
     );
     const user = openPage(withPassword);
 
@@ -183,7 +203,7 @@ test("too many wrong passwords say how long to wait", async () => {
 test("without internet, the visitor can press the button again", async () => {
     fakeBackend("no connection", {
         status: 200,
-        body: { targetUrl: WEBSITE },
+        body: openedLink,
     });
     const user = openPage(withLimit);
 
@@ -258,3 +278,98 @@ test.each([
         expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
     },
 );
+
+test("a simple text opens by itself, and only once", async () => {
+    const requests = fakeBackend({ status: 200, body: openedText });
+    // As on the real page: FreshVisit starts it again too. StrictMode works only on the outside.
+    render(
+        <StrictMode>
+            <QueryProvider>
+                <FreshVisit>
+                    <SharedItemScreen
+                        link={{ code: "k7m2xq9r" }}
+                        item={simpleText}
+                    />
+                </FreshVisit>
+            </QueryProvider>
+        </StrictMode>,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent("Opening the text…");
+    expect(await heading("Goa trip")).toHaveFocus();
+
+    // It is only text, so our page must show the HTML in it and never use it.
+    expect(
+        screen.getByText(/Day 1: beach/, { normalizer: (text) => text }),
+    ).toHaveTextContent(tripPlan.content, { normalizeWhitespace: false });
+
+    expect(leaveTo).not.toHaveBeenCalled();
+    expect(requests).toEqual([
+        { path: "/shared-items/k7m2xq9r/opens", body: {} },
+    ]);
+});
+
+test("code keeps its lines, and the keyboard can move it sideways", async () => {
+    const content = "if (a < b) {\n    return a;\n}";
+    fakeBackend({
+        status: 200,
+        body: {
+            targetUrl: null,
+            text: { title: null, content, format: "CODE" },
+        },
+    });
+    openPage(simpleText);
+
+    expect(await heading("Shared text")).toBeVisible();
+
+    const code = screen.getByRole("region", { name: "Code" });
+    expect(code.textContent).toBe(content);
+    expect(code).toHaveAttribute("tabindex", "0");
+});
+
+test("a text with a limit opens only after a click", async () => {
+    const requests = fakeBackend({ status: 200, body: openedText });
+    const user = openPage({ ...simpleText, hasOpenLimit: true });
+
+    expect(await heading("This text is ready to open")).toBeVisible();
+    expect(requests).toEqual([]);
+
+    await pressOpen(user, "Open text");
+
+    expect(await heading("Goa trip")).toBeVisible();
+});
+
+test("the right password shows the text", async () => {
+    const requests = fakeBackend({ status: 200, body: openedText });
+    const user = openPage({ ...simpleText, needsPassword: true });
+
+    expect(await heading("This text needs a password")).toBeVisible();
+
+    await fillIn(user, "Password", "goa 2026");
+    await pressOpen(user, "Open text");
+
+    expect(await heading("Goa trip")).toBeVisible();
+    expect(requests[0].body).toEqual({ password: "goa 2026" });
+});
+
+test("a text that did not open by itself has a button", async () => {
+    fakeBackend("no connection", { status: 200, body: openedText });
+    const user = openPage(simpleText);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+        /We could not reach VeryPlace/,
+    );
+    await pressOpen(user, "Open text");
+
+    expect(await heading("Goa trip")).toBeVisible();
+});
+
+test("a simple text asks for a password that the owner just added", async () => {
+    fakeBackend({
+        status: 403,
+        body: { code: "SHARE_PASSWORD_NEEDED", detail: "Needs one." },
+    });
+    openPage(simpleText);
+
+    expect(await heading("This text needs a password")).toHaveFocus();
+});

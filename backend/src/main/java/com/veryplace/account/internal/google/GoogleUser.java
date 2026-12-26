@@ -1,5 +1,6 @@
 package com.veryplace.account.internal.google;
 
+import com.veryplace.common.UserInput;
 import java.util.Locale;
 
 /**
@@ -26,8 +27,9 @@ record GoogleUser(String id, String email, boolean isEmailVerified, String works
 
     /** The name in the form that our database accepts. Uses the start of the email when there is no name. */
     String accountName() {
-        String cleanName = name == null ? "" : onOneLine(name);
-        String chosenName = cleanName.isEmpty() ? email.substring(0, email.indexOf('@')) : cleanName;
+        // Line breaks in a name could add extra lines to an email that we send.
+        String cleanName = UserInput.onOneLine(name);
+        String chosenName = cleanName == null ? email.substring(0, email.indexOf('@')) : cleanName;
 
         // Counts letters like the database. Java counts some of them, such as an emoji, as two.
         return chosenName
@@ -35,10 +37,5 @@ record GoogleUser(String id, String email, boolean isEmailVerified, String works
                 .limit(LONGEST_NAME)
                 .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
                 .toString();
-    }
-
-    // Line breaks in a name could add extra lines to an email that we send.
-    private static String onOneLine(String text) {
-        return text.replaceAll("(?U)[\\s\\p{Cntrl}]+", " ").strip();
     }
 }

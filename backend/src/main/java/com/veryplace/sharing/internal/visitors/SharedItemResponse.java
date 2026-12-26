@@ -1,5 +1,6 @@
 package com.veryplace.sharing.internal.visitors;
 
+import com.veryplace.sharing.SharedItemKind;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -10,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param targetUrl the page behind a link that needs neither a password nor a click. It is open now
  */
 record SharedItemResponse(
+        SharedItemKind kind,
         boolean needsPassword,
         boolean hasOpenLimit,
         @Schema(nullable = true) String targetUrl) {}
