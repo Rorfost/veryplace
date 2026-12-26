@@ -29,6 +29,7 @@ import com.veryplace.sharing.internal.persistence.ShortLinkRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
@@ -200,7 +201,9 @@ class LinkControllerTests {
 
     @Test
     void understandsAnEndDateFromAnotherTimeZone() throws Exception {
-        var timeInIndia = IN_7_DAYS.atOffset(ZoneOffset.ofHoursMinutes(5, 30)).toString();
+        // Not toString(), because it leaves out the seconds when they are 0, and then the time is not valid.
+        var timeInIndia =
+                IN_7_DAYS.atOffset(ZoneOffset.ofHoursMinutes(5, 30)).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
 
         createUntil(asha, timeInIndia)
                 .andExpect(status().isCreated())
