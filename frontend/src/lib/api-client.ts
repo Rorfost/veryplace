@@ -52,6 +52,8 @@ type Method = "GET" | "POST" | "PATCH" | "DELETE";
 type RequestOptions = {
     /** Cancels the request. TanStack Query gives one to every "queryFn". */
     signal?: AbortSignal;
+    /** Such as the key of something that was shared without an account. */
+    headers?: Record<string, string>;
 };
 
 type SendOptions = RequestOptions & { query?: Record<string, string> };
@@ -90,7 +92,10 @@ async function send<T>(
     body?: unknown,
     options?: SendOptions,
 ): Promise<T> {
-    const headers = new Headers({ Accept: "application/json" });
+    const headers = new Headers({
+        Accept: "application/json",
+        ...options?.headers,
+    });
 
     if (body !== undefined) {
         headers.set("Content-Type", "application/json");

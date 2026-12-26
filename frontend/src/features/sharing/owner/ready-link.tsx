@@ -41,7 +41,7 @@ export function ReadyLink({ title, url, text, children }: ReadyLinkProps) {
                         "wrap-anywhere",
                         shownUrl.length > LONG_ADDRESS
                             ? "text-lg font-medium"
-                            : "font-display text-2xl font-bold tracking-tight sm:text-3xl",
+                            : "font-display text-xl font-bold tracking-tight sm:text-3xl",
                     )}
                 >
                     {shownUrl}

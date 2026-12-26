@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { cn } from "cn";
 
 type MainHeadingProps = {
@@ -21,7 +21,8 @@ export function MainHeading({
 }: MainHeadingProps) {
     const heading = useRef<HTMLHeadingElement>(null);
 
-    useEffect(() => {
+    // In the same moment as the heading appears. A normal effect runs a little later.
+    useLayoutEffect(() => {
         if (takesFocus) {
             heading.current?.focus();
         }

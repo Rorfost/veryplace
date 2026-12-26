@@ -83,6 +83,7 @@ Rules:
 | List, changes, numbers, QR code | no | yes |
 | Secrets and files | no | yes |
 
+- It works on the home page and on `/share`. The home page still shows first that VeryPlace is for much more than links.
 - We say how long the link works before it is made.
 - The browser remembers what the guest shared. The guest can delete it, or keep it after a sign-up or login. Then the link stays the same and has no end.
 - A link of a guest first shows where it goes, because nobody knows who made it.

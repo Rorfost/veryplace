@@ -3,6 +3,7 @@
 import { itemIcons } from "@/components/item-kinds";
 import { Leaf, Shelf } from "@/components/leaf";
 import { useAccount } from "@/features/account/session/login-watcher";
+import { KeepGuestItems } from "@/features/sharing/guests/keep-guest-items";
 
 /** Every place gets its real list when that part of VeryPlace is ready. */
 const places = [
@@ -26,6 +27,8 @@ export function DashboardScreen() {
                 Your notes, tasks, bookmarks and files will get their place
                 here.
             </p>
+
+            <KeepGuestItems className="mt-10" />
 
             <ul className="mt-14 grid max-w-5xl grid-cols-2 gap-y-12 @4xl:grid-cols-4">
                 {places.map(({ name, icon: Icon }) => (

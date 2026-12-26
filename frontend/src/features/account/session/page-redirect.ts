@@ -22,6 +22,9 @@ const PAGE_WITH_CODE = "/confirm-new-email";
 
 const LOGIN_PAGES = ["/login", "/signup"];
 
+/** Users have a better one inside, with all options. */
+const PAGE_FOR_GUESTS = "/share";
+
 /**
  * Finds out before the page starts if the user belongs on another one. A page can also send the
  * user away, but only after the browser has loaded our scripts, and until then it is empty.
@@ -44,6 +47,12 @@ export async function findRedirect({ cookies, nextUrl }: NextRequest) {
         return login.status === "logged out"
             ? loginAddress(pathname)
             : undefined;
+    }
+
+    if (pathname === PAGE_FOR_GUESTS && loginCookie) {
+        const login = await findLogin(loginCookie);
+
+        return login.status === "logged in" ? "/links" : undefined;
     }
 
     // Also after every login with Google, which always comes back to the login page.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { withStorage } from "./storage";
 import { DARK_DEVICE, THEME_KEY } from "./theme-script";
 
 export type Theme = "light" | "dark";
@@ -11,16 +12,10 @@ const UNSAVED_KEY = "veryplace-theme-unsaved";
 const listeners = new Set<() => void>();
 const choiceListeners = new Set<(theme: Theme) => void>();
 
-/** Some browsers block storage. Then nothing is saved, and the theme lasts until the page is closed. */
-function withStorage<T>(action: (storage: Storage) => T) {
-    try {
-        return action(localStorage);
-    } catch {
-        return undefined;
-    }
-}
-
-/** Undefined when the user has not chosen a theme in this browser. */
+/**
+ * Undefined when the user has not chosen a theme in this browser, or when the browser blocks storage.
+ * Then the theme lasts until the page is closed.
+ */
 function readSavedTheme(): Theme | undefined {
     const saved = withStorage((storage) => storage.getItem(THEME_KEY));
 

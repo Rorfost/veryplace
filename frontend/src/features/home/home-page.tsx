@@ -10,12 +10,14 @@ import { SaveSection } from "./save/save-section";
 import { ShareSection } from "./share/share-section";
 
 type HomePageProps = {
-    /** Not awaited here, because only the buttons in the header and the menu need the answer. */
+    /** Not awaited here, because only a few small parts of the page need the answer. */
     isLoggedIn: Promise<boolean>;
+    /** If a visitor can share something without an account. */
+    isGuestSharingOn: boolean;
 };
 
 /** The first page for everyone who has no account yet. */
-export function HomePage({ isLoggedIn }: HomePageProps) {
+export function HomePage({ isLoggedIn, isGuestSharingOn }: HomePageProps) {
     return (
         <>
             <SkipLink />
@@ -24,7 +26,10 @@ export function HomePage({ isLoggedIn }: HomePageProps) {
 
             {/* SkipLink moves the focus to here. */}
             <main id="page" tabIndex={-1} className="outline-none">
-                <Hero />
+                <Hero
+                    isLoggedIn={isLoggedIn}
+                    isGuestSharingOn={isGuestSharingOn}
+                />
                 <SaveSection />
                 <FindSection />
                 <ShareSection />
@@ -33,7 +38,7 @@ export function HomePage({ isLoggedIn }: HomePageProps) {
                 <ClosingSection />
             </main>
 
-            <HomeFooter />
+            <HomeFooter isGuestSharingOn={isGuestSharingOn} />
         </>
     );
 }

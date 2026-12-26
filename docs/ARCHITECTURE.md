@@ -294,7 +294,7 @@ Some browsers load a page before the click, and say so in the header `Sec-Purpos
 ```
 frontend/src/
 ├── app/              pages and addresses only
-│   ├── (public)/     home page, shared links
+│   ├── (public)/     home page, sharing without an account, shared links
 │   ├── (auth)/       login, sign-up, links from emails
 │   ├── (app)/        every page that needs a login: dashboard, notes, tasks, files
 │   └── (admin)/      reports page
@@ -307,14 +307,14 @@ frontend/src/
 └── proxy.ts          runs before every page: sets the rule for scripts, opens the login page and shared links
 ```
 
-Today `app/` has `(public)` with the home page and shared links, `(auth)` with the pages of an account, `(app)` with links, texts, secrets, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page, `/share` and shared links, `(auth)` with the pages of an account, `(app)` with links, texts, secrets, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
 
 ### Data from the API
 
 - The backend and the frontend share one **API contract**. A backend test makes `backend/openapi.json` from the code, and `lib/api-types.ts` is made from that file. `make api` updates both.
 - `lib/api-client.ts` sends every request. TypeScript checks the address and the fields with these types. It adds the CSRF token and turns every error into one `ApiError` with a message for the user.
 - Use it inside `useQuery` and `useMutation` from TanStack Query. They keep the loading, error and saved data for the screen.
-- It works only in the browser. Pages on the server load no private data, with two exceptions: who is logged in (see the next part), and what a visitor needs for a [shared link](#opening-a-shared-link).
+- It works only in the browser. Pages on the server load only three things: who is logged in (see [Pages that need a login](#pages-that-need-a-login)), what a visitor needs for a [shared link](#opening-a-shared-link), and if [sharing without an account](#pages-for-sharing-without-an-account) is on.
 
 ### Pages for links, texts and secrets
 
@@ -327,10 +327,20 @@ The code is in `features/sharing`. Links, texts and secrets each have their own 
 | `analytics/` | the chart and the numbers of a link or a text |
 | `qr-code/` | the dialog with the QR code |
 | `visitor/` | what other people see when they open something |
+| `guests/` | sharing without an account, see the next part |
 
 - **After a change, the screen shows the answer of the backend.** `useItemCache` puts it into the page at once, and loads the list again in the background.
 - **A form keeps what the user is typing** when newer data arrives. After saving, `rememberSent` makes the saved values the new start.
 - **The browser locks a secret** before it sends it. The key is only in the link that we show one time. The page forgets it when the user leaves.
+
+### Pages for sharing without an account
+
+The code is in `features/sharing/guests`. The home page and `/share` show the same field, `GuestComposer`. A visitor pastes a link or writes a text, and `recognizeKind` finds out which one it is. The visitor can change it.
+
+- **The browser remembers what the visitor shared**, with the secret key of each item. `guest-items.ts` keeps this list in the storage of the browser, and it is the only code that reads or writes it. Without the key, nobody can delete or keep the item.
+- **After a login, `KeepGuestItems` asks** if the user wants these items in the account. It never moves them by itself, because on a shared computer they may belong to another person.
+- **The server asks the backend if sharing without an account is on**, at most once a minute. Without an answer it is off. Then the home page has no field, and `/share` says that people need an account.
+- **A user who is logged in** gets no field on the home page, and `proxy.ts` opens `/links` in place of `/share`.
 
 ### Pages that need a login
 

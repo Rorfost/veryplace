@@ -37,11 +37,9 @@ const LINES = "M8.63 41L21.37 41M9.06 53L15.6 53";
 const EXTRA_OPENING = 0.35;
 
 /** The four kinds of things, in the order of the first words on the home page. */
-const allKinds = (["note", "task", "link", "file"] as const).map((kind) => {
-    const Icon = itemIcons[kind];
+const fanKinds = ["note", "task", "link", "file"] as const;
 
-    return { name: kind, thing: <Icon />, isFilled: true };
-});
+export type FanKind = (typeof fanKinds)[number];
 
 type FanProps = {
     /**
@@ -49,6 +47,8 @@ type FanProps = {
      * the fan shows the four kinds of things and is as wide as the logo.
      */
     leaves?: FanLeaf[];
+    /** Without "leaves": the kind of thing that the visitor has in hand now. Its leaf stands out. */
+    raised?: FanKind;
     /** A new value lets the fan say "no" once, after something in a form was wrong. */
     problem?: React.Key;
     /** The width of one leaf, such as "[--leaf:6rem]". The fan is about 3.5 leaves wide. */
@@ -59,11 +59,11 @@ type FanProps = {
  * The logo as a large thing in the page: every kind of thing is a leaf, and one point holds them
  * all. It is a picture only, so say the same in words next to it.
  */
-export function Fan({ leaves, problem, className }: FanProps) {
+export function Fan({ leaves, raised, problem, className }: FanProps) {
     const fan = useRef<HTMLDivElement>(null);
     useLeanToPointer(fan);
 
-    const shown: FanLeaf[] = leaves ?? allKinds;
+    const shown: FanLeaf[] = leaves ?? toLeaves(raised);
     const emptyLeaves = ANGLES.length - shown.length;
 
     return (
@@ -120,6 +120,19 @@ export function Fan({ leaves, problem, className }: FanProps) {
             </div>
         </div>
     );
+}
+
+function toLeaves(raised?: FanKind): FanLeaf[] {
+    return fanKinds.map((kind) => {
+        const Icon = itemIcons[kind];
+
+        return {
+            name: kind,
+            thing: <Icon />,
+            isFilled: true,
+            isUp: kind === raised,
+        };
+    });
 }
 
 function opening(leaves: FanLeaf[]) {

@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { countOf } from "@/lib/count-of";
+import { NameInput } from "./name-input";
 import type {
     EndChoice,
     ShareKind,
@@ -119,29 +120,15 @@ type NameFieldProps = {
 };
 
 function NameField({ username, savedName }: NameFieldProps) {
-    const { register, setValue, formState } =
-        useFormContext<ShareOptionsValues>();
-    const error = formState.errors.name;
+    const { errors } = useFormContext<ShareOptionsValues>().formState;
+    const error = errors.name;
     const typed = useWatch<ShareOptionsValues, "name">({ name: "name" });
     const isOldNameLeft = Boolean(savedName) && typed !== savedName;
 
     return (
         <Field invalid={error !== undefined}>
             <FieldLabel>Name</FieldLabel>
-            <Input
-                autoComplete="off"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                {...register("name", {
-                    onChange: ({ target }) =>
-                        // "My Trip" becomes "my-trip" while the user types.
-                        setValue("name", toName(target.value), {
-                            shouldDirty: true,
-                            shouldValidate: formState.isSubmitted,
-                        }),
-                })}
-            />
+            <NameInput />
             <FieldError>{error?.message}</FieldError>
             <FieldDescription>
                 Your link ends with{" "}
@@ -162,10 +149,6 @@ function NameField({ username, savedName }: NameFieldProps) {
             )}
         </Field>
     );
-}
-
-function toName(typed: string) {
-    return typed.toLowerCase().replaceAll(/\s+/g, "-");
 }
 
 type EndFieldProps = {

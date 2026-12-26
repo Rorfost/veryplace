@@ -9,7 +9,11 @@ const SOURCE_CODE = "https://github.com/Rorfost/veryplace";
 const linkClasses =
     "flex min-h-9 items-center rounded-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11";
 
-export function HomeFooter() {
+export function HomeFooter({
+    isGuestSharingOn,
+}: {
+    isGuestSharingOn: boolean;
+}) {
     return (
         <footer data-field="brand">
             <div className={cn(pageWidth, "pb-10")}>
@@ -29,6 +33,14 @@ export function HomeFooter() {
                                 </a>
                             </li>
                         ))}
+
+                        {isGuestSharingOn && (
+                            <li>
+                                <Link href="/share" className={linkClasses}>
+                                    Share without an account
+                                </Link>
+                            </li>
+                        )}
                     </FooterLinks>
 
                     <FooterLinks title="Account">

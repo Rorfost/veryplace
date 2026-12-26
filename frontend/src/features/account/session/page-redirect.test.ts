@@ -85,6 +85,15 @@ test.each(["logged out", "unknown"] as const)(
     },
 );
 
+test("a user who is logged in shares on the page with all options", async () => {
+    vi.mocked(findLogin).mockResolvedValue({ status: "logged in", account });
+    expect(await open("/share", "__Host-session=abc")).toBe("/links");
+
+    vi.mocked(findLogin).mockResolvedValue({ status: "logged out" });
+    expect(await open("/share", "__Host-session=abc")).toBeUndefined();
+    expect(await open("/share")).toBeUndefined();
+});
+
 test.each(["/", "/confirm-email", "/reset-password", "/dashboards", "/x"])(
     "%s opens for everyone",
     async (page) => {
