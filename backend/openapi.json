@@ -1370,6 +1370,141 @@
                 "summary": "Get the first CSRF token"
             }
         },
+        "/api/v1/files": {
+            "post": {
+                "description": "Send a form with one field \"file\". A file can have up to 20 MB, and one user can upload 500 MB in one day. Every type works, only a web page (HTML) must be in a ZIP file. The file is private: only its owner can open it.",
+                "operationId": "uploadFile",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "required": [
+                                    "file"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FileResponse"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "FILE_EMPTY",
+                                                        "WEB_PAGE_NOT_ALLOWED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: The file is missing, or it did not arrive as a whole. Try again.\nFILE_EMPTY: This file is empty. Choose another one.\nWEB_PAGE_NOT_ALLOWED: We cannot keep a web page (HTML). Put it in a ZIP file and upload that."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FILES_OFF",
+                                                        "FORBIDDEN"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FILES_OFF: Files do not work at the moment. Try again later.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this."
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/FILE_TOO_LARGE"
+                    },
+                    "429": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "TOO_MANY_REQUESTS",
+                                                        "UPLOAD_LIMIT_REACHED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "TOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.\nUPLOAD_LIMIT_REACHED: You can upload 500 MB in one day. Try again tomorrow.",
+                        "headers": {
+                            "Retry-After": {
+                                "description": "How many seconds to wait.",
+                                "schema": {
+                                    "type": "integer",
+                                    "format": "int32"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Upload a file"
+            }
+        },
         "/api/v1/guest-items/{itemId}": {
             "delete": {
                 "description": "Needs no login, but the key from the answer when the item was made. Nobody can undo this.",
@@ -3513,6 +3648,31 @@
                 },
                 "description": "EMAIL_USED: This email address now belongs to another account, so it cannot come back to this one."
             },
+            "FILE_TOO_LARGE": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "FILE_TOO_LARGE"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "FILE_TOO_LARGE: This file is too large. A file can have up to 20 MB."
+            },
             "FORBIDDEN": {
                 "content": {
                     "application/problem+json": {
@@ -4185,6 +4345,36 @@
                     "nextChangeAt"
                 ]
             },
+            "FileResponse": {
+                "type": "object",
+                "properties": {
+                    "contentType": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "sizeBytes": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "contentType",
+                    "createdAt",
+                    "id",
+                    "name",
+                    "sizeBytes"
+                ]
+            },
             "ForgotPasswordRequest": {
                 "type": "object",
                 "properties": {
@@ -4509,6 +4699,9 @@
                             "EMAIL_CHANGED_RECENTLY",
                             "EMAIL_NOT_CONFIRMED",
                             "EMAIL_USED",
+                            "FILES_OFF",
+                            "FILE_EMPTY",
+                            "FILE_TOO_LARGE",
                             "FORBIDDEN",
                             "GUEST_LIMIT",
                             "GUEST_NAME_TAKEN",
@@ -4547,10 +4740,12 @@
                             "SHARE_PASSWORD_NEEDED",
                             "TOO_MANY_REQUESTS",
                             "UNAUTHORIZED",
+                            "UPLOAD_LIMIT_REACHED",
                             "USERNAME_CHANGED_RECENTLY",
                             "USERNAME_NEEDED",
                             "USERNAME_TAKEN",
                             "VALIDATION_FAILED",
+                            "WEB_PAGE_NOT_ALLOWED",
                             "WRONG_CURRENT_PASSWORD",
                             "WRONG_LOGIN",
                             "WRONG_PASSWORD",

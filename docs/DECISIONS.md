@@ -72,8 +72,9 @@ This file lists our important choices, in short form.
 | 58 | Share without an account | Accepted. Off on the real site until it is safe |
 | 59 | How the trash works | Accepted |
 | 60 | One module for all stored files | Accepted |
+| 61 | What people can upload | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 60 were made on 2026-12-26.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 61 were made on 2026-12-26.
 
 ## Accepted
 
@@ -631,12 +632,21 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **The price:** Each upload and each download uses the traffic of our own server. The free plan of ImageKit stops at 20 GB in one month, so it stays small. When it is too much, a service like R2 can give the files straight to the browser with the right name.
 - **Other options:** Links that go straight to the storage service (less traffic for us, but the wrong names above, and a link still works for some minutes after the file is deleted). Upload straight from the browser (files without an owner when the browser stops halfway). Storage code inside `files` (one module less, but the circle above).
 
+### 61. What people can upload
+
+- **What:** Every type of file, up to 20 MB, except a web page (HTML). A web page must be in a ZIP file, and the error says so. One user can upload 500 MB in one day.
+- **Why no web pages:** ImageKit saves them but never gives them back (No. 6). It is better to say it at the upload than at the download.
+- **Why all other types:** A list of allowed types always misses something that people need. We never open or run a file, and the browser saves it and does not show it.
+- **Why a limit for each day:** The free plan of ImageKit has 3 GB of space for all users and 20 GB of traffic in one month. Without a limit, one person could use all of it. A limit for the whole space of one user comes later.
+- **How:** ImageKit tells us the real type of a file after the upload, so another name does not help. Files that the user deleted on the same day count too.
+- **Still open:** Before people can share files with others, we decide about programs such as `.exe`.
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 61. Short title
+### 62. Short title
 
 - **What:**
 - **Why:**

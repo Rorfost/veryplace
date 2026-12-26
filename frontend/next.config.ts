@@ -29,6 +29,12 @@ const nextConfig = (phase: string): NextConfig => ({
     agentRules: false,
     experimental: {
         agentUpgrade: false,
+        // For uploads. A file can have 20 MB, and the form around it needs a little more. Without this,
+        // Next.js cuts a request after 10 MB. The backend has the same limit in application.yaml.
+        proxyClientMaxBodySize: "21mb",
+        // In milliseconds. The backend answers an upload when the storage has the whole file, and that
+        // can take up to 2 minutes when it must try again.
+        proxyTimeout: 150_000,
     },
     poweredByHeader: false,
     // While we develop. On the left, the badge of Next.js would lie on the user menu of the app.

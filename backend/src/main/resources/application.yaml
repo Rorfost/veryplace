@@ -51,6 +51,14 @@ spring:
             # Handled events are not needed again. Failed events stay in the table.
             completion-mode: delete
 
+    servlet:
+        multipart:
+            # For files. The form around a file needs a little more. The website has the same limit in next.config.ts.
+            max-file-size: 20MB
+            max-request-size: 21MB
+            # Reads a file only for an address that takes one, and after the login check.
+            resolve-lazily: true
+
     session:
         # A user who does nothing for this long must log in again.
         timeout: 1d
@@ -78,6 +86,10 @@ server:
     # "native" on the real site, where every request comes through a proxy. The server then believes the
     # header only when the connection comes from a private network.
     forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
+    tomcat:
+        # When a file is too large, the server reads the rest and throws it away, up to this size. Without this, the
+        # connection breaks, and the user never sees the error.
+        max-swallow-size: 50MB
 
 veryplace:
     email:

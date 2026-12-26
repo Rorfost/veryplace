@@ -1,6 +1,7 @@
 package com.veryplace.common.internal.web;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.veryplace.common.FileTooLargeException;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
@@ -26,6 +27,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import tools.jackson.core.JacksonException;
@@ -49,6 +52,21 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(Exception.class)
     ResponseEntity<Object> handleUnexpected(Exception exception, WebRequest request) {
         return handleExceptionInternal(exception, null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR, request);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(
+            MaxUploadSizeExceededException exception, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+
+        return handleErrorResponseException(new FileTooLargeException(), headers, status, request);
+    }
+
+    /** The upload stopped before its end, for example because the connection broke. */
+    @ExceptionHandler(MultipartException.class)
+    ResponseEntity<Object> handleBrokenUpload(MultipartException exception, WebRequest request) {
+        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "The file did not arrive as a whole. Try again.");
+
+        return handleExceptionInternal(exception, problem, new HttpHeaders(), HttpStatus.BAD_REQUEST, request);
     }
 
     // Every error passes here, so no server error can show its internal details.

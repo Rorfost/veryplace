@@ -148,6 +148,16 @@ class ApiContractTests {
     }
 
     @Test
+    void contractSaysThatAnUploadNeedsAFile() throws Exception {
+        Map<String, Object> upload = JsonPath.read(contractFromCode(), "$.paths['/api/v1/files'].post");
+
+        assertThat(JsonPath.<Boolean>read(upload, "$.requestBody.required")).isTrue();
+        assertThat(JsonPath.<List<String>>read(upload, "$.requestBody.content['multipart/form-data'].schema.required"))
+                .containsExactly("file");
+        assertThat(JsonPath.<Map<String, Object>>read(upload, "$.responses")).containsKeys("400", "401", "413", "429");
+    }
+
+    @Test
     void contractShowsTheRealErrorFormat() throws Exception {
         var error = mvc.perform(post("/api/v1/auth/login")
                         .with(csrf())

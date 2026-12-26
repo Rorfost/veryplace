@@ -48,7 +48,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `email`, `storage` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has only its table. `common` has the errors, the security rules and the rate limits. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `email`, `storage` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` can take a new file, but cannot show or delete it yet. `common` has the errors, the security rules and the rate limits. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -442,7 +442,20 @@ We use ImageKit and can move to another service later, such as Cloudflare R2. Th
 - `save` tries again after a short problem, such as no answer. When it still fails, a part of the file can be there, so the module that called it must delete the key.
 - Save the key in the database first, then the file. After a crash, we still know the key and can delete the file. Deleting goes the other way: first the file, then the row.
 - Never keep a database transaction open while a file goes to the storage or comes back. It can take seconds.
-- The size limit is 20 MB for each file. The module `files` checks it.
+- The size limit is 20 MB for each file. Three places know it: `application.yaml`, `next.config.ts` (21 MB with the form around the file) and the table `files`.
+
+### Uploading a File
+
+`POST /api/v1/files` takes a form with one file:
+
+1. The server puts the file on its own disk for a moment and counts the size. A larger file gets 413 `FILE_TOO_LARGE`, and one that did not arrive as a whole gets 400.
+2. `UploadService` saves a row in `files` without `uploaded_at`. In the same transaction, it checks that the user stays below 500 MB in one day.
+3. The content goes to the storage. A web page gets 400 `WEB_PAGE_NOT_ALLOWED`, and nothing of it stays.
+4. The row gets its `uploaded_at`. Only now the owner can see the file.
+
+When the storage does not answer in step 3, the row stays without `uploaded_at`, because the content may still arrive later. Nobody sees such a row. A job that deletes the old ones is **Planned**.
+
+The website passes the upload on to the backend, so Next.js has its own limits for the size and the time of a request. They are in `next.config.ts`.
 
 ## Security
 
@@ -466,7 +479,7 @@ Almost all of this works today. Reporting a shared link and an admin who can blo
 | Other websites that read our API (CORS) | Not allowed |
 | Headers | No caching, no showing in frames, no guessing of file types |
 | Too many requests | Each module sets its own limits with `RateLimiter`. The numbers are in PostgreSQL, so all copies of the backend share them |
-| Large requests | JSON can have up to 1 MB |
+| Large requests | JSON can have up to 1 MB, and an upload 21 MB. Only the address for files reads an upload |
 | Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. Owners can change, turn off and delete their links, and see how often people opened them. Visitors can open links, with a limit for those who guess. With a key, links to websites that Google knows as dangerous are refused or stopped. There is no address yet to block something by hand |
 | Security history | Logins and changes such as a new password are saved for 90 days, for the owner of the account. No IP address and no wrong logins |
 | Scripts on our pages | Only our own scripts run, and pages load nothing from other websites (`frontend/src/proxy.ts`) |

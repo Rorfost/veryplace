@@ -65,6 +65,10 @@ class ApiContractConfiguration {
             new ErrorAnswer(400, "BAD_REQUEST", "We could not read the request. Check that it is valid JSON."),
             new ErrorAnswer(413, "REQUEST_TOO_LARGE", "This request is too large. Send less at once."));
 
+    /** For a form with a file. Its size has an own error, FILE_TOO_LARGE. */
+    private static final ErrorAnswer BROKEN_UPLOAD =
+            new ErrorAnswer(400, "BAD_REQUEST", "The file is missing, or it did not arrive as a whole. Try again.");
+
     /** No address of the contract has it yet, but the app can already get it. */
     private static final ErrorAnswer NOT_FOUND = new ErrorAnswer(404, "NOT_FOUND", "This address does not exist.");
 
@@ -140,6 +144,11 @@ class ApiContractConfiguration {
 
             if (needsLogin) {
                 operation.addExtension(LOGIN_NEEDED, true);
+            }
+
+            // springdoc writes that the form may be missing.
+            if (takesAFile(operation)) {
+                operation.getRequestBody().required(true);
             }
 
             // Without tags, springdoc uses the names of our Java classes.
@@ -222,7 +231,9 @@ class ApiContractConfiguration {
     private static List<ErrorAnswer> errorsOf(HttpMethod method, Operation operation) {
         var errors = new ArrayList<ErrorAnswer>();
 
-        if (operation.getRequestBody() != null) {
+        if (takesAFile(operation)) {
+            errors.add(BROKEN_UPLOAD);
+        } else if (operation.getRequestBody() != null) {
             errors.addAll(ERRORS_OF_A_BODY);
         }
 
@@ -247,6 +258,14 @@ class ApiContractConfiguration {
 
         // A wrong body and a wrong parameter can give the same error.
         return errors.stream().distinct().toList();
+    }
+
+    private static boolean takesAFile(Operation operation) {
+        return operation.getRequestBody() != null
+                && operation
+                        .getRequestBody()
+                        .getContent()
+                        .containsKey(org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE);
     }
 
     /** For example "?username=raj". It can be wrong, also when it may be left out. */
