@@ -43,6 +43,11 @@ const extras = [
         text: "For a poster, a card or a slide",
     },
     {
+        icon: itemIcons.file,
+        title: "Files",
+        text: "Up to 20 MB each, for you or to share",
+    },
+    {
         icon: itemIcons.secret,
         title: "Secrets",
         text: "They open once and are gone",

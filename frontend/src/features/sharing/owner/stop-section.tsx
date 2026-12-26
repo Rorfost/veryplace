@@ -9,6 +9,10 @@ import type { ApiError } from "@/lib/api-client";
 type StopSectionProps = {
     /** Such as "link". */
     kind: string;
+    /** When the page is about more than this item, the title must say what goes away. */
+    title?: string;
+    /** What the user still has after deleting it. */
+    whatStays?: string;
     isTurnedOff: boolean;
     turnOff: (turnedOff: boolean) => Promise<unknown>;
     deleteItem: () => Promise<unknown>;
@@ -17,6 +21,8 @@ type StopSectionProps = {
 /** Stops an item for now, or for good. */
 export function StopSection({
     kind,
+    title = "Turn off or delete",
+    whatStays = "",
     isTurnedOff,
     turnOff,
     deleteItem,
@@ -43,8 +49,8 @@ export function StopSection({
 
     return (
         <PageSection
-            title="Turn off or delete"
-            help={`When it is turned off, nobody can open the ${kind}, but everything stays here. Deleting is for good.`}
+            title={title}
+            help={`When it is turned off, nobody can open the ${kind}, but everything stays here. Deleting is for good. ${whatStays}`}
         >
             <div className="flex flex-col gap-5">
                 <FormError>{problem}</FormError>
@@ -65,7 +71,7 @@ export function StopSection({
                             </Button>
                         }
                         title={`Delete this ${kind} for good?`}
-                        description={`Nobody can open it anymore, and its numbers are gone too. You cannot undo this. To stop it only for some time, turn it off.`}
+                        description={`Nobody can open it anymore, and its numbers are gone too. You cannot undo this. To stop it only for some time, turn it off. ${whatStays}`}
                         confirmLabel={`Delete ${kind}`}
                         destructive
                         onConfirm={async () => void (await deleteItem())}

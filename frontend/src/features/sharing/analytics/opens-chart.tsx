@@ -1,15 +1,18 @@
 import { type PointerEvent, useState } from "react";
 import { cn } from "cn";
 import { countOf } from "@/lib/count-of";
+import { type Counted, countedTitles } from "../owner/item-state";
 import { type Bar, toBarName, toBars, toChartTop, toShortDay } from "./bars";
 import { MoreDetails } from "./more-details";
 import type { Analytics } from "./queries";
+
+type OpensChartProps = { numbers: Analytics; counted: Counted };
 
 /**
  * How often an item was opened, as one bar for each day. The big number is about all days, or about
  * the bar that the user points at. The arrow keys go from bar to bar.
  */
-export function OpensChart({ numbers }: { numbers: Analytics }) {
+export function OpensChart({ numbers, counted }: OpensChartProps) {
     const [chosen, setChosen] = useState<number | null>(null);
 
     const bars = toBars(numbers.days);
@@ -36,7 +39,7 @@ export function OpensChart({ numbers }: { numbers: Analytics }) {
         <div className="flex flex-col gap-5">
             <p className="flex flex-col">
                 <span className="font-display text-4xl font-bold tracking-tight tabular-nums">
-                    {countOf(chosenBar?.opens ?? numbers.opens, "open")}
+                    {countOf(chosenBar?.opens ?? numbers.opens, counted)}
                 </span>
                 <span className="text-muted-foreground">
                     {chosenBar ? toBarName(chosenBar) : `in the last ${period}`}
@@ -100,8 +103,8 @@ export function OpensChart({ numbers }: { numbers: Analytics }) {
                     {/* Only for the keyboard and screen readers. It knows the arrow keys, Home and End. */}
                     <input
                         type="range"
-                        aria-label={`Opens each ${areWeeks ? "week" : "day"}`}
-                        aria-valuetext={describe(bars[chosen ?? last])}
+                        aria-label={`${countedTitles[counted]} each ${areWeeks ? "week" : "day"}`}
+                        aria-valuetext={describe(bars[chosen ?? last], counted)}
                         min={0}
                         max={last}
                         value={chosen ?? last}
@@ -126,7 +129,10 @@ export function OpensChart({ numbers }: { numbers: Analytics }) {
             <MoreDetails title="Show as a table">
                 <OpensTable
                     bars={bars}
-                    firstColumn={areWeeks ? "Week" : "Day"}
+                    columns={[
+                        areWeeks ? "Week" : "Day",
+                        countedTitles[counted],
+                    ]}
                 />
             </MoreDetails>
         </div>
@@ -135,17 +141,17 @@ export function OpensChart({ numbers }: { numbers: Analytics }) {
 
 function OpensTable({
     bars,
-    firstColumn,
+    columns: [first, second],
 }: {
     bars: Bar[];
-    firstColumn: string;
+    columns: [first: string, second: string];
 }) {
     return (
         <table className="w-full max-w-sm tabular-nums">
             <thead>
                 <tr className="border-b text-left">
-                    <th className="py-2 font-semibold">{firstColumn}</th>
-                    <th className="py-2 text-right font-semibold">Opens</th>
+                    <th className="py-2 font-semibold">{first}</th>
+                    <th className="py-2 text-right font-semibold">{second}</th>
                 </tr>
             </thead>
             <tbody>
@@ -162,6 +168,6 @@ function OpensTable({
     );
 }
 
-function describe(bar: Bar) {
-    return `${toBarName(bar)}: ${countOf(bar.opens, "open")}`;
+function describe(bar: Bar, counted: Counted) {
+    return `${toBarName(bar)}: ${countOf(bar.opens, counted)}`;
 }

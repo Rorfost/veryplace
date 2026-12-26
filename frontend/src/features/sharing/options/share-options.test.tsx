@@ -69,6 +69,24 @@ test("each kind shows only the options that it supports", () => {
     expect(names()).toEqual([null, "end", null, "password", null]);
 });
 
+test("a file has a limit for downloads", () => {
+    show(
+        <ShareOptions
+            kind="file"
+            username="raj"
+            saved={{ name: null, hasPassword: false, openCount: 3 }}
+        />,
+    );
+
+    expect(names()).toEqual(["name", "end", "always", "password", null]);
+    expect(screen.getByLabelText("Download limit")).toBeVisible();
+    expect(
+        screen.getByText(
+            "Every download counts, also when the same person downloads it again. It already has 3 downloads.",
+        ),
+    ).toBeVisible();
+});
+
 test("somebody without an account cannot choose a name", () => {
     show(<ShareOptions kind="link" />);
 

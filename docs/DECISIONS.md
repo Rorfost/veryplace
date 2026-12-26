@@ -77,8 +77,9 @@ This file lists our important choices, in short form.
 | 63 | Harmful files | Accepted |
 | 64 | Space and traffic for files | Accepted |
 | 65 | How uploads work in the browser | Accepted |
+| 66 | Sharing on the page of a file | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 65 were made on 2026-12-26.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 66 were made on 2026-12-26.
 
 ## Accepted
 
@@ -688,12 +689,23 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **A new name:** The user can change every part of the name, also the ending. The page warns when the ending is gone, because the device then does not know how to open the file.
 - **Other options:** Start again in the middle after a broken connection (needs much more code, and 20 MB are quick to send again). A preview of pictures (every view would use our small traffic, see No. 64). A library for uploads (our queue is one small file).
 
+### 66. Sharing on the page of a file
+
+- **What:** The owner shares a file on its own page, with one button. End date, password, name and download limit are behind "Options". After that, the page shows the link, the QR code, the numbers and the options.
+- **Why on the page of the file:** One file has one link (No. 62), so a second list for shared files would only repeat the first one. The list of files says in every row who can get the file: "Only you can see it", "Shared, 3 of 10 downloads" or "Link turned off".
+- **Why the options are hidden at first:** Most people only want a link. The link has a long code that nobody can guess, so it is safe without any option.
+- **Downloads, not opens:** For files, the numbers and the limit are called downloads. Looking at the page of a file counts nothing, and only the button "Download file" does (No. 62).
+- **Deleting:** "Delete link" and "Delete file" are two different parts of the page, and each question says what stays.
+- **A program:** The user can press "Create link", and then reads why a program cannot have one (No. 63). The rule is only in the backend, so there is no second list of programs that could get old.
+- **A blocked link:** The owner sees why, and can still download and delete the file.
+- **Other options:** A dialog on top of the list (too small for the numbers and all options, and it has no own address). Choose the options during the upload (one more step for everybody, also for files that nobody shares).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 66. Short title
+### 67. Short title
 
 - **What:**
 - **Why:**

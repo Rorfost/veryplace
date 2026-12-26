@@ -11,6 +11,9 @@ import { withIds } from "@/lib/api-path";
 /** A file that is in VeryPlace. "File" is the name of the browser for one on the device. */
 export type SavedFile = ApiAnswer<"get", "/files/{fileId}">;
 
+/** The link to a file, with its rules and its number of downloads. */
+export type FileShare = NonNullable<SavedFile["share"]>;
+
 type Files = ApiAnswer<"get", "/files">;
 
 export type FileStorage = ApiAnswer<"get", "/file-storage">;

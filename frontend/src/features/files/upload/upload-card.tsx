@@ -60,7 +60,8 @@ export function UploadCard() {
                         )}
                     </p>
                     <p className="text-pretty text-muted-foreground">
-                        Up to 20 MB for each file. Only you can see them.
+                        Up to 20 MB for each file. Only you can see them until
+                        you share them.
                     </p>
                 </div>
 

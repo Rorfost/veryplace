@@ -2,6 +2,8 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
+import { LoginWatcher } from "@/features/account/session/login-watcher";
+import { asha } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { fillIn } from "@/test/fill-in";
 import { someFile } from "@/test/some-file";
@@ -24,7 +26,12 @@ const space = (enabled = true) => ({
 });
 
 async function openFile() {
-    render(<FileScreen fileId={someFile.id} />, { wrapper: QueryProvider });
+    render(
+        <LoginWatcher account={asha}>
+            <FileScreen fileId={someFile.id} />
+        </LoginWatcher>,
+        { wrapper: QueryProvider },
+    );
     await screen.findByRole("heading", { level: 1 });
 
     return userEvent.setup();

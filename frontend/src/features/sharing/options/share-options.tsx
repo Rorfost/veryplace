@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { countOf } from "@/lib/count-of";
+import type { Counted } from "../owner/item-state";
 import { NameInput } from "./name-input";
 import type {
     EndChoice,
@@ -57,7 +58,12 @@ export function ShareOptions({ kind, username, saved }: ShareOptionsProps) {
 
             <PasswordField kind={kind} hasPassword={saved?.hasPassword} />
 
-            {!isSecret && <OpenLimitField openCount={saved?.openCount} />}
+            {!isSecret && (
+                <OpenLimitField
+                    counted={kind === "file" ? "download" : "open"}
+                    count={saved?.openCount}
+                />
+            )}
         </FieldGroup>
     );
 }
@@ -65,11 +71,14 @@ export function ShareOptions({ kind, username, saved }: ShareOptionsProps) {
 type HiddenShareOptionsProps = ShareOptionsProps & {
     /** The button that sends the form. It stands next to "Options", and below them when they are open. */
     children: React.ReactNode;
+    /** For a page where all buttons are on the left. The button then always stands below "Options". */
+    isStacked?: boolean;
 };
 
 /** The options behind a button, because most people need none of them. */
 export function HiddenShareOptions({
     children,
+    isStacked = false,
     ...options
 }: HiddenShareOptionsProps) {
     const { errors } = useFormContext<ShareOptionsValues>().formState;
@@ -109,7 +118,9 @@ export function HiddenShareOptions({
                 <ShareOptions {...options} />
             </div>
 
-            <div className="col-start-2">{children}</div>
+            <div className={isStacked ? "col-span-full" : "col-start-2"}>
+                {children}
+            </div>
         </div>
     );
 }
@@ -215,6 +226,7 @@ const passwordHelp: Record<ShareKind, string> = {
     link: "It protects only the short link. After opening it, people know the long address.",
     text: "People need it to see the text.",
     secret: "People need it together with the link. Do not send both in the same message.",
+    file: "Without it, people cannot download the file or see its name.",
 };
 
 function PasswordField({ kind, hasPassword }: PasswordFieldProps) {
@@ -266,13 +278,21 @@ function PasswordField({ kind, hasPassword }: PasswordFieldProps) {
     );
 }
 
-function OpenLimitField({ openCount = 0 }: { openCount?: number }) {
+type OpenLimitFieldProps = {
+    counted: Counted;
+    /** How many there are already. */
+    count?: number;
+};
+
+function OpenLimitField({ counted, count = 0 }: OpenLimitFieldProps) {
     const { register, formState } = useFormContext<ShareOptionsValues>();
     const error = formState.errors.maxOpens;
 
     return (
         <Field invalid={error !== undefined}>
-            <FieldLabel>Open limit</FieldLabel>
+            <FieldLabel>
+                {counted === "open" ? "Open limit" : "Download limit"}
+            </FieldLabel>
             <Input
                 inputMode="numeric"
                 autoComplete="off"
@@ -282,9 +302,9 @@ function OpenLimitField({ openCount = 0 }: { openCount?: number }) {
             />
             <FieldError>{error?.message}</FieldError>
             <FieldDescription>
-                Every open counts, also when the same person opens it again.
-                {openCount > 0 &&
-                    ` It already has ${countOf(openCount, "open")}.`}
+                Every {counted} counts, also when the same person {counted}s it
+                again.
+                {count > 0 && ` It already has ${countOf(count, counted)}.`}
             </FieldDescription>
         </Field>
     );

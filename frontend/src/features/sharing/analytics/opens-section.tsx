@@ -5,7 +5,12 @@ import { PageSection } from "@/components/page-section";
 import { ChoiceGroup } from "@/components/ui/choice-group";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { countOf } from "@/lib/count-of";
-import { describeOpens, type SharedItem } from "../owner/item-state";
+import {
+    type Counted,
+    countedTitles,
+    describeOpens,
+    type SharedItem,
+} from "../owner/item-state";
 import { MoreDetails } from "./more-details";
 import { OpensChart } from "./opens-chart";
 import { type Analytics, type AnalyticsPath, useAnalytics } from "./queries";
@@ -28,22 +33,27 @@ type OpensSectionProps = {
     /** Where the item is in the cache, so its numbers go away together with it. */
     itemKey: string[];
     path: AnalyticsPath;
+    counted?: Counted;
 };
 
 /** How often, from where and with which devices people opened an item. */
-export function OpensSection({ kind, item, itemKey, path }: OpensSectionProps) {
+export function OpensSection({
+    kind,
+    counted = "open",
+    ...opens
+}: OpensSectionProps) {
     return (
         <PageSection
-            title="Opens"
-            help={`How often people opened this ${kind}. We count opens, and save nothing about who the people are.`}
+            title={countedTitles[counted]}
+            help={`How often people ${counted}ed this ${kind}. We count ${counted}s, and save nothing about who the people are.`}
         >
-            {item.openCount === 0 ? (
+            {opens.item.openCount === 0 ? (
                 <p className="max-w-prose text-lg text-pretty text-muted-foreground">
-                    Nobody opened this {kind} yet. When people do, you will see
-                    here when they came and from where.
+                    Nobody {counted}ed this {kind} yet. When people do, you will
+                    see here when they came and from where.
                 </p>
             ) : (
-                <Opens item={item} itemKey={itemKey} path={path} />
+                <Opens {...opens} counted={counted} />
             )}
         </PageSection>
     );
@@ -53,7 +63,8 @@ function Opens({
     item,
     itemKey,
     path,
-}: Pick<OpensSectionProps, "item" | "itemKey" | "path">) {
+    counted,
+}: Omit<Required<OpensSectionProps>, "kind">) {
     const [period, setPeriod] = useState<Period>("30");
     const { data, error, isFetching, isPlaceholderData, refetch } =
         useAnalytics(path, itemKey, period);
@@ -78,10 +89,10 @@ function Opens({
                 >
                     {data.opens === 0 ? (
                         <p className="text-lg text-muted-foreground">
-                            Nobody opened it in this time.
+                            Nobody {counted}ed it in this time.
                         </p>
                     ) : (
-                        <Numbers numbers={data} />
+                        <Numbers numbers={data} counted={counted} />
                     )}
                 </div>
             ) : error ? (
@@ -100,16 +111,22 @@ function Opens({
             <div>
                 <p className="text-muted-foreground tabular-nums">
                     {item.maxOpens === null
-                        ? `${countOf(item.openCount, "open")} since the start`
-                        : `${describeOpens(item)} are used`}
+                        ? `${countOf(item.openCount, counted)} since the start`
+                        : `${describeOpens(item, counted)} are used`}
                 </p>
 
                 <MoreDetails title="How we count">
                     <ul className="flex max-w-prose list-disc flex-col gap-1.5 pl-5 text-muted-foreground">
                         <li>
-                            Somebody who opens it three times counts as three
-                            opens.
+                            Somebody who {counted}s it three times counts as
+                            three {counted}s.
                         </li>
+                        {counted === "download" && (
+                            <li>
+                                Only a click on “Download file” counts. Opening
+                                the link does not.
+                            </li>
+                        )}
                         <li>The previews in chat apps do not count.</li>
                         <li>
                             Most apps do not say where a click came from. This
@@ -123,10 +140,20 @@ function Opens({
     );
 }
 
-function Numbers({ numbers }: { numbers: Analytics }) {
+function Numbers({
+    numbers,
+    counted,
+}: {
+    numbers: Analytics;
+    counted: Counted;
+}) {
     return (
         <>
-            <OpensChart key={numbers.days.length} numbers={numbers} />
+            <OpensChart
+                key={numbers.days.length}
+                numbers={numbers}
+                counted={counted}
+            />
 
             <div className="flex flex-col gap-8 @xl:flex-row @xl:gap-10">
                 <Shares

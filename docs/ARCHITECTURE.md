@@ -343,13 +343,13 @@ Today `app/` has `(public)` with the home page, `/share` and shared links, `(aut
 
 ### Pages for links, texts and secrets
 
-The code is in `features/sharing`. Links, texts and secrets each have their own folder, and they share these parts:
+The code is in `features/sharing`. Links, texts and secrets each have their own folder, and they share these parts. The page of a file uses them too:
 
 | Folder | What is inside |
 |---|---|
 | `options/` | the form fields for name, end date, password and limit |
-| `owner/` | what all three need: a row in a list, the message why something does not work, and the part to turn off or delete |
-| `analytics/` | the chart and the numbers of a link or a text |
+| `owner/` | what all of them need: a row in a list, the message why something does not work, and the part to turn off or delete |
+| `analytics/` | the chart and the numbers of a link, a text or a file |
 | `qr-code/` | the dialog with the QR code |
 | `visitor/` | what other people see when they open something |
 | `guests/` | sharing without an account, see the next part |
@@ -375,6 +375,12 @@ The code is in `features/files`. `/files` shows the list, and `/files/{id}` is t
 - **When the answer gets lost, the queue asks if the login has ended.** The server refuses a large file before it has all of it, and then the browser shows only a broken connection.
 - **The browser asks before the user closes the tab** during an upload.
 - **A download is a normal link** to the backend, so the browser shows its own progress. `DownloadLink` is the shared part for it.
+
+The folder `share/` has everything about the link to a file. `FileSharing` shows a form for a private file, and the link, its numbers and its options for a shared one.
+
+- **The backend answers only with the link** after a change, and `share/mutations.ts` puts it into the saved file. So the page never loses the name or the size.
+- **Files count downloads, not opens.** The shared parts get `counted="download"` and then use this word everywhere.
+- **The focus moves on.** After "Create link" it is on "Copy link". After "Delete link" it is on the title "Share".
 
 ### Pages for sharing without an account
 

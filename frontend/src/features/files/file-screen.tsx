@@ -17,6 +17,7 @@ import { FilesOff } from "./files-off";
 import { useDeleteFile } from "./mutations";
 import { type SavedFile, useFile, useFileStorage } from "./queries";
 import { RenameFileForm } from "./rename-file-form";
+import { FileSharing } from "./share/file-sharing";
 
 /** Everything about one file of the user. */
 export function FileScreen({ fileId }: { fileId: string }) {
@@ -81,19 +82,23 @@ function FileDetails({ file, now }: FileDetailsProps) {
                 )}
             </div>
 
+            <FileSharing file={file} />
+
             <PageSection
-                title="Name"
+                title="Rename"
                 help="The file gets this name when somebody downloads it."
             >
                 <RenameFileForm file={file} />
             </PageSection>
 
-            <DeleteSection fileId={file.id} />
+            <DeleteSection fileId={file.id} isShared={file.share !== null} />
         </div>
     );
 }
 
-function DeleteSection({ fileId }: { fileId: string }) {
+type DeleteSectionProps = { fileId: string; isShared: boolean };
+
+function DeleteSection({ fileId, isShared }: DeleteSectionProps) {
     const router = useRouter();
     const remove = useDeleteFile(fileId);
 
@@ -116,7 +121,7 @@ function DeleteSection({ fileId }: { fileId: string }) {
                     </Button>
                 }
                 title="Delete this file?"
-                description="Nobody can open it anymore. If you still need it, download it first."
+                description={`Nobody can open it anymore${isShared ? ", also not with its link" : ""}. If you still need it, download it first.`}
                 confirmLabel="Delete file"
                 destructive
                 onConfirm={deleteFile}

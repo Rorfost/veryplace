@@ -1,12 +1,13 @@
 import { GoogleAdvisory } from "@/components/google-advisory";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { toLongDate } from "@/lib/long-date";
-import type { SharedItem } from "./item-state";
+import type { Counted, SharedItem } from "./item-state";
 
 type ItemNoticeProps = {
     item: SharedItem;
     /** Such as "link". */
     kind: string;
+    counted?: Counted;
 };
 
 const blockReasons = {
@@ -16,7 +17,7 @@ const blockReasons = {
 };
 
 /** Says why nobody can open an item, and what the owner can do now. Shows nothing when it works. */
-export function ItemNotice({ item, kind }: ItemNoticeProps) {
+export function ItemNotice({ item, kind, counted = "open" }: ItemNoticeProps) {
     switch (item.status) {
         case "ACTIVE":
             return null;
@@ -78,8 +79,8 @@ export function ItemNotice({ item, kind }: ItemNoticeProps) {
                 <Alert variant="warning">
                     <AlertTitle>This {kind} is used up</AlertTitle>
                     <AlertDescription>
-                        People opened it as often as you allowed. Raise the open
-                        limit below, and they can open it again.
+                        People {counted}ed it as often as you allowed. Raise the{" "}
+                        {counted} limit below, and they can {counted} it again.
                     </AlertDescription>
                 </Alert>
             );

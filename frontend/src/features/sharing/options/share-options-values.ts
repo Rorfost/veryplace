@@ -3,7 +3,7 @@ import { newPasswordSchema } from "@/features/account/schemas";
 import { toLocalInput } from "@/lib/local-input";
 
 /** What people share. Each kind supports other options. */
-export type ShareKind = "link" | "text" | "secret";
+export type ShareKind = "link" | "text" | "secret" | "file";
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;

@@ -180,3 +180,29 @@ test("can try again when the numbers do not load", async () => {
 
     expect(await screen.findByText("12 opens")).toBeVisible();
 });
+
+test("a file has downloads, and explains what counts", async () => {
+    fakeBackend(answer(thirtyDays));
+    render(
+        <OpensSection
+            kind="file"
+            counted="download"
+            item={{ ...someLink, openCount: 12, maxOpens: 20 }}
+            itemKey={["files", "one", "1"]}
+            path="/files/{fileId}/analytics"
+        />,
+        { wrapper: QueryProvider },
+    );
+
+    expect(screen.getByRole("heading", { name: "Downloads" })).toBeVisible();
+    expect(await screen.findByText("12 downloads")).toBeVisible();
+    expect(screen.getByText("12 of 20 downloads are used")).toBeVisible();
+    expect(
+        screen.getByRole("slider", { name: "Downloads each day" }),
+    ).toHaveAttribute("aria-valuetext", "Friday 30 January: 7 downloads");
+    expect(
+        screen.getByText(/^Only a click on “Download file” counts/),
+    ).toBeInTheDocument();
+    // Nothing on the page still speaks about opens.
+    expect(screen.queryByText(/\bopens\b/)).not.toBeInTheDocument();
+});

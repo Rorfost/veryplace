@@ -10,6 +10,7 @@ import { toDayName } from "@/lib/day-name";
 import { fileSize } from "@/lib/file-size";
 import { contentAddress } from "./file-address";
 import { type FileStorage, useFiles } from "./queries";
+import { describeShare } from "./share/describe-share";
 
 type FileListProps = {
     canDownload: boolean;
@@ -39,20 +40,20 @@ export function FileList({ canDownload, storage }: FileListProps) {
 
     if (items.length === 0) {
         return (
-            <NoItemsYet text="Keep your files here, and get them back on every device where you log in." />
+            <NoItemsYet text="Keep your files here, get them back on every device, and share them with a link." />
         );
     }
 
     return (
         <>
             <ul>
-                {items.map(({ id, name, sizeBytes, createdAt }) => (
+                {items.map(({ id, name, sizeBytes, createdAt, share }) => (
                     <ItemRow
                         key={id}
                         icon={itemIcons.file}
                         href={`/files/${id}`}
                         title={name}
-                        details="Only you can see it"
+                        details={describeShare(share)}
                         side={[
                             fileSize(sizeBytes),
                             toDayName(createdAt, files.dataUpdatedAt),
