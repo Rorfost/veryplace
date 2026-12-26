@@ -71,8 +71,9 @@ This file lists our important choices, in short form.
 | 57 | Check links with Google Web Risk | Accepted. Off until we have a key |
 | 58 | Share without an account | Accepted. Off on the real site until it is safe |
 | 59 | How the trash works | Accepted |
+| 60 | One module for all stored files | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 59 were made on 2026-12-26.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 60 were made on 2026-12-26.
 
 ## Accepted
 
@@ -620,12 +621,22 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **How:** Each table has the time of the deletion, and every module looks after its own items. See [Trash](ARCHITECTURE.md#trash-planned).
 - **Other options:** One table for all deleted things (we would have to copy each item there and back, and a mistake could lose it). Links stay off after a restore (safer for someone who deleted the item because of the link, but then a deletion by mistake breaks every link that people already have). Keep the row until day 60 (more private data for longer, and no use for the user).
 
+### 60. One module for all stored files
+
+- **What:** A module `storage` saves, opens and deletes files for every other module. Uploads and downloads both go through our own backend. Nobody ever sees an address of the storage service.
+- **Why its own module:** Shared files, profile photos and pictures in feedback all need it. If the code were a part of `files`, `account` would have to use `files`, and `files` also needs `account`. That would be a circle.
+- **Why uploads go through us:** We check the size and the type of a file before anybody keeps it. We know at once if the file arrived.
+- **Why downloads go through us too:** Every file keeps its right name. A straight link to ImageKit gives some files a wrong one (No. 6). A deleted or turned off file stops at once, because there is no second link that still works. The browser needs no other address, and nothing changes there when we change the service.
+- **How:** Without a storage service, files are switched off, like the login with Google without its keys. Tests do not need a real service.
+- **The price:** Each upload and each download uses the traffic of our own server. The free plan of ImageKit stops at 20 GB in one month, so it stays small. When it is too much, a service like R2 can give the files straight to the browser with the right name.
+- **Other options:** Links that go straight to the storage service (less traffic for us, but the wrong names above, and a link still works for some minutes after the file is deleted). Upload straight from the browser (files without an owner when the browser stops halfway). Storage code inside `files` (one module less, but the circle above).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 60. Short title
+### 61. Short title
 
 - **What:**
 - **Why:**

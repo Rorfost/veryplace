@@ -36,7 +36,7 @@ flowchart LR
 backend/src/main/java/com/veryplace/
 ├── account/         sign-up, login, profile, settings
 ├── sharing/         short links, text, secrets, access rules
-├── files/           uploads and file storage
+├── files/           uploads, and the list of files of a user
 ├── notes/
 ├── tasks/
 ├── bookmarks/
@@ -44,10 +44,11 @@ backend/src/main/java/com/veryplace/
 ├── feedback/        feedback, bugs, content reports
 ├── notification/    reminders and other messages to users
 ├── email/           sends emails for every module
+├── storage/         keeps the content of files for every module
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `email` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `common` has the errors, the security rules and the rate limits. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `email`, `storage` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `common` has the errors, the security rules and the rate limits. `storage` has only its interface: no storage service is connected yet, so it refuses everything. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -60,7 +61,7 @@ notes/
     └── persistence/      entities and repositories
 ```
 
-A module that uses an outside service, such as `email`, also has `internal/provider/`. All code for that service stays there.
+A module that uses an outside service, such as `email` or `storage`, also has `internal/provider/`. All code for that service stays there.
 
 A module with several features, such as `account`, has one folder for each feature instead of `web/` and `service/`:
 
@@ -106,7 +107,7 @@ Spring Modulith is a tool that checks the borders between modules. `ModuleBorder
 - A module may use another module only through its public service.
 - Each module owns its tables. No other module may read them directly.
 - Two modules must not depend on each other in a circle.
-- Almost every module uses `account`, so `account` must not use them back. It may use only shared basics, such as errors and sending email. The code that sends email must not know about accounts: it gets an address and a message.
+- Almost every module uses `account`, so `account` must not use them back. It may use only shared basics, such as errors, sending email and storing files. These must not know about accounts: `email` gets an address and a message, and `storage` gets a key and a file.
 - When other modules only need to react to a change, publish an event. For example: an account is removed for good, and each module removes its own data.
 - A deleted account stays for 30 days, and `AccountService` does not find it. Ask this service for the owner before you show something to other people, such as a shared link. Then the link stops at once, and works again when the owner restores the account.
 - Put only IDs in an event, never emails or private content. Events are saved in the `event_publication` table until they are handled. A failed event stays there. Automatic retry is **Planned**.
@@ -420,16 +421,27 @@ When a page cannot open, the user sees a `Message` in its place:
 
 When the user opens another page, Next.js hides the old one and keeps it, so going back is fast. What the user typed also stays there. A page or form that must start again, such as the login or a form with a password, is inside `FreshVisit`.
 
-## File Storage (Planned)
+## File Storage
 
-We start with ImageKit and plan to move to Cloudflare R2. To make this easy:
+The module `storage` keeps the content of files. Every other module uses it only through the interface `FileStorage`:
 
-- All file code uses one storage interface with three actions: upload, get a temporary download link, and delete.
-- ImageKit code stays in one place. R2 will be a second version of the same interface.
-- The database stores our own file key and the storage name, never an ImageKit link.
-- Users see only VeryPlace links.
-- Every file is private. People can open it only with a link that works for a short time.
-- The size limit is 20 MB for each file.
+| Method | What it does |
+|---|---|
+| `isOn` | says if a storage service is connected. Without one, all other methods refuse |
+| `save` | saves a file under our own random key (`FileKey`) |
+| `open` | gives back the content exactly as it was saved |
+| `delete` | deletes the file. A file that is already gone is fine |
+
+**No storage service is connected yet**, so files cannot be used. We start with ImageKit (**Planned**) and can move to another service later, such as Cloudflare R2. To make this easy:
+
+- The code for one service is one class in `storage/internal/provider/`. Another service is another class with the same interface.
+- The database stores our own file key and the storage name, never an address of the service.
+- `storage` does not know who owns a file. The module that uses it checks the owner, or the rules of a shared link, before it opens a file.
+- Uploads and downloads go through our backend (No. 60 in [DECISIONS.md](DECISIONS.md)). An address of the storage service never leaves it, also not in an error.
+- A file goes through in small parts. It never sits in our memory as a whole.
+- Save the key in the database first, then the file. After a crash, we still know the key and can delete the file. Deleting goes the other way: first the file, then the row.
+- Never keep a database transaction open while a file goes to the storage or comes back. It can take seconds.
+- The size limit is 20 MB for each file. The module `files` checks it.
 
 ## Security
 
@@ -467,7 +479,7 @@ Almost all of this works today. Reporting a shared link and an admin who can blo
 | Many more users | Run more copies of the backend. It keeps no user data on the server itself |
 | Heavy background jobs | Run the jobs on their own server, with the same code |
 | Mobile app or browser extension | Use the same API. `/api/v1` keeps old versions working |
-| New storage service | Write one new version of the storage interface |
+| New storage service | Write one new class for the interface `FileStorage`, and copy the files |
 | One module is too heavy | Move that module to its own service |
 
 ## Docker and Automatic Checks
