@@ -221,6 +221,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `/api/v1/texts`, `/api/v1/texts/{textId}` and `/api/v1/texts/{textId}/analytics` | the same for shared texts. The list has only the first 200 characters of each text |
 | `GET /api/v1/links/{linkId}/qr-code?format=SVG` and `GET /api/v1/texts/{textId}/qr-code?format=SVG` | a picture that opens the link when somebody scans it, as SVG or PNG |
 | `/api/v1/files` and `/api/v1/files/{fileId}` | the files of that user. See [Downloading and Deleting a File](#downloading-and-deleting-a-file) |
+| `/api/v1/file-storage` | how much space the files of that user need, and if files are on |
 | `/api/v1/files/{fileId}/share` | the link to a file. `POST` makes it, `PATCH` changes its rules, and `DELETE` deletes it, so the file is private again. The file itself shows the link in `share` |
 | `/api/v1/files/{fileId}/analytics` and `/qr-code` | the same as for links |
 | `/api/v1/secrets` and `/api/v1/secrets/{secretId}` | the secrets of that user. `POST` saves a locked secret, `GET` says if and when somebody opened it, and `DELETE` deletes it for good. No answer has the content |
@@ -459,11 +460,11 @@ We use ImageKit and can move to another service later, such as Cloudflare R2. Th
 
 1. The server puts the file on its own disk for a moment and counts the size. A larger file gets 413 `FILE_TOO_LARGE`, and one that did not arrive as a whole gets 400.
 2. When a virus scanner is connected, it checks the file. A virus gets 400 `HARMFUL_FILE`. When the scanner does not answer, the user gets the general error, and nothing is saved.
-3. `UploadService` saves a row in `files` without `uploaded_at`. In the same transaction, it checks that the user stays below 500 MB in one day.
+3. `UploadService` saves a row in `files` without `uploaded_at`. In the same transaction, it checks that the user stays below 500 MB in one day, and that the whole app has space left (409 `STORAGE_FULL`). One lock lets only one upload do this at a time, so uploads at the same moment cannot pass a limit together.
 4. The content goes to the storage. A web page gets 400 `WEB_PAGE_NOT_ALLOWED`, and nothing of it stays.
 5. The row gets its `uploaded_at`. Only now the owner can see the file.
 
-When the storage does not answer in step 4, the row stays without `uploaded_at`, because the content may still arrive later. Nobody sees such a row. A job that deletes the old ones is **Planned**.
+When the storage does not answer in step 4, the row stays without `uploaded_at`, because the content may still arrive later. Nobody sees such a row. After 10 minutes, it does not count as used space anymore. A job that deletes the old ones is **Planned**.
 
 ### Downloading and Deleting a File
 
@@ -478,6 +479,17 @@ When the storage does not answer in step 4, the row stays without `uploaded_at`,
 - The file of another user, a file in the trash and a file that never arrived all get the same 404 `FILE_NOT_FOUND`. `FileEntity` has this rule in one place, so no search can forget it.
 - The content goes from the storage to the visitor in small parts. When it breaks in the middle, the connection ends with an error, so half of a file never looks like the whole file.
 - The browser always saves a file and never shows it (`Content-Disposition: attachment`). So a file can never run as a page of VeryPlace.
+
+### Limits for Space and Traffic
+
+Our storage service allows only some space, and some traffic in one month (No. 64 in [DECISIONS.md](DECISIONS.md)):
+
+- **Space** is the sum of `files.size_bytes`, also for files in the trash. There is no second counter that could be wrong.
+- **Traffic** is in `file_traffic`: one row for each day and user, and one more for the visitors of this user. `FileDownloads` is the only way to the content of a file. It checks the limits first, and counts the size when the download starts. Rows older than 30 days go away.
+- Too much traffic gets 429 `DOWNLOAD_LIMIT_REACHED`. A visitor gets it before the open of the link counts.
+- `GET /api/v1/file-storage` tells the website how much space the user has in use, and if files are on.
+- `UsageWarnings` looks once an hour and warns the team at 80% and 95%, also about the size of the database.
+- The numbers are settings, `veryplace.usage` in `application.yaml`. See "Watch the Free Plans" in [SETUP.md](SETUP.md).
 
 ### Sharing a File
 
@@ -520,6 +532,7 @@ Almost all of this works today. Reporting a shared link and an admin who can blo
 | Headers | No caching, no showing in frames, no guessing of file types, and no use of our files on other websites |
 | Files | The browser saves a file and never shows it. Programs cannot be shared. A virus scanner can check every new file, but is off until we have a larger server |
 | Too many requests | Each module sets its own limits with `RateLimiter`. The numbers are in PostgreSQL, so all copies of the backend share them |
+| Space and traffic for files | One user can upload 500 MB and download 2 GB of their own files in one day. Visitors can download 1 GB in one day from the files of one user. The whole app stops before the plan of the storage service ends |
 | Large requests | JSON can have up to 1 MB, and an upload 21 MB. Only the address for files reads an upload |
 | Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. Owners can change, turn off and delete their links, and see how often people opened them. Visitors can open links, with a limit for those who guess. With a key, links to websites that Google knows as dangerous are refused or stopped. There is no address yet to block something by hand |
 | Security history | Logins and changes such as a new password are saved for 90 days, for the owner of the account. No IP address and no wrong logins |
@@ -534,6 +547,7 @@ Almost all of this works today. Reporting a shared link and an admin who can blo
 | Many more users | Run more copies of the backend. It keeps no user data on the server itself |
 | Heavy background jobs | Run the jobs on their own server, with the same code |
 | Mobile app or browser extension | Use the same API. `/api/v1` keeps old versions working |
+| More files than the free plan allows | Choose a larger plan and change `MAX_FILE_STORAGE` and `MAX_FILE_TRAFFIC` |
 | New storage service | Write one new class for the interface `FileStorage`, and copy the files |
 | One module is too heavy | Move that module to its own service |
 

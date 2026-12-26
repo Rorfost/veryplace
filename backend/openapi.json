@@ -1370,6 +1370,31 @@
                 "summary": "Get the first CSRF token"
             }
         },
+        "/api/v1/file-storage": {
+            "get": {
+                "description": "Also says if files are on. Files in the trash still use space.",
+                "operationId": "showMyFileStorage",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FileStorageResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show how much space my files use"
+            }
+        },
         "/api/v1/files": {
             "get": {
                 "description": "The newest is first. Files in the trash are not in the list.",
@@ -1498,6 +1523,32 @@
                             }
                         },
                         "description": "FILES_OFF: Files do not work at the moment. Try again later.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this."
+                    },
+                    "409": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "STORAGE_FULL",
+                                                        "YOUR_STORAGE_FULL"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "STORAGE_FULL: VeryPlace has no space for new files right now. All files that you already have are safe. Try again in a few days.\nYOUR_STORAGE_FULL: Your space for files is full. Files in the trash still use space."
                     },
                     "413": {
                         "$ref": "#/components/responses/FILE_TOO_LARGE"
@@ -1830,7 +1881,39 @@
                         "$ref": "#/components/responses/FILE_NOT_FOUND"
                     },
                     "429": {
-                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "DOWNLOAD_LIMIT_REACHED",
+                                                        "TOO_MANY_REQUESTS"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "DOWNLOAD_LIMIT_REACHED: There were too many downloads today. Try again tomorrow.\nTOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.",
+                        "headers": {
+                            "Retry-After": {
+                                "description": "How many seconds to wait.",
+                                "schema": {
+                                    "type": "integer",
+                                    "format": "int32"
+                                }
+                            }
+                        }
                     },
                     "500": {
                         "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
@@ -3514,7 +3597,39 @@
                         "description": "DOWNLOAD_ENDED: This download does not work any more. Open the shared link again.\nSHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one."
                     },
                     "429": {
-                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "DOWNLOAD_LIMIT_REACHED",
+                                                        "TOO_MANY_REQUESTS"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "DOWNLOAD_LIMIT_REACHED: There were too many downloads today. Try again tomorrow.\nTOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.",
+                        "headers": {
+                            "Retry-After": {
+                                "description": "How many seconds to wait.",
+                                "schema": {
+                                    "type": "integer",
+                                    "format": "int32"
+                                }
+                            }
+                        }
                     },
                     "500": {
                         "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
@@ -3596,7 +3711,7 @@
         },
         "/api/v1/shared-items/{code}/opens": {
             "post": {
-                "description": "Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, and file for a file. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.",
+                "description": "Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, and file for a file. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait. A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.",
                 "operationId": "openWithCode",
                 "parameters": [
                     {
@@ -3809,7 +3924,7 @@
         },
         "/api/v1/shared-items/{username}/{name}/opens": {
             "post": {
-                "description": "Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, and file for a file. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.",
+                "description": "Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, and file for a file. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait. A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.",
                 "operationId": "openWithName",
                 "parameters": [
                     {
@@ -5386,6 +5501,36 @@
                     "url"
                 ]
             },
+            "FileStorageResponse": {
+                "type": "object",
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "maxBytes": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64",
+                        "description": "Empty when this user has no limit."
+                    },
+                    "trashBytes": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "usedBytes": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "enabled",
+                    "maxBytes",
+                    "trashBytes",
+                    "usedBytes"
+                ]
+            },
             "FilesResponse": {
                 "type": "object",
                 "properties": {
@@ -5765,6 +5910,7 @@
                             "ACCOUNT_DELETED",
                             "BAD_REQUEST",
                             "DOWNLOAD_ENDED",
+                            "DOWNLOAD_LIMIT_REACHED",
                             "EMAIL_CHANGED_RECENTLY",
                             "EMAIL_NOT_CONFIRMED",
                             "EMAIL_USED",
@@ -5813,6 +5959,7 @@
                             "SHARED_ITEM_USED_UP",
                             "SHARE_NAME_TAKEN",
                             "SHARE_PASSWORD_NEEDED",
+                            "STORAGE_FULL",
                             "TOO_MANY_REQUESTS",
                             "UNAUTHORIZED",
                             "UPLOAD_LIMIT_REACHED",
@@ -5825,7 +5972,8 @@
                             "WRONG_LOGIN",
                             "WRONG_PASSWORD",
                             "WRONG_SHARE_PASSWORD",
-                            "WRONG_USERNAME"
+                            "WRONG_USERNAME",
+                            "YOUR_STORAGE_FULL"
                         ]
                     },
                     "detail": {

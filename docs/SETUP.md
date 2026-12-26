@@ -192,6 +192,26 @@ CLAMAV_PORT=3310
 
 ClamAV has no password, so keep its port inside your own network. When it is on but does not answer, nobody can upload files.
 
+## Watch the Free Plans
+
+The free plans of our services have limits for the whole app. The backend counts what we use, stops before a limit, and warns the team:
+
+| What | Free plan | Our limit | At our limit |
+|---|---|---|---|
+| Space for files | 3 GB at ImageKit | `MAX_FILE_STORAGE=2800MB` | Nobody can upload a new file. All other files still work |
+| Uploads and downloads in 30 days | 20 GB at ImageKit | `MAX_FILE_TRAFFIC=19000MB` | From 90%, visitors cannot download shared files. Owners still get their own files |
+| Database | 1 GB | `MAX_DATABASE_SIZE=950MB` | We only warn, because the service itself refuses more |
+
+With `TEAM_EMAIL`, the team gets an email at 80% and at 95%, at most one a day for each. Without it, the warning is only in the logs of the backend. The backend looks once an hour.
+
+After a warning:
+
+1. Look at the numbers at the service itself. They can be a little higher, for example because of files that we did not put there.
+2. Make space or choose a larger plan. Files in the trash still use space.
+3. After a change of the plan, change the setting, and restart the backend.
+
+To give each user a limit, set `MAX_FILE_STORAGE_PER_USER`, such as `1GB`. Nobody loses a file. People who have more already can only not upload more.
+
 ## Run Everything in Docker
 
 Use this to test the app in a way that is close to production:

@@ -75,8 +75,9 @@ This file lists our important choices, in short form.
 | 61 | What people can upload | Accepted |
 | 62 | How people share a file | Accepted |
 | 63 | Harmful files | Accepted |
+| 64 | Space and traffic for files | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 61 were made on 2026-12-26.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 64 were made on 2026-12-26.
 
 ## Accepted
 
@@ -663,12 +664,24 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **What stays possible:** A program inside a ZIP file, and a harmful document. Only the scanner can find these. Files from before we turn it on are not checked.
 - **Other options:** No programs at all (people could not keep their own installers). A service such as VirusTotal (its free version is not for products, and files would go to another company). A separate address for downloads, as Google has (safer when a browser shows files, but ours only saves them).
 
+### 64. Space and traffic for files
+
+- **What:** The app counts how much space and traffic all files need, and stops a little before the free plan of the storage service ends. The team gets a warning at 80% and at 95%.
+- **Why:** The free plan has 3 GB of space and 20 GB of traffic in one month, for all users together. When we pass it, the service can stop everything, and then nobody gets their own files anymore.
+- **Space:** Nobody can upload when 2.8 GB are used. The user reads that VeryPlace has no space right now and that the other files are safe. Files in the trash count, because they still use space.
+- **For one user:** There is no limit for the space of one user. The setting `MAX_FILE_STORAGE_PER_USER` turns one on. 500 MB for uploads in one day stay.
+- **Traffic:** Visitors can download 1 GB in one day from all files of one user, so one popular file cannot use up everything. Owners can download 2 GB of their own files in one day. At 90% of the traffic of the last 30 days, visitors must wait, and owners still get their files.
+- **What visitors notice:** When a file cannot be downloaded right now, they read it before the open counts. So nobody loses one of the opens.
+- **Database:** We only warn, because the database service itself refuses more than its plan allows.
+- **How we count:** Space comes from the list of files itself. For traffic, we add the size of the file when a download starts, also when it stops in the middle. So we count a little too much and never too little.
+- **Other options:** Ask the storage service for its numbers (they come late, and it does not know our users). A limit for each user from the start (users would meet it before the app needs it). No limit for visitors (one shared video could close the files of everybody).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 64. Short title
+### 65. Short title
 
 - **What:**
 - **Why:**

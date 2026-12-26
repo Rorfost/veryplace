@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.unit.DataSize;
 
 /** The files that a user already has. A new file goes through {@link UploadService}. */
 @Service
@@ -26,7 +27,9 @@ public class FileService {
 
     private final FileRepository files;
     private final FileShareService shares;
+    private final FileDownloads downloads;
     private final FileStorage storage;
+    private final UsageProperties limits;
     private final RateLimiter rateLimiter;
 
     /** @param cursor the last file of the page before. Empty for the first page */
@@ -53,13 +56,18 @@ public class FileService {
     public OpenedFile open(UUID accountId, UUID fileId) {
         rateLimiter.check(DOWNLOADS_PER_HOUR, accountId.toString());
 
-        FileEntity file = findEntity(accountId, fileId);
+        return downloads.openForOwner(findEntity(accountId, fileId));
+    }
 
-        if (!storage.isOn()) {
-            throw new FilesOffException();
-        }
+    @Transactional(readOnly = true)
+    public FileUsage findUsage(UUID accountId) {
+        DataSize max = limits.maxFilesPerUser();
 
-        return OpenedFile.from(file, storage.open(file.getStorageKey()));
+        return new FileUsage(
+                storage.isOn(),
+                files.countBytesOf(accountId, UploadService.failedBefore()),
+                files.countBytesInTheTrashOf(accountId),
+                max == null ? null : max.toBytes());
     }
 
     @Transactional

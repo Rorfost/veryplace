@@ -1,6 +1,10 @@
 # Only for the tests. These values win over src/main/resources/application.yaml and over backend/.env, so a test can never
 # reach the real storage service, also not with your own keys in .env.
 veryplace:
+    usage:
+        # Many tests save large numbers as the size of a file. FileUsageTests has its own small limits.
+        max-files: 1TB
+        max-traffic: 1TB
     storage:
         imagekit:
             private-key: ""

@@ -4,6 +4,7 @@ import com.veryplace.common.ApiErrors;
 import com.veryplace.common.FileTooLargeException;
 import com.veryplace.common.TooManyRequestsException;
 import com.veryplace.files.internal.service.DailyUploadLimitException;
+import com.veryplace.files.internal.service.DownloadLimitException;
 import com.veryplace.files.internal.service.EmptyFileException;
 import com.veryplace.files.internal.service.FileNotFoundException;
 import com.veryplace.files.internal.service.FileService;
@@ -11,7 +12,9 @@ import com.veryplace.files.internal.service.FilesOffException;
 import com.veryplace.files.internal.service.HarmfulFileException;
 import com.veryplace.files.internal.service.OpenedFile;
 import com.veryplace.files.internal.service.ProgramNotShareableException;
+import com.veryplace.files.internal.service.StorageFullException;
 import com.veryplace.files.internal.service.UploadService;
+import com.veryplace.files.internal.service.UserStorageFullException;
 import com.veryplace.files.internal.service.WebPageNotAllowedException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -57,6 +60,8 @@ class FileController {
         FileTooLargeException.class,
         FilesOffException.class,
         DailyUploadLimitException.class,
+        StorageFullException.class,
+        UserStorageFullException.class,
         TooManyRequestsException.class
     })
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -86,7 +91,12 @@ class FileController {
             summary = "Download one of my files",
             description =
                     "Gives the file back exactly as it was. The browser saves it under its name and never shows it.")
-    @ApiErrors({FileNotFoundException.class, FilesOffException.class, TooManyRequestsException.class})
+    @ApiErrors({
+        FileNotFoundException.class,
+        FilesOffException.class,
+        DownloadLimitException.class,
+        TooManyRequestsException.class
+    })
     @GetMapping(path = "/{fileId}/content", produces = MediaType.ALL_VALUE)
     ResponseEntity<InputStreamResource> downloadFile(
             @AuthenticationPrincipal UUID accountId, @PathVariable UUID fileId) {

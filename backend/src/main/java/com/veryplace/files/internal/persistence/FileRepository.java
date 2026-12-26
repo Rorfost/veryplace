@@ -37,9 +37,9 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     @Query("SELECT f FROM FileEntity f WHERE f.accountId = :accountId AND f.id < :id ORDER BY f.id DESC")
     List<FileEntity> findOlderThan(UUID accountId, UUID id, Limit limit);
 
-    /** Lets only one transaction at a time add files for this account. The lock ends with the transaction. */
-    @NativeQuery("SELECT 1 FROM pg_advisory_xact_lock(hashtextextended('files ' || :accountId, 0))")
-    int lockUploadsOf(UUID accountId);
+    /** Lets only one transaction at a time add a file. The lock ends with the transaction. */
+    @NativeQuery("SELECT 1 FROM pg_advisory_xact_lock(hashtextextended('files', 0))")
+    int lockUploads();
 
     /**
      * Files in the trash count too, or somebody could upload and delete the whole day. An upload that failed does not
@@ -54,6 +54,33 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
                 AND (uploaded_at IS NOT NULL OR created_at > :failedBefore)
             """)
     long countUploadedBytes(UUID accountId, Instant since, Instant failedBefore);
+
+    /**
+     * The space that the files of all users take, also in the trash.
+     *
+     * @param failedBefore an upload without its content that is older than this has failed
+     */
+    @NativeQuery("""
+            SELECT COALESCE(SUM(size_bytes), 0) FROM files
+            WHERE uploaded_at IS NOT NULL OR created_at > :failedBefore
+            """)
+    long countBytes(Instant failedBefore);
+
+    /** The same for one user. */
+    @NativeQuery("""
+            SELECT COALESCE(SUM(size_bytes), 0) FROM files
+            WHERE account_id = :accountId AND (uploaded_at IS NOT NULL OR created_at > :failedBefore)
+            """)
+    long countBytesOf(UUID accountId, Instant failedBefore);
+
+    @NativeQuery("""
+            SELECT COALESCE(SUM(size_bytes), 0) FROM files WHERE account_id = :accountId AND deleted_at IS NOT NULL
+            """)
+    long countBytesInTheTrashOf(UUID accountId);
+
+    /** Everything that PostgreSQL saves for the whole app. */
+    @NativeQuery("SELECT pg_database_size(current_database())")
+    long countBytesOfTheDatabase();
 
     /** The links of all users to files with this content, also of files in the trash. */
     @NativeQuery("SELECT shared_item_id FROM files WHERE sha256 = :sha256 AND shared_item_id IS NOT NULL")

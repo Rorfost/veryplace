@@ -5,6 +5,8 @@ import com.veryplace.common.RateLimiter;
 import com.veryplace.common.Sha256;
 import com.veryplace.files.internal.persistence.FileEntity;
 import com.veryplace.files.internal.persistence.FileRepository;
+import com.veryplace.files.internal.persistence.FileTraffic;
+import com.veryplace.files.internal.persistence.FileTraffic.UsedBy;
 import com.veryplace.files.internal.scan.VirusScanner;
 import com.veryplace.storage.FileKey;
 import com.veryplace.storage.FileStorage;
@@ -22,6 +24,7 @@ import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionOperations;
+import org.springframework.util.unit.DataSize;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
@@ -36,7 +39,7 @@ public class UploadService {
     /** Also counts tries that fail. High enough for a big photo album. */
     private static final RateLimit TRIES_PER_HOUR = new RateLimit("file-upload", 300, Duration.ofHours(1));
 
-    private static final long MAX_BYTES_PER_DAY = 500L * 1024 * 1024;
+    private static final DataSize MAX_PER_DAY = DataSize.ofMegabytes(500);
 
     /** No upload takes this long, so an older one without its content has failed. */
     private static final Duration LONGEST_UPLOAD = Duration.ofMinutes(10);
@@ -45,7 +48,9 @@ public class UploadService {
 
     private final FileStorage storage;
     private final FileRepository files;
+    private final FileTraffic traffic;
     private final VirusScanner scanner;
+    private final UsageProperties limits;
     private final RateLimiter rateLimiter;
     private final TransactionOperations transactions;
 
@@ -73,26 +78,45 @@ public class UploadService {
                 content.getSize(),
                 checksumOf(content));
 
-        transactions.executeWithoutResult(_ -> saveWithinDailyLimit(file));
+        transactions.executeWithoutResult(_ -> saveWithinTheLimits(file));
         sendToStorage(file, content);
         files.markAsUploaded(file.getId(), Instant.now());
+        traffic.add(accountId, UsedBy.OWNER, FileDownloads.today(), file.getSizeBytes());
 
         return new FileDetails(file, null);
     }
 
-    private void saveWithinDailyLimit(FileEntity file) {
-        // Uploads at the same moment must wait for each other. Otherwise all of them would see the same number.
-        files.lockUploadsOf(file.getAccountId());
+    /** An upload that started before this and is not complete has failed. */
+    static Instant failedBefore() {
+        return Instant.now().minus(LONGEST_UPLOAD);
+    }
 
-        Instant now = Instant.now();
-        long uploaded =
-                files.countUploadedBytes(file.getAccountId(), now.minus(Duration.ofDays(1)), now.minus(LONGEST_UPLOAD));
+    private void saveWithinTheLimits(FileEntity file) {
+        // Uploads at the same moment must wait for each other. Otherwise all of them would see the same numbers.
+        files.lockUploads();
 
-        if (uploaded + file.getSizeBytes() > MAX_BYTES_PER_DAY) {
+        UUID owner = file.getAccountId();
+        Instant failedBefore = failedBefore();
+        Instant yesterday = Instant.now().minus(Duration.ofDays(1));
+        DataSize maxPerUser = limits.maxFilesPerUser();
+
+        if (isTooMuch(files.countUploadedBytes(owner, yesterday, failedBefore), file, MAX_PER_DAY)) {
             throw new DailyUploadLimitException();
         }
 
+        if (maxPerUser != null && isTooMuch(files.countBytesOf(owner, failedBefore), file, maxPerUser)) {
+            throw new UserStorageFullException();
+        }
+
+        if (isTooMuch(files.countBytes(failedBefore), file, limits.maxFiles())) {
+            throw new StorageFullException();
+        }
+
         files.save(file);
+    }
+
+    private static boolean isTooMuch(long usedBytes, FileEntity file, DataSize max) {
+        return usedBytes + file.getSizeBytes() > max.toBytes();
     }
 
     private void sendToStorage(FileEntity file, MultipartFile content) {

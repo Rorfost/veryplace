@@ -3,6 +3,7 @@ package com.veryplace.files.internal.web;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.TooManyRequestsException;
 import com.veryplace.files.internal.service.DownloadEndedException;
+import com.veryplace.files.internal.service.DownloadLimitException;
 import com.veryplace.files.internal.service.FilesOffException;
 import com.veryplace.files.internal.service.OpenedFile;
 import com.veryplace.files.internal.service.SharedFileService;
@@ -41,6 +42,7 @@ class SharedFileController {
         SharedItemTurnedOffException.class,
         SharedItemExpiredException.class,
         FilesOffException.class,
+        DownloadLimitException.class,
         TooManyRequestsException.class
     })
     @GetMapping(path = "/{downloadKey}", produces = MediaType.ALL_VALUE)

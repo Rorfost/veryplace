@@ -10,7 +10,6 @@ import com.veryplace.sharing.SharedFile;
 import com.veryplace.sharing.SharedFiles;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.errors.SharedItemTurnedOffException;
-import com.veryplace.storage.FileStorage;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
@@ -47,7 +46,7 @@ public class SharedFileService implements SharedFiles {
 
     private final FileRepository files;
     private final DownloadKeys downloadKeys;
-    private final FileStorage storage;
+    private final FileDownloads downloads;
     private final SharingService sharing;
     private final RateLimiter rateLimiter;
 
@@ -61,9 +60,7 @@ public class SharedFileService implements SharedFiles {
     @Override
     @Transactional
     public String allowDownload(UUID itemId) {
-        if (!storage.isOn()) {
-            throw new FilesOffException();
-        }
+        downloads.checkForVisitor(findFile(itemId));
 
         String key = KEYS.generateKey();
         downloadKeys.save(Sha256.hash(key), itemId, Instant.now().plus(KEY_WORKS_FOR));
@@ -81,13 +78,12 @@ public class SharedFileService implements SharedFiles {
 
         // The owner may have stopped the link or deleted the file since the visitor got the key.
         sharing.checkStillOpen(itemId);
-        FileEntity file = files.findBySharedItemId(itemId).orElseThrow(SharedItemTurnedOffException::new);
 
-        if (!storage.isOn()) {
-            throw new FilesOffException();
-        }
+        return downloads.openForVisitor(findFile(itemId));
+    }
 
-        return OpenedFile.from(file, storage.open(file.getStorageKey()));
+    private FileEntity findFile(UUID itemId) {
+        return files.findBySharedItemId(itemId).orElseThrow(SharedItemTurnedOffException::new);
     }
 
     @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
