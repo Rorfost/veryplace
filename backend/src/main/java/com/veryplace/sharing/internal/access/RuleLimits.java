@@ -1,5 +1,7 @@
 package com.veryplace.sharing.internal.access;
 
+import com.veryplace.sharing.errors.InvalidEndDateException;
+import com.veryplace.sharing.errors.InvalidOpenLimitException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;

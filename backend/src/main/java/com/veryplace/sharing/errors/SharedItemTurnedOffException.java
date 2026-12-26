@@ -1,4 +1,4 @@
-package com.veryplace.sharing.internal.access;
+package com.veryplace.sharing.errors;
 
 import com.veryplace.common.ApiException;
 import org.springframework.http.HttpStatus;
@@ -6,7 +6,7 @@ import org.springframework.http.HttpStatus;
 /** Also when the owner deleted the account. Visitors must not learn that. */
 public class SharedItemTurnedOffException extends ApiException {
 
-    SharedItemTurnedOffException() {
+    public SharedItemTurnedOffException() {
         super(
                 HttpStatus.GONE,
                 "SHARED_ITEM_TURNED_OFF",

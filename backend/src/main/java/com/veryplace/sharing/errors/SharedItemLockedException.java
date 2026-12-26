@@ -1,4 +1,4 @@
-package com.veryplace.sharing.internal.access;
+package com.veryplace.sharing.errors;
 
 import com.veryplace.common.ApiException;
 import org.springframework.http.HttpStatus;
@@ -6,7 +6,7 @@ import org.springframework.http.HttpStatus;
 /** For the owner of a blocked item. Otherwise someone could hide what they shared. */
 public class SharedItemLockedException extends ApiException {
 
-    SharedItemLockedException() {
+    public SharedItemLockedException() {
         super(
                 HttpStatus.FORBIDDEN,
                 "SHARED_ITEM_LOCKED",

@@ -1,4 +1,4 @@
-package com.veryplace.sharing.internal.qrcodes;
+package com.veryplace.sharing.qrcodes;
 
 import org.springframework.http.MediaType;
 

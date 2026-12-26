@@ -1,4 +1,4 @@
-package com.veryplace.sharing.internal.qrcodes;
+package com.veryplace.sharing.qrcodes;
 
 import com.google.zxing.BinaryBitmap;
 import com.google.zxing.DecodeHintType;

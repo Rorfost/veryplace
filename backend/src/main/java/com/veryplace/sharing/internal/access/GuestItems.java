@@ -3,6 +3,8 @@ package com.veryplace.sharing.internal.access;
 import com.veryplace.account.AccountService;
 import com.veryplace.common.Sha256;
 import com.veryplace.sharing.SharedItemKind;
+import com.veryplace.sharing.errors.SharedItemLockedException;
+import com.veryplace.sharing.errors.SharedItemNotFoundException;
 import com.veryplace.sharing.internal.persistence.SharedItemEntity;
 import com.veryplace.sharing.internal.persistence.SharedItemRepository;
 import java.time.Duration;

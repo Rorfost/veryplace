@@ -3,7 +3,7 @@ package com.veryplace.sharing.internal.visitors;
 import com.veryplace.account.AccountService;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
-import com.veryplace.sharing.internal.access.SharedItemNotFoundException;
+import com.veryplace.sharing.errors.SharedItemNotFoundException;
 import com.veryplace.sharing.internal.persistence.SharedItemEntity;
 import com.veryplace.sharing.internal.persistence.SharedItemRepository;
 import java.time.Duration;

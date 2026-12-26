@@ -1,4 +1,4 @@
-package com.veryplace.sharing.internal.qrcodes;
+package com.veryplace.sharing.qrcodes;
 
 import java.util.List;
 

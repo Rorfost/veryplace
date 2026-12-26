@@ -1,4 +1,4 @@
-package com.veryplace.sharing.internal.qrcodes;
+package com.veryplace.sharing.qrcodes;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;

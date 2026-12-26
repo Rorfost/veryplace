@@ -4,6 +4,7 @@ import com.veryplace.account.Account;
 import com.veryplace.account.AccountService;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
+import com.veryplace.sharing.errors.NewAccountLimitException;
 import com.veryplace.sharing.internal.persistence.SharedItemRepository;
 import java.time.Duration;
 import java.time.Instant;

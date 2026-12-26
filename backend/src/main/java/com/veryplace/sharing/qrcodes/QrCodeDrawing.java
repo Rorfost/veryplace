@@ -1,4 +1,4 @@
-package com.veryplace.sharing.internal.qrcodes;
+package com.veryplace.sharing.qrcodes;
 
 import com.google.zxing.WriterException;
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;

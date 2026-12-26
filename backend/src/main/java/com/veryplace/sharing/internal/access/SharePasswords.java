@@ -2,6 +2,8 @@ package com.veryplace.sharing.internal.access;
 
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
+import com.veryplace.sharing.errors.SharePasswordNeededException;
+import com.veryplace.sharing.errors.WrongSharePasswordException;
 import com.veryplace.sharing.internal.persistence.SharedItemEntity;
 import java.time.Duration;
 import lombok.RequiredArgsConstructor;

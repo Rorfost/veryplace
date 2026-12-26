@@ -1,4 +1,4 @@
-package com.veryplace.sharing.internal.access;
+package com.veryplace.sharing.errors;
 
 import com.veryplace.common.ApiException;
 import org.springframework.http.HttpStatus;
@@ -6,7 +6,7 @@ import org.springframework.http.HttpStatus;
 /** Has its own code, because the visitor should tell the owner when somebody else was faster. */
 public class SecretAlreadyOpenedException extends ApiException {
 
-    SecretAlreadyOpenedException() {
+    public SecretAlreadyOpenedException() {
         super(
                 HttpStatus.GONE,
                 "SECRET_ALREADY_OPENED",
