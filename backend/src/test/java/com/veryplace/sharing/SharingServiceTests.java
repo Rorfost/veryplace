@@ -2,6 +2,7 @@ package com.veryplace.sharing;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 import static org.awaitility.Awaitility.await;
 
@@ -20,6 +21,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
@@ -41,6 +43,8 @@ class SharingServiceTests {
     private static final String NO_PASSWORD = null;
     private static final String NO_NAME = null;
     private static final Visitor BOT = new Visitor("192.0.2.201", null, Device.UNKNOWN, true);
+    private static final Visitor VISITOR = new Visitor("192.0.2.200", null, Device.PHONE, false);
+    private static final Supplier<String> CONTENT = () -> "content";
     private static final AccessRules NO_RULES = new AccessRules(null, NO_PASSWORD, null);
 
     private static final String OPENED = "opened";
@@ -312,6 +316,34 @@ class SharingServiceTests {
         assertThat(open(item, NO_PASSWORD)).isEqualTo(OPENED);
         assertThat(open(item, NO_PASSWORD)).isEqualTo(USED_UP);
         assertThat(openCountOf(item)).isEqualTo(2);
+    }
+
+    // The content is read in the same transaction, so a problem there must not use up an open.
+    @Test
+    void anOpenCountsOnlyTogetherWithTheContent() {
+        var item = share(null, NO_PASSWORD, 1);
+
+        assertThatThrownBy(() -> sharing.open(item, NO_PASSWORD, VISITOR, () -> {
+                    throw new IllegalStateException("test");
+                }))
+                .hasMessage("test");
+
+        assertThat(openCountOf(item)).isZero();
+        assertThat(countsOf(item)).isEmpty();
+        assertThat(open(item, NO_PASSWORD)).isEqualTo(OPENED);
+    }
+
+    @Test
+    void nobodyReadsTheContentBeforeTheRulesAreChecked() {
+        var item = share(null, PASSWORD, 1);
+        var hasRead = new AtomicBoolean();
+
+        for (var password : new String[] {NO_PASSWORD, "wrong one"}) {
+            assertThatThrownBy(() -> sharing.open(item, password, VISITOR, () -> hasRead.getAndSet(true)))
+                    .isInstanceOf(ApiException.class);
+        }
+
+        assertThat(hasRead).isFalse();
     }
 
     @Test
@@ -589,7 +621,7 @@ class SharingServiceTests {
     void aBotSeesTheContentButDoesNotCount() {
         var item = share(null, NO_PASSWORD, null);
 
-        sharing.open(item, NO_PASSWORD, BOT);
+        assertThat(sharing.open(item, NO_PASSWORD, BOT, CONTENT)).isEqualTo("content");
 
         assertThat(openCountOf(item)).isZero();
         assertThat(countsOf(item)).isEmpty();
@@ -601,8 +633,8 @@ class SharingServiceTests {
         var withPassword = share(null, PASSWORD, null);
         turnOff(owner, turnedOff);
 
-        assertRefused(TURNED_OFF, () -> sharing.open(turnedOff, NO_PASSWORD, BOT));
-        assertRefused(WRONG_PASSWORD, () -> sharing.open(withPassword, "wrong one", BOT));
+        assertRefused(TURNED_OFF, () -> sharing.open(turnedOff, NO_PASSWORD, BOT, CONTENT));
+        assertRefused(WRONG_PASSWORD, () -> sharing.open(withPassword, "wrong one", BOT, CONTENT));
     }
 
     // Otherwise a visitor could call itself a bot to open the item again and again.
@@ -610,9 +642,9 @@ class SharingServiceTests {
     void withALimitABotCountsToo() {
         var item = share(null, NO_PASSWORD, 1);
 
-        sharing.open(item, NO_PASSWORD, BOT);
+        sharing.open(item, NO_PASSWORD, BOT, CONTENT);
 
-        assertRefused(USED_UP, () -> sharing.open(item, NO_PASSWORD, BOT));
+        assertRefused(USED_UP, () -> sharing.open(item, NO_PASSWORD, BOT, CONTENT));
         assertThat(openCountOf(item)).isOne();
         assertThat(countsOf(item)).containsExactly(" UNKNOWN 1");
     }
@@ -789,16 +821,14 @@ class SharingServiceTests {
 
     private String openFrom(String visitorAddress, UUID item, String password) {
         try {
-            sharing.open(item, password, new Visitor(visitorAddress, null, Device.PHONE, false));
-
-            return OPENED;
+            return sharing.open(item, password, new Visitor(visitorAddress, null, Device.PHONE, false), () -> OPENED);
         } catch (ApiException error) {
             return codeOf(error);
         }
     }
 
     private void visit(UUID item, String website, Device device) {
-        sharing.open(item, NO_PASSWORD, new Visitor("192.0.2.200", website, device, false));
+        sharing.open(item, NO_PASSWORD, new Visitor("192.0.2.200", website, device, false), CONTENT);
     }
 
     /** Such as "instagram.com PHONE 2". The website is empty when we do not know it. */

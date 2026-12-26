@@ -9,6 +9,7 @@ import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUsers;
 import com.veryplace.account.internal.sessions.SessionItem;
 import com.veryplace.sharing.internal.links.LinkItem;
+import com.veryplace.sharing.internal.secrets.SecretItem;
 import com.veryplace.sharing.internal.texts.TextItem;
 import java.util.List;
 import java.util.Set;
@@ -35,7 +36,8 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     // Add every PrivateItem here.
     SessionItem.class,
     LinkItem.class,
-    TextItem.class
+    TextItem.class,
+    SecretItem.class
 })
 @SpringBootTest
 @AutoConfigureMockMvc

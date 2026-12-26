@@ -3,6 +3,7 @@ package com.veryplace.sharing.internal.visitors;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.TooManyRequestsException;
 import com.veryplace.sharing.Visitor;
+import com.veryplace.sharing.internal.access.SecretAlreadyOpenedException;
 import com.veryplace.sharing.internal.access.SharePasswordNeededException;
 import com.veryplace.sharing.internal.access.SharedItemBlockedException;
 import com.veryplace.sharing.internal.access.SharedItemExpiredException;
@@ -40,7 +41,7 @@ class VisitorController {
 
     private static final String OPEN_DESCRIPTION =
             "Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link,"
-                    + " text for a text. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the"
+                    + " text for a text, encryptedText for a secret. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the"
                     + " visitor must wait.";
 
     private final SharedItemFinder items;
@@ -53,6 +54,7 @@ class VisitorController {
         SharedItemTurnedOffException.class,
         SharedItemExpiredException.class,
         SharedItemUsedUpException.class,
+        SecretAlreadyOpenedException.class,
         TooManyRequestsException.class
     })
     @GetMapping("/{code}")
@@ -71,6 +73,7 @@ class VisitorController {
         SharedItemTurnedOffException.class,
         SharedItemExpiredException.class,
         SharedItemUsedUpException.class,
+        SecretAlreadyOpenedException.class,
         TooManyRequestsException.class
     })
     @GetMapping("/{username}/{name}")
@@ -88,6 +91,7 @@ class VisitorController {
         SharedItemTurnedOffException.class,
         SharedItemExpiredException.class,
         SharedItemUsedUpException.class,
+        SecretAlreadyOpenedException.class,
         SharePasswordNeededException.class,
         WrongSharePasswordException.class,
         TooManyRequestsException.class
@@ -108,6 +112,7 @@ class VisitorController {
         SharedItemTurnedOffException.class,
         SharedItemExpiredException.class,
         SharedItemUsedUpException.class,
+        SecretAlreadyOpenedException.class,
         SharePasswordNeededException.class,
         WrongSharePasswordException.class,
         TooManyRequestsException.class

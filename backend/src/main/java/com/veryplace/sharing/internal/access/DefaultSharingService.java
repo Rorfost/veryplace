@@ -17,7 +17,9 @@ import com.veryplace.sharing.internal.persistence.SharedItemRepository;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
@@ -81,23 +83,26 @@ class DefaultSharingService implements SharingService {
     }
 
     @Override
-    public void open(UUID itemId, String password, Visitor visitor) {
+    public <T> T open(UUID itemId, String password, Visitor visitor, Supplier<T> content) {
         SharedItemEntity item = find(itemId);
 
         refuseClosedItem(item);
         passwords.check(item, password, visitor.address());
 
         if (visitor.isBot() && item.getMaxOpens() == null) {
-            return;
+            return content.get();
         }
 
-        if (!countOpen(item, visitor)) {
+        Optional<T> opened =
+                transaction.execute(_ -> countOpen(item, visitor) ? Optional.of(content.get()) : Optional.empty());
+
+        return opened.orElseThrow(() -> {
             // Something changed while we checked the password. Look again to tell the visitor what it was.
             refuseClosedItem(find(itemId));
 
             // The item is still open, so its password is a new one.
-            throw new WrongSharePasswordException();
-        }
+            return new WrongSharePasswordException();
+        });
     }
 
     @Override
@@ -290,7 +295,10 @@ class DefaultSharingService implements SharingService {
             case BLOCKED -> throw new SharedItemBlockedException();
             case TURNED_OFF -> throw new SharedItemTurnedOffException();
             case EXPIRED -> throw new SharedItemExpiredException();
-            case USED_UP -> throw new SharedItemUsedUpException();
+            case USED_UP ->
+                throw item.getKind() == SharedItemKind.SECRET
+                        ? new SecretAlreadyOpenedException()
+                        : new SharedItemUsedUpException();
         }
     }
 
@@ -301,14 +309,13 @@ class DefaultSharingService implements SharingService {
 
     /** Checks the rules once more in the database, so two people cannot both use the last open. */
     private boolean countOpen(SharedItemEntity item, Visitor visitor) {
-        return transaction.execute(_ -> {
-            boolean isAllowed = items.countOpen(item.getId(), item.getPasswordHash(), Instant.now()) == 1;
+        boolean isAllowed = items.countOpen(item.getId(), item.getPasswordHash(), Instant.now()) == 1;
 
-            if (isAllowed) {
-                openCounts.add(item.getId(), visitor);
-            }
+        // Only one person opens a secret. So its numbers would say something about this person.
+        if (isAllowed && item.getKind() != SharedItemKind.SECRET) {
+            openCounts.add(item.getId(), visitor);
+        }
 
-            return isAllowed;
-        });
+        return isAllowed;
     }
 }

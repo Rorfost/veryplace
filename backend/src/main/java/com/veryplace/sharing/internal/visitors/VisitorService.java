@@ -6,6 +6,7 @@ import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.Visitor;
 import com.veryplace.sharing.internal.links.LinkService;
 import com.veryplace.sharing.internal.persistence.SharedItemEntity;
+import com.veryplace.sharing.internal.secrets.SecretService;
 import com.veryplace.sharing.internal.texts.TextService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ class VisitorService {
     private final SharingService sharing;
     private final LinkService links;
     private final TextService texts;
+    private final SecretService secrets;
 
     /**
      * Opens a link at once when the visitor needs no password and the open uses nothing up. Otherwise it counts nothing,
@@ -35,11 +37,14 @@ class VisitorService {
     }
 
     OpenedItemResponse open(SharedItemEntity item, String password, Visitor visitor) {
-        sharing.open(item.getId(), password, visitor);
+        return sharing.open(item.getId(), password, visitor, () -> findContent(item));
+    }
 
+    private OpenedItemResponse findContent(SharedItemEntity item) {
         return switch (item.getKind()) {
             case LINK -> OpenedItemResponse.link(links.findTargetUrl(item.getId()));
             case TEXT -> OpenedItemResponse.text(texts.findOpened(item.getId()));
+            case SECRET -> OpenedItemResponse.secret(secrets.takeEncryptedText(item.getId()));
         };
     }
 }

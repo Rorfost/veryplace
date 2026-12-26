@@ -284,7 +284,7 @@ Never put private data, the wrong value or internal details in an error message.
 - Never put passwords, keys or tokens in the code, in logs or in Git.
 - Add every new setting to `backend/.env.example` or `frontend/.env.example`, with the value for development and for production.
 - Save passwords only as a hash (a one-way code that cannot be turned back), with the `PasswordEncoder` of Spring.
-- Call `SharingService.open` before you show any part of something that a user shared. Never check one of its rules yourself.
+- Show something that a user shared only through `SharingService.open`, and read the content in the code that you give it. Never check one of its rules yourself.
 - The addresses under `/shared-items` are for visitors without a login. Never show anything about the owner there.
 - When the server of the frontend calls the backend for a visitor, pass on the header `X-Forwarded-For`, so the limits count the visitor and not our own server.
 - Check every new password with `@ValidPassword`. For the password of an account, also use `NewPasswords`, which looks for leaked passwords.

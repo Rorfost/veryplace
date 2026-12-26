@@ -65,8 +65,9 @@ This file lists our important choices, in short form.
 | 51 | What owners can change later | Accepted |
 | 52 | Count opens, and nothing about the visitors | Accepted |
 | 53 | Shared texts are only text | Accepted |
+| 54 | Secrets open one time, and we cannot read them | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decision 53 was made on 2026-12-26.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 and 54 were made on 2026-12-26.
 
 ## Accepted
 
@@ -536,12 +537,26 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** There is no limit for all texts of one account together. The limits of No. 49 are the only ones, so one account could save up to 50 million characters in a day. We can add a limit later.
 - **Other options:** Markdown (nicer, but links with other words can hide a bad website, and everybody would need to learn it). Colors for code (needs one more package, so the design of the page decides). Save a text as a file (needs the file storage, and a text can then not be changed so easily).
 
+### 54. Secrets open one time, and we cannot read them
+
+- **What:** A user can share a secret, such as a password, with up to 10,000 characters. It opens exactly one time, after a click. Then it is deleted.
+- **Why:** A password in a chat or an email stays there for years. A secret that is gone after the first look cannot be found later.
+- **The browser locks it:** The browser of the owner locks the secret with a new random key (AES-256-GCM). The key is only in the link, after `#`, and a browser never sends this part to a server. So a thief with our whole database, and we ourselves, cannot read a secret.
+- **It is gone when it opens:** Counting the open and deleting the content happen together. When two people click at the same moment, only one gets the secret.
+- **What the visitor sees:** First a page with a button, because chat apps open links by themselves. If the end of the link is missing, the page says so and does not open the secret. If somebody else was faster, the page says: tell the person who sent it.
+- **What the owner sees:** A private label, and if and when the secret was opened. The exact time is important here: a time that does not fit means that the wrong person was faster. We save nothing else about this person, so a secret has no numbers like a link (No. 52).
+- **No own name:** A name is easy to guess, and a stranger who opens the link also deletes the secret. So a secret has only its code with 22 characters.
+- **End date:** 7 days without a choice, and at most 30 days. A job deletes the content of expired secrets every hour. A password is possible.
+- **No changes later:** The owner can only delete a secret and make a new one.
+- **Limits:** Nobody can show the complete link again later, also not the owner. If the connection breaks while a secret opens, it is gone. We cannot check if a secret is harmful, only block it after a report. Someone who controls our website could change the page that locks the secrets.
+- **Other options:** Lock it on our server (we could read every secret, and so could a thief who gets the server and the key). Several opens (then the owner never knows who saw it). Show it without a click (a preview in a chat app would delete it).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 54. Short title
+### 55. Short title
 
 - **What:**
 - **Why:**

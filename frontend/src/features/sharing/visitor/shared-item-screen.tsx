@@ -8,10 +8,12 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { LoadingIndicator } from "@/components/ui/spinner";
+import { useSecretKey } from "../secret-lock";
 import type { SharedLink } from "../shared-link";
 import { ClosedItem, isClosed } from "./closed-item";
 import type { FoundItem } from "./find-shared-item";
 import { type OpenedItem, useOpenSharedItem } from "./open-shared-item";
+import { MissingKey, OpenedSecret } from "./opened-secret";
 import { OpenedText } from "./opened-text";
 import { SharePasswordForm } from "./share-password-form";
 
@@ -20,6 +22,7 @@ type ClosedOrOpenItem = Exclude<FoundItem, { problem: unknown }>;
 const kinds = {
     LINK: { name: "link", icon: itemIcons.link },
     TEXT: { name: "text", icon: itemIcons.text },
+    SECRET: { name: "secret", icon: itemIcons.secret },
 } satisfies Record<ClosedOrOpenItem["kind"], unknown>;
 
 type SharedItemScreenProps = {
@@ -33,6 +36,7 @@ type SharedItemScreenProps = {
  */
 export function SharedItemScreen({ link, item }: SharedItemScreenProps) {
     const opening = useOpenSharedItem(link);
+    const secretKey = useSecretKey();
 
     if ("problem" in item) {
         return <ClosedItem problem={item.problem} />;
@@ -44,6 +48,11 @@ export function SharedItemScreen({ link, item }: SharedItemScreenProps) {
 
     if (opening.error && isClosed(opening.error.code)) {
         return <ClosedItem problem={opening.error.code} takesFocus />;
+    }
+
+    if (item.kind === "SECRET" && secretKey === null) {
+        // Opening it now would delete a secret that this visitor cannot read.
+        return <MissingKey />;
     }
 
     return <ReadyItem item={item} opening={opening} />;
@@ -89,7 +98,13 @@ function ReadyItem({ item, opening }: ReadyItemProps) {
 
     const { name, icon } = kinds[item.kind];
     const buttonText = `Open ${name}`;
-    const limit = "It opens only a limited number of times.";
+    const isSecret = item.kind === "SECRET";
+    const limit = isSecret
+        ? "It opens only one time and is then gone."
+        : "It opens only a limited number of times.";
+    const whatAClickDoes = isSecret
+        ? "Open it when you are ready to save it."
+        : "Each click on the button uses one of them.";
 
     if (opensByItself) {
         return <LoadingIndicator>Opening the {name}…</LoadingIndicator>;
@@ -125,7 +140,7 @@ function ReadyItem({ item, opening }: ReadyItemProps) {
             title={`This ${name} is ready to open`}
             text={
                 item.hasOpenLimit
-                    ? `${limit} Each click on the button uses one of them.`
+                    ? `${limit} ${whatAClickDoes}`
                     : "Use the button to open it."
             }
         >
@@ -143,9 +158,13 @@ function ReadyItem({ item, opening }: ReadyItemProps) {
 }
 
 /** Only the field of its kind has a value. */
-function Opened({ targetUrl, text }: OpenedItem) {
+function Opened({ targetUrl, text, encryptedText }: OpenedItem) {
     if (text) {
         return <OpenedText text={text} />;
+    }
+
+    if (encryptedText) {
+        return <OpenedSecret encryptedText={encryptedText} />;
     }
 
     return targetUrl && <OpenedLink targetUrl={targetUrl} />;

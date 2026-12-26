@@ -473,6 +473,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/secrets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show my secrets
+         * @description The newest is first. The list says when each one was opened, and never has the content.
+         */
+        get: operations["showMySecrets"];
+        put?: never;
+        /**
+         * Share a secret that opens only one time
+         * @description The browser locks the secret before it sends it, so our server can never read it. The complete link is the "url" of the answer, then "#" and the key. Only the browser knows it, so nobody can show it again later. The secret is deleted when somebody opens it, or after its end date: 7 days without a choice, and at most 30 days.
+         */
+        post: operations["shareSecret"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/secrets/{secretId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show one of my secrets, without the content */
+        get: operations["showSecret"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a secret
+         * @description Then nobody can open it anymore, and it is not in the list. Nobody can undo this. A secret that VeryPlace blocked cannot be deleted.
+         */
+        delete: operations["deleteSecret"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions": {
         parameters: {
             query?: never;
@@ -564,7 +609,7 @@ export interface paths {
         put?: never;
         /**
          * Open a shared item, with its code
-         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.
+         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.
          */
         post: operations["openWithCode"];
         delete?: never;
@@ -604,7 +649,7 @@ export interface paths {
         put?: never;
         /**
          * Open a shared item, with its own name
-         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.
+         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.
          */
         post: operations["openWithName"];
         delete?: never;
@@ -747,6 +792,15 @@ export interface components {
             password?: string;
             targetUrl: string;
         };
+        CreateSecretRequest: {
+            /** @description The browser locks the text (UTF-8) with AES-256-GCM and a new random key, and sends 12 random bytes (the nonce), then the locked bytes, as base64url. The key must never go to the server. It is only in the link that people share, after "#". 53,371 characters are enough for a text with 10,000 characters. */
+            encryptedText: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            label?: string;
+            /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
+            password?: string;
+        };
         CreateTextRequest: {
             content: string;
             /** Format: date-time */
@@ -842,6 +896,7 @@ export interface components {
             referrer?: string;
         };
         OpenedItemResponse: {
+            encryptedText: string | null;
             targetUrl: string | null;
             text: components["schemas"]["OpenedTextResponse"] | null;
         };
@@ -856,7 +911,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_DELETED" | "BAD_REQUEST" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FORBIDDEN" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME";
+            code: "ACCOUNT_DELETED" | "BAD_REQUEST" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FORBIDDEN" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -890,6 +945,28 @@ export interface components {
         };
         RestoreAccountRequest: {
             token: string;
+        };
+        SecretResponse: {
+            /** @enum {string|null} */
+            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            hasPassword: boolean;
+            /** Format: uuid */
+            id: string;
+            label: string | null;
+            /** Format: date-time */
+            openedAt: string | null;
+            /** @enum {string} */
+            status: "ACTIVE" | "TURNED_OFF" | "EXPIRED" | "USED_UP" | "BLOCKED";
+            url: string;
+        };
+        SecretsResponse: {
+            items: components["schemas"]["SecretResponse"][];
+            /** Format: uuid */
+            nextCursor: string | null;
         };
         SecurityEventResponse: {
             /** @example Chrome */
@@ -926,7 +1003,7 @@ export interface components {
         SharedItemResponse: {
             hasOpenLimit: boolean;
             /** @enum {string} */
-            kind: "LINK" | "TEXT";
+            kind: "LINK" | "TEXT" | "SECRET";
             needsPassword: boolean;
             targetUrl: string | null;
         };
@@ -2369,6 +2446,159 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    showMySecrets: {
+        parameters: {
+            query?: {
+                /** @description The "nextCursor" of the page before. Leave it out for the first page. */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecretsResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    shareSecret: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSecretRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecretResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     INVALID_SECRET_END_DATE: Choose an end date in the next 30 days.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_SECRET_END_DATE" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            /**
+             * @description NEW_ACCOUNT_LIMIT: New accounts can share 20 things in the first 24 hours. After that, you can share more.
+             *     TOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.
+             */
+            429: {
+                headers: {
+                    /** @description How many seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NEW_ACCOUNT_LIMIT" | "TOO_MANY_REQUESTS";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showSecret: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                secretId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecretResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    deleteSecret: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                secretId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_LOCKED";
+                    };
+                };
+            };
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     showMySessions: {
         parameters: {
             query?: never;
@@ -2460,7 +2690,8 @@ export interface operations {
             400: components["responses"]["VALIDATION_FAILED"];
             404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
             /**
-             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             * @description SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.
+             *     SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
              *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
              *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
              *     SHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one.
@@ -2472,7 +2703,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
+                        code?: "SECRET_ALREADY_OPENED" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
                     };
                 };
             };
@@ -2538,7 +2769,8 @@ export interface operations {
             };
             404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
             /**
-             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             * @description SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.
+             *     SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
              *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
              *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
              *     SHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one.
@@ -2550,7 +2782,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
+                        code?: "SECRET_ALREADY_OPENED" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
                     };
                 };
             };
@@ -2583,7 +2815,8 @@ export interface operations {
             400: components["responses"]["VALIDATION_FAILED"];
             404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
             /**
-             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             * @description SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.
+             *     SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
              *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
              *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
              *     SHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one.
@@ -2595,7 +2828,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
+                        code?: "SECRET_ALREADY_OPENED" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
                     };
                 };
             };
@@ -2662,7 +2895,8 @@ export interface operations {
             };
             404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
             /**
-             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             * @description SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.
+             *     SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
              *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
              *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
              *     SHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one.
@@ -2674,7 +2908,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
+                        code?: "SECRET_ALREADY_OPENED" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP";
                     };
                 };
             };

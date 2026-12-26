@@ -102,7 +102,7 @@ public class TextService {
         sharing.delete(accountId, textId);
     }
 
-    /** Call {@link SharingService#open} before, because it checks if the visitor may see this. */
+    /** Only {@link SharingService#open} may run this, because it checks if the visitor may see it. */
     public OpenedTextResponse findOpened(UUID itemId) {
         return OpenedTextResponse.from(findText(itemId));
     }

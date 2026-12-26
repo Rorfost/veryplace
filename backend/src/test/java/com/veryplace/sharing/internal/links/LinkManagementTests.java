@@ -114,7 +114,7 @@ class LinkManagementTests {
                 "\"name\": \"my-trip\", \"password\": \"goa2026\", \"maxOpens\": 10, \"expiresAt\": \"%s\""
                         .formatted(IN_7_DAYS));
 
-        sharing.open(link, "goa2026", VISITOR);
+        sharing.open(link, "goa2026", VISITOR, () -> "website");
 
         list(asha, null)
                 .andExpect(jsonPath("$.items[0].length()").value(11))

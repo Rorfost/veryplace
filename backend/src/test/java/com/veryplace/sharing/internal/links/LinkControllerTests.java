@@ -300,8 +300,9 @@ class LinkControllerTests {
 
         var link = (UUID) linksOf(asha).getFirst().get("id");
 
-        assertThatExceptionOfType(ApiException.class).isThrownBy(() -> sharing.open(link, "गोवा 26", VISITOR));
-        assertThatNoException().isThrownBy(() -> sharing.open(link, " गोवा 26 ", VISITOR));
+        assertThatExceptionOfType(ApiException.class)
+                .isThrownBy(() -> sharing.open(link, "गोवा 26", VISITOR, () -> "website"));
+        assertThatNoException().isThrownBy(() -> sharing.open(link, " गोवा 26 ", VISITOR, () -> "website"));
     }
 
     @Test

@@ -5,7 +5,7 @@ import org.springframework.http.HttpStatus;
 
 public class SharedItemExpiredException extends ApiException {
 
-    SharedItemExpiredException() {
+    public SharedItemExpiredException() {
         super(
                 HttpStatus.GONE,
                 "SHARED_ITEM_EXPIRED",

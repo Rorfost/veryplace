@@ -1,5 +1,6 @@
 import {
     CalendarXIcon,
+    LockOpenIcon,
     type LucideIcon,
     ShieldAlertIcon,
     TimerIcon,
@@ -40,6 +41,11 @@ const closedReasons: Partial<Record<ApiErrorCode, Reason>> = {
         icon: UnlinkIcon,
         title: "This link is used up",
         text: "It was already opened as often as allowed. Ask the person who sent it for a new one.",
+    },
+    SECRET_ALREADY_OPENED: {
+        icon: LockOpenIcon,
+        title: "This secret was already opened",
+        text: "It opens only one time, and is gone now. If that was not you, tell the person who sent it.",
     },
 };
 

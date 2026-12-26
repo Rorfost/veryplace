@@ -53,7 +53,7 @@ A user can share four things: a **short link**, a **text**, a **secret** or a **
 
 | Control | What it does |
 |---|---|
-| Custom name | Choose the end of the link, such as `my-trip` |
+| Custom name | Choose the end of the link, such as `my-trip`. Not for secrets, because a name is easy to guess |
 | Expiry | The link stops working after a set time |
 | Password | People need a password to open it |
 | Open limit | Only the first few opens work |
@@ -66,6 +66,8 @@ Rules:
 - People can open a shared link without an account.
 - If a link has expired or is turned off, show a clear message. Do not show any part of the content.
 - A one-time secret is deleted after it is seen. The person must click a button to see it, so a chat app that loads a preview does not use it up.
+- Nobody at VeryPlace can read a secret. The browser locks it, and only the complete link opens it.
+- A secret that nobody opens is deleted after 7 days, or on another date in the next 30 days.
 - If two people open the last allowed view at the same moment, only one gets in.
 - A file can be up to 20 MB.
 - The owner can see how many times a link was opened.

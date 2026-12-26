@@ -121,7 +121,7 @@ A shared item is something that a user shares: a link, a text, a secret or a fil
 | `checkLimits` | stops a user who shares too much. Call it before every `share`, and before a transaction starts |
 | `share` | saves the rules and the name, and gives back an ID and the link. The content keeps the ID |
 | `look` | says if a visitor needs a password or a click. Refuses a closed item, and counts nothing |
-| `open` | checks all rules and counts one open. Call it before you show any part of the content. A `Visitor` says who opens it |
+| `open` | checks all rules, counts one open and gives back the content. Give it the code that reads the content, and never show any part without it. A `Visitor` says who opens it |
 | `findPage`, `find` | what the owner sees: the link, the rules, the number of opens, and a `status` that says if it works |
 | `findAnalytics` | how often people opened the item in the last days. Every kind gives the same `AnalyticsResponse` to its owner |
 | `checkChangeLimit` | stops a user who changes more than 300 times in one hour. Call it before every `change`, and before a transaction starts |
@@ -148,14 +148,14 @@ All kinds count together for these limits:
 | VeryPlace did not block it | 410 `SHARED_ITEM_BLOCKED` |
 | It is not turned off, and its owner still has an account | 410 `SHARED_ITEM_TURNED_OFF` |
 | Its end date is not over | 410 `SHARED_ITEM_EXPIRED` |
-| It has an open left | 410 `SHARED_ITEM_USED_UP` |
+| It has an open left | 410 `SHARED_ITEM_USED_UP`, or `SECRET_ALREADY_OPENED` for a secret |
 | The visitor sent a password, if it needs one | 403 `SHARE_PASSWORD_NEEDED` |
 | Not too many wrong passwords before: 10 in 15 minutes for one visitor, 100 in one hour for one item | 429 `TOO_MANY_REQUESTS` |
 | The password is right | 400 `WRONG_SHARE_PASSWORD` |
 
-At the end, one step in the database checks the rules again and counts the open. So only one of two people can use the last open at the same moment.
+At the end, one step in the database checks the rules again and counts the open. So only one of two people can use the last open at the same moment. The content is read in the same transaction. If this goes wrong, the open does not count, and a secret is deleted exactly when it opens.
 
-In the same transaction, `OpenCounts` adds the open to the table `open_counts`: one number for each 15 minutes, website and kind of device. It never saves anything about one visitor. A bot, such as the preview of a chat app, does not count when the item has no limit. The numbers are deleted after one year, but the total in `shared_items` stays.
+In the same transaction, `OpenCounts` adds the open to the table `open_counts`: one number for each 15 minutes, website and kind of device. It never saves anything about one visitor. A bot, such as the preview of a chat app, does not count when the item has no limit. Secrets have no numbers at all. The numbers are deleted after one year, but the total in `shared_items` stays.
 
 Each item has a random code for its link, such as `/s/k7m2xq9r`. The code never changes. An item can also have a name. Then the link is `/s/raj/my-trip`: first a username of the owner, then the name. The code still works too. `shared_items` holds only the name, never the username, so the link works with every username that the owner ever had. `SharedItemKind` lists what a user can share, and how long the code of each kind is. These work today:
 
@@ -163,6 +163,9 @@ Each item has a random code for its link, such as `/s/k7m2xq9r`. The code never 
 |---|---|---|---|
 | `LINK` | the address of a website | `short_links` | 8 characters |
 | `TEXT` | a title and up to 100,000 characters, as normal text or code | `shared_texts` | 22 characters |
+| `SECRET` | a text with up to 10,000 characters that opens only one time | `shared_secrets` | 22 characters |
+
+A secret is locked in the browser (`secret-lock.ts`), and the key is only in the link, after `#`. So the backend saves something that it cannot read. The first open deletes the content, and a job deletes the content of expired secrets every hour. The row stays with its label and the time of the open, so the owner can see what happened.
 
 ### API Addresses
 
@@ -209,13 +212,14 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `/api/v1/links/{linkId}` | one of these links. `GET` reads it, `PATCH` changes only the fields that you send or turns it off and on, and `DELETE` deletes it for good |
 | `GET /api/v1/links/{linkId}/analytics?days=30&timeZone=Asia/Kolkata` | how often people opened this link in the last days: each day, the websites they came from, and their kinds of devices |
 | `/api/v1/texts`, `/api/v1/texts/{textId}` and `/api/v1/texts/{textId}/analytics` | the same for shared texts. The list has only the first 200 characters of each text |
+| `/api/v1/secrets` and `/api/v1/secrets/{secretId}` | the secrets of that user. `POST` saves a locked secret, `GET` says if and when somebody opened it, and `DELETE` deletes it for good. No answer has the content |
 
 Two things are open to everyone who has a link, without a login. They are only for visitors, and never show anything about the owner:
 
 | Address | What it is |
 |---|---|
 | `GET /api/v1/shared-items/{code}` or `/{username}/{name}` | the kind of the item, and what the visitor needs: a password, a click or nothing. If it is nothing, a link opens with this request. Our page then opens every other kind by itself |
-| `POST /api/v1/shared-items/{code}/opens` or `/{username}/{name}/opens` | opens the item, with the password if it needs one. The answer has the address of the website or the text |
+| `POST /api/v1/shared-items/{code}/opens` or `/{username}/{name}/opens` | opens the item, with the password if it needs one. The answer has the address of the website, the text or the locked secret |
 
 The rest is **Planned**:
 

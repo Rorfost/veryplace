@@ -74,8 +74,8 @@ class LinkAnalyticsTests {
 
     @Test
     void showsWhatVisitorsJustDid() throws Exception {
-        sharing.open(link, null, new Visitor("192.0.2.1", "instagram.com", Device.PHONE, false));
-        sharing.open(link, null, new Visitor("192.0.2.1", null, Device.PHONE, false));
+        sharing.open(link, null, new Visitor("192.0.2.1", "instagram.com", Device.PHONE, false), () -> "website");
+        sharing.open(link, null, new Visitor("192.0.2.1", null, Device.PHONE, false), () -> "website");
 
         show("").andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(4))

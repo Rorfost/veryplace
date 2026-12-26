@@ -15,7 +15,7 @@ vi.mock("@/lib/fresh-page");
 beforeEach(() => void vi.mocked(leaveTo).mockReset());
 
 const WEBSITE = "https://example.com/goa-trip?day=2";
-const openedLink = { targetUrl: WEBSITE, text: null };
+const openedLink = { targetUrl: WEBSITE, text: null, encryptedText: null };
 const withLimit = {
     kind: "LINK",
     needsPassword: false,
@@ -38,7 +38,7 @@ const tripPlan = {
     content: "Day 1: beach\n\nDay 2: <b>fort</b>",
     format: "PLAIN",
 };
-const openedText = { targetUrl: null, text: tripPlan };
+const openedText = { targetUrl: null, text: tripPlan, encryptedText: null };
 
 function openPage(item: FoundItem) {
     render(<SharedItemScreen link={{ code: "k7m2xq9r" }} item={item} />, {
@@ -316,6 +316,7 @@ test("code keeps its lines, and the keyboard can move it sideways", async () => 
         body: {
             targetUrl: null,
             text: { title: null, content, format: "CODE" },
+            encryptedText: null,
         },
     });
     openPage(simpleText);

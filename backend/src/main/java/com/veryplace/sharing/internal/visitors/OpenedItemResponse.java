@@ -7,16 +7,22 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * The content of an item that a visitor just opened. Only the field of its kind has a value.
  *
  * @param targetUrl the page behind a link
+ * @param encryptedText a secret. Only the browser can unlock it, with the key from the end of the link
  */
 record OpenedItemResponse(
         @Schema(nullable = true) String targetUrl,
-        @Schema(nullable = true) OpenedTextResponse text) {
+        @Schema(nullable = true) OpenedTextResponse text,
+        @Schema(nullable = true) String encryptedText) {
 
     static OpenedItemResponse link(String targetUrl) {
-        return new OpenedItemResponse(targetUrl, null);
+        return new OpenedItemResponse(targetUrl, null, null);
     }
 
     static OpenedItemResponse text(OpenedTextResponse text) {
-        return new OpenedItemResponse(null, text);
+        return new OpenedItemResponse(null, text, null);
+    }
+
+    static OpenedItemResponse secret(String encryptedText) {
+        return new OpenedItemResponse(null, null, encryptedText);
     }
 }

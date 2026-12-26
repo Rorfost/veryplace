@@ -2,6 +2,7 @@ package com.veryplace.sharing;
 
 import java.time.ZoneId;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 /**
  * The rules for everything that people share. They are only here, so a link, a text, a secret and a file all work in the
@@ -27,8 +28,8 @@ public interface SharingService {
     SharedItem share(UUID accountId, SharedItemKind kind, String name, AccessRules rules);
 
     /**
-     * Checks all rules and counts one open. Call it before you show any part of the content. The visitor gets an error
-     * when one of the rules does not allow it.
+     * Checks all rules, counts one open and gives back the content. Never show any part of the content without it. The
+     * visitor gets an error when one of the rules does not allow it.
      *
      * <p>A bot does not count, because it is not a person. When the item has a limit, a bot counts too. Otherwise anyone
      * could pretend to be one and open the item again and again.
@@ -36,8 +37,10 @@ public interface SharingService {
      * <p>Checking a password is slow, so call it before a transaction starts.
      *
      * @param password what the visitor typed, or {@code null}
+     * @param content reads the content, only when the visitor may see it. It runs in the transaction that counts the open,
+     *     so a secret can delete itself there
      */
-    void open(UUID itemId, String password, Visitor visitor);
+    <T> T open(UUID itemId, String password, Visitor visitor, Supplier<T> content);
 
     /** Says what a visitor needs before {@link #open}. Refuses a closed item, and counts nothing. */
     OpenRules look(UUID itemId);

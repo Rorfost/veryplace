@@ -1751,6 +1751,248 @@
                 "summary": "Show how often people opened my short link"
             }
         },
+        "/api/v1/secrets": {
+            "get": {
+                "description": "The newest is first. The list says when each one was opened, and never has the content.",
+                "operationId": "showMySecrets",
+                "parameters": [
+                    {
+                        "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SecretsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show my secrets"
+            },
+            "post": {
+                "description": "The browser locks the secret before it sends it, so our server can never read it. The complete link is the \"url\" of the answer, then \"#\" and the key. Only the browser knows it, so nobody can show it again later. The secret is deleted when somebody opens it, or after its end date: 7 days without a choice, and at most 30 days.",
+                "operationId": "shareSecret",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateSecretRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SecretResponse"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "INVALID_END_DATE",
+                                                        "INVALID_SECRET_END_DATE",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.\nINVALID_SECRET_END_DATE: Choose an end date in the next 30 days.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "NEW_ACCOUNT_LIMIT",
+                                                        "TOO_MANY_REQUESTS"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "NEW_ACCOUNT_LIMIT: New accounts can share 20 things in the first 24 hours. After that, you can share more.\nTOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.",
+                        "headers": {
+                            "Retry-After": {
+                                "description": "How many seconds to wait.",
+                                "schema": {
+                                    "type": "integer",
+                                    "format": "int32"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Share a secret that opens only one time"
+            }
+        },
+        "/api/v1/secrets/{secretId}": {
+            "delete": {
+                "description": "Then nobody can open it anymore, and it is not in the list. Nobody can undo this. A secret that VeryPlace blocked cannot be deleted.",
+                "operationId": "deleteSecret",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "secretId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "SHARED_ITEM_LOCKED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nSHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/SHARED_ITEM_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Delete a secret"
+            },
+            "get": {
+                "operationId": "showSecret",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "secretId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SecretResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/SHARED_ITEM_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show one of my secrets, without the content"
+            }
+        },
         "/api/v1/sessions": {
             "get": {
                 "description": "This device is first, then the ones that were used last.",
@@ -1883,6 +2125,7 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
+                                                        "SECRET_ALREADY_OPENED",
                                                         "SHARED_ITEM_BLOCKED",
                                                         "SHARED_ITEM_EXPIRED",
                                                         "SHARED_ITEM_TURNED_OFF",
@@ -1895,7 +2138,7 @@
                                 }
                             }
                         },
-                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
+                        "description": "SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.\nSHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
                     },
                     "429": {
                         "$ref": "#/components/responses/TOO_MANY_REQUESTS"
@@ -1909,7 +2152,7 @@
         },
         "/api/v1/shared-items/{code}/opens": {
             "post": {
-                "description": "Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.",
+                "description": "Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.",
                 "operationId": "openWithCode",
                 "parameters": [
                     {
@@ -2013,6 +2256,7 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
+                                                        "SECRET_ALREADY_OPENED",
                                                         "SHARED_ITEM_BLOCKED",
                                                         "SHARED_ITEM_EXPIRED",
                                                         "SHARED_ITEM_TURNED_OFF",
@@ -2025,7 +2269,7 @@
                                 }
                             }
                         },
-                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
+                        "description": "SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.\nSHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
                     },
                     "413": {
                         "$ref": "#/components/responses/REQUEST_TOO_LARGE"
@@ -2093,6 +2337,7 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
+                                                        "SECRET_ALREADY_OPENED",
                                                         "SHARED_ITEM_BLOCKED",
                                                         "SHARED_ITEM_EXPIRED",
                                                         "SHARED_ITEM_TURNED_OFF",
@@ -2105,7 +2350,7 @@
                                 }
                             }
                         },
-                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
+                        "description": "SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.\nSHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
                     },
                     "429": {
                         "$ref": "#/components/responses/TOO_MANY_REQUESTS"
@@ -2119,7 +2364,7 @@
         },
         "/api/v1/shared-items/{username}/{name}/opens": {
             "post": {
-                "description": "Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.",
+                "description": "Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait.",
                 "operationId": "openWithName",
                 "parameters": [
                     {
@@ -2231,6 +2476,7 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
+                                                        "SECRET_ALREADY_OPENED",
                                                         "SHARED_ITEM_BLOCKED",
                                                         "SHARED_ITEM_EXPIRED",
                                                         "SHARED_ITEM_TURNED_OFF",
@@ -2243,7 +2489,7 @@
                                 }
                             }
                         },
-                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
+                        "description": "SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.\nSHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nSHARED_ITEM_USED_UP: This link was already opened as often as allowed. Ask the person who sent it for a new one."
                     },
                     "413": {
                         "$ref": "#/components/responses/REQUEST_TOO_LARGE"
@@ -3181,6 +3427,35 @@
                     "targetUrl"
                 ]
             },
+            "CreateSecretRequest": {
+                "type": "object",
+                "properties": {
+                    "encryptedText": {
+                        "type": "string",
+                        "description": "The browser locks the text (UTF-8) with AES-256-GCM and a new random key, and sends 12 random bytes (the nonce), then the locked bytes, as base64url. The key must never go to the server. It is only in the link that people share, after \"#\". 53,371 characters are enough for a text with 10,000 characters.",
+                        "maxLength": 53371,
+                        "minLength": 39,
+                        "pattern": "^[A-Za-z0-9_-]*$"
+                    },
+                    "expiresAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "label": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "password": {
+                        "type": "string",
+                        "description": "The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3.",
+                        "maxLength": 72,
+                        "minLength": 6
+                    }
+                },
+                "required": [
+                    "encryptedText"
+                ]
+            },
             "CreateTextRequest": {
                 "type": "object",
                 "properties": {
@@ -3482,6 +3757,12 @@
             "OpenedItemResponse": {
                 "type": "object",
                 "properties": {
+                    "encryptedText": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "targetUrl": {
                         "type": [
                             "string",
@@ -3500,6 +3781,7 @@
                     }
                 },
                 "required": [
+                    "encryptedText",
                     "targetUrl",
                     "text"
                 ]
@@ -3550,6 +3832,7 @@
                             "INVALID_OPEN_LIMIT",
                             "INVALID_RESET_LINK",
                             "INVALID_RESTORE_LINK",
+                            "INVALID_SECRET_END_DATE",
                             "INVALID_UNDO_LINK",
                             "INVALID_VERIFICATION_LINK",
                             "LEAKED_PASSWORD",
@@ -3562,6 +3845,7 @@
                             "REQUEST_TOO_LARGE",
                             "SAME_EMAIL",
                             "SAME_PASSWORD",
+                            "SECRET_ALREADY_OPENED",
                             "SESSION_NOT_FOUND",
                             "SHARED_ITEM_BLOCKED",
                             "SHARED_ITEM_EXPIRED",
@@ -3676,6 +3960,97 @@
                 },
                 "required": [
                     "token"
+                ]
+            },
+            "SecretResponse": {
+                "type": "object",
+                "properties": {
+                    "blockReason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "SPAM",
+                            "PHISHING",
+                            "HARMFUL",
+                            null
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "expiresAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "hasPassword": {
+                        "type": "boolean"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "openedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACTIVE",
+                            "TURNED_OFF",
+                            "EXPIRED",
+                            "USED_UP",
+                            "BLOCKED"
+                        ]
+                    },
+                    "url": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "blockReason",
+                    "createdAt",
+                    "expiresAt",
+                    "hasPassword",
+                    "id",
+                    "label",
+                    "openedAt",
+                    "status",
+                    "url"
+                ]
+            },
+            "SecretsResponse": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SecretResponse"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "items",
+                    "nextCursor"
                 ]
             },
             "SecurityEventResponse": {
@@ -3819,7 +4194,8 @@
                         "type": "string",
                         "enum": [
                             "LINK",
-                            "TEXT"
+                            "TEXT",
+                            "SECRET"
                         ]
                     },
                     "needsPassword": {

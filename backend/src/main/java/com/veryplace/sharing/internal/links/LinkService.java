@@ -89,7 +89,7 @@ public class LinkService {
         sharing.delete(accountId, linkId);
     }
 
-    /** Call {@link SharingService#open} before, because it checks if the visitor may see this. */
+    /** Only {@link SharingService#open} may run this, because it checks if the visitor may see it. */
     public String findTargetUrl(UUID itemId) {
         return findLink(itemId).getTargetUrl();
     }
