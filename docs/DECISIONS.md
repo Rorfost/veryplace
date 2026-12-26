@@ -78,8 +78,9 @@ This file lists our important choices, in short form.
 | 64 | Space and traffic for files | Accepted |
 | 65 | How uploads work in the browser | Accepted |
 | 66 | Sharing on the page of a file | Accepted |
+| 67 | Background jobs without an extra library | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 66 were made on 2026-12-26.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 67 were made on 2026-12-26.
 
 ## Accepted
 
@@ -110,7 +111,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 ### 5. PostgreSQL as the main database
 
-- **What:** PostgreSQL stores our data. We also plan to use it for search and background jobs.
+- **What:** PostgreSQL stores our data. The background jobs use it too (No. 67), and we plan to use it for search.
 - **Why:** One strong database means fewer services to run.
 - **How:** Flyway files make every database change. We add other tools, such as Redis, only when we need them.
 
@@ -700,12 +701,21 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **A blocked link:** The owner sees why, and can still download and delete the file.
 - **Other options:** A dialog on top of the list (too small for the numbers and all options, and it has no own address). Choose the options during the upload (one more step for everybody, also for files that nobody shares).
 
+### 67. Background jobs without an extra library
+
+- **What:** The time of a reminder, or of a deletion, is only in the row of the task or the file itself. A small job looks again and again for what is due. We do not use JobRunr or another library for jobs.
+- **Why:** A library for jobs keeps its own list of what to do and when. This is a second copy of our data. We would have to change it each time a user moves, finishes, deletes or restores something, and one forgotten place would send a wrong reminder.
+- **How:** Spring starts the jobs. `DueWork` does the rest: one error does not stop the others, the waits between the tries get longer, and two copies of the backend never do the same thing. See [Background jobs](ARCHITECTURE.md#background-jobs).
+- **Failed emails:** A job sends them again for one day, with longer and longer waits. The first new try comes after 2 to 7 minutes. After that, nobody waits for the email anymore. In a very rare case, somebody gets the same email twice. This is better than no email.
+- **The price:** Something that is due can start one minute later. There is no page that shows all jobs, only the logs.
+- **Other options:** JobRunr (the second copy above, and one more thing to update). A cron job of the host (each host works in another way, and it does not know our data). A queue such as RabbitMQ (one more server to run).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 67. Short title
+### 68. Short title
 
 - **What:**
 - **Why:**

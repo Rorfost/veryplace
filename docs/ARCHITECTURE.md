@@ -20,7 +20,7 @@ flowchart LR
 
 - The **frontend** shows the screens. It gets all data from the backend API. The browser talks only to the frontend, and the frontend passes every address that starts with `/api/` on to the backend.
 - The **backend** holds all business rules and security checks.
-- **PostgreSQL** stores the data. Later it will also handle search and background jobs.
+- **PostgreSQL** stores the data. It also remembers what the background jobs still have to do. Later it will handle search too.
 - **Outside services** send emails, log users in with Google, and tell us when a password was leaked or a website is dangerous, and store files.
 
 ## Main Ideas
@@ -110,7 +110,7 @@ Spring Modulith is a tool that checks the borders between modules. `ModuleBorder
 - Almost every module uses `account`, so `account` must not use them back. It may use only shared basics, such as errors, sending email and storing files. These must not know about accounts: `email` gets an address and a message, and `storage` gets a key and a file.
 - When other modules only need to react to a change, publish an event. For example: an account is removed for good, and each module removes its own data.
 - A deleted account stays for 30 days, and `AccountService` does not find it. Ask this service for the owner before you show something to other people, such as a shared link. Then the link stops at once, and works again when the owner restores the account.
-- Put only IDs in an event, never emails or private content. Events are saved in the `event_publication` table until they are handled. A failed event stays there. Automatic retry is **Planned**.
+- Put only IDs in an event, never emails or private content. Events are saved in the `event_publication` table until they are handled. A failed event stays there, and a job tries it again. See [Background jobs](#background-jobs).
 - Send emails from an event too, so the user does not wait for them. If the email needs a secret code, create the code when the event is handled, so it is never saved in the event.
 - Expiry dates, passwords and open limits are written once, in `sharing`. Links, text and files all use the same rules. See [Shared items](#shared-items).
 
@@ -275,6 +275,31 @@ It works only with `GUEST_SHARING_ENABLED=true`. Without it, the error is 403 `G
 - Google gets the address without the parts after `?` and `#`, because they can be private.
 - We wait at most about one second. Without an answer, the link works, and the next visitor after one minute asks again. Only one of many visitors asks at the same moment.
 - Never ask Google inside a database transaction.
+
+### Background Jobs
+
+A job is a method with `@Scheduled`. It runs in every copy of the backend, a minute after the start and then again and again. We need no extra library for it (No. 67 in [DECISIONS.md](DECISIONS.md)).
+
+There are two kinds:
+
+| Kind | Example | How |
+|---|---|---|
+| One quick query | delete expired links from emails | Only the query. It does no harm when two copies run it |
+| Slow work for each thing | delete a file from the storage, send a reminder | `DueWork` in `common` |
+
+**The time is always in the table of the thing itself**, such as `files.deleted_at`. Nobody has to plan, move or cancel a job when the user changes something. A job finds what is due with a query, and gives the IDs to `DueWork.run`:
+
+- It does one thing after the other. An error does not stop the rest.
+- After an error, a thing waits 5 minutes, 15 minutes, one hour, 6 hours, and then one day each time. From the fifth try on, the log has an error and not only a warning.
+- After 5 errors in a row, the rest waits for the next run, because then the service itself has a problem.
+- Two copies of the backend never do the same thing at the same moment. After a crash, the thing comes back after its wait.
+- The work must look first if the thing is still due, and it must be safe to do twice.
+
+`DueWork` keeps the number of tries in the table `job_tries`.
+
+**Failed events:** `FailedEvents` handles them again every 5 minutes, with the same waits. The first new try comes after 2 minutes at the earliest, because we never create two links for one account in the same minute. An earlier try would send nothing. So an email that could not go out is sent when the email service works again. After one day it is too late for the email. Then the event is deleted, and the log has an error. An event that is still not handled after 10 minutes has failed too, for example because the server stopped.
+
+**When the server sleeps, no job runs.** Some free hosts stop a server that has no visitors. The jobs go on when it wakes up, so nothing is lost, but a reminder would come too late. The real site needs a server that is always on.
 
 ### Trash (Planned)
 

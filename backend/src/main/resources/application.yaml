@@ -48,8 +48,15 @@ spring:
 
     modulith:
         events:
-            # Handled events are not needed again. Failed events stay in the table.
+            # Handled events are not needed again. Failed events stay in the table, and a job tries them again.
             completion-mode: delete
+            # An event that is still not handled after this time has failed too. For example, the server stopped
+            # while it sent an email.
+            staleness:
+                published: 10m
+                processing: 10m
+                resubmitted: 10m
+                check-interval: 5m
 
     servlet:
         multipart:
@@ -66,6 +73,12 @@ spring:
             # Flyway creates the tables.
             initialize-schema: never
 
+    task:
+        scheduling:
+            pool:
+                # So a slow job, such as deleting many files, does not make the others wait.
+                size: 4
+
     thymeleaf:
         # Only for emails. The frontend makes all web pages.
         enabled: false
@@ -74,6 +87,11 @@ spring:
         # The app is in English only, so error messages must not follow the browser language.
         locale: en
         locale-resolver: fixed
+
+logging:
+    level:
+        # It writes every 5 minutes that there is nothing to do.
+        org.springframework.modulith.events.core: warn
 
 management:
     health:

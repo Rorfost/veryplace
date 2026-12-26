@@ -44,6 +44,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.scheduling.config.ScheduledTaskHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -84,6 +85,9 @@ class PasswordResetControllerTests {
     @Autowired
     FakeEmailSender emails;
 
+    @Autowired
+    ScheduledTaskHolder scheduledTasks;
+
     @MockitoSpyBean
     PasswordEncoder passwordEncoder;
 
@@ -116,6 +120,33 @@ class PasswordResetControllerTests {
 
         // Asking changes nothing yet.
         logIn(OLD_PASSWORD).andExpect(status().isNoContent());
+    }
+
+    /** The first try has already created a link, and we never create two of them in one minute. */
+    @Test
+    void anEmailThatCouldNotGoOutGetsANewLinkLater() throws Exception {
+        String brokenEmail = FakeEmailSender.BROKEN_ADDRESS + email;
+        jdbc.sql("UPDATE accounts SET email = ? WHERE id = ?")
+                .params(brokenEmail, accountId)
+                .update();
+
+        askForLink(brokenEmail);
+        await().untilAsserted(() -> assertThat(failedEvents()).isEqualTo(1));
+
+        tryFailedEventsAgain();
+        await().during(Duration.ofMillis(500))
+                .untilAsserted(() -> assertThat(failedEvents()).isEqualTo(1));
+        assertThat(emails.sentTo(brokenEmail)).hasSize(1);
+
+        timePasses("3 minutes");
+        jdbc.sql("UPDATE event_publication SET publication_date = publication_date - INTERVAL '3 minutes'")
+                .update();
+        tryFailedEventsAgain();
+
+        await().untilAsserted(() -> assertThat(emails.sentTo(brokenEmail)).hasSize(2));
+        assertThat(emails.sentTo(brokenEmail))
+                .extracting(message -> message.button().address())
+                .doesNotHaveDuplicates();
     }
 
     @Test
@@ -429,6 +460,19 @@ class PasswordResetControllerTests {
                         SET created_at = created_at - CAST(? AS interval), expires_at = expires_at - CAST(? AS interval)
                         WHERE account_id = ?
                         """).params(time, time, accountId).update();
+    }
+
+    private int failedEvents() {
+        return jdbc.sql("""
+                        SELECT count(*) FROM event_publication
+                        WHERE status = 'FAILED' AND serialized_event LIKE '%' || ? || '%'
+                        """).param(accountId.toString()).query(Integer.class).single();
+    }
+
+    private void tryFailedEventsAgain() {
+        scheduledTasks.getScheduledTasks().stream()
+                .filter(task -> task.toString().contains("FailedEvents.tryAgain"))
+                .forEach(task -> task.getTask().getRunnable().run());
     }
 
     private EmailMessage emailNumber(int number) {
