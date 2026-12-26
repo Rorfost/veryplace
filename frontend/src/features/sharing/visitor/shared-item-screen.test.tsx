@@ -374,3 +374,17 @@ test("a simple text asks for a password that the owner just added", async () => 
 
     expect(await heading("This text needs a password")).toHaveFocus();
 });
+
+test("copies a text as it is", async () => {
+    const content = "\tif (a) {\n\t}\n";
+    fakeBackend({
+        status: 200,
+        body: { ...openedText, text: { title: null, content, format: "CODE" } },
+    });
+    const user = openPage(simpleText);
+
+    await user.click(await screen.findByRole("button", { name: "Copy code" }));
+
+    expect(await navigator.clipboard.readText()).toBe(content);
+    expect(screen.getByText(/We did not write or check it/)).toBeVisible();
+});

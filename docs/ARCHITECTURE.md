@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile, the settings, the page with the security activity and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username, saving the theme, changing the password, changing the email, the list of devices, the security history, deleting and restoring an account, the `sharing` module with the access rules, the codes for links and creating short links (nobody can open them yet), the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, the security history, sessions, rate limits, shared items, short links and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
+**What exists today:** the backend app, the frontend app with the home page, the pages to sign up, confirm the email, log in and choose a new password, the step to choose a username, the profile, the settings, the page with the security activity, the pages for links, texts and secrets with their numbers and QR codes, and a simple first page for users who are logged in, the shared parts, the two themes and the API client, the `account` module with sign-up, email confirmation, login (with a password or Google), logout, password reset, reading the own account, changing the name, choosing a username, saving the theme, changing the password, changing the email, the list of devices, the security history, deleting and restoring an account, the `sharing` module with the access rules, short links, shared texts, secrets, opening them, counting opens and QR codes, the `email` module, the `common` module with the error format, the security rules and the rate limits, the database setup, the tables for accounts, usernames, settings, links in emails, the security history, sessions, rate limits, shared items, short links and events between modules, Docker and the automatic checks. Parts marked **Planned** are not built yet.
 
 ## Big Picture
 
@@ -268,7 +268,7 @@ frontend/src/
 └── proxy.ts          runs before every page: sets the rule for scripts, opens the login page and shared links
 ```
 
-Today `app/` has `(public)` with the home page and shared links, `(auth)` with the pages of an account, `(app)` with the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page and shared links, `(auth)` with the pages of an account, `(app)` with links, texts, secrets, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
 
 ### Data from the API
 
@@ -276,6 +276,22 @@ Today `app/` has `(public)` with the home page and shared links, `(auth)` with t
 - `lib/api-client.ts` sends every request. TypeScript checks the address and the fields with these types. It adds the CSRF token and turns every error into one `ApiError` with a message for the user.
 - Use it inside `useQuery` and `useMutation` from TanStack Query. They keep the loading, error and saved data for the screen.
 - It works only in the browser. Pages on the server load no private data, with two exceptions: who is logged in (see the next part), and what a visitor needs for a [shared link](#opening-a-shared-link).
+
+### Pages for links, texts and secrets
+
+The code is in `features/sharing`. Links, texts and secrets each have their own folder, and they share these parts:
+
+| Folder | What is inside |
+|---|---|
+| `options/` | the form fields for name, end date, password and limit |
+| `owner/` | what all three need: a row in a list, the message why something does not work, and the part to turn off or delete |
+| `analytics/` | the chart and the numbers of a link or a text |
+| `qr-code/` | the dialog with the QR code |
+| `visitor/` | what other people see when they open something |
+
+- **After a change, the screen shows the answer of the backend.** `useItemCache` puts it into the page at once, and loads the list again in the background.
+- **A form keeps what the user is typing** when newer data arrives. After saving, `rememberSent` makes the saved values the new start.
+- **The browser locks a secret** before it sends it. The key is only in the link that we show one time. The page forgets it when the user leaves.
 
 ### Pages that need a login
 

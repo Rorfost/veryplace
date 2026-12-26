@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { KeyRoundIcon } from "lucide-react";
-import { MainHeading } from "@/components/main-heading";
 import { Message } from "@/components/message";
 import { ButtonLink } from "@/components/ui/button-link";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { unlockSecret, useSecretKey } from "../secret-lock";
+import { OpenedSheet, SheetText } from "./opened-sheet";
 
 /** Our server already deleted this secret, so it is only in this page now. */
 export function OpenedSecret({ encryptedText }: { encryptedText: string }) {
@@ -29,23 +29,14 @@ export function OpenedSecret({ encryptedText }: { encryptedText: string }) {
     }
 
     return (
-        <article className="flex w-full max-w-3xl flex-col gap-6">
-            <MainHeading takesFocus className="text-3xl">
-                Your secret
-            </MainHeading>
-
-            <p
-                dir="auto"
-                className="rounded-xl border bg-card p-4 text-lg wrap-anywhere whitespace-pre-wrap sm:p-5"
-            >
-                {secret}
-            </p>
-
-            <p className="max-w-prose text-pretty text-muted-foreground">
-                Save it now if you need it later. VeryPlace has deleted it, so
-                nobody can open this link again.
-            </p>
-        </article>
+        <OpenedSheet
+            title="Your secret"
+            content={secret}
+            copyLabel="Copy secret"
+            warning="Save it now if you need it later. VeryPlace has deleted it, so nobody can open this link again."
+        >
+            <SheetText isExact>{secret}</SheetText>
+        </OpenedSheet>
     );
 }
 

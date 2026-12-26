@@ -56,6 +56,12 @@ test("a secret opens after a click, and the server never gets the key", async ()
 
     expect(await heading("Your secret")).toHaveFocus();
     expect(screen.getByText(/Wi-Fi/).textContent).toBe(SECRET);
+    expect(screen.getByText(/Wi-Fi/)).toHaveAttribute("translate", "no");
+    expect(screen.getByText(/VeryPlace has deleted it/)).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Copy secret" }));
+    expect(await navigator.clipboard.readText()).toBe(SECRET);
+
     expect(requests).toEqual([
         { path: "/shared-items/k7m2xq9rk7m2xq9rk7m2xq/opens", body: {} },
     ]);
