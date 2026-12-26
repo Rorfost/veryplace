@@ -73,7 +73,7 @@ Use Chrome, Edge or Firefox for local work. Safari may refuse our secure cookies
 
 On your computer, no real email is sent. A test inbox called **Mailpit** catches every email. Read them at `http://localhost:8025`. The inbox is empty again after a restart.
 
-Links in emails start with `FRONTEND_ADDRESS` from `backend/.env`. On the real site, set it to the address of the website. The page that opens the confirmation link is not built yet.
+Links in emails start with `FRONTEND_ADDRESS` from `backend/.env`. On the real site, set it to the address of the website. The link to confirm an email opens the page `/confirm-email`.
 
 ### Send Real Emails with Gmail
 
