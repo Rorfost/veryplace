@@ -3,8 +3,11 @@ import { cn } from "cn";
 
 type IconBoxProps = {
     icon: LucideIcon;
-    /** "strong" is for the one item in a list that is special, such as this device. */
-    tone?: "soft" | "strong" | "warning";
+    /**
+     * "strong" is for the one item in a list that is special, such as this device, and "quiet" for
+     * something that does not work anymore.
+     */
+    tone?: "soft" | "strong" | "warning" | "quiet";
     className?: string;
 };
 
@@ -12,6 +15,7 @@ const tones = {
     soft: "bg-soft text-soft-foreground",
     strong: "bg-primary text-primary-foreground",
     warning: "bg-warning-soft text-warning",
+    quiet: "bg-muted text-muted-foreground",
 };
 
 /**

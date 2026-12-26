@@ -1,6 +1,7 @@
 package com.veryplace.sharing.internal.links;
 
 import com.veryplace.common.FrontendProperties;
+import com.veryplace.common.UserInput;
 import com.veryplace.sharing.AccessRules;
 import com.veryplace.sharing.AnalyticsResponse;
 import com.veryplace.sharing.SharedItem;
@@ -10,12 +11,16 @@ import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.internal.access.SharedItemNotFoundException;
 import com.veryplace.sharing.internal.persistence.ShortLinkEntity;
 import com.veryplace.sharing.internal.persistence.ShortLinkRepository;
+import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +28,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class LinkService {
+
+    /** Larger than every other ID, so all links are older. */
+    private static final UUID BEFORE_THE_NEWEST = new UUID(-1, -1);
 
     private final TargetUrls targetUrls;
     private final SharingService sharing;
@@ -41,19 +49,32 @@ public class LinkService {
         return toResponse(item, targetUrl);
     }
 
+    /**
+     * @param search {@code null} finds everything
+     * @param working {@code null} finds links that people can open now, and the others
+     */
     @Transactional(readOnly = true)
-    LinksResponse findPage(UUID accountId, UUID cursor) {
-        SharedItemPage page = sharing.findPage(accountId, SharedItemKind.LINK, cursor);
+    LinksResponse findPage(UUID accountId, String search, Boolean working, UUID cursor) {
+        List<ShortLinkEntity> found = links.search(
+                accountId,
+                cleanSearch(search),
+                working == null ? List.of(true, false) : List.of(working),
+                cursor == null ? BEFORE_THE_NEWEST : cursor,
+                Instant.now(),
+                // One more than we show, so we know if there is another page.
+                Limit.of(SharedItemPage.SIZE + 1));
 
-        List<UUID> ids = page.items().stream().map(SharedItem::id).toList();
-        Map<UUID, String> targetUrls = links.findAllById(ids).stream()
-                .collect(Collectors.toMap(ShortLinkEntity::getSharedItemId, ShortLinkEntity::getTargetUrl));
+        List<ShortLinkEntity> page = found.stream().limit(SharedItemPage.SIZE).toList();
+        List<UUID> ids = page.stream().map(ShortLinkEntity::getSharedItemId).toList();
 
-        List<LinkResponse> items = page.items().stream()
-                .map(item -> toResponse(item, targetUrls.get(item.id())))
+        Map<UUID, SharedItem> items =
+                sharing.findAll(accountId, ids).stream().collect(Collectors.toMap(SharedItem::id, Function.identity()));
+
+        List<LinkResponse> answer = page.stream()
+                .map(link -> toResponse(items.get(link.getSharedItemId()), link.getTargetUrl()))
                 .toList();
 
-        return new LinksResponse(items, page.nextCursor());
+        return new LinksResponse(answer, found.size() > SharedItemPage.SIZE ? ids.getLast() : null);
     }
 
     @Transactional(readOnly = true)
@@ -100,6 +121,20 @@ public class LinkService {
     /** Only {@link SharingService#open} may run this, because it checks if the visitor may see it. */
     public String findTargetUrl(UUID itemId) {
         return findLink(itemId).getTargetUrl();
+    }
+
+    /** A user can also search for a whole short link. We save only its end: the name or the code. */
+    private String cleanSearch(String typed) {
+        String search = UserInput.onOneLine(typed);
+
+        if (search == null) {
+            return "";
+        }
+
+        String ourLinks = frontend.addressOf("/s/").replaceFirst("^https?://", "");
+        String end = search.contains(ourLinks) ? search.substring(search.lastIndexOf('/') + 1) : search;
+
+        return end.toLowerCase(Locale.ROOT);
     }
 
     /** Refuses the ID of another kind, such as a text. The sharing service checks the owner. */

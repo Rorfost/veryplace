@@ -208,7 +208,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `DELETE /api/v1/sessions/others` | logs out all other devices |
 | `GET /api/v1/username-availability?username=raj` | says if a username is free |
 | `POST /api/v1/links` | creates a short link for that user. The answer has the address to share, such as `https://veryplace.example/s/k7m2xq9r`, or `/s/raj/my-trip` with a name |
-| `GET /api/v1/links` | the short links of that user, 20 at a time |
+| `GET /api/v1/links?search=goa&working=true` | the short links of that user, 20 at a time. `search` looks in the long address, the code and the name. `working` shows only links that people can open, or only the others |
 | `/api/v1/links/{linkId}` | one of these links. `GET` reads it, `PATCH` changes only the fields that you send or turns it off and on, and `DELETE` deletes it for good |
 | `GET /api/v1/links/{linkId}/analytics?days=30&timeZone=Asia/Kolkata` | how often people opened this link in the last days: each day, the websites they came from, and their kinds of devices |
 | `/api/v1/texts`, `/api/v1/texts/{textId}` and `/api/v1/texts/{textId}/analytics` | the same for shared texts. The list has only the first 200 characters of each text |

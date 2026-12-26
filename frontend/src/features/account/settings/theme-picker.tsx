@@ -1,11 +1,11 @@
 import { useMutationState } from "@tanstack/react-query";
 import { cn } from "cn";
 import { CircleCheckIcon } from "lucide-react";
+import { PageSection } from "@/components/page-section";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { chooseTheme, type Theme, useTheme } from "@/lib/theme";
 import { SAVE_THEME_KEY } from "../mutations";
 import { useAccount } from "../session/login-watcher";
-import { SettingsSection } from "./settings-section";
 import { ThemePicture } from "./theme-picture";
 
 /** CSS shows the marks, so the right theme has them before our code is loaded. */
@@ -20,7 +20,7 @@ export function ThemePicker() {
     const { name: userName } = useAccount();
 
     return (
-        <SettingsSection
+        <PageSection
             title="Theme"
             help={
                 <>
@@ -72,7 +72,7 @@ export function ThemePicker() {
             </fieldset>
 
             <NotSavedYet />
-        </SettingsSection>
+        </PageSection>
     );
 }
 

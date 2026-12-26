@@ -54,7 +54,8 @@ export type OptionsWithQuery<M extends Method, Path extends string, Options> =
     }
         ? [options: Options & { query: Query }]
         : Operation<M, Path> extends { parameters: { query?: infer Query } }
-          ? [options?: Options & { query?: Query & Record<string, string> }]
+          ? // In an address, everything is a text, also a number.
+            [options?: Options & { query?: { [Name in keyof Query]: string } }]
           : [options?: Options];
 
 /** The error format of the backend. See "Errors" in docs/CODE_RULES.md. */

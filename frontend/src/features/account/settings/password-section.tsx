@@ -5,6 +5,7 @@ import { FormError } from "@/components/ui/form";
 import { toast } from "@/components/ui/toast";
 import { EmailAddress } from "../form-parts";
 import { FreshVisit } from "@/components/fresh-visit";
+import { PageSection } from "@/components/page-section";
 import { useForgotPassword } from "../mutations";
 import { useAccount } from "../session/login-watcher";
 import {
@@ -13,7 +14,6 @@ import {
     useCountdown,
 } from "../use-countdown";
 import { ChangePasswordForm } from "./change-password-form";
-import { SettingsSection } from "./settings-section";
 
 export function PasswordSection() {
     const { hasPassword } = useAccount();
@@ -44,7 +44,7 @@ function ChangePassword() {
     }
 
     return (
-        <SettingsSection
+        <PageSection
             id="password"
             title="Password"
             help="After a change, only this device stays logged in."
@@ -64,7 +64,7 @@ function ChangePassword() {
                     Change password
                 </Button>
             )}
-        </SettingsSection>
+        </PageSection>
     );
 }
 
@@ -85,7 +85,7 @@ function FirstPassword() {
     }
 
     return (
-        <SettingsSection
+        <PageSection
             title="Password"
             help={
                 <>
@@ -120,6 +120,6 @@ function FirstPassword() {
                           : "Send link"}
                 </Button>
             </div>
-        </SettingsSection>
+        </PageSection>
     );
 }

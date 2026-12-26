@@ -263,7 +263,7 @@ Never put private data, the wrong value or internal details in an error message.
 - For a large navy area, use `data-field="brand"`. Everything inside gets the right colors by itself.
 - Take the icon of a note, task or another thing from `src/components/item-kinds.ts`, and show it in a list with `IconBox`.
 - Change the theme only with `chooseTheme` from `src/lib/theme.ts`. It works without a login, and it is saved in the account after one.
-- Use `PageHeading` for the title of a page after the login. Only the dashboard has its own large title. Put each part of the settings into a `SettingsSection`.
+- Use `PageHeading` for the title of a page after the login. Only the dashboard has its own large title. Put each part of a long page, such as the settings, into a `PageSection`.
 - Make everything that people tap at least 44 px high.
 - A page file with the name `page.dev.tsx` exists only while you develop. It is never part of the real site.
 - Handle every state: loading, empty, error, success and disabled.
@@ -271,6 +271,7 @@ Never put private data, the wrong value or internal details in an error message.
 - Use `PasswordInput` for every password, so the user can show it. Put a page or form with a password inside `FreshVisit`, because Next.js keeps what the user typed after they leave.
 - Use `ButtonLink` to open a page and `Button` to do something.
 - To copy something, use `CopyButton`. To let the user choose one of a few short options, use `ChoiceGroup`.
+- For a page about one thing, put a `BackLink` to its list above the title. Show a problem with `LoadingProblem`, and end a long list with `ListEnd`.
 - Make every screen work on mobile, tablet and desktop.
 - Make every screen work with a keyboard and a screen reader. Never put `outline-none` next to `focus-visible:outline-2`, because it hides the focus.
 - Use small animations only when they help the user. Respect the "reduced motion" setting.

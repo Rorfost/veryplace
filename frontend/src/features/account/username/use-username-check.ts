@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, type ApiError } from "@/lib/api-client";
 import type { ApiAnswer } from "@/lib/api-contract";
+import { useSettled } from "@/lib/use-settled";
 import { usernameCheckKey } from "../queries";
 import { usernameSchema } from "../schemas";
 
@@ -57,17 +57,4 @@ export function useUsernameCheck(
     }
 
     return check.isError ? "unknown" : "checking";
-}
-
-/** Follows a value, but only when it stays the same for a moment. */
-function useSettled(value: string, milliseconds: number) {
-    const [settled, setSettled] = useState(value);
-
-    useEffect(() => {
-        const timer = setTimeout(() => setSettled(value), milliseconds);
-
-        return () => clearTimeout(timer);
-    }, [value, milliseconds]);
-
-    return settled;
 }

@@ -29,12 +29,14 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -158,6 +160,102 @@ class LinkManagementTests {
         assertThat(idsIn(second)).isEqualTo(created.subList(20, 40));
         assertThat(idsIn(third)).isEqualTo(created.subList(40, 41));
         assertThat(JsonPath.<String>read(third, "$.nextCursor")).isNull();
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "goa-hotels",
+                "GOA-Hotels.example/rooms",
+                "https://goa-hotels.example",
+                " rooms ",
+                "day=2%20x",
+                "a_b",
+                "best-trip",
+                "http://localhost:3000/s/asha/best-trip",
+                "localhost:3000/s/best"
+            })
+    void findsALinkByItsAddressOrName(String search) throws Exception {
+        chooseUsername(asha, "a");
+        create(asha, "");
+        var wanted = createFor(asha, "https://goa-hotels.example/Rooms?day=2%20x&t=a_b", "\"name\": \"best-trip\"");
+        createFor(asha, "https://example.com/day=2020x-axb", "");
+        createFor(ravi, "https://goa-hotels.example/Rooms?day=2%20x&t=a_b", "");
+
+        assertThat(idsIn(bodyOf(search(asha, Map.of("search", search))))).containsExactly(wanted.toString());
+    }
+
+    @Test
+    void findsALinkByItsCode() throws Exception {
+        create(asha, "");
+        var wanted = create(asha, "");
+
+        assertThat(idsIn(bodyOf(search(asha, Map.of("search", codeOf(wanted))))))
+                .containsExactly(wanted.toString());
+        assertThat(idsIn(bodyOf(search(ravi, Map.of("search", codeOf(wanted))))))
+                .isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"nothing-like-this", "%", "example_com", "'; DROP TABLE short_links; --"})
+    void aSearchCanFindNothing(String search) throws Exception {
+        create(asha, "");
+
+        search(asha, Map.of("search", search))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.length()").value(0));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "  ", "\u0000"})
+    void anEmptySearchShowsEverything(String search) throws Exception {
+        create(asha, "");
+
+        search(asha, Map.of("search", search))
+                .andExpect(jsonPath("$.items.length()").value(1));
+    }
+
+    @Test
+    void refusesASearchThatIsTooLong() throws Exception {
+        search(asha, Map.of("search", "a".repeat(2049)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+    }
+
+    @Test
+    void showsOnlyLinksThatWorkOrOnlyTheOthers() throws Exception {
+        var working = List.of(create(asha, ""), create(asha, "\"maxOpens\": 5"), create(asha, ""));
+        update(working.getLast(), "expires_at = now() + interval '1 day'");
+
+        var stopped = List.of(create(asha, ""), create(asha, ""), create(asha, ""), create(asha, ""));
+        update(stopped.get(0), "turned_off_at = now()");
+        update(stopped.get(1), "created_at = now() - interval '2 days', expires_at = now() - interval '1 day'");
+        update(stopped.get(2), "max_opens = 3, open_count = 3");
+        update(stopped.get(3), "blocked_at = now(), block_reason = 'SPAM'");
+
+        assertThat(idsIn(bodyOf(search(asha, Map.of("working", "true"))))).isEqualTo(newestFirst(working));
+        assertThat(idsIn(bodyOf(search(asha, Map.of("working", "false"))))).isEqualTo(newestFirst(stopped));
+    }
+
+    @Test
+    void aSearchCanHaveMorePages() throws Exception {
+        makeAccountOlder(asha);
+
+        var wanted = new ArrayList<UUID>();
+
+        for (int i = 0; i < 21; i++) {
+            wanted.add(createFor(asha, "https://goa.example/" + i, ""));
+            create(asha, "\"maxOpens\": 1");
+        }
+
+        var first = bodyOf(search(asha, Map.of("search", "goa.example", "working", "true")));
+        var second = bodyOf(search(
+                asha,
+                Map.of("search", "goa.example", "working", "true", "cursor", JsonPath.read(first, "$.nextCursor"))));
+
+        assertThat(idsIn(first)).isEqualTo(newestFirst(wanted).subList(0, 20));
+        assertThat(idsIn(second)).isEqualTo(newestFirst(wanted).subList(20, 21));
+        assertThat(JsonPath.<String>read(second, "$.nextCursor")).isNull();
     }
 
     @Test
@@ -474,7 +572,11 @@ class LinkManagementTests {
 
     /** @param rules the inside of a JSON object, such as {@code "maxOpens": 10} */
     private UUID create(TestUser user, String rules) throws Exception {
-        var body = "{\"targetUrl\": \"%s\"%s}".formatted(WEBSITE, rules.isEmpty() ? "" : ", " + rules);
+        return createFor(user, WEBSITE, rules);
+    }
+
+    private UUID createFor(TestUser user, String targetUrl, String rules) throws Exception {
+        var body = "{\"targetUrl\": \"%s\"%s}".formatted(targetUrl, rules.isEmpty() ? "" : ", " + rules);
 
         var answer = mvc.perform(post("/api/v1/links")
                         .with(user)
@@ -489,6 +591,14 @@ class LinkManagementTests {
         var request = get("/api/v1/links").with(user);
 
         return mvc.perform(cursor == null ? request : request.param("cursor", cursor));
+    }
+
+    /** @param question such as "search" and "working" */
+    private ResultActions search(TestUser user, Map<String, String> question) throws Exception {
+        var request = get("/api/v1/links").with(user);
+        question.forEach(request::param);
+
+        return mvc.perform(request);
     }
 
     private ResultActions show(TestUser user, UUID link) throws Exception {
@@ -552,6 +662,10 @@ class LinkManagementTests {
         jdbc.sql("UPDATE accounts SET created_at = now() - interval '2 days' WHERE id = ?")
                 .param(user.id())
                 .update();
+    }
+
+    private static List<String> newestFirst(List<UUID> links) {
+        return links.reversed().stream().map(UUID::toString).toList();
     }
 
     private static List<String> idsIn(String list) {

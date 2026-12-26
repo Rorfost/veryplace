@@ -4,18 +4,18 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { toLongDate } from "@/lib/long-date";
 import { FreshVisit } from "@/components/fresh-visit";
+import { PageSection } from "@/components/page-section";
 import { useCancelEmailChange, useChangeEmail } from "../mutations";
 import { useEmailChange } from "../queries";
 import { useAccount } from "../session/login-watcher";
 import { ChangeEmailForm } from "./change-email-form";
-import { SettingsSection } from "./settings-section";
 
 export function EmailSection() {
     const { email, hasPassword } = useAccount();
     const heading = useRef<HTMLHeadingElement>(null);
 
     return (
-        <SettingsSection
+        <PageSection
             title="Email"
             help="You log in with it, and we send you important messages there."
             headingRef={heading}
@@ -35,7 +35,7 @@ export function EmailSection() {
                     works after that.
                 </p>
             )}
-        </SettingsSection>
+        </PageSection>
     );
 }
 

@@ -16,6 +16,7 @@ import com.veryplace.sharing.internal.persistence.SharedItemEntity;
 import com.veryplace.sharing.internal.persistence.SharedItemRepository;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -34,8 +35,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 class DefaultSharingService implements SharingService {
 
     private static final int MAX_CODE_TRIES = 10;
-
-    private static final int PAGE_SIZE = 20;
 
     /** The rule in the database that one user has each name only once. */
     private static final String UNIQUE_NAME = "shared_items_name_unique";
@@ -109,20 +108,22 @@ class DefaultSharingService implements SharingService {
     @Transactional(readOnly = true)
     public SharedItemPage findPage(UUID accountId, SharedItemKind kind, UUID cursor) {
         // One more than we show, so we know if there is another page.
-        Limit limit = Limit.of(PAGE_SIZE + 1);
+        Limit limit = Limit.of(SharedItemPage.SIZE + 1);
 
         List<SharedItemEntity> found = cursor == null
                 ? items.findNewest(accountId, kind, limit)
                 : items.findOlderThan(accountId, kind, cursor, limit);
 
-        String username = accounts.findUsername(accountId).orElse(null);
-        List<SharedItem> page = found.stream()
-                .limit(PAGE_SIZE)
-                .map(item -> describe(item, username))
-                .toList();
-        UUID nextCursor = found.size() > PAGE_SIZE ? page.getLast().id() : null;
+        List<SharedItem> page = describeAll(accountId, found.stream().limit(SharedItemPage.SIZE));
+        UUID nextCursor = found.size() > SharedItemPage.SIZE ? page.getLast().id() : null;
 
         return new SharedItemPage(page, nextCursor);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SharedItem> findAll(UUID accountId, Collection<UUID> itemIds) {
+        return describeAll(accountId, items.findAllByAccountIdAndIdIn(accountId, itemIds).stream());
     }
 
     @Override
@@ -219,6 +220,13 @@ class DefaultSharingService implements SharingService {
         if (items.existsByAccountIdAndName(accountId, name)) {
             throw new ShareNameTakenException();
         }
+    }
+
+    /** Asks for the username only one time. */
+    private List<SharedItem> describeAll(UUID accountId, Stream<SharedItemEntity> found) {
+        String username = accounts.findUsername(accountId).orElse(null);
+
+        return found.map(item -> describe(item, username)).toList();
     }
 
     private SharedItem describe(SharedItemEntity item) {

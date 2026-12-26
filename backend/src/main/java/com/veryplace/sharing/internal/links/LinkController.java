@@ -19,6 +19,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import java.time.ZoneId;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -77,10 +78,20 @@ class LinkController {
     @GetMapping
     LinksResponse showMyLinks(
             @AuthenticationPrincipal UUID accountId,
+            @Parameter(description = "A part of the long address, the name or the code. A whole short link works too.")
+                    @RequestParam(required = false)
+                    @Size(max = 2048)
+                    String search,
+            @Parameter(
+                            description =
+                                    "true shows only the links that people can open now, and false only the others, such"
+                                            + " as a link that is turned off.")
+                    @RequestParam(required = false)
+                    Boolean working,
             @Parameter(description = "The \"nextCursor\" of the page before. Leave it out for the first page.")
                     @RequestParam(required = false)
                     UUID cursor) {
-        return links.findPage(accountId, cursor);
+        return links.findPage(accountId, search, working, cursor);
     }
 
     @Operation(summary = "Show one of my short links")

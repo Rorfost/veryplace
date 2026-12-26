@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { shareOptionsShape, toNewRules } from "../options/share-options-values";
+import {
+    shareOptionsShape,
+    toChangedRules,
+    toNewRules,
+    toShareOptions,
+} from "../options/share-options-values";
+import type { Link } from "./queries";
 
 /** Only the backend knows which addresses are good, and it adds "https://" when it is missing. */
 const targetUrlSchema = z.string().trim().min(1, "Enter a web address.");
@@ -20,4 +26,19 @@ export const targetUrlErrors = {
 
 export function toNewLink({ targetUrl, ...options }: LinkValues) {
     return { targetUrl, ...toNewRules(options) };
+}
+
+export function toLinkValues(link: Link): LinkValues {
+    return { targetUrl: link.targetUrl, ...toShareOptions(link) };
+}
+
+/** Only what the user changed. */
+export function toLinkChanges(
+    { targetUrl, ...options }: LinkValues,
+    link: Link,
+) {
+    return {
+        targetUrl: targetUrl === link.targetUrl ? undefined : targetUrl,
+        ...toChangedRules(options, link),
+    };
 }

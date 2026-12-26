@@ -1,6 +1,8 @@
 package com.veryplace.sharing;
 
 import java.time.ZoneId;
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -51,6 +53,9 @@ public interface SharingService {
      * @param cursor the last item of the page before, or {@code null} for the first page
      */
     SharedItemPage findPage(UUID accountId, SharedItemKind kind, UUID cursor);
+
+    /** For a kind that searches its own content. Leaves out what does not belong to the user. */
+    List<SharedItem> findAll(UUID accountId, Collection<UUID> itemIds);
 
     SharedItem find(UUID accountId, UUID itemId);
 

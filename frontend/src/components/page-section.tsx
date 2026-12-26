@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-type SettingsSectionProps = {
+type PageSectionProps = {
     /** For a link to this part, such as "/settings#password". */
     id?: string;
     title: string;
@@ -10,14 +10,14 @@ type SettingsSectionProps = {
     children: React.ReactNode;
 };
 
-/** One part of the settings, with its name and a short text. */
-export function SettingsSection({
+/** One part of a long page, with its name and a short text. On a wide page, the name is on the left. */
+export function PageSection({
     id,
     title,
     help,
     headingRef,
     children,
-}: SettingsSectionProps) {
+}: PageSectionProps) {
     const headingId = useId();
 
     return (

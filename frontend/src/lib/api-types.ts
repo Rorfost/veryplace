@@ -2218,6 +2218,10 @@ export interface operations {
     showMyLinks: {
         parameters: {
             query?: {
+                /** @description A part of the long address, the name or the code. A whole short link works too. */
+                search?: string;
+                /** @description true shows only the links that people can open now, and false only the others, such as a link that is turned off. */
+                working?: boolean;
                 /** @description The "nextCursor" of the page before. Leave it out for the first page. */
                 cursor?: string;
             };

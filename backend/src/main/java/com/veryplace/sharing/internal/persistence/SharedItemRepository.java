@@ -3,6 +3,7 @@ package com.veryplace.sharing.internal.persistence;
 import com.veryplace.sharing.SharedItemKind;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -32,6 +33,8 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
 
     /** Use it for everything that only the owner may see. */
     Optional<SharedItemEntity> findByIdAndAccountId(UUID id, UUID accountId);
+
+    List<SharedItemEntity> findAllByAccountIdAndIdIn(UUID accountId, Collection<UUID> ids);
 
     /** For everything that only the owner may change. Other changes to this item wait until our transaction ends. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

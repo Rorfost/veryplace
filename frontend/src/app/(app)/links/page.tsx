@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { FreshVisit } from "@/components/fresh-visit";
 import { LinksScreen } from "@/features/sharing/links/links-screen";
 
 export const metadata: Metadata = {
@@ -7,9 +6,5 @@ export const metadata: Metadata = {
 };
 
 export default function LinksPage() {
-    return (
-        <FreshVisit>
-            <LinksScreen />
-        </FreshVisit>
-    );
+    return <LinksScreen />;
 }

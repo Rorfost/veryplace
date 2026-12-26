@@ -1,11 +1,10 @@
 "use client";
 
-import { useRef } from "react";
 import Link from "next/link";
-import { ArrowLeftIcon } from "lucide-react";
+import { BackLink } from "@/components/back-link";
+import { ListEnd } from "@/components/list-end";
+import { LoadingProblem } from "@/components/loading-problem";
 import { PageHeading } from "@/components/page-heading";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { toDayName } from "@/lib/day-name";
 import { textLink } from "../form-parts";
@@ -17,13 +16,7 @@ import { SecurityEventRow } from "./security-event-row";
 export function SecurityActivityScreen() {
     return (
         <>
-            <Link
-                href="/settings"
-                className="mb-2 flex min-h-11 w-fit items-center gap-2 rounded-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-                <ArrowLeftIcon aria-hidden="true" className="size-5" />
-                Settings
-            </Link>
+            <BackLink href="/settings">Settings</BackLink>
 
             <PageHeading>Security activity</PageHeading>
 
@@ -74,7 +67,6 @@ function NotYou() {
 
 function Activity() {
     const events = useSecurityEvents();
-    const lastLine = useRef<HTMLParagraphElement>(null);
 
     if (events.isPending) {
         return <LoadingIndicator>Loading your activity…</LoadingIndicator>;
@@ -101,15 +93,6 @@ function Activity() {
         );
     }
 
-    async function showOlder() {
-        const { hasNextPage } = await events.fetchNextPage();
-
-        // The button is gone, so the focus needs a new place.
-        if (!hasNextPage) {
-            lastLine.current?.focus();
-        }
-    }
-
     return (
         <div className="flex max-w-3xl flex-col gap-10">
             {groupByDay(items, events.dataUpdatedAt).map((day) => (
@@ -134,68 +117,19 @@ function Activity() {
                 </section>
             ))}
 
-            <div className="flex flex-col items-start gap-5 md:ml-52">
-                <p role="status" className="sr-only">
-                    {items.length === 1
+            <ListEnd
+                query={events}
+                shown={
+                    items.length === 1
                         ? "1 entry is shown"
-                        : `${items.length} entries are shown`}
-                </p>
-
-                {events.isFetchNextPageError ? (
-                    <LoadingProblem
-                        title="We could not load the older entries"
-                        message={events.error.message}
-                        loading={events.isFetchingNextPage}
-                        onTryAgain={showOlder}
-                    />
-                ) : (
-                    events.hasNextPage && (
-                        <Button
-                            variant="outline"
-                            loading={events.isFetchingNextPage}
-                            onClick={showOlder}
-                        >
-                            Show older
-                        </Button>
-                    )
-                )}
-
-                <p
-                    ref={lastLine}
-                    tabIndex={-1}
-                    className="max-w-prose rounded-sm text-pretty text-muted-foreground outline-offset-4 outline-ring focus-visible:outline-2"
-                >
-                    {!events.hasNextPage && "That is everything. "}
-                    We delete each entry after 90 days.
-                </p>
-            </div>
-        </div>
-    );
-}
-
-type LoadingProblemProps = {
-    title: string;
-    message: string;
-    loading: boolean;
-    onTryAgain: () => void;
-};
-
-function LoadingProblem({
-    title,
-    message,
-    loading,
-    onTryAgain,
-}: LoadingProblemProps) {
-    return (
-        <div className="flex max-w-md flex-col items-start gap-5">
-            <Alert variant="error">
-                <AlertTitle>{title}</AlertTitle>
-                <AlertDescription>{message}</AlertDescription>
-            </Alert>
-
-            <Button variant="outline" loading={loading} onClick={onTryAgain}>
-                Try again
-            </Button>
+                        : `${items.length} entries are shown`
+                }
+                problem="We could not load the older entries"
+                className="md:ml-52"
+            >
+                {!events.hasNextPage && "That is everything. "}
+                We delete each entry after 90 days.
+            </ListEnd>
         </div>
     );
 }

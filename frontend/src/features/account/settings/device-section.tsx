@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { PageSection } from "@/components/page-section";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -7,7 +8,6 @@ import { toast } from "@/components/ui/toast";
 import { useLogOutOtherDevices } from "../mutations";
 import { useDevices } from "../queries";
 import { DeviceRow } from "./device-row";
-import { SettingsSection } from "./settings-section";
 
 /** Where the user is logged in, and a way to end each login. */
 export function DeviceSection() {
@@ -29,7 +29,7 @@ export function DeviceSection() {
     }
 
     return (
-        <SettingsSection
+        <PageSection
             id="devices"
             title="Devices"
             help="These devices are logged in to your account. If you do not know one, log it out and change your password."
@@ -84,6 +84,6 @@ export function DeviceSection() {
                     onConfirm={logOutAll}
                 />
             )}
-        </SettingsSection>
+        </PageSection>
     );
 }
