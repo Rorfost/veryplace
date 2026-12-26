@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { cn } from "cn";
 import { itemIcons } from "@/components/item-kinds";
-import { Leaf, Shelf } from "@/components/leaf";
 import { ListEnd } from "@/components/list-end";
 import { LoadingProblem } from "@/components/loading-problem";
 import { Button } from "@/components/ui/button";
@@ -11,6 +10,7 @@ import { LoadingIndicator } from "@/components/ui/spinner";
 import { countOf } from "@/lib/count-of";
 import { withoutScheme } from "@/lib/short-address";
 import { useSettled } from "@/lib/use-settled";
+import { NoItemsYet } from "../owner/no-items-yet";
 import { SharedItemRow } from "../owner/shared-item-row";
 import { type LinkFilter, useLinks } from "./queries";
 
@@ -43,7 +43,9 @@ export function LinkList() {
     const items = links.data?.pages.flatMap((page) => page.items) ?? [];
 
     if (items.length === 0 && links.isSuccess && !isFiltered && !typed) {
-        return <NoLinksYet />;
+        return (
+            <NoItemsYet text="Your short links will stand here, and you will see how often people open them." />
+        );
     }
 
     return (
@@ -114,20 +116,6 @@ export function LinkList() {
                     </ListEnd>
                 </>
             )}
-        </div>
-    );
-}
-
-function NoLinksYet() {
-    return (
-        <div className="max-w-md">
-            <Shelf>
-                <Leaf position="low" />
-            </Shelf>
-            <p className="mt-5 text-lg text-pretty text-muted-foreground">
-                Your short links will stand here, and you will see how often
-                people open them.
-            </p>
         </div>
     );
 }

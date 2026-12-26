@@ -7,6 +7,7 @@ import {
 import { api, type ApiError } from "@/lib/api-client";
 import type { ApiAnswer } from "@/lib/api-contract";
 import { withIds } from "@/lib/api-path";
+import { toItemKey } from "../owner/use-item-cache";
 
 export type Link = ApiAnswer<"get", "/links/{linkId}">;
 
@@ -22,7 +23,7 @@ export type LinkFilter = {
 /** Every request about the links of the user starts with it. */
 export const LINKS_KEY = ["links"];
 
-export const linkKey = (linkId: string) => [...LINKS_KEY, "one", linkId];
+export const linkKey = (linkId: string) => toItemKey(LINKS_KEY, linkId);
 
 /** The newest first. They come in pages. */
 export function useLinks({ search, show }: LinkFilter) {

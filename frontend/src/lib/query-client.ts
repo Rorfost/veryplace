@@ -24,6 +24,12 @@ export const SECURITY_EVENTS_KEY = [...ACCOUNT_KEY, "security-events"];
 /** The devices where that user is logged in. */
 export const SESSIONS_KEY = ["sessions"];
 
+/**
+ * The "gcTime" of a mutation with a password or a secret. Otherwise, TanStack Query keeps what was
+ * sent for five minutes.
+ */
+export const FORGET_AT_ONCE = 0;
+
 const MAX_RETRIES = 2;
 
 /** True for a lost connection or a problem on our side. Other answers would be the same again. */

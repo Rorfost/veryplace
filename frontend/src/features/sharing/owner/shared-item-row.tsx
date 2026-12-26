@@ -44,7 +44,7 @@ export function SharedItemRow({
                             !isWorking && "text-muted-foreground",
                         )}
                     >
-                        {title}
+                        <span className="line-clamp-2">{title}</span>
                     </Link>
                     <p className="truncate text-muted-foreground">{details}</p>
                 </div>

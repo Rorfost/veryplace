@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
+import { SearchInput } from "@/components/ui/search-input";
+import { Textarea } from "@/components/ui/textarea";
 
 const lifetimes = [
     { value: "1 day", label: "1 day" },
@@ -63,6 +65,13 @@ export function FieldExamples() {
                     Can be copied, but not changed.
                 </FieldDescription>
             </Field>
+
+            <Field>
+                <FieldLabel>Your text</FieldLabel>
+                <Textarea defaultValue={"Passport\nSunscreen"} />
+            </Field>
+
+            <SearchInput label="Search your links" placeholder="Search" />
 
             <Field>
                 <FieldLabel>How long it works</FieldLabel>

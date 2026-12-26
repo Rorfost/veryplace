@@ -7,6 +7,7 @@ import { useAccount } from "@/features/account/session/login-watcher";
 import { showServerError } from "@/lib/form-errors";
 import { ShareOptions } from "../options/share-options";
 import { shareOptionErrors } from "../options/share-options-values";
+import { rememberSent } from "../owner/remember-sent";
 import { useUpdateLink } from "./mutations";
 import type { Link } from "./queries";
 import {
@@ -31,15 +32,11 @@ export function EditLinkForm({ link }: { link: Link }) {
     const { errors } = form.formState;
 
     const submit = form.handleSubmit((values) => {
-        const sent = JSON.stringify(form.getValues());
+        const showSaved = rememberSent(form);
 
         update.mutate(toLinkChanges(values, link), {
             onSuccess: (changed) => {
-                const typedMore = JSON.stringify(form.getValues()) !== sent;
-
-                form.reset(toLinkValues(changed), {
-                    keepDirtyValues: typedMore,
-                });
+                showSaved(toLinkValues(changed));
                 toast.add({ type: "success", title: "Link saved" });
             },
             onError: (error) =>
