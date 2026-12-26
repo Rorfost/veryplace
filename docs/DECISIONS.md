@@ -67,8 +67,9 @@ This file lists our important choices, in short form.
 | 53 | Shared texts are only text | Accepted |
 | 54 | Secrets open one time, and we cannot read them | Accepted |
 | 55 | QR codes in our own look | Accepted |
+| 56 | Our own small chart | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 55 were made on 2026-12-26.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 56 were made on 2026-12-26.
 
 ## Accepted
 
@@ -563,12 +564,21 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** The QR code has the address of our website in it. If we move to another domain, the old address must still work. We cannot count scans on their own: they count as opens from an unknown website.
 - **Other options:** A library that also draws the look (one more package that we would have to trust, and we need only one look). Let users choose colors and a logo (nice, but many colors make a code hard to read. We can add it later).
 
+### 56. Our own small chart
+
+- **What:** We draw the chart for opens ourselves, with normal HTML and CSS. We do not use a chart library.
+- **Why:** We need one kind of chart: bars for one number. A library would make the page slower to load, and we would still have to add our colors, the keyboard and the screen reader.
+- **Days and weeks:** 7, 30 and 90 days have one bar for each day. "1 year" has one bar for each week, because 365 thin bars are hard to read and to tap. It has 364 days, so all 52 weeks are complete and can be compared.
+- **For everyone:** The arrow keys go through the bars. A table has the same numbers for people who do not use the chart.
+- **Limits:** It can show only one row of numbers. If we need lines, more colors or zoom later, we should look at a library again.
+- **Other options:** Recharts or a similar library (many kinds of charts that we do not need today).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 56. Short title
+### 57. Short title
 
 - **What:**
 - **Why:**

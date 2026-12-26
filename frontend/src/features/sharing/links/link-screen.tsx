@@ -8,13 +8,15 @@ import { PageSection } from "@/components/page-section";
 import { CopyButton } from "@/components/ui/copy-button";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
+import { withIds } from "@/lib/api-path";
 import { withoutScheme } from "@/lib/short-address";
+import { OpensSection } from "../analytics/opens-section";
 import { ItemNotice } from "../owner/item-notice";
 import { ItemProblem } from "../owner/item-problem";
 import { StopSection } from "../owner/stop-section";
 import { EditLinkForm } from "./edit-link-form";
 import { useDeleteLink, useUpdateLink } from "./mutations";
-import { type Link, useLink } from "./queries";
+import { type Link, linkKey, useLink } from "./queries";
 
 /** Everything about one short link. */
 export function LinkScreen({ linkId }: { linkId: string }) {
@@ -75,6 +77,13 @@ function LinkDetails({ link }: { link: Link }) {
                     </div>
                 )}
             </div>
+
+            <OpensSection
+                kind="link"
+                item={link}
+                itemKey={linkKey(link.id)}
+                path={withIds("/links/{linkId}/analytics", { linkId: link.id })}
+            />
 
             {!isBlocked && (
                 <>

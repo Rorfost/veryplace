@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/count-of";
 import { toDayName } from "@/lib/day-name";
 import type { Link } from "../links/queries";
 
@@ -36,13 +37,9 @@ export function describeState(item: SharedItem, now: number) {
 
 /** Such as "12 opens", or "3 of 10 opens" with a limit. */
 export function describeOpens({ openCount, maxOpens }: SharedItem) {
-    const opens = openCount.toLocaleString("en");
-
-    if (maxOpens !== null) {
-        return `${opens} of ${maxOpens.toLocaleString("en")} opens`;
-    }
-
-    return openCount === 1 ? "1 open" : `${opens} opens`;
+    return maxOpens === null
+        ? countOf(openCount, "open")
+        : `${openCount.toLocaleString("en")} of ${countOf(maxOpens, "open")}`;
 }
 
 /** "Today" becomes "today" inside a sentence. */
