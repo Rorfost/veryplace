@@ -42,6 +42,7 @@ class FakeGoogle {
     private final RSAKey key = newKey();
     private final RSAKey unknownKey = newKey();
     private final Map<String, Approval> approvals = new ConcurrentHashMap<>();
+    private final Map<String, byte[]> photos = new ConcurrentHashMap<>();
     private final HttpServer server;
 
     FakeGoogle() {
@@ -53,12 +54,40 @@ class FakeGoogle {
 
         server.createContext("/token", this::exchangeCode);
         server.createContext("/keys", exchange -> answer(exchange, 200, new JWKSet(key.toPublicJWK()).toString()));
+        server.createContext("/photos/", this::showPhoto);
+        server.createContext("/moved/", FakeGoogle::redirect);
         server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
         server.start();
     }
 
     String address(String path) {
         return "http://localhost:" + server.getAddress().getPort() + path;
+    }
+
+    /** From now on, Google has a photo at this address. */
+    void addPhoto(String path, byte[] content) {
+        photos.put(path, content);
+    }
+
+    private void showPhoto(HttpExchange exchange) throws IOException {
+        byte[] photo = photos.get(exchange.getRequestURI().getPath());
+
+        if (photo == null) {
+            answer(exchange, 404, "{}");
+            return;
+        }
+
+        exchange.sendResponseHeaders(200, photo.length);
+
+        try (exchange) {
+            exchange.getResponseBody().write(photo);
+        }
+    }
+
+    private static void redirect(HttpExchange exchange) throws IOException {
+        exchange.getResponseHeaders()
+                .set("Location", exchange.getRequestURI().getPath().replace("/moved/", "/photos/"));
+        answer(exchange, 302, "{}");
     }
 
     /** The user chooses an account on Google's page. Returns the code that the browser brings back to us. */

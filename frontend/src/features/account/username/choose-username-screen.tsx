@@ -8,6 +8,10 @@ import { AuthFrame } from "../auth-frame";
 import type { FanLeaf } from "@/components/fan";
 import { FormHeading } from "../form-heading";
 import { EmailAddress, textLink } from "../form-parts";
+import {
+    GooglePhotoChoice,
+    useGooglePhotoChoice,
+} from "../photo/google-photo-choice";
 import { useUsernameDetails } from "../queries";
 import { useLogOut } from "../session/log-out";
 import { useAccount } from "../session/login-watcher";
@@ -22,7 +26,11 @@ export function ChooseUsernameScreen() {
     const { logOut, isLeaving } = useLogOut();
 
     const suggestion = useUsernameDetails().data?.suggestion ?? "";
-    const { form, typed, check, submit, change } = useUsernameForm(suggestion);
+    const { savePhoto, ...photo } = useGooglePhotoChoice();
+    const { form, typed, check, submit, change } = useUsernameForm(
+        suggestion,
+        savePhoto,
+    );
     const { errors } = form.formState;
 
     // The page takes the place of this step, so the keyboard and the screen reader continue there.
@@ -49,6 +57,8 @@ export function ChooseUsernameScreen() {
                     error={errors.username}
                     {...form.register("username")}
                 />
+
+                <GooglePhotoChoice {...photo} />
 
                 <Button type="submit" loading={change.isPending}>
                     Use this username

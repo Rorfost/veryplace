@@ -58,6 +58,9 @@ public class AccountEntity {
 
     private Instant deletedAt;
 
+    /** Empty when the user has no photo. See {@link AccountPhotoEntity}. */
+    private UUID photoId;
+
     /** The password hash is empty for people who only log in with Google. */
     public AccountEntity(String email, String name, String passwordHash) {
         this.email = cleanEmail(email);
@@ -105,6 +108,11 @@ public class AccountEntity {
 
     public void rename(String name) {
         this.name = name;
+    }
+
+    /** @param newPhotoId {@code null} when the user wants no photo */
+    public void changePhoto(UUID newPhotoId) {
+        photoId = newPhotoId;
     }
 
     public void verifyEmail() {

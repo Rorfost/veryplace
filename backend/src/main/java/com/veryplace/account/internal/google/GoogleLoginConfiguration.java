@@ -57,6 +57,7 @@ class GoogleLoginConfiguration {
             FrontendProperties frontend,
             GoogleLoginService accounts,
             LoginSessions sessions,
+            GooglePhotos photos,
             RateLimiter rateLimiter) {
 
         http.securityMatchers(requests -> requests.requestMatchers(HttpMethod.GET, START, CALLBACK));
@@ -66,7 +67,8 @@ class GoogleLoginConfiguration {
                 new GoogleLoginGuard(properties, rateLimiter, pages), OAuth2AuthorizationRequestRedirectFilter.class);
 
         if (properties.isOn()) {
-            logInWithGoogle(http, clientFor(properties, frontend), new GoogleLoginResult(accounts, sessions, pages));
+            logInWithGoogle(
+                    http, clientFor(properties, frontend), new GoogleLoginResult(accounts, sessions, photos, pages));
         }
 
         // LoginSessions saves the login. Spring must not save the Google user too.

@@ -30,6 +30,7 @@ public class UsageWarnings {
 
     private final FileRepository files;
     private final FileTraffic traffic;
+    private final UsedSpace usedSpace;
     private final UsageProperties limits;
     private final RateLimiter rateLimiter;
     private final EmailSender emails;
@@ -40,7 +41,7 @@ public class UsageWarnings {
 
         check(
                 "space for files",
-                files.countBytes(UploadService.failedBefore()),
+                usedSpace.countBytes(),
                 limits.maxFiles(),
                 "When it is full, nobody can upload a new file.");
         check(

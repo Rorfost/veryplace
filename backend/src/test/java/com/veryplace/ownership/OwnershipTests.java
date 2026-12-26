@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUsers;
+import com.veryplace.account.internal.photo.PhotoItem;
 import com.veryplace.account.internal.sessions.SessionItem;
 import com.veryplace.files.internal.web.FileItem;
 import com.veryplace.sharing.internal.links.LinkItem;
@@ -41,6 +42,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     TextItem.class,
     SecretItem.class,
     FileItem.class,
+    PhotoItem.class,
     FileStorageTestConfiguration.class
 })
 @SpringBootTest

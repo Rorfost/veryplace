@@ -69,6 +69,8 @@ test("allows nothing from other websites", async () => {
     const policy = policyOf(await openPage());
 
     expect(policy.get("default-src")).toEqual(["'self'"]);
+    // A picture that the user has just chosen is a "blob:".
+    expect(policy.get("img-src")).toEqual(["'self'", "blob:"]);
     expect(policy.get("object-src")).toEqual(["'none'"]);
     expect(policy.get("base-uri")).toEqual(["'none'"]);
     expect(policy.get("form-action")).toEqual(["'self'"]);

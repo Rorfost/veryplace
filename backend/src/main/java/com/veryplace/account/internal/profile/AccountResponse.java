@@ -6,10 +6,16 @@ import java.util.UUID;
 /**
  * @param username empty until the user chooses one
  * @param hasPassword false for people who only log in with Google
+ * @param photoUrl where the profile photo is. Empty when the user has none
+ * @param photosEnabled false when no storage service is connected, so the user cannot add a photo
+ * @param hasGooglePhoto true after a login with Google, when the user can use the photo from there
  */
 record AccountResponse(
         UUID id,
         String name,
         String email,
         @Schema(nullable = true) String username,
-        boolean hasPassword) {}
+        boolean hasPassword,
+        @Schema(nullable = true) String photoUrl,
+        boolean photosEnabled,
+        boolean hasGooglePhoto) {}

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.entry;
 import com.jayway.jsonpath.JsonPath;
 import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.storage.FileStorageTestConfiguration;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -26,7 +27,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 /** Uses a real server, because simulated requests skip the session cookie. */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class})
+@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, FileStorageTestConfiguration.class})
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 class AccountControllerTests {
 
@@ -61,7 +62,10 @@ class AccountControllerTests {
                         entry("name", "Asha"),
                         entry("email", email),
                         entry("username", null),
-                        entry("hasPassword", true));
+                        entry("hasPassword", true),
+                        entry("photoUrl", null),
+                        entry("photosEnabled", true),
+                        entry("hasGooglePhoto", false));
     }
 
     /** The page asks for this again and again, so an old answer would show a user who already logged out. */
@@ -124,7 +128,10 @@ class AccountControllerTests {
                         entry("name", "Asha Rao"),
                         entry("email", email),
                         entry("username", null),
-                        entry("hasPassword", true));
+                        entry("hasPassword", true),
+                        entry("photoUrl", null),
+                        entry("photosEnabled", true),
+                        entry("hasGooglePhoto", false));
         assertThat(JsonPath.<String>read(getMe(otherDevice).body(), "$.name")).isEqualTo("Asha Rao");
     }
 

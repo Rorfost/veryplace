@@ -2,8 +2,12 @@ package com.veryplace.account.internal.profile;
 
 import com.veryplace.account.Account;
 import com.veryplace.account.AccountService;
+import com.veryplace.account.internal.google.GooglePhotos;
+import com.veryplace.account.internal.photo.PhotoService;
 import com.veryplace.account.internal.shared.AccountDeletedException;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -21,17 +25,27 @@ class AccountController {
 
     private final AccountService accounts;
     private final ProfileService profiles;
+    private final PhotoService photos;
+    private final GooglePhotos googlePhotos;
 
     @Operation(
             summary = "Show the account of the user who is logged in",
             description = "The frontend also asks this to find out if the user is still logged in.")
     @GetMapping("/me")
-    AccountResponse showMyAccount(@AuthenticationPrincipal UUID accountId) {
+    AccountResponse showMyAccount(
+            @AuthenticationPrincipal UUID accountId, @Parameter(hidden = true) HttpSession session) {
         Account account = accounts.findById(accountId).orElseThrow(AccountDeletedException::new);
         String username = profiles.findUsername(accountId).orElse(null);
 
         return new AccountResponse(
-                account.id(), account.name(), account.email(), username, profiles.hasPassword(accountId));
+                account.id(),
+                account.name(),
+                account.email(),
+                username,
+                profiles.hasPassword(accountId),
+                photos.findAddress(accountId).orElse(null),
+                photos.isOn(),
+                photos.isOn() && googlePhotos.hasPhoto(session));
     }
 
     @Operation(
@@ -40,9 +54,11 @@ class AccountController {
                     "Only the name can change here. The username has its own address. The answer is the account after the change.")
     @PatchMapping("/me")
     AccountResponse updateMyAccount(
-            @AuthenticationPrincipal UUID accountId, @Valid @RequestBody UpdateAccountRequest request) {
+            @AuthenticationPrincipal UUID accountId,
+            @Valid @RequestBody UpdateAccountRequest request,
+            @Parameter(hidden = true) HttpSession session) {
         profiles.rename(accountId, request.name());
 
-        return showMyAccount(accountId);
+        return showMyAccount(accountId, session);
     }
 }

@@ -311,6 +311,32 @@ describe("a request that fails", () => {
     });
 });
 
+describe("a file that the page changes first", () => {
+    test("comes as it is", async () => {
+        fetchMock.mockResolvedValue(new Response("picture"));
+
+        const file = await realApi.getFile("/accounts/me/google-photo");
+
+        expect(await file.text()).toBe("picture");
+    });
+
+    test("explains a problem like every other request", async () => {
+        fetchMock.mockResolvedValue(
+            Response.json(
+                { code: "GOOGLE_PHOTO_NOT_FOUND", detail: "No photo." },
+                { status: 404 },
+            ),
+        );
+
+        await expect(
+            realApi.getFile("/accounts/me/google-photo"),
+        ).rejects.toMatchObject({
+            code: "GOOGLE_PHOTO_NOT_FOUND",
+            message: "No photo.",
+        });
+    });
+});
+
 describe("an upload", () => {
     const file = new File(["hello"], "a.txt");
 

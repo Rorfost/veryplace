@@ -80,8 +80,9 @@ This file lists our important choices, in short form.
 | 66 | Sharing on the page of a file | Accepted |
 | 67 | Background jobs without an extra library | Accepted |
 | 68 | What we delete by ourselves, and when | Accepted |
+| 69 | Profile photos | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 68 were made on 2026-12-26.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 69 were made on 2026-12-26.
 
 ## Accepted
 
@@ -296,7 +297,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 - **What:** A user can log in with a Google account. At the first login we create an account without a password. We recognize the user by the ID that Google gives, not by the email, because an email can change.
 - **Why:** It is quick, and the user needs no new password.
-- **How:** Spring Security talks to Google and checks every answer. The login starts at `/api/v1/auth/google`, and Google sends the user back to `/api/v1/auth/google/callback`. After that it is a normal login of ours. We ask Google only for the ID, the name and the email, and we keep none of Google's tokens. One network (IP) address can start 100 logins and come back 100 times per hour.
+- **How:** Spring Security talks to Google and checks every answer. The login starts at `/api/v1/auth/google`, and Google sends the user back to `/api/v1/auth/google/callback`. After that it is a normal login of ours. We ask Google only for the basic profile: the ID, the name, the email and the address of the photo. We keep none of Google's tokens, and we copy the photo only when the user wants it (No. 69). One network (IP) address can start 100 logins and come back 100 times per hour.
 - **The same email in an older account:**
     - We connect Google only when Google runs the mailbox (Gmail or Google Workspace), and we tell the owner by email. For other addresses, Google cannot be sure who owns them today, so the user logs in with the password.
     - If the email was not confirmed yet, the owner gets the account, and the name and the password from the sign-up are removed. A stranger could have chosen them.
@@ -719,6 +720,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 |---|---|
 | A file in the trash, with its link | after 30 days |
 | An upload that broke off | after one hour |
+| A profile photo that was changed or removed | after one hour |
 | The content of a secret | when somebody opens it, or after its end date |
 | The label of a secret, and when it was opened | 30 days after that |
 | A link or a text of a guest | 30 days after its end |
@@ -730,12 +732,22 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **The order:** First the file leaves the storage, then its row leaves the database. The other way round, a crash could leave a file in the storage that nobody knows about.
 - **Other options:** Delete expired links after some time (old links could open something new). Keep a blocked file forever (it uses our small space, and we would keep harmful content). Delete the checksum too (then the same file could come back after 30 days).
 
+### 69. Profile photos
+
+- **What:** A user can have a photo. The user moves and zooms it inside a square, and we keep only a new JPEG with at most 512 x 512 pixels. Today, only the user sees the photo. Later it is on the public profile too.
+- **Why a new picture:** The file from a phone can hold the place where the photo was taken, and it can be 10 MB large. A new picture has only what everybody can see, and it usually has less than 100 KB.
+- **The browser does the first part:** It cuts out the square, so the user sees exactly what will be saved. It also turns every kind of picture into a JPEG. So our server only needs to open JPEG and PNG, and never the harder kinds such as SVG or HEIC. The server still checks everything, because a browser can send anything.
+- **The library `react-easy-crop`:** It moves the picture with the mouse, one finger, two fingers and the keyboard. It is small, and doing this well by ourselves would be a lot of code.
+- **The photo of the Google account:** At the first login, the step for the username offers this photo. It is already chosen, and the user can take it away. We save it only when the user continues. On the profile, the user can take it later too. A login never replaces a photo by itself.
+- **Limits:** One user can save 20 photos in one hour. Photos count for the space of the whole app, but a full storage does not stop them, because 1,000 of them need less than 100 MB. Their traffic is not counted, because each browser loads a photo only once. Google may send a picture with a letter for people who have no photo, and we cannot see the difference for sure. A picture that this browser cannot open does not work, for example a HEIC photo in Chrome on Windows. Safari on an iPhone can open it.
+- **Other options:** Put the photo in the file library (it is not a file that the user wants to see there, and it would count for the user's own space). Show the photo directly from Google (Google would see when our users open a page). Let the storage service make it small (then the original with its hidden data would stay there). Gravatar (one more company that would learn about our users).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 69. Short title
+### 70. Short title
 
 - **What:**
 - **Why:**

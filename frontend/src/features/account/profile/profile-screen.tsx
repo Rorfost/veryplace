@@ -10,13 +10,13 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Form, FormError } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import { UserTile } from "@/components/user-tile";
 import { showServerError } from "@/lib/form-errors";
 import { textLink } from "../form-parts";
 import { useUpdateAccount } from "../mutations";
 import { profileSchema, type ProfileValues } from "../schemas";
 import { useAccount } from "../session/login-watcher";
 import { UsernameSection } from "../username/username-section";
+import { ProfileCard } from "./profile-card";
 
 /** Who the user is in VeryPlace. */
 export function ProfileScreen() {
@@ -54,22 +54,7 @@ export function ProfileScreen() {
         <>
             <PageHeading>Profile</PageHeading>
 
-            {/* What other people see. It follows the input below. */}
-            <div className="mt-8 flex max-w-xl items-center gap-5 rounded-xl border bg-card p-5 sm:p-6">
-                <UserTile
-                    name={name}
-                    className="size-16 text-3xl sm:size-20 sm:text-4xl"
-                    letterClassName="motion-safe:animate-rise"
-                />
-                <div className="min-w-0">
-                    <p className="truncate font-display text-2xl font-bold tracking-tight">
-                        {name || "Your name"}
-                    </p>
-                    <p className="text-pretty text-muted-foreground">
-                        People see this when you share something with them.
-                    </p>
-                </div>
-            </div>
+            <ProfileCard name={name} />
 
             <div className="mt-10 flex max-w-xl flex-col gap-10">
                 <Form form={form} onSubmit={submit}>

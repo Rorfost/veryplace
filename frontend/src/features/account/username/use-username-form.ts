@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
+import type { ApiError } from "@/lib/api-client";
 import { showServerError } from "@/lib/form-errors";
 import { useChangeUsername } from "../mutations";
 import { usernameFormSchema, type UsernameValues } from "../schemas";
@@ -30,14 +31,15 @@ export function useUsernameForm(firstValue: string, onSaved?: () => void) {
             return;
         }
 
-        change.mutate(values, {
-            onSuccess: () => {
+        // Unlike "mutate", it also continues when the first username is saved and this form is gone.
+        change.mutateAsync(values).then(
+            () => {
                 form.reset(values);
                 onSaved?.();
             },
-            onError: (error) =>
+            (error: ApiError) =>
                 showServerError(form, error, { USERNAME_TAKEN: "username" }),
-        });
+        );
     });
 
     return { form, typed, check, submit, change };

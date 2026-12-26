@@ -204,6 +204,40 @@ export function useUpdateAccount() {
     });
 }
 
+/** Saves a square photo. The whole app shows it at once. */
+export function useSavePhoto() {
+    const showPhoto = useShowPhoto();
+
+    return useMutation<{ url: string }, Error, Promise<File>>({
+        mutationFn: async (photo) =>
+            api.upload("/accounts/me/photo", await photo),
+        onSuccess: ({ url }) => showPhoto(url),
+    });
+}
+
+export function useRemovePhoto() {
+    const showPhoto = useShowPhoto();
+
+    return useMutation<void, ApiError>({
+        mutationFn: () => api.delete("/accounts/me/photo"),
+        onSuccess: () => showPhoto(null),
+    });
+}
+
+function useShowPhoto() {
+    const queryClient = useQueryClient();
+
+    return async (photoUrl: string | null) => {
+        // An answer that is still on its way may have the old photo.
+        await queryClient.cancelQueries({ queryKey: ACCOUNT_KEY, exact: true });
+
+        queryClient.setQueryData<Account>(
+            ACCOUNT_KEY,
+            (account) => account && { ...account, photoUrl },
+        );
+    };
+}
+
 /** Chooses the first username, or changes it. The whole app shows the new one at once. */
 export function useChangeUsername() {
     const queryClient = useQueryClient();

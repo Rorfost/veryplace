@@ -6,6 +6,9 @@ import static org.awaitility.Awaitility.await;
 import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.AccountTestConfiguration.FakeEmailSender;
+import com.veryplace.account.internal.photo.TestPictures;
+import com.veryplace.storage.FileStorageTestConfiguration;
+import java.awt.Color;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -51,7 +54,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Goes through the whole login, like a browser. Only Google is a copy. */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, GoogleLoginTests.WhoAmIController.class})
+@Import({
+    TestcontainersConfiguration.class,
+    AccountTestConfiguration.class,
+    FileStorageTestConfiguration.class,
+    GoogleLoginTests.WhoAmIController.class
+})
 // Lets each test choose its own network address.
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = "FORWARD_HEADERS_STRATEGY=native")
 @ExtendWith(OutputCaptureExtension.class)
@@ -62,6 +70,7 @@ class GoogleLoginTests {
     private static final String START = "/api/v1/auth/google";
     private static final String CALLBACK = "/api/v1/auth/google/callback";
     private static final String WHO_AM_I = "/test/who-is-it";
+    private static final String ME = "/api/v1/accounts/me";
 
     private static final String WEBSITE = "http://localhost:3000";
     private static final String LOGIN_PAGE = WEBSITE + "/login";
@@ -94,6 +103,7 @@ class GoogleLoginTests {
         settings.add("veryplace.google-login.login-address", () -> GOOGLE.address("/login"));
         settings.add("veryplace.google-login.token-address", () -> GOOGLE.address("/token"));
         settings.add("veryplace.google-login.keys-address", () -> GOOGLE.address("/keys"));
+        settings.add("veryplace.google-login.photo-addresses", () -> GOOGLE.address("/(photos|moved)/.+"));
         settings.add("veryplace.frontend.address", () -> WEBSITE);
     }
 
@@ -616,7 +626,91 @@ class GoogleLoginTests {
         assertThat(location(get(path, ""))).asString().doesNotContain("TOO_MANY_REQUESTS");
     }
 
+    // The photo of the Google account
+
+    @Test
+    void showsTheGooglePhotoButSavesNothing() throws Exception {
+        GOOGLE.addPhoto("/photos/" + googleId + "=s512-c", TestPictures.draw("jpeg", 512, 512, Color.BLUE));
+
+        var session = session(logIn(user("picture", GOOGLE.address("/photos/" + googleId + "=s96-c"))));
+
+        assertThat(get(ME, session).body()).contains("\"hasGooglePhoto\":true", "\"photoUrl\":null");
+        assertThat(googlePhoto(session)).satisfies(photo -> {
+            assertThat(photo.statusCode()).isEqualTo(200);
+            assertThat(photo.headers().firstValue("Content-Type")).hasValue("image/jpeg");
+            assertThat(photo.headers().firstValue("Cache-Control").orElseThrow())
+                    .contains("no-store");
+            assertThat(TestPictures.read(photo.body()).getWidth()).isEqualTo(512);
+        });
+        assertThat(account(email)).containsEntry("photo_id", null);
+    }
+
+    @Test
+    void takesTheSmallGooglePhotoWhenThereIsNoLargeOne() throws Exception {
+        GOOGLE.addPhoto("/photos/" + googleId + "=s96-c", TestPictures.draw("jpeg", 96, 96, Color.BLUE));
+
+        var session = session(logIn(user("picture", GOOGLE.address("/photos/" + googleId + "=s96-c"))));
+
+        assertThat(TestPictures.read(googlePhoto(session).body()).getWidth()).isEqualTo(96);
+    }
+
+    @Test
+    void aLoginWithoutAPhotoWorks() throws Exception {
+        var session = session(logIn(user()));
+
+        assertThat(get(ME, session).body()).contains("\"hasGooglePhoto\":false");
+        assertThat(googlePhoto(session).statusCode()).isEqualTo(404);
+    }
+
+    /** Otherwise our server would open any address for somebody else, also one inside our own network. */
+    @ParameterizedTest
+    @ValueSource(strings = {"http://localhost:1/photos/a=s96-c", "https://example.com/a.jpg", "file:///etc/passwd", ""})
+    void ignoresAPhotoFromAnotherAddress(String address) throws Exception {
+        var session = session(logIn(user("picture", address)));
+
+        assertThat(get(ME, session).body()).contains("\"hasGooglePhoto\":false");
+        assertThat(googlePhoto(session).statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void doesNotFollowGoogleToAnotherAddress() throws Exception {
+        GOOGLE.addPhoto("/photos/" + googleId, TestPictures.draw("jpeg", 96, 96, Color.BLUE));
+
+        var session = session(logIn(user("picture", GOOGLE.address("/moved/" + googleId))));
+
+        assertThat(googlePhoto(session).statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void refusesAGooglePhotoThatIsTooLargeOrNoPicture() throws Exception {
+        GOOGLE.addPhoto("/photos/" + googleId, new byte[5 * 1024 * 1024 + 1]);
+        GOOGLE.addPhoto("/photos/text-" + googleId, "not a picture".getBytes(StandardCharsets.UTF_8));
+
+        var tooLarge = session(logIn(user("picture", GOOGLE.address("/photos/" + googleId))));
+        var noPicture = session(logIn(user("picture", GOOGLE.address("/photos/text-" + googleId))));
+
+        assertThat(googlePhoto(tooLarge).statusCode()).isEqualTo(404);
+        assertThat(googlePhoto(noPicture).statusCode()).isEqualTo(400);
+    }
+
+    @Test
+    void neverWritesTheAddressOfAPhotoToTheLogs(CapturedOutput output) throws Exception {
+        var session = session(logIn(user("picture", GOOGLE.address("/photos/private-" + googleId))));
+
+        assertThat(googlePhoto(session).statusCode()).isEqualTo(404);
+
+        assertThat(output).doesNotContain("private-" + googleId);
+    }
+
     // Helpers
+
+    private HttpResponse<byte[]> googlePhoto(String session) throws Exception {
+        var request = HttpRequest.newBuilder(uri(ME + "/google-photo"))
+                .header("Cookie", session)
+                .build();
+
+        return client.send(request, BodyHandlers.ofByteArray());
+    }
 
     private Map<String, Object> user() {
         return new HashMap<>(Map.of("sub", googleId, "email", email, "email_verified", true, "name", "Raj"));

@@ -30,6 +30,8 @@ function contentSecurityPolicy(nonce: string) {
         `script-src ${scripts.join(" ")}`,
         // Dialogs and other parts set their position with inline styles.
         "style-src 'self' 'unsafe-inline'",
+        // "blob:" is a picture that the user has just chosen, before it is sent to us.
+        "img-src 'self' blob:",
         "object-src 'none'",
         "base-uri 'none'",
         "form-action 'self'",

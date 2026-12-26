@@ -136,6 +136,20 @@ class FileUsageTests {
                 .isEqualTo(1);
     }
 
+    /** Every module that uses the storage counts, not only the files. */
+    @Test
+    void profilePhotosUseTheSameSpace() throws Exception {
+        fill(SOMEBODY, 100 * MB - 5);
+        jdbc.sql("INSERT INTO account_photos (id, storage_key, size_bytes) VALUES (uuidv4(), ?, 1000)")
+                .param(FileKey.create().value())
+                .update();
+
+        upload("!").andExpect(jsonPath("$.code").value("STORAGE_FULL"));
+
+        jdbc.sql("DELETE FROM account_photos").update();
+        upload("!").andExpect(status().isCreated());
+    }
+
     @Test
     void filesInTheTrashStillUseSpace() throws Exception {
         fill(SOMEBODY, 100 * MB);

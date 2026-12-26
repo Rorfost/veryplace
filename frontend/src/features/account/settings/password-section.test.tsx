@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui/toast";
 import { LoginWatcher } from "@/features/account/session/login-watcher";
+import { noPhoto } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { PasswordSection } from "./password-section";
 
@@ -13,6 +14,7 @@ const asha = {
     email: "asha@example.com",
     username: "asha",
     hasPassword: true,
+    ...noPhoto,
 };
 
 function openPasswordSection(hasPassword = true) {

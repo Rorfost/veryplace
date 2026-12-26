@@ -1,4 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
+import { noPhoto } from "@/test/asha";
 import { getLoginState } from "./login-state";
 
 const cookieJar = new Map<string, string>();
@@ -18,6 +19,7 @@ const account = {
     email: "asha@example.com",
     username: "asha",
     hasPassword: true,
+    ...noPhoto,
 };
 
 function backendAnswers(answer: () => Response | Promise<Response>) {

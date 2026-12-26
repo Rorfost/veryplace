@@ -96,8 +96,19 @@ export const api = {
     upload: <Path extends UploadPath>(
         path: Path,
         file: File,
-        options: UploadOptions,
+        options?: Partial<UploadOptions>,
     ) => sendFile<ApiAnswer<"post", Path>>(path, file, options),
+
+    /** For a file that the page must change first. To only show a picture, use its address. */
+    getFile: async (path: ApiPath<"get">) => {
+        const response = await fetchFromApi(path, {});
+
+        if (!response.ok) {
+            throw await toApiError(response);
+        }
+
+        return response.blob();
+    },
 };
 
 async function send<T>(
@@ -151,11 +162,11 @@ async function fetchFromApi(path: string, options: RequestInit) {
 async function sendFile<T>(
     path: string,
     file: File,
-    { signal, onProgress }: UploadOptions,
+    { signal, onProgress }: Partial<UploadOptions> = {},
 ): Promise<T> {
     const csrfToken = await getCsrfToken();
 
-    signal.throwIfAborted();
+    signal?.throwIfAborted();
 
     const form = new FormData();
     form.append("file", file);
@@ -164,12 +175,12 @@ async function sendFile<T>(
         const request = new XMLHttpRequest();
 
         request.upload.onprogress = ({ loaded, total }) =>
-            onProgress(loaded / total);
+            onProgress?.(loaded / total);
 
         request.onload = () => resolve(toResponse(request));
         request.onerror = () => reject(noConnection());
-        request.onabort = () => reject(signal.reason);
-        signal.addEventListener("abort", () => request.abort());
+        request.onabort = () => reject(signal?.reason);
+        signal?.addEventListener("abort", () => request.abort());
 
         request.open("POST", `/api/v1${path}`);
         request.setRequestHeader("Accept", "application/json");

@@ -70,7 +70,7 @@ export function PhoneMenu() {
 }
 
 function UserRows({ onOpenPage }: { onOpenPage: () => void }) {
-    const { name, email } = useAccount();
+    const { name, email, photoUrl } = useAccount();
     const { logOut, isLeaving } = useLogOut();
     const isDark = useTheme() === "dark";
     const currentMark = useCurrentMark();
@@ -80,6 +80,7 @@ function UserRows({ onOpenPage }: { onOpenPage: () => void }) {
             <div className="flex min-h-14 items-center gap-3 px-3">
                 <UserTile
                     name={name}
+                    photoUrl={photoUrl}
                     className="bg-leaf-3 text-leaf-3-foreground"
                 />
                 <div className="min-w-0 leading-snug wrap-anywhere">

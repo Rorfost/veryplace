@@ -23,6 +23,7 @@ class GoogleLoginResult implements AuthenticationSuccessHandler, AuthenticationF
 
     private final GoogleLoginService accounts;
     private final LoginSessions sessions;
+    private final GooglePhotos photos;
     private final GoogleLoginPages pages;
 
     /** Spring has already checked that the answer is from Google, and that it belongs to this browser. */
@@ -32,16 +33,18 @@ class GoogleLoginResult implements AuthenticationSuccessHandler, AuthenticationF
             throws IOException {
 
         String next = GoogleLoginAttempts.nextPage(request);
+        OidcUser user = (OidcUser) authentication.getPrincipal();
         UUID accountId;
 
         try {
-            accountId = accounts.findOrCreateAccount(userFrom((OidcUser) authentication.getPrincipal()));
+            accountId = accounts.findOrCreateAccount(userFrom(user));
         } catch (GoogleLoginException exception) {
             pages.openLogin(response, exception.getProblem(), next);
             return;
         }
 
         sessions.start(accountId, GoogleLoginAttempts.wantsToStayLoggedIn(request), request, response);
+        photos.remember(request.getSession(), user.getPicture());
         pages.openAfterLogin(response, next);
     }
 

@@ -6,6 +6,7 @@ import { QueryProvider } from "@/components/query-provider";
 import { LoginWatcher } from "@/features/account/session/login-watcher";
 import { PRIVATE_PAGES } from "@/features/account/session/page-redirect";
 import { openFreshPage } from "@/lib/fresh-page";
+import { noPhoto } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { AppShell } from "./app-shell";
 import { menuPages, userPages } from "./menu-pages";
@@ -26,6 +27,7 @@ function appOn(address: string) {
                 email: "asha@example.com",
                 username: "asha",
                 hasPassword: true,
+                ...noPhoto,
             }}
         >
             <AppShell>

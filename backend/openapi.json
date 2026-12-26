@@ -316,6 +316,41 @@
                 "summary": "Ask for a new email"
             }
         },
+        "/api/v1/accounts/me/google-photo": {
+            "get": {
+                "description": "Only after a login with Google, and only so the user can look at it. We save nothing. To use it, send it back like every other photo.",
+                "operationId": "showMyGooglePhoto",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "image/jpeg": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "byte"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/PHOTOS_OFF"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/GOOGLE_PHOTO_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show the photo of my Google account"
+            }
+        },
         "/api/v1/accounts/me/guest-items": {
             "post": {
                 "description": "Moves items of a guest into the account of this user. They have no end any more, and their links stay the same. Items that do not exist any more are left out.",
@@ -453,6 +488,127 @@
                     }
                 },
                 "summary": "Change the password"
+            }
+        },
+        "/api/v1/accounts/me/photo": {
+            "delete": {
+                "description": "Also works when there is none. The app then shows the first letter of the name.",
+                "operationId": "removeMyPhoto",
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Remove the profile photo"
+            },
+            "post": {
+                "description": "Send a form with one field \"file\": a JPEG or a PNG with at most 2048 x 2048 pixels. We take the square in the middle, make it 512 x 512 pixels, and do not keep the file. It takes the place of the photo before.",
+                "operationId": "saveMyPhoto",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "required": [
+                                    "file"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PhotoResponse"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "INVALID_PHOTO"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: The file is missing, or it did not arrive as a whole. Try again.\nINVALID_PHOTO: This picture does not work. Choose another one."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "PHOTOS_OFF"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nPHOTOS_OFF: Photos are turned off right now."
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/FILE_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Save a new profile photo"
             }
         },
         "/api/v1/accounts/me/security-events": {
@@ -3204,6 +3360,55 @@
                 "summary": "Get a QR code for my short link"
             }
         },
+        "/api/v1/profile-photos/{photoId}": {
+            "get": {
+                "description": "A JPEG. Only the user can see it.",
+                "operationId": "showPhoto",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "photoId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "image/jpeg": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/PHOTOS_OFF"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/PHOTO_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show my profile photo"
+            }
+        },
         "/api/v1/secrets": {
             "get": {
                 "description": "The newest is first. The list says when each one was opened, and never has the content.",
@@ -4740,6 +4945,31 @@
                 },
                 "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this."
             },
+            "GOOGLE_PHOTO_NOT_FOUND": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "GOOGLE_PHOTO_NOT_FOUND"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "GOOGLE_PHOTO_NOT_FOUND: We could not get your photo from Google."
+            },
             "GUEST_LIMIT": {
                 "content": {
                     "application/problem+json": {
@@ -4848,6 +5078,56 @@
                     }
                 },
                 "description": "NO_PASSWORD: You have no password yet. We can send you a link to choose one."
+            },
+            "PHOTOS_OFF": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "PHOTOS_OFF"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "PHOTOS_OFF: Photos are turned off right now."
+            },
+            "PHOTO_NOT_FOUND": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "PHOTO_NOT_FOUND"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "PHOTO_NOT_FOUND: This photo does not exist."
             },
             "REQUEST_TOO_LARGE": {
                 "content": {
@@ -5041,6 +5321,9 @@
                     "email": {
                         "type": "string"
                     },
+                    "hasGooglePhoto": {
+                        "type": "boolean"
+                    },
                     "hasPassword": {
                         "type": "boolean"
                     },
@@ -5051,6 +5334,15 @@
                     "name": {
                         "type": "string"
                     },
+                    "photoUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "photosEnabled": {
+                        "type": "boolean"
+                    },
                     "username": {
                         "type": [
                             "string",
@@ -5060,9 +5352,12 @@
                 },
                 "required": [
                     "email",
+                    "hasGooglePhoto",
                     "hasPassword",
                     "id",
                     "name",
+                    "photoUrl",
+                    "photosEnabled",
                     "username"
                 ]
             },
@@ -5900,6 +6195,17 @@
                     "title"
                 ]
             },
+            "PhotoResponse": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "url"
+                ]
+            },
             "Problem": {
                 "type": "object",
                 "properties": {
@@ -5922,6 +6228,7 @@
                             "FILE_NOT_SHARED",
                             "FILE_TOO_LARGE",
                             "FORBIDDEN",
+                            "GOOGLE_PHOTO_NOT_FOUND",
                             "GUEST_LIMIT",
                             "GUEST_NAME_TAKEN",
                             "GUEST_SHARING_OFF",
@@ -5931,6 +6238,7 @@
                             "INVALID_END_DATE",
                             "INVALID_LINK_TARGET",
                             "INVALID_OPEN_LIMIT",
+                            "INVALID_PHOTO",
                             "INVALID_RESET_LINK",
                             "INVALID_RESTORE_LINK",
                             "INVALID_SECRET_END_DATE",
@@ -5944,6 +6252,8 @@
                             "NEW_ACCOUNT_LIMIT",
                             "NOT_FOUND",
                             "NO_PASSWORD",
+                            "PHOTOS_OFF",
+                            "PHOTO_NOT_FOUND",
                             "PROGRAM_NOT_SHAREABLE",
                             "REQUEST_TOO_LARGE",
                             "SAME_EMAIL",

@@ -49,6 +49,7 @@ public class UploadService {
     private final FileStorage storage;
     private final FileRepository files;
     private final FileTraffic traffic;
+    private final UsedSpace usedSpace;
     private final VirusScanner scanner;
     private final UsageProperties limits;
     private final RateLimiter rateLimiter;
@@ -108,7 +109,7 @@ public class UploadService {
             throw new UserStorageFullException();
         }
 
-        if (isTooMuch(files.countBytes(failedBefore), file, limits.maxFiles())) {
+        if (isTooMuch(usedSpace.countBytes(), file, limits.maxFiles())) {
             throw new StorageFullException();
         }
 

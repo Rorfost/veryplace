@@ -2,12 +2,16 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
+import { Toaster } from "@/components/ui/toast";
 import {
     LoginWatcher,
     useAccount,
 } from "@/features/account/session/login-watcher";
 import { openFreshPage } from "@/lib/fresh-page";
+import { noPhoto } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
+import { fakeUploads } from "@/test/fake-uploads";
+import type { Account } from "../session/login-state";
 import { UsernameGate } from "./username-gate";
 
 vi.mock("@/lib/fresh-page");
@@ -18,6 +22,7 @@ const raj = {
     email: "raj@example.com",
     username: null as string | null,
     hasPassword: true,
+    ...noPhoto,
 };
 
 const nothingChosen = {
@@ -51,13 +56,18 @@ function Notes() {
     return (
         <main id="page" tabIndex={-1}>
             Notes of {useAccount().username}
+            <p>Photo: {useAccount().photoUrl}</p>
+            <Toaster />
         </main>
     );
 }
 
-function openPage(username: string | null = null) {
+function openPage(
+    username: string | null = null,
+    changes: Partial<Account> = {},
+) {
     render(
-        <LoginWatcher account={{ ...raj, username }}>
+        <LoginWatcher account={{ ...raj, username, ...changes }}>
             <UsernameGate>
                 <Notes />
             </UsernameGate>
@@ -363,4 +373,99 @@ test("the first letters fall into their places while the user types", async () =
     expect(screen.getByText("q")).toBeInTheDocument();
     expect(screen.getByText("z")).toBeInTheDocument();
     expect(screen.queryByText("-")).not.toBeInTheDocument();
+});
+
+/* ---- The Google photo ---- */
+
+/** Answers by address, because the photo and the suggestion load at the same time. */
+function backendWithGooglePhoto(photo: () => Response) {
+    vi.stubGlobal(
+        "URL",
+        Object.assign(URL, { createObjectURL: () => "blob:me" }),
+    );
+    vi.stubGlobal(
+        "fetch",
+        vi.fn(async (address: string, { method }: RequestInit) => {
+            if (address.endsWith("/google-photo")) {
+                return photo();
+            }
+
+            return Response.json(
+                method === "PATCH"
+                    ? saves("rajpatel").body
+                    : suggests("rajpatel").body,
+            );
+        }),
+    );
+}
+
+const googlePhoto = () =>
+    new Response("me", { headers: { "Content-Type": "image/jpeg" } });
+
+const photoChoice = () =>
+    screen.queryByRole("checkbox", { name: "Use my Google photo" });
+
+test("takes the Google photo too, after the username is saved", async () => {
+    backendWithGooglePhoto(googlePhoto);
+    const uploads = fakeUploads();
+    const user = openPage(null, { hasGooglePhoto: true });
+
+    expect(photoChoice()).toBeChecked();
+    await waitFor(() =>
+        expect(document.querySelector("img")).toHaveAttribute("src", "blob:me"),
+    );
+    await suggestionIsThere();
+    expect(uploads).toHaveLength(0);
+    await save(user);
+
+    expect(await screen.findByText("Notes of rajpatel")).toBeVisible();
+    await waitFor(() => expect(uploads).toHaveLength(1));
+    expect(uploads[0].address).toBe("POST /api/v1/accounts/me/photo");
+    expect(uploads[0].file.type).toBe("image/jpeg");
+    await uploads[0].answer(201, { url: "/photo/1" });
+
+    expect(await screen.findByText("Photo: /photo/1")).toBeVisible();
+});
+
+test("does not take the Google photo when the user says no", async () => {
+    backendWithGooglePhoto(googlePhoto);
+    const uploads = fakeUploads();
+    const user = openPage(null, { hasGooglePhoto: true });
+    await suggestionIsThere();
+
+    await user.click(photoChoice()!);
+    expect(document.querySelector("img")).toBeNull();
+    await save(user);
+
+    expect(await screen.findByText("Notes of rajpatel")).toBeVisible();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(uploads).toHaveLength(0);
+});
+
+test("a photo that cannot be saved does not stop the user", async () => {
+    backendWithGooglePhoto(googlePhoto);
+    const uploads = fakeUploads();
+    const user = openPage(null, { hasGooglePhoto: true });
+    await suggestionIsThere();
+
+    await save(user);
+    await waitFor(() => expect(uploads).toHaveLength(1));
+    await uploads[0].loseConnection();
+
+    expect(screen.getByText("Notes of rajpatel")).toBeVisible();
+    expect(
+        await screen.findByText("We could not save your photo"),
+    ).toBeVisible();
+});
+
+test("does not offer a photo that Google does not give", async () => {
+    backendWithGooglePhoto(() =>
+        Response.json(
+            { code: "GOOGLE_PHOTO_NOT_FOUND", detail: "No photo" },
+            { status: 404 },
+        ),
+    );
+    openPage(null, { hasGooglePhoto: true });
+
+    await waitFor(() => expect(photoChoice()).not.toBeInTheDocument());
 });

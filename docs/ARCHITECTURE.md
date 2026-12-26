@@ -82,6 +82,7 @@ account/
     ├── deletion/                delete the account, and restore it
     ├── google/                  login with Google, and its settings
     ├── profile/                 the account of the user who is logged in
+    ├── photo/                   the profile photo
     ├── username/                choose and change the username
     ├── settings/                what the user chose, such as the theme
     ├── shared/                  rules for names, emails and passwords, email links, the security history
@@ -205,6 +206,9 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | Address | What it is |
 |---|---|
 | `/api/v1/accounts/me` | the account of the user who is logged in. `GET` reads it and `PATCH` changes the name |
+| `/api/v1/accounts/me/photo` | the profile photo of that user. `POST` saves a new one and `DELETE` removes it |
+| `GET /api/v1/accounts/me/google-photo` | the photo of the Google account, after a login with Google. It is only for a look and saves nothing |
+| `GET /api/v1/profile-photos/{photoId}` | a profile photo. Today, only its owner can open it |
 | `/api/v1/accounts/me/username` | the username of that user. `GET` also gives a suggestion before the first choice, and `PATCH` chooses or changes it |
 | `/api/v1/accounts/me/settings` | the settings of that user. `GET` reads them and `PATCH` changes only the ones you send. Today it is only the theme |
 | `PATCH /api/v1/accounts/me/password` | changes the password of that user and logs out all other devices |
@@ -535,12 +539,26 @@ When the storage does not answer in step 4, the row stays without `uploaded_at`,
 
 Our storage service allows only some space, and some traffic in one month (No. 64 in [DECISIONS.md](DECISIONS.md)):
 
-- **Space** is the sum of `files.size_bytes`, also for files in the trash. There is no second counter that could be wrong.
+- **Space** is the sum of `files.size_bytes`, also for files in the trash. There is no second counter that could be wrong. For the whole app, the photos of the users count too: a module that keeps something in the storage says how much with `StorageUsage`.
 - **Traffic** is in `file_traffic`: one row for each day and user, and one more for the visitors of this user. `FileDownloads` is the only way to the content of a file. It checks the limits first, and counts the size when the download starts. Rows older than 30 days go away.
 - Too much traffic gets 429 `DOWNLOAD_LIMIT_REACHED`. A visitor gets it before the open of the link counts.
 - `GET /api/v1/file-storage` tells the website how much space the user has in use, and if files are on.
 - `UsageWarnings` looks once an hour and warns the team at 80% and 95%, also about the size of the database.
 - The numbers are settings, `veryplace.usage` in `application.yaml`. See "Watch the Free Plans" in [SETUP.md](SETUP.md).
+
+### Profile Photos
+
+The photo of a user belongs to `account`, not to the file library (No. 69 in [DECISIONS.md](DECISIONS.md)):
+
+1. The user chooses a picture and moves it inside a square. The browser cuts it out and sends a JPEG. So every kind of picture works that the device can open.
+2. `SquarePicture` checks the content. Only a real JPEG or PNG with at most 2048 x 2048 pixels passes, and it looks at the size before it opens the picture. Then it draws a new JPEG with at most 512 x 512 pixels. Nothing else from the file stays, such as the place where a photo was taken.
+3. `PhotoService` saves a row in `account_photos`, then the picture in the storage, and only then sets `accounts.photo_id`. When the storage does not answer, the user keeps the old photo.
+
+- A new photo is a new row with a new random address. So a browser can keep a photo for a year, and still nobody sees an old one. The old address stops at once.
+- A row that no account uses is old. A job deletes its picture and the row one hour later. This also cleans up when an account is deleted for good.
+- Without a storage service there are no photos, and everybody has the first letter of their name.
+
+**The photo of a Google account:** Google sends its address only at a login. `GooglePhotos` keeps the address in the session. The server loads the picture only when the user wants to see it, only from Google's own address, without following it anywhere else, and with a limit for time and size. The browser never asks Google. A login never changes the photo.
 
 ### Sharing a File
 
@@ -597,7 +615,7 @@ Almost all of this works today. Reporting a shared link and an admin who can blo
 | Files | The browser saves a file and never shows it. Programs cannot be shared. A virus scanner can check every new file, but is off until we have a larger server |
 | Too many requests | Each module sets its own limits with `RateLimiter`. The numbers are in PostgreSQL, so all copies of the backend share them |
 | Space and traffic for files | One user can upload 500 MB and download 2 GB of their own files in one day. Visitors can download 1 GB in one day from the files of one user. The whole app stops before the plan of the storage service ends |
-| Large requests | JSON can have up to 1 MB, and an upload 21 MB. Only the address for files reads an upload |
+| Large requests | JSON can have up to 1 MB, and an upload 21 MB. Only the addresses for files and for the profile photo read an upload |
 | Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. Owners can change, turn off and delete their links, and see how often people opened them. Visitors can open links, with a limit for those who guess. With a key, links to websites that Google knows as dangerous are refused or stopped. There is no address yet to block something by hand |
 | Security history | Logins and changes such as a new password are saved for 90 days, for the owner of the account. No IP address and no wrong logins |
 | Scripts on our pages | Only our own scripts run, and pages load nothing from other websites (`frontend/src/proxy.ts`) |

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { LoginWatcher } from "@/features/account/session/login-watcher";
+import { noPhoto } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { SecurityActivityScreen } from "./security-activity-screen";
 
@@ -12,6 +13,7 @@ const asha = {
     email: "asha@example.com",
     username: "asha",
     hasPassword: true,
+    ...noPhoto,
 };
 
 const daysAgo = (days: number, hour = 12) => {

@@ -1,6 +1,7 @@
 import { readdirSync } from "node:fs";
 import { NextRequest } from "next/server";
 import { beforeEach, expect, test, vi } from "vitest";
+import { noPhoto } from "@/test/asha";
 import { findLogin } from "./login-state";
 import { findRedirect, PRIVATE_PAGES } from "./page-redirect";
 
@@ -15,6 +16,7 @@ const account = {
     email: "asha@example.com",
     username: "asha",
     hasPassword: true,
+    ...noPhoto,
 };
 
 beforeEach(() => void vi.mocked(findLogin).mockReset());

@@ -29,7 +29,7 @@ type UserMenuProps = {
 
 /** At the bottom of the side menu. A tablet has only space for the tile. */
 export function UserMenu({ isCurrent }: UserMenuProps) {
-    const { name, email } = useAccount();
+    const { name, email, photoUrl } = useAccount();
     const { logOut, isLeaving } = useLogOut();
     const isDark = useTheme() === "dark";
     const currentMark = useCurrentMark();
@@ -43,6 +43,7 @@ export function UserMenu({ isCurrent }: UserMenuProps) {
                 <span className="sr-only">Your account:</span>{" "}
                 <UserTile
                     name={name}
+                    photoUrl={photoUrl}
                     className="bg-leaf-3 text-leaf-3-foreground"
                 />
                 <span className="min-w-0 flex-1 leading-snug max-lg:sr-only">

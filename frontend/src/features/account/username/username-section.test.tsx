@@ -7,6 +7,7 @@ import {
     LoginWatcher,
     useAccount,
 } from "@/features/account/session/login-watcher";
+import { noPhoto } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { UsernameSection } from "./username-section";
 
@@ -16,6 +17,7 @@ const asha = {
     email: "asha@example.com",
     username: "asha",
     hasPassword: true,
+    ...noPhoto,
 };
 
 const canChange = {

@@ -6,9 +6,10 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 /**
  * The keys from Google. See "Log In with Google" in docs/SETUP.md.
  *
- * @param loginAddress the page where the user chooses a Google account. Only tests change the three addresses
+ * @param loginAddress the page where the user chooses a Google account. Only tests change the addresses
  * @param tokenAddress tells us who the user is
  * @param keysAddress the public keys that prove that an answer is from Google
+ * @param photoAddresses which addresses can have the photo of a user, as a regular expression. We open no others
  */
 @ConfigurationProperties("veryplace.google-login")
 record GoogleLoginProperties(
@@ -21,7 +22,10 @@ record GoogleLoginProperties(
         @DefaultValue("https://oauth2.googleapis.com/token") String tokenAddress,
 
         @DefaultValue("https://www.googleapis.com/oauth2/v3/certs")
-        String keysAddress) {
+        String keysAddress,
+
+        @DefaultValue("https://lh\\d\\.googleusercontent\\.com/.+")
+        String photoAddresses) {
 
     GoogleLoginProperties {
         if (clientId.isBlank() != clientSecret.isBlank()) {

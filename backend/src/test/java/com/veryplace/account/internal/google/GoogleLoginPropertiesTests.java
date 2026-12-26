@@ -31,6 +31,6 @@ class GoogleLoginPropertiesTests {
     }
 
     private static GoogleLoginProperties settings(String clientId, String clientSecret) {
-        return new GoogleLoginProperties(clientId, clientSecret, "login", "token", "keys");
+        return new GoogleLoginProperties(clientId, clientSecret, "login", "token", "keys", "photos");
     }
 }
