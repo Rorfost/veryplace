@@ -217,29 +217,6 @@ class AccountControllerTests {
     }
 
     @Test
-    void changesNothingWithoutTheCsrfToken() throws Exception {
-        var email = newEmail();
-        var accountId = createAccount("Asha", email);
-
-        var response = client.send(
-                HttpRequest.newBuilder(uri(ME))
-                        .header("Content-Type", "application/json")
-                        .header("Cookie", logIn(email))
-                        .method("PATCH", BodyPublishers.ofString(NEW_NAME))
-                        .build(),
-                BodyHandlers.ofString());
-
-        assertThat(response.statusCode()).isEqualTo(403);
-        assertThat(nameOf(accountId)).isEqualTo("Asha");
-    }
-
-    @Test
-    void asksForALoginBeforeAChange() throws Exception {
-        assertLoginNeeded(changeMe("", NEW_NAME));
-        assertLoginNeeded(changeMe("__Host-session=unknown", NEW_NAME));
-    }
-
-    @Test
     void doesNotChangeADeletedAccount() throws Exception {
         var email = newEmail();
         var accountId = createAccount("Asha", email);

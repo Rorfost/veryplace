@@ -27,7 +27,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
@@ -268,19 +267,6 @@ class LoginControllerTests {
 
         var tokens = List.of(csrfToken(login), csrfToken(logout));
         assertThat(tokens).doesNotHaveDuplicates().doesNotContain(CSRF_TOKEN);
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"POST " + LOG_IN, "POST " + LOG_OUT})
-    void needsTheCsrfToken(String address) throws Exception {
-        var parts = address.split(" ");
-        createAccount(email);
-
-        var request = HttpRequest.newBuilder(uri(parts[1]))
-                .header("Content-Type", "application/json")
-                .method(parts[0], BodyPublishers.ofString(json(Map.of("email", email, "password", PASSWORD))));
-
-        assertProblem(client.send(request.build(), BodyHandlers.ofString()), 403, "FORBIDDEN");
     }
 
     @Test

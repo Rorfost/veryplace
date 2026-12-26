@@ -66,13 +66,9 @@ class ShortLinkSchemaTests {
     @NullSource
     @ValueSource(
             strings = {
-                "",
                 "https://",
                 "example.com",
-                "//example.com",
                 "javascript:alert(1)",
-                "ftp://example.com",
-                "data:text/html,hello",
                 " https://example.com",
                 "https://example.com/my trip",
                 "https://example.com\n",

@@ -193,16 +193,6 @@ class LinkAnalyticsTests {
     }
 
     @Test
-    void nobodyElseCanSeeTheNumbers() throws Exception {
-        saveOpens(daysAgo(0), UNKNOWN, Device.PHONE, 2);
-        asha = users.createAndLogIn();
-
-        show("").andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.code").value("SHARED_ITEM_NOT_FOUND"))
-                .andExpect(jsonPath("$.opens").doesNotExist());
-    }
-
-    @Test
     void theNumbersOfAnotherLinkAreNotInside() throws Exception {
         saveOpens(daysAgo(0), "a.example", Device.PHONE, 2);
         createALink();

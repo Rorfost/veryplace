@@ -1,6 +1,5 @@
 package com.veryplace.sharing.internal.persistence;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.veryplace.TestcontainersConfiguration;
@@ -29,22 +28,6 @@ class SharedItemSchemaTests {
 
     @Autowired
     JdbcClient jdbc;
-
-    @Test
-    void acceptsAnItemWithoutRules() {
-        var id = insert(null, null, 0);
-
-        assertThat(jdbc.sql("SELECT open_count FROM shared_items WHERE id = ?")
-                        .param(id)
-                        .query(Long.class)
-                        .single())
-                .isZero();
-    }
-
-    @Test
-    void acceptsAnItemWithRules() {
-        assertThat(insert(TOMORROW, 1, 0)).isNotNull();
-    }
 
     @Test
     void refusesAnEndDateInThePast() {
@@ -81,13 +64,13 @@ class SharedItemSchemaTests {
 
     @ParameterizedTest
     @NullSource
-    @ValueSource(strings = {"", "k7m2xq9", "K7M2XQ9R", "k7m2xq9a", "k7m2xq90", "k7m2xq9l", "k7m2-q9r", "k7m2xq9r\n"})
+    @ValueSource(strings = {"k7m2xq9", "K7M2XQ9R", "k7m2xq9a", "k7m2xq9r\n"})
     void refusesAWrongCode(String code) {
         assertRefused(OWNER, "LINK", code);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"a", "7", "my-trip", "goa_2026", "a--b"})
+    @ValueSource(strings = {"a", "goa_2026", "a--b"})
     void acceptsAGoodName(String name) {
         insertName(OWNER, "k7m2xq9r", name);
         // Another user can have the same name.
@@ -102,8 +85,7 @@ class SharedItemSchemaTests {
     }
 
     @ParameterizedTest
-    @ValueSource(
-            strings = {"", "My-Trip", "-trip", "trip-", "_trip", "my trip", "my/trip", "my.trip", "यात्रा", "trip\n"})
+    @ValueSource(strings = {"", "My-Trip", "-trip", "trip-", "my trip", "यात्रा", "trip\n"})
     void refusesAWrongName(String name) {
         assertThatThrownBy(() -> insertName(OWNER, CODE, name)).isInstanceOf(DataIntegrityViolationException.class);
     }

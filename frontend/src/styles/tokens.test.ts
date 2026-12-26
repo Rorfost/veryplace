@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, test } from "vitest";
+import { expect, test } from "vitest";
 
 const copy = readFileSync("src/styles/tokens.css", "utf8");
 const original = readFileSync("../branding/tokens.css", "utf8");
@@ -114,12 +114,21 @@ test("the frontend uses the same tokens as the brand folder", () => {
     expect(copy).toBe(original);
 });
 
-describe.each(Object.entries(themes))("%s theme", (_, colors) => {
-    test.each(textPairs)("%s is easy to read on %s", (text, background) => {
-        expect(contrast(colors, text, background)).toBeGreaterThanOrEqual(4.5);
-    });
+/** The pairs that have too little contrast, so an error names all of them. */
+function findWeakPairs(colors: Colors, pairs: string[][], needed: number) {
+    return pairs.filter(([one, two]) => contrast(colors, one, two) < needed);
+}
 
-    test.each(shapePairs)("%s is easy to see on %s", (shape, background) => {
-        expect(contrast(colors, shape, background)).toBeGreaterThanOrEqual(3);
-    });
-});
+test.each(Object.entries(themes))(
+    "%s: all text is easy to read",
+    (_, colors) => {
+        expect(findWeakPairs(colors, textPairs, 4.5)).toEqual([]);
+    },
+);
+
+test.each(Object.entries(themes))(
+    "%s: all shapes are easy to see",
+    (_, colors) => {
+        expect(findWeakPairs(colors, shapePairs, 3)).toEqual([]);
+    },
+);

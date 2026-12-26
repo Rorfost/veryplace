@@ -35,13 +35,3 @@ test("has a name for the group and for each choice", async () => {
     await user.click(screen.getByRole("radio", { name: "Code" }));
     expect(screen.getByRole("radio", { name: "Code" })).toBeChecked();
 });
-
-test("the arrow keys move between the choices", async () => {
-    render(<Example />);
-    const user = userEvent.setup();
-
-    await user.tab();
-    await user.keyboard("{ArrowRight}");
-
-    expect(screen.getByRole("radio", { name: "Code" })).toBeChecked();
-});

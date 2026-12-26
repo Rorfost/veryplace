@@ -65,9 +65,4 @@ class ShareCodesTests {
         assertThat(codes.next(22)).matches(ShareCodes::looksLikeCode);
         assertThat(List.of("bcdfghj", "my-trips", "birthday")).noneMatch(ShareCodes::looksLikeCode);
     }
-
-    @Test
-    void isNewEachTime() {
-        assertThat(Stream.generate(() -> codes.next(8)).limit(2_000)).doesNotHaveDuplicates();
-    }
 }

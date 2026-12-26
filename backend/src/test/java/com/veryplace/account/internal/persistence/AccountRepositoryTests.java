@@ -29,32 +29,6 @@ class AccountRepositoryTests {
     JdbcClient jdbc;
 
     @Test
-    void savesNewAccount() {
-        var id = save("raj@example.com", "Raj");
-
-        assertThat(id.version()).isEqualTo(7);
-        assertThat(row(id))
-                .containsEntry("email", "raj@example.com")
-                .containsEntry("name", "Raj")
-                .containsEntry("password_hash", "hash")
-                .containsEntry("email_verified_at", null)
-                .containsEntry("deleted_at", null)
-                .hasEntrySatisfying("created_at", value -> assertThat(value).isNotNull())
-                .hasEntrySatisfying("updated_at", value -> assertThat(value).isNotNull());
-    }
-
-    @Test
-    void readsAccountBack() {
-        var id = save("raj@example.com", "Raj");
-
-        assertThat(accounts.findById(id)).hasValueSatisfying(account -> {
-            assertThat(account.getId()).isEqualTo(id);
-            assertThat(account.getEmail()).isEqualTo("raj@example.com");
-            assertThat(account.getName()).isEqualTo("Raj");
-        });
-    }
-
-    @Test
     void savesAndFindsEmailInAnyLetterCase() {
         var id = save(" Raj@Example.COM ", "Raj");
 

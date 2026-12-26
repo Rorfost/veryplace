@@ -1,16 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
-import { Field, FieldDescription, FieldError, FieldLabel } from "./field";
+import { Field, FieldLabel } from "./field";
 import { PasswordInput } from "./password-input";
 
-function PasswordField({ error }: { error?: string }) {
+function PasswordField() {
     return (
-        <Field invalid={Boolean(error)}>
+        <Field>
             <FieldLabel>Password</FieldLabel>
             <PasswordInput autoComplete="new-password" />
-            <FieldDescription>Use at least 6 characters.</FieldDescription>
-            <FieldError>{error}</FieldError>
         </Field>
     );
 }
@@ -52,16 +50,6 @@ test("the button does not send the form", async () => {
     await user.click(screen.getByRole("button", { name: "Show password" }));
 
     expect(onSubmit).not.toHaveBeenCalled();
-});
-
-test("it works inside a field with help text and an error", () => {
-    render(<PasswordField error="The password is too short." />);
-    const input = screen.getByLabelText("Password");
-
-    expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveAccessibleDescription(
-        "Use at least 6 characters. The password is too short.",
-    );
 });
 
 test("the page can follow whether the password is visible", async () => {

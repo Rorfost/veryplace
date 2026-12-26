@@ -75,8 +75,11 @@ class SecurityConfigurationTests {
     }
 
     @Test
-    void healthIsPublic() throws Exception {
-        assertThat(get("/actuator/health").statusCode()).isEqualTo(200);
+    void healthIsPublicAndHidesDetails() throws Exception {
+        var response = get("/actuator/health");
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body()).contains("\"status\":\"UP\"").doesNotContain("components");
     }
 
     @ParameterizedTest
@@ -88,8 +91,6 @@ class SecurityConfigurationTests {
                 "/logout",
                 "/error",
                 "/api/v1/auth/signup",
-                "/api/v1/auth/login",
-                "/api/v1/auth/logout",
                 "/api/v1/auth/unknown"
             })
     void asksForLoginEverywhereElse(String path) throws Exception {

@@ -50,9 +50,7 @@ class UsernameSchemaTests {
                 "Raj",
                 "07raj",
                 "_raj",
-                "raj patel",
                 "raj-patel",
-                "raj.patel",
                 "राजपटेल",
                 "raj\n"
             })

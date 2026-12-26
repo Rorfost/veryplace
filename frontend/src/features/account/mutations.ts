@@ -4,6 +4,7 @@ import { withIds } from "@/lib/api-path";
 import {
     ACCOUNT_KEY,
     EMAIL_CHANGE_KEY,
+    FORGET_AT_ONCE,
     SESSIONS_KEY,
     SETTINGS_KEY,
     USERNAME_KEY,
@@ -26,9 +27,6 @@ import type {
     UsernameValues,
 } from "./schemas";
 import type { Account } from "./session/login-state";
-
-/** TanStack Query keeps what was sent for five minutes. A password must not stay that long. */
-const FORGET_AT_ONCE = 0;
 
 export function useLogin() {
     return useMutation<void, ApiError, LoginValues>({

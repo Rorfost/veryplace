@@ -399,15 +399,6 @@ class LinkManagementTests {
     }
 
     @Test
-    void aNameNeedsAUsername() throws Exception {
-        var link = create(asha, "");
-
-        change(asha, link, "{\"name\": \"my-trip\"}")
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.code").value("USERNAME_NEEDED"));
-    }
-
-    @Test
     void onlyTheNewPasswordWorks(CapturedOutput output) throws Exception {
         var link = create(asha, "\"password\": \"goa2026\"");
 

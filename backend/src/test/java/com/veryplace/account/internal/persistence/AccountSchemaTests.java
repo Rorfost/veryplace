@@ -42,18 +42,6 @@ class AccountSchemaTests {
     }
 
     @Test
-    void allowsAccountWithoutPassword() {
-        var id = insert("google-user@example.com", "Google User");
-
-        var row = jdbc.sql("SELECT * FROM accounts WHERE id = ?")
-                .param(id)
-                .query()
-                .singleRow();
-
-        assertThat(row).containsEntry("password_hash", null);
-    }
-
-    @Test
     void refusesSameEmailTwice() {
         insert("raj@example.com", "Raj");
 

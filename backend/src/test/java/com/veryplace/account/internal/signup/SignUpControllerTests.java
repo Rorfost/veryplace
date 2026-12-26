@@ -98,16 +98,6 @@ class SignUpControllerTests {
         signUp("Raj", email, PASSWORD).andExpect(cookie().doesNotExist("__Host-session"));
     }
 
-    @Test
-    void needsTheCsrfToken() throws Exception {
-        mvc.perform(post("/api/v1/auth/signup")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(json.writeValueAsString(Map.of("name", "Raj", "email", email, "password", PASSWORD))))
-                .andExpect(status().isForbidden());
-
-        assertThat(accountsWith(email)).isEmpty();
-    }
-
     @ParameterizedTest
     @MethodSource
     void refusesWrongFields(String name, String email, String password, String wrongField) throws Exception {

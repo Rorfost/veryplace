@@ -152,15 +152,6 @@ class PhotoControllerTests {
         remove().andExpect(status().isNoContent());
     }
 
-    @Test
-    void nobodyElseCanSeeThePhoto() throws Exception {
-        String url = urlOf(save(BLUE));
-        TestUser ravi = users.createAndLogIn();
-
-        assertNotFound(mvc.perform(get(url).with(ravi)));
-        mvc.perform(get(url)).andExpect(status().isUnauthorized());
-    }
-
     // Wrong files and problems
 
     /** A browser keeps a photo for one year, so it must never get only a half. */

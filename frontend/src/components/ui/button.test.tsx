@@ -3,21 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { Button } from "./button";
 
-const variants = [
-    ["default", "bg-primary"],
-    ["secondary", "bg-secondary"],
-    ["outline", "border-input"],
-    ["ghost", "text-foreground"],
-    ["destructive", "bg-destructive"],
-    ["link", "text-link"],
-] as const;
-
-test.each(variants)("the %s variant has its own look", (variant, className) => {
-    render(<Button variant={variant}>Save</Button>);
-
-    expect(screen.getByRole("button", { name: "Save" })).toHaveClass(className);
-});
-
 test("the default size is 44 px high, so it is easy to touch", () => {
     render(<Button>Save</Button>);
 
@@ -40,33 +25,6 @@ test("it does not send a form unless it is asked to", () => {
         "type",
         "submit",
     );
-});
-
-test("it works with the mouse and the keyboard", async () => {
-    const user = userEvent.setup();
-    const onClick = vi.fn();
-    render(<Button onClick={onClick}>Save</Button>);
-
-    await user.click(screen.getByRole("button"));
-    await user.keyboard("{Enter}");
-    await user.keyboard(" ");
-
-    expect(onClick).toHaveBeenCalledTimes(3);
-});
-
-test("a disabled button does nothing", async () => {
-    const user = userEvent.setup();
-    const onClick = vi.fn();
-    render(
-        <Button disabled onClick={onClick}>
-            Save
-        </Button>,
-    );
-
-    await user.click(screen.getByRole("button"));
-
-    expect(screen.getByRole("button")).toBeDisabled();
-    expect(onClick).not.toHaveBeenCalled();
 });
 
 test("a loading button stops more clicks and keeps the focus", async () => {

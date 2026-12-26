@@ -10,7 +10,7 @@ const MAX_BYTES = 20 * 1024 * 1024;
 export type Area = { x: number; y: number; width: number; height: number };
 
 /** Its message is written for the user. */
-export class PictureError extends Error {}
+class PictureError extends Error {}
 
 /**
  * Makes a picture ready for the crop area and returns its address. Every kind of picture that this

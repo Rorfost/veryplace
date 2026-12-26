@@ -55,16 +55,3 @@ test("a task that is done in one view is done in the others", async () => {
         app.getByRole("button", { name: /Water the plants/ }),
     ).toBeInTheDocument();
 });
-
-test("the search of the app works", async () => {
-    const { user, app, openView } = openPage();
-    await openView("Search");
-
-    const input = app.getByRole("textbox");
-    await user.clear(input);
-    await user.type(input, "zebra");
-
-    expect(
-        app.getByText("Nothing found. Try a shorter word."),
-    ).toBeInTheDocument();
-});

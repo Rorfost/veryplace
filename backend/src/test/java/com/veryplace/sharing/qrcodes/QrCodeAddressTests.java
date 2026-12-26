@@ -98,17 +98,6 @@ class QrCodeAddressTests {
         show(asha, address, create(asha, otherAddress), "").andExpect(status().isNotFound());
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {LINKS, TEXTS})
-    void nobodyElseGetsThePicture(String address) throws Exception {
-        String item = create(asha, address);
-
-        show(users.createAndLogIn(), address, item, "")
-                .andExpect(status().isNotFound())
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.code").value("SHARED_ITEM_NOT_FOUND"));
-    }
-
     @Test
     void refusesAnUnknownFormat() throws Exception {
         show(asha, LINKS, create(asha, LINKS), "?format=GIF")

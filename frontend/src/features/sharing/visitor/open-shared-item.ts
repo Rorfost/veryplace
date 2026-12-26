@@ -3,6 +3,7 @@ import { api, type ApiError } from "@/lib/api-client";
 import type { ApiAnswer } from "@/lib/api-contract";
 import { withIds } from "@/lib/api-path";
 import { leaveTo } from "@/lib/fresh-page";
+import { FORGET_AT_ONCE } from "@/lib/query-client";
 import { startDownload } from "@/lib/start-download";
 import type { SharedLink } from "../shared-link";
 
@@ -14,8 +15,7 @@ export type OpenedItem = ApiAnswer<"post", "/shared-items/{code}/opens">;
  */
 export function useOpenSharedItem(link: SharedLink) {
     return useMutation<OpenedItem, ApiError, { password?: string }>({
-        // Otherwise the password would stay in memory for five minutes.
-        gcTime: 0,
+        gcTime: FORGET_AT_ONCE,
         mutationFn: ({ password }) => {
             // For the numbers of the owner. It is empty when the browser does not say it.
             const body = { password, referrer: document.referrer || undefined };

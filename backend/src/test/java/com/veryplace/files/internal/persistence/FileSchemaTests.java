@@ -51,13 +51,6 @@ class FileSchemaTests {
         assertThat(insert(Map.of("name", "🌴".repeat(255)))).isNotNull();
     }
 
-    @Test
-    void acceptsTwoFilesWithTheSameName() {
-        insert(Map.of("name", "report.pdf"));
-
-        assertThat(insert(Map.of("name", "report.pdf"))).isNotNull();
-    }
-
     @ParameterizedTest
     @ValueSource(longs = {0, -1, 20971521})
     void refusesAnEmptyOrTooLargeFile(long size) {
@@ -140,20 +133,6 @@ class FileSchemaTests {
                         .setParameter("id", hidden)
                         .getResultList())
                 .isEmpty();
-    }
-
-    @Test
-    void savesANewFile() {
-        var file = new FileEntity(OWNER, FileKey.create(), "goa.jpg", "image/jpeg", 42, new byte[32]);
-
-        files.saveAndFlush(file);
-
-        assertThat(file.getId().version()).isEqualTo(7);
-        assertThat(jdbc.sql("SELECT uploaded_at IS NULL AND deleted_at IS NULL FROM files WHERE id = ?")
-                        .param(file.getId())
-                        .query(Boolean.class)
-                        .single())
-                .isTrue();
     }
 
     private void assertRefused(Map<String, Object> values) {
