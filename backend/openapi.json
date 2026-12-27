@@ -5617,7 +5617,7 @@
         },
         "/api/v1/notes": {
             "get": {
-                "description": "First the pinned notes, then the ones that changed last. The list has only the first 200 characters of each note. Notes in the trash are not in the list.",
+                "description": "First the pinned notes, then the ones that changed last. The list has only the first 200 characters of each note. Notes in the trash are not in the list. A search finds the notes that have all words, and the beginning of a word is enough. Then the notes with all words in the title come first.",
                 "operationId": "showMyNotes",
                 "parameters": [
                     {
@@ -5638,6 +5638,17 @@
                         "schema": {
                             "type": "string",
                             "format": "uuid"
+                        }
+                    },
+                    {
+                        "description": "Words to look for in the title and the text.",
+                        "in": "query",
+                        "name": "search",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "minLength": 0
                         }
                     },
                     {
@@ -5667,6 +5678,9 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
                     },
                     "500": {
                         "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
@@ -10260,6 +10274,12 @@
                         ],
                         "format": "uuid"
                     },
+                    "found": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "id": {
                         "type": "string",
                         "format": "uuid"
@@ -10288,6 +10308,7 @@
                     "changedAt",
                     "createdAt",
                     "folderId",
+                    "found",
                     "id",
                     "pinned",
                     "preview",

@@ -38,6 +38,7 @@ function toPreview({ content, ...note }: Note): NotePreview {
     return {
         ...note,
         preview: plainTextOf(content).slice(0, PREVIEW_LENGTH),
+        found: null,
     };
 }
 

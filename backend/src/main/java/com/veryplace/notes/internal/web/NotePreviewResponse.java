@@ -11,6 +11,7 @@ import java.util.UUID;
  *
  * @param title empty when the note has no title
  * @param preview at most the first 200 characters, without a format
+ * @param found only for a search: the text around the first found word. Empty when only the title has the words
  * @param folderId empty when the note is in no folder
  * @param changedAt the last new title or text
  */
@@ -18,6 +19,7 @@ record NotePreviewResponse(
         UUID id,
         @Schema(nullable = true) String title,
         String preview,
+        @Schema(nullable = true) String found,
         @Schema(nullable = true) UUID folderId,
         List<UUID> tagIds,
         boolean pinned,
@@ -29,6 +31,7 @@ record NotePreviewResponse(
                 note.id(),
                 note.title(),
                 note.preview(),
+                note.found(),
                 note.folderId(),
                 note.tagIds(),
                 note.pinned(),

@@ -34,7 +34,7 @@ const item = (id: string, day: number, pinned = false) => {
     void content;
     void version;
 
-    return { ...preview, preview: "Old text" };
+    return { ...preview, preview: "Old text", found: null };
 };
 
 const keyOf = (filter: NoteFilter) => [...NOTE_LISTS_KEY, filter];

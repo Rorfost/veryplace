@@ -8,6 +8,7 @@ import com.veryplace.notes.internal.persistence.NoteFolderRepository;
 import com.veryplace.notes.internal.persistence.NoteList;
 import com.veryplace.notes.internal.persistence.NotePreview;
 import com.veryplace.notes.internal.persistence.NoteRepository;
+import com.veryplace.notes.internal.persistence.SearchWords;
 import com.veryplace.tags.UserTags;
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class NoteService {
 
     private static final int PAGE_SIZE = 20;
+
+    /** With one more than a page has, we know if there is a next page. */
+    private static final int ONE_MORE = PAGE_SIZE + 1;
 
     private final NoteRepository notes;
     private final NoteFolderRepository folders;
@@ -47,8 +51,20 @@ public class NoteService {
     /** @param cursor the last note of the page before. Empty for the first page */
     @Transactional(readOnly = true)
     public NotePage findPage(UUID accountId, NoteFilter filter, UUID cursor) {
-        // One more than a page has, so we know if there is a next page.
-        List<NotePreview> found = list.find(accountId, filter, cursor, PAGE_SIZE + 1);
+        return toPage(list.find(accountId, filter, cursor, ONE_MORE));
+    }
+
+    /** @param typed what the user looks for. Only signs find nothing */
+    @Transactional(readOnly = true)
+    public NotePage search(UUID accountId, NoteFilter filter, String typed, UUID cursor) {
+        SearchWords words = SearchWords.of(typed);
+
+        return words.isEmpty()
+                ? new NotePage(List.of(), null)
+                : toPage(list.search(accountId, filter, words, cursor, ONE_MORE));
+    }
+
+    private static NotePage toPage(List<NotePreview> found) {
         List<NotePreview> page = found.stream().limit(PAGE_SIZE).toList();
         UUID nextCursor = found.size() > PAGE_SIZE ? page.getLast().id() : null;
 

@@ -14,6 +14,7 @@ import com.veryplace.notes.internal.service.NoteService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -60,16 +61,31 @@ class NoteController {
             summary = "Show my notes",
             description =
                     "First the pinned notes, then the ones that changed last. The list has only the first 200 characters"
-                            + " of each note. Notes in the trash are not in the list.")
+                            + " of each note. Notes in the trash are not in the list. A search finds the notes that"
+                            + " have all words, and the beginning of a word is enough. Then the notes with all words in"
+                            + " the title come first.")
+    @ApiErrors(TooManyRequestsException.class)
     @GetMapping
     NotesResponse showMyNotes(
             @AuthenticationPrincipal UUID accountId,
             @Parameter(description = "Only the notes in this folder.") @RequestParam(required = false) UUID folderId,
             @Parameter(description = "Only the notes with this tag.") @RequestParam(required = false) UUID tagId,
+            @Parameter(description = "Words to look for in the title and the text.")
+                    @RequestParam(required = false)
+                    @Size(max = 100)
+                    String search,
             @Parameter(description = "The \"nextCursor\" of the page before. Leave it out for the first page.")
                     @RequestParam(required = false)
                     UUID cursor) {
-        return NotesResponse.from(notes.findPage(accountId, new NoteFilter(folderId, tagId), cursor));
+        NoteFilter filter = new NoteFilter(folderId, tagId);
+
+        if (search == null || search.isBlank()) {
+            return NotesResponse.from(notes.findPage(accountId, filter, cursor));
+        }
+
+        limits.checkSearch(accountId);
+
+        return NotesResponse.from(notes.search(accountId, filter, search, cursor));
     }
 
     @Operation(summary = "Show one of my notes")

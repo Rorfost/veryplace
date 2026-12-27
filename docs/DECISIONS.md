@@ -91,6 +91,7 @@ This file lists our important choices, in short form.
 | 77 | The text editor for notes, and a safe format | Accepted |
 | 78 | Notes save by themselves, and never overwrite another text | Accepted |
 | 79 | Folders and tags for notes | Accepted |
+| 80 | How the search in notes works | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 76 were made on 2026-12-27.
 
@@ -871,6 +872,16 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **One list of tags for the whole account:** Bookmarks will use the same tags. So `goa` finds everything about a trip, and nobody has to write the same tag again for each kind of item.
 - **Limits:** 200 folders and 500 tags for one user. Nobody needs more, and the whole list loads at once.
 - **Other options:** Folders in folders (for thousands of notes. The search helps more). A note in many folders (then a folder is the same as a tag).
+
+### 80. How the search in notes works
+
+- **What:** The search finds notes that have all typed words, in the title or in the text. The beginning of a word is enough, so `mum` finds "Mumbai". Notes with all words in the title come first, and then the ones that changed last.
+- **Why:** This is what people know from other apps. It needs no new service, because PostgreSQL can do it (No. 5).
+- **All languages work the same way.** We use the setting `simple`, which keeps every word as it is. The settings for English also find "run" for "running", but they do nothing for Hindi and Gujarati.
+- **It does not correct typing mistakes.** Results for a word that nobody typed confuse more than they help, as long as people have a few hundred notes.
+- **Never in the trash**, and never in the notes of another user.
+- **The words are private too.** Our app never logs them, and they are not in the address of the page, because the history of a browser keeps addresses.
+- **Other options:** `LIKE` (also finds the middle of a word, but has no order and slows down with long notes). A search service such as Elasticsearch or Meilisearch (corrects mistakes, but it is one more server with a copy of all private notes).
 
 ## Add a New Decision
 

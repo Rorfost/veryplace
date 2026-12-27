@@ -1341,7 +1341,7 @@ export interface paths {
         };
         /**
          * Show my notes
-         * @description First the pinned notes, then the ones that changed last. The list has only the first 200 characters of each note. Notes in the trash are not in the list.
+         * @description First the pinned notes, then the ones that changed last. The list has only the first 200 characters of each note. Notes in the trash are not in the list. A search finds the notes that have all words, and the beginning of a word is enough. Then the notes with all words in the title come first.
          */
         get: operations["showMyNotes"];
         put?: never;
@@ -2282,6 +2282,7 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             folderId: string | null;
+            found: string | null;
             /** Format: uuid */
             id: string;
             pinned: boolean;
@@ -6708,6 +6709,8 @@ export interface operations {
                 folderId?: string;
                 /** @description Only the notes with this tag. */
                 tagId?: string;
+                /** @description Words to look for in the title and the text. */
+                search?: string;
                 /** @description The "nextCursor" of the page before. Leave it out for the first page. */
                 cursor?: string;
             };
@@ -6728,6 +6731,7 @@ export interface operations {
             };
             400: components["responses"]["VALIDATION_FAILED"];
             401: components["responses"]["UNAUTHORIZED"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };

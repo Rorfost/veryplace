@@ -21,6 +21,9 @@ public class NoteLimits {
     /** The website saves a note again and again while the user types. */
     private static final RateLimit CHANGES = new RateLimit("note-change", 3600, Duration.ofHours(1));
 
+    /** The website searches while the user types. */
+    private static final RateLimit SEARCHES = new RateLimit("note-search", 1800, Duration.ofHours(1));
+
     private final RateLimiter rateLimiter;
 
     public void checkNew(UUID accountId) {
@@ -29,5 +32,9 @@ public class NoteLimits {
 
     public void checkChange(UUID accountId) {
         rateLimiter.check(CHANGES, accountId.toString());
+    }
+
+    public void checkSearch(UUID accountId) {
+        rateLimiter.check(SEARCHES, accountId.toString());
     }
 }

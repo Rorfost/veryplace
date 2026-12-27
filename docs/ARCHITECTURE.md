@@ -233,7 +233,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `/api/v1/files/{fileId}/share` | the link to a file. `POST` makes it, `PATCH` changes its rules, and `DELETE` deletes it, so the file is private again. The file itself shows the link in `share` |
 | `/api/v1/files/{fileId}/analytics` and `/qr-code` | the same as for links |
 | `/api/v1/secrets` and `/api/v1/secrets/{secretId}` | the secrets of that user. `POST` saves a locked secret, `GET` says if and when somebody opened it, and `DELETE` deletes it for good. No answer has the content |
-| `/api/v1/notes` and `/api/v1/notes/{noteId}` | the notes of that user. The list has only the first 200 characters of each note. `DELETE` puts a note into the trash. See [Notes](#notes) |
+| `/api/v1/notes` and `/api/v1/notes/{noteId}` | the notes of that user. The list has only the first 200 characters of each note. `folderId`, `tagId` and `search` choose which ones. `DELETE` puts a note into the trash. See [Notes](#notes) |
 | `PATCH /api/v1/notes/{noteId}/text` | saves a new title or text, with the version that the user saw |
 | `POST /api/v1/notes/{noteId}/restore` | takes a note out of the trash, for 30 days |
 | `/api/v1/note-folders` and `/api/v1/note-folders/{folderId}` | the folders for notes. `DELETE` deletes only the folder, and its notes stay |
@@ -528,6 +528,13 @@ The module `notes` keeps a note two times: `content` has the text with its forma
 - **A note is in one folder or in none.** Deleting a folder empties `folder_id` of its notes, also in the trash.
 - **Lock the folder and the tags first, and then the note.** Every change follows this order, so two requests never wait for each other.
 - **The module `tags` knows nothing about notes.** `notes` has the table `note_tags`, and asks `UserTags` which tags belong to the user. When a tag is deleted, the event `TagDeleted` takes it off the notes in the same transaction. Bookmarks can do the same later.
+
+**The search** is a part of the list (No. 80 in [DECISIONS.md](DECISIONS.md)):
+
+- **PostgreSQL makes `notes.search_words` by itself** after each change. The words of the title have the weight A.
+- **`SearchWords` makes the query out of what the user typed.** It leaves out all signs, so nobody can change the query.
+- **It has no index of its own.** The search looks only through the notes of one user: 10 ms for 500 notes, and 0.2 seconds for 10,000. An index would have to change with every autosave.
+- **`found` is the text around the first found word.** The list shows it, so the user sees why the note is there.
 
 ### Opening a Shared Link
 
