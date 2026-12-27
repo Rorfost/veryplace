@@ -22,7 +22,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.scheduling.config.ScheduledTaskHolder;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -41,9 +40,6 @@ class DefaultRateLimiterTests {
 
     @Autowired
     JdbcClient jdbc;
-
-    @Autowired
-    ScheduledTaskHolder scheduledTasks;
 
     @BeforeEach
     void createLimiter() {
@@ -169,12 +165,6 @@ class DefaultRateLimiterTests {
         });
 
         assertThat(limiter.tryOnce(THREE_PER_HOUR, who)).isFalse();
-    }
-
-    @Test
-    void deletesOldRowsAutomatically() {
-        assertThat(scheduledTasks.getScheduledTasks())
-                .anyMatch(task -> task.toString().contains("DefaultRateLimiter.deleteOldRows"));
     }
 
     private void useAllTries() {

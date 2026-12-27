@@ -51,6 +51,8 @@ class DefaultDueWork implements DueWork {
         try {
             work.accept(id);
         } catch (RuntimeException exception) {
+            tries.saveFailure(job, id);
+
             if (thisTry >= TRIES_BEFORE_ALARM) {
                 log.error("Job {} failed again, id={}, try={}", job, id, thisTry, exception);
             } else {

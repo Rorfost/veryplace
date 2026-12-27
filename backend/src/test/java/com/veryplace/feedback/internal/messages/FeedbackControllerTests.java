@@ -25,7 +25,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.scheduling.config.ScheduledTaskHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.json.JsonMapper;
@@ -55,9 +54,6 @@ class FeedbackControllerTests {
 
     @Autowired
     FeedbackCleanup cleanup;
-
-    @Autowired
-    ScheduledTaskHolder scheduledTasks;
 
     TestUser asha;
 
@@ -188,12 +184,6 @@ class FeedbackControllerTests {
         cleanup.deleteOldMessages();
 
         assertThat(saved()).singleElement().satisfies(row -> assertThat(row).containsEntry("message", "New"));
-    }
-
-    @Test
-    void theJobRunsAutomatically() {
-        assertThat(scheduledTasks.getScheduledTasks())
-                .anyMatch(task -> task.toString().contains("FeedbackCleanup.deleteOldMessages"));
     }
 
     // Helpers

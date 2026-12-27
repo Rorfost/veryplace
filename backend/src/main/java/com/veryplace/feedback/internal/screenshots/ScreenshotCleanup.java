@@ -1,20 +1,21 @@
 package com.veryplace.feedback.internal.screenshots;
 
+import com.veryplace.common.BackgroundJob;
 import com.veryplace.common.DueWork;
 import com.veryplace.feedback.internal.persistence.ScreenshotRepository;
 import com.veryplace.storage.FileStorage;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /** Deletes old screenshots, and ones that no message uses. The message itself stays longer. */
 @Component
 @RequiredArgsConstructor
 class ScreenshotCleanup {
+
+    private static final String JOB = "delete-old-screenshots";
 
     /** A picture can show more than the user wanted, and it needs much more space than a text. */
     private static final Duration KEEP_SCREENSHOTS = Duration.ofDays(90);
@@ -28,7 +29,7 @@ class ScreenshotCleanup {
     private final FileStorage storage;
     private final DueWork dueWork;
 
-    @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
+    @BackgroundJob(JOB)
     void deleteOld() {
         if (!storage.isOn()) {
             return;
@@ -37,7 +38,7 @@ class ScreenshotCleanup {
         Instant now = Instant.now();
         var due = screenshots.findDue(now.minus(KEEP_SCREENSHOTS), now.minus(TIME_TO_SAVE), AT_ONCE);
 
-        dueWork.run("delete-old-screenshots", due, this::delete);
+        dueWork.run(JOB, due, this::delete);
     }
 
     /** An old screenshot never gets younger, and nobody can use one again. So it is still due here. */

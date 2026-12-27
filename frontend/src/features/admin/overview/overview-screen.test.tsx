@@ -55,6 +55,7 @@ const overview: Overview = {
         newMessages: 8,
         messagesInProgress: 0,
     },
+    jobsWithProblems: 0,
     logsAddress: null,
 };
 

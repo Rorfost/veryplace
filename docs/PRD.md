@@ -149,6 +149,9 @@ Rules:
 - The admin can log out a user, send a link for a new password, block an account, take away a bad username, and delete or restore an account.
 - A blocked user gets an email with the reason. All links of this user stop until the admin ends the block.
 - A history shows everything that the admin did, with who, what, when and why. Nobody can change it.
+- Charts show how the app grows: new users, new shared things, opens, traffic and space, for 30 days, 90 days or one year.
+- The admin sees if each background job works, and can start it. Failed emails show only their kind, never the address or the text.
+- The admin sees the size of the database and of each table, but cannot change anything there.
 
 ## Quality Needs
 

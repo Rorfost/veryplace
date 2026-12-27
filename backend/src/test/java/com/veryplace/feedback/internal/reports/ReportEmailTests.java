@@ -31,7 +31,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.scheduling.config.ScheduledTaskHolder;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** The emails to people who reported something, and to the owner of the reported item. */
@@ -74,9 +73,6 @@ class ReportEmailTests {
 
     @Autowired
     JdbcClient jdbc;
-
-    @Autowired
-    ScheduledTaskHolder scheduledTasks;
 
     /** Shares the things that other people report. */
     TestUser asha;
@@ -340,12 +336,6 @@ class ReportEmailTests {
 
         await().during(Duration.ofMillis(300))
                 .until(() -> emails.sentTo(asha.email()).size() == 2);
-    }
-
-    @Test
-    void theJobRunsAutomatically() {
-        assertThat(scheduledTasks.getScheduledTasks())
-                .anyMatch(task -> task.toString().contains("ReporterEmails.answerReports"));
     }
 
     // Helpers

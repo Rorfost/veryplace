@@ -11,6 +11,10 @@ public interface SharingStatistics {
     /** @param since from when on something is new */
     SharingNumbers count(Instant since);
 
+    long countNewItems(Instant from, Instant to);
+
+    long countOpens(Instant from, Instant to);
+
     /** @param since from when on something is new */
     UserSharingNumbers countOf(UUID accountId, Instant since);
 

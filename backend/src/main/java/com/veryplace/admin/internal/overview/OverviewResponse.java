@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * Only numbers about all users together, and nothing about one of them.
  *
+ * @param jobsWithProblems how many background jobs failed the last time, or did not run for a long time
  * @param logsAddress the page with the logs. Empty when the setting for it is empty
  */
 record OverviewResponse(
@@ -16,4 +17,5 @@ record OverviewResponse(
         SharingNumbers sharing,
         FileNumbers files,
         FeedbackNumbers feedback,
+        long jobsWithProblems,
         @Schema(nullable = true) String logsAddress) {}

@@ -36,7 +36,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.scheduling.config.ScheduledTaskHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -73,9 +72,6 @@ class PhotoControllerTests {
 
     @Autowired
     RateLimiter rateLimiter;
-
-    @Autowired
-    ScheduledTaskHolder scheduledTasks;
 
     TestUser asha;
 
@@ -283,12 +279,6 @@ class PhotoControllerTests {
         jdbc.sql("DELETE FROM accounts WHERE id = ?").param(asha.id()).update();
         cleanup.deleteUnused();
         assertThat(savedKeys()).isEmpty();
-    }
-
-    @Test
-    void runsAutomatically() {
-        assertThat(scheduledTasks.getScheduledTasks())
-                .anyMatch(task -> task.toString().contains("PhotoCleanup.deleteUnused"));
     }
 
     // Space

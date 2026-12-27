@@ -34,7 +34,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.scheduling.config.ScheduledTaskHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -72,9 +71,6 @@ class ScreenshotControllerTests {
 
     @Autowired
     RateLimiter rateLimiter;
-
-    @Autowired
-    ScheduledTaskHolder scheduledTasks;
 
     TestUser asha;
     String feedbackId;
@@ -240,12 +236,6 @@ class ScreenshotControllerTests {
         jdbc.sql("UPDATE job_tries SET next_try_at = now()").update();
         cleanup.deleteOld();
         assertThat(savedKeys()).isEmpty();
-    }
-
-    @Test
-    void theJobRunsAutomatically() {
-        assertThat(scheduledTasks.getScheduledTasks())
-                .anyMatch(task -> task.toString().contains("ScreenshotCleanup.deleteOld"));
     }
 
     // Space

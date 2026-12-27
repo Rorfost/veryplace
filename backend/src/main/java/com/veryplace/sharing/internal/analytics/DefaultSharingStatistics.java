@@ -32,7 +32,21 @@ class DefaultSharingStatistics implements SharingStatistics {
     @Transactional(readOnly = true)
     public SharingNumbers count(Instant since) {
         return new SharingNumbers(
-                withEveryKind(items.countKinds(since)), items.countByAccountIdIsNull(), openCounts.countAll(since));
+                withEveryKind(items.countKinds(since)),
+                items.countByAccountIdIsNull(),
+                openCounts.countAll(since, Instant.now()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long countNewItems(Instant from, Instant to) {
+        return items.countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(from, to);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long countOpens(Instant from, Instant to) {
+        return openCounts.countAll(from, to);
     }
 
     @Override

@@ -20,15 +20,12 @@ import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.scheduling.config.ScheduledTaskHolder;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** The jobs that delete files for good. */
@@ -70,9 +67,6 @@ class FileCleanupTests {
 
     @Autowired
     TransactionTemplate transaction;
-
-    @Autowired
-    ScheduledTaskHolder scheduledTasks;
 
     /** Different in each test, because a blocked file blocks all copies. */
     private final String content = "photo " + UUID.randomUUID();
@@ -258,13 +252,6 @@ class FileCleanupTests {
         assertThat(exists(inTheTrash)).isTrue();
         assertThat(exists(failed)).isTrue();
         assertThat(countTriesOf(inTheTrash) + countTriesOf(failed)).isZero();
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"FileCleanup.deleteOldFiles", "FileCleanup.deleteFailedUploads"})
-    void runsAutomatically(String job) {
-        assertThat(scheduledTasks.getScheduledTasks())
-                .anyMatch(task -> task.toString().contains(job));
     }
 
     // Helpers

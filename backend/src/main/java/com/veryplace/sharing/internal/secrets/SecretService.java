@@ -1,5 +1,6 @@
 package com.veryplace.sharing.internal.secrets;
 
+import com.veryplace.common.BackgroundJob;
 import com.veryplace.common.FrontendProperties;
 import com.veryplace.sharing.AccessRules;
 import com.veryplace.sharing.SharedItem;
@@ -17,11 +18,9 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
@@ -104,14 +103,14 @@ public class SecretService {
     }
 
     /** Runs in every copy of the backend. */
-    @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
+    @BackgroundJob("empty-expired-secrets")
     @Transactional
     public void emptyExpired() {
         secrets.emptyExpired(Instant.now());
     }
 
     /** Runs in every copy of the backend. The content is already gone, so this deletes only the label and the time. */
-    @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
+    @BackgroundJob("delete-old-secrets")
     @Transactional
     public void deleteOld() {
         items.deleteSecretsThatEndedBefore(Instant.now().minus(TIME_BEFORE_DELETION));

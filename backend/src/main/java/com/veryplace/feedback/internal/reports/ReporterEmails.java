@@ -1,5 +1,6 @@
 package com.veryplace.feedback.internal.reports;
 
+import com.veryplace.common.BackgroundJob;
 import com.veryplace.common.DueWork;
 import com.veryplace.common.FrontendProperties;
 import com.veryplace.common.RateLimit;
@@ -24,11 +25,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
@@ -72,7 +71,7 @@ class ReporterEmails {
     }
 
     /** A job and not an event, because one decision can answer hundreds of people. */
-    @Scheduled(initialDelay = 2, fixedDelay = 5, timeUnit = TimeUnit.MINUTES)
+    @BackgroundJob(value = JOB, everyMinutes = 5)
     void answerReports() {
         dueWork.run(JOB, reports.findUnanswered(AT_ONCE), this::answer);
     }

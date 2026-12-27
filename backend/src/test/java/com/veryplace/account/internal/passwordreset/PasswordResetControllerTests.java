@@ -19,6 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.AccountTestConfiguration.FakeEmailSender;
+import com.veryplace.common.FailedEvents;
 import com.veryplace.common.LoginSessions;
 import com.veryplace.email.EmailMessage;
 import java.nio.charset.StandardCharsets;
@@ -43,7 +44,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.scheduling.config.ScheduledTaskHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -85,7 +85,7 @@ class PasswordResetControllerTests {
     FakeEmailSender emails;
 
     @Autowired
-    ScheduledTaskHolder scheduledTasks;
+    FailedEvents failedEvents;
 
     @MockitoSpyBean
     PasswordEncoder passwordEncoder;
@@ -462,9 +462,7 @@ class PasswordResetControllerTests {
     }
 
     private void tryFailedEventsAgain() {
-        scheduledTasks.getScheduledTasks().stream()
-                .filter(task -> task.toString().contains("FailedEvents.tryAgain"))
-                .forEach(task -> task.getTask().getRunnable().run());
+        failedEvents.tryAllAgain();
     }
 
     private EmailMessage emailNumber(int number) {

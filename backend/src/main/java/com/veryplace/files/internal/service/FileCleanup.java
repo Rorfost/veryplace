@@ -1,5 +1,6 @@
 package com.veryplace.files.internal.service;
 
+import com.veryplace.common.BackgroundJob;
 import com.veryplace.common.DueWork;
 import com.veryplace.files.internal.persistence.FileEntity;
 import com.veryplace.files.internal.persistence.FileRepository;
@@ -9,9 +10,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionOperations;
 
@@ -22,6 +21,9 @@ import org.springframework.transaction.support.TransactionOperations;
 @Service
 @RequiredArgsConstructor
 public class FileCleanup {
+
+    private static final String FAILED_UPLOADS = "delete-failed-uploads";
+    private static final String OLD_FILES = "delete-old-files";
 
     /** For this time, the owner can take a file out of the trash. */
     private static final Duration TIME_IN_THE_TRASH = Duration.ofDays(30);
@@ -38,7 +40,7 @@ public class FileCleanup {
     private final TransactionOperations transactions;
 
     /** An upload that broke off leaves a row, and sometimes also its content. */
-    @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
+    @BackgroundJob(FAILED_UPLOADS)
     public void deleteFailedUploads() {
         if (!storage.isOn()) {
             return;
@@ -46,16 +48,16 @@ public class FileCleanup {
 
         Instant startedBefore = Instant.now().minus(TIME_FOR_AN_UPLOAD);
 
-        dueWork.run("delete-failed-uploads", files.findFailedUploads(startedBefore, AT_ONCE), this::deleteFailedUpload);
+        dueWork.run(FAILED_UPLOADS, files.findFailedUploads(startedBefore, AT_ONCE), this::deleteFailedUpload);
     }
 
-    @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
+    @BackgroundJob(OLD_FILES)
     public void deleteOldFiles() {
         if (!storage.isOn()) {
             return;
         }
 
-        dueWork.run("delete-old-files", files.findOldInTheTrash(endOfTheTrash(), AT_ONCE), this::deleteOldFile);
+        dueWork.run(OLD_FILES, files.findOldInTheTrash(endOfTheTrash(), AT_ONCE), this::deleteOldFile);
     }
 
     private void deleteFailedUpload(UUID fileId) {

@@ -7,6 +7,8 @@ import {
     KeyRoundIcon,
     LinkIcon,
     LogOutIcon,
+    MailIcon,
+    PlayIcon,
     RotateCcwIcon,
     Trash2Icon,
     UnlinkIcon,
@@ -14,12 +16,13 @@ import {
 import { textLink } from "@/features/account/form-parts";
 import { toDayAndTime } from "@/lib/day-name";
 import { reasonNames } from "../reports/case-names";
+import { jobTextOf } from "../system/job-texts";
 import { UserLink } from "../users/user-link";
 import { userName } from "../users/user-names";
 import { HistoryRow } from "./history-row";
 import type { AdminAction } from "./queries";
 
-/** The name of the user comes after the text. */
+/** The name of the user or of the job comes after the text. */
 const looks = {
     USER_OPENED: { text: "Opened the page of", icon: EyeIcon },
     DEVICE_LOGGED_OUT: { text: "Logged out one device of", icon: LogOutIcon },
@@ -39,10 +42,16 @@ const looks = {
     ITEM_TURNED_OFF: { text: "Turned off a link of", icon: UnlinkIcon },
     ITEM_TURNED_ON: { text: "Turned on a link of", icon: LinkIcon },
     REPORT_CLOSED: { text: "Closed a report about", icon: FlagIcon },
+    JOB_STARTED: { text: "Started the background job", icon: PlayIcon },
+    FAILED_EVENTS_TRIED: {
+        text: "Tried the failed emails again",
+        icon: MailIcon,
+    },
 } satisfies Record<AdminAction["kind"], unknown>;
 
-type ActionRowProps = {
-    action: AdminAction;
+type ActionProps = { action: AdminAction };
+
+type ActionRowProps = ActionProps & {
     /** When the list arrived, in milliseconds. */
     now: number;
     /** On the page of one user, every row is about the same person. */
@@ -55,7 +64,7 @@ export function ActionRow({
     now,
     isOnUserPage = false,
 }: ActionRowProps) {
-    const { kind, admin, user, reason, username, note, reportCaseId } = action;
+    const { kind, admin, reason, username, note, reportCaseId } = action;
     const { text, icon } = looks[kind];
 
     const who = admin ? userName(admin) : "A removed account";
@@ -66,11 +75,7 @@ export function ActionRow({
             title={
                 <>
                     {text}{" "}
-                    {isOnUserPage ? (
-                        "this user"
-                    ) : (
-                        <Whom action={action} user={user} />
-                    )}
+                    {isOnUserPage ? "this user" : <Whom action={action} />}
                 </>
             }
             footer={`${who}, ${toDayAndTime(action.createdAt, now)}`}
@@ -98,19 +103,22 @@ export function ActionRow({
     );
 }
 
-function Whom({
-    action,
-    user,
-}: {
-    action: AdminAction;
-    user: AdminAction["user"];
-}) {
+/** Who or what the action was about. */
+function Whom({ action: { kind, user, job, reportCaseId } }: ActionProps) {
+    if (kind === "FAILED_EVENTS_TRIED") {
+        return null;
+    }
+
+    if (job) {
+        return `“${jobTextOf(job).title}”`;
+    }
+
     if (user) {
         return <UserLink user={user} showsStatus={false} />;
     }
 
     // People can also share without an account. Everything else was about one.
-    return action.reportCaseId
+    return reportCaseId
         ? "somebody without an account"
         : "somebody whose account is gone";
 }

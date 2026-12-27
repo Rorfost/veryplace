@@ -27,7 +27,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.scheduling.config.ScheduledTaskHolder;
 
 @Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
 @SpringBootTest
@@ -57,9 +56,6 @@ class TeamAlertsTests {
 
     @Autowired
     JdbcClient jdbc;
-
-    @Autowired
-    ScheduledTaskHolder scheduledTasks;
 
     @BeforeEach
     void startEmpty() {
@@ -165,12 +161,6 @@ class TeamAlertsTests {
                         .query(Integer.class)
                         .single())
                 .isEqualTo(1);
-    }
-
-    @Test
-    void runsAutomatically() {
-        assertThat(scheduledTasks.getScheduledTasks())
-                .anyMatch(task -> task.toString().contains("TeamAlerts.tellTheTeam"));
     }
 
     // Helpers

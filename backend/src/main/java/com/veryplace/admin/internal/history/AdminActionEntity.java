@@ -31,7 +31,7 @@ class AdminActionEntity {
     @Column(nullable = false)
     private UUID adminId;
 
-    /** Empty when somebody without an account shared a reported item. */
+    /** Empty when it was about nobody, or when somebody without an account shared a reported item. */
     private UUID accountId;
 
     @Enumerated(EnumType.STRING)
@@ -51,6 +51,9 @@ class AdminActionEntity {
     /** Only for a decision about a report. */
     private UUID reportCaseId;
 
+    /** Only for a background job that the admin started. */
+    private String job;
+
     @Column(nullable = false)
     private Instant createdAt;
 
@@ -62,6 +65,7 @@ class AdminActionEntity {
         this.note = action.note();
         this.username = action.username();
         this.reportCaseId = action.reportCaseId();
+        this.job = action.job();
         this.createdAt = Instant.now();
     }
 }

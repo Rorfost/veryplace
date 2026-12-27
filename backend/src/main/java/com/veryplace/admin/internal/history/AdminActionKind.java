@@ -21,5 +21,11 @@ public enum AdminActionKind {
     ITEM_TURNED_ON,
 
     /** Nothing was wrong, or the item was gone already. */
-    REPORT_CLOSED
+    REPORT_CLOSED,
+
+    // Background jobs
+
+    JOB_STARTED,
+    /** All emails that failed, and not only one. */
+    FAILED_EVENTS_TRIED
 }

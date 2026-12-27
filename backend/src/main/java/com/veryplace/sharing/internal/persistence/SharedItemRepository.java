@@ -26,6 +26,8 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
     /** What guests shared. */
     long countByAccountIdIsNull();
 
+    long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(Instant from, Instant to);
+
     /** Only the kinds that somebody has shared already. */
     @Query("""
             SELECT new com.veryplace.sharing.SharedKindNumbers(

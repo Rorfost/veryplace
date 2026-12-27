@@ -1,12 +1,11 @@
 package com.veryplace.feedback.internal.reports;
 
+import com.veryplace.common.BackgroundJob;
 import com.veryplace.feedback.internal.persistence.ReportCaseRepository;
 import com.veryplace.feedback.internal.persistence.ReportRepository;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,7 +19,7 @@ class ReportCleanup {
     private final ReportCaseRepository cases;
     private final ReportRepository reports;
 
-    @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
+    @BackgroundJob("delete-old-reports")
     @Transactional
     void deleteOldReports() {
         Instant oldest = Instant.now().minus(KEEP_REPORTS);

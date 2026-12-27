@@ -1,5 +1,6 @@
 package com.veryplace.sharing.internal.analytics;
 
+import com.veryplace.common.BackgroundJob;
 import com.veryplace.sharing.AnalyticsResponse;
 import com.veryplace.sharing.AnalyticsResponse.DayOpensResponse;
 import com.veryplace.sharing.AnalyticsResponse.DeviceOpensResponse;
@@ -14,10 +15,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
@@ -108,9 +107,9 @@ public class OpenCounts {
     }
 
     /** The opens of everything that people share. */
-    long countAll(Instant since) {
-        return jdbc.sql("SELECT COALESCE(sum(opens), 0) FROM open_counts WHERE starts_at >= ?")
-                .param(Timestamp.from(since))
+    long countAll(Instant from, Instant to) {
+        return jdbc.sql("SELECT COALESCE(sum(opens), 0) FROM open_counts WHERE starts_at >= ? AND starts_at < ?")
+                .params(Timestamp.from(from), Timestamp.from(to))
                 .query(Long.class)
                 .single();
     }
@@ -128,7 +127,7 @@ public class OpenCounts {
     }
 
     /** Runs in every copy of the backend. The total of an item stays, because it is not here. */
-    @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
+    @BackgroundJob("delete-old-opens")
     public void deleteOld() {
         jdbc.sql("DELETE FROM open_counts WHERE starts_at < ?")
                 .param(Timestamp.from(Instant.now().minus(KEPT_FOR)))

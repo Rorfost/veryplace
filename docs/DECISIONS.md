@@ -715,8 +715,9 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **What:** The time of a reminder, or of a deletion, is only in the row of the task or the file itself. A small job looks again and again for what is due. We do not use JobRunr or another library for jobs.
 - **Why:** A library for jobs keeps its own list of what to do and when. This is a second copy of our data. We would have to change it each time a user moves, finishes, deletes or restores something, and one forgotten place would send a wrong reminder.
 - **How:** Spring starts the jobs. `DueWork` does the rest: one error does not stop the others, the waits between the tries get longer, and two copies of the backend never do the same thing. See [Background jobs](ARCHITECTURE.md#background-jobs).
-- **Failed emails:** A job sends them again for one day, with longer and longer waits. The first new try comes after 2 to 7 minutes. After that, nobody waits for the email anymore. In a very rare case, somebody gets the same email twice. This is better than no email.
-- **The price:** Something that is due can start one minute later. There is no page that shows all jobs, only the logs.
+- **The admin sees every job:** Each job has a name, and we save when it ran the last time and if it worked. The admin area warns when a job failed or did not run for 3 hours. The admin can start each one earlier. This is always safe, because the job only does sooner what it does anyway.
+- **Failed emails:** A job sends them again for one day, with longer and longer waits. The first new try comes after 2 to 7 minutes. After that, nobody waits for the email anymore. In a very rare case, somebody gets the same email twice. This is better than no email. The admin sees only the kind of a failed email and the time, never the address or the text. We remember a given-up email for 30 days, also only with its kind.
+- **The price:** Something that is due can start one minute later. We have a few lines of our own code to remember the runs.
 - **Other options:** JobRunr (the second copy above, and one more thing to update). A cron job of the host (each host works in another way, and it does not know our data). A queue such as RabbitMQ (one more server to run).
 
 ### 68. What we delete by ourselves, and when
@@ -766,7 +767,9 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Why our own panel:** The numbers are already in our database, and only our app knows what they mean. A ready-made tool would need its own login and its own access to the database, so there would be one more door to protect.
 - **An own menu:** The panel looks like VeryPlace, but it has other pages. So the admin always sees where they are, and nothing for the admin comes into the pages of the users.
 - **Only numbers on the start page:** It counts all users together. It shows no names, no emails and no content.
-- **Counted when the page opens:** There are no saved totals that could be wrong. This is fast enough for the size of our first release. If it gets slow, we can keep the result for some minutes.
+- **The numbers of now are counted when the page opens:** There are no saved totals that could be wrong. This is fast enough for the size of our first release. If it gets slow, we can keep the result for some minutes.
+- **The numbers over time are saved:** Once a day, we save one small row with the totals of the day before: new users, new shared things, opens, traffic, and the size of the files and of the database. Nobody can count the space of an old day later, and users delete things. The row has nothing about one person, so it stays forever. A day starts at midnight in UTC.
+- **The admin sees the size of the database and of each table, but cannot change anything there:** There is no field for own SQL, and there will never be one. One mistake in it could destroy the data of everybody, and it would show private things.
 - **Logs stay where they are:** The host keeps them. The panel only has a link to them, from the setting `ADMIN_LOGS_ADDRESS`. Showing them ourselves would mean to save them a second time, and logs can hold private details.
 - **Other options:** Metabase, Grafana or a ready-made admin tool (good for charts, but one more service to run and to protect). Only looking into the database by hand (easy to break something, and hard on a phone).
 

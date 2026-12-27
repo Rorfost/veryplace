@@ -172,6 +172,16 @@ class OverviewControllerTests {
     }
 
     @Test
+    void countsJobsWithProblems() throws Exception {
+        saveRun("delete-old-files", false);
+        before = readOverview();
+
+        saveRun("delete-old-files", true);
+
+        assertGrown(readOverview(), "$.jobsWithProblems", 1);
+    }
+
+    @Test
     void showsWhereTheLogsAre() {
         assertThat(before.<String>read("$.logsAddress")).isEqualTo("https://logs.example.com");
     }
@@ -228,6 +238,13 @@ class OverviewControllerTests {
                         INSERT INTO open_counts (shared_item_id, starts_at, website, device, opens)
                         VALUES (?, now() - ?::interval, '', 'PHONE', ?)
                         """).params(itemId, age, opens).update();
+    }
+
+    private void saveRun(String job, boolean failed) {
+        jdbc.sql("""
+                        INSERT INTO job_runs (job, started_at, ended_at, failed) VALUES (:job, now(), now(), :failed)
+                        ON CONFLICT (job) DO UPDATE SET started_at = now(), ended_at = now(), failed = :failed
+                        """).param("job", job).param("failed", failed).update();
     }
 
     private void insertCase(String status) {

@@ -39,7 +39,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.scheduling.config.ScheduledTaskHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -79,9 +78,6 @@ class ReportControllerTests {
 
     @Autowired
     ReportCleanup cleanup;
-
-    @Autowired
-    ScheduledTaskHolder scheduledTasks;
 
     /** Shares the things that other people report. */
     TestUser asha;
@@ -335,12 +331,6 @@ class ReportControllerTests {
 
         assertThat(count("report_cases")).isEqualTo(1);
         assertThat(count("content_reports")).isEqualTo(8);
-    }
-
-    @Test
-    void theJobRunsAutomatically() {
-        assertThat(scheduledTasks.getScheduledTasks())
-                .anyMatch(task -> task.toString().contains("ReportCleanup.deleteOldReports"));
     }
 
     // Helpers

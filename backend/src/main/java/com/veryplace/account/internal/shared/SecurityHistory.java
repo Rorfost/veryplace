@@ -3,14 +3,13 @@ package com.veryplace.account.internal.shared;
 import com.veryplace.account.SecurityEventKind;
 import com.veryplace.account.internal.persistence.SecurityEventEntity;
 import com.veryplace.account.internal.persistence.SecurityEventRepository;
+import com.veryplace.common.BackgroundJob;
 import com.veryplace.common.Browser;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,7 +42,7 @@ public class SecurityHistory {
     }
 
     /** Runs in every copy of the backend. */
-    @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
+    @BackgroundJob("delete-old-security-history")
     @Transactional
     public void deleteOld() {
         events.deleteOlderThan(Instant.now().minus(KEPT_FOR));

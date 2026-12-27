@@ -13,17 +13,16 @@ import com.veryplace.account.internal.shared.CurrentPasswords;
 import com.veryplace.account.internal.shared.EmailLink;
 import com.veryplace.account.internal.shared.EmailLinkTokens;
 import com.veryplace.account.internal.shared.SecurityHistory;
+import com.veryplace.common.BackgroundJob;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -174,7 +173,7 @@ class EmailChangeService {
     }
 
     /** Runs in every copy of the backend. The addresses are private, so we keep them only as long as a link works. */
-    @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
+    @BackgroundJob("delete-old-email-changes")
     @Transactional
     public void deleteExpired() {
         Instant now = Instant.now();

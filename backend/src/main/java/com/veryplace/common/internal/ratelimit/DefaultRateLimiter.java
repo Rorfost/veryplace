@@ -1,5 +1,6 @@
 package com.veryplace.common.internal.ratelimit;
 
+import com.veryplace.common.BackgroundJob;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.common.Sha256;
@@ -13,9 +14,7 @@ import io.github.bucket4j.postgresql.Bucket4jPostgreSQL;
 import io.github.bucket4j.postgresql.PostgreSQLSelectForUpdateBasedProxyManager;
 import java.sql.PreparedStatement;
 import java.time.Duration;
-import java.util.concurrent.TimeUnit;
 import javax.sql.DataSource;
-import org.springframework.scheduling.annotation.Scheduled;
 
 /**
  * Keeps the numbers in PostgreSQL, with Bucket4j. Each person has a "bucket" of tries for each limit. A try takes one
@@ -61,7 +60,7 @@ class DefaultRateLimiter implements RateLimiter {
     }
 
     /** Runs in every copy of the backend. They skip the rows that another copy is already deleting. */
-    @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
+    @BackgroundJob("delete-old-limits")
     void deleteOldRows() {
         int deleted;
 

@@ -276,6 +276,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/daily-numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show how the numbers of the app change
+         * @description The totals of each day in UTC. A number is empty when the backend was off on that day.
+         */
+        get: operations["showDailyNumbers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/database": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show the size of the database and of each table */
+        get: operations["showDatabase"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/failed-events/tries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Try all failed emails again
+         * @description Only an email that failed in the last two minutes still has to wait.
+         */
+        post: operations["tryFailedEvents"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/feedback": {
         parameters: {
             query?: never;
@@ -331,6 +388,46 @@ export interface paths {
         get: operations["showScreenshot"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show how the background jobs are doing
+         * @description Also the emails that failed, with their kind and never with an address.
+         */
+        get: operations["listJobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/jobs/{name}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a background job now
+         * @description The answer does not wait for the end of the job. Everything that failed before is tried again too.
+         */
+        post: operations["startJob"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1564,8 +1661,9 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             id: string;
+            job: string | null;
             /** @enum {string} */
-            kind: "USER_OPENED" | "DEVICE_LOGGED_OUT" | "ALL_DEVICES_LOGGED_OUT" | "PASSWORD_RESET_SENT" | "USER_BLOCKED" | "USER_UNBLOCKED" | "USERNAME_REMOVED" | "USER_DELETED" | "USER_RESTORED" | "ITEM_TURNED_OFF" | "ITEM_TURNED_ON" | "REPORT_CLOSED";
+            kind: "USER_OPENED" | "DEVICE_LOGGED_OUT" | "ALL_DEVICES_LOGGED_OUT" | "PASSWORD_RESET_SENT" | "USER_BLOCKED" | "USER_UNBLOCKED" | "USERNAME_REMOVED" | "USER_DELETED" | "USER_RESTORED" | "ITEM_TURNED_OFF" | "ITEM_TURNED_ON" | "REPORT_CLOSED" | "JOB_STARTED" | "FAILED_EVENTS_TRIED";
             note: string | null;
             /** @enum {string|null} */
             reason: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER" | null;
@@ -1585,6 +1683,19 @@ export interface components {
             /** Format: int64 */
             opens: number;
             websites: components["schemas"]["WebsiteOpensResponse"][];
+        };
+        BackgroundJobState: {
+            /** Format: int64 */
+            failedItems: number;
+            /** Format: date-time */
+            lastRunAt: string | null;
+            /** Format: date-time */
+            lastWorkedAt: string | null;
+            name: string;
+            /** Format: date-time */
+            nextTryAt: string | null;
+            /** @enum {string} */
+            status: "NEW" | "RUNNING" | "WORKED" | "FAILED" | "LATE";
         };
         ChangeEmailRequest: {
             currentPassword: string;
@@ -1706,6 +1817,32 @@ export interface components {
             /** @enum {string} */
             status: "ACTIVE" | "TURNED_OFF" | "EXPIRED" | "USED_UP" | "BLOCKED";
             website: string | null;
+        };
+        DailyNumbersResponse: {
+            days: components["schemas"]["DayNumbersResponse"][];
+        };
+        DatabaseResponse: {
+            /** Format: int64 */
+            maxBytes: number;
+            tables: components["schemas"]["TableSize"][];
+            /** Format: int64 */
+            usedBytes: number;
+        };
+        DayNumbersResponse: {
+            /** Format: int64 */
+            databaseBytes: number | null;
+            /** Format: date */
+            day: string;
+            /** Format: int64 */
+            newItems: number | null;
+            /** Format: int64 */
+            newUsers: number | null;
+            /** Format: int64 */
+            opens: number | null;
+            /** Format: int64 */
+            storageBytes: number | null;
+            /** Format: int64 */
+            trafficBytes: number | null;
         };
         DayOpensResponse: {
             /** Format: date */
@@ -1856,6 +1993,13 @@ export interface components {
              */
             email: string;
         };
+        GivenUpEvents: {
+            /** Format: int64 */
+            events: number;
+            kind: string;
+            /** Format: date-time */
+            lastGivenUpAt: string;
+        };
         /**
          * @description Why a login with Google did not work. The login page gets it as ?error=...
          * @enum {string}
@@ -1877,6 +2021,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             key: string;
+        };
+        JobsResponse: {
+            givenUpEvents: components["schemas"]["GivenUpEvents"][];
+            jobs: components["schemas"]["BackgroundJobState"][];
+            waitingEvents: components["schemas"]["WaitingEvents"][];
         };
         KeepGuestItemsRequest: {
             items: components["schemas"]["Item"][];
@@ -1951,6 +2100,8 @@ export interface components {
             accounts: components["schemas"]["AccountNumbers"];
             feedback: components["schemas"]["FeedbackNumbers"];
             files: components["schemas"]["FileNumbers"];
+            /** Format: int64 */
+            jobsWithProblems: number;
             logsAddress: string | null;
             sharing: components["schemas"]["SharingNumbers"];
         };
@@ -1970,7 +2121,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "OWN_ACCOUNT" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
+            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "OWN_ACCOUNT" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -2168,6 +2319,13 @@ export interface components {
             /** Format: int64 */
             usedBytes: number;
         };
+        TableSize: {
+            /** Format: int64 */
+            bytes: number;
+            name: string;
+            /** Format: int64 */
+            rows: number;
+        };
         TextPreviewResponse: {
             /** @enum {string|null} */
             blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
@@ -2362,6 +2520,17 @@ export interface components {
         VerifyEmailRequest: {
             password: string;
             token: string;
+        };
+        WaitingEvents: {
+            /** Format: int64 */
+            events: number;
+            /** Format: date-time */
+            firstFailedAt: string;
+            kind: string;
+            /** Format: date-time */
+            nextTryAt: string;
+            /** Format: int32 */
+            tries: number;
         };
         WebsiteOpensResponse: {
             /** Format: int64 */
@@ -3377,6 +3546,94 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    showDailyNumbers: {
+        parameters: {
+            query?: {
+                /** @description How many days, together with today. */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyNumbersResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["ADMIN_LOCKED"];
+            404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showDatabase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatabaseResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["ADMIN_LOCKED"];
+            404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    tryFailedEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADMIN_LOCKED: The admin area is locked. Open it again to continue.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADMIN_LOCKED" | "FORBIDDEN";
+                    };
+                };
+            };
+            404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     listFeedback: {
         parameters: {
             query: {
@@ -3573,6 +3830,83 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
                         code?: "FEEDBACK_NOT_FOUND" | "NOT_FOUND" | "SCREENSHOT_NOT_FOUND";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    listJobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobsResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["ADMIN_LOCKED"];
+            404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    startJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADMIN_LOCKED: The admin area is locked. Open it again to continue.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADMIN_LOCKED" | "FORBIDDEN";
+                    };
+                };
+            };
+            /**
+             * @description JOB_NOT_FOUND: This background job does not exist.
+             *     NOT_FOUND: This address does not exist.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "JOB_NOT_FOUND" | "NOT_FOUND";
                     };
                 };
             };

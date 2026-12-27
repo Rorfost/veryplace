@@ -1,14 +1,14 @@
 package com.veryplace.common.internal.jobs;
 
+import com.veryplace.common.BackgroundJob;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Repository;
 
 /** Remembers who works on what, and when something that failed can have its next try. */
@@ -32,6 +32,7 @@ class JobTries {
                         INSERT INTO job_tries (job, item_id, next_try_at) VALUES (?, ?, now() + INTERVAL '5 minutes')
                         ON CONFLICT (job, item_id) DO UPDATE SET
                             tries = job_tries.tries + 1,
+                            failed_at = NULL,
                             next_try_at = now() + CASE job_tries.tries
                                 WHEN 1 THEN INTERVAL '15 minutes'
                                 WHEN 2 THEN INTERVAL '1 hour'
@@ -43,6 +44,35 @@ class JobTries {
                         """).params(job, itemId).query(Integer.class).optional();
     }
 
+    /** The thing keeps its wait. Without this, we would think that somebody still works on it. */
+    void saveFailure(String job, UUID itemId) {
+        jdbc.sql("UPDATE job_tries SET failed_at = now() WHERE job = ? AND item_id = ?")
+                .params(job, itemId)
+                .update();
+    }
+
+    /** Everything that failed can have its next try now. */
+    void endWaits(String job) {
+        jdbc.sql("UPDATE job_tries SET next_try_at = now() WHERE job = ? AND failed_at IS NOT NULL")
+                .param(job)
+                .update();
+    }
+
+    /**
+     * Leaves out jobs where nothing failed.
+     *
+     * <p>A job that still needs the thing tries it in the hour after the wait. So an older one is not due anymore, such
+     * as a file that its owner took out of the trash.
+     */
+    List<FailedItems> countFailed() {
+        return jdbc.sql("""
+                        SELECT job, count(*) AS items, min(next_try_at) AS next_try_at
+                        FROM job_tries
+                        WHERE failed_at IS NOT NULL AND next_try_at > now() - INTERVAL '2 hours'
+                        GROUP BY job
+                        """).query(FailedItems.class).list();
+    }
+
     void forget(String job, UUID itemId) {
         jdbc.sql("DELETE FROM job_tries WHERE job = ? AND item_id = ?")
                 .params(job, itemId)
@@ -50,10 +80,12 @@ class JobTries {
     }
 
     /** For things that are not due anymore, such as a file that its owner took out of the trash. */
-    @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
+    @BackgroundJob("delete-old-tries")
     void deleteOld() {
         jdbc.sql("DELETE FROM job_tries WHERE next_try_at < ?")
                 .param(Timestamp.from(Instant.now().minus(KEPT_FOR)))
                 .update();
     }
+
+    record FailedItems(String job, long items, Instant nextTryAt) {}
 }

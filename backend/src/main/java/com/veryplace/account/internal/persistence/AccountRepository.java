@@ -79,4 +79,10 @@ public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
             FROM AccountEntity a
             """)
     AccountCounts countByStatus(Instant since);
+
+    @Query("""
+            SELECT count(a) FROM AccountEntity a
+            WHERE a.emailVerifiedAt >= :from AND a.emailVerifiedAt < :to AND a.createdAt >= :createdAfter
+            """)
+    long countConfirmed(Instant from, Instant to, Instant createdAfter);
 }

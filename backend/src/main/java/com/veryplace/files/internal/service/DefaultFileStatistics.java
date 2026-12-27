@@ -6,6 +6,7 @@ import com.veryplace.files.FileTotals;
 import com.veryplace.files.UserFileNumbers;
 import com.veryplace.files.internal.persistence.FileRepository;
 import com.veryplace.files.internal.persistence.FileTraffic;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -31,6 +32,12 @@ class DefaultFileStatistics implements FileStatistics {
                 usage.ofStorage(),
                 usage.ofTraffic(),
                 usage.ofDatabase());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long countTraffic(LocalDate day) {
+        return traffic.countAllBytesOn(day);
     }
 
     @Override

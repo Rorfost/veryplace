@@ -1,5 +1,6 @@
 package com.veryplace.files.internal.service;
 
+import com.veryplace.common.BackgroundJob;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.common.Sha256;
@@ -16,9 +17,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.keygen.Base64StringKeyGenerator;
 import org.springframework.security.crypto.keygen.StringKeyGenerator;
 import org.springframework.stereotype.Service;
@@ -86,7 +85,7 @@ public class SharedFileService implements SharedFiles {
         return files.findBySharedItemId(itemId).orElseThrow(SharedItemTurnedOffException::new);
     }
 
-    @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
+    @BackgroundJob("delete-old-downloads")
     @Transactional
     public void deleteOldKeys() {
         downloadKeys.deleteExpired(Instant.now());

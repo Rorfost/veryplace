@@ -1,0 +1,112 @@
+import { toWords } from "./to-words";
+
+type JobText = {
+    title: string;
+    description: string;
+    /** What the job works through, when single ones can fail. */
+    thing?: string;
+};
+
+/** One text for each job of the backend. */
+const jobTexts: Partial<Record<string, JobText>> = {
+    "answer-reports": {
+        title: "Answer reports",
+        description: "Tells people what you decided about their report.",
+        thing: "email",
+    },
+    "check-space": {
+        title: "Check the space",
+        description:
+            "Sends the team an email when the files, the traffic or the database reach 80% or 95%.",
+    },
+    "delete-failed-uploads": {
+        title: "Delete failed uploads",
+        description: "Removes files whose upload did not finish.",
+        thing: "file",
+    },
+    "delete-old-admin-history": {
+        title: "Delete the old history",
+        description: "Removes what the admin did more than one year ago.",
+    },
+    "delete-old-downloads": {
+        title: "Delete old download links",
+        description: "Removes the links for downloads that ended.",
+    },
+    "delete-old-email-changes": {
+        title: "Delete old email changes",
+        description:
+            "Removes the email addresses of a change when its link does not work anymore.",
+    },
+    "delete-old-feedback": {
+        title: "Delete old feedback",
+        description: "Removes messages from users after one year.",
+    },
+    "delete-old-files": {
+        title: "Empty the trash",
+        description: "Deletes files that were in the trash for 30 days.",
+        thing: "file",
+    },
+    "delete-old-guest-items": {
+        title: "Delete old things without an account",
+        description:
+            "Removes what people shared without an account, 30 days after it ended.",
+    },
+    "delete-old-limits": {
+        title: "Delete old limits",
+        description:
+            "Removes the counters that stop too many tries, when their time is over.",
+    },
+    "delete-old-opens": {
+        title: "Delete old opens",
+        description:
+            "Removes the opens of each day after one year. The total of an item stays.",
+    },
+    "delete-old-reports": {
+        title: "Delete old reports",
+        description: "Removes reports after one year.",
+    },
+    "delete-old-screenshots": {
+        title: "Delete old screenshots",
+        description: "Removes the pictures of feedback after 90 days.",
+        thing: "picture",
+    },
+    "delete-old-secrets": {
+        title: "Delete old secrets",
+        description:
+            "Removes what is left of a secret, 30 days after it ended.",
+    },
+    "delete-old-security-history": {
+        title: "Delete the old history of users",
+        description: "Removes logins and changes of accounts after 90 days.",
+    },
+    "delete-old-tries": {
+        title: "Delete old tries",
+        description: "Removes notes about failed things that are done now.",
+    },
+    "delete-unused-photos": {
+        title: "Delete unused photos",
+        description: "Removes profile photos that nobody uses anymore.",
+        thing: "photo",
+    },
+    "empty-expired-secrets": {
+        title: "Empty ended secrets",
+        description: "Removes the text of a secret when its time is over.",
+    },
+    "handle-failed-events": {
+        title: "Try failed emails again",
+        description: "Sends emails again that could not go out.",
+    },
+    "save-daily-numbers": {
+        title: "Save the numbers of each day",
+        description: "Keeps the totals for the charts.",
+    },
+    "tell-the-team": {
+        title: "Tell the team",
+        description: "Sends the team an email about new reports and feedback.",
+    },
+};
+
+/** A new job without a text still has a readable name. */
+export function jobTextOf(name: string): JobText {
+    return jobTexts[name] ?? { title: toWords(name), description: "" };
+}

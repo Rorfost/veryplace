@@ -1,6 +1,8 @@
 package com.veryplace.admin.internal.overview;
 
 import com.veryplace.account.AccountStatistics;
+import com.veryplace.common.BackgroundJobState;
+import com.veryplace.common.BackgroundJobs;
 import com.veryplace.feedback.FeedbackStatistics;
 import com.veryplace.files.FileStatistics;
 import com.veryplace.sharing.SharingStatistics;
@@ -25,6 +27,7 @@ class OverviewController {
     private final SharingStatistics sharing;
     private final FileStatistics files;
     private final FeedbackStatistics feedback;
+    private final BackgroundJobs jobs;
     private final LogsProperties logs;
 
     @Operation(
@@ -36,6 +39,11 @@ class OverviewController {
         String logsAddress = logs.logsAddress().isEmpty() ? null : logs.logsAddress();
 
         return new OverviewResponse(
-                accounts.count(since), sharing.count(since), files.count(), feedback.count(), logsAddress);
+                accounts.count(since),
+                sharing.count(since),
+                files.count(),
+                feedback.count(),
+                jobs.findAll().stream().filter(BackgroundJobState::hasProblem).count(),
+                logsAddress);
     }
 }

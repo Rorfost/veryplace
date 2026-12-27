@@ -1,5 +1,6 @@
 package com.veryplace.files.internal.service;
 
+import com.veryplace.common.BackgroundJob;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.common.TeamProperties;
@@ -9,11 +10,9 @@ import com.veryplace.files.FileNumbers.Space;
 import com.veryplace.files.internal.persistence.FileTraffic;
 import java.time.Duration;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.util.unit.DataSize;
 
@@ -35,7 +34,7 @@ public class UsageWarnings {
     private final RateLimiter rateLimiter;
     private final EmailSender emails;
 
-    @Scheduled(initialDelay = 5, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
+    @BackgroundJob("check-space")
     public void check() {
         traffic.deleteBefore(FileDownloads.firstDayOfTraffic());
 

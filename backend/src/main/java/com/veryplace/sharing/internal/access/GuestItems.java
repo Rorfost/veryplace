@@ -1,6 +1,7 @@
 package com.veryplace.sharing.internal.access;
 
 import com.veryplace.account.AccountService;
+import com.veryplace.common.BackgroundJob;
 import com.veryplace.common.Sha256;
 import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.errors.SharedItemLockedException;
@@ -12,10 +13,8 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.keygen.Base64StringKeyGenerator;
 import org.springframework.security.crypto.keygen.StringKeyGenerator;
 import org.springframework.stereotype.Component;
@@ -106,7 +105,7 @@ public class GuestItems {
     }
 
     /** Runs in every copy of the backend. */
-    @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
+    @BackgroundJob("delete-old-guest-items")
     @Transactional
     public void deleteOld() {
         items.deleteGuestItemsThatEndedBefore(Instant.now().minus(TIME_BEFORE_DELETION));

@@ -5,17 +5,16 @@ import static java.util.stream.Collectors.toMap;
 
 import com.veryplace.account.User;
 import com.veryplace.account.UserDirectory;
+import com.veryplace.common.BackgroundJob;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +41,16 @@ public class AdminHistory {
     @Transactional(propagation = Propagation.MANDATORY)
     public void record(AdminAction action) {
         actions.save(new AdminActionEntity(action));
+    }
+
+    /**
+     * The admin starts work that runs in the background. So this has its own transaction, and comes before the start.
+     *
+     * @param job {@code null} when it is not about one job
+     */
+    @Transactional
+    public void recordStarted(UUID adminId, AdminActionKind kind, String job) {
+        record(AdminAction.aboutJobs(adminId, kind, job));
     }
 
     /** The admin looked at the page of a user. The own page does not count. */
@@ -83,7 +92,7 @@ public class AdminHistory {
     }
 
     /** Runs in every copy of the backend. */
-    @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
+    @BackgroundJob("delete-old-admin-history")
     @Transactional
     public void deleteOld() {
         actions.deleteOlderThan(Instant.now().minus(KEPT_FOR));
@@ -109,6 +118,7 @@ public class AdminHistory {
                         action.getNote(),
                         action.getUsername(),
                         action.getReportCaseId(),
+                        action.getJob(),
                         action.getCreatedAt()))
                 .toList();
     }

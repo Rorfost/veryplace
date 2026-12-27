@@ -49,7 +49,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `feedback`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `feedback` has messages from users to us, and reports about shared content. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page, and the addresses to work on reports, on feedback and to find users. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `feedback`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `feedback` has messages from users to us, and reports about shared content. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -259,6 +259,11 @@ The addresses for the admin all start with `/api/v1/admin/`. See [The Admin Area
 |---|---|
 | `/api/v1/admin/access` | if the area is open. `POST` opens it and `DELETE` locks it |
 | `GET /api/v1/admin/overview` | the numbers of the whole app |
+| `GET /api/v1/admin/daily-numbers?days=30` | the totals of each day, up to one year. See [Numbers of Each Day](#numbers-of-each-day) |
+| `GET /api/v1/admin/jobs` | how each background job is doing, and which emails failed. See [Background Jobs](#background-jobs) |
+| `POST /api/v1/admin/jobs/{name}/runs` | starts a job now. The answer 202 does not wait for its end |
+| `POST /api/v1/admin/failed-events/tries` | tries all failed emails again |
+| `GET /api/v1/admin/database` | the size of the database and of each table |
 | `/api/v1/admin/report-cases?status=NEW` and `/{caseId}` | shared items that people reported. `PATCH` says if the admin works on it. See [Deciding About Reports](#deciding-about-reports) |
 | `GET /api/v1/admin/report-cases/{caseId}/reports` | what each person wrote about that item |
 | `POST /api/v1/admin/report-cases/{caseId}/decisions` | turns the item off, turns it on again, or says that nothing is wrong |
@@ -323,6 +328,16 @@ One account is the admin (No. 70 in [DECISIONS.md](DECISIONS.md)). Everything fo
 - **Each module counts its own data.** `AccountStatistics`, `SharingStatistics`, `FileStatistics` and `FeedbackStatistics` give the numbers for the start page, `GET /api/v1/admin/overview`. They are only totals, with nothing about one user (No. 71 in [DECISIONS.md](DECISIONS.md)).
 
 To add something for the admin, put its controller in `admin` with an address below `/api/v1/admin/`. The tests in `OwnershipTests` check the new address by themselves.
+
+### Numbers of Each Day
+
+`DailyNumbers` in `admin/internal/numbers` shows how the app grows (No. 71 in [DECISIONS.md](DECISIONS.md)).
+
+- **The table `daily_numbers` has one row for each day in UTC, only with totals.** A job saves the day after it ended. Rows are never deleted.
+- **After a break, the job also saves the missing days**, up to 30 days back. Only the space is empty for them, because nobody can count it later.
+- **Today is not in the table.** It is counted when the page opens.
+- **An empty number means that we do not know it.** It is not a zero, and the website says so.
+- **A user counts on the day when the email was confirmed**, and only with a new account. A new email address of an old account does not count.
 
 ### One User for the Admin
 
@@ -444,7 +459,7 @@ Three groups of people get emails about reports (No. 74 in [DECISIONS.md](DECISI
 
 ### Background Jobs
 
-A job is a method with `@Scheduled`. It runs in every copy of the backend, a minute after the start and then again and again. We need no extra library for it (No. 67 in [DECISIONS.md](DECISIONS.md)).
+A job is a method with our annotation `@BackgroundJob("name")`. It runs in every copy of the backend, a minute after the start and then once an hour, or more often with `everyMinutes`. We need no extra library for it (No. 67 in [DECISIONS.md](DECISIONS.md)). Do not use `@Scheduled`, because then the admin does not see the job.
 
 There are two kinds:
 
@@ -463,7 +478,21 @@ There are two kinds:
 
 `DueWork` keeps the number of tries in the table `job_tries`.
 
-**Failed events:** `FailedEvents` handles them again every 5 minutes, with the same waits. The first new try comes after 2 minutes at the earliest, because we never create two links for one account in the same minute. An earlier try would send nothing. So an email that could not go out is sent when the email service works again. After one day it is too late for the email. Then the event is deleted, and the log has an error. An event that is still not handled after 10 minutes has failed too, for example because the server stopped.
+**The admin sees all jobs on `/admin/system`.** `BackgroundJobs` in `common` finds them by their annotation, and saves the last run of each one in the table `job_runs`:
+
+| Status | What it means |
+|---|---|
+| `NEW` | It did not run yet |
+| `RUNNING` | It is running now |
+| `WORKED` | The last run ended without an error. Single things can still have failed, and `failedItems` counts them |
+| `FAILED` | The last run ended with an error |
+| `LATE` | It did not start for 3 hours, or it never ended. The time when the backend was off does not count |
+
+The admin can start a job now. Then everything that failed gets its next try at once, without the rest of the wait.
+
+To add a job, write the method with its annotation, and give it a title and a short text in `features/admin/system/job-texts.ts` of the website. `BackgroundJobsTests` has the list of all jobs and reminds you.
+
+**Failed events:** `DefaultFailedEvents` handles them again every 5 minutes, with the same waits. The first new try comes after 2 minutes at the earliest, because we never create two links for one account in the same minute. An earlier try would send nothing. So an email that could not go out is sent when the email service works again. After one day it is too late for the email. Then the event is deleted, and the log has an error. The table `given_up_events` remembers its kind and the time for 30 days, but never an address. An event that is still not handled after 10 minutes has failed too, for example because the server stopped.
 
 **When the server sleeps, no job runs.** Some free hosts stop a server that has no visitors. The jobs go on when it wakes up, so nothing is lost, but a reminder would come too late. The real site needs a server that is always on.
 

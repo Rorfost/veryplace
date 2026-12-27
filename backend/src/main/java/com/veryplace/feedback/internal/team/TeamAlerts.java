@@ -1,5 +1,6 @@
 package com.veryplace.feedback.internal.team;
 
+import com.veryplace.common.BackgroundJob;
 import com.veryplace.common.FrontendProperties;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
@@ -13,12 +14,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
@@ -45,7 +44,7 @@ class TeamAlerts {
     private final TeamProperties team;
     private final FrontendProperties frontend;
 
-    @Scheduled(initialDelay = 1, fixedDelay = 1, timeUnit = TimeUnit.MINUTES)
+    @BackgroundJob(value = "tell-the-team", everyMinutes = 1)
     void tellTheTeam() {
         if (!team.hasEmail()) {
             return;

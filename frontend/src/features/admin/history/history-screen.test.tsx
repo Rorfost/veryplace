@@ -19,6 +19,7 @@ const someAction: AdminAction = {
     reason: "SPAM",
     note: "300 links in one day",
     username: null,
+    job: null,
     reportCaseId: null,
     createdAt: new Date().toISOString(),
 };
@@ -93,6 +94,30 @@ test("shows a decision about a report, a username and a removed account", async 
         "Deleted the account of somebody whose account is gone",
     );
     expect(removed).toHaveTextContent("A removed account, today at");
+});
+
+test("shows what the admin started, which is about no user", async () => {
+    const less = { ...someAction, user: null, reason: null, note: null };
+    fakeBackend(
+        page(
+            {
+                ...less,
+                id: "1",
+                kind: "JOB_STARTED",
+                job: "delete-old-files",
+            },
+            { ...less, id: "2", kind: "FAILED_EVENTS_TRIED" },
+        ),
+    );
+    openHistory();
+
+    const [job, emails] = await rows();
+    expect(job).toHaveTextContent(
+        /^Started the background job “Empty the trash”raj, today at/,
+    );
+    expect(emails).toHaveTextContent(
+        /^Tried the failed emails again\s*raj, today at/,
+    );
 });
 
 test("the pages that the admin opened have their own list", async () => {
