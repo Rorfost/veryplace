@@ -9,6 +9,7 @@ export const PRIVATE_PAGES = [
     "/dashboard",
     "/files",
     "/links",
+    "/notes",
     "/profile",
     "/secrets",
     "/settings",

@@ -23,6 +23,7 @@ export type MenuPage = {
 /** The pages in the menu, the most important ones first. Add a page only when it works. */
 export const menuPages: MenuPage[] = [
     { address: "/dashboard", name: "Dashboard", icon: LayoutDashboardIcon },
+    { address: "/notes", name: "Notes", icon: itemIcons.note },
     { address: "/links", name: "Links", icon: itemIcons.link },
     { address: "/files", name: "Files", icon: itemIcons.file },
     { address: "/texts", name: "Texts", icon: itemIcons.text },

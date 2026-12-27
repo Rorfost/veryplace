@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, feedback, reports, and the admin area. Everything below is built, except the parts marked **Planned**.
+**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, notes, feedback, reports, and the admin area. Everything below is built, except the parts marked **Planned**.
 
 ## Big Picture
 
@@ -565,7 +565,7 @@ frontend/src/
 └── proxy.ts          runs before every page: sets the rule for scripts, opens the login page and shared links
 ```
 
-Today `app/` has `(public)` with the home page, `/share`, `/report` and shared links, `(auth)` with the pages of an account, `(app)` with links, files, texts, secrets, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has its lock, its start page, the reports, the feedback, the users and the history. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page, `/share`, `/report` and shared links, `(auth)` with the pages of an account, `(app)` with notes, links, files, texts, secrets, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has its lock, its start page, the reports, the feedback, the users and the history. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
 
 ### Data from the API
 
@@ -616,6 +616,14 @@ The folder `share/` has everything about the link to a file. `FileSharing` shows
 - **The backend answers only with the link** after a change, and `share/mutations.ts` puts it into the saved file. So the page never loses the name or the size.
 - **Files count downloads, not opens.** The shared parts get `counted="download"` and then use this word everywhere.
 - **The focus moves on.** After "Create link" it is on "Copy link". After "Delete link" it is on the title "Share".
+
+### Pages for notes
+
+The code is in `features/notes`. `/notes` is the list, `/notes/new` a new note, and `/notes/{id}` one note.
+
+- **All three are one screen**, `NotesScreen` in the layout of `app/(app)/notes`. On a large screen, the list and the note are next to each other. On a phone, the note takes the place of the list.
+- **Opening a note does not ask the server for a page.** `openPlace` and `PlaceLink` in `notes-address.tsx` change only the address. Use them for every link inside the notes.
+- **A new note is ready before the user clicks.** It gets its address with the first letter, and an empty one is never saved.
 
 ### The text editor
 

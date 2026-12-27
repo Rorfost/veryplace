@@ -104,7 +104,10 @@ test.each([
 test("tells a private page its own address, also when the visitor sends another one", async () => {
     const response = await proxy(
         new NextRequest("https://veryplace.example/notes?tag=a%26b", {
-            headers: { "x-page": "https://another.example" },
+            headers: {
+                "x-page": "https://another.example",
+                cookie: "__Host-session=abc",
+            },
         }),
     );
 

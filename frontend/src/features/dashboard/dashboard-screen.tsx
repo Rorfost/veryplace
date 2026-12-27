@@ -7,7 +7,6 @@ import { KeepGuestItems } from "@/features/sharing/guests/keep-guest-items";
 
 /** What does not have its own page yet. */
 const places = [
-    { name: "Notes", icon: itemIcons.note },
     { name: "Tasks", icon: itemIcons.task },
     { name: "Bookmarks", icon: itemIcons.bookmark },
 ];
@@ -23,7 +22,7 @@ export function DashboardScreen() {
             </h1>
 
             <p className="mt-4 max-w-prose text-lg text-pretty text-muted-foreground">
-                Your notes, tasks and bookmarks will get their place here.
+                Your tasks and bookmarks will get their place here.
             </p>
 
             <KeepGuestItems className="mt-10" />

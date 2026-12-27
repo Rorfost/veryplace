@@ -94,9 +94,14 @@ Rules:
 
 ### 3. Notes
 
-- Create, edit and delete notes.
+- Write a note at once. It needs no title and no button to save.
+- Format the text: headings, lists, checklists, quotes, code and links.
+- Pin important notes to the top.
+- Delete a note, and bring it back with "Undo".
 - Group notes with folders or tags.
 - Notes save automatically, and the user can see that they are saved.
+- Two devices never overwrite each other. The user chooses which text to keep.
+- Without internet, the text stays in the browser until VeryPlace has it.
 
 ### 4. Tasks
 

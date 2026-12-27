@@ -1,0 +1,177 @@
+import { useEffect, useState } from "react";
+import { ArrowLeftIcon } from "lucide-react";
+import { toast } from "@/components/ui/toast";
+import { useAccount } from "@/features/account/session/login-watcher";
+import { EditorText } from "../editor/editor-text";
+import { EditorTools } from "../editor/editor-tools";
+import { LinkBar } from "../editor/link-bar";
+import { LinkDialog } from "../editor/link-dialog";
+import { replaceText, useTextEditor } from "../editor/use-text-editor";
+import { useRestoreNote } from "../mutations";
+import { openPlace, PlaceLink } from "../notes-address";
+import type { Note } from "../queries";
+import { saveDraft } from "../saving/drafts";
+import type { SaverStart } from "../saving/note-saver";
+import type { NoteText } from "../saving/note-text";
+import { useNoteSaver } from "../saving/use-note-saver";
+import { NoteActions } from "./note-actions";
+import { NoteProblem } from "./note-problem";
+import { NoteTitle } from "./note-title";
+import { SaveStatus } from "./save-status";
+
+type NoteEditorProps = {
+    noteId: string;
+    /** Matters only at the beginning. */
+    start: SaverStart;
+    /** What VeryPlace has. Empty for a new note until its first text is saved. */
+    note?: Note;
+    /** True when the note was there and is not anymore. */
+    isGone: boolean;
+    autoFocus: boolean;
+    /** After each change. */
+    onWrite: () => void;
+};
+
+/** Writes one note. Everything saves by itself. */
+export function NoteEditor({
+    noteId,
+    start,
+    note,
+    isGone,
+    autoFocus,
+    onWrite,
+}: NoteEditorProps) {
+    const { id: accountId } = useAccount();
+    const { saver, state, title } = useNoteSaver(noteId, start);
+    const restore = useRestoreNote(noteId);
+    const [isLinkOpen, setIsLinkOpen] = useState(false);
+
+    const editor = useTextEditor({
+        content: start.text.content,
+        onChange: (content) => write({ content }),
+        autoFocus,
+    });
+
+    // Another device may have changed the note since the last look.
+    useEffect(() => {
+        if (note && saver.accept(note)) {
+            replaceText(editor, note.content);
+        }
+    }, [editor, note, saver]);
+
+    function write(change: Partial<NoteText>) {
+        saver.write(change);
+        onWrite();
+    }
+
+    function takeNewest(newest: Note) {
+        saver.take(newest);
+        replaceText(editor, newest.content);
+    }
+
+    function keepAsSecondNote() {
+        const secondId = crypto.randomUUID();
+
+        // The second note finds its text there, and saves it.
+        saveDraft(accountId, {
+            ...saver.text,
+            noteId: secondId,
+            version: null,
+        });
+        saver.stop();
+        openPlace(secondId, { replace: isGone });
+
+        toast.add({
+            type: "success",
+            title: "Your text is now a note of its own",
+        });
+    }
+
+    async function bringBack() {
+        try {
+            const restored = await restore.mutateAsync();
+            await saver.continueWith(restored);
+        } catch {
+            // It is not in the trash anymore, but the text is still here.
+            keepAsSecondNote();
+        }
+    }
+
+    function saveWithKeys(event: React.KeyboardEvent) {
+        const isSaveKey = event.key.toLowerCase() === "s";
+
+        if (isSaveKey && (event.ctrlKey || event.metaKey) && !event.altKey) {
+            // Otherwise the browser wants to save the page as a file.
+            event.preventDefault();
+            void saver.saveNow();
+        }
+    }
+
+    const editLink = () => setIsLinkOpen(true);
+
+    return (
+        <div
+            onKeyDown={saveWithKeys}
+            onBlur={() => void saver.saveNow()}
+            className="@container flex flex-1 flex-col"
+        >
+            <div className="sticky top-0 z-20 flex flex-wrap items-center border-b bg-card px-2 @2xl:flex-nowrap @2xl:px-3 @2xl:py-1.5">
+                <PlaceLink
+                    place={undefined}
+                    className="flex min-h-11 items-center gap-2 rounded-lg px-2 font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring lg:hidden"
+                >
+                    <ArrowLeftIcon aria-hidden="true" className="size-5" />
+                    Notes
+                </PlaceLink>
+
+                <EditorTools
+                    editor={editor}
+                    onEditLink={editLink}
+                    className="order-last min-w-0 basis-full pb-1.5 @2xl:order-none @2xl:flex-1 @2xl:basis-0 @2xl:pb-0"
+                />
+
+                <div className="ml-auto flex min-h-11 min-w-px items-center">
+                    {note && (
+                        <>
+                            <SaveStatus state={state} />
+                            <NoteActions note={note} saver={saver} />
+                        </>
+                    )}
+                </div>
+            </div>
+
+            <div className="mx-auto flex w-full max-w-184 flex-1 flex-col px-5 pt-6 md:px-8 md:pt-8">
+                <NoteProblem
+                    state={isGone ? { status: "deleted" } : state}
+                    onUseNewest={() =>
+                        state.status === "changed" && takeNewest(state.newest)
+                    }
+                    onKeepBoth={keepAsSecondNote}
+                    onBringBack={bringBack}
+                    isBringingBack={restore.isPending}
+                />
+
+                <NoteTitle
+                    value={title}
+                    onChange={(title) => write({ title })}
+                    onContinue={() => editor.commands.focus("start")}
+                />
+
+                <EditorText
+                    editor={editor}
+                    placeholder="Start writing…"
+                    onEditLink={editLink}
+                    className="mt-4 flex-1 pb-24"
+                >
+                    <LinkBar editor={editor} onEditLink={editLink} />
+                </EditorText>
+            </div>
+
+            <LinkDialog
+                editor={editor}
+                isOpen={isLinkOpen}
+                onClose={() => setIsLinkOpen(false)}
+            />
+        </div>
+    );
+}
