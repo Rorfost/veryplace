@@ -37,7 +37,7 @@ backend/src/main/java/com/veryplace/
 ├── account/         sign-up, login, profile, settings
 ├── sharing/         short links, text, secrets, access rules
 ├── files/           uploads, and the list of files of a user
-├── notes/
+├── notes/           the notes of a user
 ├── tasks/
 ├── bookmarks/
 ├── search/          search in all modules
@@ -49,7 +49,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `feedback`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `feedback` has messages from users to us, and reports about shared content. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `feedback`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `notes` has the notes of a user. `feedback` has messages from users to us, and reports about shared content. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -325,7 +325,7 @@ One account is the admin (No. 70 in [DECISIONS.md](DECISIONS.md)). Everything fo
 
 - **The login remembers that the area is open.** It is saved in the session of this browser, so every logout locks the area too.
 - **`isAdmin` in `/accounts/me`** tells the website if it should show the link. It is not a protection.
-- **Each module counts its own data.** `AccountStatistics`, `SharingStatistics`, `FileStatistics` and `FeedbackStatistics` give the numbers for the start page, `GET /api/v1/admin/overview`. They are only totals, with nothing about one user (No. 71 in [DECISIONS.md](DECISIONS.md)).
+- **Each module counts its own data.** `AccountStatistics`, `SharingStatistics`, `FileStatistics`, `NoteStatistics` and `FeedbackStatistics` give the numbers for the start page, `GET /api/v1/admin/overview`. They are only totals, with nothing about one user (No. 71 in [DECISIONS.md](DECISIONS.md)).
 
 To add something for the admin, put its controller in `admin` with an address below `/api/v1/admin/`. The tests in `OwnershipTests` check the new address by themselves.
 
@@ -344,7 +344,7 @@ To add something for the admin, put its controller in `admin` with an address be
 The admin finds an account and sees how it uses the app, but nothing private (No. 75 in [DECISIONS.md](DECISIONS.md)).
 
 - **`UserDirectory` in `account` finds users**, also deleted and blocked ones. It is only for what the admin sees, in `admin` and `feedback`. Everything else uses `AccountService`, which does not find them.
-- **Each module adds only numbers.** `SharingStatistics` and `FileStatistics` count for one user or for a list of users. The module `admin` puts them together.
+- **Each module adds only numbers.** `SharingStatistics`, `FileStatistics` and `NoteStatistics` count for one user or for a list of users. The module `admin` puts them together.
 - **Never add a title, a name of a file or an address of a link** to these answers. `UserControllerTests` saves private things in every feature, and fails when one of them appears.
 - **The search does not use `LIKE`**, so signs such as `%` are normal letters.
 - **An error in the logs has the ID of the account**, never the email or the username.
@@ -496,14 +496,14 @@ To add a job, write the method with its annotation, and give it a title and a sh
 
 **When the server sleeps, no job runs.** Some free hosts stop a server that has no visitors. The jobs go on when it wakes up, so nothing is lost, but a reminder would come too late. The real site needs a server that is always on.
 
-### Trash (Planned)
+### Trash
 
-Notes, tasks, files and bookmarks have a trash (No. 59 in [DECISIONS.md](DECISIONS.md)). Each module with one follows the same rules:
+Notes, tasks, files and bookmarks have a trash (No. 59 in [DECISIONS.md](DECISIONS.md)). Notes and files have their part already. Tasks, bookmarks and the page of the trash are **Planned**. Each module with a trash follows the same rules:
 
 - **`deleted_at`:** It is empty for a normal item. "Delete" fills it in, and "Restore" makes it empty again. "Delete forever" deletes the row.
 - **Normal queries never return a deleted item.** Its normal address answers 404, also for the owner. Only the trash reads deleted items. One shared test tries this for every kind of item, like `OwnershipTests`.
 - **One page for all kinds:** Each module keeps its own deleted items, and gives them to the module `trash` through one small interface. `trash` knows no other module, so there is no circle.
-- **After 30 days:** Every module has a job that runs once an hour and gives its old items to `DueWork`. Files have it already, see [Deleting Files for Good](#deleting-files-for-good). It locks the item and checks the time again, because the user may restore it at the same moment. "Restore" must refuse an item that is in the trash for more than 30 days.
+- **After 30 days:** Every module has a job that runs once an hour and gives its old items to `DueWork`. Notes have it in `NoteTrash`, and files in their own job, see [Deleting Files for Good](#deleting-files-for-good). It locks the item and checks the time again, because the user may restore it at the same moment. "Restore" must refuse an item that is in the trash for more than 30 days.
 - **Files:** The file leaves the storage first, and then the row goes. Otherwise a file could stay there and nobody would know about it.
 - **Shared links:** The rows in `shared_items` stay. A visitor gets the content only from the module, and a deleted item gives none. So nobody has to turn a link off and on. "Delete forever" also calls `SharingService.delete`.
 - **Restore:** An item goes back to its folder. When the folder is gone, it goes to the top.

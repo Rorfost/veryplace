@@ -397,6 +397,8 @@ class UserControllerTests {
         var file =
                 new MockMultipartFile("file", hidden + ".txt", "text/plain", hidden.getBytes(StandardCharsets.UTF_8));
         mvc.perform(multipart("/api/v1/files").file(file).with(asha)).andExpect(status().isCreated());
+        insertNote(asha.id(), hidden, false);
+        insertNote(asha.id(), hidden, true);
 
         String passwordHash = jdbc.sql("SELECT password_hash FROM accounts WHERE id = ?")
                 .param(asha.id())
@@ -405,7 +407,9 @@ class UserControllerTests {
 
         String details = textOf(show(asha.id())
                 .andExpect(jsonPath("$.sharing.kinds[?(@.kind != 'FILE')].items", contains(1, 1, 1)))
-                .andExpect(jsonPath("$.files.files").value(1)));
+                .andExpect(jsonPath("$.files.files").value(1))
+                .andExpect(jsonPath("$.notes.notes").value(1))
+                .andExpect(jsonPath("$.notes.notesInTheTrash").value(1)));
 
         assertThat(details).doesNotContain(hidden, passwordHash, asha.session().getValue());
         assertThat(textOf(list("?search=" + word))).contains("asha" + word).doesNotContain(hidden);
@@ -505,6 +509,18 @@ class UserControllerTests {
                             id, shared_item_id, item_owner_id, item_kind, link, status, last_report_at)
                         VALUES (uuidv7(), uuidv4(), ?, 'LINK', ?, ?, now() - ?::interval)
                         """).params(ownerId, link, status, age).update();
+    }
+
+    private void insertNote(UUID accountId, String word, boolean inTheTrash) {
+        jdbc.sql("""
+                        INSERT INTO notes (account_id, title, content, text, deleted_at)
+                        VALUES (:owner, :word, jsonb_build_object('type', :word), :word,
+                            CASE WHEN :trash THEN now() END)
+                        """)
+                .param("owner", accountId)
+                .param("word", word)
+                .param("trash", inTheTrash)
+                .update();
     }
 
     private void insertFile(UUID ownerId, int size, String state) {

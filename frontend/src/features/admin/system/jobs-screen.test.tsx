@@ -128,12 +128,12 @@ test("jobs with a problem come first, with a warning", async () => {
 });
 
 test("a job without a text still has a readable name", async () => {
-    fakeBackend(answer({ jobs: [{ ...works, name: "delete-old-notes" }] }));
+    fakeBackend(answer({ jobs: [{ ...works, name: "count-old-things" }] }));
     openJobs();
 
-    const [notes] = await jobRows();
+    const [job] = await jobRows();
     expect(
-        within(notes).getByRole("heading", { name: "Delete old notes" }),
+        within(job).getByRole("heading", { name: "Count old things" }),
     ).toBeVisible();
 });
 

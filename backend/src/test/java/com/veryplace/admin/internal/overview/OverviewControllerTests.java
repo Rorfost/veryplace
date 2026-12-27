@@ -153,6 +153,14 @@ class OverviewControllerTests {
     }
 
     @Test
+    void countsNotesWithoutTheTrash() throws Exception {
+        insertNote(null);
+        insertNote("now");
+
+        assertGrown(readOverview(), "$.notes", 1);
+    }
+
+    @Test
     void countsWhatWaitsForTheAdmin() throws Exception {
         insertCase("NEW");
         insertCase("NEW");
@@ -259,6 +267,14 @@ class OverviewControllerTests {
                         INSERT INTO feedback (id, account_id, kind, message, status, created_at)
                         VALUES (uuidv7(), uuidv4(), 'IDEA', 'Hello', ?, now())
                         """).param(status).update();
+    }
+
+    /** @param deletedAt {@code null} for a note that is not in the trash */
+    private void insertNote(String deletedAt) {
+        jdbc.sql("""
+                        INSERT INTO notes (account_id, content, text, deleted_at)
+                        VALUES (uuidv4(), '{}', '', CAST(? AS TIMESTAMPTZ))
+                        """).param(deletedAt).update();
     }
 
     private void insertFile(int size, String state) {

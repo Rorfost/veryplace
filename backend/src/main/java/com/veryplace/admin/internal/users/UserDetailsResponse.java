@@ -2,6 +2,7 @@ package com.veryplace.admin.internal.users;
 
 import com.veryplace.account.UserDetails;
 import com.veryplace.files.UserFileNumbers;
+import com.veryplace.notes.UserNoteNumbers;
 import com.veryplace.sharing.UserSharingNumbers;
 import java.util.List;
 
@@ -17,4 +18,5 @@ record UserDetailsResponse(
         List<UserDeviceResponse> devices,
         UserSharingNumbers sharing,
         UserFileNumbers files,
+        UserNoteNumbers notes,
         List<UserAction> possibleActions) {}

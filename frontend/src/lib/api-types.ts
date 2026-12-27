@@ -2103,6 +2103,8 @@ export interface components {
             /** Format: int64 */
             jobsWithProblems: number;
             logsAddress: string | null;
+            /** Format: int64 */
+            notes: number;
             sharing: components["schemas"]["SharingNumbers"];
         };
         PastDecision: {
@@ -2460,6 +2462,7 @@ export interface components {
             account: components["schemas"]["UserDetails"];
             devices: components["schemas"]["UserDeviceResponse"][];
             files: components["schemas"]["UserFileNumbers"];
+            notes: components["schemas"]["UserNoteNumbers"];
             possibleActions: ("LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE")[];
             sharing: components["schemas"]["UserSharingNumbers"];
         };
@@ -2482,6 +2485,12 @@ export interface components {
             trafficBytes: number;
             /** Format: int64 */
             usedBytes: number;
+        };
+        UserNoteNumbers: {
+            /** Format: int64 */
+            notes: number;
+            /** Format: int64 */
+            notesInTheTrash: number;
         };
         UserRowResponse: {
             /** Format: int64 */

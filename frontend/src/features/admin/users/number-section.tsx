@@ -6,7 +6,7 @@ import type { UserDetails } from "./queries";
 
 /** How much this user shares and saves. */
 export function NumberSection({
-    details: { sharing, files },
+    details: { sharing, files, notes },
 }: {
     details: UserDetails;
 }) {
@@ -30,10 +30,12 @@ export function NumberSection({
                         {
                             name: "Files",
                             value: files.files,
-                            detail:
-                                files.filesInTheTrash > 0
-                                    ? `${files.filesInTheTrash.toLocaleString("en")} in the trash`
-                                    : undefined,
+                            detail: inTheTrash(files.filesInTheTrash),
+                        },
+                        {
+                            name: "Notes",
+                            value: notes.notes,
+                            detail: inTheTrash(notes.notesInTheTrash),
                         },
                     ]}
                 />
@@ -41,4 +43,8 @@ export function NumberSection({
             </div>
         </PageSection>
     );
+}
+
+function inTheTrash(count: number) {
+    return count > 0 ? `${count.toLocaleString("en")} in the trash` : undefined;
 }

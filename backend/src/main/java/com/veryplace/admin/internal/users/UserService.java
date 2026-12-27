@@ -11,6 +11,7 @@ import com.veryplace.account.UserStatus;
 import com.veryplace.common.LoginSessions;
 import com.veryplace.files.FileStatistics;
 import com.veryplace.files.FileTotals;
+import com.veryplace.notes.NoteStatistics;
 import com.veryplace.sharing.SharingStatistics;
 import com.veryplace.sharing.SharingTotals;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,6 +36,7 @@ class UserService {
     private final UserDirectory users;
     private final SharingStatistics sharing;
     private final FileStatistics files;
+    private final NoteStatistics notes;
     private final LoginSessions sessions;
 
     UsersResponse findPage(UserStatus status, String search, UUID cursor) {
@@ -68,6 +70,7 @@ class UserService {
                 devices,
                 sharing.countOf(accountId, Instant.now().minus(NEW)),
                 files.countOf(accountId),
+                notes.countOf(accountId),
                 possibleActions);
     }
 

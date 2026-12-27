@@ -12,6 +12,7 @@
             "feedback",
             "feedback :: errors",
             "files",
+            "notes",
             "sharing"
         })
 package com.veryplace.admin;

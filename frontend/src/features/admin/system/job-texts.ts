@@ -56,6 +56,11 @@ const jobTexts: Partial<Record<string, JobText>> = {
         description:
             "Removes the counters that stop too many tries, when their time is over.",
     },
+    "delete-old-notes": {
+        title: "Empty the trash of notes",
+        description: "Deletes notes that were in the trash for 30 days.",
+        thing: "note",
+    },
     "delete-old-opens": {
         title: "Delete old opens",
         description:

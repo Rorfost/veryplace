@@ -9183,6 +9183,10 @@
                             "null"
                         ]
                     },
+                    "notes": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
                     "sharing": {
                         "$ref": "#/components/schemas/SharingNumbers"
                     }
@@ -9193,6 +9197,7 @@
                     "files",
                     "jobsWithProblems",
                     "logsAddress",
+                    "notes",
                     "sharing"
                 ]
             },
@@ -10629,6 +10634,9 @@
                     "files": {
                         "$ref": "#/components/schemas/UserFileNumbers"
                     },
+                    "notes": {
+                        "$ref": "#/components/schemas/UserNoteNumbers"
+                    },
                     "possibleActions": {
                         "type": "array",
                         "items": {
@@ -10653,6 +10661,7 @@
                     "account",
                     "devices",
                     "files",
+                    "notes",
                     "possibleActions",
                     "sharing"
                 ]
@@ -10715,6 +10724,23 @@
                     "filesInTheTrash",
                     "trafficBytes",
                     "usedBytes"
+                ]
+            },
+            "UserNoteNumbers": {
+                "type": "object",
+                "properties": {
+                    "notes": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "notesInTheTrash": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "notes",
+                    "notesInTheTrash"
                 ]
             },
             "UserRowResponse": {

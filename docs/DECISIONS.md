@@ -634,7 +634,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Shared links:** They stop as soon as the item is in the trash. After a restore, they work again with the same rules, as after the restore of an account (No. 43). "Delete forever" also deletes the links.
 - **Files:** First the file leaves the storage, then its row leaves the database. When the storage does not answer, we try again later (No. 67). Until then, nobody can open the file.
 - **What has no trash:** Short links, texts and secrets. Deleting them is final, and the page says so before. To stop a link or a text only for some time, the owner can turn it off.
-- **How:** Each table has the time of the deletion, and every module looks after its own items. See [Trash](ARCHITECTURE.md#trash-planned).
+- **How:** Each table has the time of the deletion, and every module looks after its own items. See [Trash](ARCHITECTURE.md#trash).
 - **Other options:** One table for all deleted things (we would have to copy each item there and back, and a mistake could lose it). Links stay off after a restore (safer for someone who deleted the item because of the link, but then a deletion by mistake breaks every link that people already have). Keep the row until day 60 (more private data for longer, and no use for the user).
 
 ### 60. One module for all stored files

@@ -99,6 +99,7 @@ class BackgroundJobsTests {
                         "delete-old-files",
                         "delete-old-guest-items",
                         "delete-old-limits",
+                        "delete-old-notes",
                         "delete-old-opens",
                         "delete-old-reports",
                         "delete-old-screenshots",

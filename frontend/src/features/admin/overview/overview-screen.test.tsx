@@ -51,6 +51,7 @@ const overview: Overview = {
         traffic: { usedBytes: 0, maxBytes: 20 * GB },
         database: { usedBytes: 0.9 * GB, maxBytes: GB },
     },
+    notes: 340,
     feedback: {
         newCases: 3,
         casesInProgress: 1,
@@ -95,6 +96,7 @@ test("it shows the numbers of all users together", async () => {
     expect(numberOf("Blocked accounts")).toHaveTextContent("6");
     expect(numberOf("Deleted accounts")).toHaveTextContent("2");
     expect(numberOf("Files in the trash")).toHaveTextContent("32 MB");
+    expect(numberOf("Notes")).toHaveTextContent("340");
 });
 
 test("it shows what people share, in total and by kind", async () => {
