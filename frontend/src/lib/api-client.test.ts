@@ -54,10 +54,12 @@ describe("a request that works", () => {
         expect(sentRequests()).toEqual(["GET /api/v1/notes/1"]);
     });
 
-    test("adds the question to the address", async () => {
+    test("adds the question to the address, without its empty parts", async () => {
         fetchMock.mockResolvedValue(json(200, []));
 
-        await api.get("/notes", { query: { text: "milk & tea", tag: "a" } });
+        await api.get("/notes", {
+            query: { text: "milk & tea", folder: undefined, tag: "a" },
+        });
 
         expect(sentRequests()).toEqual([
             "GET /api/v1/notes?text=milk+%26+tea&tag=a",

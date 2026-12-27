@@ -4,7 +4,7 @@ import { useState } from "react";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { ItemProblem } from "@/features/sharing/owner/item-problem";
-import { type Note, useNote } from "../queries";
+import { type Note, type NoteGroups, useNote } from "../queries";
 import { type Draft, findDraft } from "../saving/drafts";
 import type { SaverStart } from "../saving/note-saver";
 import { emptyText, textOf } from "../saving/note-text";
@@ -14,18 +14,26 @@ type NotePaneProps = {
     noteId: string;
     /** True for a note that starts now. */
     isNew: boolean;
+    /** The folder and the tags of a new note. */
+    groups: NoteGroups;
     autoFocus: boolean;
     onWrite: () => void;
 };
 
 /** The open note: the text from VeryPlace, or a newer one that is only in this browser. */
-export function NotePane({ noteId, isNew, autoFocus, onWrite }: NotePaneProps) {
+export function NotePane({
+    noteId,
+    isNew,
+    groups,
+    autoFocus,
+    onWrite,
+}: NotePaneProps) {
     const { id: accountId } = useAccount();
     const [draft] = useState(() => findDraft(accountId, noteId));
 
     const isOnlyHere = isNew || draft?.version === null;
     const note = useNote(noteId, isOnlyHere);
-    const start = findStart(draft, note.data, isOnlyHere);
+    const start = findStart(draft, note.data, isOnlyHere, groups);
 
     if (start) {
         return (
@@ -69,12 +77,13 @@ function findStart(
     draft: Draft | undefined,
     note: Note | undefined,
     isOnlyHere: boolean,
+    groups: NoteGroups,
 ): SaverStart | undefined {
     // Also without a connection. The saver finds out if the note changed since then.
     if (draft) {
-        const { title, content, version } = draft;
+        const { title, content, version, groups } = draft;
 
-        return { text: { title, content }, version, isUnsent: true };
+        return { text: { title, content }, version, groups, isUnsent: true };
     }
 
     if (note) {
@@ -82,6 +91,6 @@ function findStart(
     }
 
     return isOnlyHere
-        ? { text: emptyText, version: null, isUnsent: false }
+        ? { text: emptyText, version: null, groups, isUnsent: false }
         : undefined;
 }

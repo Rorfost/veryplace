@@ -29,7 +29,7 @@ export function useUnsentNotes(openNoteId: string) {
         queryFn: async ({ signal }) => {
             await wait(WAIT_BEFORE_THE_FIRST_TRY);
 
-            for (const { noteId, version, ...text } of waiting()) {
+            for (const { noteId, version, groups, ...text } of waiting()) {
                 if (signal.aborted) {
                     break;
                 }
@@ -37,6 +37,7 @@ export function useUnsentNotes(openNoteId: string) {
                 const saver = createNoteSaver(queryClient, accountId, noteId, {
                     text,
                     version,
+                    groups,
                     isUnsent: true,
                 });
 

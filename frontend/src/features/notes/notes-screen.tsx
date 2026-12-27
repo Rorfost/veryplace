@@ -6,6 +6,8 @@ import { cn } from "cn";
 import { PlusIcon } from "lucide-react";
 import { FreshVisit } from "@/components/fresh-visit";
 import { buttonVariants } from "@/components/ui/button-variants";
+import { NoteFilters } from "./groups/note-filters";
+import { useNoteFilter } from "./groups/note-filter";
 import { NoteList } from "./list/note-list";
 import { UnsentNotes } from "./list/unsent-notes";
 import { openPlace, PlaceLink } from "./notes-address";
@@ -23,7 +25,8 @@ const NotePane = dynamic(
  * for the first letter. On a phone, the note takes the place of the list.
  */
 export function NotesScreen() {
-    const { place, noteId, isNew } = useOpenNote();
+    const filter = useNoteFilter();
+    const { place, noteId, isNew, groups } = useOpenNote(filter);
     const isListOpen = place === undefined;
     const unsentNotes = useUnsentNotes(noteId);
 
@@ -54,8 +57,12 @@ export function NotesScreen() {
 
                 <UnsentNotes notes={unsentNotes} />
 
+                <div className="mb-4 lg:pl-3">
+                    <NoteFilters filter={filter} />
+                </div>
+
                 <div className="max-lg:-mx-3">
-                    <NoteList place={place} />
+                    <NoteList place={place} filter={filter} />
                 </div>
             </section>
 
@@ -71,6 +78,7 @@ export function NotesScreen() {
                         key={noteId}
                         noteId={noteId}
                         isNew={isNew}
+                        groups={groups}
                         autoFocus={place === "new"}
                         onWrite={() => {
                             if (place !== noteId) {

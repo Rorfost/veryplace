@@ -1,25 +1,47 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
+import { reloadFolders } from "./groups/group-queries";
 import { forgetNote, showNote } from "./note-cache";
 import { type Note, noteKey } from "./queries";
+import { showProblem } from "./show-problem";
 
-export function usePinNote(noteId: string) {
+type NoteChange = Partial<Pick<Note, "pinned" | "folderId" | "tagIds">>;
+
+/** Changes where a note is, and not its text. The user sees the change at once. */
+export function useChangeNote(noteId: string) {
     const queryClient = useQueryClient();
 
-    function show(pinned: boolean) {
+    /** Returns the values from before. */
+    function show(change: NoteChange): NoteChange {
         const note = queryClient.getQueryData<Note>(noteKey(noteId));
 
-        if (note) {
-            showNote(queryClient, { ...note, pinned });
+        if (!note) {
+            return {};
         }
+
+        showNote(queryClient, { ...note, ...change });
+
+        return Object.fromEntries(
+            Object.entries(note).filter(([name]) => name in change),
+        );
     }
 
-    return useMutation<unknown, ApiError, boolean>({
-        mutationFn: (pinned) =>
-            api.patch(withIds("/notes/{noteId}", { noteId }), { pinned }),
+    return useMutation<unknown, ApiError, NoteChange, NoteChange>({
+        mutationFn: (change) =>
+            api.patch(withIds("/notes/{noteId}", { noteId }), change),
+        // One after the other, so the last click always wins.
+        scope: { id: `note ${noteId}` },
         onMutate: show,
-        onError: (_error, pinned) => show(!pinned),
+        onError: (error, _change, before = {}) => {
+            show(before);
+            showProblem(error);
+        },
+        onSettled: (_answer, _error, { folderId }) => {
+            if (folderId !== undefined) {
+                void reloadFolders(queryClient);
+            }
+        },
     });
 }
 
@@ -29,7 +51,10 @@ export function useDeleteNote(noteId: string) {
 
     return useMutation<void, ApiError, void>({
         mutationFn: () => api.delete(withIds("/notes/{noteId}", { noteId })),
-        onSuccess: () => forgetNote(queryClient, noteId),
+        onSuccess: () => {
+            forgetNote(queryClient, noteId);
+            void reloadFolders(queryClient);
+        },
     });
 }
 
@@ -41,6 +66,9 @@ export function useRestoreNote(noteId: string) {
             api.post(
                 withIds("/notes/{noteId}/restore", { noteId }),
             ) as Promise<Note>,
-        onSuccess: (note) => showNote(queryClient, note),
+        onSuccess: (note) => {
+            showNote(queryClient, note);
+            void reloadFolders(queryClient);
+        },
     });
 }

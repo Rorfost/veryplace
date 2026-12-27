@@ -1,4 +1,5 @@
 import { privateStorage } from "@/lib/private-storage";
+import type { NoteGroups } from "../queries";
 import type { NoteText } from "./note-text";
 
 /** A text that VeryPlace does not have yet, for example because there was no connection. */
@@ -6,6 +7,8 @@ export type Draft = NoteText & {
     noteId: string;
     /** What the user saw while writing. Empty when the note is completely new. */
     version: number | null;
+    /** Where a completely new note goes. */
+    groups?: NoteGroups;
 };
 
 const nameOf = (accountId: string, noteId: string) =>

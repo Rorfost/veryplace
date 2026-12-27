@@ -59,7 +59,10 @@ type RequestOptions = {
     keepalive?: boolean;
 };
 
-type SendOptions = RequestOptions & { query?: Record<string, string> };
+type SendOptions = RequestOptions & {
+    /** An empty value is left out. */
+    query?: Record<string, string | undefined>;
+};
 
 export type UploadOptions = {
     /** Cancels the upload. */
@@ -132,7 +135,7 @@ async function send<T>(
         headers.set("X-XSRF-TOKEN", await getCsrfToken());
     }
 
-    const query = new URLSearchParams(options?.query).toString();
+    const query = toQuery(options?.query);
     const address = query ? `${path}?${query}` : path;
 
     const response = await fetchFromApi(address, {
@@ -144,6 +147,19 @@ async function send<T>(
     });
 
     return readAnswer<T>(response);
+}
+
+function toQuery(values: SendOptions["query"] = {}) {
+    const query = new URLSearchParams();
+
+    for (const [name, value] of Object.entries(values)) {
+        // Otherwise it would send the word "undefined".
+        if (value !== undefined) {
+            query.set(name, value);
+        }
+    }
+
+    return query.toString();
 }
 
 async function fetchFromApi(path: string, options: RequestInit) {

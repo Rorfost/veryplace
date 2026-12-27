@@ -15,6 +15,7 @@ import type { SaverStart } from "../saving/note-saver";
 import type { NoteText } from "../saving/note-text";
 import { useNoteSaver } from "../saving/use-note-saver";
 import { NoteActions } from "./note-actions";
+import { NoteGroups } from "./note-groups";
 import { NoteProblem } from "./note-problem";
 import { NoteTitle } from "./note-title";
 import { SaveStatus } from "./save-status";
@@ -77,6 +78,7 @@ export function NoteEditor({
             ...saver.text,
             noteId: secondId,
             version: null,
+            groups: note ?? start.groups,
         });
         saver.stop();
         openPlace(secondId, { replace: isGone });
@@ -157,11 +159,16 @@ export function NoteEditor({
                     onContinue={() => editor.commands.focus("start")}
                 />
 
+                {/* It keeps its place, so the text does not move after the first letters. */}
+                <div className="mt-1 -ml-2.5 flex min-h-11 flex-wrap items-center gap-x-1 pointer-fine:min-h-9">
+                    {note && <NoteGroups note={note} />}
+                </div>
+
                 <EditorText
                     editor={editor}
                     placeholder="Start writing…"
                     onEditLink={editLink}
-                    className="mt-4 flex-1 pb-24"
+                    className="mt-3 flex-1 pb-24"
                 >
                     <LinkBar editor={editor} onEditLink={editLink} />
                 </EditorText>

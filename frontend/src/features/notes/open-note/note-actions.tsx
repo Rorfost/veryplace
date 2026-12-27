@@ -3,22 +3,19 @@ import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { toast } from "@/components/ui/toast";
-import { useDeleteNote, usePinNote, useRestoreNote } from "../mutations";
+import { useChangeNote, useDeleteNote, useRestoreNote } from "../mutations";
 import { openPlace } from "../notes-address";
 import type { Note } from "../queries";
 import type { NoteSaver } from "../saving/note-saver";
+import { showProblem } from "../show-problem";
 
 type NoteActionsProps = { note: Note; saver: NoteSaver };
 
 /** What the user can do with a whole note. */
 export function NoteActions({ note, saver }: NoteActionsProps) {
-    const pin = usePinNote(note.id);
+    const change = useChangeNote(note.id);
     const remove = useDeleteNote(note.id);
     const restore = useRestoreNote(note.id);
-
-    function changePin() {
-        pin.mutate(!note.pinned, { onError: showError });
-    }
 
     async function deleteNote() {
         // So "Undo" also brings back the last words.
@@ -35,7 +32,7 @@ export function NoteActions({ note, saver }: NoteActionsProps) {
                     actionProps: { children: "Undo", onClick: undoDelete },
                 });
             },
-            onError: showError,
+            onError: showProblem,
         });
     }
 
@@ -44,7 +41,7 @@ export function NoteActions({ note, saver }: NoteActionsProps) {
             await restore.mutateAsync();
             openPlace(note.id);
         } catch (error) {
-            showError(error as Error);
+            showProblem(error as Error);
         }
     }
 
@@ -57,7 +54,7 @@ export function NoteActions({ note, saver }: NoteActionsProps) {
                 title="Pin to the top"
                 aria-pressed={note.pinned}
                 className="text-muted-foreground aria-pressed:text-soft-foreground pointer-fine:size-9"
-                onClick={changePin}
+                onClick={() => change.mutate({ pinned: !note.pinned })}
             >
                 <PinIcon
                     aria-hidden="true"
@@ -90,10 +87,3 @@ export function NoteActions({ note, saver }: NoteActionsProps) {
         </>
     );
 }
-
-const showError = ({ message }: Error) =>
-    toast.add({
-        type: "error",
-        title: "That did not work",
-        description: message,
-    });

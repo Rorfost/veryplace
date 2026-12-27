@@ -630,6 +630,8 @@ The code is in `features/notes`. `/notes` is the list, `/notes/new` a new note, 
 - **All three are one screen**, `NotesScreen` in the layout of `app/(app)/notes`. On a large screen, the list and the note are next to each other. On a phone, the note takes the place of the list.
 - **Opening a note does not ask the server for a page.** `openPlace` and `PlaceLink` in `notes-address.tsx` change only the address. Use them for every link inside the notes.
 - **A new note is ready before the user clicks.** It gets its address with the first letter, and an empty one is never saved.
+- **The chosen folder and tag are in the address**, such as `/notes?folder=…&tag=…`. So they are still there after a reload, and Back works. A new note goes into both.
+- **Folders and tags share their code**, in `features/notes/groups`. `group-kinds.ts` has the few things that are different.
 
 ### The text editor
 

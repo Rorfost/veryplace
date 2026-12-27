@@ -9,8 +9,9 @@ import { api } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
 import { saveBeforeLogout } from "@/lib/private-storage";
 import { FORGET_AT_ONCE } from "@/lib/query-client";
+import { reloadFolders } from "../groups/group-queries";
 import { showNote } from "../note-cache";
-import { loadNote, type Note, noteKey } from "../queries";
+import { loadNote, type Note, type NoteGroups, noteKey } from "../queries";
 import { deleteDraft, saveDraft } from "./drafts";
 import {
     NoteSaver,
@@ -75,13 +76,17 @@ export function createNoteSaver(
     noteId: string,
     start: SaverStart,
 ) {
-    return new NoteSaver(start, toHelpers(queryClient, accountId, noteId));
+    return new NoteSaver(
+        start,
+        toHelpers(queryClient, accountId, noteId, start.groups),
+    );
 }
 
 function toHelpers(
     queryClient: QueryClient,
     accountId: string,
     noteId: string,
+    groups?: NoteGroups,
 ): SaverHelpers {
     /** As a mutation, so the whole app notices when the login has ended. */
     const send = <Answer>(request: () => Promise<Answer>) =>
@@ -99,6 +104,8 @@ function toHelpers(
                         id: noteId,
                         title: toSavedTitle(title) ?? undefined,
                         content,
+                        folderId: groups?.folderId ?? undefined,
+                        tagIds: groups?.tagIds,
                     },
                     { keepalive: isLeaving && isSmall(content) },
                 ),
@@ -121,10 +128,10 @@ function toHelpers(
         },
 
         onSaved: (text, written) =>
-            showSaved(queryClient, noteId, text, written),
+            showSaved(queryClient, noteId, text, written, groups),
 
         keepDraft: (text, version) =>
-            saveDraft(accountId, { ...text, noteId, version }),
+            saveDraft(accountId, { ...text, noteId, version, groups }),
 
         deleteDraft: () => deleteDraft(accountId, noteId),
     };
@@ -139,6 +146,7 @@ function showSaved(
     noteId: string,
     { title, content }: NoteText,
     { version, changedAt }: WrittenNote,
+    groups?: NoteGroups,
 ) {
     const old = queryClient.getQueryData<Note>(noteKey(noteId));
 
@@ -148,6 +156,7 @@ function showSaved(
         folderId: null,
         tagIds: [],
         createdAt: changedAt,
+        ...groups,
         ...old,
         id: noteId,
         title: toSavedTitle(title),
@@ -155,4 +164,8 @@ function showSaved(
         version,
         changedAt,
     });
+
+    if (!old) {
+        void reloadFolders(queryClient);
+    }
 }

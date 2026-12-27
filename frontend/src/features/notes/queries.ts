@@ -1,5 +1,6 @@
 import {
     type InfiniteData,
+    keepPreviousData,
     useInfiniteQuery,
     useQuery,
 } from "@tanstack/react-query";
@@ -17,27 +18,41 @@ export type Notes = ApiAnswer<"get", "/notes">;
 /** A note in the list, with only the beginning of its text. */
 export type NotePreview = Notes["items"][number];
 
+/** The folder and the tags of a note. */
+export type NoteGroups = Pick<Note, "folderId" | "tagIds">;
+
+/** Which notes a list shows. An empty part does not matter. */
+export type NoteFilter = { folderId?: string; tagId?: string };
+
 /** Every request about the notes of the user starts with it. */
 export const NOTES_KEY = ["notes"];
 
 export const NOTE_LISTS_KEY = [...NOTES_KEY, "list"];
 
-export const noteKey = (noteId: string) => [...NOTES_KEY, "one", noteId];
+/** The notes that are or were open. */
+export const SAVED_NOTES_KEY = [...NOTES_KEY, "one"];
+
+export const noteKey = (noteId: string) => [...SAVED_NOTES_KEY, noteId];
 
 /** The pinned notes first, then the ones that changed last. They come in pages. */
-export function useNotes() {
+export function useNotes(filter: NoteFilter) {
     return useInfiniteQuery<
         Notes,
         ApiError,
         InfiniteData<Notes>,
-        string[],
+        readonly unknown[],
         string | null
     >({
-        queryKey: NOTE_LISTS_KEY,
+        queryKey: [...NOTE_LISTS_KEY, filter],
         queryFn: ({ pageParam: cursor, signal }) =>
-            api.get("/notes", { signal, query: cursor ? { cursor } : {} }),
+            api.get("/notes", {
+                signal,
+                query: { ...filter, ...(cursor && { cursor }) },
+            }),
         initialPageParam: null,
         getNextPageParam: (page) => page.nextCursor,
+        // The old list stays for the short time until the new one arrives.
+        placeholderData: keepPreviousData,
     });
 }
 

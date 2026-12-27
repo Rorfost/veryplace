@@ -19,12 +19,13 @@ export function usePlace(): Place {
 }
 
 /**
- * Opens a place without asking the server for a page, because all of them are one screen.
+ * Opens a place without asking the server for a page, because all of them are one screen. The list
+ * keeps its folder and its tag, which are at the end of the address.
  *
  * @param options.replace true when the old place makes no sense anymore, such as "new"
  */
 export function openPlace(place: Place, options?: { replace: boolean }) {
-    const address = addressOf(place);
+    const address = addressOf(place) + window.location.search;
 
     if (options?.replace) {
         window.history.replaceState(null, "", address);

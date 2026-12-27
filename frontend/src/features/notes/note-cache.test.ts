@@ -2,7 +2,13 @@ import { type InfiniteData, QueryClient } from "@tanstack/react-query";
 import { expect, test } from "vitest";
 import type { NoteContent } from "./editor/note-content";
 import { forgetNote, showNote } from "./note-cache";
-import { type Note, NOTE_LISTS_KEY, noteKey, type Notes } from "./queries";
+import {
+    type Note,
+    NOTE_LISTS_KEY,
+    type NoteFilter,
+    noteKey,
+    type Notes,
+} from "./queries";
 
 const content: NoteContent = {
     type: "doc",
@@ -31,9 +37,11 @@ const item = (id: string, day: number, pinned = false) => {
     return { ...preview, preview: "Old text" };
 };
 
+const keyOf = (filter: NoteFilter) => [...NOTE_LISTS_KEY, filter];
+
 function listOf(...pages: Notes[]) {
     const queryClient = new QueryClient();
-    queryClient.setQueryData<InfiniteData<Notes>>(NOTE_LISTS_KEY, {
+    queryClient.setQueryData<InfiniteData<Notes>>(keyOf({}), {
         pages,
         pageParams: pages.map(() => null),
     });
@@ -42,7 +50,7 @@ function listOf(...pages: Notes[]) {
         queryClient,
         pages: () =>
             queryClient
-                .getQueryData<InfiniteData<Notes>>(NOTE_LISTS_KEY)!
+                .getQueryData<InfiniteData<Notes>>(keyOf({}))!
                 .pages.map(({ items, nextCursor }) => [
                     items.map(({ id }) => id).join(""),
                     nextCursor,
@@ -64,7 +72,7 @@ test("a changed note moves below the pinned ones, and the next page still fits",
     ]);
     expect(queryClient.getQueryData<Note>(noteKey("c"))?.version).toBe(1);
     expect(
-        queryClient.getQueryData<InfiniteData<Notes>>(NOTE_LISTS_KEY)!.pages[0]
+        queryClient.getQueryData<InfiniteData<Notes>>(keyOf({}))!.pages[0]
             .items[1].preview,
     ).toBe("New text");
 });
@@ -94,4 +102,42 @@ test("a deleted note disappears", () => {
 
     expect(pages()).toEqual([["a", null]]);
     expect(queryClient.getQueryData(noteKey("b"))).toBeUndefined();
+});
+
+test("a note is only in the lists of its folder and its tags", () => {
+    const queryClient = new QueryClient();
+    const idsIn = (filter: NoteFilter) =>
+        queryClient
+            .getQueryData<InfiniteData<Notes>>(keyOf(filter))!
+            .pages[0].items.map(({ id }) => id);
+
+    const filters: NoteFilter[] = [
+        {},
+        { folderId: "trips" },
+        { tagId: "sea" },
+        { folderId: "trips", tagId: "sea" },
+        { folderId: "work" },
+    ];
+
+    for (const filter of filters) {
+        queryClient.setQueryData<InfiniteData<Notes>>(keyOf(filter), {
+            pages: [{ items: [], nextCursor: null }],
+            pageParams: [null],
+        });
+    }
+
+    const goa = {
+        ...note("goa", 1),
+        folderId: "trips",
+        tagIds: ["sea", "sun"],
+    };
+    showNote(queryClient, goa);
+    expect(filters.map((filter) => idsIn(filter).length)).toEqual([
+        1, 1, 1, 1, 0,
+    ]);
+
+    showNote(queryClient, { ...goa, folderId: "work", tagIds: [] });
+    expect(filters.map((filter) => idsIn(filter).length)).toEqual([
+        1, 0, 0, 0, 1,
+    ]);
 });

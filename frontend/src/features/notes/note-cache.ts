@@ -2,6 +2,7 @@ import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 import { plainTextOf } from "./editor/note-content";
 import {
     type Note,
+    type NoteFilter,
     NOTE_LISTS_KEY,
     type NotePreview,
     noteKey,
@@ -11,13 +12,14 @@ import {
 /** The backend sends the same number of characters. */
 const PREVIEW_LENGTH = 200;
 
-/** Shows a new or changed note at once, also in the list, without asking the backend again. */
+/** Shows a new or changed note at once, also in the lists, without asking the backend again. */
 export function showNote(queryClient: QueryClient, note: Note) {
     queryClient.setQueryData(noteKey(note.id), note);
 
-    queryClient.setQueriesData<InfiniteData<Notes>>(
-        { queryKey: NOTE_LISTS_KEY },
-        (list) => list && putIntoList(list, toPreview(note)),
+    changeLists(queryClient, (list, filter) =>
+        isIn(note, filter)
+            ? putIntoList(list, toPreview(note))
+            : takeOutOfList(list, note.id),
     );
 }
 
@@ -26,14 +28,7 @@ export function forgetNote(queryClient: QueryClient, noteId: string) {
     // Its page is still open for a moment, and must not ask for a note that is gone.
     queryClient.removeQueries({ queryKey: noteKey(noteId), type: "inactive" });
 
-    queryClient.setQueriesData<InfiniteData<Notes>>(
-        { queryKey: NOTE_LISTS_KEY },
-        (list) =>
-            list &&
-            changeItems(list, (items) =>
-                items.filter(({ id }) => id !== noteId),
-            ),
-    );
+    changeLists(queryClient, (list) => takeOutOfList(list, noteId));
 
     // The next page moves up by one note.
     void queryClient.invalidateQueries({ queryKey: NOTE_LISTS_KEY });
@@ -45,6 +40,38 @@ function toPreview({ content, ...note }: Note): NotePreview {
         preview: plainTextOf(content).slice(0, PREVIEW_LENGTH),
     };
 }
+
+/** The same rules as in the backend. */
+function isIn({ folderId, tagIds }: Note, filter: NoteFilter) {
+    return (
+        (!filter.folderId || filter.folderId === folderId) &&
+        (!filter.tagId || tagIds.includes(filter.tagId))
+    );
+}
+
+function changeLists(
+    queryClient: QueryClient,
+    change: (
+        list: InfiniteData<Notes>,
+        filter: NoteFilter,
+    ) => InfiniteData<Notes>,
+) {
+    const lists = queryClient.getQueriesData<InfiniteData<Notes>>({
+        queryKey: NOTE_LISTS_KEY,
+    });
+
+    for (const [key, list] of lists) {
+        if (list) {
+            queryClient.setQueryData(
+                key,
+                change(list, key.at(-1) as NoteFilter),
+            );
+        }
+    }
+}
+
+const takeOutOfList = (list: InfiniteData<Notes>, noteId: string) =>
+    changeItems(list, (items) => items.filter(({ id }) => id !== noteId));
 
 function putIntoList(list: InfiniteData<Notes>, note: NotePreview) {
     const hasMore = list.pages.at(-1)?.nextCursor !== null;

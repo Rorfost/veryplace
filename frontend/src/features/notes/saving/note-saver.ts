@@ -1,5 +1,5 @@
 import { ApiError } from "@/lib/api-client";
-import type { Note } from "../queries";
+import type { Note, NoteGroups } from "../queries";
 import { isEmptyText, isSameText, type NoteText, textOf } from "./note-text";
 
 /** How long we wait after the last letter. */
@@ -53,6 +53,8 @@ export type SaverStart = {
     version: number | null;
     /** True for a draft, which VeryPlace does not have yet. */
     isUnsent: boolean;
+    /** Where a new note goes. */
+    groups?: NoteGroups;
 };
 
 /**

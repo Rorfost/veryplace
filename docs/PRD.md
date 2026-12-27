@@ -98,7 +98,7 @@ Rules:
 - Format the text: headings, lists, checklists, quotes, code and links.
 - Pin important notes to the top.
 - Delete a note, and bring it back with "Undo".
-- Group notes with folders or tags.
+- Group notes with folders and tags. Deleting a folder or a tag never deletes a note.
 - Notes save automatically, and the user can see that they are saved.
 - Two devices never overwrite each other. The user chooses which text to keep.
 - Without internet, the text stays in the browser until VeryPlace has it.
