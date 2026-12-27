@@ -22,6 +22,7 @@ const overview: Overview = {
         newUsers: 12,
         loggedIn: 300,
         waiting: 4,
+        blocked: 6,
         deleted: 2,
     },
     sharing: {
@@ -88,6 +89,7 @@ test("it shows the numbers of all users together", async () => {
     expect(numberOf("New users")).toHaveTextContent("12");
     expect(numberOf("Logged in now")).toHaveTextContent("300");
     expect(numberOf("Email not confirmed")).toHaveTextContent("4");
+    expect(numberOf("Blocked accounts")).toHaveTextContent("6");
     expect(numberOf("Deleted accounts")).toHaveTextContent("2");
     expect(numberOf("Files in the trash")).toHaveTextContent("32 MB");
 });

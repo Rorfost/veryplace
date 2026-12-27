@@ -45,9 +45,7 @@ export function describeNow({ item, owner }: CaseDetails) {
             return "People can open it";
 
         case "TURNED_OFF":
-            return owner?.isDeleted
-                ? "Off, because its owner deleted the account"
-                : "Turned off by its owner";
+            return whyOff(owner);
 
         case "EXPIRED":
             return "Expired";
@@ -62,14 +60,22 @@ export function describeNow({ item, owner }: CaseDetails) {
     }
 }
 
+/** The backend says "turned off" also when the whole account is off. */
+function whyOff(owner: CaseDetails["owner"]) {
+    switch (owner?.status) {
+        case "DELETED":
+            return "Off, because the account of its owner is deleted";
+
+        case "BLOCKED":
+            return "Off, because you blocked its owner";
+
+        default:
+            return "Turned off by its owner";
+    }
+}
+
 export function describeOwner(owner: CaseDetails["owner"]) {
-    if (!owner) {
-        return "Somebody without an account";
-    }
-
-    if (owner.isDeleted) {
-        return "A deleted account";
-    }
-
-    return owner.username ?? "A user without a username";
+    return owner
+        ? (owner.username ?? owner.name)
+        : "Somebody without an account";
 }

@@ -151,7 +151,7 @@ class EmailChangeService {
 
     private void changeEmail(UUID accountId, byte[] tokenHash) {
         AccountEntity account = accounts.findAndLockById(accountId)
-                .filter(found -> !found.isDeleted())
+                .filter(AccountEntity::isUsable)
                 .orElseThrow(AccountDeletedException::new);
 
         // Look again after the lock, because another request may have used or replaced the link.

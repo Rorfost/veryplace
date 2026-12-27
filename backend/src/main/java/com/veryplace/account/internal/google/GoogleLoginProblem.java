@@ -24,5 +24,8 @@ enum GoogleLoginProblem {
 
     ACCOUNT_DELETED,
 
+    /** VeryPlace stopped the account. The owner got an email with the reason. */
+    ACCOUNT_BLOCKED,
+
     TOO_MANY_REQUESTS
 }

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { fakeBackend } from "@/test/fake-backend";
+import { someUser } from "@/test/some-user";
 import { FeedbackScreen } from "./feedback-screen";
 import { MessageScreen } from "./message-screen";
 import type { FeedbackMessage, MessageDetails } from "./queries";
@@ -32,10 +33,7 @@ const page = (...items: FeedbackMessage[]) =>
 
 const details = (
     changes: Partial<FeedbackMessage> = {},
-    sender: MessageDetails["sender"] = {
-        username: "asha",
-        email: "asha@example.com",
-    },
+    sender: MessageDetails["sender"] = someUser,
 ) => answer({ message: { ...someMessage, ...changes }, sender });
 
 async function openMessage() {

@@ -34,6 +34,7 @@ class ReportCaseController {
     private static final String CURSOR = "The \"nextCursor\" of the page before. Leave it out for the first page.";
 
     private final ReportCases cases;
+    private final ReportDecisionService decisions;
 
     @Operation(
             summary = "List what people reported",
@@ -86,6 +87,6 @@ class ReportCaseController {
             @PathVariable UUID caseId,
             @Valid @RequestBody CreateDecisionRequest request) {
 
-        return cases.decide(adminId, caseId, request.decision(), request.reason());
+        return decisions.decide(adminId, caseId, request.decision(), request.reason());
     }
 }

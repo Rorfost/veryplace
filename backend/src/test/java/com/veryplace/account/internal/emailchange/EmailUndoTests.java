@@ -9,10 +9,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.account.AccountBlockReason;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.AccountTestConfiguration.FakeEmailSender;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
+import com.veryplace.account.UserActions;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,6 +49,9 @@ class EmailUndoTests {
 
     @Autowired
     EmailChangeService changes;
+
+    @Autowired
+    UserActions actions;
 
     @Autowired
     FakeEmailSender emails;
@@ -124,6 +129,24 @@ class EmailUndoTests {
                         .query(String.class)
                         .list())
                 .containsSubsequence("ACCOUNT_DELETED", "EMAIL_CHANGE_UNDONE", "ACCOUNT_RESTORED");
+    }
+
+    /** The other person sent spam, so we blocked the account. The owner can prove who they are only after the undo. */
+    @Test
+    void theOwnerOfABlockedAccountGetsTheEmailBackButNotTheAccess() throws Exception {
+        var token = steps.changeAndGetUndoToken(user, newEmail);
+        actions.block(user.id(), AccountBlockReason.SPAM);
+        actions.delete(user.id());
+
+        steps.undo(token, NEW_PASSWORD).andExpect(status().isNoContent());
+
+        assertThat(steps.savedEmailOf(user.id())).isEqualTo(user.email());
+        steps.logIn(user.email(), NEW_PASSWORD).andExpect(jsonPath("$.code").value("ACCOUNT_BLOCKED"));
+        assertThat(jdbc.sql("SELECT deleted_at IS NOT NULL FROM accounts WHERE id = ?")
+                        .param(user.id())
+                        .query(Boolean.class)
+                        .single())
+                .isTrue();
     }
 
     @Test

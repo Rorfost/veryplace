@@ -36,6 +36,12 @@ public class SecurityHistory {
         events.save(new SecurityEventEntity(accountId, kind, Browser.of(currentRequest)));
     }
 
+    /** Saves what the admin did with this account. It has no browser, because the user would not know that one. */
+    @Transactional
+    public void recordOurChange(UUID accountId, SecurityEventKind kind) {
+        events.save(new SecurityEventEntity(accountId, kind, new Browser(null, null)));
+    }
+
     /** Runs in every copy of the backend. */
     @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
     @Transactional

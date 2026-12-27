@@ -363,6 +363,9 @@ class ApiContractConfiguration {
 
     record ErrorAnswer(int status, String code, String message) {
 
+        /** In the contract, for an error with a text that is different each time. */
+        private static final String OWN_TEXT = "The text says why.";
+
         /** Asks the exception itself, so the contract can never show another code than the API sends. */
         static ErrorAnswer of(Class<? extends ApiException> type) {
             var body = create(type).getBody();
@@ -377,10 +380,11 @@ class ApiContractConfiguration {
             }
 
             try {
-                var constructor = type.getDeclaredConstructor();
+                var constructor = type.getDeclaredConstructors()[0];
                 constructor.setAccessible(true);
+                boolean hasFixedText = constructor.getParameterCount() == 0;
 
-                return constructor.newInstance();
+                return (ApiException) (hasFixedText ? constructor.newInstance() : constructor.newInstance(OWN_TEXT));
             } catch (ReflectiveOperationException exception) {
                 throw new IllegalStateException("The API contract cannot create " + type.getName(), exception);
             }

@@ -1,5 +1,6 @@
 package com.veryplace.feedback;
 
+import com.veryplace.account.User;
 import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.SharedItemStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -17,14 +18,11 @@ import java.util.List;
  */
 public record ReportCaseDetails(
         ReportCase reportCase,
-        @Schema(nullable = true) ItemOwner owner,
+        @Schema(nullable = true) User owner,
         @Schema(nullable = true) CurrentItem item,
         List<String> reportedWebsites,
         List<PastDecision> decisions,
         List<CaseDecision> possibleDecisions) {
-
-    /** @param username empty when the user did not choose one yet, and after the account was deleted */
-    public record ItemOwner(@Schema(nullable = true) String username, boolean isDeleted) {}
 
     /**
      * The item as it is now.

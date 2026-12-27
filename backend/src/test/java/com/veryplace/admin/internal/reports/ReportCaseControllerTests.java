@@ -222,8 +222,9 @@ class ReportCaseControllerTests {
     void showsWhoSharedIt() throws Exception {
         UUID caseId = report(createLink(WEBSITE), "SPAM");
         show(caseId)
+                .andExpect(jsonPath("$.owner.id").value(asha.id().toString()))
                 .andExpect(jsonPath("$.owner.username", nullValue()))
-                .andExpect(jsonPath("$.owner.isDeleted").value(false));
+                .andExpect(jsonPath("$.owner.status").value("ACTIVE"));
 
         String username = "u" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         jdbc.sql("INSERT INTO usernames (username, account_id) VALUES (?, ?)")
@@ -231,14 +232,17 @@ class ReportCaseControllerTests {
                 .update();
         show(caseId).andExpect(jsonPath("$.owner.username").value(username));
 
-        jdbc.sql("UPDATE accounts SET deleted_at = now() WHERE id = ?")
-                .param(asha.id())
-                .update();
-        show(caseId)
-                .andExpect(jsonPath("$.owner.username", nullValue()))
-                .andExpect(jsonPath("$.owner.isDeleted").value(true))
-                // Nobody can open it now.
-                .andExpect(jsonPath("$.item.status").value("TURNED_OFF"));
+        for (String state : List.of("blocked_at = now(), block_reason = 'SPAM'", "deleted_at = now()")) {
+            jdbc.sql("UPDATE accounts SET " + state + " WHERE id = ?")
+                    .param(asha.id())
+                    .update();
+
+            // Nobody can open it now.
+            show(caseId)
+                    .andExpect(jsonPath("$.owner.username").value(username))
+                    .andExpect(jsonPath("$.owner.status").value(state.startsWith("blocked") ? "BLOCKED" : "DELETED"))
+                    .andExpect(jsonPath("$.item.status").value("TURNED_OFF"));
+        }
     }
 
     @Test
@@ -256,7 +260,7 @@ class ReportCaseControllerTests {
                 .params(asha.id(), link)
                 .update();
 
-        show(caseId).andExpect(jsonPath("$.owner.isDeleted").value(false));
+        show(caseId).andExpect(jsonPath("$.owner.id").value(asha.id().toString()));
     }
 
     @Test
@@ -400,7 +404,7 @@ class ReportCaseControllerTests {
 
         show(caseId)
                 .andExpect(jsonPath("$.item", nullValue()))
-                .andExpect(jsonPath("$.owner.isDeleted").value(false))
+                .andExpect(jsonPath("$.owner.id").value(asha.id().toString()))
                 .andExpect(jsonPath("$.reportedWebsites", contains(WEBSITE)))
                 .andExpect(jsonPath("$.possibleDecisions", contains("ITEM_GONE")));
         decide(caseId, "ITEM_GONE", null)

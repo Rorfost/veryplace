@@ -112,6 +112,7 @@ function Numbers({ overview }: { overview: Overview }) {
                             name: "Email not confirmed",
                             value: accounts.waiting,
                         },
+                        { name: "Blocked accounts", value: accounts.blocked },
                         { name: "Deleted accounts", value: accounts.deleted },
                     ]}
                 />

@@ -6,7 +6,7 @@ import java.util.UUID;
 /** What other modules may ask about accounts. Sign up and login stay inside this module. */
 public interface AccountService {
 
-    /** Empty when no account has this ID, or when its owner deleted it. */
+    /** Empty when no account has this ID, and when it is deleted or blocked. */
     Optional<Account> findById(UUID id);
 
     /**
@@ -20,14 +20,14 @@ public interface AccountService {
     Optional<String> findUsername(UUID accountId);
 
     /**
-     * Whose username this is, or was. Also finds a deleted account, so ask {@link #findById} before you show something.
+     * Whose username this is, or was. Also finds a deleted or blocked account, so ask {@link #findById} before you show something.
      *
      * @param username in small letters
      */
     Optional<UUID> findIdByUsername(String username);
 
     /**
-     * False when somebody has or had this username, or when nobody can take it, such as "admin".
+     * False when somebody has or had this username, or when nobody can take it, such as "admin" or one that we banned.
      *
      * @param username in small letters. It can also have "-", which no real username has
      */

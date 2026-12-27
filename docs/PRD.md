@@ -144,8 +144,11 @@ Rules:
 - For everybody else, the pages of the panel do not exist.
 - The start page shows the numbers of the whole app: users, shared things, files, space, traffic and the database.
 - The panel shows only numbers here, never the private content of a user.
-- A list shows all users, with filters (active, not confirmed, deleted) and a search by username, email or account ID.
+- A list shows all users, with filters (active, not confirmed, blocked, deleted) and a search by username, email or account ID.
 - One page for each user shows the account, the open logins, the security history, numbers, and what people reported.
+- The admin can log out a user, send a link for a new password, block an account, take away a bad username, and delete or restore an account.
+- A blocked user gets an email with the reason. All links of this user stop until the admin ends the block.
+- A history shows everything that the admin did, with who, what, when and why. Nobody can change it.
 
 ## Quality Needs
 

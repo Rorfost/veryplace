@@ -18,6 +18,8 @@ const messages: Record<GoogleLoginProblem, string> = {
         "The account with this email uses another Google account. Choose that one, or log in with your password.",
     ACCOUNT_DELETED:
         "This account was deleted, but you can still restore it. Open the link that we sent to your email.",
+    ACCOUNT_BLOCKED:
+        "This account is blocked. The reason is in the email that we sent you.",
     TOO_MANY_REQUESTS: "Too many tries. Wait a few minutes and try again.",
 };
 

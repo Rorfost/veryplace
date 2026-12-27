@@ -1,5 +1,6 @@
 package com.veryplace.account.internal.login;
 
+import com.veryplace.account.internal.block.AccountBlockService;
 import com.veryplace.account.internal.deletion.AccountRestoreService;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
@@ -13,12 +14,18 @@ class LoginService {
 
     private final AccountRepository accounts;
     private final PasswordEncoder passwordEncoder;
+    private final AccountBlockService blocks;
     private final AccountRestoreService restores;
     private final String hashOfNobody;
 
-    LoginService(AccountRepository accounts, PasswordEncoder passwordEncoder, AccountRestoreService restores) {
+    LoginService(
+            AccountRepository accounts,
+            PasswordEncoder passwordEncoder,
+            AccountBlockService blocks,
+            AccountRestoreService restores) {
         this.accounts = accounts;
         this.passwordEncoder = passwordEncoder;
+        this.blocks = blocks;
         this.restores = restores;
         this.hashOfNobody = passwordEncoder.encode(UUID.randomUUID().toString());
     }
@@ -40,9 +47,12 @@ class LoginService {
             throw new WrongLoginException();
         }
 
-        AccountEntity account = found.get();
+        // Again, because the check takes some time, and the admin can block the account in the middle of it.
+        AccountEntity account = accounts.findById(found.get().getId()).orElseThrow(WrongLoginException::new);
 
-        // These two only after the password. Otherwise they would show that someone has an account with this email.
+        // These only after the password. Otherwise they would show that someone has an account with this email.
+        blocks.refuseWhenBlocked(account);
+
         if (account.isDeleted()) {
             restores.requestLink(account.getId());
             throw new AccountCanBeRestoredException();
@@ -57,6 +67,6 @@ class LoginService {
 
     /** False for people who only log in with Google, and for a deleted account that nobody can restore anymore. */
     private static boolean hasPasswordLogin(AccountEntity account) {
-        return account.getPasswordHash() != null && (!account.isDeleted() || account.canBeRestored());
+        return account.getPasswordHash() != null && !account.isGone();
     }
 }

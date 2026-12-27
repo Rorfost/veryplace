@@ -1,7 +1,7 @@
 package com.veryplace.feedback.internal.messages;
 
-import com.veryplace.account.Account;
-import com.veryplace.account.AccountService;
+import com.veryplace.account.User;
+import com.veryplace.account.UserDirectory;
 import com.veryplace.feedback.FeedbackKind;
 import com.veryplace.feedback.FeedbackMessage;
 import com.veryplace.feedback.FeedbackMessageDetails;
@@ -30,7 +30,7 @@ class DefaultFeedbackMessages implements FeedbackMessages {
 
     private final FeedbackRepository feedback;
     private final ScreenshotService screenshots;
-    private final AccountService accounts;
+    private final UserDirectory users;
 
     @Override
     @Transactional(readOnly = true)
@@ -79,15 +79,11 @@ class DefaultFeedbackMessages implements FeedbackMessages {
     }
 
     private FeedbackMessageDetails describeWithSender(FeedbackEntity message) {
-        FeedbackMessageDetails.Sender sender =
-                accounts.findById(message.getAccountId()).map(this::describe).orElse(null);
+        User sender = users.findAll(List.of(message.getAccountId())).stream()
+                .findFirst()
+                .orElse(null);
 
         return new FeedbackMessageDetails(describe(message), sender);
-    }
-
-    private FeedbackMessageDetails.Sender describe(Account account) {
-        return new FeedbackMessageDetails.Sender(
-                accounts.findUsername(account.id()).orElse(null), account.email());
     }
 
     private static FeedbackMessage describe(FeedbackEntity message) {

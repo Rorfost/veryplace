@@ -1,6 +1,6 @@
 package com.veryplace.feedback.internal.reports;
 
-import com.veryplace.account.AccountService;
+import com.veryplace.account.UserDirectory;
 import com.veryplace.feedback.CaseDecision;
 import com.veryplace.feedback.ContentReport;
 import com.veryplace.feedback.ContentReportPage;
@@ -46,7 +46,7 @@ class DefaultReportCases implements ReportCases {
     private final ReportDecisionRepository decisions;
     private final ReportedItems items;
     private final SharingService sharing;
-    private final AccountService accounts;
+    private final UserDirectory users;
     private final ApplicationEventPublisher events;
 
     @Override
@@ -193,21 +193,15 @@ class DefaultReportCases implements ReportCases {
 
         return new ReportCaseDetails(
                 describeAll(List.of(reportCase)).getFirst(),
-                ownerId == null ? null : describeOwner(ownerId),
+                ownerId == null
+                        ? null
+                        : users.findAll(List.of(ownerId)).stream().findFirst().orElse(null),
                 item.map(DefaultReportCases::describe).orElse(null),
                 reports.findWebsites(reportCase.getId(), WEBSITES),
                 decisions.findAllByCaseIdOrderByIdDesc(reportCase.getId()).stream()
                         .map(DefaultReportCases::describe)
                         .toList(),
                 PossibleDecisions.find(reportCase.getStatus(), item));
-    }
-
-    private ReportCaseDetails.ItemOwner describeOwner(UUID ownerId) {
-        if (accounts.findById(ownerId).isEmpty()) {
-            return new ReportCaseDetails.ItemOwner(null, true);
-        }
-
-        return new ReportCaseDetails.ItemOwner(accounts.findUsername(ownerId).orElse(null), false);
     }
 
     private static ReportCaseDetails.CurrentItem describe(ReportedItem item) {

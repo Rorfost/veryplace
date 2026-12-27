@@ -36,6 +36,10 @@ public class UsernameEntity {
         return this.accountId.equals(accountId);
     }
 
+    public boolean isCurrent() {
+        return replacedAt == null;
+    }
+
     /** The user chose another username. This one still belongs to them. */
     public void replace(Instant now) {
         replacedAt = now;

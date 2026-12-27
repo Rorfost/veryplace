@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui/toast";
 import { fakeBackend } from "@/test/fake-backend";
+import { someUser } from "@/test/some-user";
 import { CaseScreen } from "./case-screen";
 import type { CaseDetails } from "./queries";
 
@@ -18,7 +19,7 @@ const someCase: CaseDetails = {
         reasons: [{ reason: "PHISHING", reports: 2 }],
         lastReportAt: now,
     },
-    owner: { username: "raj", isDeleted: false },
+    owner: someUser,
     item: {
         path: "/s/k7m2xq9r",
         status: "ACTIVE",
@@ -92,7 +93,7 @@ test("shows what the admin needs for a decision", async () => {
     expect(fact("Status")).toHaveTextContent("New");
     expect(fact("Reasons")).toHaveTextContent("Phishing (2)");
     expect(fact("Kind")).toHaveTextContent("Short link");
-    expect(fact("Shared by")).toHaveTextContent("raj");
+    expect(fact("Shared by")).toHaveTextContent("asha");
     expect(fact("Now")).toHaveTextContent("People can open it");
     expect(fact("Website now")).toHaveTextContent("https://nice.example/now");
     // Only the one that is not the website of today.
@@ -276,11 +277,32 @@ test.each<[string, Partial<CaseDetails>, string, string]>([
     [
         "a deleted account",
         {
-            owner: { username: null, isDeleted: true },
+            owner: { ...someUser, status: "DELETED" },
             item: { ...someCase.item!, status: "TURNED_OFF" },
         },
         "Now",
-        "its owner deleted the account",
+        "the account of its owner is deleted",
+    ],
+    [
+        "a blocked account",
+        {
+            owner: { ...someUser, status: "BLOCKED" },
+            item: { ...someCase.item!, status: "TURNED_OFF" },
+        },
+        "Now",
+        "you blocked its owner",
+    ],
+    [
+        "a link that its owner turned off",
+        { item: { ...someCase.item!, status: "TURNED_OFF" } },
+        "Now",
+        "Turned off by its owner",
+    ],
+    [
+        "an owner without a username",
+        { owner: { ...someUser, username: null } },
+        "Shared by",
+        "Asha Rao",
     ],
     ["a deleted link", { item: null }, "Now", "Deleted by its owner"],
     [

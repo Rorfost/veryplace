@@ -29,15 +29,18 @@ public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
     @Query("SELECT a FROM AccountEntity a WHERE a.id = :id")
     Optional<AccountEntity> findAndLockById(UUID id);
 
-    Optional<AccountEntity> findByIdAndDeletedAtIsNull(UUID id);
+    /** Empty for a deleted or blocked account. */
+    @Query("SELECT a FROM AccountEntity a WHERE a.id = :id AND a.deletedAt IS NULL AND a.blockedAt IS NULL")
+    Optional<AccountEntity> findUsableById(UUID id);
 
-    /** Accepts any letter case. False for a deleted account. */
+    /** Accepts any letter case. False for a deleted or blocked account. */
     @Query("""
             SELECT count(a) > 0 FROM AccountEntity a
             WHERE a.id = :id
                 AND a.email = lower(trim(:email))
                 AND a.emailVerifiedAt IS NOT NULL
                 AND a.deletedAt IS NULL
+                AND a.blockedAt IS NULL
             """)
     boolean hasConfirmedEmail(UUID id, String email);
 
@@ -52,6 +55,7 @@ public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
             WHERE a.id < :before
                 AND (:status = '' OR :status = CASE
                     WHEN a.deletedAt IS NOT NULL THEN 'DELETED'
+                    WHEN a.blockedAt IS NOT NULL THEN 'BLOCKED'
                     WHEN a.emailVerifiedAt IS NULL THEN 'WAITING'
                     ELSE 'ACTIVE' END)
                 AND (:word = ''
@@ -63,11 +67,16 @@ public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
             """)
     List<AccountEntity> search(String status, String word, UUID before, Limit limit);
 
-    long countByEmailVerifiedAtIsNotNullAndDeletedAtIsNull();
-
-    long countByEmailVerifiedAtIsNotNullAndDeletedAtIsNullAndCreatedAtAfter(Instant time);
-
-    long countByEmailVerifiedAtIsNullAndDeletedAtIsNull();
-
-    long countByDeletedAtIsNotNull();
+    /** Each account is in one group, like in {@link AccountEntity#getStatus}. */
+    @Query("""
+            SELECT new com.veryplace.account.internal.persistence.AccountCounts(
+                count(a) FILTER (WHERE a.deletedAt IS NULL AND a.blockedAt IS NULL AND a.emailVerifiedAt IS NOT NULL),
+                count(a) FILTER (WHERE a.deletedAt IS NULL AND a.blockedAt IS NULL AND a.emailVerifiedAt IS NOT NULL
+                    AND a.createdAt > :since),
+                count(a) FILTER (WHERE a.deletedAt IS NULL AND a.blockedAt IS NULL AND a.emailVerifiedAt IS NULL),
+                count(a) FILTER (WHERE a.deletedAt IS NULL AND a.blockedAt IS NOT NULL),
+                count(a) FILTER (WHERE a.deletedAt IS NOT NULL))
+            FROM AccountEntity a
+            """)
+    AccountCounts countByStatus(Instant since);
 }

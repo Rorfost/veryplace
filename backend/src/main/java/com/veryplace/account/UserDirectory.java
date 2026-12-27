@@ -3,7 +3,10 @@ package com.veryplace.account;
 import java.util.List;
 import java.util.UUID;
 
-/** Finds users for the module {@code admin}, also deleted ones. No other module may use it. */
+/**
+ * Finds users for the admin, also deleted and blocked ones. Only the module {@code admin} may use it, and
+ * {@code feedback} for what it shows to the admin.
+ */
 public interface UserDirectory {
 
     /**

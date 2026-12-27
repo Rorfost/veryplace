@@ -2,6 +2,7 @@ package com.veryplace.account.internal;
 
 import com.veryplace.account.AccountNumbers;
 import com.veryplace.account.AccountStatistics;
+import com.veryplace.account.internal.persistence.AccountCounts;
 import com.veryplace.account.internal.persistence.AccountRepository;
 import com.veryplace.common.LoginSessions;
 import java.time.Instant;
@@ -19,11 +20,14 @@ class DefaultAccountStatistics implements AccountStatistics {
     @Override
     @Transactional(readOnly = true)
     public AccountNumbers count(Instant since) {
+        AccountCounts counts = accounts.countByStatus(since);
+
         return new AccountNumbers(
-                accounts.countByEmailVerifiedAtIsNotNullAndDeletedAtIsNull(),
-                accounts.countByEmailVerifiedAtIsNotNullAndDeletedAtIsNullAndCreatedAtAfter(since),
+                counts.active(),
+                counts.newActive(),
                 sessions.countAccounts(),
-                accounts.countByEmailVerifiedAtIsNullAndDeletedAtIsNull(),
-                accounts.countByDeletedAtIsNotNull());
+                counts.waiting(),
+                counts.blocked(),
+                counts.deleted());
     }
 }

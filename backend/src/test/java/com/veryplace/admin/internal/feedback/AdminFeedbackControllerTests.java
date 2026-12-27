@@ -115,13 +115,14 @@ class AdminFeedbackControllerTests {
     }
 
     @Test
-    void aDeletedAccountHasNoSender() throws Exception {
+    void showsASenderWhoIsDeleted() throws Exception {
         UUID id = sendMessage("IDEA", "Dark mode for emails");
         jdbc.sql("UPDATE accounts SET deleted_at = now() WHERE id = ?")
                 .param(asha.id())
                 .update();
 
-        show(id).andExpect(jsonPath("$.sender", nullValue()));
+        show(id).andExpect(jsonPath("$.sender.email").value(asha.email()))
+                .andExpect(jsonPath("$.sender.status").value("DELETED"));
     }
 
     @Test

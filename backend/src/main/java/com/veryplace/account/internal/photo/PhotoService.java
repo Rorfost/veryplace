@@ -51,7 +51,7 @@ public class PhotoService implements StorageUsage {
     /** The address of the current photo, for our website. Empty when the user has none. */
     @Transactional(readOnly = true)
     public Optional<String> findAddress(UUID accountId) {
-        return accounts.findByIdAndDeletedAtIsNull(accountId)
+        return accounts.findUsableById(accountId)
                 .map(AccountEntity::getPhotoId)
                 .filter(_ -> isOn())
                 .map(PhotoService::addressOf);
@@ -109,7 +109,7 @@ public class PhotoService implements StorageUsage {
 
     private void use(UUID accountId, UUID photoId) {
         transactions.executeWithoutResult(
-                _ -> accounts.findByIdAndDeletedAtIsNull(accountId).ifPresent(account -> account.changePhoto(photoId)));
+                _ -> accounts.findUsableById(accountId).ifPresent(account -> account.changePhoto(photoId)));
     }
 
     private void checkIsOn() {

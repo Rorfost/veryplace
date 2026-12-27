@@ -256,6 +256,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List what the admin did
+         * @description Who, what, when and why. The newest is first. An entry stays for one year.
+         */
+        get: operations["listActions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/feedback": {
         parameters: {
             query?: never;
@@ -470,11 +490,31 @@ export interface paths {
         };
         /**
          * Show one user
-         * @description The account, the devices and numbers. Never the content or the name of something private.
+         * @description The account, the devices and numbers. Never the content or the name of something private. The history remembers that the admin looked at this user.
          */
         get: operations["showUser"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{userId}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change the account of a user
+         * @description "possibleActions" of the user says what is possible now. Every action is saved in the history. The admin cannot change the own account here.
+         */
+        post: operations["changeUser"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1490,6 +1530,8 @@ export interface components {
     schemas: {
         AccountNumbers: {
             /** Format: int64 */
+            blocked: number;
+            /** Format: int64 */
             deleted: number;
             /** Format: int64 */
             loggedIn: number;
@@ -1515,6 +1557,27 @@ export interface components {
         AdminAccessResponse: {
             /** Format: date-time */
             openUntil: string | null;
+        };
+        AdminActionResponse: {
+            admin: components["schemas"]["User"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "USER_OPENED" | "DEVICE_LOGGED_OUT" | "ALL_DEVICES_LOGGED_OUT" | "PASSWORD_RESET_SENT" | "USER_BLOCKED" | "USER_UNBLOCKED" | "USERNAME_REMOVED" | "USER_DELETED" | "USER_RESTORED" | "ITEM_TURNED_OFF" | "ITEM_TURNED_ON" | "REPORT_CLOSED";
+            note: string | null;
+            /** @enum {string|null} */
+            reason: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER" | null;
+            /** Format: uuid */
+            reportCaseId: string | null;
+            user: components["schemas"]["User"] | null;
+            username: string | null;
+        };
+        AdminActionsResponse: {
+            items: components["schemas"]["AdminActionResponse"][];
+            /** Format: uuid */
+            nextCursor: string | null;
         };
         AnalyticsResponse: {
             days: components["schemas"]["DayOpensResponse"][];
@@ -1614,6 +1677,26 @@ export interface components {
             password?: string;
             title?: string;
         };
+        CreateUserActionRequest: {
+            /** @enum {string} */
+            action: "LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE";
+            /** @description The password of the admin. Only for BLOCK and DELETE. */
+            currentPassword?: string;
+            /**
+             * Format: uuid
+             * @description Only for LOG_OUT_DEVICE.
+             */
+            deviceId?: string;
+            /** @description Why, for the history. DELETE needs it, and BLOCK with OTHER. Users never see it. */
+            note?: string;
+            /**
+             * @description Only for BLOCK. The user reads it.
+             * @enum {string}
+             */
+            reason?: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER";
+            /** @description Only for REMOVE_USERNAME: the current one or an old one. */
+            username?: string;
+        };
         CurrentItem: {
             /** @enum {string|null} */
             blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
@@ -1675,7 +1758,7 @@ export interface components {
         };
         FeedbackMessageDetails: {
             message: components["schemas"]["FeedbackMessage"];
-            sender: components["schemas"]["Sender"] | null;
+            sender: components["schemas"]["User"] | null;
         };
         FeedbackMessagePage: {
             items: components["schemas"]["FeedbackMessage"][];
@@ -1777,7 +1860,7 @@ export interface components {
          * @description Why a login with Google did not work. The login page gets it as ?error=...
          * @enum {string}
          */
-        GoogleLoginProblem: "GOOGLE_LOGIN_OFF" | "GOOGLE_LOGIN_CANCELLED" | "GOOGLE_LOGIN_FAILED" | "GOOGLE_EMAIL_NOT_VERIFIED" | "PASSWORD_LOGIN_NEEDED" | "OTHER_GOOGLE_ACCOUNT" | "ACCOUNT_DELETED" | "TOO_MANY_REQUESTS";
+        GoogleLoginProblem: "GOOGLE_LOGIN_OFF" | "GOOGLE_LOGIN_CANCELLED" | "GOOGLE_LOGIN_FAILED" | "GOOGLE_EMAIL_NOT_VERIFIED" | "PASSWORD_LOGIN_NEEDED" | "OTHER_GOOGLE_ACCOUNT" | "ACCOUNT_DELETED" | "ACCOUNT_BLOCKED" | "TOO_MANY_REQUESTS";
         GuestItemResponse: {
             /** Format: date-time */
             expiresAt: string;
@@ -1794,10 +1877,6 @@ export interface components {
             /** Format: uuid */
             id: string;
             key: string;
-        };
-        ItemOwner: {
-            isDeleted: boolean;
-            username: string | null;
         };
         KeepGuestItemsRequest: {
             items: components["schemas"]["Item"][];
@@ -1891,7 +1970,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_DELETED" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
+            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "OWN_ACCOUNT" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -1936,7 +2015,7 @@ export interface components {
         ReportCaseDetails: {
             decisions: components["schemas"]["PastDecision"][];
             item: components["schemas"]["CurrentItem"] | null;
-            owner: components["schemas"]["ItemOwner"] | null;
+            owner: components["schemas"]["User"] | null;
             possibleDecisions: ("TURNED_OFF" | "NOTHING_WRONG" | "TURNED_ON" | "ITEM_GONE")[];
             reportCase: components["schemas"]["ReportCase"];
             reportedWebsites: string[];
@@ -2006,7 +2085,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "LOGGED_IN_WITH_PASSWORD" | "LOGGED_IN_WITH_GOOGLE" | "LOGGED_OUT" | "DEVICE_LOGGED_OUT" | "OTHER_DEVICES_LOGGED_OUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "EMAIL_CHANGE_REQUESTED" | "EMAIL_CHANGED" | "EMAIL_CHANGE_UNDONE" | "GOOGLE_CONNECTED" | "USERNAME_CHANGED" | "ACCOUNT_DELETED" | "ACCOUNT_RESTORED" | "ADMIN_AREA_OPENED";
+            kind: "LOGGED_IN_WITH_PASSWORD" | "LOGGED_IN_WITH_GOOGLE" | "LOGGED_OUT" | "DEVICE_LOGGED_OUT" | "OTHER_DEVICES_LOGGED_OUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "EMAIL_CHANGE_REQUESTED" | "EMAIL_CHANGED" | "EMAIL_CHANGE_UNDONE" | "GOOGLE_CONNECTED" | "USERNAME_CHANGED" | "ACCOUNT_DELETED" | "ACCOUNT_RESTORED" | "DEVICE_LOGGED_OUT_BY_US" | "ALL_DEVICES_LOGGED_OUT_BY_US" | "ACCOUNT_BLOCKED" | "ACCOUNT_UNBLOCKED" | "USERNAME_REMOVED" | "ACCOUNT_DELETED_BY_US" | "ACCOUNT_RESTORED_BY_US" | "ADMIN_AREA_OPENED";
             /** @example Windows */
             system: string | null;
         };
@@ -2014,10 +2093,6 @@ export interface components {
             items: components["schemas"]["SecurityEventResponse"][];
             /** Format: uuid */
             nextCursor: string | null;
-        };
-        Sender: {
-            email: string;
-            username: string | null;
         };
         SessionResponse: {
             /** @example Chrome */
@@ -2203,14 +2278,19 @@ export interface components {
             /** Format: date-time */
             signedUpAt: string;
             /** @enum {string} */
-            status: "ACTIVE" | "WAITING" | "DELETED";
+            status: "ACTIVE" | "WAITING" | "BLOCKED" | "DELETED";
             username: string | null;
         };
         UserDetails: {
+            /** @enum {string|null} */
+            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER" | null;
+            /** Format: date-time */
+            blockedAt: string | null;
             /** Format: date-time */
             deletedAt: string | null;
             hasGoogleLogin: boolean;
             hasPassword: boolean;
+            isEmailConfirmed: boolean;
             /** Format: date-time */
             lastLoginAt: string | null;
             oldUsernames: string[];
@@ -2222,6 +2302,7 @@ export interface components {
             account: components["schemas"]["UserDetails"];
             devices: components["schemas"]["UserDeviceResponse"][];
             files: components["schemas"]["UserFileNumbers"];
+            possibleActions: ("LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE")[];
             sharing: components["schemas"]["UserSharingNumbers"];
         };
         UserDeviceResponse: {
@@ -3265,6 +3346,37 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    listActions: {
+        parameters: {
+            query: {
+                group: "CHANGES" | "VIEWS";
+                /** @description Only what was about this user. Leave it out for all. */
+                userId?: string;
+                /** @description The "nextCursor" of the page before. Leave it out for the first page. */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminActionsResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["ADMIN_LOCKED"];
+            404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     listFeedback: {
         parameters: {
             query: {
@@ -3787,7 +3899,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Leave it out for all. */
-                status?: "ACTIVE" | "WAITING" | "DELETED";
+                status?: "ACTIVE" | "WAITING" | "BLOCKED" | "DELETED";
                 /** @description The ID of the account, or a part of the email, the name or a username. */
                 search?: string;
                 /** @description The "nextCursor" of the page before. Leave it out for the first page. */
@@ -3853,6 +3965,98 @@ export interface operations {
                     };
                 };
             };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateUserActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDetailsResponse"];
+                };
+            };
+            /**
+             * @description ACTION_INCOMPLETE: Something is missing. Say why, and fill in every field.
+             *     BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             *     WRONG_CURRENT_PASSWORD: This is not your current password. Try again.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ACTION_INCOMPLETE" | "BAD_REQUEST" | "VALIDATION_FAILED" | "WRONG_CURRENT_PASSWORD";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADMIN_LOCKED: The admin area is locked. Open it again to continue.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADMIN_LOCKED" | "FORBIDDEN";
+                    };
+                };
+            };
+            /**
+             * @description NOT_FOUND: This address does not exist.
+             *     USER_NOT_FOUND: This user does not exist.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOT_FOUND" | "USER_NOT_FOUND";
+                    };
+                };
+            };
+            /**
+             * @description OWN_ACCOUNT: This is your own account. Change it in your settings.
+             *     USER_CHANGED: This is not possible anymore, because the account changed. Look at it again.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "OWN_ACCOUNT" | "USER_CHANGED";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
@@ -4088,7 +4292,8 @@ export interface operations {
                 };
             };
             /**
-             * @description ACCOUNT_DELETED: This account was deleted, but you can still restore it. Open the link that we sent to your email.
+             * @description ACCOUNT_BLOCKED: The text says why.
+             *     ACCOUNT_DELETED: This account was deleted, but you can still restore it. Open the link that we sent to your email.
              *     EMAIL_NOT_CONFIRMED: Confirm your email first. Open the link that we sent you, or ask for a new one.
              *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
              */
@@ -4099,7 +4304,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "ACCOUNT_DELETED" | "EMAIL_NOT_CONFIRMED" | "FORBIDDEN";
+                        code?: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "EMAIL_NOT_CONFIRMED" | "FORBIDDEN";
                     };
                 };
             };

@@ -59,12 +59,14 @@ class OverviewControllerTests {
         insertAccount("1 day", false, false);
         insertAccount("1 day", true, true);
         insertAccount("1 day", false, true);
+        insertBlockedAccount();
 
         DocumentContext after = readOverview();
 
         assertGrown(after, "$.accounts.users", 2);
         assertGrown(after, "$.accounts.newUsers", 1);
         assertGrown(after, "$.accounts.waiting", 1);
+        assertGrown(after, "$.accounts.blocked", 1);
         assertGrown(after, "$.accounts.deleted", 2);
         assertGrown(after, "$.accounts.loggedIn", 0);
     }
@@ -204,6 +206,13 @@ class OverviewControllerTests {
                         """)
                 .params(UUID.randomUUID() + "@example.com", age, isConfirmed, isDeleted)
                 .update();
+    }
+
+    private void insertBlockedAccount() {
+        jdbc.sql("""
+                        INSERT INTO accounts (email, name, email_verified_at, blocked_at, block_reason)
+                        VALUES (?, 'Test user', now(), now(), 'SPAM')
+                        """).param(UUID.randomUUID() + "@example.com").update();
     }
 
     private UUID insertItem(String kind, String age, int opens) {

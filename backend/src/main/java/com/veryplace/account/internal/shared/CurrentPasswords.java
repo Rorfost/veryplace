@@ -1,5 +1,6 @@
 package com.veryplace.account.internal.shared;
 
+import com.veryplace.account.errors.WrongCurrentPasswordException;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
 import com.veryplace.common.RateLimit;
@@ -15,7 +16,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class CurrentPasswords {
 
-    /** All features share these tries. Otherwise each one would give more of them to someone who guesses. */
+    /** Only wrong ones count. All features share these tries. Otherwise each one would give more of them to someone who guesses. */
     private static final RateLimit TRIES = new RateLimit("current-password", 10, Duration.ofMinutes(15));
 
     private final AccountRepository accounts;
@@ -30,8 +31,7 @@ public class CurrentPasswords {
     public AccountEntity check(UUID accountId, String currentPassword) {
         rateLimiter.check(TRIES, accountId.toString());
 
-        AccountEntity account =
-                accounts.findByIdAndDeletedAtIsNull(accountId).orElseThrow(AccountDeletedException::new);
+        AccountEntity account = accounts.findUsableById(accountId).orElseThrow(AccountDeletedException::new);
 
         if (account.getPasswordHash() == null) {
             throw new NoPasswordException();
@@ -41,13 +41,15 @@ public class CurrentPasswords {
             throw new WrongCurrentPasswordException();
         }
 
+        rateLimiter.giveBack(TRIES, accountId.toString());
+
         return account;
     }
 
     /** Locks the account. The user may have chosen another password on another device since the first check. */
     public AccountEntity lockAndCheckAgain(AccountEntity checked) {
         AccountEntity account = accounts.findAndLockById(checked.getId())
-                .filter(found -> !found.isDeleted())
+                .filter(AccountEntity::isUsable)
                 .orElseThrow(AccountDeletedException::new);
 
         if (!checked.getPasswordHash().equals(account.getPasswordHash())) {

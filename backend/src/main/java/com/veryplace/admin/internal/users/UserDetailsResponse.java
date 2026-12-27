@@ -10,6 +10,11 @@ import java.util.List;
  * something private here, and also not the name of a file.
  *
  * @param devices where the user is logged in now
+ * @param possibleActions what the admin can do now. Empty for the own account of the admin
  */
 record UserDetailsResponse(
-        UserDetails account, List<UserDeviceResponse> devices, UserSharingNumbers sharing, UserFileNumbers files) {}
+        UserDetails account,
+        List<UserDeviceResponse> devices,
+        UserSharingNumbers sharing,
+        UserFileNumbers files,
+        List<UserAction> possibleActions) {}

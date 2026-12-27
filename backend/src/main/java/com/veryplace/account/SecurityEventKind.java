@@ -29,6 +29,17 @@ public enum SecurityEventKind {
     ACCOUNT_DELETED,
     ACCOUNT_RESTORED,
 
+    // What the admin did with the account of a user. "US" is VeryPlace.
+    DEVICE_LOGGED_OUT_BY_US,
+    ALL_DEVICES_LOGGED_OUT_BY_US,
+    ACCOUNT_BLOCKED,
+    ACCOUNT_UNBLOCKED,
+
+    /** The user must choose another one, when it was the current username. */
+    USERNAME_REMOVED,
+    ACCOUNT_DELETED_BY_US,
+    ACCOUNT_RESTORED_BY_US,
+
     /** Only in the history of the admin. */
     ADMIN_AREA_OPENED
 }

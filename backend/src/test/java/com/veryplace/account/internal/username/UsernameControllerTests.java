@@ -276,6 +276,20 @@ class UsernameControllerTests {
         choose(ravi, first).andExpect(jsonPath("$.code").value("USERNAME_TAKEN"));
     }
 
+    /** The admin took it away. {@link com.veryplace.account.UserActions#banUsername} has its own tests. */
+    @Test
+    void neverSuggestsOrGivesABannedUsername() throws Exception {
+        jdbc.sql("INSERT INTO banned_usernames (username, banned_at) VALUES (?, now())")
+                .param("asha" + id)
+                .update();
+        rename(asha, "Asha " + id);
+
+        assertAvailable(asha, "asha" + id, false);
+        assertAvailable(ravi, "asha" + id, false);
+        choose(asha, "asha" + id).andExpect(jsonPath("$.code").value("USERNAME_TAKEN"));
+        assertThat(suggestionFor(asha)).startsWith("asha" + id.substring(0, 1)).isNotEqualTo("asha" + id);
+    }
+
     // Changes
 
     @Test

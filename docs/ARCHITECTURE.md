@@ -112,7 +112,7 @@ Spring Modulith is a tool that checks the borders between modules. `ModuleBorder
 - Almost every module uses `account`, so `account` must not use them back. It may use only shared basics, such as errors, sending email and storing files. These must not know about accounts: `email` gets an address and a message, and `storage` gets a key and a file.
 - `admin` may use the public services of every module, but no module may use `admin`. See [The admin area](#the-admin-area).
 - When other modules only need to react to a change, publish an event. For example: an account is removed for good, and each module removes its own data.
-- A deleted account stays for 30 days, and `AccountService` does not find it. Ask this service for the owner before you show something to other people, such as a shared link. Then the link stops at once, and works again when the owner restores the account.
+- A deleted account stays for 30 days, and a blocked one stays too, but `AccountService` does not find them. Ask this service for the owner before you show something to other people, such as a shared link. Then the link stops at once, and works again when the account does.
 - Put only IDs in an event, never emails or private content. Events are saved in the `event_publication` table until they are handled. A failed event stays there, and a job tries it again. See [Background jobs](#background-jobs).
 - Send emails from an event too, so the user does not wait for them. If the email needs a secret code, create the code when the event is handled, so it is never saved in the event.
 - Expiry dates, passwords and open limits are written once, in `sharing`. Links, text and files all use the same rules. See [Shared items](#shared-items).
@@ -267,7 +267,9 @@ The addresses for the admin all start with `/api/v1/admin/`. See [The Admin Area
 | `/api/v1/admin/users?status=ACTIVE&search=raj` and `/{userId}` | all users, and everything that the admin may know about one of them. See [One User for the Admin](#one-user-for-the-admin) |
 | `GET /api/v1/admin/users/{userId}/security-events` | what happened with the security of this account |
 | `GET /api/v1/admin/users/{userId}/report-cases` | what people reported of this user |
+| `POST /api/v1/admin/users/{userId}/actions` | does something with the account, such as `BLOCK`. See [What the Admin Does With an Account](#what-the-admin-does-with-an-account) |
 | `GET /api/v1/admin/top-users?by=SPACE` | the 50 users with the most space, or with the most opens |
+| `GET /api/v1/admin/actions?group=CHANGES&userId=` | the history: what the admin did. `VIEWS` lists whose page the admin opened |
 
 The rest is **Planned**:
 
@@ -326,11 +328,32 @@ To add something for the admin, put its controller in `admin` with an address be
 
 The admin finds an account and sees how it uses the app, but nothing private (No. 75 in [DECISIONS.md](DECISIONS.md)).
 
-- **`UserDirectory` in `account` finds users**, also deleted ones. It is only for `admin`. All other modules use `AccountService`, which does not find a deleted account.
+- **`UserDirectory` in `account` finds users**, also deleted and blocked ones. It is only for what the admin sees, in `admin` and `feedback`. Everything else uses `AccountService`, which does not find them.
 - **Each module adds only numbers.** `SharingStatistics` and `FileStatistics` count for one user or for a list of users. The module `admin` puts them together.
 - **Never add a title, a name of a file or an address of a link** to these answers. `UserControllerTests` saves private things in every feature, and fails when one of them appears.
 - **The search does not use `LIKE`**, so signs such as `%` are normal letters.
 - **An error in the logs has the ID of the account**, never the email or the username.
+
+### What the Admin Does With an Account
+
+`UserActions` in `account` has one method for each action, and `UserActionService` in `admin` decides if the admin may do it now (No. 76 in [DECISIONS.md](DECISIONS.md)).
+
+| Action | What happens | Needs |
+|---|---|---|
+| `LOG_OUT_DEVICE`, `LOG_OUT_EVERYWHERE` | ends one login, or all of them | the device, for one login |
+| `SEND_PASSWORD_RESET` | the user gets the same email as after "Forgot password" | |
+| `REMOVE_USERNAME` | the name goes into `banned_usernames`, and nobody can choose it again. The user gets an email | the username |
+| `BLOCK` | stops the account and everything that it shares. The user gets an email | a reason, and the password of the admin. With the reason `OTHER`, also a note |
+| `UNBLOCK` | everything works like before, but the user must log in again | |
+| `DELETE` | starts the normal deletion, with 30 days to restore the account | a note, and the password of the admin |
+| `RESTORE` | stops the deletion | |
+
+- **`possibleActions` in the answer about a user** says which buttons the page shows. When the account changed since then, the answer is 409 `USER_CHANGED`.
+- **`isUsable()` in `AccountEntity`** is false for a deleted and for a blocked account. In a repository, use `findUsableById`.
+- **A block closes every open door:** `OpenAccess` ends the logins and deletes the links that wait in emails. The link to undo an email change stays, because it is only for the real owner. It brings the old address back, but not the access.
+- **`SecurityHistory.recordOurChange`** saves an action in the history that the user sees, without a device.
+- **`AdminHistory.record`** saves it in `admin_actions`, and works only inside the transaction of the change. Add a kind to `AdminActionKind` for every new thing that the admin can change.
+- **Users never see the note of the admin.** They see only the reason.
 
 ### Feedback
 
@@ -771,7 +794,8 @@ All of this works today. The rules are mostly in `common/internal/security` and 
 | Topic | Rule |
 |---|---|
 | Access | Every address needs a login, unless it is in the list of public addresses |
-| Admin area | Only for the account from `ADMIN_EMAIL`, with the password and a code from an app. For everybody else, its addresses do not exist |
+| Admin area | Only for the account from `ADMIN_EMAIL`, with the password and a code from an app. For everybody else, its addresses do not exist. Everything that the admin changes is saved for one year |
+| Blocked accounts | Nobody can log in, and everything that they share stops. Only the admin can end a block |
 | Session | Saved in PostgreSQL. The browser holds only its ID, in a cookie that JavaScript cannot read. It ends when the browser closes, or after 1 day without use. A user can choose to stay logged in for 30 days. It also holds the names of the browser and the system, for the list of devices in the settings |
 | Login with Google | Two addresses with their own rules, in `account/internal/google`. It is off without the keys from Google |
 | Requests from other websites (CSRF) | Every change needs the token from the `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header. A token in a form does not count, so the server never reads an upload that it then refuses |

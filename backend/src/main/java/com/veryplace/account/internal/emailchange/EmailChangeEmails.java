@@ -70,8 +70,7 @@ class EmailChangeEmails {
     }
 
     private void tellOwner(AccountEntity owner) {
-        if (!owner.isDeleted()
-                && rateLimiter.tryOnce(USED_ADDRESS, owner.getId().toString())) {
+        if (owner.isUsable() && rateLimiter.tryOnce(USED_ADDRESS, owner.getId().toString())) {
             emailSender.send(alreadyHasAccount(owner.getEmail()));
         }
     }

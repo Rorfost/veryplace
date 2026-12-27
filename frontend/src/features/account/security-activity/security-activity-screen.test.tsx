@@ -85,6 +85,22 @@ test("shows what happened, grouped by day", async () => {
     ).not.toBeInTheDocument();
 });
 
+test("says when our team did it", async () => {
+    fakeBackend(
+        page([
+            entry("ACCOUNT_BLOCKED", daysAgo(0), {
+                browser: null,
+                system: null,
+            }),
+        ]),
+    );
+    openActivity();
+
+    const row = await screen.findByRole("listitem");
+    expect(row).toHaveTextContent("Our team blocked the account");
+    expect(row).not.toHaveTextContent("Unknown device");
+});
+
 test("loads older entries, and one day stays one group", async () => {
     const requests = fakeBackend(
         page([entry("LOGGED_OUT")], "cursor-1"),

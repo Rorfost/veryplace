@@ -27,7 +27,7 @@ class ProfileService {
     /** False for people who only log in with Google. */
     @Transactional(readOnly = true)
     public boolean hasPassword(UUID accountId) {
-        return accounts.findByIdAndDeletedAtIsNull(accountId)
+        return accounts.findUsableById(accountId)
                 .map(AccountEntity::getPasswordHash)
                 .isPresent();
     }
@@ -35,6 +35,6 @@ class ProfileService {
     /** Changes nothing when the account was deleted. */
     @Transactional
     public void rename(UUID accountId, String name) {
-        accounts.findByIdAndDeletedAtIsNull(accountId).ifPresent(account -> account.rename(name));
+        accounts.findUsableById(accountId).ifPresent(account -> account.rename(name));
     }
 }

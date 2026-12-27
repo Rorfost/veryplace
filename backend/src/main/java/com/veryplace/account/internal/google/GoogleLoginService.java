@@ -41,6 +41,10 @@ class GoogleLoginService {
             account = findOrCreate(user);
         }
 
+        if (account.isBlocked()) {
+            throw new GoogleLoginException(GoogleLoginProblem.ACCOUNT_BLOCKED);
+        }
+
         // Only here, because an error inside the transaction would also stop the email.
         if (account.isDeleted()) {
             restores.requestLink(account.getId());
@@ -55,7 +59,7 @@ class GoogleLoginService {
             AccountEntity account =
                     accounts.findByGoogleId(user.id()).orElseGet(() -> connectAccountWithSameEmail(user));
 
-            if (!account.isDeleted()) {
+            if (account.isUsable()) {
                 history.record(account.getId(), SecurityEventKind.LOGGED_IN_WITH_GOOGLE);
             }
 
@@ -76,8 +80,9 @@ class GoogleLoginService {
 
         AccountEntity account = existing.get();
 
-        // A deleted account does not change. Or another request of the same user connected this one a moment ago.
-        if (account.isDeleted() || user.id().equals(account.getGoogleId())) {
+        // A deleted or blocked account does not change. Or another request of the same user connected this one a moment
+        // ago.
+        if (!account.isUsable() || user.id().equals(account.getGoogleId())) {
             return account;
         }
 

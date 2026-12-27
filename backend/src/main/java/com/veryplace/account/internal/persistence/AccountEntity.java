@@ -1,8 +1,11 @@
 package com.veryplace.account.internal.persistence;
 
+import com.veryplace.account.AccountBlockReason;
 import com.veryplace.account.UserStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Duration;
@@ -59,6 +62,12 @@ public class AccountEntity {
 
     private Instant deletedAt;
 
+    /** Empty when the account is not blocked. The same is true for the reason. */
+    private Instant blockedAt;
+
+    @Enumerated(EnumType.STRING)
+    private AccountBlockReason blockReason;
+
     /** Empty when the user has no photo. See {@link AccountPhotoEntity}. */
     private UUID photoId;
 
@@ -85,7 +94,16 @@ public class AccountEntity {
             return UserStatus.DELETED;
         }
 
+        if (isBlocked()) {
+            return UserStatus.BLOCKED;
+        }
+
         return isWaitingForVerification() ? UserStatus.WAITING : UserStatus.ACTIVE;
+    }
+
+    /** False for a deleted or blocked account. Then nobody can log in to it or change something in it. */
+    public boolean isUsable() {
+        return !isDeleted() && !isBlocked();
     }
 
     /** The owner can still restore the account for some time. See {@link #canBeRestored}. */
@@ -93,8 +111,14 @@ public class AccountEntity {
         return deletedAt != null;
     }
 
+    /** By its owner. Only the admin can bring back a blocked account. */
     public boolean canBeRestored() {
-        return isDeleted() && Instant.now().isBefore(getRestorableUntil());
+        return isDeleted() && !isGone() && !isBlocked();
+    }
+
+    /** Deleted so long ago that nobody can bring it back, not even the admin. */
+    public boolean isGone() {
+        return isDeleted() && !Instant.now().isBefore(getRestorableUntil());
     }
 
     /** Only for a deleted account. */
@@ -104,7 +128,27 @@ public class AccountEntity {
 
     /** Someone signed up with this email, but its owner has not confirmed it yet. */
     public boolean isWaitingForVerification() {
-        return emailVerifiedAt == null && !isDeleted();
+        return emailVerifiedAt == null && isUsable();
+    }
+
+    /** VeryPlace stopped this account. Only the admin can undo it. */
+    public boolean isBlocked() {
+        return blockedAt != null;
+    }
+
+    /** Nobody can log in before the email is confirmed, so there is nothing to block. */
+    public boolean canBeBlocked() {
+        return !isBlocked() && emailVerifiedAt != null && !isGone();
+    }
+
+    public void block(AccountBlockReason reason) {
+        blockedAt = Instant.now();
+        blockReason = reason;
+    }
+
+    public void unblock() {
+        blockedAt = null;
+        blockReason = null;
     }
 
     /** Hides the account, but keeps everything in it. */

@@ -1,4 +1,4 @@
-package com.veryplace.account.internal.shared;
+package com.veryplace.account.errors;
 
 import com.veryplace.common.ApiException;
 import org.springframework.http.HttpStatus;

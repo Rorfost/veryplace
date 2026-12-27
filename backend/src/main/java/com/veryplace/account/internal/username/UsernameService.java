@@ -1,8 +1,12 @@
 package com.veryplace.account.internal.username;
 
 import com.veryplace.account.SecurityEventKind;
+import com.veryplace.account.errors.UserChangedException;
+import com.veryplace.account.errors.UserNotFoundException;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
+import com.veryplace.account.internal.persistence.BannedUsernameEntity;
+import com.veryplace.account.internal.persistence.BannedUsernameRepository;
 import com.veryplace.account.internal.persistence.UsernameEntity;
 import com.veryplace.account.internal.persistence.UsernameRepository;
 import com.veryplace.account.internal.shared.AccountDeletedException;
@@ -15,6 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,18 +31,19 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-class UsernameService {
+public class UsernameService {
 
     private static final Duration TIME_BETWEEN_CHANGES = Duration.ofDays(30);
 
     private final AccountRepository accounts;
     private final UsernameRepository usernames;
+    private final BannedUsernameRepository banned;
     private final SecurityHistory history;
+    private final ApplicationEventPublisher events;
 
     @Transactional(readOnly = true)
     public UsernameResponse show(UUID accountId) {
-        AccountEntity account =
-                accounts.findByIdAndDeletedAtIsNull(accountId).orElseThrow(AccountDeletedException::new);
+        AccountEntity account = accounts.findUsableById(accountId).orElseThrow(AccountDeletedException::new);
 
         Optional<UsernameEntity> current = usernames.findCurrent(accountId);
 
@@ -60,16 +66,15 @@ class UsernameService {
         return usernames
                 .findById(username)
                 .map(taken -> taken.belongsTo(accountId))
-                .orElseGet(() -> !ReservedUsernames.contains(username));
+                // After the search above. The other way around, we could miss a name that moves there at this moment.
+                .orElseGet(() -> !ReservedUsernames.contains(username) && !banned.existsById(username));
     }
 
     /** Chooses the first username, or changes it. */
     @Transactional
     public void choose(UUID accountId, String username) {
         // Two tabs of one user must wait for each other. Otherwise both could change the username.
-        accounts.findAndLockById(accountId)
-                .filter(account -> !account.isDeleted())
-                .orElseThrow(AccountDeletedException::new);
+        accounts.findAndLockById(accountId).filter(AccountEntity::isUsable).orElseThrow(AccountDeletedException::new);
 
         Optional<UsernameEntity> current = usernames.findCurrent(accountId);
 
@@ -80,7 +85,8 @@ class UsernameService {
         Instant now = Instant.now();
         Optional<UsernameEntity> last = findChangedRecently(accountId, now);
 
-        if (last.isPresent() && !last.get().getUsername().equals(username)) {
+        // Somebody whose username we took away needs a new one now.
+        if (current.isPresent() && last.isPresent() && !last.get().getUsername().equals(username)) {
             throw new UsernameChangedRecentlyException();
         }
 
@@ -100,6 +106,29 @@ class UsernameService {
         }
     }
 
+    /**
+     * The admin takes a username away. Links with it stop, and nobody can choose it again.
+     *
+     * @param username the current one, or an old one that still belongs to this account
+     */
+    @Transactional
+    public void ban(UUID accountId, String username) {
+        accounts.findAndLockById(accountId).orElseThrow(UserNotFoundException::new);
+
+        UsernameEntity found = usernames
+                .findById(username)
+                .filter(name -> name.belongsTo(accountId))
+                .orElseThrow(UserChangedException::new);
+
+        usernames.delete(found);
+        banned.save(new BannedUsernameEntity(username));
+        history.recordOurChange(accountId, SecurityEventKind.USERNAME_REMOVED);
+
+        if (found.isCurrent()) {
+            events.publishEvent(new UsernameRemoved(accountId));
+        }
+    }
+
     /** The last old username, while the user cannot choose a new one. */
     private Optional<UsernameEntity> findChangedRecently(UUID accountId, Instant now) {
         return usernames.findReplacedAfter(accountId, now.minus(TIME_BETWEEN_CHANGES));
@@ -112,6 +141,7 @@ class UsernameService {
         Set<String> taken = usernames.findAllById(suggestions).stream()
                 .map(UsernameEntity::getUsername)
                 .collect(Collectors.toSet());
+        taken.addAll(banned.findBanned(suggestions));
 
         return suggestions.stream()
                 .filter(suggestion -> !taken.contains(suggestion))

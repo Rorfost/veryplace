@@ -1,6 +1,8 @@
 package com.veryplace.account.internal.deletion;
 
 import com.veryplace.account.SecurityEventKind;
+import com.veryplace.account.errors.UserChangedException;
+import com.veryplace.account.errors.UserNotFoundException;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
 import com.veryplace.account.internal.persistence.AccountRestoreEntity;
@@ -47,6 +49,22 @@ public class AccountRestoreService {
         account.restore();
         restores.deleteById(accountId);
         history.record(accountId, SecurityEventKind.ACCOUNT_RESTORED);
+    }
+
+    /** The admin brings the account back, also when it is blocked. Then it stays blocked. */
+    @Transactional
+    public void restoreByUs(UUID accountId) {
+        AccountEntity account = accounts.findAndLockById(accountId).orElseThrow(UserNotFoundException::new);
+
+        if (!account.isDeleted() || account.isGone()) {
+            throw new UserChangedException();
+        }
+
+        account.restore();
+        restores.deleteById(accountId);
+
+        history.recordOurChange(accountId, SecurityEventKind.ACCOUNT_RESTORED_BY_US);
+        events.publishEvent(new AccountRestoredByUs(accountId));
     }
 
     @Transactional

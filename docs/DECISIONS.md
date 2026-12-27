@@ -87,8 +87,9 @@ This file lists our important choices, in short form.
 | 73 | How people report something that others share | Accepted |
 | 74 | How the admin decides about reports | Accepted |
 | 75 | What the admin can see about one user | Accepted |
+| 76 | What the admin can do with an account | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 75 were made on 2026-12-27.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 76 were made on 2026-12-27.
 
 ## Accepted
 
@@ -820,6 +821,20 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **No login as another user:** Some panels have this button. The admin would see everything that is private, and nobody could tell later who did what.
 - **Errors in the logs have the ID of the account:** So the admin can look for the problems of one user. The email and the username never go into the logs.
 - **Other options:** Showing the titles of links and texts (easier to recognize something, but they are private). Only a search without a list (more private, but nobody would notice many new accounts of a spammer).
+
+### 76. What the admin can do with an account
+
+- **What:** The admin can log out one device or all of them, send a link for a new password, block and unblock the account, take away a bad username, and start or stop the deletion.
+- **A block stops everything at once:** Nobody can log in, all devices are logged out, and all shared links and files stop. Nothing is deleted. After the end of the block, the links work again. A spammer has many links, so stopping them one by one is too slow.
+- **The user learns why:** We send an email with the reason, and the login shows it after the right password. Both say where to write (`SUPPORT_EMAIL`) when it is a mistake. The European law for online services (Digital Services Act, article 17) asks for this. With a wrong password, nobody learns that the account is blocked.
+- **Only the admin can bring a blocked account back:** Deleting and restoring the account does not end the block. The email address stays taken, so the same person cannot start again with it.
+- **A deletion by the admin is the normal deletion (No. 43):** The user has 30 days and gets the link to restore the account, but not when it is blocked. Nobody can remove an account at once.
+- **A bad username is gone forever:** Nobody can choose it again, and links with it stop. The user chooses a new one at the next visit, also when the last change was less than 30 days ago. Then the links work with the new name.
+- **The admin never sees or sets a password, and never changes an email address:** The link for a new password goes only to the address of the user. Otherwise the admin could take over an account.
+- **The password of the admin again, only to block and to delete:** These two hurt a user the most. More questions would only make the admin type the password without thinking.
+- **The admin cannot change the own account here.** One wrong click would lock everybody out of the admin area.
+- **A history of the admin:** Every action is saved with who, what, when and why, and also when the admin opens the page of a user. It stays for one year, and no page or address can change it. The action and its entry are saved together, so one never exists without the other.
+- **Other options:** Turning off every link in place of the account (the user makes new ones). Removing an account at once (nobody could undo a mistake). Deleting old entries by hand (then the history proves nothing).
 
 ## Add a New Decision
 

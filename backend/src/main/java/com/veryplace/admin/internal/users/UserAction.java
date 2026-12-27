@@ -1,0 +1,30 @@
+package com.veryplace.admin.internal.users;
+
+import com.veryplace.admin.internal.history.AdminActionKind;
+import lombok.RequiredArgsConstructor;
+
+/** What the admin can do with the account of a user. */
+@RequiredArgsConstructor
+enum UserAction {
+    LOG_OUT_DEVICE(AdminActionKind.DEVICE_LOGGED_OUT, false),
+    LOG_OUT_EVERYWHERE(AdminActionKind.ALL_DEVICES_LOGGED_OUT, false),
+    SEND_PASSWORD_RESET(AdminActionKind.PASSWORD_RESET_SENT, false),
+    REMOVE_USERNAME(AdminActionKind.USERNAME_REMOVED, false),
+    BLOCK(AdminActionKind.USER_BLOCKED, true),
+    UNBLOCK(AdminActionKind.USER_UNBLOCKED, false),
+    DELETE(AdminActionKind.USER_DELETED, true),
+    RESTORE(AdminActionKind.USER_RESTORED, false);
+
+    private final AdminActionKind nameInTheHistory;
+
+    /** These two hurt the user most, so nobody may do them on an open laptop. */
+    private final boolean needsPassword;
+
+    AdminActionKind nameInTheHistory() {
+        return nameInTheHistory;
+    }
+
+    boolean needsPassword() {
+        return needsPassword;
+    }
+}

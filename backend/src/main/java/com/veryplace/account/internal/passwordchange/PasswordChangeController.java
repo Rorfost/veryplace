@@ -1,8 +1,8 @@
 package com.veryplace.account.internal.passwordchange;
 
+import com.veryplace.account.errors.WrongCurrentPasswordException;
 import com.veryplace.account.internal.shared.LeakedPasswordException;
 import com.veryplace.account.internal.shared.NoPasswordException;
-import com.veryplace.account.internal.shared.WrongCurrentPasswordException;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.LoginSessions;
 import com.veryplace.common.TooManyRequestsException;

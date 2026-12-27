@@ -3,6 +3,7 @@ package com.veryplace.account.internal;
 import com.veryplace.account.Account;
 import com.veryplace.account.AccountService;
 import com.veryplace.account.internal.persistence.AccountRepository;
+import com.veryplace.account.internal.persistence.BannedUsernameRepository;
 import com.veryplace.account.internal.persistence.UsernameEntity;
 import com.veryplace.account.internal.persistence.UsernameRepository;
 import com.veryplace.account.internal.username.ReservedUsernames;
@@ -18,11 +19,12 @@ class DefaultAccountService implements AccountService {
 
     private final AccountRepository accounts;
     private final UsernameRepository usernames;
+    private final BannedUsernameRepository banned;
 
     @Override
     @Transactional(readOnly = true)
     public Optional<Account> findById(UUID id) {
-        return accounts.findByIdAndDeletedAtIsNull(id)
+        return accounts.findUsableById(id)
                 .map(account ->
                         new Account(account.getId(), account.getEmail(), account.getName(), account.getCreatedAt()));
     }
@@ -48,6 +50,6 @@ class DefaultAccountService implements AccountService {
     @Override
     @Transactional(readOnly = true)
     public boolean isUsernameFree(String username) {
-        return !ReservedUsernames.contains(username) && !usernames.existsById(username);
+        return !ReservedUsernames.contains(username) && !usernames.existsById(username) && !banned.existsById(username);
     }
 }

@@ -1,6 +1,8 @@
 package com.veryplace.account.internal.passwordreset;
 
 import com.veryplace.account.SecurityEventKind;
+import com.veryplace.account.errors.UserChangedException;
+import com.veryplace.account.errors.UserNotFoundException;
 import com.veryplace.account.internal.deletion.AccountRestoreService;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
@@ -26,7 +28,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /** Lets a user who forgot the password choose a new one, with a link that we send by email. */
 @Service
 @RequiredArgsConstructor
-class PasswordResetService {
+public class PasswordResetService {
 
     // Shorter than the link to confirm an email, because this one opens the whole account.
     private static final Duration LINK_LIFETIME = Duration.ofHours(1);
@@ -61,15 +63,27 @@ class PasswordResetService {
         });
     }
 
-    @Transactional(readOnly = true)
-    boolean needsNewLink(UUID accountId) {
-        return accounts.findByIdAndDeletedAtIsNull(accountId).isPresent() && !hasNewLink(accountId);
+    /** The admin sends the link, for example because the user cannot find the way. The normal limits still count. */
+    @Transactional
+    public void sendLinkByUs(UUID accountId) {
+        AccountEntity account = accounts.findById(accountId).orElseThrow(UserNotFoundException::new);
+
+        if (!account.isUsable()) {
+            throw new UserChangedException();
+        }
+
+        events.publishEvent(new PasswordResetRequested(accountId));
     }
 
-    /** Creates a new link. Empty when the account is deleted, or got a link less than a minute ago. */
+    @Transactional(readOnly = true)
+    boolean needsNewLink(UUID accountId) {
+        return accounts.findUsableById(accountId).isPresent() && !hasNewLink(accountId);
+    }
+
+    /** Creates a new link. Empty when nobody can use the account, or when it got a link less than a minute ago. */
     @Transactional
     Optional<EmailLink> createLink(UUID accountId) {
-        Optional<AccountEntity> account = accounts.findAndLockById(accountId).filter(found -> !found.isDeleted());
+        Optional<AccountEntity> account = accounts.findAndLockById(accountId).filter(AccountEntity::isUsable);
 
         if (account.isEmpty() || hasNewLink(accountId)) {
             return Optional.empty();
@@ -97,7 +111,7 @@ class PasswordResetService {
     // All of this happens together or not at all. A new password with the old logins still open would not be safe.
     private void save(UUID accountId, byte[] tokenHash, String passwordHash) {
         AccountEntity account = accounts.findAndLockById(accountId)
-                .filter(found -> !found.isDeleted())
+                .filter(AccountEntity::isUsable)
                 .orElseThrow(InvalidResetLinkException::new);
 
         // Look again after the lock, because another request may have used or replaced the link.

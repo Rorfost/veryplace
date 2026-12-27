@@ -13,6 +13,8 @@ veryplace:
     team:
         # So a job never sends an email in the middle of a test.
         email: ""
+    support:
+        email: help@example.com
     storage:
         imagekit:
             private-key: ""

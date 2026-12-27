@@ -212,6 +212,10 @@ After a warning:
 
 To give each user a limit, set `MAX_FILE_STORAGE_PER_USER`, such as `1GB`. Nobody loses a file. People who have more already can only not upload more.
 
+## Tell Users Where to Write
+
+When the admin blocks an account, the user cannot log in and cannot send feedback. Set `SUPPORT_EMAIL` to a public email address of the team before real users come. Then the message about the block says where to write. Without it, the app works, but the user does not know whom to ask.
+
 ## Become the Admin
 
 The admin area at `/admin` is only for one account, and it is off without these two settings.

@@ -14,7 +14,9 @@ public interface AccountPhotoRepository extends JpaRepository<AccountPhotoEntity
     @Query("""
             SELECT p FROM AccountPhotoEntity p
             WHERE p.id = :id
-                AND p.id = (SELECT a.photoId FROM AccountEntity a WHERE a.id = :accountId AND a.deletedAt IS NULL)
+                AND p.id = (
+                    SELECT a.photoId FROM AccountEntity a
+                    WHERE a.id = :accountId AND a.deletedAt IS NULL AND a.blockedAt IS NULL)
             """)
     Optional<AccountPhotoEntity> findByIdAndAccountId(UUID id, UUID accountId);
 

@@ -312,6 +312,23 @@ class GoogleLoginTests {
         await().untilAsserted(() -> assertThat(emails.sentTo(email)).hasSize(1));
     }
 
+    /** Also when the user has deleted the account, because Google must not send the link to restore it. */
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void refusesABlockedAccount(boolean isDeleted) throws Exception {
+        logIn(user());
+        jdbc.sql("UPDATE accounts SET blocked_at = now(), block_reason = 'SPAM' WHERE email = ?")
+                .param(email)
+                .update();
+        if (isDeleted) {
+            delete(email);
+        }
+
+        assertRefused(logIn(user()), "ACCOUNT_BLOCKED");
+
+        assertThat(emails.sentTo(email)).isEmpty();
+    }
+
     @Test
     void refusesASecondGoogleAccountWithTheSameEmail() throws Exception {
         logIn(user());

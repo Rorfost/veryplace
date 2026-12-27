@@ -52,15 +52,23 @@ class UserService {
         return addNumbers(users.findAll(accountIds));
     }
 
-    UserDetailsResponse find(UUID accountId, HttpServletRequest request) {
+    /** @param adminId who looks at it. Nobody can use the actions for the own account */
+    UserDetailsResponse find(UUID adminId, UUID accountId, HttpServletRequest request) {
         UserDetails account = users.find(accountId);
 
         List<UserDeviceResponse> devices = sessions.findAll(accountId, request).stream()
                 .map(UserDeviceResponse::from)
                 .toList();
 
+        List<UserAction> possibleActions =
+                accountId.equals(adminId) ? List.of() : PossibleActions.find(account, !devices.isEmpty());
+
         return new UserDetailsResponse(
-                account, devices, sharing.countOf(accountId, Instant.now().minus(NEW)), files.countOf(accountId));
+                account,
+                devices,
+                sharing.countOf(accountId, Instant.now().minus(NEW)),
+                files.countOf(accountId),
+                possibleActions);
     }
 
     /** Asks each module only one time for all users of the list. */

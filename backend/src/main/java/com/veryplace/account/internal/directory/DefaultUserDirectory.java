@@ -85,11 +85,14 @@ class DefaultUserDirectory implements UserDirectory {
                 usernames.findOld(accountId).stream()
                         .map(UsernameEntity::getUsername)
                         .toList(),
+                account.getEmailVerifiedAt() != null,
                 account.getPasswordHash() != null,
                 account.getGoogleId() != null,
                 events.findLastLogin(accountId).orElse(null),
                 account.getDeletedAt(),
-                account.isDeleted() ? account.getRestorableUntil() : null);
+                account.isDeleted() ? account.getRestorableUntil() : null,
+                account.getBlockedAt(),
+                account.getBlockReason());
     }
 
     @Override

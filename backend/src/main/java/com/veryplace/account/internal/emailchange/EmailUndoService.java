@@ -104,8 +104,9 @@ class EmailUndoService {
         sessions.endAll(accountId);
         history.record(accountId, SecurityEventKind.EMAIL_CHANGE_UNDONE);
 
-        // The other person may also have deleted the account. Our email about that went to the wrong address.
-        if (account.isDeleted()) {
+        // The other person may also have deleted the account. Our email about that went to the wrong address. A blocked
+        // account stays deleted, but its owner can write to us with the old address now.
+        if (account.canBeRestored()) {
             restores.restore(account);
         }
 

@@ -1,6 +1,7 @@
 package com.veryplace.account.internal.login;
 
 import com.veryplace.account.SecurityEventKind;
+import com.veryplace.account.internal.block.AccountBlockedException;
 import com.veryplace.account.internal.shared.SecurityHistory;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.ClientAddress;
@@ -51,6 +52,7 @@ class LoginController {
     @ApiErrors({
         WrongLoginException.class,
         EmailNotConfirmedException.class,
+        AccountBlockedException.class,
         AccountCanBeRestoredException.class,
         TooManyRequestsException.class
     })

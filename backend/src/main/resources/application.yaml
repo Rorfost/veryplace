@@ -156,6 +156,10 @@ veryplace:
         # Gets an email about new reports and feedback, and before a plan is used up. Empty means no emails.
         email: ${TEAM_EMAIL:}
 
+    support:
+        # Users see this address, for example when their account is blocked. Empty means that the texts do not mention it.
+        email: ${SUPPORT_EMAIL:}
+
     admin:
         # Who the admin is. The admin area is off while one of them is empty.
         email: ${ADMIN_EMAIL:}

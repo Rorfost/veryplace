@@ -89,7 +89,7 @@ function MessageFacts({
             <Fact name="Sent">{toDayAndTime(message.sentAt, now)}</Fact>
             <Fact name="From">
                 {sender
-                    ? (sender.username ?? "A user without a username")
+                    ? (sender.username ?? sender.name)
                     : "A deleted account"}
             </Fact>
 

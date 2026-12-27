@@ -97,15 +97,22 @@ class UserControllerTests {
         UUID waiting = insertUser(word);
         UUID deleted = insertUser(word);
         UUID deletedBeforeConfirming = insertUser(word);
+        UUID blocked = insertUser(word);
+        UUID blockedAndDeleted = insertUser(word);
         change(waiting, "email_verified_at = NULL");
         change(deleted, "deleted_at = now()");
         change(deletedBeforeConfirming, "email_verified_at = NULL, deleted_at = now()");
+        change(blocked, "blocked_at = now(), block_reason = 'SPAM'");
+        change(blockedAndDeleted, "blocked_at = now(), block_reason = 'SPAM', deleted_at = now()");
 
         assertFound("?status=ACTIVE&search=" + word, active);
         assertFound("?status=WAITING&search=" + word, waiting);
-        assertFound("?status=DELETED&search=" + word, deletedBeforeConfirming, deleted);
+        assertFound("?status=BLOCKED&search=" + word, blocked);
+        assertFound("?status=DELETED&search=" + word, blockedAndDeleted, deletedBeforeConfirming, deleted);
         list("?search=" + word)
-                .andExpect(jsonPath("$.items[*].user.status", contains("DELETED", "DELETED", "WAITING", "ACTIVE")));
+                .andExpect(jsonPath(
+                        "$.items[*].user.status",
+                        contains("DELETED", "BLOCKED", "DELETED", "DELETED", "WAITING", "ACTIVE")));
     }
 
     @Test

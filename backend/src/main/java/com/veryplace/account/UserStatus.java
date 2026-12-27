@@ -7,6 +7,9 @@ public enum UserStatus {
     /** Somebody signed up, but did not confirm the email yet. */
     WAITING,
 
-    /** The account stays for some time, so its owner can restore it. */
+    /** VeryPlace stopped the account. Nobody can log in to it, and its shared links stop. */
+    BLOCKED,
+
+    /** Can be blocked too. The account stays for some time, so its owner can restore it. */
     DELETED
 }

@@ -982,6 +982,74 @@
                 "summary": "Open the admin area"
             }
         },
+        "/api/v1/admin/actions": {
+            "get": {
+                "description": "Who, what, when and why. The newest is first. An entry stays for one year.",
+                "operationId": "listActions",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "group",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "CHANGES",
+                                "VIEWS"
+                            ]
+                        }
+                    },
+                    {
+                        "description": "Only what was about this user. Leave it out for all.",
+                        "in": "query",
+                        "name": "userId",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminActionsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ADMIN_LOCKED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "List what the admin did"
+            }
+        },
         "/api/v1/admin/feedback": {
             "get": {
                 "description": "The newest message is first.",
@@ -1901,6 +1969,7 @@
                             "enum": [
                                 "ACTIVE",
                                 "WAITING",
+                                "BLOCKED",
                                 "DELETED"
                             ]
                         }
@@ -1960,7 +2029,7 @@
         },
         "/api/v1/admin/users/{userId}": {
             "get": {
-                "description": "The account, the devices and numbers. Never the content or the name of something private.",
+                "description": "The account, the devices and numbers. Never the content or the name of something private. The history remembers that the admin looked at this user.",
                 "operationId": "showUser",
                 "parameters": [
                     {
@@ -2024,6 +2093,164 @@
                     }
                 },
                 "summary": "Show one user"
+            }
+        },
+        "/api/v1/admin/users/{userId}/actions": {
+            "post": {
+                "description": "\"possibleActions\" of the user says what is possible now. Every action is saved in the history. The admin cannot change the own account here.",
+                "operationId": "changeUser",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "userId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateUserActionRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserDetailsResponse"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ACTION_INCOMPLETE",
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED",
+                                                        "WRONG_CURRENT_PASSWORD"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "ACTION_INCOMPLETE: Something is missing. Say why, and fill in every field.\nBAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nWRONG_CURRENT_PASSWORD: This is not your current password. Try again."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ADMIN_LOCKED",
+                                                        "FORBIDDEN"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "ADMIN_LOCKED: The admin area is locked. Open it again to continue.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this."
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "NOT_FOUND",
+                                                        "USER_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "NOT_FOUND: This address does not exist.\nUSER_NOT_FOUND: This user does not exist."
+                    },
+                    "409": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "OWN_ACCOUNT",
+                                                        "USER_CHANGED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OWN_ACCOUNT: This is your own account. Change it in your settings.\nUSER_CHANGED: This is not possible anymore, because the account changed. Look at it again."
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Change the account of a user"
             }
         },
         "/api/v1/admin/users/{userId}/report-cases": {
@@ -2395,6 +2622,7 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
+                                                        "ACCOUNT_BLOCKED",
                                                         "ACCOUNT_DELETED",
                                                         "EMAIL_NOT_CONFIRMED",
                                                         "FORBIDDEN"
@@ -2406,7 +2634,7 @@
                                 }
                             }
                         },
-                        "description": "ACCOUNT_DELETED: This account was deleted, but you can still restore it. Open the link that we sent to your email.\nEMAIL_NOT_CONFIRMED: Confirm your email first. Open the link that we sent you, or ask for a new one.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this."
+                        "description": "ACCOUNT_BLOCKED: The text says why.\nACCOUNT_DELETED: This account was deleted, but you can still restore it. Open the link that we sent to your email.\nEMAIL_NOT_CONFIRMED: Confirm your email first. Open the link that we sent you, or ask for a new one.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this."
                     },
                     "413": {
                         "$ref": "#/components/responses/REQUEST_TOO_LARGE"
@@ -6989,6 +7217,10 @@
             "AccountNumbers": {
                 "type": "object",
                 "properties": {
+                    "blocked": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
                     "deleted": {
                         "type": "integer",
                         "format": "int64"
@@ -7011,6 +7243,7 @@
                     }
                 },
                 "required": [
+                    "blocked",
                     "deleted",
                     "loggedIn",
                     "newUsers",
@@ -7081,6 +7314,121 @@
                 },
                 "required": [
                     "openUntil"
+                ]
+            },
+            "AdminActionResponse": {
+                "type": "object",
+                "properties": {
+                    "admin": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/User"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "USER_OPENED",
+                            "DEVICE_LOGGED_OUT",
+                            "ALL_DEVICES_LOGGED_OUT",
+                            "PASSWORD_RESET_SENT",
+                            "USER_BLOCKED",
+                            "USER_UNBLOCKED",
+                            "USERNAME_REMOVED",
+                            "USER_DELETED",
+                            "USER_RESTORED",
+                            "ITEM_TURNED_OFF",
+                            "ITEM_TURNED_ON",
+                            "REPORT_CLOSED"
+                        ]
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "SPAM",
+                            "PHISHING",
+                            "HARMFUL",
+                            "OTHER",
+                            null
+                        ]
+                    },
+                    "reportCaseId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "user": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/User"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "username": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "admin",
+                    "createdAt",
+                    "id",
+                    "kind",
+                    "note",
+                    "reason",
+                    "reportCaseId",
+                    "user",
+                    "username"
+                ]
+            },
+            "AdminActionsResponse": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminActionResponse"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "items",
+                    "nextCursor"
                 ]
             },
             "AnalyticsResponse": {
@@ -7411,6 +7759,57 @@
                     "content"
                 ]
             },
+            "CreateUserActionRequest": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": [
+                            "LOG_OUT_DEVICE",
+                            "LOG_OUT_EVERYWHERE",
+                            "SEND_PASSWORD_RESET",
+                            "REMOVE_USERNAME",
+                            "BLOCK",
+                            "UNBLOCK",
+                            "DELETE",
+                            "RESTORE"
+                        ]
+                    },
+                    "currentPassword": {
+                        "type": "string",
+                        "description": "The password of the admin. Only for BLOCK and DELETE.",
+                        "maxLength": 72
+                    },
+                    "deviceId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "Only for LOG_OUT_DEVICE."
+                    },
+                    "note": {
+                        "type": "string",
+                        "description": "Why, for the history. DELETE needs it, and BLOCK with OTHER. Users never see it.",
+                        "maxLength": 1000
+                    },
+                    "reason": {
+                        "type": "string",
+                        "description": "Only for BLOCK. The user reads it.",
+                        "enum": [
+                            "SPAM",
+                            "PHISHING",
+                            "HARMFUL",
+                            "OTHER"
+                        ]
+                    },
+                    "username": {
+                        "type": "string",
+                        "description": "Only for REMOVE_USERNAME: the current one or an old one.",
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "action"
+                ]
+            },
             "CurrentItem": {
                 "type": "object",
                 "properties": {
@@ -7639,7 +8038,7 @@
                     "sender": {
                         "anyOf": [
                             {
-                                "$ref": "#/components/schemas/Sender"
+                                "$ref": "#/components/schemas/User"
                             },
                             {
                                 "type": "null"
@@ -7973,6 +8372,7 @@
                     "PASSWORD_LOGIN_NEEDED",
                     "OTHER_GOOGLE_ACCOUNT",
                     "ACCOUNT_DELETED",
+                    "ACCOUNT_BLOCKED",
                     "TOO_MANY_REQUESTS"
                 ]
             },
@@ -8029,24 +8429,6 @@
                 "required": [
                     "id",
                     "key"
-                ]
-            },
-            "ItemOwner": {
-                "type": "object",
-                "properties": {
-                    "isDeleted": {
-                        "type": "boolean"
-                    },
-                    "username": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    }
-                },
-                "required": [
-                    "isDeleted",
-                    "username"
                 ]
             },
             "KeepGuestItemsRequest": {
@@ -8416,7 +8798,9 @@
                         "type": "string",
                         "description": "A fixed name. Check this, never the text.",
                         "enum": [
+                            "ACCOUNT_BLOCKED",
                             "ACCOUNT_DELETED",
+                            "ACTION_INCOMPLETE",
                             "ADMIN_LOCKED",
                             "BAD_REQUEST",
                             "BLOCK_REASON_NEEDED",
@@ -8459,6 +8843,7 @@
                             "NEW_ACCOUNT_LIMIT",
                             "NOT_FOUND",
                             "NO_PASSWORD",
+                            "OWN_ACCOUNT",
                             "PHOTOS_OFF",
                             "PHOTO_NOT_FOUND",
                             "PROGRAM_NOT_SHAREABLE",
@@ -8488,6 +8873,7 @@
                             "USERNAME_CHANGED_RECENTLY",
                             "USERNAME_NEEDED",
                             "USERNAME_TAKEN",
+                            "USER_CHANGED",
                             "USER_NOT_FOUND",
                             "VALIDATION_FAILED",
                             "WEB_PAGE_NOT_ALLOWED",
@@ -8653,7 +9039,7 @@
                     "owner": {
                         "anyOf": [
                             {
-                                "$ref": "#/components/schemas/ItemOwner"
+                                "$ref": "#/components/schemas/User"
                             },
                             {
                                 "type": "null"
@@ -8921,6 +9307,13 @@
                             "USERNAME_CHANGED",
                             "ACCOUNT_DELETED",
                             "ACCOUNT_RESTORED",
+                            "DEVICE_LOGGED_OUT_BY_US",
+                            "ALL_DEVICES_LOGGED_OUT_BY_US",
+                            "ACCOUNT_BLOCKED",
+                            "ACCOUNT_UNBLOCKED",
+                            "USERNAME_REMOVED",
+                            "ACCOUNT_DELETED_BY_US",
+                            "ACCOUNT_RESTORED_BY_US",
                             "ADMIN_AREA_OPENED"
                         ]
                     },
@@ -8960,24 +9353,6 @@
                 "required": [
                     "items",
                     "nextCursor"
-                ]
-            },
-            "Sender": {
-                "type": "object",
-                "properties": {
-                    "email": {
-                        "type": "string"
-                    },
-                    "username": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    }
-                },
-                "required": [
-                    "email",
-                    "username"
                 ]
             },
             "SessionResponse": {
@@ -9669,6 +10044,7 @@
                         "enum": [
                             "ACTIVE",
                             "WAITING",
+                            "BLOCKED",
                             "DELETED"
                         ]
                     },
@@ -9691,6 +10067,26 @@
             "UserDetails": {
                 "type": "object",
                 "properties": {
+                    "blockReason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "SPAM",
+                            "PHISHING",
+                            "HARMFUL",
+                            "OTHER",
+                            null
+                        ]
+                    },
+                    "blockedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
                     "deletedAt": {
                         "type": [
                             "string",
@@ -9702,6 +10098,9 @@
                         "type": "boolean"
                     },
                     "hasPassword": {
+                        "type": "boolean"
+                    },
+                    "isEmailConfirmed": {
                         "type": "boolean"
                     },
                     "lastLoginAt": {
@@ -9729,9 +10128,12 @@
                     }
                 },
                 "required": [
+                    "blockReason",
+                    "blockedAt",
                     "deletedAt",
                     "hasGoogleLogin",
                     "hasPassword",
+                    "isEmailConfirmed",
                     "lastLoginAt",
                     "oldUsernames",
                     "restorableUntil",
@@ -9753,6 +10155,22 @@
                     "files": {
                         "$ref": "#/components/schemas/UserFileNumbers"
                     },
+                    "possibleActions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "LOG_OUT_DEVICE",
+                                "LOG_OUT_EVERYWHERE",
+                                "SEND_PASSWORD_RESET",
+                                "REMOVE_USERNAME",
+                                "BLOCK",
+                                "UNBLOCK",
+                                "DELETE",
+                                "RESTORE"
+                            ]
+                        }
+                    },
                     "sharing": {
                         "$ref": "#/components/schemas/UserSharingNumbers"
                     }
@@ -9761,6 +10179,7 @@
                     "account",
                     "devices",
                     "files",
+                    "possibleActions",
                     "sharing"
                 ]
             },

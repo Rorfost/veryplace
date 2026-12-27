@@ -1,0 +1,38 @@
+package com.veryplace.admin.internal.history;
+
+import com.veryplace.account.AccountBlockReason;
+import java.util.UUID;
+
+/**
+ * Something that the admin just did.
+ *
+ * @param accountId whom it was about. {@code null} when somebody without an account shared a reported item
+ * @param reason {@code null} when the admin did not stop anything
+ * @param note {@code null} when the admin wrote nothing
+ * @param username only for a username that the admin took away
+ * @param reportCaseId only for a decision about a report
+ */
+public record AdminAction(
+        UUID adminId,
+        AdminActionKind kind,
+        UUID accountId,
+        AccountBlockReason reason,
+        String note,
+        String username,
+        UUID reportCaseId) {
+
+    public static AdminAction aboutUser(
+            UUID adminId,
+            AdminActionKind kind,
+            UUID accountId,
+            AccountBlockReason reason,
+            String note,
+            String username) {
+        return new AdminAction(adminId, kind, accountId, reason, note, username, null);
+    }
+
+    public static AdminAction aboutReport(
+            UUID adminId, AdminActionKind kind, UUID ownerId, AccountBlockReason reason, UUID reportCaseId) {
+        return new AdminAction(adminId, kind, ownerId, reason, null, null, reportCaseId);
+    }
+}
