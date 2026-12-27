@@ -3,6 +3,9 @@ package com.veryplace.feedback.internal.screenshots;
 import com.veryplace.common.Pictures;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
+import com.veryplace.feedback.errors.FeedbackNotFoundException;
+import com.veryplace.feedback.errors.ScreenshotNotFoundException;
+import com.veryplace.feedback.errors.ScreenshotsOffException;
 import com.veryplace.feedback.internal.persistence.FeedbackRepository;
 import com.veryplace.feedback.internal.persistence.ScreenshotEntity;
 import com.veryplace.feedback.internal.persistence.ScreenshotRepository;
@@ -13,6 +16,7 @@ import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ByteArrayResource;
@@ -23,7 +27,7 @@ import org.springframework.transaction.support.TransactionOperations;
 /** The picture that a user can add to a message. {@link ScreenshotCleanup} deletes it later. */
 @Service
 @RequiredArgsConstructor
-class ScreenshotService implements StorageUsage {
+public class ScreenshotService implements StorageUsage {
 
     /** More than messages, because a picture can fail. */
     private static final RateLimit PER_HOUR = new RateLimit("feedback-screenshot", 10, Duration.ofHours(1));
@@ -64,6 +68,22 @@ class ScreenshotService implements StorageUsage {
 
         transactions.executeWithoutResult(
                 _ -> feedback.findById(feedbackId).ifPresent(message -> message.changeScreenshot(screenshot.getId())));
+    }
+
+    /**
+     * Only the admin may see a picture, so check that first. Always close the picture.
+     *
+     * @param screenshotId {@code null} when the message has none
+     */
+    public InputStream open(UUID screenshotId) {
+        if (!storage.isOn()) {
+            throw new ScreenshotsOffException();
+        }
+
+        return Optional.ofNullable(screenshotId)
+                .flatMap(screenshots::findById)
+                .map(screenshot -> storage.open(screenshot.getStorageKey()))
+                .orElseThrow(ScreenshotNotFoundException::new);
     }
 
     /** Also counts screenshots that wait for {@link ScreenshotCleanup}. */

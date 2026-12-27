@@ -85,8 +85,9 @@ This file lists our important choices, in short form.
 | 71 | The admin panel is a part of our website | Accepted |
 | 72 | What users can send us, and how long we keep it | Accepted |
 | 73 | How people report something that others share | Accepted |
+| 74 | How the admin decides about reports | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decision 73 was made on 2026-12-27.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 and 74 were made on 2026-12-27.
 
 ## Accepted
 
@@ -786,7 +787,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Two ways to the form:** A normal short link opens the website at once, so we cannot show a button there. The page `/report` asks for the link. Our own pages for visitors have a button, and the form opens above the page.
 - **A report never stops a link by itself:** Otherwise a few people could stop every link that they do not like. The admin looks at it and decides.
 - **We save proof:** A short link can go to another website tomorrow. So we save where it goes at the moment of the report.
-- **We do not save who sent it:** No network address and no account, so nobody has to be afraid to report something. The owner never learns about a report.
+- **We do not save who sent it:** No network address and no account, so nobody has to be afraid to report something. The owner never learns who it was.
 - **The email is optional:** It is only for an answer from us. We do not check if it belongs to this person.
 - **The key of a secret stays with the person:** It comes after `#` in the link, and we take that part away. So the admin can block a secret after a report, but never read it.
 - **When we already blocked the item**, we say so and save nothing. One more report would only be more work.
@@ -794,12 +795,23 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **We keep a report for one year:** Then we can still see if the same person shares bad things again. It stays when the owner deletes the item.
 - **Other options:** Reports only with an account (most visitors have none). Stop a link after a number of reports (easy to misuse). Save the network address against misuse (the limits already need only a short time, and it is private data). An email address in place of a form (the link or the reason is often missing).
 
+### 74. How the admin decides about reports
+
+- **What:** All reports about one shared item are one case. A case is New, In progress or Resolved. The admin turns the item off because of spam, phishing or harm, or says that nothing is wrong.
+- **One case for one item:** When 30 people report the same link, the admin reads and decides one time.
+- **A new report opens a case again:** The link can go to another website now. The admin sees the earlier decisions next to it.
+- **The admin sees only what every visitor can see:** The link, who shared it and where a short link goes. For a text or a file, the admin opens the public link like everybody else. When it has a password, or when it is a secret, the admin decides from the reports. This keeps our promise that the admin never sees private content (No. 71).
+- **No password again to turn something off:** The admin area is already locked, and the admin can undo it.
+- **We save every decision from the first day:** What it was, when, why and which admin. It goes away with the case, one year after the last report.
+- **A person counts more than the automatic check (No. 57):** The check removes its own block when Google does not warn anymore. When the admin turned the link off, it stays off.
+- **Other options:** One decision for each report (the same work many times). Showing the content in the panel (easier to decide, but the admin would read private things). Deleting the item in place of turning it off (nobody could undo a mistake).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 74. Short title
+### 75. Short title
 
 - **What:**
 - **Why:**

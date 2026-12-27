@@ -256,6 +256,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List what users told us
+         * @description The newest message is first.
+         */
+        get: operations["listFeedback"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/feedback/{feedbackId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show one message
+         * @description Together with the user who sent it.
+         */
+        get: operations["showFeedback"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change how far the admin is with a message */
+        patch: operations["changeFeedback"];
+        trace?: never;
+    };
+    "/api/v1/admin/feedback/{feedbackId}/screenshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the picture of a message
+         * @description A JPEG. It goes away after 90 days.
+         */
+        get: operations["showScreenshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/overview": {
         parameters: {
             query?: never;
@@ -268,6 +329,90 @@ export interface paths {
          * @description New users, new items and new opens are from the last 7 days.
          */
         get: operations["showOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/report-cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List what people reported
+         * @description All reports about one shared item are one case. The case with the newest report is first.
+         */
+        get: operations["listReportCases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/report-cases/{caseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show one reported item
+         * @description How it was when people reported it, how it is now, and what the admin can decide. Never the content of a text, a secret or a file.
+         */
+        get: operations["showReportCase"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Say if the admin works on it
+         * @description Only before a decision. A decision resolves the case, and a new report opens it again.
+         */
+        patch: operations["changeReportCase"];
+        trace?: never;
+    };
+    "/api/v1/admin/report-cases/{caseId}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide about a reported item
+         * @description TURNED_OFF needs a reason, and stops the item for everybody at once. TURNED_ON undoes it. "possibleDecisions" of the case says what is possible now.
+         */
+        post: operations["decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/report-cases/{caseId}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the reports about one item
+         * @description The newest is first.
+         */
+        get: operations["listReports"];
         put?: never;
         post?: never;
         delete?: never;
@@ -507,7 +652,7 @@ export interface paths {
         put?: never;
         /**
          * Report something that people share
-         * @description Needs no login. For a link, a text, a secret or a file that is spam or harmful. We do not save who sent the report, only the email if there is one, and the owner never learns about it. OTHER needs details. One network can send 20 reports in one hour and 50 in one day. Everything goes away after one year.
+         * @description Needs no login. For a link, a text, a secret or a file that is spam or harmful. We do not save who sent the report, only the email if there is one, and the owner never learns who it was. OTHER needs details. One network can send 20 reports in one hour and 50 in one day. Everything goes away after one year.
          */
         post: operations["sendReport"];
         delete?: never;
@@ -1294,6 +1439,32 @@ export interface components {
         ConfirmEmailChangeRequest: {
             token: string;
         };
+        ContentReport: {
+            details: string | null;
+            email: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @example /s/raj/my-trip */
+            link: string;
+            /** @enum {string} */
+            reason: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER";
+            /** Format: date-time */
+            sentAt: string;
+        };
+        ContentReportPage: {
+            items: components["schemas"]["ContentReport"][];
+            /** Format: uuid */
+            nextCursor: string | null;
+        };
+        CreateDecisionRequest: {
+            /** @enum {string} */
+            decision: "TURNED_OFF" | "NOTHING_WRONG" | "TURNED_ON" | "ITEM_GONE";
+            /**
+             * @description Only for TURNED_OFF: SPAM, PHISHING or HARMFUL.
+             * @enum {string}
+             */
+            reason?: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE";
+        };
         CreateGuestLinkRequest: {
             name?: string;
             targetUrl: string;
@@ -1343,6 +1514,16 @@ export interface components {
             password?: string;
             title?: string;
         };
+        CurrentItem: {
+            /** @enum {string|null} */
+            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
+            hasPassword: boolean;
+            /** @example /s/k7m2xq9r */
+            path: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "TURNED_OFF" | "EXPIRED" | "USED_UP" | "BLOCKED";
+            website: string | null;
+        };
         DayOpensResponse: {
             /** Format: date */
             date: string;
@@ -1369,6 +1550,47 @@ export interface components {
             newEmail: string | null;
             /** Format: date-time */
             nextChangeAt: string | null;
+        };
+        FeedbackMessage: {
+            /** @example Chrome */
+            browser: string | null;
+            hasScreenshot: boolean;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "PROBLEM" | "IDEA" | "OTHER";
+            message: string;
+            /** @example /links */
+            page: string | null;
+            /** Format: date-time */
+            sentAt: string;
+            /** @enum {string} */
+            status: "NEW" | "IN_PROGRESS" | "RESOLVED";
+            /** @example Windows */
+            system: string | null;
+            /** Format: int32 */
+            windowHeight: number | null;
+            /** Format: int32 */
+            windowWidth: number | null;
+        };
+        FeedbackMessageDetails: {
+            message: components["schemas"]["FeedbackMessage"];
+            sender: components["schemas"]["Sender"] | null;
+        };
+        FeedbackMessagePage: {
+            items: components["schemas"]["FeedbackMessage"][];
+            /** Format: uuid */
+            nextCursor: string | null;
+        };
+        FeedbackNumbers: {
+            /** Format: int64 */
+            casesInProgress: number;
+            /** Format: int64 */
+            messagesInProgress: number;
+            /** Format: int64 */
+            newCases: number;
+            /** Format: int64 */
+            newMessages: number;
         };
         FeedbackRequest: {
             /** @enum {string} */
@@ -1473,6 +1695,10 @@ export interface components {
             id: string;
             key: string;
         };
+        ItemOwner: {
+            isDeleted: boolean;
+            username: string | null;
+        };
         KeepGuestItemsRequest: {
             items: components["schemas"]["Item"][];
         };
@@ -1544,9 +1770,18 @@ export interface components {
         };
         OverviewResponse: {
             accounts: components["schemas"]["AccountNumbers"];
+            feedback: components["schemas"]["FeedbackNumbers"];
             files: components["schemas"]["FileNumbers"];
             logsAddress: string | null;
             sharing: components["schemas"]["SharingNumbers"];
+        };
+        PastDecision: {
+            /** Format: date-time */
+            decidedAt: string;
+            /** @enum {string} */
+            decision: "TURNED_OFF" | "NOTHING_WRONG" | "TURNED_ON" | "ITEM_GONE";
+            /** @enum {string|null} */
+            reason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
         };
         PhotoResponse: {
             url: string;
@@ -1556,7 +1791,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_DELETED" | "ADMIN_LOCKED" | "BAD_REQUEST" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
+            code: "ACCOUNT_DELETED" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -1576,8 +1811,40 @@ export interface components {
             status: number;
             title: string;
         };
+        ReasonCount: {
+            /** @enum {string} */
+            reason: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER";
+            /** Format: int64 */
+            reports: number;
+        };
         RenameFileRequest: {
             name: string;
+        };
+        ReportCase: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "LINK" | "TEXT" | "SECRET" | "FILE";
+            /** Format: date-time */
+            lastReportAt: string;
+            /** @example /s/raj/my-trip */
+            link: string;
+            reasons: components["schemas"]["ReasonCount"][];
+            /** @enum {string} */
+            status: "NEW" | "IN_PROGRESS" | "RESOLVED";
+        };
+        ReportCaseDetails: {
+            decisions: components["schemas"]["PastDecision"][];
+            item: components["schemas"]["CurrentItem"] | null;
+            owner: components["schemas"]["ItemOwner"] | null;
+            possibleDecisions: ("TURNED_OFF" | "NOTHING_WRONG" | "TURNED_ON" | "ITEM_GONE")[];
+            reportCase: components["schemas"]["ReportCase"];
+            reportedWebsites: string[];
+        };
+        ReportCasePage: {
+            items: components["schemas"]["ReportCase"][];
+            /** Format: uuid */
+            nextCursor: string | null;
         };
         ReportRequest: {
             details?: string;
@@ -1647,6 +1914,10 @@ export interface components {
             items: components["schemas"]["SecurityEventResponse"][];
             /** Format: uuid */
             nextCursor: string | null;
+        };
+        Sender: {
+            email: string;
+            username: string | null;
         };
         SessionResponse: {
             /** @example Chrome */
@@ -1781,6 +2052,10 @@ export interface components {
         UpdateAccountRequest: {
             name: string;
         };
+        UpdateFeedbackRequest: {
+            /** @enum {string} */
+            status: "NEW" | "IN_PROGRESS" | "RESOLVED";
+        };
         UpdateFileShareRequest: {
             /** Format: date-time */
             expiresAt?: string | null;
@@ -1799,6 +2074,9 @@ export interface components {
             password?: string | null;
             targetUrl?: string;
             turnedOff?: boolean;
+        };
+        UpdateReportCaseRequest: {
+            inProgress: boolean;
         };
         UpdateSettingsRequest: {
             /** @enum {string} */
@@ -2020,6 +2298,18 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "PHOTO_NOT_FOUND";
+                };
+            };
+        };
+        /** @description REPORT_CASE_CHANGED: Something changed in the meantime. Look at the report again. */
+        REPORT_CASE_CHANGED: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "REPORT_CASE_CHANGED";
                 };
             };
         };
@@ -2805,6 +3095,208 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    listFeedback: {
+        parameters: {
+            query: {
+                status: "NEW" | "IN_PROGRESS" | "RESOLVED";
+                /** @description Leave it out for all kinds. */
+                kind?: "PROBLEM" | "IDEA" | "OTHER";
+                /** @description The "nextCursor" of the page before. Leave it out for the first page. */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackMessagePage"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["ADMIN_LOCKED"];
+            404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                feedbackId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackMessageDetails"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["ADMIN_LOCKED"];
+            /**
+             * @description FEEDBACK_NOT_FOUND: This message does not exist, or it is too old.
+             *     NOT_FOUND: This address does not exist.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FEEDBACK_NOT_FOUND" | "NOT_FOUND";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                feedbackId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFeedbackRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackMessageDetails"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADMIN_LOCKED: The admin area is locked. Open it again to continue.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADMIN_LOCKED" | "FORBIDDEN";
+                    };
+                };
+            };
+            /**
+             * @description FEEDBACK_NOT_FOUND: This message does not exist, or it is too old.
+             *     NOT_FOUND: This address does not exist.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FEEDBACK_NOT_FOUND" | "NOT_FOUND";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showScreenshot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                feedbackId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADMIN_LOCKED: The admin area is locked. Open it again to continue.
+             *     SCREENSHOTS_OFF: We cannot take pictures right now.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADMIN_LOCKED" | "SCREENSHOTS_OFF";
+                    };
+                };
+            };
+            /**
+             * @description FEEDBACK_NOT_FOUND: This message does not exist, or it is too old.
+             *     NOT_FOUND: This address does not exist.
+             *     SCREENSHOT_NOT_FOUND: This message has no picture.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FEEDBACK_NOT_FOUND" | "NOT_FOUND" | "SCREENSHOT_NOT_FOUND";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     showOverview: {
         parameters: {
             query?: never;
@@ -2826,6 +3318,271 @@ export interface operations {
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["ADMIN_LOCKED"];
             404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    listReportCases: {
+        parameters: {
+            query: {
+                status: "NEW" | "IN_PROGRESS" | "RESOLVED";
+                /** @description The "nextCursor" of the page before. Leave it out for the first page. */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCasePage"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["ADMIN_LOCKED"];
+            404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showReportCase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCaseDetails"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["ADMIN_LOCKED"];
+            /**
+             * @description NOT_FOUND: This address does not exist.
+             *     REPORT_CASE_NOT_FOUND: This report does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOT_FOUND" | "REPORT_CASE_NOT_FOUND";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeReportCase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateReportCaseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCaseDetails"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADMIN_LOCKED: The admin area is locked. Open it again to continue.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADMIN_LOCKED" | "FORBIDDEN";
+                    };
+                };
+            };
+            /**
+             * @description NOT_FOUND: This address does not exist.
+             *     REPORT_CASE_NOT_FOUND: This report does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOT_FOUND" | "REPORT_CASE_NOT_FOUND";
+                    };
+                };
+            };
+            409: components["responses"]["REPORT_CASE_CHANGED"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCaseDetails"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     BLOCK_REASON_NEEDED: Choose why this breaks our rules: spam, phishing or harmful.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADMIN_LOCKED: The admin area is locked. Open it again to continue.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADMIN_LOCKED" | "FORBIDDEN";
+                    };
+                };
+            };
+            /**
+             * @description NOT_FOUND: This address does not exist.
+             *     REPORT_CASE_NOT_FOUND: This report does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOT_FOUND" | "REPORT_CASE_NOT_FOUND";
+                    };
+                };
+            };
+            409: components["responses"]["REPORT_CASE_CHANGED"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    listReports: {
+        parameters: {
+            query?: {
+                /** @description The "nextCursor" of the page before. Leave it out for the first page. */
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentReportPage"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["ADMIN_LOCKED"];
+            /**
+             * @description NOT_FOUND: This address does not exist.
+             *     REPORT_CASE_NOT_FOUND: This report does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOT_FOUND" | "REPORT_CASE_NOT_FOUND";
+                    };
+                };
+            };
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };

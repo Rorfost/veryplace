@@ -2,7 +2,7 @@ package com.veryplace.feedback.internal.reports;
 
 import com.veryplace.common.UserInput;
 import com.veryplace.common.ValidEmail;
-import com.veryplace.feedback.internal.persistence.ReportReason;
+import com.veryplace.feedback.ReportReason;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

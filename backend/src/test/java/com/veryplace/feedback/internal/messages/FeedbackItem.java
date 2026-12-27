@@ -1,7 +1,7 @@
 package com.veryplace.feedback.internal.messages;
 
 import com.veryplace.common.Browser;
-import com.veryplace.feedback.internal.persistence.FeedbackKind;
+import com.veryplace.feedback.FeedbackKind;
 import com.veryplace.ownership.PrivateItem;
 import java.util.Optional;
 import java.util.UUID;

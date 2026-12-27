@@ -1,4 +1,4 @@
-package com.veryplace.feedback.internal.persistence;
+package com.veryplace.feedback;
 
 /** Why somebody reports a shared item. The admin decides later if this is true. */
 public enum ReportReason {

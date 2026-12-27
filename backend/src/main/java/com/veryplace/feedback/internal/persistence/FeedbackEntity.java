@@ -1,6 +1,8 @@
 package com.veryplace.feedback.internal.persistence;
 
 import com.veryplace.common.Browser;
+import com.veryplace.feedback.FeedbackKind;
+import com.veryplace.feedback.WorkStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -12,10 +14,16 @@ import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.UuidGenerator;
 
-/** One message from a user to us. */
+/**
+ * One message from a user to us.
+ *
+ * <p>Saves only the columns that changed. Without this, a new status could remove a picture that arrived a moment before.
+ */
 @Entity
+@DynamicUpdate
 @Table(name = "feedback")
 @Getter
 // Only for Hibernate.
@@ -50,6 +58,10 @@ public class FeedbackEntity {
     /** Empty when there is none, or when it was too old. */
     private UUID screenshotId;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private WorkStatus status;
+
     @Column(nullable = false)
     private Instant createdAt;
 
@@ -57,6 +69,7 @@ public class FeedbackEntity {
         this.accountId = accountId;
         this.kind = kind;
         this.message = message;
+        this.status = WorkStatus.NEW;
         this.createdAt = Instant.now();
     }
 
@@ -72,5 +85,9 @@ public class FeedbackEntity {
     /** A new one takes the place of the one before. */
     public void changeScreenshot(UUID screenshotId) {
         this.screenshotId = screenshotId;
+    }
+
+    public void changeStatus(WorkStatus newStatus) {
+        status = newStatus;
     }
 }

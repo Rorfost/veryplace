@@ -151,6 +151,25 @@ class OverviewControllerTests {
     }
 
     @Test
+    void countsWhatWaitsForTheAdmin() throws Exception {
+        insertCase("NEW");
+        insertCase("NEW");
+        insertCase("IN_PROGRESS");
+        insertCase("RESOLVED");
+        insertMessage("NEW");
+        insertMessage("IN_PROGRESS");
+        insertMessage("IN_PROGRESS");
+        insertMessage("RESOLVED");
+
+        DocumentContext after = readOverview();
+
+        assertGrown(after, "$.feedback.newCases", 2);
+        assertGrown(after, "$.feedback.casesInProgress", 1);
+        assertGrown(after, "$.feedback.newMessages", 1);
+        assertGrown(after, "$.feedback.messagesInProgress", 2);
+    }
+
+    @Test
     void showsWhereTheLogsAre() {
         assertThat(before.<String>read("$.logsAddress")).isEqualTo("https://logs.example.com");
     }
@@ -200,6 +219,20 @@ class OverviewControllerTests {
                         INSERT INTO open_counts (shared_item_id, starts_at, website, device, opens)
                         VALUES (?, now() - ?::interval, '', 'PHONE', ?)
                         """).params(itemId, age, opens).update();
+    }
+
+    private void insertCase(String status) {
+        jdbc.sql("""
+                        INSERT INTO report_cases (id, shared_item_id, item_kind, link, status, last_report_at)
+                        VALUES (uuidv7(), uuidv4(), 'LINK', '/s/abc', ?, now())
+                        """).param(status).update();
+    }
+
+    private void insertMessage(String status) {
+        jdbc.sql("""
+                        INSERT INTO feedback (id, account_id, kind, message, status, created_at)
+                        VALUES (uuidv7(), uuidv4(), 'IDEA', 'Hello', ?, now())
+                        """).param(status).update();
     }
 
     private void insertFile(int size, String state) {

@@ -1,6 +1,7 @@
 package com.veryplace.admin.internal.overview;
 
 import com.veryplace.account.AccountStatistics;
+import com.veryplace.feedback.FeedbackStatistics;
 import com.veryplace.files.FileStatistics;
 import com.veryplace.sharing.SharingStatistics;
 import io.swagger.v3.oas.annotations.Operation;
@@ -23,6 +24,7 @@ class OverviewController {
     private final AccountStatistics accounts;
     private final SharingStatistics sharing;
     private final FileStatistics files;
+    private final FeedbackStatistics feedback;
     private final LogsProperties logs;
 
     @Operation(
@@ -33,6 +35,7 @@ class OverviewController {
         Instant since = Instant.now().minus(NEW);
         String logsAddress = logs.logsAddress().isEmpty() ? null : logs.logsAddress();
 
-        return new OverviewResponse(accounts.count(since), sharing.count(since), files.count(), logsAddress);
+        return new OverviewResponse(
+                accounts.count(since), sharing.count(since), files.count(), feedback.count(), logsAddress);
     }
 }

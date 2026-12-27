@@ -127,14 +127,10 @@ class OwnershipTests {
         }
     }
 
-    /**
-     * Without the ID of the user, a method cannot know whose data it may show or change. The admin area is not about
-     * the data of one user. Its own check is in {@link #onlyTheAdminReachesTheAdminArea}.
-     */
+    /** Without the ID of the user, a method cannot know whose data it may show or change. */
     @Test
     void everyPrivateAddressAsksWhoIsLoggedIn() {
         var forgotten = privateAddresses()
-                .filter(address -> !isForAdmin(address))
                 .filter(address -> Stream.of(address.handler().getMethodParameters())
                         .noneMatch(parameter -> parameter.hasParameterAnnotation(AuthenticationPrincipal.class)
                                 && parameter.getParameterType().equals(UUID.class)));
@@ -195,8 +191,14 @@ class OwnershipTests {
         return problem;
     }
 
+    /**
+     * Each one is about the data of one user. The admin area is not, and its own check is in
+     * {@link #onlyTheAdminReachesTheAdminArea}.
+     */
     private Stream<ApiAddress> privateAddresses() {
-        return addresses.stream().filter(address -> !PUBLIC.contains(address.toString()));
+        return addresses.stream()
+                .filter(address -> !PUBLIC.contains(address.toString()))
+                .filter(address -> !isForAdmin(address));
     }
 
     private static MockHttpServletRequestBuilder requestTo(ApiAddress address) {

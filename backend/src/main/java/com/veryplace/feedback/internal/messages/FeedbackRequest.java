@@ -1,7 +1,7 @@
 package com.veryplace.feedback.internal.messages;
 
 import com.veryplace.common.UserInput;
-import com.veryplace.feedback.internal.persistence.FeedbackKind;
+import com.veryplace.feedback.FeedbackKind;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

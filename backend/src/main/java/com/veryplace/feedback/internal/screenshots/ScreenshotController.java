@@ -3,6 +3,8 @@ package com.veryplace.feedback.internal.screenshots;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.FileTooLargeException;
 import com.veryplace.common.TooManyRequestsException;
+import com.veryplace.feedback.errors.FeedbackNotFoundException;
+import com.veryplace.feedback.errors.ScreenshotsOffException;
 import io.swagger.v3.oas.annotations.Operation;
 import java.io.IOException;
 import java.util.UUID;

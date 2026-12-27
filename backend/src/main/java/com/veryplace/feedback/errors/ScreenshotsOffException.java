@@ -1,12 +1,12 @@
-package com.veryplace.feedback.internal.screenshots;
+package com.veryplace.feedback.errors;
 
 import com.veryplace.common.ApiException;
 import org.springframework.http.HttpStatus;
 
 /** No storage service is connected. */
-class ScreenshotsOffException extends ApiException {
+public class ScreenshotsOffException extends ApiException {
 
-    ScreenshotsOffException() {
+    public ScreenshotsOffException() {
         super(HttpStatus.FORBIDDEN, "SCREENSHOTS_OFF", "We cannot take pictures right now.");
     }
 }

@@ -49,7 +49,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `feedback`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `feedback` has messages from users to us, and reports about shared content. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area and the numbers for its start page. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `feedback`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `feedback` has messages from users to us, and reports about shared content. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page, and the addresses to work on reports and feedback. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -253,6 +253,18 @@ Four things are open to everyone who has a link, without a login. They are only 
 | `GET /api/v1/shared-files/{downloadKey}` | the file that this visitor just opened |
 | `POST /api/v1/content-reports` | tells us that something is spam or harmful. See [Reports About Shared Content](#reports-about-shared-content) |
 
+The addresses for the admin all start with `/api/v1/admin/`. See [The Admin Area](#the-admin-area) for their lock:
+
+| Address | What it is |
+|---|---|
+| `/api/v1/admin/access` | if the area is open. `POST` opens it and `DELETE` locks it |
+| `GET /api/v1/admin/overview` | the numbers of the whole app |
+| `/api/v1/admin/report-cases?status=NEW` and `/{caseId}` | shared items that people reported. `PATCH` says if the admin works on it. See [Deciding About Reports](#deciding-about-reports) |
+| `GET /api/v1/admin/report-cases/{caseId}/reports` | what each person wrote about that item |
+| `POST /api/v1/admin/report-cases/{caseId}/decisions` | turns the item off, turns it on again, or says that nothing is wrong |
+| `/api/v1/admin/feedback?status=NEW&kind=IDEA` and `/{feedbackId}` | the messages of users. `PATCH` changes the status |
+| `GET /api/v1/admin/feedback/{feedbackId}/screenshot` | the picture of a message |
+
 The rest is **Planned**:
 
 | Address | What it is |
@@ -302,13 +314,13 @@ One account is the admin (No. 70 in [DECISIONS.md](DECISIONS.md)). Everything fo
 
 - **The login remembers that the area is open.** It is saved in the session of this browser, so every logout locks the area too.
 - **`isAdmin` in `/accounts/me`** tells the website if it should show the link. It is not a protection.
-- **Each module counts its own data.** `AccountStatistics`, `SharingStatistics` and `FileStatistics` give the numbers for the start page, `GET /api/v1/admin/overview`. They are only totals, with nothing about one user (No. 71 in [DECISIONS.md](DECISIONS.md)).
+- **Each module counts its own data.** `AccountStatistics`, `SharingStatistics`, `FileStatistics` and `FeedbackStatistics` give the numbers for the start page, `GET /api/v1/admin/overview`. They are only totals, with nothing about one user (No. 71 in [DECISIONS.md](DECISIONS.md)).
 
 To add something for the admin, put its controller in `admin` with an address below `/api/v1/admin/`. The tests in `OwnershipTests` check the new address by themselves.
 
 ### Feedback
 
-Users tell us about a problem or an idea with `POST /api/v1/feedback` (No. 72 in [DECISIONS.md](DECISIONS.md)). The message is saved in the table `feedback`. The admin panel does not show it yet.
+Users tell us about a problem or an idea with `POST /api/v1/feedback` (No. 72 in [DECISIONS.md](DECISIONS.md)). The message is saved in the table `feedback`. How the admin works on it is in [Deciding About Reports](#deciding-about-reports).
 
 | What we save | Where it comes from |
 |---|---|
@@ -331,7 +343,7 @@ Users tell us about a problem or an idea with `POST /api/v1/feedback` (No. 72 in
 
 ### Reports About Shared Content
 
-Anyone can report a link, a text, a secret or a file with `POST /api/v1/content-reports`, also without an account (No. 73 in [DECISIONS.md](DECISIONS.md)). The report is saved in the table `content_reports`. The admin panel does not show it yet.
+Anyone can report a link, a text, a secret or a file with `POST /api/v1/content-reports`, also without an account (No. 73 in [DECISIONS.md](DECISIONS.md)). The report is saved in the table `content_reports`, and all reports about one item belong to one row in `report_cases`.
 
 | What we save | Where it comes from |
 |---|---|
@@ -343,13 +355,38 @@ Anyone can report a link, a text, a secret or a file with `POST /api/v1/content-
 | The website behind a short link | `sharing`. It is the proof, because the owner can change it later |
 
 - **A report never blocks anything.** Otherwise everybody could stop the links of other people. Only the admin decides.
-- **We do not save who sent it**, so no network address and no account. The owner never learns about a report.
+- **We do not save who sent it**, so no network address and no account. The owner never learns who it was.
 - **The key of a secret is never saved.** The server takes away what comes after `?` or `#`, and a rule in the database refuses it too.
 - **Closed items can be reported too**, because the owner may turn them on again. When VeryPlace already blocked the item, the answer is 410 `SHARED_ITEM_BLOCKED`, and we save nothing.
 - **Limits:** One network can send 20 reports in one hour and 50 in one day. A link that does not exist counts for the same limit as on the visitor pages, so nobody can use this address to guess links.
-- `ReportCleanup` deletes a report after one year.
+- `ReportCleanup` deletes a report after one year, and a case together with its last report.
 
 `feedback` finds the item with `ReportedItems`, a small public service of `sharing`. `sharing` does not know that reports exist, so there is no circle.
+
+### Deciding About Reports
+
+Everybody who reports the same item adds to the same case, so the admin decides only one time (No. 74 in [DECISIONS.md](DECISIONS.md)). `ReportCases` in `feedback` does the work, and the addresses are in `admin`.
+
+| Status of a case | When |
+|---|---|
+| `NEW` | after the first report, and again after a new report about something that was resolved |
+| `IN_PROGRESS` | the admin said so. A new report does not change it |
+| `RESOLVED` | after a decision |
+
+| Decision | What happens | Possible when |
+|---|---|---|
+| `TURNED_OFF` | `SharingService.block` stops the item for everybody at once. It needs a reason: `SPAM`, `PHISHING` or `HARMFUL` | the item is not blocked by a person |
+| `NOTHING_WRONG` | nothing changes for the item | the case is open, and the item is not blocked |
+| `TURNED_ON` | `SharingService.unblock` undoes it | a person blocked the item |
+| `ITEM_GONE` | nothing | the case is open, and the owner deleted the item |
+
+- **The backend decides what is possible.** `PossibleDecisions` holds the rules of this table, and every case tells the website its list. So a page that is too old cannot do something wrong. It gets 409 `REPORT_CASE_CHANGED`.
+- **The automatic check has its own block.** It removes the block again when the website is fine. So the admin cannot turn such a link on, but can turn it off with an own reason. Then it stays off.
+- **The admin sees no content.** An answer has the link, the owner, and the website of a short link. It never has a text, a secret or a file. When a link has a password, its website now is missing too, and only the one from the report is there.
+- **A report and a decision wait for each other.** Both lock the row in `report_cases`. So a report that arrives during the decision cannot open the case of a link that is already off.
+- **Every decision stays in `report_decisions`**, with the time, the reason and the admin. A new one is a new row.
+
+A message from a user has the same three statuses in `feedback.status`, and the admin can change them in every direction. `FeedbackMessages` gives the message, the sender and the picture.
 
 ### Background Jobs
 
@@ -692,7 +729,7 @@ The website passes uploads and downloads on to the backend, so Next.js has its o
 | Too many requests | Rate limits on login, sharing and public pages |
 | Secrets | Stored in settings outside the code, never in Git |
 
-Almost all of this works today. An admin who can block a link is still **Planned**. The rules that work today are mostly in `common/internal/security` and `application.yaml`:
+Almost all of this works today. The page for the admin who blocks a link is still **Planned**. The rules that work today are mostly in `common/internal/security` and `application.yaml`:
 
 | Topic | Rule |
 |---|---|
@@ -707,7 +744,7 @@ Almost all of this works today. An admin who can block a link is still **Planned
 | Too many requests | Each module sets its own limits with `RateLimiter`. The numbers are in PostgreSQL, so all copies of the backend share them |
 | Space and traffic for files | One user can upload 500 MB and download 2 GB of their own files in one day. Visitors can download 1 GB in one day from the files of one user. The whole app stops before the plan of the storage service ends |
 | Large requests | JSON can have up to 1 MB, and an upload 21 MB. Only the addresses for files, for the profile photo and for a picture in feedback read an upload |
-| Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. Owners can change, turn off and delete their links, and see how often people opened them. Visitors can open links, with a limit for those who guess. With a key, links to websites that Google knows as dangerous are refused or stopped. Anyone can report an item, but there is no address yet to block something by hand |
+| Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. Owners can change, turn off and delete their links, and see how often people opened them. Visitors can open links, with a limit for those who guess. With a key, links to websites that Google knows as dangerous are refused or stopped. Anyone can report an item, and the admin can turn it off |
 | Security history | Logins and changes such as a new password are saved for 90 days, for the owner of the account. No IP address and no wrong logins |
 | Scripts on our pages | Only our own scripts run, and pages load nothing from other websites (`frontend/src/proxy.ts`) |
 | Address of the user | The address of the connection. Behind a host, `FORWARD_HEADERS_STRATEGY=native` reads it from the proxy |

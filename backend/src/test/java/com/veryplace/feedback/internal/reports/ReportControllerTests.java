@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Executors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -87,7 +88,7 @@ class ReportControllerTests {
 
     @BeforeEach
     void startEmpty() throws Exception {
-        jdbc.sql("DELETE FROM content_reports").update();
+        jdbc.sql("DELETE FROM report_cases").update();
 
         asha = users.createAndLogIn();
     }
@@ -302,6 +303,40 @@ class ReportControllerTests {
         assertThat(saved()).singleElement().satisfies(row -> assertThat(row).containsEntry("details", null));
     }
 
+    /** With everything that the admin decided. */
+    @Test
+    void theJobDeletesACaseWithItsLastReport() throws Exception {
+        report(linkOf(createLink()));
+        jdbc.sql("""
+                        INSERT INTO report_decisions (id, case_id, decision, admin_id, created_at)
+                        SELECT uuidv7(), id, 'NOTHING_WRONG', uuidv4(), now() FROM report_cases
+                        """).update();
+        jdbc.sql("UPDATE content_reports SET created_at = now() - interval '366 days'")
+                .update();
+        jdbc.sql("UPDATE report_cases SET last_report_at = now() - interval '366 days'")
+                .update();
+
+        cleanup.deleteOldReports();
+
+        assertThat(count("report_cases")).isZero();
+        assertThat(count("report_decisions")).isZero();
+    }
+
+    /** Two people can press the button in the same moment. */
+    @Test
+    void manyReportsAtOnceAreOneCase() throws Exception {
+        String link = linkOf(createLink());
+
+        try (var people = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int i = 0; i < 8; i++) {
+                people.submit(() -> report(link).andExpect(status().isCreated()));
+            }
+        }
+
+        assertThat(count("report_cases")).isEqualTo(1);
+        assertThat(count("content_reports")).isEqualTo(8);
+    }
+
     @Test
     void theJobRunsAutomatically() {
         assertThat(scheduledTasks.getScheduledTasks())
@@ -353,7 +388,14 @@ class ReportControllerTests {
     }
 
     private List<Map<String, Object>> saved() {
-        return jdbc.sql("SELECT * FROM content_reports").query().listOfRows();
+        return jdbc.sql("""
+                        SELECT r.*, c.shared_item_id, c.item_owner_id, c.item_kind, c.link AS case_link
+                        FROM content_reports r JOIN report_cases c ON c.id = r.case_id
+                        """).query().listOfRows();
+    }
+
+    private int count(String table) {
+        return jdbc.sql("SELECT count(*) FROM " + table).query(Integer.class).single();
     }
 
     private void useUp(RateLimit limit) {

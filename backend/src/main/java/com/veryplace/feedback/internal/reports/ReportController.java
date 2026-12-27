@@ -27,8 +27,8 @@ class ReportController {
             summary = "Report something that people share",
             description =
                     "Needs no login. For a link, a text, a secret or a file that is spam or harmful. We do not save"
-                            + " who sent the report, only the email if there is one, and the owner never learns about it. OTHER"
-                            + " needs details. One network can send 20 reports in one hour and 50 in one day. Everything goes"
+                            + " who sent the report, only the email if there is one, and the owner never learns who"
+                            + " it was. OTHER needs details. One network can send 20 reports in one hour and 50 in one day. Everything goes"
                             + " away after one year.")
     @ApiErrors({
         ReportDetailsNeededException.class,

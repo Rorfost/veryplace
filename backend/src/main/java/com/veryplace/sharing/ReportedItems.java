@@ -2,8 +2,10 @@ package com.veryplace.sharing;
 
 import com.veryplace.sharing.errors.SharedItemBlockedException;
 import com.veryplace.sharing.errors.SharedItemNotFoundException;
+import java.util.Optional;
+import java.util.UUID;
 
-/** Finds what a visitor reports, for the module {@code feedback}. */
+/** Finds what visitors report, for the module {@code feedback}. */
 public interface ReportedItems {
 
     /**
@@ -15,4 +17,7 @@ public interface ReportedItems {
      * @throws SharedItemBlockedException when VeryPlace already stopped it
      */
     ReportedItem find(String link, String visitorAddress);
+
+    /** How the item is now. Empty when its owner deleted it. */
+    Optional<ReportedItem> find(UUID itemId);
 }

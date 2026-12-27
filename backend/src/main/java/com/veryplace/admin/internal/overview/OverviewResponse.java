@@ -1,6 +1,7 @@
 package com.veryplace.admin.internal.overview;
 
 import com.veryplace.account.AccountNumbers;
+import com.veryplace.feedback.FeedbackNumbers;
 import com.veryplace.files.FileNumbers;
 import com.veryplace.sharing.SharingNumbers;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -14,4 +15,5 @@ record OverviewResponse(
         AccountNumbers accounts,
         SharingNumbers sharing,
         FileNumbers files,
+        FeedbackNumbers feedback,
         @Schema(nullable = true) String logsAddress) {}

@@ -1,4 +1,4 @@
-package com.veryplace.feedback.internal.persistence;
+package com.veryplace.feedback;
 
 public enum FeedbackKind {
     PROBLEM,

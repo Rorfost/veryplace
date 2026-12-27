@@ -982,6 +982,364 @@
                 "summary": "Open the admin area"
             }
         },
+        "/api/v1/admin/feedback": {
+            "get": {
+                "description": "The newest message is first.",
+                "operationId": "listFeedback",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "NEW",
+                                "IN_PROGRESS",
+                                "RESOLVED"
+                            ]
+                        }
+                    },
+                    {
+                        "description": "Leave it out for all kinds.",
+                        "in": "query",
+                        "name": "kind",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "PROBLEM",
+                                "IDEA",
+                                "OTHER"
+                            ]
+                        }
+                    },
+                    {
+                        "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeedbackMessagePage"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ADMIN_LOCKED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "List what users told us"
+            }
+        },
+        "/api/v1/admin/feedback/{feedbackId}": {
+            "get": {
+                "description": "Together with the user who sent it.",
+                "operationId": "showFeedback",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "feedbackId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeedbackMessageDetails"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ADMIN_LOCKED"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FEEDBACK_NOT_FOUND",
+                                                        "NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FEEDBACK_NOT_FOUND: This message does not exist, or it is too old.\nNOT_FOUND: This address does not exist."
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show one message"
+            },
+            "patch": {
+                "operationId": "changeFeedback",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "feedbackId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateFeedbackRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeedbackMessageDetails"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ADMIN_LOCKED",
+                                                        "FORBIDDEN"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "ADMIN_LOCKED: The admin area is locked. Open it again to continue.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this."
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FEEDBACK_NOT_FOUND",
+                                                        "NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FEEDBACK_NOT_FOUND: This message does not exist, or it is too old.\nNOT_FOUND: This address does not exist."
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Change how far the admin is with a message"
+            }
+        },
+        "/api/v1/admin/feedback/{feedbackId}/screenshot": {
+            "get": {
+                "description": "A JPEG. It goes away after 90 days.",
+                "operationId": "showScreenshot",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "feedbackId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "image/jpeg": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "byte"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ADMIN_LOCKED",
+                                                        "SCREENSHOTS_OFF"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "ADMIN_LOCKED: The admin area is locked. Open it again to continue.\nSCREENSHOTS_OFF: We cannot take pictures right now."
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FEEDBACK_NOT_FOUND",
+                                                        "NOT_FOUND",
+                                                        "SCREENSHOT_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FEEDBACK_NOT_FOUND: This message does not exist, or it is too old.\nNOT_FOUND: This address does not exist.\nSCREENSHOT_NOT_FOUND: This message has no picture."
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show the picture of a message"
+            }
+        },
         "/api/v1/admin/overview": {
             "get": {
                 "description": "New users, new items and new opens are from the last 7 days.",
@@ -1011,6 +1369,470 @@
                     }
                 },
                 "summary": "Show the numbers of the whole app"
+            }
+        },
+        "/api/v1/admin/report-cases": {
+            "get": {
+                "description": "All reports about one shared item are one case. The case with the newest report is first.",
+                "operationId": "listReportCases",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "NEW",
+                                "IN_PROGRESS",
+                                "RESOLVED"
+                            ]
+                        }
+                    },
+                    {
+                        "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReportCasePage"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ADMIN_LOCKED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "List what people reported"
+            }
+        },
+        "/api/v1/admin/report-cases/{caseId}": {
+            "get": {
+                "description": "How it was when people reported it, how it is now, and what the admin can decide. Never the content of a text, a secret or a file.",
+                "operationId": "showReportCase",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "caseId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReportCaseDetails"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ADMIN_LOCKED"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "NOT_FOUND",
+                                                        "REPORT_CASE_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "NOT_FOUND: This address does not exist.\nREPORT_CASE_NOT_FOUND: This report does not exist anymore."
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show one reported item"
+            },
+            "patch": {
+                "description": "Only before a decision. A decision resolves the case, and a new report opens it again.",
+                "operationId": "changeReportCase",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "caseId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateReportCaseRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReportCaseDetails"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ADMIN_LOCKED",
+                                                        "FORBIDDEN"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "ADMIN_LOCKED: The admin area is locked. Open it again to continue.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this."
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "NOT_FOUND",
+                                                        "REPORT_CASE_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "NOT_FOUND: This address does not exist.\nREPORT_CASE_NOT_FOUND: This report does not exist anymore."
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/REPORT_CASE_CHANGED"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Say if the admin works on it"
+            }
+        },
+        "/api/v1/admin/report-cases/{caseId}/decisions": {
+            "post": {
+                "description": "TURNED_OFF needs a reason, and stops the item for everybody at once. TURNED_ON undoes it. \"possibleDecisions\" of the case says what is possible now.",
+                "operationId": "decide",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "caseId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateDecisionRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReportCaseDetails"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "BLOCK_REASON_NEEDED",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nBLOCK_REASON_NEEDED: Choose why this breaks our rules: spam, phishing or harmful.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ADMIN_LOCKED",
+                                                        "FORBIDDEN"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "ADMIN_LOCKED: The admin area is locked. Open it again to continue.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this."
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "NOT_FOUND",
+                                                        "REPORT_CASE_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "NOT_FOUND: This address does not exist.\nREPORT_CASE_NOT_FOUND: This report does not exist anymore."
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/REPORT_CASE_CHANGED"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Decide about a reported item"
+            }
+        },
+        "/api/v1/admin/report-cases/{caseId}/reports": {
+            "get": {
+                "description": "The newest is first.",
+                "operationId": "listReports",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "caseId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContentReportPage"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ADMIN_LOCKED"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "NOT_FOUND",
+                                                        "REPORT_CASE_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "NOT_FOUND: This address does not exist.\nREPORT_CASE_NOT_FOUND: This report does not exist anymore."
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "List the reports about one item"
             }
         },
         "/api/v1/auth/confirm-email-change": {
@@ -1666,7 +2488,7 @@
         },
         "/api/v1/content-reports": {
             "post": {
-                "description": "Needs no login. For a link, a text, a secret or a file that is spam or harmful. We do not save who sent the report, only the email if there is one, and the owner never learns about it. OTHER needs details. One network can send 20 reports in one hour and 50 in one day. Everything goes away after one year.",
+                "description": "Needs no login. For a link, a text, a secret or a file that is spam or harmful. We do not save who sent the report, only the email if there is one, and the owner never learns who it was. OTHER needs details. One network can send 20 reports in one hour and 50 in one day. Everything goes away after one year.",
                 "operationId": "sendReport",
                 "requestBody": {
                     "content": {
@@ -5604,6 +6426,31 @@
                 },
                 "description": "PHOTO_NOT_FOUND: This photo does not exist."
             },
+            "REPORT_CASE_CHANGED": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "REPORT_CASE_CHANGED"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "REPORT_CASE_CHANGED: Something changed in the meantime. Look at the report again."
+            },
             "REQUEST_TOO_LARGE": {
                 "content": {
                     "application/problem+json": {
@@ -5998,6 +6845,101 @@
                     "token"
                 ]
             },
+            "ContentReport": {
+                "type": "object",
+                "properties": {
+                    "details": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "link": {
+                        "type": "string",
+                        "example": "/s/raj/my-trip"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "enum": [
+                            "SPAM",
+                            "PHISHING",
+                            "HARMFUL",
+                            "OTHER"
+                        ]
+                    },
+                    "sentAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "details",
+                    "email",
+                    "id",
+                    "link",
+                    "reason",
+                    "sentAt"
+                ]
+            },
+            "ContentReportPage": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ContentReport"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "items",
+                    "nextCursor"
+                ]
+            },
+            "CreateDecisionRequest": {
+                "type": "object",
+                "properties": {
+                    "decision": {
+                        "type": "string",
+                        "enum": [
+                            "TURNED_OFF",
+                            "NOTHING_WRONG",
+                            "TURNED_ON",
+                            "ITEM_GONE"
+                        ]
+                    },
+                    "reason": {
+                        "type": "string",
+                        "description": "Only for TURNED_OFF: SPAM, PHISHING or HARMFUL.",
+                        "enum": [
+                            "SPAM",
+                            "PHISHING",
+                            "HARMFUL",
+                            "DANGEROUS_WEBSITE"
+                        ]
+                    }
+                },
+                "required": [
+                    "decision"
+                ]
+            },
             "CreateGuestLinkRequest": {
                 "type": "object",
                 "properties": {
@@ -6145,6 +7087,54 @@
                     "content"
                 ]
             },
+            "CurrentItem": {
+                "type": "object",
+                "properties": {
+                    "blockReason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "SPAM",
+                            "PHISHING",
+                            "HARMFUL",
+                            "DANGEROUS_WEBSITE",
+                            null
+                        ]
+                    },
+                    "hasPassword": {
+                        "type": "boolean"
+                    },
+                    "path": {
+                        "type": "string",
+                        "example": "/s/k7m2xq9r"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACTIVE",
+                            "TURNED_OFF",
+                            "EXPIRED",
+                            "USED_UP",
+                            "BLOCKED"
+                        ]
+                    },
+                    "website": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "blockReason",
+                    "hasPassword",
+                    "path",
+                    "status",
+                    "website"
+                ]
+            },
             "DayOpensResponse": {
                 "type": "object",
                 "properties": {
@@ -6231,6 +7221,160 @@
                 "required": [
                     "newEmail",
                     "nextChangeAt"
+                ]
+            },
+            "FeedbackMessage": {
+                "type": "object",
+                "properties": {
+                    "browser": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "Chrome"
+                    },
+                    "hasScreenshot": {
+                        "type": "boolean"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "PROBLEM",
+                            "IDEA",
+                            "OTHER"
+                        ]
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "page": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "/links"
+                    },
+                    "sentAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "NEW",
+                            "IN_PROGRESS",
+                            "RESOLVED"
+                        ]
+                    },
+                    "system": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "Windows"
+                    },
+                    "windowHeight": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "windowWidth": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "browser",
+                    "hasScreenshot",
+                    "id",
+                    "kind",
+                    "message",
+                    "page",
+                    "sentAt",
+                    "status",
+                    "system",
+                    "windowHeight",
+                    "windowWidth"
+                ]
+            },
+            "FeedbackMessageDetails": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "$ref": "#/components/schemas/FeedbackMessage"
+                    },
+                    "sender": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Sender"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "message",
+                    "sender"
+                ]
+            },
+            "FeedbackMessagePage": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FeedbackMessage"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "items",
+                    "nextCursor"
+                ]
+            },
+            "FeedbackNumbers": {
+                "type": "object",
+                "properties": {
+                    "casesInProgress": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "messagesInProgress": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "newCases": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "newMessages": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "casesInProgress",
+                    "messagesInProgress",
+                    "newCases",
+                    "newMessages"
                 ]
             },
             "FeedbackRequest": {
@@ -6563,6 +7707,24 @@
                     "key"
                 ]
             },
+            "ItemOwner": {
+                "type": "object",
+                "properties": {
+                    "isDeleted": {
+                        "type": "boolean"
+                    },
+                    "username": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "isDeleted",
+                    "username"
+                ]
+            },
             "KeepGuestItemsRequest": {
                 "type": "object",
                 "properties": {
@@ -6852,6 +8014,9 @@
                     "accounts": {
                         "$ref": "#/components/schemas/AccountNumbers"
                     },
+                    "feedback": {
+                        "$ref": "#/components/schemas/FeedbackNumbers"
+                    },
                     "files": {
                         "$ref": "#/components/schemas/FileNumbers"
                     },
@@ -6867,9 +8032,46 @@
                 },
                 "required": [
                     "accounts",
+                    "feedback",
                     "files",
                     "logsAddress",
                     "sharing"
+                ]
+            },
+            "PastDecision": {
+                "type": "object",
+                "properties": {
+                    "decidedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "decision": {
+                        "type": "string",
+                        "enum": [
+                            "TURNED_OFF",
+                            "NOTHING_WRONG",
+                            "TURNED_ON",
+                            "ITEM_GONE"
+                        ]
+                    },
+                    "reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "SPAM",
+                            "PHISHING",
+                            "HARMFUL",
+                            "DANGEROUS_WEBSITE",
+                            null
+                        ]
+                    }
+                },
+                "required": [
+                    "decidedAt",
+                    "decision",
+                    "reason"
                 ]
             },
             "PhotoResponse": {
@@ -6893,6 +8095,7 @@
                             "ACCOUNT_DELETED",
                             "ADMIN_LOCKED",
                             "BAD_REQUEST",
+                            "BLOCK_REASON_NEEDED",
                             "DOWNLOAD_ENDED",
                             "DOWNLOAD_LIMIT_REACHED",
                             "EMAIL_CHANGED_RECENTLY",
@@ -6935,11 +8138,14 @@
                             "PHOTOS_OFF",
                             "PHOTO_NOT_FOUND",
                             "PROGRAM_NOT_SHAREABLE",
+                            "REPORT_CASE_CHANGED",
+                            "REPORT_CASE_NOT_FOUND",
                             "REPORT_DETAILS_NEEDED",
                             "REQUEST_TOO_LARGE",
                             "SAME_EMAIL",
                             "SAME_PASSWORD",
                             "SCREENSHOTS_OFF",
+                            "SCREENSHOT_NOT_FOUND",
                             "SECRET_ALREADY_OPENED",
                             "SESSION_NOT_FOUND",
                             "SHARED_ITEM_BLOCKED",
@@ -7016,6 +8222,28 @@
                     "title"
                 ]
             },
+            "ReasonCount": {
+                "type": "object",
+                "properties": {
+                    "reason": {
+                        "type": "string",
+                        "enum": [
+                            "SPAM",
+                            "PHISHING",
+                            "HARMFUL",
+                            "OTHER"
+                        ]
+                    },
+                    "reports": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "reports"
+                ]
+            },
             "RenameFileRequest": {
                 "type": "object",
                 "properties": {
@@ -7028,6 +8256,136 @@
                 },
                 "required": [
                     "name"
+                ]
+            },
+            "ReportCase": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "LINK",
+                            "TEXT",
+                            "SECRET",
+                            "FILE"
+                        ]
+                    },
+                    "lastReportAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "link": {
+                        "type": "string",
+                        "example": "/s/raj/my-trip"
+                    },
+                    "reasons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ReasonCount"
+                        }
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "NEW",
+                            "IN_PROGRESS",
+                            "RESOLVED"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "kind",
+                    "lastReportAt",
+                    "link",
+                    "reasons",
+                    "status"
+                ]
+            },
+            "ReportCaseDetails": {
+                "type": "object",
+                "properties": {
+                    "decisions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PastDecision"
+                        }
+                    },
+                    "item": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CurrentItem"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "owner": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ItemOwner"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "possibleDecisions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "TURNED_OFF",
+                                "NOTHING_WRONG",
+                                "TURNED_ON",
+                                "ITEM_GONE"
+                            ]
+                        }
+                    },
+                    "reportCase": {
+                        "$ref": "#/components/schemas/ReportCase"
+                    },
+                    "reportedWebsites": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "decisions",
+                    "item",
+                    "owner",
+                    "possibleDecisions",
+                    "reportCase",
+                    "reportedWebsites"
+                ]
+            },
+            "ReportCasePage": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ReportCase"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "items",
+                    "nextCursor"
                 ]
             },
             "ReportRequest": {
@@ -7277,6 +8635,24 @@
                 "required": [
                     "items",
                     "nextCursor"
+                ]
+            },
+            "Sender": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string"
+                    },
+                    "username": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "email",
+                    "username"
                 ]
             },
             "SessionResponse": {
@@ -7784,6 +9160,22 @@
                     "name"
                 ]
             },
+            "UpdateFeedbackRequest": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "NEW",
+                            "IN_PROGRESS",
+                            "RESOLVED"
+                        ]
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
             "UpdateFileShareRequest": {
                 "type": "object",
                 "properties": {
@@ -7854,6 +9246,17 @@
                         "type": "boolean"
                     }
                 }
+            },
+            "UpdateReportCaseRequest": {
+                "type": "object",
+                "properties": {
+                    "inProgress": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "inProgress"
+                ]
             },
             "UpdateSettingsRequest": {
                 "type": "object",

@@ -1,8 +1,13 @@
 package com.veryplace.feedback.internal.persistence;
 
+import com.veryplace.feedback.FeedbackKind;
+import com.veryplace.feedback.WorkStatus;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -10,6 +15,17 @@ import org.springframework.data.jpa.repository.Query;
 public interface FeedbackRepository extends JpaRepository<FeedbackEntity, UUID> {
 
     Optional<FeedbackEntity> findByIdAndAccountIdAndCreatedAtAfter(UUID id, UUID accountId, Instant time);
+
+    @Query("SELECT f FROM FeedbackEntity f WHERE f.status = :status AND f.kind IN :kinds ORDER BY f.id DESC")
+    List<FeedbackEntity> findNewest(WorkStatus status, Collection<FeedbackKind> kinds, Limit limit);
+
+    @Query("""
+            SELECT f FROM FeedbackEntity f WHERE f.status = :status AND f.kind IN :kinds AND f.id < :id
+            ORDER BY f.id DESC
+            """)
+    List<FeedbackEntity> findOlderThan(WorkStatus status, Collection<FeedbackKind> kinds, UUID id, Limit limit);
+
+    long countByStatus(WorkStatus status);
 
     @Modifying
     @Query("DELETE FROM FeedbackEntity f WHERE f.createdAt < :time")

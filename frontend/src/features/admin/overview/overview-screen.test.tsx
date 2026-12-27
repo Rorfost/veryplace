@@ -48,6 +48,12 @@ const overview: Overview = {
         traffic: { usedBytes: 0, maxBytes: 20 * GB },
         database: { usedBytes: 0.9 * GB, maxBytes: GB },
     },
+    feedback: {
+        newCases: 3,
+        casesInProgress: 1,
+        newMessages: 8,
+        messagesInProgress: 0,
+    },
     logsAddress: null,
 };
 
