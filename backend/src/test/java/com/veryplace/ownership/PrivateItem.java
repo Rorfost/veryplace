@@ -1,6 +1,7 @@
 package com.veryplace.ownership;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -28,5 +29,14 @@ public interface PrivateItem {
     /** A correct body for every address that needs one: {@code "PATCH /api/v1/notes/{noteId}"} and its JSON. */
     default Map<String, String> bodies() {
         return Map.of();
+    }
+
+    /**
+     * Only for a kind that its owner cannot open again, such as feedback: everything that the database has about it.
+     *
+     * @param address the real address from {@link #create}
+     */
+    default Optional<String> findSaved(String address) {
+        return Optional.empty();
     }
 }

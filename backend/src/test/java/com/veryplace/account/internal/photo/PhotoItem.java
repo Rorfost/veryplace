@@ -1,5 +1,6 @@
 package com.veryplace.account.internal.photo;
 
+import com.veryplace.common.TestPictures;
 import com.veryplace.ownership.PrivateItem;
 import java.awt.Color;
 import java.io.ByteArrayInputStream;

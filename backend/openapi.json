@@ -1695,6 +1695,13 @@
                 },
                 "responses": {
                     "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeedbackResponse"
+                                }
+                            }
+                        },
                         "description": "Created"
                     },
                     "400": {
@@ -1740,6 +1747,116 @@
                     }
                 },
                 "summary": "Tell us about a problem or an idea"
+            }
+        },
+        "/api/v1/feedback/{feedbackId}/screenshot": {
+            "post": {
+                "description": "Send a form with one field \"file\": a JPEG or a PNG with at most 4,194,304 pixels (such as 2048 x 2048), and at most 8192 pixels on one side. We draw it again and do not keep the file. It works for one hour after the message, and takes the place of the picture before. Nobody but the admin can open it, and it goes away after 90 days.",
+                "operationId": "addScreenshot",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "feedbackId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "required": [
+                                    "file"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "INVALID_SCREENSHOT",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: The file is missing, or it did not arrive as a whole. Try again.\nINVALID_SCREENSHOT: This picture does not work. Choose another one.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "SCREENSHOTS_OFF"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nSCREENSHOTS_OFF: We cannot take pictures right now."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/FEEDBACK_NOT_FOUND"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/FILE_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Add a picture to a message"
             }
         },
         "/api/v1/file-storage": {
@@ -5086,6 +5203,31 @@
                 },
                 "description": "EMAIL_USED: This email address now belongs to another account, so it cannot come back to this one."
             },
+            "FEEDBACK_NOT_FOUND": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "FEEDBACK_NOT_FOUND"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "FEEDBACK_NOT_FOUND: This message does not exist, or it is too old."
+            },
             "FILES_OFF": {
                 "content": {
                     "application/problem+json": {
@@ -6034,6 +6176,18 @@
                     "message"
                 ]
             },
+            "FeedbackResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "id"
+                ]
+            },
             "FileNumbers": {
                 "type": "object",
                 "properties": {
@@ -6652,6 +6806,7 @@
                             "EMAIL_CHANGED_RECENTLY",
                             "EMAIL_NOT_CONFIRMED",
                             "EMAIL_USED",
+                            "FEEDBACK_NOT_FOUND",
                             "FILES_OFF",
                             "FILE_ALREADY_SHARED",
                             "FILE_BLOCKED",
@@ -6673,6 +6828,7 @@
                             "INVALID_PHOTO",
                             "INVALID_RESET_LINK",
                             "INVALID_RESTORE_LINK",
+                            "INVALID_SCREENSHOT",
                             "INVALID_SECRET_END_DATE",
                             "INVALID_UNDO_LINK",
                             "INVALID_VERIFICATION_LINK",
@@ -6690,6 +6846,7 @@
                             "REQUEST_TOO_LARGE",
                             "SAME_EMAIL",
                             "SAME_PASSWORD",
+                            "SCREENSHOTS_OFF",
                             "SECRET_ALREADY_OPENED",
                             "SESSION_NOT_FOUND",
                             "SHARED_ITEM_BLOCKED",

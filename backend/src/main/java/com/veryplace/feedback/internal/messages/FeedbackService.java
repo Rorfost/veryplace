@@ -20,13 +20,14 @@ class FeedbackService {
     private final FeedbackRepository feedback;
     private final RateLimiter rateLimiter;
 
-    void send(UUID accountId, FeedbackRequest request, Browser browser) {
+    /** Returns the ID of the message. */
+    UUID send(UUID accountId, FeedbackRequest request, Browser browser) {
         rateLimiter.check(PER_HOUR, accountId.toString());
         rateLimiter.check(PER_DAY, accountId.toString());
 
         FeedbackEntity message = new FeedbackEntity(accountId, request.kind(), request.message());
         message.addPlace(request.page(), browser, request.windowWidth(), request.windowHeight());
 
-        feedback.save(message);
+        return feedback.save(message).getId();
     }
 }

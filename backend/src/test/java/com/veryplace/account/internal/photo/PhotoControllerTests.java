@@ -19,6 +19,7 @@ import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
+import com.veryplace.common.TestPictures;
 import com.veryplace.storage.FileKey;
 import com.veryplace.storage.FileStorageTestConfiguration;
 import com.veryplace.storage.FileStorageTestConfiguration.FakeFileStorage;

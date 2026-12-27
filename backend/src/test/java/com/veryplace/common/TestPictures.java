@@ -1,4 +1,6 @@
-package com.veryplace.account.internal.photo;
+package com.veryplace.common;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
@@ -23,7 +25,7 @@ public final class TestPictures {
     }
 
     /** Red on the left, blue in the middle and red on the right. The blue part is a square. */
-    static byte[] drawBlueMiddle(int width, int height) {
+    public static byte[] drawBlueMiddle(int width, int height) {
         BufferedImage picture = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         fill(picture, 0, width, Color.RED);
         fill(picture, (width - height) / 2, height, Color.BLUE);
@@ -37,6 +39,15 @@ public final class TestPictures {
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         }
+    }
+
+    /** A JPEG changes every color a little. */
+    public static void assertLooksLike(BufferedImage picture, int x, int y, Color expected) {
+        Color color = new Color(picture.getRGB(x, y));
+
+        assertThat(Math.abs(color.getRed() - expected.getRed())).isLessThan(12);
+        assertThat(Math.abs(color.getGreen() - expected.getGreen())).isLessThan(12);
+        assertThat(Math.abs(color.getBlue() - expected.getBlue())).isLessThan(12);
     }
 
     private static void fill(BufferedImage picture, int left, int width, Color color) {

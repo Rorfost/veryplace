@@ -1,18 +1,23 @@
 package com.veryplace.ownership;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
 import com.jayway.jsonpath.JsonPath;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
+import com.veryplace.common.TestPictures;
+import java.awt.Color;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.boot.test.context.TestComponent;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
@@ -78,8 +83,8 @@ class OwnershipCheck {
         String body = item.bodies().get(address.toString());
 
         String before = whatTheOwnerSees(item, created, owner);
-        var answer = send(address.method(), created + below, body, stranger);
-        var answerForMissing = send(address.method(), missing + below, body, stranger);
+        var answer = send(address, created + below, body, stranger);
+        var answerForMissing = send(address, missing + below, body, stranger);
 
         assertThat(answer.getStatus())
                 .as("%s must answer 404 to a stranger. For 400 or 415, add a correct body to bodies()", address)
@@ -92,13 +97,19 @@ class OwnershipCheck {
                 .isEqualTo(before);
 
         // Without this, an address that always answers 404 would look safe.
-        assertThat(send(address.method(), created + below, body, owner).getStatus())
+        assertThat(send(address, created + below, body, owner).getStatus())
                 .as("%s must work for the owner", address)
                 .isBetween(200, 299);
     }
 
     /** The item itself, or its place in the list when nobody can open a single item. */
     private String whatTheOwnerSees(PrivateItem item, String created, TestUser owner) throws Exception {
+        Optional<String> saved = item.findSaved(created);
+
+        if (saved.isPresent()) {
+            return saved.get();
+        }
+
         boolean canReadItem = canRead(item.address());
         var answer = send(HttpMethod.GET, canReadItem ? created : withoutLastPart(created), null, owner);
 
@@ -122,6 +133,19 @@ class OwnershipCheck {
     private boolean canRead(String path) {
         return addresses.stream()
                 .anyMatch(address -> address.isRead() && address.path().equals(path));
+    }
+
+    private MockHttpServletResponse send(ApiAddress address, String path, String body, TestUser user) throws Exception {
+        if (!address.takesAFile()) {
+            return send(address.method(), path, body, user);
+        }
+
+        byte[] picture = TestPictures.draw("png", 64, 64, Color.BLUE);
+        var upload = multipart(path)
+                .file(new MockMultipartFile("file", "picture.png", MediaType.IMAGE_PNG_VALUE, picture))
+                .with(user);
+
+        return mvc.perform(upload).andReturn().getResponse();
     }
 
     private MockHttpServletResponse send(HttpMethod method, String path, String body, TestUser user) throws Exception {

@@ -31,11 +31,11 @@ class FeedbackController {
     @ApiErrors(TooManyRequestsException.class)
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    void sendFeedback(
+    FeedbackResponse sendFeedback(
             @AuthenticationPrincipal UUID accountId,
             @Valid @RequestBody FeedbackRequest request,
             HttpServletRequest http) {
 
-        feedback.send(accountId, request, Browser.of(http));
+        return new FeedbackResponse(feedback.send(accountId, request, Browser.of(http)));
     }
 }

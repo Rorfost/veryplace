@@ -12,6 +12,7 @@ import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.account.internal.photo.PhotoItem;
 import com.veryplace.account.internal.sessions.SessionItem;
+import com.veryplace.feedback.internal.messages.FeedbackItem;
 import com.veryplace.files.internal.web.FileItem;
 import com.veryplace.sharing.internal.links.LinkItem;
 import com.veryplace.sharing.internal.secrets.SecretItem;
@@ -47,6 +48,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     SecretItem.class,
     FileItem.class,
     PhotoItem.class,
+    FeedbackItem.class,
     FileStorageTestConfiguration.class
 })
 @SpringBootTest

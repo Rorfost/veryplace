@@ -76,7 +76,8 @@ class FeedbackControllerTests {
                         "page", "/links",
                         "windowWidth", 1280,
                         "windowHeight", 720))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNotEmpty());
 
         assertThat(saved())
                 .singleElement()

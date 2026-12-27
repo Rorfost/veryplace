@@ -772,8 +772,11 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Only with a login:** We know who asks, so we can answer, and nobody can fill our database without a name. For people who cannot log in, the privacy page will show an email address (**Planned**).
 - **The admin sees who sent it:** The username and the email are a part of the message, because the admin may want to answer. This is not the private content that the admin never sees (No. 71), because the user sends it to us on purpose.
 - **Only the path of the page:** The rest of an address can hold a secret, such as the key of a shared secret.
+- **One picture:** The user can add a screenshot. We draw it again, like a profile photo (No. 69), so hidden data in the file is gone. Only the admin will be able to open it.
+- **The picture goes away after 90 days:** It can show more than the user wanted, and it needs much more space than a text.
+- **The text comes first:** The browser sends the picture after the message. When the picture fails, we still have the message, and the user sees that the picture is missing.
 - **We keep a message for one year:** By then, we have solved the problem, or it is not important anymore. If the user deletes the account for good, the messages go away too (**Planned**, with the job that removes accounts).
-- **Limits:** One user can send 5 messages in one hour and 20 in one day.
+- **Limits:** One user can send 5 messages in one hour and 20 in one day, and 10 pictures in one hour. Pictures count for the space of the whole app, but a full storage does not stop them, because each one usually has less than 1 MB.
 - **Other options:** Feedback without a login (more spam, and we could not answer). An outside tool (see No. 8). Taking a picture of the page automatically (it could show something private that the user does not notice).
 
 ## Add a New Decision

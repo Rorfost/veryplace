@@ -233,6 +233,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `/api/v1/files/{fileId}/analytics` and `/qr-code` | the same as for links |
 | `/api/v1/secrets` and `/api/v1/secrets/{secretId}` | the secrets of that user. `POST` saves a locked secret, `GET` says if and when somebody opened it, and `DELETE` deletes it for good. No answer has the content |
 | `POST /api/v1/feedback` | tells us about a problem or an idea. See [Feedback](#feedback) |
+| `POST /api/v1/feedback/{feedbackId}/screenshot` | adds a picture to that message, for one hour. The user cannot open the message or the picture again |
 
 People without an account can share links and texts too. Only the last address here needs a login:
 
@@ -318,6 +319,11 @@ Users tell us about a problem or an idea with `POST /api/v1/feedback` (No. 72 in
 - **The page never holds a secret.** What comes after `?` or `#` can be a search, a token or the key of a secret. The server takes it away, and a rule in the database refuses it too.
 - **Only the message must be right.** The user cannot see or correct the page and the size of the window. When one of them is wrong, we leave it empty.
 - `FeedbackCleanup` deletes a message after one year.
+
+**A picture** comes with a second request, after the message. So the text has already arrived when a large picture fails.
+
+- `ScreenshotService` works like the profile photo: `Pictures` in `common` opens only a real JPEG or PNG, and draws a new JPEG in the same size. Then come the row in `feedback_screenshots`, the picture in the storage, and last `feedback.screenshot_id`.
+- `ScreenshotCleanup` deletes a picture after 90 days, and one that no message uses after one hour. To delete a picture earlier, delete only the message.
 
 ### Background Jobs
 
@@ -599,7 +605,7 @@ Our storage service allows only some space, and some traffic in one month (No. 6
 The photo of a user belongs to `account`, not to the file library (No. 69 in [DECISIONS.md](DECISIONS.md)):
 
 1. The user chooses a picture and moves it inside a square. The browser cuts it out and sends a JPEG. So every kind of picture works that the device can open.
-2. `SquarePicture` checks the content. Only a real JPEG or PNG with at most 2048 x 2048 pixels passes, and it looks at the size before it opens the picture. Then it draws a new JPEG with at most 512 x 512 pixels. Nothing else from the file stays, such as the place where a photo was taken.
+2. `SquarePicture` checks the content, with `Pictures` in `common`. Only a real JPEG or PNG with at most 2048 x 2048 pixels passes, and we look at the size before we open the picture. Then it draws a new JPEG with at most 512 x 512 pixels. Nothing else from the file stays, such as the place where a photo was taken.
 3. `PhotoService` saves a row in `account_photos`, then the picture in the storage, and only then sets `accounts.photo_id`. When the storage does not answer, the user keeps the old photo.
 
 - A new photo is a new row with a new random address. So a browser can keep a photo for a year, and still nobody sees an old one. The old address stops at once.
@@ -664,7 +670,7 @@ Almost all of this works today. Reporting a shared link and an admin who can blo
 | Files | The browser saves a file and never shows it. Programs cannot be shared. A virus scanner can check every new file, but is off until we have a larger server |
 | Too many requests | Each module sets its own limits with `RateLimiter`. The numbers are in PostgreSQL, so all copies of the backend share them |
 | Space and traffic for files | One user can upload 500 MB and download 2 GB of their own files in one day. Visitors can download 1 GB in one day from the files of one user. The whole app stops before the plan of the storage service ends |
-| Large requests | JSON can have up to 1 MB, and an upload 21 MB. Only the addresses for files and for the profile photo read an upload |
+| Large requests | JSON can have up to 1 MB, and an upload 21 MB. Only the addresses for files, for the profile photo and for a picture in feedback read an upload |
 | Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. Owners can change, turn off and delete their links, and see how often people opened them. Visitors can open links, with a limit for those who guess. With a key, links to websites that Google knows as dangerous are refused or stopped. There is no address yet to block something by hand |
 | Security history | Logins and changes such as a new password are saved for 90 days, for the owner of the account. No IP address and no wrong logins |
 | Scripts on our pages | Only our own scripts run, and pages load nothing from other websites (`frontend/src/proxy.ts`) |

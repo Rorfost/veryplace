@@ -47,6 +47,9 @@ public class FeedbackEntity {
 
     private Integer windowHeight;
 
+    /** Empty when there is none, or when it was too old. */
+    private UUID screenshotId;
+
     @Column(nullable = false)
     private Instant createdAt;
 
@@ -64,5 +67,10 @@ public class FeedbackEntity {
         this.system = browser.system();
         this.windowWidth = windowWidth;
         this.windowHeight = windowHeight;
+    }
+
+    /** A new one takes the place of the one before. */
+    public void changeScreenshot(UUID screenshotId) {
+        this.screenshotId = screenshotId;
     }
 }

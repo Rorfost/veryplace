@@ -6,7 +6,7 @@ import static org.awaitility.Awaitility.await;
 import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.AccountTestConfiguration.FakeEmailSender;
-import com.veryplace.account.internal.photo.TestPictures;
+import com.veryplace.common.TestPictures;
 import com.veryplace.storage.FileStorageTestConfiguration;
 import java.awt.Color;
 import java.net.URI;
