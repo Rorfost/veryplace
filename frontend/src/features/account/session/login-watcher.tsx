@@ -4,6 +4,7 @@ import { createContext, use, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, type ApiError } from "@/lib/api-client";
 import { openFreshPage, reloadPage } from "@/lib/fresh-page";
+import { closePrivateStorage } from "@/lib/private-storage";
 import { ACCOUNT_KEY } from "@/lib/query-client";
 import { useReloadOnBack } from "@/lib/use-reload-on-back";
 import { LoginEndedDialog } from "./login-ended-dialog";
@@ -47,7 +48,14 @@ export function LoginWatcher({ account, children }: LoginWatcherProps) {
         }
     }, [isSomeoneElse]);
 
-    useEffect(() => onLogoutInAnotherTab(() => openFreshPage("/login")), []);
+    useEffect(
+        () =>
+            onLogoutInAnotherTab(() => {
+                closePrivateStorage();
+                openFreshPage("/login");
+            }),
+        [],
+    );
 
     // It can be a page from before the logout.
     useReloadOnBack();

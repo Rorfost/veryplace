@@ -626,6 +626,20 @@ The code is in `features/notes/editor`, and `styles/note-text.css` has the look 
 - **The editor works only in the browser**, so a page must load it with `dynamic` and without the server.
 - **The keys of other editors work too**, such as `Ctrl+B` for bold, or `#` and a space for a heading.
 
+### Saving while the user writes
+
+The code is in `features/notes/saving` (No. 78 in [DECISIONS.md](DECISIONS.md)).
+
+| File | What it does |
+|---|---|
+| `note-saver.ts` | Decides when to save, tries again without a connection, and notices a newer version. It has no React code |
+| `use-note-saver.ts` | Connects it with the page and the API. When the page closes, it sends the last letters |
+| `drafts.ts` | Keeps a text in the browser until VeryPlace has it |
+| `use-unsent-notes.ts` | Sends the texts that are still in the browser from before |
+
+- **Drafts are in `lib/private-storage.ts`.** Everything in it is deleted after a logout, so use it for all private things in the storage of the browser.
+- **The lists change at once.** `showNote` in `note-cache.ts` puts a saved note into every list, with the same rules as the backend. So the list does not load again after each save.
+
 ### Pages for sharing without an account
 
 The code is in `features/sharing/guests`. The home page and `/share` show the same field, `GuestComposer`. A visitor pastes a link or writes a text, and `recognizeKind` finds out which one it is. The visitor can change it.

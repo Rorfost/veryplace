@@ -1,0 +1,100 @@
+import type { InfiniteData, QueryClient } from "@tanstack/react-query";
+import { plainTextOf } from "./editor/note-content";
+import {
+    type Note,
+    NOTE_LISTS_KEY,
+    type NotePreview,
+    noteKey,
+    type Notes,
+} from "./queries";
+
+/** The backend sends the same number of characters. */
+const PREVIEW_LENGTH = 200;
+
+/** Shows a new or changed note at once, also in the list, without asking the backend again. */
+export function showNote(queryClient: QueryClient, note: Note) {
+    queryClient.setQueryData(noteKey(note.id), note);
+
+    queryClient.setQueriesData<InfiniteData<Notes>>(
+        { queryKey: NOTE_LISTS_KEY },
+        (list) => list && putIntoList(list, toPreview(note)),
+    );
+}
+
+/** After the user deleted a note. */
+export function forgetNote(queryClient: QueryClient, noteId: string) {
+    // Its page is still open for a moment, and must not ask for a note that is gone.
+    queryClient.removeQueries({ queryKey: noteKey(noteId), type: "inactive" });
+
+    queryClient.setQueriesData<InfiniteData<Notes>>(
+        { queryKey: NOTE_LISTS_KEY },
+        (list) =>
+            list &&
+            changeItems(list, (items) =>
+                items.filter(({ id }) => id !== noteId),
+            ),
+    );
+
+    // The next page moves up by one note.
+    void queryClient.invalidateQueries({ queryKey: NOTE_LISTS_KEY });
+}
+
+function toPreview({ content, ...note }: Note): NotePreview {
+    return {
+        id: note.id,
+        title: note.title,
+        preview: plainTextOf(content).slice(0, PREVIEW_LENGTH),
+        pinned: note.pinned,
+        createdAt: note.createdAt,
+        changedAt: note.changedAt,
+    };
+}
+
+function putIntoList(list: InfiniteData<Notes>, note: NotePreview) {
+    const hasMore = list.pages.at(-1)?.nextCursor !== null;
+
+    return changeItems(list, (items) => {
+        const sorted = [note, ...items.filter(({ id }) => id !== note.id)].sort(
+            byPlace,
+        );
+
+        // Behind the last one there may be others that we do not know yet.
+        const isLast = sorted.at(-1) === note;
+
+        return hasMore && isLast ? sorted.slice(0, -1) : sorted;
+    });
+}
+
+/** The same order as in the backend. */
+function byPlace(one: NotePreview, other: NotePreview) {
+    return (
+        Number(other.pinned) - Number(one.pinned) ||
+        Date.parse(other.changedAt) - Date.parse(one.changedAt)
+    );
+}
+
+/** Keeps the pages, because a later reload asks for the same number of them. */
+function changeItems(
+    { pages, pageParams }: InfiniteData<Notes>,
+    change: (items: NotePreview[]) => NotePreview[],
+): InfiniteData<Notes> {
+    const items = change(pages.flatMap((page) => page.items));
+    let start = 0;
+
+    return {
+        pageParams,
+        pages: pages.map((page, index) => {
+            const isLast = index === pages.length - 1;
+            const end = isLast ? items.length : start + page.items.length;
+            const own = items.slice(start, end);
+            start = end;
+
+            return {
+                items: own,
+                // The next page starts after the note that is the last one now.
+                nextCursor:
+                    page.nextCursor && (own.at(-1)?.id ?? page.nextCursor),
+            };
+        }),
+    };
+}

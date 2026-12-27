@@ -89,6 +89,7 @@ This file lists our important choices, in short form.
 | 75 | What the admin can see about one user | Accepted |
 | 76 | What the admin can do with an account | Accepted |
 | 77 | The text editor for notes, and a safe format | Accepted |
+| 78 | Notes save by themselves, and never overwrite another text | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 76 were made on 2026-12-27.
 
@@ -850,6 +851,15 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Size:** One note has up to 100,000 characters, about 40 pages. A longer one would make typing slow.
 - **Not now:** Pictures in a note, and old versions of a note. Both are planned for later.
 - **Other options:** Markdown (small and simple, but many people do not know the signs). Lexical (also good, but we would have to build more parts by ourselves). Saving HTML (the usual way to get a security hole).
+
+### 78. Notes save by themselves, and never overwrite another text
+
+- **What:** There is no button to save. A note saves about one second after the last letter, and at least every 10 seconds for somebody who writes without a break. The user always sees if everything is saved.
+- **Two devices:** Each saved text has a version. When another device saved a newer one, we do not overwrite it. The user chooses: take the new version, or keep the own text as a second note. So no text is lost, and nobody has to compare long texts word by word.
+- **No connection:** A text that is not saved yet stays in this browser, and goes to VeryPlace as soon as it can. It also survives closing the tab. After saving it is deleted here, and after a logout too, because other people may use the same computer. The logout first saves what it can, and asks when a text is still not saved.
+- **The browser chooses the ID of a new note.** So the first letter never waits for the server, and the same note cannot arrive two times.
+- **Deleting has "Undo":** A deleted note goes to the trash (No. 59). Right after it, one click brings it back, so we do not need to ask before.
+- **Other options:** Putting two texts together by a program (needed when people write together, but too much for one person, and the result can be wrong). The last text wins (simple, but it loses work without a word). Locking a note that is open somewhere else (a forgotten tab would lock it for ever).
 
 ## Add a New Decision
 

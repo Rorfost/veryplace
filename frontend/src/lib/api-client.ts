@@ -55,6 +55,8 @@ type RequestOptions = {
     signal?: AbortSignal;
     /** Such as the key of something that was shared without an account. */
     headers?: Record<string, string>;
+    /** For the last moment of a page: the browser sends the request also when the page is gone. */
+    keepalive?: boolean;
 };
 
 type SendOptions = RequestOptions & { query?: Record<string, string> };
@@ -138,6 +140,7 @@ async function send<T>(
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
         signal: options?.signal,
+        keepalive: options?.keepalive,
     });
 
     return readAnswer<T>(response);

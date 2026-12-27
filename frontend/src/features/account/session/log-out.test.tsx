@@ -4,6 +4,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui/toast";
 import { openFreshPage } from "@/lib/fresh-page";
+import { privateStorage, saveBeforeLogout } from "@/lib/private-storage";
 import { fakeBackend } from "@/test/fake-backend";
 import { openAnotherTab } from "@/test/open-another-tab";
 import { useLogOut } from "./log-out";
@@ -22,6 +23,9 @@ function LogOutButton() {
     );
 }
 
+/** Without "privateStorage", because an earlier logout in this file closed it. */
+const keepText = () => localStorage.setItem("veryplace-private:note:1", "Trip");
+
 async function logOut() {
     render(
         <>
@@ -33,6 +37,47 @@ async function logOut() {
 
     await userEvent.click(screen.getByRole("button", { name: "Log out" }));
 }
+
+test("saves an open text first", async () => {
+    const steps: string[] = [];
+    fakeBackend({ status: 204 });
+    keepText();
+    const forget = saveBeforeLogout(async () => {
+        steps.push("saved");
+        privateStorage.remove("note:1");
+    });
+    vi.mocked(openFreshPage).mockImplementation(() => {
+        steps.push("left");
+    });
+
+    await logOut();
+
+    await waitFor(() => expect(steps).toEqual(["saved", "left"]));
+    forget();
+});
+
+test("asks before it deletes a text that nobody could save", async () => {
+    const requests = fakeBackend({ status: 204 });
+    keepText();
+
+    await logOut();
+
+    const anyway = await screen.findByRole("button", {
+        name: "Log out anyway",
+    });
+    expect(requests).toEqual([]);
+    expect(privateStorage.names()).toEqual(["note:1"]);
+    expect(screen.getByRole("button", { name: "Log out" })).toHaveAttribute(
+        "aria-busy",
+        "false",
+    );
+
+    await userEvent.click(anyway);
+
+    await waitFor(() => expect(openFreshPage).toHaveBeenCalledWith("/login"));
+    expect(requests).toHaveLength(1);
+    expect(privateStorage.names()).toEqual([]);
+});
 
 test("logs out in every tab and opens the login page", async () => {
     const requests = fakeBackend({ status: 204 });
