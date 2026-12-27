@@ -3,6 +3,7 @@ import { plainTextOf } from "./editor/note-content";
 import {
     type Note,
     type NoteFilter,
+    type NoteListFilter,
     NOTE_LISTS_KEY,
     type NotePreview,
     noteKey,
@@ -16,11 +17,15 @@ const PREVIEW_LENGTH = 200;
 export function showNote(queryClient: QueryClient, note: Note) {
     queryClient.setQueryData(noteKey(note.id), note);
 
-    changeLists(queryClient, (list, filter) =>
-        isIn(note, filter)
-            ? putIntoList(list, toPreview(note))
-            : takeOutOfList(list, note.id),
-    );
+    changeLists(queryClient, (list, filter) => {
+        if (!isIn(note, filter)) {
+            return takeOutOfList(list, note.id);
+        }
+
+        return filter.search
+            ? changeInList(list, toPreview(note))
+            : putIntoList(list, toPreview(note));
+    });
 }
 
 /** After the user deleted a note. */
@@ -54,7 +59,7 @@ function changeLists(
     queryClient: QueryClient,
     change: (
         list: InfiniteData<Notes>,
-        filter: NoteFilter,
+        filter: NoteListFilter,
     ) => InfiniteData<Notes>,
 ) {
     const lists = queryClient.getQueriesData<InfiniteData<Notes>>({
@@ -65,7 +70,7 @@ function changeLists(
         if (list) {
             queryClient.setQueryData(
                 key,
-                change(list, key.at(-1) as NoteFilter),
+                change(list, key.at(-1) as NoteListFilter),
             );
         }
     }
@@ -73,6 +78,14 @@ function changeLists(
 
 const takeOutOfList = (list: InfiniteData<Notes>, noteId: string) =>
     changeItems(list, (items) => items.filter(({ id }) => id !== noteId));
+
+/** Only the backend knows which notes fit a search. So the found notes stay, and none moves while the user writes. */
+const changeInList = (list: InfiniteData<Notes>, note: NotePreview) =>
+    changeItems(list, (items) =>
+        items.map((item) =>
+            item.id === note.id ? { ...note, found: item.found } : item,
+        ),
+    );
 
 function putIntoList(list: InfiniteData<Notes>, note: NotePreview) {
     const hasMore = list.pages.at(-1)?.nextCursor !== null;

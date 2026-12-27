@@ -6,6 +6,7 @@ import {
     type Note,
     NOTE_LISTS_KEY,
     type NoteFilter,
+    type NoteListFilter,
     noteKey,
     type Notes,
 } from "./queries";
@@ -37,7 +38,7 @@ const item = (id: string, day: number, pinned = false) => {
     return { ...preview, preview: "Old text", found: null };
 };
 
-const keyOf = (filter: NoteFilter) => [...NOTE_LISTS_KEY, filter];
+const keyOf = (filter: NoteListFilter) => [...NOTE_LISTS_KEY, filter];
 
 function listOf(...pages: Notes[]) {
     const queryClient = new QueryClient();
@@ -140,4 +141,37 @@ test("a note is only in the lists of its folder and its tags", () => {
     expect(filters.map((filter) => idsIn(filter).length)).toEqual([
         1, 0, 0, 0, 1,
     ]);
+});
+
+test("a search keeps its notes and their order", () => {
+    const queryClient = new QueryClient();
+    const key = keyOf({ search: "trip" });
+    queryClient.setQueryData<InfiniteData<Notes>>(key, {
+        pages: [
+            {
+                items: [item("a", 9), { ...item("b", 8), found: "…a trip" }],
+                nextCursor: null,
+            },
+        ],
+        pageParams: [null],
+    });
+
+    showNote(queryClient, note("b", 10));
+    showNote(queryClient, note("new", 11));
+
+    const [a, b, ...others] =
+        queryClient.getQueryData<InfiniteData<Notes>>(key)!.pages[0].items;
+
+    expect(a.id).toBe("a");
+    expect(b).toMatchObject({
+        id: "b",
+        preview: "New text",
+        found: "…a trip",
+    });
+    expect(others).toEqual([]);
+
+    forgetNote(queryClient, "b");
+    expect(
+        queryClient.getQueryData<InfiniteData<Notes>>(key)!.pages[0].items,
+    ).toEqual([a]);
 });

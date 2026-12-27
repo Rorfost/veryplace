@@ -99,6 +99,7 @@ Rules:
 - Pin important notes to the top.
 - Delete a note, and bring it back with "Undo".
 - Group notes with folders and tags. Deleting a folder or a tag never deletes a note.
+- Find a note with the search. It looks in the title and the text, and shows the place of the found words.
 - Notes save automatically, and the user can see that they are saved.
 - Two devices never overwrite each other. The user chooses which text to keep.
 - Without internet, the text stays in the browser until VeryPlace has it.

@@ -30,6 +30,7 @@ export function UnsentNotes({ notes }: { notes: Draft[] }) {
                                     describeNote({
                                         title: title || null,
                                         preview: plainTextOf(content),
+                                        found: null,
                                     }).name
                                 }
                             </span>

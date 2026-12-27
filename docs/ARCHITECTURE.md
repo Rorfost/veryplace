@@ -639,6 +639,8 @@ The code is in `features/notes`. `/notes` is the list, `/notes/new` a new note, 
 - **A new note is ready before the user clicks.** It gets its address with the first letter, and an empty one is never saved.
 - **The chosen folder and tag are in the address**, such as `/notes?folder=…&tag=…`. So they are still there after a reload, and Back works. A new note goes into both.
 - **Folders and tags share their code**, in `features/notes/groups`. `group-kinds.ts` has the few things that are different.
+- **The search looks only in the chosen folder and tag.** Without a result, one click searches in all notes. The words are not in the address, because they can be private.
+- **`FoundText` marks the found words**, with the same rules as the backend. The found notes stay in their order while the user changes one of them.
 
 ### The text editor
 

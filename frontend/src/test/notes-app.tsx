@@ -144,14 +144,19 @@ function answerNotes({ method, path, query, body }: Request) {
     if (path === "/notes" && method === "GET") {
         const folder = query.get("folderId");
         const tag = query.get("tagId");
+        const search = query.get("search")?.toLowerCase() ?? "";
 
         const items = [...notes.values()]
             .filter(({ folderId }) => !folder || folder === folderId)
             .filter(({ tagIds }) => !tag || tagIds.includes(tag))
             .map(({ content, ...note }) => ({
                 ...note,
-                preview: content.content![0].content![0].text,
-            }));
+                preview: content.content![0].content![0].text!,
+                found: null,
+            }))
+            .filter(({ title, preview }) =>
+                `${title} ${preview}`.toLowerCase().includes(search),
+            );
 
         return Response.json({ items, nextCursor: null });
     }

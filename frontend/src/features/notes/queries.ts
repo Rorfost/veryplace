@@ -24,6 +24,9 @@ export type NoteGroups = Pick<Note, "folderId" | "tagIds">;
 /** Which notes a list shows. An empty part does not matter. */
 export type NoteFilter = { folderId?: string; tagId?: string };
 
+/** The notes of a filter that have all words of a search. */
+export type NoteListFilter = NoteFilter & { search?: string };
+
 /** Every request about the notes of the user starts with it. */
 export const NOTES_KEY = ["notes"];
 
@@ -34,8 +37,8 @@ export const SAVED_NOTES_KEY = [...NOTES_KEY, "one"];
 
 export const noteKey = (noteId: string) => [...SAVED_NOTES_KEY, noteId];
 
-/** The pinned notes first, then the ones that changed last. They come in pages. */
-export function useNotes(filter: NoteFilter) {
+/** The pinned notes first, then the ones that changed last. A search has its own order. They come in pages. */
+export function useNotes(filter: NoteListFilter) {
     return useInfiniteQuery<
         Notes,
         ApiError,

@@ -1,19 +1,23 @@
 import { PinIcon } from "lucide-react";
+import { cn } from "cn";
 import type { Group } from "../groups/group-kinds";
 import { PlaceLink } from "../notes-address";
 import type { NotePreview } from "../queries";
 import { describeNote, toShortMoment } from "./describe-note";
+import { FoundText } from "./found-text";
 
 type NoteRowProps = {
     note: NotePreview;
     tags?: Group[];
+    /** The words of a search. The row marks them, and shows more of the text. */
+    words: string[];
     isOpen: boolean;
     /** When the list arrived, in milliseconds. */
     now: number;
 };
 
 /** One note in the list. */
-export function NoteRow({ note, tags = [], isOpen, now }: NoteRowProps) {
+export function NoteRow({ note, tags = [], words, isOpen, now }: NoteRowProps) {
     const { name, text } = describeNote(note);
 
     return (
@@ -28,7 +32,7 @@ export function NoteRow({ note, tags = [], isOpen, now }: NoteRowProps) {
                         dir="auto"
                         className="min-w-0 flex-1 truncate font-semibold"
                     >
-                        {name}
+                        <FoundText text={name} words={words} />
                     </span>
 
                     {note.pinned && (
@@ -47,8 +51,16 @@ export function NoteRow({ note, tags = [], isOpen, now }: NoteRowProps) {
                     >
                         {toShortMoment(note.changedAt, now)}
                     </time>
-                    <span dir="auto" className="min-w-0 truncate">
-                        {text}
+                    <span
+                        dir="auto"
+                        className={cn(
+                            "min-w-0",
+                            words.length > 0
+                                ? "line-clamp-3 wrap-anywhere"
+                                : "truncate",
+                        )}
+                    >
+                        <FoundText text={text} words={words} />
                     </span>
                 </span>
 

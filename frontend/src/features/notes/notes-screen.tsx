@@ -1,11 +1,13 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { cn } from "cn";
 import { PlusIcon } from "lucide-react";
 import { FreshVisit } from "@/components/fresh-visit";
 import { buttonVariants } from "@/components/ui/button-variants";
+import { SearchInput } from "@/components/ui/search-input";
+import { useSettled } from "@/lib/use-settled";
 import { NoteFilters } from "./groups/note-filters";
 import { useNoteFilter } from "./groups/note-filter";
 import { NoteList } from "./list/note-list";
@@ -20,6 +22,8 @@ const NotePane = dynamic(
     { ssr: false },
 );
 
+const WAIT_AFTER_LAST_LETTER = 250;
+
 /**
  * The list and the open note. On a large screen they are next to each other, and an empty note waits
  * for the first letter. On a phone, the note takes the place of the list.
@@ -29,6 +33,11 @@ export function NotesScreen() {
     const { place, noteId, isNew, groups } = useOpenNote(filter);
     const isListOpen = place === undefined;
     const unsentNotes = useUnsentNotes(noteId);
+
+    // It is not in the address, because words from private notes should not be in the history of the browser.
+    const [typed, setTyped] = useState("");
+    const search = useSettled(typed.trim(), WAIT_AFTER_LAST_LETTER);
+    const searchInput = useRef<HTMLInputElement>(null);
 
     useScrollPlace(isListOpen, noteId);
 
@@ -57,12 +66,28 @@ export function NotesScreen() {
 
                 <UnsentNotes notes={unsentNotes} />
 
-                <div className="mb-4 lg:pl-3">
+                <div className="mb-4 flex flex-col gap-2 lg:pl-3">
+                    <SearchInput
+                        ref={searchInput}
+                        label="Search your notes"
+                        placeholder="Search"
+                        maxLength={100}
+                        value={typed}
+                        onChange={({ target }) => setTyped(target.value)}
+                    />
                     <NoteFilters filter={filter} />
                 </div>
 
                 <div className="max-lg:-mx-3">
-                    <NoteList place={place} filter={filter} />
+                    <NoteList
+                        place={place}
+                        filter={filter}
+                        search={search}
+                        onClearSearch={() => {
+                            setTyped("");
+                            searchInput.current?.focus();
+                        }}
+                    />
                 </div>
             </section>
 
