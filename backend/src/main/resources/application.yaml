@@ -151,8 +151,10 @@ veryplace:
         max-database: ${MAX_DATABASE_SIZE:950MB}
         # One user has no limit while this is empty.
         max-files-per-user: ${MAX_FILE_STORAGE_PER_USER:}
-        # Gets a warning before something is used up. Without it, the warning is only in the logs.
-        team-email: ${TEAM_EMAIL:}
+
+    team:
+        # Gets an email about new reports and feedback, and before a plan is used up. Empty means no emails.
+        email: ${TEAM_EMAIL:}
 
     admin:
         # Who the admin is. The admin area is off while one of them is empty.

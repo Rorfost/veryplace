@@ -14,7 +14,7 @@ type ItemRowProps = {
     details: string;
     /** On the right, such as a number and a date. */
     side: [first: string, second: string];
-    /** One button with only an icon. */
+    /** One button with only an icon. "false" keeps its place empty. */
     action?: React.ReactNode;
 };
 
@@ -54,10 +54,12 @@ export function ItemRow({
                 </p>
             </div>
 
-            {/* Keeps its place, so the numbers of all rows stay in one line. */}
-            <div className="relative z-10 -my-0.5 size-11 shrink-0">
-                {action}
-            </div>
+            {/* Also without a button, so the numbers of all rows stay in one line. */}
+            {action !== undefined && (
+                <div className="relative z-10 -my-0.5 size-11 shrink-0">
+                    {action}
+                </div>
+            )}
         </li>
     );
 }

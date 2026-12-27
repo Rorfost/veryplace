@@ -135,7 +135,8 @@ Rules:
 - Anyone can report a shared link as spam, phishing (a page that tries to steal information), harmful or something else.
 - The admin page lists all reports, with filters and a status: New, In progress or Resolved.
 - An admin can turn off a reported link.
-- Our team gets an email for each new report.
+- Our team gets an email about new reports.
+- People who report something get an answer when they leave their email. The owner of a link gets an email when we turn it off.
 
 ### 10. Admin Panel
 

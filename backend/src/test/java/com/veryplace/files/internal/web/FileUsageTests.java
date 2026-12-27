@@ -56,7 +56,7 @@ import org.springframework.test.web.servlet.ResultActions;
             "veryplace.usage.max-files-per-user=60MB",
             "veryplace.usage.max-traffic=1000MB",
             "veryplace.usage.max-database=1TB",
-            "veryplace.usage.team-email=team@example.com"
+            "veryplace.team.email=team@example.com"
         })
 @AutoConfigureMockMvc
 class FileUsageTests {

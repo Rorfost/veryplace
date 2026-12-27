@@ -14,6 +14,8 @@ export type MenuPage = {
     address: string;
     name: string;
     icon: LucideIcon;
+    /** The address of a start page is also the beginning of every other address. */
+    isStartPage?: boolean;
 };
 
 /** The pages in the menu, the most important ones first. Add a page only when it works. */
@@ -46,6 +48,11 @@ export function useUserPages() {
 export function useCurrentMark() {
     const pathname = usePathname();
 
-    return ({ address }: MenuPage) =>
-        isInsidePage(pathname, address) ? ("page" as const) : undefined;
+    return ({ address, isStartPage }: MenuPage) => {
+        const isHere = isStartPage
+            ? pathname === address
+            : isInsidePage(pathname, address);
+
+        return isHere ? ("page" as const) : undefined;
+    };
 }

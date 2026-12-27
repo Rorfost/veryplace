@@ -50,10 +50,17 @@
                                     Subject
                                 </h1>
 
+                                <!--/* A long address must not make the email wider than a phone. */-->
                                 <p
                                     th:each="paragraph : ${message.paragraphs()}"
                                     th:text="${paragraph}"
-                                    style="margin: 0 0 16px; color: #141b41; font-size: 16px; line-height: 25px"
+                                    style="
+                                        margin: 0 0 16px;
+                                        color: #141b41;
+                                        font-size: 16px;
+                                        line-height: 25px;
+                                        word-break: break-word;
+                                    "
                                 >
                                     Text
                                 </p>

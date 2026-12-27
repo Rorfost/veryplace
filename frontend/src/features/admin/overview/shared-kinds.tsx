@@ -1,14 +1,7 @@
-import { itemIcons } from "@/components/item-kinds";
+import { sharedItemLooks } from "../shared-item-looks";
 import type { Overview } from "./queries";
 
 type Kind = Overview["sharing"]["kinds"][number];
-
-const looks = {
-    LINK: { name: "Links", icon: itemIcons.link },
-    TEXT: { name: "Texts", icon: itemIcons.text },
-    SECRET: { name: "Secrets", icon: itemIcons.secret },
-    FILE: { name: "Files", icon: itemIcons.file },
-} satisfies Record<Kind["kind"], unknown>;
 
 const columns = [
     { name: "All", valueOf: ({ items }: Kind) => items },
@@ -44,7 +37,7 @@ export function SharedKinds({ kinds }: { kinds: Kind[] }) {
 
             <tbody className="divide-y">
                 {kinds.map((kind) => {
-                    const { name, icon: Icon } = looks[kind.kind];
+                    const { names, icon: Icon } = sharedItemLooks[kind.kind];
 
                     return (
                         <tr key={kind.kind}>
@@ -57,7 +50,7 @@ export function SharedKinds({ kinds }: { kinds: Kind[] }) {
                                         aria-hidden="true"
                                         className="size-5 shrink-0 text-muted-foreground max-sm:hidden"
                                     />
-                                    {name}
+                                    {names}
                                 </span>
                             </th>
                             {columns.map((column) => (

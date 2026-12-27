@@ -68,6 +68,19 @@ async function openOverview(changes?: Partial<Overview>) {
 const numberOf = (name: string) =>
     screen.getByText(name, { selector: "dt" }).nextElementSibling;
 
+test("it shows how much work waits for the admin, and leads to it", async () => {
+    await openOverview();
+
+    expect(numberOf("Reported links")).toHaveTextContent("41 in progress");
+    expect(numberOf("Messages from users")).toHaveTextContent(/^8$/);
+    expect(
+        screen.getByRole("link", { name: "Show the reports" }),
+    ).toHaveAttribute("href", "/admin/reports");
+    expect(
+        screen.getByRole("link", { name: "Show the feedback" }),
+    ).toHaveAttribute("href", "/admin/reports/feedback");
+});
+
 test("it shows the numbers of all users together", async () => {
     await openOverview();
 

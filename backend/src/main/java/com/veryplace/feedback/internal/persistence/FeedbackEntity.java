@@ -65,6 +65,9 @@ public class FeedbackEntity {
     @Column(nullable = false)
     private Instant createdAt;
 
+    /** When the team got an email about new messages. Empty until then. */
+    private Instant teamToldAt;
+
     public FeedbackEntity(UUID accountId, FeedbackKind kind, String message) {
         this.accountId = accountId;
         this.kind = kind;

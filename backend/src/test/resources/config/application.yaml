@@ -10,6 +10,9 @@ veryplace:
         # Many tests save large numbers as the size of a file. FileUsageTests has its own small limits.
         max-files: 1TB
         max-traffic: 1TB
+    team:
+        # So a job never sends an email in the middle of a test.
+        email: ""
     storage:
         imagekit:
             private-key: ""

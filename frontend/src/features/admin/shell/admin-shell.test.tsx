@@ -8,8 +8,8 @@ import { AdminShell } from "./admin-shell";
 
 vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
 
-function openShell() {
-    vi.mocked(usePathname).mockReturnValue("/admin");
+function openShell(page = "/admin") {
+    vi.mocked(usePathname).mockReturnValue(page);
 
     render(
         <AdminShell>
@@ -34,6 +34,19 @@ test("the menus of the computer and of the phone lead to the same places", () =>
 
     expect(screen.getAllByRole("button", { name: "Lock" })).toHaveLength(2);
     expect(screen.getByRole("main")).toHaveTextContent("My page");
+});
+
+test("the menu marks only the part where the admin is", () => {
+    openShell("/admin/reports/feedback/1");
+
+    screen
+        .getAllByRole("link", { name: "Reports" })
+        .forEach((link) =>
+            expect(link).toHaveAttribute("aria-current", "page"),
+        );
+    screen
+        .getAllByRole("link", { name: "Overview" })
+        .forEach((link) => expect(link).not.toHaveAttribute("aria-current"));
 });
 
 test("the admin sees when the area could not be locked", async () => {

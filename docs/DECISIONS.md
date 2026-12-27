@@ -144,7 +144,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 - **What:** Users can send bugs, feedback and ideas. Anyone can report a bad link, even without an account.
 - **Why:** Everything is in one place. We can turn off a bad link directly from its report.
-- **How:** Reports are saved in our database. An admin page shows them as New, In progress or Resolved. Each new report also sends us an email.
+- **How:** Reports are saved in our database. An admin page shows them as New, In progress or Resolved. New reports also send us an email (No. 74).
 - **Other options:** Email only (hard to track) and an outside tool (user data leaves our app).
 
 ### 9. AGPL-3.0 license
@@ -511,7 +511,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** An account can share 20 things in its first 24 hours, because people who send spam often use new accounts. After that, it is 100 in one hour and 500 in one day. Links, texts, secrets and files count together. We chose these numbers ourselves, and they are easy to change.
 - **What counts:** For new accounts, only what is really saved, so a typing mistake costs nothing. For the other two limits, every try counts, because they also protect the server.
 - **How:** `SharingService` has `block`, `unblock` and `checkLimits`. For a new account, the requests of one user wait for each other, so many requests at the same moment cannot pass the limit.
-- **Limits of this decision:** We block something only after somebody finds it. People can report a link (No. 73), but the admin page is still missing, and the check against a list of bad websites (No. 57) has no key yet. All three must be ready before public sharing opens.
+- **Limits of this decision:** We block something only after somebody finds it. People can report a link (No. 73), and the admin decides about it (No. 74). The check against a list of bad websites (No. 57) has no key yet. It must have one before public sharing opens.
 - **Other options:** Delete a bad item (nobody could undo a mistake, and the proof would be gone). Block the whole account at once (one mistake would stop all links of a good user). A limit for each kind (one user could share four times as much).
 
 ### 50. How a shared link opens
@@ -607,7 +607,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **It can end by itself:** Google often warns about a good website that someone attacked, until it is clean again. So a stopped link works again when Google does not warn any more. This is only for blocks of this check. A block that a person made always stays (No. 49).
 - **What people see:** That the website **may** be dangerous, and "Advisory provided by Google". The rules of Google ask for both.
 - **Cost:** 100,000 questions in one month were free in December 2026. We ask at most 3,000 times in one day, so we never pay. After that, links work without the check until the next day.
-- **Limits:** Google does not know every bad website, and a new one is often missing for some hours. We do not see where another short link leads, and we do not check links inside a text or a secret. So people can also report a link (No. 73), and the admin page is still needed.
+- **Limits:** Google does not know every bad website, and a new one is often missing for some hours. We do not see where another short link leads, and we do not check links inside a text or a secret. So people can also report a link (No. 73), and the admin decides about it (No. 74).
 - **Other options:** Google Safe Browsing (free, but not allowed for a product that earns money). A free list of bad websites that we download (fewer websites, and we would have to keep it new). Only reports from people (always too late for the first ones).
 
 ### 58. Share without an account
@@ -620,7 +620,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **After the end:** The name stays taken for 30 more days. Otherwise a stranger could take it at once, and send the people who still have the old link to another website. When a guest deletes an item, the name is free at once, because this is how a typing mistake is fixed.
 - **A page before the website:** A link of a guest first says "This link goes to example.com", and opens after a click. Nobody knows who made it, so the visitor must be able to decide. After the item moves into an account, it opens at once.
 - **Against spam:** One network can share 20 things in one hour and 50 in one day. Texts have at most 10,000 characters. Websites are checked like all others (No. 57), and an admin can block everything.
-- **It can be turned off:** With one setting (`GUEST_SHARING_ENABLED`), nobody can share something new without an account. On the real site, it stays off until the check of websites has its key, and people can report a link and an admin can block it (No. 49).
+- **It can be turned off:** With one setting (`GUEST_SHARING_ENABLED`), nobody can share something new without an account. On the real site, it stays off until the check of websites has its key (No. 49).
 - **Limits:** Whoever clears the data of the browser, or uses another one, cannot delete or keep the items any more. They end by themselves. Someone could take many names, but only 50 in one day and for 60 days. Someone can later choose a username that is already the name of a guest. Then `/s/raj` is not a link of `raj`.
 - **Other options:** One key for the whole browser (simpler, but we could see everything that one guest shared together). A test against bots (it needs a script of another company on our pages. We can add it if spam comes). An account for everything (safer, but people cannot try it first).
 
@@ -669,7 +669,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **What:** People can keep every program for themselves, but a program such as `.exe`, `.apk` or `.js` cannot have a link. A shared file also cannot get such a name later. Visitors read that the file comes from another person before they download it.
 - **Why:** A link to a program is a common way to attack people, and such links would give our whole address a bad name in browsers. A device decides by the ending of the name what it does with a file, so we look at the ending too. The list starts with the types that Gmail refuses.
 - **After a block:** When VeryPlace blocks a link to a file, nobody can share a file with exactly the same content, from any account. When the block was a mistake, unblocking the link is enough.
-- **Reports:** The page to report a file comes later. It only has to call `SharingService.block`, which stops the link and every prepared download at once.
+- **Reports:** People can report a file (No. 73). When the admin turns it off (No. 74), its link and every prepared download stop at once.
 - **Virus scanner:** The backend can ask ClamAV about every new file. ClamAV is free and runs on our own server, so no file goes to another company. It needs about 1 GB of memory, and free hosts do not have this. So it is off until we have a larger server, like Web Risk without its key. When it is on but does not answer, we refuse the upload, because an unchecked file is worse than a second try.
 - **What stays possible:** A program inside a ZIP file, and a harmful document. Only the scanner can find these. Files from before we turn it on are not checked.
 - **Other options:** No programs at all (people could not keep their own installers). A service such as VirusTotal (its free version is not for products, and files would go to another company). A separate address for downloads, as Google has (safer when a browser shows files, but ours only saves them).
@@ -774,7 +774,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Only with a login:** We know who asks, so we can answer, and nobody can fill our database without a name. For people who cannot log in, the privacy page will show an email address (**Planned**).
 - **The admin sees who sent it:** The username and the email are a part of the message, because the admin may want to answer. This is not the private content that the admin never sees (No. 71), because the user sends it to us on purpose.
 - **Only the path of the page:** The rest of an address can hold a secret, such as the key of a shared secret.
-- **One picture:** The user can add a screenshot. We draw it again, like a profile photo (No. 69), so hidden data in the file is gone. Only the admin will be able to open it.
+- **One picture:** The user can add a screenshot. We draw it again, like a profile photo (No. 69), so hidden data in the file is gone. Only the admin can open it.
 - **The picture goes away after 90 days:** It can show more than the user wanted, and it needs much more space than a text.
 - **The text comes first:** The browser sends the picture after the message. When the picture fails, we still have the message, and the user sees that the picture is missing.
 - **We keep a message for one year:** By then, we have solved the problem, or it is not important anymore. If the user deletes the account for good, the messages go away too (**Planned**, with the job that removes accounts).
@@ -788,7 +788,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **A report never stops a link by itself:** Otherwise a few people could stop every link that they do not like. The admin looks at it and decides.
 - **We save proof:** A short link can go to another website tomorrow. So we save where it goes at the moment of the report.
 - **We do not save who sent it:** No network address and no account, so nobody has to be afraid to report something. The owner never learns who it was.
-- **The email is optional:** It is only for an answer from us. We do not check if it belongs to this person.
+- **The email is optional:** It is only for our answers (No. 74). We do not check if it belongs to this person.
 - **The key of a secret stays with the person:** It comes after `#` in the link, and we take that part away. So the admin can block a secret after a report, but never read it.
 - **When we already blocked the item**, we say so and save nothing. One more report would only be more work.
 - **Limits:** One network can send 20 reports in one hour and 50 in one day, the same numbers as for sharing without an account. Many people can share one network, for example in a college.
@@ -803,6 +803,9 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **The admin sees only what every visitor can see:** The link, who shared it and where a short link goes. For a text or a file, the admin opens the public link like everybody else. When it has a password, or when it is a secret, the admin decides from the reports. This keeps our promise that the admin never sees private content (No. 71).
 - **No password again to turn something off:** The admin area is already locked, and the admin can undo it.
 - **We save every decision from the first day:** What it was, when, why and which admin. It goes away with the case, one year after the last report.
+- **The team gets an email with numbers only**, such as "3 new reports", and at most one in 15 minutes. When 50 people report the same link, 50 emails help nobody. It holds no details, because an inbox is not as safe as the admin area. New feedback counts too.
+- **People who left an email get two emails:** One says that the report arrived, and one says what we decided. They never hold the link or the details. Nobody checked the address, so a stranger could use our emails to send an advertisement to somebody else. For the same reason, one address gets only a few emails in one day.
+- **The owner gets an email when the admin turns something off, or on again:** It has the reason, and says how to tell us about a mistake. The European law for online services (Digital Services Act, articles 16 and 17) asks for these emails to the reporter and to the owner.
 - **A person counts more than the automatic check (No. 57):** The check removes its own block when Google does not warn anymore. When the admin turned the link off, it stays off.
 - **Other options:** One decision for each report (the same work many times). Showing the content in the panel (easier to decide, but the admin would read private things). Deleting the item in place of turning it off (nobody could undo a mistake).
 

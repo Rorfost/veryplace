@@ -2,6 +2,7 @@ package com.veryplace.files.internal.service;
 
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
+import com.veryplace.common.TeamProperties;
 import com.veryplace.email.EmailMessage;
 import com.veryplace.email.EmailSender;
 import com.veryplace.files.FileNumbers.Space;
@@ -30,7 +31,7 @@ public class UsageWarnings {
 
     private final AppUsage usage;
     private final FileTraffic traffic;
-    private final UsageProperties limits;
+    private final TeamProperties team;
     private final RateLimiter rateLimiter;
     private final EmailSender emails;
 
@@ -61,9 +62,9 @@ public class UsageWarnings {
 
         log.warn("{}: {} {}", title, numbers, whatHappens);
 
-        if (!limits.teamEmail().isBlank()) {
+        if (team.hasEmail()) {
             emails.send(new EmailMessage(
-                    limits.teamEmail(),
+                    team.email(),
                     title,
                     List.of(
                             numbers + " " + whatHappens,

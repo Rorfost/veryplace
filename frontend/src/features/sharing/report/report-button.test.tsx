@@ -45,7 +45,7 @@ test("reports the link of this page, and says that it arrived", async () => {
     expect(screen.queryByLabelText("Link")).toBeNull();
     // The visitor knows what we save before sending.
     expect(screen.getByText(/We save the link/)).toHaveTextContent(
-        /but not who you are.*does not learn about your report.*after one year/,
+        /but not who you are.*never learns who reported it.*after one year/,
     );
 
     await choose(user, "Phishing");

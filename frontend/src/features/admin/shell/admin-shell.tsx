@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
     ArrowLeftIcon,
     ChartNoAxesColumnIcon,
+    FlagIcon,
     LockKeyholeIcon,
 } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
@@ -20,7 +21,13 @@ const TITLE = "Admin area";
 
 /** Add a page only when it works. */
 const adminPages: MenuPage[] = [
-    { address: START_PAGE, name: "Overview", icon: ChartNoAxesColumnIcon },
+    {
+        address: START_PAGE,
+        name: "Overview",
+        icon: ChartNoAxesColumnIcon,
+        isStartPage: true,
+    },
+    { address: "/admin/reports", name: "Reports", icon: FlagIcon },
 ];
 
 /** Around every page of the admin area. It has its own menu, so nobody mixes it up with the app. */

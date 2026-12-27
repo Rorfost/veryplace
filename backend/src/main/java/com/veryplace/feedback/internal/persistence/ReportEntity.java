@@ -47,6 +47,12 @@ public class ReportEntity {
     @Column(nullable = false)
     private Instant createdAt;
 
+    /** When the team got an email about it, or when the admin decided. Empty until then. */
+    private Instant teamToldAt;
+
+    /** When this person got our decision by email. Empty until then, and always without an email. */
+    private Instant answeredAt;
+
     /** Only {@link ReportCaseEntity#addReport} makes a report, so the case always knows about it. */
     ReportEntity(UUID caseId, String link, String targetUrl, Message message) {
         this.caseId = caseId;

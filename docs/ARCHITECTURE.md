@@ -356,6 +356,7 @@ Anyone can report a link, a text, a secret or a file with `POST /api/v1/content-
 
 - **A report never blocks anything.** Otherwise everybody could stop the links of other people. Only the admin decides.
 - **We do not save who sent it**, so no network address and no account. The owner never learns who it was.
+- **An email for the reporter never holds the link or the details**, see [Emails About Reports](#emails-about-reports).
 - **The key of a secret is never saved.** The server takes away what comes after `?` or `#`, and a rule in the database refuses it too.
 - **Closed items can be reported too**, because the owner may turn them on again. When VeryPlace already blocked the item, the answer is 410 `SHARED_ITEM_BLOCKED`, and we save nothing.
 - **Limits:** One network can send 20 reports in one hour and 50 in one day. A link that does not exist counts for the same limit as on the visitor pages, so nobody can use this address to guess links.
@@ -387,6 +388,22 @@ Everybody who reports the same item adds to the same case, so the admin decides 
 - **Every decision stays in `report_decisions`**, with the time, the reason and the admin. A new one is a new row.
 
 A message from a user has the same three statuses in `feedback.status`, and the admin can change them in every direction. `FeedbackMessages` gives the message, the sender and the picture.
+
+### Emails About Reports
+
+Three groups of people get emails about reports (No. 74 in [DECISIONS.md](DECISIONS.md)). All the code is in `feedback`:
+
+| Who | When | How |
+|---|---|---|
+| The team | something new arrived: reports, or messages from users | `TeamAlerts` looks once a minute, and sends one email in 15 minutes. It holds only numbers. Its button leads over the login page, because the admin area does not exist without a login. It needs `TEAM_EMAIL` |
+| The reporter, with an email | the report arrived | the event `AnswerWanted`, handled by `ReporterEmails` |
+| The reporter, with an email | the admin decided | a job in `ReporterEmails`, every 5 minutes with `DueWork` |
+| The owner, with an account | the admin turned the item off, or on again | the event `CaseDecided`, handled by `OwnerEmails` |
+
+- **`team_told_at` and `answered_at` say who already got an email.** They are filled in after the email went out, so a failed email comes again.
+- **Nobody checked the email of a reporter.** A stranger could type the address of somebody else, with an advertisement in the details. So our email says only the kind of the item and the time. One address gets at most 5 emails of each sort in one day. An answer over the limit comes later.
+- **One answer for one person and one item**, also after two reports. It has the last decision. When somebody reports the item again before the job runs, everybody waits for the next decision.
+- **The owner reads the reason, and what to do against a mistake.** The email never says who reported it, or what this person wrote.
 
 ### Background Jobs
 
@@ -569,6 +586,12 @@ Every page in `app/(admin)` is only for the admin. The code for this is in `feat
 - **The page goes away by itself.** The browser asks again at the time when the area should lock. After that, it loads the page completely, so it forgets everything from the admin area.
 - **`AdminShell` in `features/admin/shell` is the layout, with its own menu.** To add a page, put it in the list `adminPages` when it works. See [The layout of the app](#the-layout-of-the-app).
 
+What people sent us is on two pages that look the same: the reported links on `/admin/reports`, and the feedback of users on `/admin/reports/feedback`. Their shared parts are in `features/admin/inbox`, such as the list, the frame of one page and the names of the statuses.
+
+- **The buttons for a decision come from the backend.** The page shows only what is in `possibleDecisions`. When something changed in the meantime, it loads the report again.
+- **Nobody opens a reported website by accident.** The addresses are only words, and a link can only be copied. A text or a file has a button to its public page. There the admin sees what every visitor sees, and it counts as an open like for everybody.
+- **An admin page never loads again by itself**, only when the admin comes back to the tab. Otherwise an open page would count as a use, and the area would never lock.
+
 ### The theme
 
 The browser keeps the theme, so a page has the right colors from the start. The account keeps it too, so all devices of the user look the same. **The last choice of the user counts.**
@@ -729,7 +752,7 @@ The website passes uploads and downloads on to the backend, so Next.js has its o
 | Too many requests | Rate limits on login, sharing and public pages |
 | Secrets | Stored in settings outside the code, never in Git |
 
-Almost all of this works today. The page for the admin who blocks a link is still **Planned**. The rules that work today are mostly in `common/internal/security` and `application.yaml`:
+All of this works today. The rules are mostly in `common/internal/security` and `application.yaml`:
 
 | Topic | Rule |
 |---|---|

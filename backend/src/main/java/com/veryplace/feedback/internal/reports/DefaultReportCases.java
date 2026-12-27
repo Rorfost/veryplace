@@ -23,9 +23,11 @@ import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.ReportedItem;
 import com.veryplace.sharing.ReportedItems;
 import com.veryplace.sharing.SharingService;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,6 +47,7 @@ class DefaultReportCases implements ReportCases {
     private final ReportedItems items;
     private final SharingService sharing;
     private final AccountService accounts;
+    private final ApplicationEventPublisher events;
 
     @Override
     @Transactional(readOnly = true)
@@ -120,8 +123,11 @@ class DefaultReportCases implements ReportCases {
             case NOTHING_WRONG, ITEM_GONE -> {}
         }
 
-        decisions.save(new ReportDecisionEntity(caseId, decision, reason, adminId));
+        ReportDecisionEntity saved = decisions.save(new ReportDecisionEntity(caseId, decision, reason, adminId));
         reportCase.changeStatus(WorkStatus.RESOLVED);
+        // The admin was faster than the email to the team.
+        reports.markCaseAsTold(caseId, Instant.now());
+        events.publishEvent(new CaseDecided(saved.getId()));
 
         return describe(reportCase);
     }

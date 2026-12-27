@@ -14,6 +14,7 @@ import com.veryplace.sharing.errors.SharedItemBlockedException;
 import com.veryplace.sharing.errors.SharedItemNotFoundException;
 import java.time.Duration;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionOperations;
 
@@ -35,6 +36,7 @@ class ReportService {
     private final ReportRepository reports;
     private final RateLimiter rateLimiter;
     private final TransactionOperations transactions;
+    private final ApplicationEventPublisher events;
 
     /** @param reporterAddress the network address. Only for the limits, never save it with the report */
     void save(ReportRequest request, String reporterAddress) {
@@ -63,7 +65,11 @@ class ReportService {
             throw new SharedItemBlockedException();
         }
 
-        reports.save(reportCase.addReport(
+        ReportEntity report = reports.save(reportCase.addReport(
                 item, request.link(), new ReportEntity.Message(request.reason(), request.details(), request.email())));
+
+        if (request.email() != null) {
+            events.publishEvent(new AnswerWanted(report.getId()));
+        }
     }
 }

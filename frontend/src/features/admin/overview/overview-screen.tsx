@@ -4,11 +4,12 @@ import { ExternalLinkIcon } from "lucide-react";
 import { LoadingProblem } from "@/components/loading-problem";
 import { PageHeading } from "@/components/page-heading";
 import { PageSection } from "@/components/page-section";
+import { ButtonLink } from "@/components/ui/button-link";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Meter } from "@/components/ui/meter";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { fileSize } from "@/lib/file-size";
-import { Figures } from "./figures";
+import { type Figure, Figures } from "./figures";
 import { type Overview, useOverview } from "./queries";
 import { SharedKinds } from "./shared-kinds";
 
@@ -55,7 +56,7 @@ export function OverviewScreen() {
 }
 
 function Numbers({ overview }: { overview: Overview }) {
-    const { accounts, sharing, files, logsAddress } = overview;
+    const { accounts, sharing, files, feedback, logsAddress } = overview;
 
     const sharedItems = sharing.kinds.reduce(
         (sum, { items }) => sum + items,
@@ -64,6 +65,40 @@ function Numbers({ overview }: { overview: Overview }) {
 
     return (
         <>
+            <PageSection
+                title="Reports and feedback"
+                help="What people sent us and you did not finish yet."
+            >
+                <div className="flex flex-col gap-6">
+                    <Figures
+                        figures={[
+                            openWork(
+                                "Reported links",
+                                feedback.newCases,
+                                feedback.casesInProgress,
+                            ),
+                            openWork(
+                                "Messages from users",
+                                feedback.newMessages,
+                                feedback.messagesInProgress,
+                            ),
+                        ]}
+                    />
+
+                    <div className="flex flex-wrap gap-3">
+                        <ButtonLink href="/admin/reports" variant="outline">
+                            Show the reports
+                        </ButtonLink>
+                        <ButtonLink
+                            href="/admin/reports/feedback"
+                            variant="outline"
+                        >
+                            Show the feedback
+                        </ButtonLink>
+                    </div>
+                </div>
+            </PageSection>
+
             <PageSection
                 title="Users"
                 help="An account counts as a user when its email is confirmed. Owners can restore a deleted account for 30 days."
@@ -155,6 +190,18 @@ function Numbers({ overview }: { overview: Overview }) {
             )}
         </>
     );
+}
+
+/** New things and the ones in progress together, because both still wait for the admin. */
+function openWork(name: string, isNew: number, inProgress: number): Figure {
+    return {
+        name,
+        value: isNew + inProgress,
+        detail:
+            inProgress > 0
+                ? `${inProgress.toLocaleString("en")} in progress`
+                : undefined,
+    };
 }
 
 function SpaceMeter({

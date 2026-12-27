@@ -9,30 +9,8 @@ import {
 import { FormError } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { reportReasons } from "./reasons";
 import type { ReportValues } from "./schemas";
-
-const reasons = [
-    {
-        value: "SPAM",
-        label: "Spam",
-        description: "Advertising that nobody asked for.",
-    },
-    {
-        value: "PHISHING",
-        label: "Phishing",
-        description: "It tries to steal passwords, money or data.",
-    },
-    {
-        value: "HARMFUL",
-        label: "Harmful",
-        description: "A virus, violence, hate or something illegal.",
-    },
-    {
-        value: "OTHER",
-        label: "Something else",
-        description: "Such as a private photo or a copy of your work.",
-    },
-] as const;
 
 /** The questions of a report, inside a Form. */
 export function ReportFields({ asksForLink }: { asksForLink: boolean }) {
@@ -70,7 +48,7 @@ export function ReportFields({ asksForLink }: { asksForLink: boolean }) {
                     render={({ field }) => (
                         <ChoiceGroup
                             ref={field.ref}
-                            options={reasons}
+                            options={reportReasons}
                             value={field.value ?? null}
                             onValueChange={field.onChange}
                             className="grid sm:grid-cols-2"
@@ -100,14 +78,15 @@ export function ReportFields({ asksForLink }: { asksForLink: boolean }) {
                 />
                 <FieldError>{errors.email?.message}</FieldError>
                 <FieldDescription>
-                    Only if we may write to you about this report.
+                    We write to you when your report arrives, and when we have
+                    decided.
                 </FieldDescription>
             </Field>
 
             <p className="border-t pt-5 text-sm text-pretty text-muted-foreground">
                 We save the link, your answers and the time, but not who you
-                are. The person who shared it does not learn about your report.
-                We delete it after one year.
+                are. The person who shared it never learns who reported it. We
+                delete your report after one year.
             </p>
         </>
     );
