@@ -83,8 +83,9 @@ This file lists our important choices, in short form.
 | 69 | Profile photos | Accepted |
 | 70 | Who the admin is, and how the admin area opens | Accepted |
 | 71 | The admin panel is a part of our website | Accepted |
+| 72 | What users can send us, and how long we keep it | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 69 were made on 2026-12-26.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26.
 
 ## Accepted
 
@@ -765,12 +766,22 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Logs stay where they are:** The host keeps them. The panel only has a link to them, from the setting `ADMIN_LOGS_ADDRESS`. Showing them ourselves would mean to save them a second time, and logs can hold private details.
 - **Other options:** Metabase, Grafana or a ready-made admin tool (good for charts, but one more service to run and to protect). Only looking into the database by hand (easy to break something, and hard on a phone).
 
+### 72. What users can send us, and how long we keep it
+
+- **What:** A user can tell us about a problem, an idea or something else. We save the message with the account, the page, the size of the window, and the names of the browser and its system. The form shows all of this before the user sends it.
+- **Only with a login:** We know who asks, so we can answer, and nobody can fill our database without a name. For people who cannot log in, the privacy page will show an email address (**Planned**).
+- **The admin sees who sent it:** The username and the email are a part of the message, because the admin may want to answer. This is not the private content that the admin never sees (No. 71), because the user sends it to us on purpose.
+- **Only the path of the page:** The rest of an address can hold a secret, such as the key of a shared secret.
+- **We keep a message for one year:** By then, we have solved the problem, or it is not important anymore. If the user deletes the account for good, the messages go away too (**Planned**, with the job that removes accounts).
+- **Limits:** One user can send 5 messages in one hour and 20 in one day.
+- **Other options:** Feedback without a login (more spam, and we could not answer). An outside tool (see No. 8). Taking a picture of the page automatically (it could show something private that the user does not notice).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 72. Short title
+### 73. Short title
 
 - **What:**
 - **Why:**

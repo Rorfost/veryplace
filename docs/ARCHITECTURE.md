@@ -41,7 +41,7 @@ backend/src/main/java/com/veryplace/
 ├── tasks/
 ├── bookmarks/
 ├── search/          search in all modules
-├── feedback/        feedback, bugs, content reports
+├── feedback/        problems and ideas from users, content reports
 ├── notification/    reminders and other messages to users
 ├── email/           sends emails for every module
 ├── storage/         keeps the content of files for every module
@@ -49,7 +49,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area and the numbers for its start page. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `feedback`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `feedback` has messages from users to us, but no reports about shared content yet. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area and the numbers for its start page. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -232,6 +232,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `/api/v1/files/{fileId}/share` | the link to a file. `POST` makes it, `PATCH` changes its rules, and `DELETE` deletes it, so the file is private again. The file itself shows the link in `share` |
 | `/api/v1/files/{fileId}/analytics` and `/qr-code` | the same as for links |
 | `/api/v1/secrets` and `/api/v1/secrets/{secretId}` | the secrets of that user. `POST` saves a locked secret, `GET` says if and when somebody opened it, and `DELETE` deletes it for good. No answer has the content |
+| `POST /api/v1/feedback` | tells us about a problem or an idea. See [Feedback](#feedback) |
 
 People without an account can share links and texts too. Only the last address here needs a login:
 
@@ -302,6 +303,21 @@ One account is the admin (No. 70 in [DECISIONS.md](DECISIONS.md)). Everything fo
 - **Each module counts its own data.** `AccountStatistics`, `SharingStatistics` and `FileStatistics` give the numbers for the start page, `GET /api/v1/admin/overview`. They are only totals, with nothing about one user (No. 71 in [DECISIONS.md](DECISIONS.md)).
 
 To add something for the admin, put its controller in `admin` with an address below `/api/v1/admin/`. The tests in `OwnershipTests` check the new address by themselves.
+
+### Feedback
+
+Users tell us about a problem or an idea with `POST /api/v1/feedback` (No. 72 in [DECISIONS.md](DECISIONS.md)). The message is saved in the table `feedback`. The admin panel does not show it yet.
+
+| What we save | Where it comes from |
+|---|---|
+| Kind and message | the user. A message can have up to 5,000 characters |
+| Account | the login |
+| Page and size of the window | our website |
+| Browser and system | the request. Only the names, such as "Chrome" and "Windows" |
+
+- **The page never holds a secret.** What comes after `?` or `#` can be a search, a token or the key of a secret. The server takes it away, and a rule in the database refuses it too.
+- **Only the message must be right.** The user cannot see or correct the page and the size of the window. When one of them is wrong, we leave it empty.
+- `FeedbackCleanup` deletes a message after one year.
 
 ### Background Jobs
 

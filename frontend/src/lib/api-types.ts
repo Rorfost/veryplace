@@ -516,6 +516,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tell us about a problem or an idea
+         * @description We save the message with the account, the page, the size of the window, and the names of the browser and its system. Everything goes away after one year.
+         */
+        post: operations["sendFeedback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/file-storage": {
         parameters: {
             query?: never;
@@ -1309,6 +1329,20 @@ export interface components {
             newEmail: string | null;
             /** Format: date-time */
             nextChangeAt: string | null;
+        };
+        FeedbackRequest: {
+            /** @enum {string} */
+            kind: "PROBLEM" | "IDEA" | "OTHER";
+            message: string;
+            /**
+             * @description We save only the path, never what comes after ? or #.
+             * @example /links
+             */
+            page?: string;
+            /** Format: int32 */
+            windowHeight?: number;
+            /** Format: int32 */
+            windowWidth?: number;
         };
         FileNumbers: {
             /** Format: int64 */
@@ -3181,6 +3215,48 @@ export interface operations {
                 };
                 content?: never;
             };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    sendFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
