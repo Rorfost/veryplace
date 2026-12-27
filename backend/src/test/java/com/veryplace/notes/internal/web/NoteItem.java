@@ -24,7 +24,7 @@ public class NoteItem implements PrivateItem {
     @Override
     public String create(UUID ownerId) {
         UUID noteId = UUID.randomUUID();
-        notes.create(ownerId, noteId, "Trip", NoteContent.EMPTY);
+        notes.create(ownerId, noteId, null, "Trip", NoteContent.EMPTY);
 
         return "/api/v1/notes/" + noteId;
     }

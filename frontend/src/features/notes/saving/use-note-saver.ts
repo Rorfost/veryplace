@@ -145,6 +145,7 @@ function showSaved(
     showNote(queryClient, {
         // For a new note.
         pinned: false,
+        folderId: null,
         createdAt: changedAt,
         ...old,
         id: noteId,

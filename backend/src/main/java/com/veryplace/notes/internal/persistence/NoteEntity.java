@@ -51,6 +51,9 @@ public class NoteEntity {
     @Column(nullable = false)
     private String text;
 
+    /** Empty when the note is in no folder. */
+    private UUID folderId;
+
     private boolean pinned;
 
     /** One more after each new title or text. */
@@ -89,6 +92,11 @@ public class NoteEntity {
 
     public void pin(boolean toTheTop) {
         pinned = toTheTop;
+    }
+
+    /** @param newFolderId a folder of the same user, or {@code null} for no folder */
+    public void moveTo(UUID newFolderId) {
+        folderId = newFolderId;
     }
 
     /** From now on, no search finds the note. */

@@ -41,12 +41,8 @@ export function forgetNote(queryClient: QueryClient, noteId: string) {
 
 function toPreview({ content, ...note }: Note): NotePreview {
     return {
-        id: note.id,
-        title: note.title,
+        ...note,
         preview: plainTextOf(content).slice(0, PREVIEW_LENGTH),
-        pinned: note.pinned,
-        createdAt: note.createdAt,
-        changedAt: note.changedAt,
     };
 }
 

@@ -1,6 +1,7 @@
 package com.veryplace.sharing.internal.access;
 
 import com.veryplace.account.AccountService;
+import com.veryplace.common.BrokenRule;
 import com.veryplace.sharing.AccessRules;
 import com.veryplace.sharing.AnalyticsResponse;
 import com.veryplace.sharing.BlockReason;

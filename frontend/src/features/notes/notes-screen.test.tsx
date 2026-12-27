@@ -46,6 +46,7 @@ const noteOf = (id: string, title: string | null, text: string): Note => ({
     id,
     title,
     content: words(text),
+    folderId: null,
     pinned: false,
     version: 1,
     createdAt: "2027-01-01T10:00:00Z",

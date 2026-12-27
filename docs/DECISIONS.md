@@ -90,6 +90,7 @@ This file lists our important choices, in short form.
 | 76 | What the admin can do with an account | Accepted |
 | 77 | The text editor for notes, and a safe format | Accepted |
 | 78 | Notes save by themselves, and never overwrite another text | Accepted |
+| 79 | Folders and tags for notes | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 76 were made on 2026-12-27.
 
@@ -860,6 +861,15 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **The browser chooses the ID of a new note.** So the first letter never waits for the server, and the same note cannot arrive two times.
 - **Deleting has "Undo":** A deleted note goes to the trash (No. 59). Right after it, one click brings it back, so we do not need to ask before.
 - **Other options:** Putting two texts together by a program (needed when people write together, but too much for one person, and the result can be wrong). The last text wins (simple, but it loses work without a word). Locking a note that is open somewhere else (a forgotten tab would lock it for ever).
+
+### 79. Folders and tags for notes
+
+- **What:** A note is in one folder or in none. There are no folders inside folders.
+- **Why:** With folders in folders, people forget where they put something. One level is easy on a phone too.
+- **Deleting a folder never deletes a note.** Its notes stay, without a folder. A note from the trash goes back to its folder when it still exists.
+- **Names:** A user has each name only once, and capital letters do not matter. "Travel" and "travel" would look like a mistake.
+- **Limits:** 200 folders for one user. Nobody needs more, and the whole list loads at once.
+- **Other options:** Folders in folders (for thousands of notes. The search helps more). A note in many folders (then a folder is the same as a tag).
 
 ## Add a New Decision
 

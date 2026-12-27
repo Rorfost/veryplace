@@ -4,8 +4,10 @@ import com.veryplace.common.ApiErrors;
 import com.veryplace.common.TooManyRequestsException;
 import com.veryplace.notes.internal.format.InvalidNoteException;
 import com.veryplace.notes.internal.format.NoteTooLongException;
+import com.veryplace.notes.internal.persistence.NoteFilter;
 import com.veryplace.notes.internal.service.NoteChangedException;
 import com.veryplace.notes.internal.service.NoteExistsException;
+import com.veryplace.notes.internal.service.NoteFolderNotFoundException;
 import com.veryplace.notes.internal.service.NoteLimits;
 import com.veryplace.notes.internal.service.NoteNotFoundException;
 import com.veryplace.notes.internal.service.NoteService;
@@ -51,7 +53,8 @@ class NoteController {
     NoteResponse createNote(@AuthenticationPrincipal UUID accountId, @Valid @RequestBody CreateNoteRequest request) {
         limits.checkNew(accountId);
 
-        return NoteResponse.from(notes.create(accountId, request.id(), request.title(), request.readContent()));
+        return NoteResponse.from(
+                notes.create(accountId, request.id(), request.folderId(), request.title(), request.readContent()));
     }
 
     @Operation(
@@ -62,10 +65,11 @@ class NoteController {
     @GetMapping
     NotesResponse showMyNotes(
             @AuthenticationPrincipal UUID accountId,
+            @Parameter(description = "Only the notes in this folder.") @RequestParam(required = false) UUID folderId,
             @Parameter(description = "The \"nextCursor\" of the page before. Leave it out for the first page.")
                     @RequestParam(required = false)
                     UUID cursor) {
-        return NotesResponse.from(notes.findPage(accountId, cursor));
+        return NotesResponse.from(notes.findPage(accountId, new NoteFilter(folderId), cursor));
     }
 
     @Operation(summary = "Show one of my notes")
@@ -99,8 +103,12 @@ class NoteController {
                 notes.write(accountId, noteId, request.version(), request.title(), request.readContent()));
     }
 
-    @Operation(summary = "Pin a note", description = "A pinned note stays at the top of the list.")
-    @ApiErrors({NoteNotFoundException.class, TooManyRequestsException.class})
+    @Operation(
+            summary = "Pin a note or move it to a folder",
+            description =
+                    "A pinned note stays at the top of the list. A field that the request does not have stays the same."
+                            + " null as the folder takes the note out of its folder.")
+    @ApiErrors({NoteNotFoundException.class, NoteFolderNotFoundException.class, TooManyRequestsException.class})
     @PatchMapping("/{noteId}")
     NoteResponse updateNote(
             @AuthenticationPrincipal UUID accountId,
@@ -108,7 +116,7 @@ class NoteController {
             @Valid @RequestBody UpdateNoteRequest request) {
         limits.checkChange(accountId);
 
-        return NoteResponse.from(notes.pin(accountId, noteId, request.pinned()));
+        return NoteResponse.from(notes.update(accountId, noteId, request.pinned(), request.folderId()));
     }
 
     @Operation(

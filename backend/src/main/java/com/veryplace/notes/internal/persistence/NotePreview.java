@@ -8,6 +8,7 @@ import java.util.UUID;
  *
  * @param title empty when the note has no title
  * @param preview the start of the text
+ * @param folderId empty when the note is in no folder
  */
 public record NotePreview(
-        UUID id, String title, String preview, boolean pinned, Instant createdAt, Instant changedAt) {}
+        UUID id, String title, String preview, UUID folderId, boolean pinned, Instant createdAt, Instant changedAt) {}

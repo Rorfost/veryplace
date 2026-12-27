@@ -2,6 +2,7 @@ package com.veryplace.sharing.internal.access;
 
 import com.veryplace.account.AccountService;
 import com.veryplace.common.BackgroundJob;
+import com.veryplace.common.BrokenRule;
 import com.veryplace.common.Sha256;
 import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.errors.SharedItemLockedException;

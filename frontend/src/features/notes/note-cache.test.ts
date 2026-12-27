@@ -15,6 +15,7 @@ const note = (id: string, day: number, pinned = false): Note => ({
     id,
     title: `Note ${id}`,
     content,
+    folderId: null,
     pinned,
     version: 1,
     createdAt: "2027-01-01T10:00:00Z",

@@ -14,6 +14,7 @@ import com.veryplace.account.internal.photo.PhotoItem;
 import com.veryplace.account.internal.sessions.SessionItem;
 import com.veryplace.feedback.internal.messages.FeedbackItem;
 import com.veryplace.files.internal.web.FileItem;
+import com.veryplace.notes.internal.web.NoteFolderItem;
 import com.veryplace.notes.internal.web.NoteItem;
 import com.veryplace.sharing.internal.links.LinkItem;
 import com.veryplace.sharing.internal.secrets.SecretItem;
@@ -48,6 +49,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     TextItem.class,
     SecretItem.class,
     FileItem.class,
+    NoteFolderItem.class,
     NoteItem.class,
     PhotoItem.class,
     FeedbackItem.class,
