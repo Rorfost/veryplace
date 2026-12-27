@@ -11,9 +11,10 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
+import type { Area } from "@/lib/picture";
 import { useSavePhoto } from "../mutations";
 import { CropArea } from "./crop-area";
-import { cutOut, type Area } from "./picture";
+import { cutOut } from "./picture";
 
 type PhotoDialogProps = {
     /** The address of the picture that the user has chosen. */

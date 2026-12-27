@@ -4,13 +4,20 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "cn";
-import { LogOutIcon, MenuIcon, MoonIcon, SunIcon } from "lucide-react";
+import {
+    LogOutIcon,
+    MenuIcon,
+    MessageSquareIcon,
+    MoonIcon,
+    SunIcon,
+} from "lucide-react";
 import { FullScreenMenu, largeMenuWord } from "@/components/full-screen-menu";
 import { Spinner } from "@/components/ui/spinner";
 import { SwitchMark } from "@/components/ui/switch-mark";
 import { UserTile } from "@/components/user-tile";
 import { useLogOut } from "@/features/account/session/log-out";
 import { useAccount } from "@/features/account/session/login-watcher";
+import { useOpenFeedback } from "@/features/feedback/feedback-provider";
 import { chooseTheme, useTheme } from "@/lib/theme";
 import { menuPages, useCurrentMark, useUserPages } from "./menu-pages";
 import { phoneBarItem } from "./phone-bar-item";
@@ -18,7 +25,7 @@ import { phoneBarItem } from "./phone-bar-item";
 const row =
     "flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&>svg]:size-5";
 
-/** Everything that is not in the bar of a phone: all pages, the theme and the logout. */
+/** Everything that is not in the bar of a phone: all pages, the theme, feedback and the logout. */
 export function PhoneMenu() {
     const pathname = usePathname();
     const currentMark = useCurrentMark();
@@ -64,15 +71,17 @@ export function PhoneMenu() {
                 </ul>
             </nav>
 
-            <UserRows onOpenPage={close} />
+            <UserRows onLeave={close} />
         </FullScreenMenu>
     );
 }
 
-function UserRows({ onOpenPage }: { onOpenPage: () => void }) {
+/** "onLeave" closes the menu. */
+function UserRows({ onLeave }: { onLeave: () => void }) {
     const { name, email, photoUrl } = useAccount();
     const { logOut, isLeaving } = useLogOut();
     const isDark = useTheme() === "dark";
+    const openFeedback = useOpenFeedback();
     const userPages = useUserPages();
     const currentMark = useCurrentMark();
 
@@ -94,7 +103,7 @@ function UserRows({ onOpenPage }: { onOpenPage: () => void }) {
                 <Link
                     key={page.address}
                     href={page.address}
-                    onClick={onOpenPage}
+                    onClick={onLeave}
                     aria-current={currentMark(page)}
                     className={cn(row, "aria-current:bg-muted")}
                 >
@@ -116,6 +125,17 @@ function UserRows({ onOpenPage }: { onOpenPage: () => void }) {
                 )}
                 <span className="flex-1">Dark theme</span>
                 <SwitchMark isOn={isDark} />
+            </button>
+
+            <button
+                onClick={() => {
+                    onLeave();
+                    openFeedback();
+                }}
+                className={row}
+            >
+                <MessageSquareIcon aria-hidden="true" />
+                Send feedback
             </button>
 
             <button aria-busy={isLeaving} onClick={logOut} className={row}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { FeedbackProvider } from "@/features/feedback/feedback-provider";
 import { menuPages } from "./menu-pages";
 import { PageFrame } from "./page-frame";
 import { PhoneBar } from "./phone-bar";
@@ -15,20 +16,22 @@ const LINKS_IN_THE_BAR = 4;
 /** Around every page after the login. */
 export function AppShell({ children }: { children: React.ReactNode }) {
     return (
-        <PageFrame
-            startPage={START_PAGE}
-            sideMenu={
-                <SideMenu startPage={START_PAGE} pages={menuPages}>
-                    <UserMenu />
-                </SideMenu>
-            }
-            phoneBar={
-                <PhoneBar pages={menuPages.slice(0, LINKS_IN_THE_BAR)}>
-                    <PhoneMenu />
-                </PhoneBar>
-            }
-        >
-            {children}
-        </PageFrame>
+        <FeedbackProvider>
+            <PageFrame
+                startPage={START_PAGE}
+                sideMenu={
+                    <SideMenu startPage={START_PAGE} pages={menuPages}>
+                        <UserMenu />
+                    </SideMenu>
+                }
+                phoneBar={
+                    <PhoneBar pages={menuPages.slice(0, LINKS_IN_THE_BAR)}>
+                        <PhoneMenu />
+                    </PhoneBar>
+                }
+            >
+                {children}
+            </PageFrame>
+        </FeedbackProvider>
     );
 }

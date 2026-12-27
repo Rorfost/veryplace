@@ -2,18 +2,19 @@ import { useRef } from "react";
 import { cn } from "cn";
 import { UploadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useFileDrop } from "@/lib/use-file-drop";
 import { findProblem } from "./check-file";
 import { FailedUploads } from "./failed-uploads";
+import { readDropped } from "./read-dropped";
 import { RunningUploads } from "./running-uploads";
 import { useUploads } from "./uploads-provider";
-import { useFileDrop } from "./use-file-drop";
 
 /** Takes new files, and shows what happens with them. */
 export function UploadCard() {
     const { current, waiting, finished, failed, queue } = useUploads();
     const input = useRef<HTMLInputElement>(null);
     const chooseButton = useRef<HTMLButtonElement>(null);
-    const isOver = useFileDrop(queue.add);
+    const isOver = useFileDrop((data) => queue.add(readDropped(data)));
 
     function addChosen({ target }: React.ChangeEvent<HTMLInputElement>) {
         queue.add(

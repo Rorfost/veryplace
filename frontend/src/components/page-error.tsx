@@ -12,10 +12,12 @@ type PageErrorProps = {
     retry: () => void;
     /** A page that probably works. */
     otherPage: { address: string; name: string };
+    /** More buttons. */
+    children?: React.ReactNode;
 };
 
 /** In place of a page that failed, for the "error.tsx" files. */
-export function PageError({ retry, otherPage }: PageErrorProps) {
+export function PageError({ retry, otherPage, children }: PageErrorProps) {
     const pathname = usePathname();
     const [isLoading, startLoading] = useTransition();
 
@@ -43,6 +45,8 @@ export function PageError({ retry, otherPage }: PageErrorProps) {
                     Go to the {otherPage.name}
                 </ButtonLink>
             )}
+
+            {children}
         </Message>
     );
 }

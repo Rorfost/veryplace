@@ -8,10 +8,11 @@ import {
     LoginWatcher,
     useAccount,
 } from "@/features/account/session/login-watcher";
+import type { Area } from "@/lib/picture";
 import { usualAccount } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { fakeUploads } from "@/test/fake-uploads";
-import { cutOut, preparePicture, type Area } from "../photo/picture";
+import { cutOut, preparePicture } from "../photo/picture";
 import type { Account } from "../session/login-state";
 import { ProfileScreen } from "./profile-screen";
 

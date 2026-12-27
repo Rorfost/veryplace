@@ -320,8 +320,11 @@ Users tell us about a problem or an idea with `POST /api/v1/feedback` (No. 72 in
 - **Only the message must be right.** The user cannot see or correct the page and the size of the window. When one of them is wrong, we leave it empty.
 - `FeedbackCleanup` deletes a message after one year.
 
+**The form** is a dialog above the current page, so nothing on that page is lost. `FeedbackProvider` is around all private pages, and `useOpenFeedback()` opens the form from anywhere: from the user menu, from the menu of a phone, and from a page that did not open. When the user closes the form, it keeps the text and the picture until they are sent, or until the page loads again.
+
 **A picture** comes with a second request, after the message. So the text has already arrived when a large picture fails.
 
+- The user chooses, drops or pastes it. The browser makes it smaller first: at most 4 million pixels, so a long picture of a whole page stays readable.
 - `ScreenshotService` works like the profile photo: `Pictures` in `common` opens only a real JPEG or PNG, and draws a new JPEG in the same size. Then come the row in `feedback_screenshots`, the picture in the storage, and last `feedback.screenshot_id`.
 - `ScreenshotCleanup` deletes a picture after 90 days, and one that no message uses after one hour. To delete a picture earlier, delete only the message.
 

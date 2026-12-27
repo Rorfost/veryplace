@@ -2,7 +2,7 @@ import { useState } from "react";
 import Cropper from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
 import { Slider } from "@/components/ui/slider";
-import type { Area } from "./picture";
+import type { Area } from "@/lib/picture";
 
 const MAX_ZOOM = 3;
 

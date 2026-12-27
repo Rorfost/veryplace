@@ -3,6 +3,7 @@
 import {
     ChevronsUpDownIcon,
     LogOutIcon,
+    MessageSquareIcon,
     MoonIcon,
     SunIcon,
 } from "lucide-react";
@@ -19,6 +20,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { UserTile } from "@/components/user-tile";
 import { useLogOut } from "@/features/account/session/log-out";
 import { useAccount } from "@/features/account/session/login-watcher";
+import { useOpenFeedback } from "@/features/feedback/feedback-provider";
 import { chooseTheme, useTheme } from "@/lib/theme";
 import { useCurrentMark, useUserPages } from "./menu-pages";
 
@@ -27,6 +29,7 @@ export function UserMenu() {
     const { name, email, photoUrl } = useAccount();
     const { logOut, isLeaving } = useLogOut();
     const isDark = useTheme() === "dark";
+    const openFeedback = useOpenFeedback();
     const userPages = useUserPages();
     const currentMark = useCurrentMark();
     const isCurrent = userPages.some((page) => currentMark(page));
@@ -82,6 +85,11 @@ export function UserMenu() {
                     {isDark ? <MoonIcon /> : <SunIcon />}
                     Dark theme
                 </MenuSwitchItem>
+
+                <MenuItem onClick={openFeedback}>
+                    <MessageSquareIcon />
+                    Send feedback
+                </MenuItem>
 
                 <MenuSeparator />
 
