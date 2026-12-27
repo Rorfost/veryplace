@@ -88,6 +88,7 @@ This file lists our important choices, in short form.
 | 74 | How the admin decides about reports | Accepted |
 | 75 | What the admin can see about one user | Accepted |
 | 76 | What the admin can do with an account | Accepted |
+| 77 | The text editor for notes, and a safe format | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 76 were made on 2026-12-27.
 
@@ -838,6 +839,17 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **The admin cannot change the own account here.** One wrong click would lock everybody out of the admin area.
 - **A history of the admin:** Every action is saved with who, what, when and why, and also when the admin opens the page of a user. It stays for one year, and no page or address can change it. The action and its entry are saved together, so one never exists without the other.
 - **Other options:** Turning off every link in place of the account (the user makes new ones). Removing an account at once (nobody could undo a mistake). Deleting old entries by hand (then the history proves nothing).
+
+### 77. The text editor for notes, and a safe format
+
+- **What:** Notes have a text editor made with Tiptap 3: headings, bold, italic, underline, strike, code, lists, checklists, quotes, lines and links. We use only its free parts (MIT license).
+- **Why:** A text editor in a browser is hard to build, above all on phones and for languages such as Hindi. Tiptap is built on ProseMirror, which many products have used for years. It has no look of its own, so it fits to our design.
+- **Never HTML:** The browser sends the text as JSON, with a name for each part. The server builds a clean copy out of the parts that it knows, and refuses everything else. So a note can never hold a script, also when somebody sends it without our website.
+- **Links only to `http`, `https`, `mailto` and `tel`:** Other addresses, such as `javascript:`, can run code.
+- **The website and the server have the same list of parts.** A new part must be added in `note-extensions.ts` and in `NoteReader`.
+- **Size:** One note has up to 100,000 characters, about 40 pages. A longer one would make typing slow.
+- **Not now:** Pictures in a note, and old versions of a note. Both are planned for later.
+- **Other options:** Markdown (small and simple, but many people do not know the signs). Lexical (also good, but we would have to build more parts by ourselves). Saving HTML (the usual way to get a security hole).
 
 ## Add a New Decision
 

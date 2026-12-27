@@ -617,6 +617,15 @@ The folder `share/` has everything about the link to a file. `FileSharing` shows
 - **Files count downloads, not opens.** The shared parts get `counted="download"` and then use this word everywhere.
 - **The focus moves on.** After "Create link" it is on "Copy link". After "Delete link" it is on the title "Share".
 
+### The text editor
+
+The code is in `features/notes/editor`, and `styles/note-text.css` has the look of a text (No. 77 in [DECISIONS.md](DECISIONS.md)).
+
+- **`note-extensions.ts` has every part that a note can have.** `NoteReader` in the backend has the same list, so change both together.
+- **`useTextEditor` makes the editor.** `EditorTools` shows its buttons, and `EditorText` the text. `tools.ts` has the list of all buttons.
+- **The editor works only in the browser**, so a page must load it with `dynamic` and without the server.
+- **The keys of other editors work too**, such as `Ctrl+B` for bold, or `#` and a space for a heading.
+
 ### Pages for sharing without an account
 
 The code is in `features/sharing/guests`. The home page and `/share` show the same field, `GuestComposer`. A visitor pastes a link or writes a text, and `recognizeKind` finds out which one it is. The visitor can change it.

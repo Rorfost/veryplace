@@ -2,6 +2,7 @@
 @import "../styles/tokens.css";
 @import "../styles/leaves.css";
 @import "../styles/motion.css";
+@import "../styles/note-text.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 

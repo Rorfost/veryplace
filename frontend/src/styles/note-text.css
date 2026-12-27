@@ -1,0 +1,218 @@
+/* The text of a note, while the user writes it. */
+
+@layer components {
+    .note-text {
+        /* The editor needs these five to work. */
+        position: relative;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        overflow-wrap: anywhere;
+        font-variant-ligatures: none;
+
+        outline: none;
+        min-height: 12rem;
+        font-size: var(--text-lg);
+        line-height: 1.65;
+        caret-color: var(--vp-focus);
+    }
+
+    .note-text > * + * {
+        margin-top: 0.75em;
+    }
+
+    .note-text :is(h1, h2, h3) {
+        font-family: var(--font-display);
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: var(--tracking-tight);
+        text-wrap: pretty;
+    }
+
+    .note-text > :is(h1, h2, h3):not(:first-child) {
+        margin-top: 1.25em;
+    }
+
+    .note-text h1 {
+        font-size: 1.75rem;
+    }
+
+    .note-text h2 {
+        font-size: 1.4375rem;
+    }
+
+    .note-text h3 {
+        font-size: 1.1875rem;
+    }
+
+    .note-text a {
+        color: var(--vp-link);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+        cursor: text;
+    }
+
+    .note-text :is(ul, ol) {
+        padding-left: 1.6em;
+    }
+
+    .note-text ul {
+        list-style: disc;
+    }
+
+    .note-text ol {
+        list-style: decimal;
+    }
+
+    .note-text li + li,
+    .note-text li > * + * {
+        margin-top: 0.3em;
+    }
+
+    .note-text li::marker {
+        color: var(--vp-text-muted);
+    }
+
+    .note-text ul[data-type="taskList"] {
+        list-style: none;
+        padding-left: 0;
+    }
+
+    .note-text li[data-checked] {
+        display: flex;
+        gap: 0.7em;
+    }
+
+    .note-text li[data-checked] > div {
+        flex: 1;
+        min-width: 0;
+        margin-top: 0;
+    }
+
+    /* A finger needs more space than the box has, so the area around it works too. */
+    .note-text li[data-checked] > label {
+        position: relative;
+        flex-shrink: 0;
+        height: 1.65em;
+        display: grid;
+        place-items: center;
+        user-select: none;
+        cursor: pointer;
+    }
+
+    .note-text li[data-checked] > label::after {
+        content: "";
+        position: absolute;
+        inset: -0.4rem -0.55rem;
+    }
+
+    .note-text li[data-checked] input {
+        appearance: none;
+        display: grid;
+        place-items: center;
+        width: 1.25rem;
+        height: 1.25rem;
+        border: 1px solid var(--vp-field);
+        border-radius: var(--radius-sm);
+        background: var(--vp-surface);
+        cursor: pointer;
+    }
+
+    .note-text li[data-checked] input:checked {
+        border-color: var(--vp-primary);
+        background: var(--vp-primary);
+    }
+
+    /* The check mark */
+    .note-text li[data-checked] input:checked::after {
+        content: "";
+        width: 0.35rem;
+        height: 0.65rem;
+        margin-top: -0.15rem;
+        border: solid var(--vp-on-primary);
+        border-width: 0 2px 2px 0;
+        rotate: 45deg;
+    }
+
+    .note-text li[data-checked] input:focus-visible {
+        outline: 2px solid var(--vp-focus);
+        outline-offset: 2px;
+    }
+
+    .note-text li[data-checked="true"] > div > p {
+        color: var(--vp-text-muted);
+        text-decoration: line-through;
+    }
+
+    .note-text blockquote {
+        padding-left: 1em;
+        border-left: 3px solid var(--vp-periwinkle);
+        color: var(--vp-text-muted);
+    }
+
+    .note-text blockquote > * + * {
+        margin-top: 0.5em;
+    }
+
+    .note-text code {
+        padding: 0.12em 0.35em;
+        border-radius: var(--radius-sm);
+        background: var(--vp-surface-muted);
+        font-family: var(--font-mono);
+        font-size: 0.875em;
+    }
+
+    .note-text pre {
+        padding: 0.9em 1.1em;
+        border-radius: var(--radius-lg);
+        background: var(--vp-surface-muted);
+        line-height: 1.55;
+        overflow-x: auto;
+        white-space: pre;
+        overflow-wrap: normal;
+    }
+
+    .note-text pre code {
+        padding: 0;
+        background: none;
+    }
+
+    .note-text hr {
+        margin-block: 1.5em;
+        border: 0;
+        border-top: 1px solid var(--vp-line);
+    }
+
+    .note-text .ProseMirror-selectednode {
+        outline: 2px solid var(--vp-focus);
+        outline-offset: 4px;
+        border-radius: var(--radius-sm);
+    }
+
+    /* The cursor at a place without text, such as after a line at the end. */
+    .note-text .ProseMirror-gapcursor {
+        display: none;
+        position: absolute;
+        pointer-events: none;
+    }
+
+    .note-text .ProseMirror-gapcursor::after {
+        content: "";
+        position: absolute;
+        top: -2px;
+        width: 1.25rem;
+        border-top: 1px solid var(--vp-text);
+    }
+
+    .note-text.ProseMirror-focused .ProseMirror-gapcursor {
+        display: block;
+    }
+
+    /* The editor adds it for its own work. */
+    .note-text img.ProseMirror-separator {
+        display: inline;
+        width: 0;
+        height: 0;
+        margin: 0;
+        border: none;
+    }
+}

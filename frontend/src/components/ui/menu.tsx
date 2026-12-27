@@ -18,8 +18,9 @@ function MenuContent({
     className,
     side,
     align = "start",
+    finalFocus,
     children,
-}: Pick<MenuPrimitive.Popup.Props, "className" | "children"> &
+}: Pick<MenuPrimitive.Popup.Props, "className" | "children" | "finalFocus"> &
     Pick<MenuPrimitive.Positioner.Props, "side" | "align">) {
     return (
         <MenuPrimitive.Portal>
@@ -32,6 +33,7 @@ function MenuContent({
             >
                 <MenuPrimitive.Popup
                     data-slot="menu-content"
+                    finalFocus={finalFocus}
                     className={cn(
                         "max-h-(--available-height) w-max max-w-(--available-width) min-w-[max(15rem,var(--anchor-width))] origin-(--transform-origin) overflow-y-auto rounded-xl border bg-popover p-1.5 text-popover-foreground shadow-overlay outline-none",
                         "transition-[opacity,scale] duration-150 ease-settle data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:transition-none",
@@ -98,6 +100,25 @@ function MenuSwitchItem({
     );
 }
 
+/** One of several choices. The menu closes, and the chosen one has another look. */
+function MenuChoiceItem({
+    className,
+    ...props
+}: Omit<MenuPrimitive.CheckboxItem.Props, "onCheckedChange">) {
+    return (
+        <MenuPrimitive.CheckboxItem
+            data-slot="menu-choice-item"
+            closeOnClick
+            className={cn(
+                menuItem,
+                "data-checked:bg-soft data-checked:text-soft-foreground data-checked:[&>svg]:text-soft-foreground",
+                className,
+            )}
+            {...props}
+        />
+    );
+}
+
 function MenuSeparator() {
     return (
         <MenuPrimitive.Separator
@@ -109,6 +130,7 @@ function MenuSeparator() {
 
 export {
     Menu,
+    MenuChoiceItem,
     MenuContent,
     MenuItem,
     MenuLinkItem,
