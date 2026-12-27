@@ -54,7 +54,8 @@ class SecurityConfiguration {
         "/api/v1/shared-items/{code}/opens",
         "/api/v1/shared-items/{username}/{name}/opens",
         "/api/v1/guest-links",
-        "/api/v1/guest-texts"
+        "/api/v1/guest-texts",
+        "/api/v1/content-reports"
     };
 
     /** Public only for DELETE. A guest proves with a secret key that the item belongs to them. */

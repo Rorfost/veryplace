@@ -496,6 +496,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/content-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report something that people share
+         * @description Needs no login. For a link, a text, a secret or a file that is spam or harmful. We do not save who sent the report, only the email if there is one, and the owner never learns about it. OTHER needs details. One network can send 20 reports in one hour and 50 in one day. Everything goes away after one year.
+         */
+        post: operations["sendReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/csrf-token": {
         parameters: {
             query?: never;
@@ -1536,7 +1556,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_DELETED" | "ADMIN_LOCKED" | "BAD_REQUEST" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
+            code: "ACCOUNT_DELETED" | "ADMIN_LOCKED" | "BAD_REQUEST" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOT_FOUND" | "NO_PASSWORD" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TOO_MANY_REQUESTS" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -1558,6 +1578,21 @@ export interface components {
         };
         RenameFileRequest: {
             name: string;
+        };
+        ReportRequest: {
+            details?: string;
+            /**
+             * Format: email
+             * @example asha@example.com
+             */
+            email?: string;
+            /**
+             * @description The public link without the domain.
+             * @example /s/raj/my-trip
+             */
+            link: string;
+            /** @enum {string} */
+            reason: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER";
         };
         ResendVerificationRequest: {
             /**
@@ -2009,6 +2044,18 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "SESSION_NOT_FOUND";
+                };
+            };
+        };
+        /** @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful. */
+        SHARED_ITEM_BLOCKED: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "SHARED_ITEM_BLOCKED";
                 };
             };
         };
@@ -3230,6 +3277,50 @@ export interface operations {
                 };
             };
             403: components["responses"]["FORBIDDEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    sendReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     REPORT_DETAILS_NEEDED: Write what is wrong.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "REPORT_DETAILS_NEEDED" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            410: components["responses"]["SHARED_ITEM_BLOCKED"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];

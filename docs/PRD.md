@@ -132,7 +132,7 @@ Rules:
 
 - Send a bug, feedback or idea from any page, with an optional screenshot.
 - Tell the user which page and browser details we collect.
-- Anyone can report a shared link as spam, phishing (a page that tries to steal information) or harmful.
+- Anyone can report a shared link as spam, phishing (a page that tries to steal information), harmful or something else.
 - The admin page lists all reports, with filters and a status: New, In progress or Resolved.
 - An admin can turn off a reported link.
 - Our team gets an email for each new report.

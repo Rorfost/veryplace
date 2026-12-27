@@ -49,7 +49,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `feedback`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `feedback` has messages from users to us, but no reports about shared content yet. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area and the numbers for its start page. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `feedback`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `feedback` has messages from users to us, and reports about shared content. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area and the numbers for its start page. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -244,13 +244,14 @@ People without an account can share links and texts too. Only the last address h
 | `DELETE /api/v1/guest-items/{itemId}` | deletes it, with the key in the header `X-Item-Key` |
 | `POST /api/v1/accounts/me/guest-items` | moves such items into the account of the user who is logged in, with their keys |
 
-Three things are open to everyone who has a link, without a login. They are only for visitors, and never show anything about the owner:
+Four things are open to everyone who has a link, without a login. They are only for visitors, and never show anything about the owner:
 
 | Address | What it is |
 |---|---|
 | `GET /api/v1/shared-items/{code}` or `/{username}/{name}` | the kind of the item, and what the visitor needs: a password, a click or nothing. If it is nothing, a link opens with this request. Our page then opens every other kind by itself |
 | `POST /api/v1/shared-items/{code}/opens` or `/{username}/{name}/opens` | opens the item, with the password if it needs one. The answer has the address of the website, the text, the locked secret or the address of a download |
 | `GET /api/v1/shared-files/{downloadKey}` | the file that this visitor just opened |
+| `POST /api/v1/content-reports` | tells us that something is spam or harmful. See [Reports About Shared Content](#reports-about-shared-content) |
 
 The rest is **Planned**:
 
@@ -327,6 +328,28 @@ Users tell us about a problem or an idea with `POST /api/v1/feedback` (No. 72 in
 - The user chooses, drops or pastes it. The browser makes it smaller first: at most 4 million pixels, so a long picture of a whole page stays readable.
 - `ScreenshotService` works like the profile photo: `Pictures` in `common` opens only a real JPEG or PNG, and draws a new JPEG in the same size. Then come the row in `feedback_screenshots`, the picture in the storage, and last `feedback.screenshot_id`.
 - `ScreenshotCleanup` deletes a picture after 90 days, and one that no message uses after one hour. To delete a picture earlier, delete only the message.
+
+### Reports About Shared Content
+
+Anyone can report a link, a text, a secret or a file with `POST /api/v1/content-reports`, also without an account (No. 73 in [DECISIONS.md](DECISIONS.md)). The report is saved in the table `content_reports`. The admin panel does not show it yet.
+
+| What we save | Where it comes from |
+|---|---|
+| The link, without the domain | the person |
+| Reason: `SPAM`, `PHISHING`, `HARMFUL` or `OTHER` | the person |
+| Details, up to 2,000 characters | the person. Only `OTHER` needs them |
+| Email | the person, only if they want an answer. Nobody checked it |
+| The item, its kind and its owner | `sharing` |
+| The website behind a short link | `sharing`. It is the proof, because the owner can change it later |
+
+- **A report never blocks anything.** Otherwise everybody could stop the links of other people. Only the admin decides.
+- **We do not save who sent it**, so no network address and no account. The owner never learns about a report.
+- **The key of a secret is never saved.** The server takes away what comes after `?` or `#`, and a rule in the database refuses it too.
+- **Closed items can be reported too**, because the owner may turn them on again. When VeryPlace already blocked the item, the answer is 410 `SHARED_ITEM_BLOCKED`, and we save nothing.
+- **Limits:** One network can send 20 reports in one hour and 50 in one day. A link that does not exist counts for the same limit as on the visitor pages, so nobody can use this address to guess links.
+- `ReportCleanup` deletes a report after one year.
+
+`feedback` finds the item with `ReportedItems`, a small public service of `sharing`. `sharing` does not know that reports exist, so there is no circle.
 
 ### Background Jobs
 
@@ -659,7 +682,7 @@ The website passes uploads and downloads on to the backend, so Next.js has its o
 | Too many requests | Rate limits on login, sharing and public pages |
 | Secrets | Stored in settings outside the code, never in Git |
 
-Almost all of this works today. Reporting a shared link and an admin who can block it are still **Planned**. The rules that work today are mostly in `common/internal/security` and `application.yaml`:
+Almost all of this works today. An admin who can block a link is still **Planned**. The rules that work today are mostly in `common/internal/security` and `application.yaml`:
 
 | Topic | Rule |
 |---|---|
@@ -674,7 +697,7 @@ Almost all of this works today. Reporting a shared link and an admin who can blo
 | Too many requests | Each module sets its own limits with `RateLimiter`. The numbers are in PostgreSQL, so all copies of the backend share them |
 | Space and traffic for files | One user can upload 500 MB and download 2 GB of their own files in one day. Visitors can download 1 GB in one day from the files of one user. The whole app stops before the plan of the storage service ends |
 | Large requests | JSON can have up to 1 MB, and an upload 21 MB. Only the addresses for files, for the profile photo and for a picture in feedback read an upload |
-| Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. Owners can change, turn off and delete their links, and see how often people opened them. Visitors can open links, with a limit for those who guess. With a key, links to websites that Google knows as dangerous are refused or stopped. There is no address yet to block something by hand |
+| Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. Owners can change, turn off and delete their links, and see how often people opened them. Visitors can open links, with a limit for those who guess. With a key, links to websites that Google knows as dangerous are refused or stopped. Anyone can report an item, but there is no address yet to block something by hand |
 | Security history | Logins and changes such as a new password are saved for 90 days, for the owner of the account. No IP address and no wrong logins |
 | Scripts on our pages | Only our own scripts run, and pages load nothing from other websites (`frontend/src/proxy.ts`) |
 | Address of the user | The address of the connection. Behind a host, `FORWARD_HEADERS_STRATEGY=native` reads it from the proxy |

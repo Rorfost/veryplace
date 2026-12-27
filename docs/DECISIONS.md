@@ -84,8 +84,9 @@ This file lists our important choices, in short form.
 | 70 | Who the admin is, and how the admin area opens | Accepted |
 | 71 | The admin panel is a part of our website | Accepted |
 | 72 | What users can send us, and how long we keep it | Accepted |
+| 73 | How people report something that others share | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decision 73 was made on 2026-12-27.
 
 ## Accepted
 
@@ -779,12 +780,25 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** One user can send 5 messages in one hour and 20 in one day, and 10 pictures in one hour. Pictures count for the space of the whole app, but a full storage does not stop them, because each one usually has less than 1 MB.
 - **Other options:** Feedback without a login (more spam, and we could not answer). An outside tool (see No. 8). Taking a picture of the page automatically (it could show something private that the user does not notice).
 
+### 73. How people report something that others share
+
+- **What:** Anyone can report a link, a text, a secret or a file, also without an account. There are four reasons: spam, phishing (a page that tries to steal information), harmful, or something else. "Something else" needs a few words, for all others they are optional.
+- **A report never stops a link by itself:** Otherwise a few people could stop every link that they do not like. The admin looks at it and decides.
+- **We save proof:** A short link can go to another website tomorrow. So we save where it goes at the moment of the report.
+- **We do not save who sent it:** No network address and no account, so nobody has to be afraid to report something. The owner never learns about a report.
+- **The email is optional:** It is only for an answer from us. We do not check if it belongs to this person.
+- **The key of a secret stays with the person:** It comes after `#` in the link, and we take that part away. So the admin can block a secret after a report, but never read it.
+- **When we already blocked the item**, we say so and save nothing. One more report would only be more work.
+- **Limits:** One network can send 20 reports in one hour and 50 in one day, the same numbers as for sharing without an account. Many people can share one network, for example in a college.
+- **We keep a report for one year:** Then we can still see if the same person shares bad things again. It stays when the owner deletes the item.
+- **Other options:** Reports only with an account (most visitors have none). Stop a link after a number of reports (easy to misuse). Save the network address against misuse (the limits already need only a short time, and it is private data). An email address in place of a form (the link or the reason is often missing).
+
 ## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-### 73. Short title
+### 74. Short title
 
 - **What:**
 - **Why:**

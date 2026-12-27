@@ -1,11 +1,11 @@
 package com.veryplace;
 
-import com.veryplace.account.internal.shared.ValidEmail;
 import com.veryplace.account.internal.shared.ValidName;
 import com.veryplace.common.AdminLockedException;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.ApiException;
 import com.veryplace.common.TooManyRequestsException;
+import com.veryplace.common.ValidEmail;
 import com.veryplace.common.ValidPassword;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;

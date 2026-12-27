@@ -1,14 +1,15 @@
 package com.veryplace.account.internal.login;
 
-import com.veryplace.account.internal.shared.ValidEmail;
 import com.veryplace.common.UserInput;
+import com.veryplace.common.ValidEmail;
 import com.veryplace.common.ValidPassword;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /** The password only has a size limit here. The rules for a new password were checked at sign-up. */
 record LoginRequest(
-        @ValidEmail String email,
+        @NotNull @ValidEmail String email,
 
         @NotEmpty @Size(max = ValidPassword.MAX_BYTES) String password,
 

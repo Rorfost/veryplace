@@ -1,5 +1,5 @@
-/** What people tell us: problems and ideas of users today, and reports about shared content later. */
-@ApplicationModule(allowedDependencies = {"common", "storage"})
+/** What people tell us: problems and ideas of users, and reports about shared content. */
+@ApplicationModule(allowedDependencies = {"common", "sharing", "sharing :: errors", "storage"})
 package com.veryplace.feedback;
 
 import org.springframework.modulith.ApplicationModule;

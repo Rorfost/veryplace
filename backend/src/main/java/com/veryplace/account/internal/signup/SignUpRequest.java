@@ -1,14 +1,15 @@
 package com.veryplace.account.internal.signup;
 
-import com.veryplace.account.internal.shared.ValidEmail;
 import com.veryplace.account.internal.shared.ValidName;
 import com.veryplace.common.UserInput;
+import com.veryplace.common.ValidEmail;
 import com.veryplace.common.ValidPassword;
+import jakarta.validation.constraints.NotNull;
 
 record SignUpRequest(
         @ValidName String name,
 
-        @ValidEmail String email,
+        @NotNull @ValidEmail String email,
 
         @ValidPassword String password) {
 
