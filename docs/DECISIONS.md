@@ -510,7 +510,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** An account can share 20 things in its first 24 hours, because people who send spam often use new accounts. After that, it is 100 in one hour and 500 in one day. Links, texts, secrets and files count together. We chose these numbers ourselves, and they are easy to change.
 - **What counts:** For new accounts, only what is really saved, so a typing mistake costs nothing. For the other two limits, every try counts, because they also protect the server.
 - **How:** `SharingService` has `block`, `unblock` and `checkLimits`. For a new account, the requests of one user wait for each other, so many requests at the same moment cannot pass the limit.
-- **Limits of this decision:** We block something only after somebody finds it. The report form and the admin page are still missing, and the check against a list of bad websites (No. 57) has no key yet. All three must be ready before public sharing opens.
+- **Limits of this decision:** We block something only after somebody finds it. People can report a link (No. 73), but the admin page is still missing, and the check against a list of bad websites (No. 57) has no key yet. All three must be ready before public sharing opens.
 - **Other options:** Delete a bad item (nobody could undo a mistake, and the proof would be gone). Block the whole account at once (one mistake would stop all links of a good user). A limit for each kind (one user could share four times as much).
 
 ### 50. How a shared link opens
@@ -606,7 +606,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **It can end by itself:** Google often warns about a good website that someone attacked, until it is clean again. So a stopped link works again when Google does not warn any more. This is only for blocks of this check. A block that a person made always stays (No. 49).
 - **What people see:** That the website **may** be dangerous, and "Advisory provided by Google". The rules of Google ask for both.
 - **Cost:** 100,000 questions in one month were free in December 2026. We ask at most 3,000 times in one day, so we never pay. After that, links work without the check until the next day.
-- **Limits:** Google does not know every bad website, and a new one is often missing for some hours. We do not see where another short link leads, and we do not check links inside a text or a secret. The report form and the admin page are still needed.
+- **Limits:** Google does not know every bad website, and a new one is often missing for some hours. We do not see where another short link leads, and we do not check links inside a text or a secret. So people can also report a link (No. 73), and the admin page is still needed.
 - **Other options:** Google Safe Browsing (free, but not allowed for a product that earns money). A free list of bad websites that we download (fewer websites, and we would have to keep it new). Only reports from people (always too late for the first ones).
 
 ### 58. Share without an account
@@ -783,6 +783,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 ### 73. How people report something that others share
 
 - **What:** Anyone can report a link, a text, a secret or a file, also without an account. There are four reasons: spam, phishing (a page that tries to steal information), harmful, or something else. "Something else" needs a few words, for all others they are optional.
+- **Two ways to the form:** A normal short link opens the website at once, so we cannot show a button there. The page `/report` asks for the link. Our own pages for visitors have a button, and the form opens above the page.
 - **A report never stops a link by itself:** Otherwise a few people could stop every link that they do not like. The admin looks at it and decides.
 - **We save proof:** A short link can go to another website tomorrow. So we save where it goes at the moment of the report.
 - **We do not save who sent it:** No network address and no account, so nobody has to be afraid to report something. The owner never learns about a report.

@@ -7,7 +7,7 @@ import { Field, FieldLabel } from "./field";
 
 const options = [
     { value: "text", label: "Text" },
-    { value: "code", label: "Code" },
+    { value: "code", label: "Code", description: "Every line stays." },
 ] as const;
 
 function Example() {
@@ -34,4 +34,15 @@ test("has a name for the group and for each choice", async () => {
 
     await user.click(screen.getByRole("radio", { name: "Code" }));
     expect(screen.getByRole("radio", { name: "Code" })).toBeChecked();
+});
+
+test("connects a description with its choice", () => {
+    render(<Example />);
+
+    expect(
+        screen.getByRole("radio", { name: "Code" }),
+    ).toHaveAccessibleDescription("Every line stays.");
+    expect(
+        screen.getByRole("radio", { name: "Text" }),
+    ).not.toHaveAccessibleDescription();
 });

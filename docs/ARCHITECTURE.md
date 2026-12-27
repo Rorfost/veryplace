@@ -418,7 +418,7 @@ Some browsers load a page before the click, and say so in the header `Sec-Purpos
 ```
 frontend/src/
 ├── app/              pages and addresses only
-│   ├── (public)/     home page, sharing without an account, shared links
+│   ├── (public)/     home page, sharing without an account, shared links, reports
 │   ├── (auth)/       login, sign-up, links from emails
 │   ├── (app)/        every page that needs a login: dashboard, notes, tasks, files
 │   └── (admin)/      the admin area
@@ -431,7 +431,7 @@ frontend/src/
 └── proxy.ts          runs before every page: sets the rule for scripts, opens the login page and shared links
 ```
 
-Today `app/` has `(public)` with the home page, `/share` and shared links, `(auth)` with the pages of an account, `(app)` with links, files, texts, secrets, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has its lock and its start page. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page, `/share`, `/report` and shared links, `(auth)` with the pages of an account, `(app)` with links, files, texts, secrets, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has its lock and its start page. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
 
 ### Data from the API
 
@@ -452,7 +452,8 @@ The code is in `features/sharing`. Links, texts and secrets each have their own 
 | `analytics/` | the chart and the numbers of a link, a text or a file |
 | `qr-code/` | the dialog with the QR code |
 | `visitor/` | what other people see when they open something |
-| `guests/` | sharing without an account, see the next part |
+| `guests/` | sharing without an account, see [below](#pages-for-sharing-without-an-account) |
+| `report/` | the form to report something, see [below](#reporting-a-link) |
 
 - **After a change, the screen shows the answer of the backend.** `useItemCache` puts it into the page at once, and loads the list again in the background.
 - **A form keeps what the user is typing** when newer data arrives. After saving, `rememberSent` makes the saved values the new start.
@@ -490,6 +491,15 @@ The code is in `features/sharing/guests`. The home page and `/share` show the sa
 - **After a login, `KeepGuestItems` asks** if the user wants these items in the account. It never moves them by itself, because on a shared computer they may belong to another person.
 - **The server asks the backend if sharing without an account is on**, at most once a minute. Without an answer it is off. Then the home page has no field, and `/share` says that people need an account.
 - **A user who is logged in** gets no field on the home page, and `proxy.ts` opens `/links` in place of `/share`.
+
+### Reporting a Link
+
+The code is in `features/sharing/report`. A simple short link opens the website at once, so there is no page of ours that could have a button. That is why there are two ways to the same form:
+
+- **`/report`** asks for the link. The footer of the home page leads there. `readPastedLink` accepts only a link of our own website, with or without `https://`.
+- **"Report this link"** is at the end of every page of a shared link that works. `ReportButton` opens the form above the page, because an opened secret would be gone on another page.
+
+`useReport` holds the answers and sends them. It lives outside the dialog, so closing the dialog keeps the text. When VeryPlace already turned off the link, the person sees this in place of an error. The browser never sends the part after `#`, because it is the key of a secret.
 
 ### Pages that need a login
 

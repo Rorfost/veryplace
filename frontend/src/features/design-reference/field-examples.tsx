@@ -21,9 +21,25 @@ const lifetimes = [
     { value: "30 days", label: "30 days" },
 ] as const;
 
+const visitors = [
+    {
+        value: "everyone",
+        label: "Everyone",
+        description: "All people who have the link.",
+    },
+    {
+        value: "password",
+        label: "With a password",
+        description: "Only people who also know the password.",
+    },
+] as const;
+
 export function FieldExamples() {
     const [lifetime, setLifetime] =
         useState<(typeof lifetimes)[number]["value"]>("7 days");
+    const [visitor, setVisitor] = useState<
+        (typeof visitors)[number]["value"] | null
+    >(null);
 
     return (
         <FieldGroup>
@@ -79,6 +95,16 @@ export function FieldExamples() {
                     options={lifetimes}
                     value={lifetime}
                     onValueChange={setLifetime}
+                />
+            </Field>
+
+            <Field>
+                <FieldLabel>Who can open it</FieldLabel>
+                <ChoiceGroup
+                    options={visitors}
+                    value={visitor}
+                    onValueChange={setVisitor}
+                    className="grid sm:grid-cols-2"
                 />
             </Field>
 

@@ -94,7 +94,7 @@ test.each(["", "only-a-part-of-the-key"])(
         const user = openPage();
 
         expect(await heading("This link is not complete")).toBeVisible();
-        expect(screen.queryByRole("button")).toBeNull();
+        expect(screen.queryByRole("button", { name: /Open/ })).toBeNull();
         expect(requests).toEqual([]);
 
         // The visitor puts the whole link into the address bar. The page does not load again.

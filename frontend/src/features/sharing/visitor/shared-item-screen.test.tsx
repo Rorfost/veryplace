@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
+import { usePathname } from "next/navigation";
 import { beforeEach, expect, test, vi } from "vitest";
 import { FreshVisit } from "@/components/fresh-visit";
 import { QueryProvider } from "@/components/query-provider";
@@ -11,8 +12,12 @@ import type { FoundItem } from "./find-shared-item";
 import { SharedItemScreen } from "./shared-item-screen";
 
 vi.mock("@/lib/fresh-page");
+vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
 
-beforeEach(() => void vi.mocked(leaveTo).mockReset());
+beforeEach(() => {
+    vi.mocked(leaveTo).mockReset();
+    vi.mocked(usePathname).mockReturnValue("/s/k7m2xq9r");
+});
 
 const WEBSITE = "https://example.com/goa-trip?day=2";
 const openedLink = { targetUrl: WEBSITE, text: null, encryptedText: null };
@@ -423,3 +428,41 @@ test("copies a text as it is", async () => {
     expect(await navigator.clipboard.readText()).toBe(content);
     expect(screen.getByText(/We did not write or check it/)).toBeVisible();
 });
+
+test("a visitor can report a link before and after it opens", async () => {
+    const requests = fakeBackend(
+        { status: 200, body: openedText },
+        { status: 201 },
+    );
+    const user = openPage({ ...simpleText, hasOpenLimit: true });
+
+    expect(
+        screen.getByRole("button", { name: "Report this link" }),
+    ).toBeVisible();
+
+    await pressOpen(user, "Open text");
+    await heading("Goa trip");
+    await user.click(screen.getByRole("button", { name: "Report this link" }));
+    await user.click(await screen.findByRole("radio", { name: "Harmful" }));
+    await user.click(screen.getByRole("button", { name: "Send report" }));
+    await user.click(await screen.findByRole("button", { name: "Done" }));
+
+    // It could be the only open of this link, so the text must still be here.
+    expect(await heading("Goa trip")).toBeVisible();
+    expect(requests[1]).toMatchObject({
+        path: "/content-reports",
+        body: { link: "/s/k7m2xq9r", reason: "HARMFUL" },
+    });
+});
+
+test.each(["SHARED_ITEM_BLOCKED", "SHARED_ITEM_NOT_FOUND"] as const)(
+    "after %s, there is nothing to report",
+    async (problem) => {
+        openPage({ problem });
+
+        expect(await screen.findByRole("heading")).toBeVisible();
+        expect(
+            screen.queryByRole("button", { name: "Report this link" }),
+        ).toBeNull();
+    },
+);

@@ -8,6 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { LoadingIndicator } from "@/components/ui/spinner";
+import { ReportButton } from "../report/report-button";
 import { useSecretKey } from "../secret-lock";
 import type { SharedLink } from "../shared-link";
 import { ClosedItem, isClosed } from "./closed-item";
@@ -79,18 +80,37 @@ type SharedItemScreenProps = {
  */
 export function SharedItemScreen({ link, item }: SharedItemScreenProps) {
     const opening = useOpenSharedItem(link);
-    const secretKey = useSecretKey();
 
     if ("problem" in item) {
         return <ClosedItem problem={item.problem} />;
     }
 
-    if (opening.isSuccess) {
-        return <Opened {...opening.data} />;
-    }
-
     if (opening.error && isClosed(opening.error.code)) {
         return <ClosedItem problem={opening.error.code} takesFocus />;
+    }
+
+    return (
+        <>
+            {/* It takes all free space, so the button is always at the bottom of the page. */}
+            <div className="flex w-full flex-1 flex-col items-center">
+                <WorkingItem item={item} opening={opening} />
+            </div>
+            <ReportButton />
+        </>
+    );
+}
+
+type WorkingItemProps = {
+    item: ClosedOrOpenItem;
+    opening: ReturnType<typeof useOpenSharedItem>;
+};
+
+/** Before and after it opens. */
+function WorkingItem({ item, opening }: WorkingItemProps) {
+    const secretKey = useSecretKey();
+
+    if (opening.isSuccess) {
+        return <Opened {...opening.data} />;
     }
 
     if (item.kind === "SECRET" && secretKey === null) {
@@ -101,12 +121,7 @@ export function SharedItemScreen({ link, item }: SharedItemScreenProps) {
     return <ReadyItem item={item} opening={opening} />;
 }
 
-type ReadyItemProps = {
-    item: ClosedOrOpenItem;
-    opening: ReturnType<typeof useOpenSharedItem>;
-};
-
-function ReadyItem({ item, opening }: ReadyItemProps) {
+function ReadyItem({ item, opening }: WorkingItemProps) {
     // Without a password and a limit, there is nothing to ask the visitor. The proxy already does
     // this for links, so here it is always an item with a page of ours. Only a file never starts to
     // download by itself.
