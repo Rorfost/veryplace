@@ -17,7 +17,9 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
 import org.springframework.validation.method.ParameterValidationResult;
@@ -111,12 +113,23 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static ProblemDetail serverProblem(Exception exception, HttpStatusCode status) {
         UUID errorId = UUID.randomUUID();
-        log.error("API request failed, errorId={}", errorId, exception);
+        log.error("API request failed, errorId={}, accountId={}", errorId, findAccountId(), exception);
 
         ProblemDetail problem = problem(status, "Something went wrong on our side. Try again later.");
         problem.setProperty("errorId", errorId);
 
         return problem;
+    }
+
+    /**
+     * The admin searches for this ID in the logs, to see the problems of one user. Never log the email or the username.
+     *
+     * @return empty for visitors
+     */
+    private static UUID findAccountId() {
+        Authentication login = SecurityContextHolder.getContext().getAuthentication();
+
+        return login != null && login.getPrincipal() instanceof UUID accountId ? accountId : null;
     }
 
     private static Object requestProblem(Exception exception, HttpStatusCode status, Object body) {

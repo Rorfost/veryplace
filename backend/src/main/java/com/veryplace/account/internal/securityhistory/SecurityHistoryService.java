@@ -1,5 +1,7 @@
 package com.veryplace.account.internal.securityhistory;
 
+import com.veryplace.account.SecurityEventResponse;
+import com.veryplace.account.SecurityEventsResponse;
 import com.veryplace.account.internal.persistence.SecurityEventEntity;
 import com.veryplace.account.internal.persistence.SecurityEventRepository;
 import java.util.List;
@@ -9,10 +11,10 @@ import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Shows the owner of an account what happened with its security. */
+/** Shows what happened with the security of an account, to its owner and to the admin. */
 @Service
 @RequiredArgsConstructor
-class SecurityHistoryService {
+public class SecurityHistoryService {
 
     private static final int PAGE_SIZE = 20;
 
@@ -27,10 +29,17 @@ class SecurityHistoryService {
         List<SecurityEventEntity> found =
                 cursor == null ? events.findNewest(accountId, limit) : events.findOlderThan(accountId, cursor, limit);
 
-        List<SecurityEventResponse> items =
-                found.stream().limit(PAGE_SIZE).map(SecurityEventResponse::from).toList();
+        List<SecurityEventResponse> items = found.stream()
+                .limit(PAGE_SIZE)
+                .map(SecurityHistoryService::describe)
+                .toList();
         UUID nextCursor = found.size() > PAGE_SIZE ? items.getLast().id() : null;
 
         return new SecurityEventsResponse(items, nextCursor);
+    }
+
+    private static SecurityEventResponse describe(SecurityEventEntity event) {
+        return new SecurityEventResponse(
+                event.getId(), event.getKind(), event.getBrowser(), event.getSystem(), event.getCreatedAt());
     }
 }

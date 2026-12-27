@@ -1,7 +1,7 @@
 package com.veryplace.account.internal;
 
 import com.veryplace.account.AccountSecurity;
-import com.veryplace.account.internal.persistence.SecurityEventKind;
+import com.veryplace.account.SecurityEventKind;
 import com.veryplace.account.internal.shared.CurrentPasswords;
 import com.veryplace.account.internal.shared.NoPasswordException;
 import com.veryplace.account.internal.shared.SecurityHistory;

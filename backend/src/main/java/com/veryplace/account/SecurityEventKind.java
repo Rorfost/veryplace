@@ -1,4 +1,4 @@
-package com.veryplace.account.internal.persistence;
+package com.veryplace.account;
 
 /** What can happen in the security history. The database and the API use these names, so never change an old one. */
 public enum SecurityEventKind {

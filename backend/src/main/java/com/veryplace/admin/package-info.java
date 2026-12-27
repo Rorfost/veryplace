@@ -4,7 +4,16 @@
  * <p>It may ask the other modules, but none of them may use it. Our security rules know only
  * {@link com.veryplace.common.AdminAccess}.
  */
-@ApplicationModule(allowedDependencies = {"account", "common", "feedback", "feedback :: errors", "files", "sharing"})
+@ApplicationModule(
+        allowedDependencies = {
+            "account",
+            "account :: errors",
+            "common",
+            "feedback",
+            "feedback :: errors",
+            "files",
+            "sharing"
+        })
 package com.veryplace.admin;
 
 import org.springframework.modulith.ApplicationModule;

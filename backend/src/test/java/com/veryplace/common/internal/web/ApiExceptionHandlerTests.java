@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -41,6 +42,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -255,6 +257,17 @@ class ApiExceptionHandlerTests {
                 .andExpect(jsonPath("$.code").value("SERVICE_UNAVAILABLE"))
                 .andExpect(jsonPath("$.errorId").isNotEmpty())
                 .andExpect(content().string(not(containsString("secret-detail"))));
+    }
+
+    /** The admin searches the logs for the ID of an account. */
+    @Test
+    void theLogsSayWhoseRequestFailed(CapturedOutput output) throws Exception {
+        UUID accountId = UUID.randomUUID();
+        var login = UsernamePasswordAuthenticationToken.authenticated(accountId, null, List.of());
+
+        mvc.perform(get("/test/unavailable").with(authentication(login))).andExpect(status().isServiceUnavailable());
+
+        assertThat(output).contains("accountId=" + accountId);
     }
 
     // The security layer answers these. Our handler must not turn them into a 500.

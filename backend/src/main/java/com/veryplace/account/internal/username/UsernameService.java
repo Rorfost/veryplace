@@ -1,8 +1,8 @@
 package com.veryplace.account.internal.username;
 
+import com.veryplace.account.SecurityEventKind;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
-import com.veryplace.account.internal.persistence.SecurityEventKind;
 import com.veryplace.account.internal.persistence.UsernameEntity;
 import com.veryplace.account.internal.persistence.UsernameRepository;
 import com.veryplace.account.internal.shared.AccountDeletedException;

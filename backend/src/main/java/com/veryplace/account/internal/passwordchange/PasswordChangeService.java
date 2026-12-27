@@ -1,9 +1,9 @@
 package com.veryplace.account.internal.passwordchange;
 
+import com.veryplace.account.SecurityEventKind;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.EmailChangeRepository;
 import com.veryplace.account.internal.persistence.PasswordResetRepository;
-import com.veryplace.account.internal.persistence.SecurityEventKind;
 import com.veryplace.account.internal.shared.CurrentPasswords;
 import com.veryplace.account.internal.shared.NewPasswords;
 import com.veryplace.account.internal.shared.SecurityHistory;

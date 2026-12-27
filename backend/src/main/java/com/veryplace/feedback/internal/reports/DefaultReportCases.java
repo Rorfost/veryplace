@@ -58,6 +58,22 @@ class DefaultReportCases implements ReportCases {
         List<ReportCaseEntity> found =
                 cursor == null ? cases.findNewest(status, limit) : cases.findOlderThan(status, cursor, limit);
 
+        return toPage(found);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ReportCasePage findPageOf(UUID ownerId, UUID cursor) {
+        Limit limit = Limit.of(PAGE_SIZE + 1);
+
+        List<ReportCaseEntity> found =
+                cursor == null ? cases.findNewestOf(ownerId, limit) : cases.findOlderThanOf(ownerId, cursor, limit);
+
+        return toPage(found);
+    }
+
+    /** @param found one more than we show, when there is another page */
+    private ReportCasePage toPage(List<ReportCaseEntity> found) {
         List<ReportCase> page = describeAll(found.stream().limit(PAGE_SIZE).toList());
         UUID nextCursor = found.size() > PAGE_SIZE ? page.getLast().id() : null;
 

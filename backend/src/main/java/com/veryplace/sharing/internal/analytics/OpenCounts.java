@@ -115,6 +115,18 @@ public class OpenCounts {
                 .single();
     }
 
+    /** The opens of everything that one user shares. */
+    long countAllOf(UUID accountId, Instant since) {
+        return jdbc.sql("""
+                        SELECT COALESCE(sum(c.opens), 0)
+                        FROM open_counts c JOIN shared_items i ON i.id = c.shared_item_id
+                        WHERE i.account_id = ? AND c.starts_at >= ?
+                        """)
+                .params(accountId, Timestamp.from(since))
+                .query(Long.class)
+                .single();
+    }
+
     /** Runs in every copy of the backend. The total of an item stays, because it is not here. */
     @Scheduled(initialDelay = 1, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
     public void deleteOld() {

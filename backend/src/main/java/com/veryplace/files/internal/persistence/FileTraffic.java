@@ -43,6 +43,14 @@ public class FileTraffic {
                 .single();
     }
 
+    /** The files of one user, together with the downloads of visitors. */
+    public long countAllBytesOf(UUID ownerId, LocalDate since) {
+        return jdbc.sql("SELECT COALESCE(SUM(bytes), 0) FROM file_traffic WHERE account_id = ? AND day >= ?")
+                .params(ownerId, since)
+                .query(Long.class)
+                .single();
+    }
+
     public void deleteBefore(LocalDate day) {
         jdbc.sql("DELETE FROM file_traffic WHERE day < ?").param(day).update();
     }

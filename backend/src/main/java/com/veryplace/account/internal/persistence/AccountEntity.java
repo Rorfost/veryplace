@@ -1,5 +1,6 @@
 package com.veryplace.account.internal.persistence;
 
+import com.veryplace.account.UserStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -76,6 +77,15 @@ public class AccountEntity {
     /** Accepts any letter case. */
     public boolean hasEmail(String email) {
         return this.email.equals(cleanEmail(email));
+    }
+
+    /** Keep it the same as in {@link AccountRepository#search}. */
+    public UserStatus getStatus() {
+        if (isDeleted()) {
+            return UserStatus.DELETED;
+        }
+
+        return isWaitingForVerification() ? UserStatus.WAITING : UserStatus.ACTIVE;
     }
 
     /** The owner can still restore the account for some time. See {@link #canBeRestored}. */

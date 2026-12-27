@@ -2,6 +2,7 @@ package com.veryplace.sharing.internal.persistence;
 
 import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharedKindNumbers;
+import com.veryplace.sharing.SharingTotals;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Collection;
@@ -37,6 +38,38 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
             GROUP BY i.kind
             """)
     List<SharedKindNumbers> countKinds(Instant since);
+
+    /** The same for one user. */
+    @Query("""
+            SELECT new com.veryplace.sharing.SharedKindNumbers(
+                i.kind,
+                count(i),
+                count(i) FILTER (WHERE i.createdAt > :since),
+                count(i) FILTER (WHERE i.blockedAt IS NOT NULL),
+                sum(i.openCount))
+            FROM SharedItemEntity i
+            WHERE i.accountId = :accountId
+            GROUP BY i.kind
+            """)
+    List<SharedKindNumbers> countKindsOf(UUID accountId, Instant since);
+
+    @Query("""
+            SELECT new com.veryplace.sharing.SharingTotals(i.accountId, count(i), sum(i.openCount))
+            FROM SharedItemEntity i
+            WHERE i.accountId IN :accountIds
+            GROUP BY i.accountId
+            """)
+    List<SharingTotals> countTotals(Collection<UUID> accountIds);
+
+    /** Without guests, and without users whose items nobody opened. */
+    @Query("""
+            SELECT i.accountId FROM SharedItemEntity i
+            WHERE i.accountId IS NOT NULL
+            GROUP BY i.accountId
+            HAVING sum(i.openCount) > 0
+            ORDER BY sum(i.openCount) DESC, i.accountId
+            """)
+    List<UUID> findMostOpenedOwners(Limit limit);
 
     boolean existsByGuestName(String guestName);
 

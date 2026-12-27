@@ -1835,6 +1835,330 @@
                 "summary": "List the reports about one item"
             }
         },
+        "/api/v1/admin/top-users": {
+            "get": {
+                "description": "At most 50, by the space of their files or by the opens of their shared items.",
+                "operationId": "listTopUsers",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "by",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "SPACE",
+                                "OPENS"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/UserRowResponse"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ADMIN_LOCKED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "List the users who use the app most"
+            }
+        },
+        "/api/v1/admin/users": {
+            "get": {
+                "description": "The newest is first. Deleted users are here too.",
+                "operationId": "listUsers",
+                "parameters": [
+                    {
+                        "description": "Leave it out for all.",
+                        "in": "query",
+                        "name": "status",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "ACTIVE",
+                                "WAITING",
+                                "DELETED"
+                            ]
+                        }
+                    },
+                    {
+                        "description": "The ID of the account, or a part of the email, the name or a username.",
+                        "in": "query",
+                        "name": "search",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "",
+                            "maxLength": 254,
+                            "minLength": 0
+                        }
+                    },
+                    {
+                        "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsersResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ADMIN_LOCKED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "List the users"
+            }
+        },
+        "/api/v1/admin/users/{userId}": {
+            "get": {
+                "description": "The account, the devices and numbers. Never the content or the name of something private.",
+                "operationId": "showUser",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "userId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserDetailsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ADMIN_LOCKED"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "NOT_FOUND",
+                                                        "USER_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "NOT_FOUND: This address does not exist.\nUSER_NOT_FOUND: This user does not exist."
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show one user"
+            }
+        },
+        "/api/v1/admin/users/{userId}/report-cases": {
+            "get": {
+                "description": "Open and resolved cases. The case with the newest report is first.",
+                "operationId": "listReportCasesOfUser",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "userId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReportCasePage"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ADMIN_LOCKED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "List what people reported of one user"
+            }
+        },
+        "/api/v1/admin/users/{userId}/security-events": {
+            "get": {
+                "description": "The same list that the user sees, from the last 90 days. The newest is first.",
+                "operationId": "listSecurityEvents",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "userId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SecurityEventsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ADMIN_LOCKED"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "NOT_FOUND",
+                                                        "USER_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "NOT_FOUND: This address does not exist.\nUSER_NOT_FOUND: This user does not exist."
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show what happened with the security of an account"
+            }
+        },
         "/api/v1/auth/confirm-email-change": {
             "post": {
                 "description": "Needs the code from the link, and a login to the account that asked for the change.",
@@ -8164,6 +8488,7 @@
                             "USERNAME_CHANGED_RECENTLY",
                             "USERNAME_NEEDED",
                             "USERNAME_TAKEN",
+                            "USER_NOT_FOUND",
                             "VALIDATION_FAILED",
                             "WEB_PAGE_NOT_ALLOWED",
                             "WRONG_ADMIN_LOGIN",
@@ -9322,6 +9647,233 @@
                     }
                 }
             },
+            "User": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "signedUpAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACTIVE",
+                            "WAITING",
+                            "DELETED"
+                        ]
+                    },
+                    "username": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "email",
+                    "id",
+                    "name",
+                    "signedUpAt",
+                    "status",
+                    "username"
+                ]
+            },
+            "UserDetails": {
+                "type": "object",
+                "properties": {
+                    "deletedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "hasGoogleLogin": {
+                        "type": "boolean"
+                    },
+                    "hasPassword": {
+                        "type": "boolean"
+                    },
+                    "lastLoginAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "oldUsernames": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "restorableUntil": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/User"
+                    }
+                },
+                "required": [
+                    "deletedAt",
+                    "hasGoogleLogin",
+                    "hasPassword",
+                    "lastLoginAt",
+                    "oldUsernames",
+                    "restorableUntil",
+                    "user"
+                ]
+            },
+            "UserDetailsResponse": {
+                "type": "object",
+                "properties": {
+                    "account": {
+                        "$ref": "#/components/schemas/UserDetails"
+                    },
+                    "devices": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UserDeviceResponse"
+                        }
+                    },
+                    "files": {
+                        "$ref": "#/components/schemas/UserFileNumbers"
+                    },
+                    "sharing": {
+                        "$ref": "#/components/schemas/UserSharingNumbers"
+                    }
+                },
+                "required": [
+                    "account",
+                    "devices",
+                    "files",
+                    "sharing"
+                ]
+            },
+            "UserDeviceResponse": {
+                "type": "object",
+                "properties": {
+                    "browser": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "Chrome"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "lastUsedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "system": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "Windows"
+                    }
+                },
+                "required": [
+                    "browser",
+                    "id",
+                    "lastUsedAt",
+                    "system"
+                ]
+            },
+            "UserFileNumbers": {
+                "type": "object",
+                "properties": {
+                    "files": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "filesInTheTrash": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "trafficBytes": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "usedBytes": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "files",
+                    "filesInTheTrash",
+                    "trafficBytes",
+                    "usedBytes"
+                ]
+            },
+            "UserRowResponse": {
+                "type": "object",
+                "properties": {
+                    "files": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "opens": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "sharedItems": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "usedBytes": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/User"
+                    }
+                },
+                "required": [
+                    "files",
+                    "opens",
+                    "sharedItems",
+                    "usedBytes",
+                    "user"
+                ]
+            },
+            "UserSharingNumbers": {
+                "type": "object",
+                "properties": {
+                    "kinds": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SharedKindNumbers"
+                        }
+                    },
+                    "newOpens": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "kinds",
+                    "newOpens"
+                ]
+            },
             "UsernameAvailabilityResponse": {
                 "type": "object",
                 "properties": {
@@ -9379,6 +9931,28 @@
                     "oldUsername",
                     "suggestion",
                     "username"
+                ]
+            },
+            "UsersResponse": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UserRowResponse"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "items",
+                    "nextCursor"
                 ]
             },
             "VerifyEmailRequest": {

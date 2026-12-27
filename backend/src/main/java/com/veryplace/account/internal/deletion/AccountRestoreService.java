@@ -1,10 +1,10 @@
 package com.veryplace.account.internal.deletion;
 
+import com.veryplace.account.SecurityEventKind;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
 import com.veryplace.account.internal.persistence.AccountRestoreEntity;
 import com.veryplace.account.internal.persistence.AccountRestoreRepository;
-import com.veryplace.account.internal.persistence.SecurityEventKind;
 import com.veryplace.account.internal.shared.EmailLink;
 import com.veryplace.account.internal.shared.EmailLinkTokens;
 import com.veryplace.account.internal.shared.SecurityHistory;

@@ -1,7 +1,7 @@
 package com.veryplace.account.internal.shared;
 
+import com.veryplace.account.SecurityEventKind;
 import com.veryplace.account.internal.persistence.SecurityEventEntity;
-import com.veryplace.account.internal.persistence.SecurityEventKind;
 import com.veryplace.account.internal.persistence.SecurityEventRepository;
 import com.veryplace.common.Browser;
 import jakarta.servlet.http.HttpServletRequest;

@@ -1,6 +1,8 @@
 package com.veryplace.account.internal.persistence;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,6 +13,14 @@ public interface UsernameRepository extends JpaRepository<UsernameEntity, String
 
     @Query("SELECT u FROM UsernameEntity u WHERE u.accountId = :accountId AND u.replacedAt IS NULL")
     Optional<UsernameEntity> findCurrent(UUID accountId);
+
+    @Query("SELECT u FROM UsernameEntity u WHERE u.accountId IN :accountIds AND u.replacedAt IS NULL")
+    List<UsernameEntity> findAllCurrent(Collection<UUID> accountIds);
+
+    /** The names from before, the last one first. */
+    @Query(
+            "SELECT u FROM UsernameEntity u WHERE u.accountId = :accountId AND u.replacedAt IS NOT NULL ORDER BY u.replacedAt DESC")
+    List<UsernameEntity> findOld(UUID accountId);
 
     /** There is at most one, when the time is not longer than the one between two changes. */
     @Query("SELECT u FROM UsernameEntity u WHERE u.accountId = :accountId AND u.replacedAt > :time")

@@ -1,7 +1,9 @@
 package com.veryplace.files.internal.persistence;
 
+import com.veryplace.files.FileTotals;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -77,6 +79,34 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
             SELECT COALESCE(SUM(size_bytes), 0) FROM files WHERE account_id = :accountId AND deleted_at IS NOT NULL
             """)
     long countBytesInTheTrashOf(UUID accountId);
+
+    /**
+     * The files and the space of each of these users.
+     *
+     * @param failedBefore an upload without its content that is older than this has failed
+     */
+    @NativeQuery("""
+            SELECT account_id AS "accountId",
+                count(*) FILTER (WHERE uploaded_at IS NOT NULL AND deleted_at IS NULL) AS "files",
+                CAST(SUM(size_bytes) AS BIGINT) AS "usedBytes"
+            FROM files
+            WHERE account_id IN :accountIds AND (uploaded_at IS NOT NULL OR created_at > :failedBefore)
+            GROUP BY account_id
+            """)
+    List<FileTotals> countTotals(Collection<UUID> accountIds, Instant failedBefore);
+
+    /** The users whose files take the most space, also in the trash. */
+    @NativeQuery("""
+            SELECT account_id FROM files
+            WHERE uploaded_at IS NOT NULL OR created_at > :failedBefore
+            GROUP BY account_id
+            ORDER BY SUM(size_bytes) DESC, account_id
+            LIMIT :max
+            """)
+    List<UUID> findLargestOwners(Instant failedBefore, int max);
+
+    @NativeQuery("SELECT count(*) FROM files WHERE account_id = :accountId AND deleted_at IS NOT NULL")
+    long countInTheTrashOf(UUID accountId);
 
     @NativeQuery("SELECT count(*) FROM files WHERE deleted_at IS NOT NULL")
     long countInTheTrash();

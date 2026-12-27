@@ -2,8 +2,10 @@ package com.veryplace.account.internal.persistence;
 
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -38,6 +40,28 @@ public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
                 AND a.deletedAt IS NULL
             """)
     boolean hasConfirmedEmail(UUID id, String email);
+
+    /**
+     * For the list of the admin. The newest is first.
+     *
+     * @param status the name of a {@link com.veryplace.account.UserStatus}. Empty for all
+     * @param word a part of the email, the name or a username, in small letters. Empty for all
+     */
+    @Query("""
+            SELECT a FROM AccountEntity a
+            WHERE a.id < :before
+                AND (:status = '' OR :status = CASE
+                    WHEN a.deletedAt IS NOT NULL THEN 'DELETED'
+                    WHEN a.emailVerifiedAt IS NULL THEN 'WAITING'
+                    ELSE 'ACTIVE' END)
+                AND (:word = ''
+                    OR locate(:word, a.email) > 0
+                    OR locate(:word, lower(a.name)) > 0
+                    OR EXISTS (
+                        SELECT 1 FROM UsernameEntity u WHERE u.accountId = a.id AND locate(:word, u.username) > 0))
+            ORDER BY a.id DESC
+            """)
+    List<AccountEntity> search(String status, String word, UUID before, Limit limit);
 
     long countByEmailVerifiedAtIsNotNullAndDeletedAtIsNull();
 

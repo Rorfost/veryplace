@@ -144,6 +144,8 @@ Rules:
 - For everybody else, the pages of the panel do not exist.
 - The start page shows the numbers of the whole app: users, shared things, files, space, traffic and the database.
 - The panel shows only numbers here, never the private content of a user.
+- A list shows all users, with filters (active, not confirmed, deleted) and a search by username, email or account ID.
+- One page for each user shows the account, the open logins, the security history, numbers, and what people reported.
 
 ## Quality Needs
 

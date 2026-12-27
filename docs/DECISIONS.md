@@ -86,8 +86,9 @@ This file lists our important choices, in short form.
 | 72 | What users can send us, and how long we keep it | Accepted |
 | 73 | How people report something that others share | Accepted |
 | 74 | How the admin decides about reports | Accepted |
+| 75 | What the admin can see about one user | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 and 74 were made on 2026-12-27.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 75 were made on 2026-12-27.
 
 ## Accepted
 
@@ -808,6 +809,17 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **The owner gets an email when the admin turns something off, or on again:** It has the reason, and says how to tell us about a mistake. The European law for online services (Digital Services Act, articles 16 and 17) asks for these emails to the reporter and to the owner.
 - **A person counts more than the automatic check (No. 57):** The check removes its own block when Google does not warn anymore. When the admin turned the link off, it stays off.
 - **Other options:** One decision for each report (the same work many times). Showing the content in the panel (easier to decide, but the admin would read private things). Deleting the item in place of turning it off (nobody could undo a mistake).
+
+### 75. What the admin can see about one user
+
+- **What:** The admin has a list of all users, and one page for each user. It shows the account (name, username, email, status, how the user logs in, and the last login), the devices that are logged in, the security history, numbers about what the user shares and saves, and what people reported.
+- **Why:** When somebody asks for help, or misuses the app, we must find the account and understand what happened. Looking into the database by hand is slow, and it shows much more than we need.
+- **Only numbers, never content:** The admin sees that a user has 12 links and 3 texts, but not one title, address, file name or text. This keeps our promise from No. 71. A test saves private things in every feature and fails when one of them appears in an answer.
+- **Search by username, email or account ID:** A part of the email or the name is enough. Old usernames find the user too, because a report can hold an old link.
+- **The lists of the top 50** show who needs the most space, and whose links people open most. So we notice misuse and high costs early.
+- **No login as another user:** Some panels have this button. The admin would see everything that is private, and nobody could tell later who did what.
+- **Errors in the logs have the ID of the account:** So the admin can look for the problems of one user. The email and the username never go into the logs.
+- **Other options:** Showing the titles of links and texts (easier to recognize something, but they are private). Only a search without a list (more private, but nobody would notice many new accounts of a spammer).
 
 ## Add a New Decision
 

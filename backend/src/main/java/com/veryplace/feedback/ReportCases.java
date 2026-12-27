@@ -20,6 +20,13 @@ public interface ReportCases {
      */
     ReportCasePage findPage(WorkStatus status, UUID cursor);
 
+    /**
+     * Everything that people reported of one user, also when it is resolved. The case with the newest report is first.
+     *
+     * @param cursor the last case of the page before. {@code null} for the first page
+     */
+    ReportCasePage findPageOf(UUID ownerId, UUID cursor);
+
     ReportCaseDetails find(UUID caseId);
 
     /**

@@ -1,5 +1,6 @@
 package com.veryplace.account.internal.persistence;
 
+import com.veryplace.account.SecurityEventKind;
 import com.veryplace.common.Browser;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

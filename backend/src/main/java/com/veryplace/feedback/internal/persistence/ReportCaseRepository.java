@@ -44,6 +44,18 @@ public interface ReportCaseRepository extends JpaRepository<ReportCaseEntity, UU
             """)
     List<ReportCaseEntity> findOlderThan(WorkStatus status, UUID lastId, Limit limit);
 
+    /** Everything that people reported of one user. A new report moves a case to the top. */
+    @Query("SELECT c FROM ReportCaseEntity c WHERE c.itemOwnerId = :ownerId ORDER BY c.lastReportAt DESC, c.id DESC")
+    List<ReportCaseEntity> findNewestOf(UUID ownerId, Limit limit);
+
+    @Query("""
+            SELECT c FROM ReportCaseEntity c, ReportCaseEntity last
+            WHERE last.id = :lastId AND c.itemOwnerId = :ownerId
+                AND (c.lastReportAt < last.lastReportAt OR (c.lastReportAt = last.lastReportAt AND c.id < last.id))
+            ORDER BY c.lastReportAt DESC, c.id DESC
+            """)
+    List<ReportCaseEntity> findOlderThanOf(UUID ownerId, UUID lastId, Limit limit);
+
     long countByStatus(WorkStatus status);
 
     /** The database deletes the decisions together with the case. */

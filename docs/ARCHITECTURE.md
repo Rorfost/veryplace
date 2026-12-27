@@ -49,7 +49,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `feedback`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `feedback` has messages from users to us, and reports about shared content. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page, and the addresses to work on reports and feedback. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `feedback`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `feedback` has messages from users to us, and reports about shared content. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page, and the addresses to work on reports, on feedback and to find users. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -264,6 +264,10 @@ The addresses for the admin all start with `/api/v1/admin/`. See [The Admin Area
 | `POST /api/v1/admin/report-cases/{caseId}/decisions` | turns the item off, turns it on again, or says that nothing is wrong |
 | `/api/v1/admin/feedback?status=NEW&kind=IDEA` and `/{feedbackId}` | the messages of users. `PATCH` changes the status |
 | `GET /api/v1/admin/feedback/{feedbackId}/screenshot` | the picture of a message |
+| `/api/v1/admin/users?status=ACTIVE&search=raj` and `/{userId}` | all users, and everything that the admin may know about one of them. See [One User for the Admin](#one-user-for-the-admin) |
+| `GET /api/v1/admin/users/{userId}/security-events` | what happened with the security of this account |
+| `GET /api/v1/admin/users/{userId}/report-cases` | what people reported of this user |
+| `GET /api/v1/admin/top-users?by=SPACE` | the 50 users with the most space, or with the most opens |
 
 The rest is **Planned**:
 
@@ -317,6 +321,16 @@ One account is the admin (No. 70 in [DECISIONS.md](DECISIONS.md)). Everything fo
 - **Each module counts its own data.** `AccountStatistics`, `SharingStatistics`, `FileStatistics` and `FeedbackStatistics` give the numbers for the start page, `GET /api/v1/admin/overview`. They are only totals, with nothing about one user (No. 71 in [DECISIONS.md](DECISIONS.md)).
 
 To add something for the admin, put its controller in `admin` with an address below `/api/v1/admin/`. The tests in `OwnershipTests` check the new address by themselves.
+
+### One User for the Admin
+
+The admin finds an account and sees how it uses the app, but nothing private (No. 75 in [DECISIONS.md](DECISIONS.md)).
+
+- **`UserDirectory` in `account` finds users**, also deleted ones. It is only for `admin`. All other modules use `AccountService`, which does not find a deleted account.
+- **Each module adds only numbers.** `SharingStatistics` and `FileStatistics` count for one user or for a list of users. The module `admin` puts them together.
+- **Never add a title, a name of a file or an address of a link** to these answers. `UserControllerTests` saves private things in every feature, and fails when one of them appears.
+- **The search does not use `LIKE`**, so signs such as `%` are normal letters.
+- **An error in the logs has the ID of the account**, never the email or the username.
 
 ### Feedback
 
