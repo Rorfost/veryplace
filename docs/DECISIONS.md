@@ -864,11 +864,12 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 ### 79. Folders and tags for notes
 
-- **What:** A note is in one folder or in none. There are no folders inside folders.
+- **What:** A note is in one folder or in none, and can have up to 20 tags. There are no folders inside folders.
 - **Why:** With folders in folders, people forget where they put something. One level is easy on a phone too.
 - **Deleting a folder never deletes a note.** Its notes stay, without a folder. A note from the trash goes back to its folder when it still exists.
 - **Names:** A user has each name only once, and capital letters do not matter. "Travel" and "travel" would look like a mistake.
-- **Limits:** 200 folders for one user. Nobody needs more, and the whole list loads at once.
+- **One list of tags for the whole account:** Bookmarks will use the same tags. So `goa` finds everything about a trip, and nobody has to write the same tag again for each kind of item.
+- **Limits:** 200 folders and 500 tags for one user. Nobody needs more, and the whole list loads at once.
 - **Other options:** Folders in folders (for thousands of notes. The search helps more). A note in many folders (then a folder is the same as a tag).
 
 ## Add a New Decision

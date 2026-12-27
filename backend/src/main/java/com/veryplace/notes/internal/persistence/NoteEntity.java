@@ -1,12 +1,18 @@
 package com.veryplace.notes.internal.persistence;
 
 import com.veryplace.notes.internal.format.NoteContent;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -54,6 +60,12 @@ public class NoteEntity {
     /** Empty when the note is in no folder. */
     private UUID folderId;
 
+    /** The tags belong to the module {@code tags}. */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "note_tags", joinColumns = @JoinColumn(name = "note_id"))
+    @Column(name = "tag_id")
+    private Set<UUID> tagIds = new HashSet<>();
+
     private boolean pinned;
 
     /** One more after each new title or text. */
@@ -97,6 +109,12 @@ public class NoteEntity {
     /** @param newFolderId a folder of the same user, or {@code null} for no folder */
     public void moveTo(UUID newFolderId) {
         folderId = newFolderId;
+    }
+
+    /** @param newTagIds tags of the same user */
+    public void changeTags(Set<UUID> newTagIds) {
+        tagIds.retainAll(newTagIds);
+        tagIds.addAll(newTagIds);
     }
 
     /** From now on, no search finds the note. */

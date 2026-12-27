@@ -1,6 +1,7 @@
 package com.veryplace.notes.internal.persistence;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -11,4 +12,11 @@ import java.util.UUID;
  * @param folderId empty when the note is in no folder
  */
 public record NotePreview(
-        UUID id, String title, String preview, UUID folderId, boolean pinned, Instant createdAt, Instant changedAt) {}
+        UUID id,
+        String title,
+        String preview,
+        UUID folderId,
+        List<UUID> tagIds,
+        boolean pinned,
+        Instant createdAt,
+        Instant changedAt) {}

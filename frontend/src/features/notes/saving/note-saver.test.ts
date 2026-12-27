@@ -22,6 +22,7 @@ const noteOf = (text: NoteText, version: number): Note => ({
     ...text,
     id: "note-1",
     folderId: null,
+    tagIds: [],
     pinned: false,
     version,
     createdAt: "2027-01-01T10:00:00Z",

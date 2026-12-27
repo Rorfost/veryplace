@@ -52,6 +52,10 @@ public interface NoteRepository extends JpaRepository<NoteEntity, UUID> {
             """)
     void takeOutOfTrash(UUID id, UUID accountId, Instant deletedSince);
 
+    @Modifying
+    @NativeQuery("DELETE FROM note_tags WHERE tag_id = :tagId")
+    void takeTagOffAllNotes(UUID tagId);
+
     /** The notes that are in the trash for the longest time. */
     @NativeQuery("SELECT id FROM notes WHERE deleted_at < :deletedBefore ORDER BY deleted_at LIMIT :max")
     List<UUID> findOldInTheTrash(Instant deletedBefore, int max);

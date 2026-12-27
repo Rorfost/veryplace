@@ -38,6 +38,7 @@ backend/src/main/java/com/veryplace/
 ├── sharing/         short links, text, secrets, access rules
 ├── files/           uploads, and the list of files of a user
 ├── notes/           the notes of a user, and their folders
+├── tags/            the tags of a user, for every kind of item
 ├── tasks/
 ├── bookmarks/
 ├── search/          search in all modules
@@ -49,7 +50,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `feedback`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `notes` has the notes of a user and their folders. `feedback` has messages from users to us, and reports about shared content. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `feedback`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `notes` has the notes of a user and their folders. `tags` has the tags, for notes now and for bookmarks later. `feedback` has messages from users to us, and reports about shared content. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -236,6 +237,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `PATCH /api/v1/notes/{noteId}/text` | saves a new title or text, with the version that the user saw |
 | `POST /api/v1/notes/{noteId}/restore` | takes a note out of the trash, for 30 days |
 | `/api/v1/note-folders` and `/api/v1/note-folders/{folderId}` | the folders for notes. `DELETE` deletes only the folder, and its notes stay |
+| `/api/v1/tags` and `/api/v1/tags/{tagId}` | the tags of that user. `DELETE` takes the tag off everything |
 | `POST /api/v1/feedback` | tells us about a problem or an idea. See [Feedback](#feedback) |
 | `POST /api/v1/feedback/{feedbackId}/screenshot` | adds a picture to that message, for one hour. The user cannot open the message or the picture again |
 
@@ -524,7 +526,8 @@ The module `notes` keeps a note two times: `content` has the text with its forma
 - **A note has up to 100,000 characters.** The number of notes has no limit.
 - **An empty title is no title.** Then the list shows the first line of the text.
 - **A note is in one folder or in none.** Deleting a folder empties `folder_id` of its notes, also in the trash.
-- **Lock the folder first, and then the note.** Every change follows this order, so two requests never wait for each other.
+- **Lock the folder and the tags first, and then the note.** Every change follows this order, so two requests never wait for each other.
+- **The module `tags` knows nothing about notes.** `notes` has the table `note_tags`, and asks `UserTags` which tags belong to the user. When a tag is deleted, the event `TagDeleted` takes it off the notes in the same transaction. Bookmarks can do the same later.
 
 ### Opening a Shared Link
 

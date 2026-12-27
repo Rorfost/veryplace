@@ -1,5 +1,7 @@
 package com.veryplace.notes.internal.persistence;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -22,10 +24,13 @@ public class NoteList {
      */
     public List<NotePreview> find(UUID accountId, NoteFilter filter, UUID cursor, int max) {
         return jdbc.sql("""
-                        SELECT id, title, left(text, :previewLength) AS preview, folder_id, pinned, created_at, changed_at
+                        SELECT id, title, left(text, :previewLength) AS preview, folder_id, pinned, created_at, changed_at,
+                            ARRAY(SELECT tag_id FROM note_tags WHERE note_id = notes.id) AS tag_ids
                         FROM notes
                         WHERE account_id = :accountId AND deleted_at IS NULL
                             AND (CAST(:folderId AS UUID) IS NULL OR folder_id = :folderId)
+                            AND (CAST(:tagId AS UUID) IS NULL OR EXISTS (
+                                SELECT 1 FROM note_tags WHERE note_id = notes.id AND tag_id = :tagId))
                             AND (CAST(:cursor AS UUID) IS NULL OR (pinned, changed_at, id) < (
                                 SELECT pinned, changed_at, id FROM notes
                                 WHERE id = :cursor AND account_id = :accountId))
@@ -35,9 +40,22 @@ public class NoteList {
                 .param("previewLength", PREVIEW_LENGTH)
                 .param("accountId", accountId)
                 .param("folderId", filter.folderId())
+                .param("tagId", filter.tagId())
                 .param("cursor", cursor)
                 .param("max", max)
-                .query(NotePreview.class)
+                .query(NoteList::toPreview)
                 .list();
+    }
+
+    private static NotePreview toPreview(ResultSet row, int number) throws SQLException {
+        return new NotePreview(
+                row.getObject("id", UUID.class),
+                row.getString("title"),
+                row.getString("preview"),
+                row.getObject("folder_id", UUID.class),
+                List.of((UUID[]) row.getArray("tag_ids").getArray()),
+                row.getBoolean("pinned"),
+                row.getTimestamp("created_at").toInstant(),
+                row.getTimestamp("changed_at").toInstant());
     }
 }

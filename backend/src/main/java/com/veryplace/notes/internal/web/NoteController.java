@@ -53,8 +53,7 @@ class NoteController {
     NoteResponse createNote(@AuthenticationPrincipal UUID accountId, @Valid @RequestBody CreateNoteRequest request) {
         limits.checkNew(accountId);
 
-        return NoteResponse.from(
-                notes.create(accountId, request.id(), request.folderId(), request.title(), request.readContent()));
+        return NoteResponse.from(notes.create(accountId, request.toNewNote()));
     }
 
     @Operation(
@@ -66,10 +65,11 @@ class NoteController {
     NotesResponse showMyNotes(
             @AuthenticationPrincipal UUID accountId,
             @Parameter(description = "Only the notes in this folder.") @RequestParam(required = false) UUID folderId,
+            @Parameter(description = "Only the notes with this tag.") @RequestParam(required = false) UUID tagId,
             @Parameter(description = "The \"nextCursor\" of the page before. Leave it out for the first page.")
                     @RequestParam(required = false)
                     UUID cursor) {
-        return NotesResponse.from(notes.findPage(accountId, new NoteFilter(folderId), cursor));
+        return NotesResponse.from(notes.findPage(accountId, new NoteFilter(folderId, tagId), cursor));
     }
 
     @Operation(summary = "Show one of my notes")
@@ -104,10 +104,11 @@ class NoteController {
     }
 
     @Operation(
-            summary = "Pin a note or move it to a folder",
+            summary = "Pin a note, move it to a folder or change its tags",
             description =
                     "A pinned note stays at the top of the list. A field that the request does not have stays the same."
-                            + " null as the folder takes the note out of its folder.")
+                            + " null as the folder takes the note out of its folder. The tags replace all tags of the note, and tags"
+                            + " that are gone are left out.")
     @ApiErrors({NoteNotFoundException.class, NoteFolderNotFoundException.class, TooManyRequestsException.class})
     @PatchMapping("/{noteId}")
     NoteResponse updateNote(
@@ -116,7 +117,7 @@ class NoteController {
             @Valid @RequestBody UpdateNoteRequest request) {
         limits.checkChange(accountId);
 
-        return NoteResponse.from(notes.update(accountId, noteId, request.pinned(), request.folderId()));
+        return NoteResponse.from(notes.update(accountId, noteId, request.toChanges()));
     }
 
     @Operation(

@@ -8,8 +8,10 @@ import com.veryplace.notes.internal.persistence.NoteFolderRepository;
 import com.veryplace.notes.internal.persistence.NoteList;
 import com.veryplace.notes.internal.persistence.NotePreview;
 import com.veryplace.notes.internal.persistence.NoteRepository;
+import com.veryplace.tags.UserTags;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,21 +25,23 @@ public class NoteService {
 
     private final NoteRepository notes;
     private final NoteFolderRepository folders;
+    private final UserTags tags;
     private final NoteList list;
 
-    /**
-     * @param noteId a new ID from the browser, so sending the same note again never saves it two times
-     * @param folderId can be empty. A folder that is gone does not matter, because the text is more important
-     */
     @Transactional
-    public NoteEntity create(UUID accountId, UUID noteId, UUID folderId, String title, NoteContent content) {
-        UUID existingFolderId = findAndLockFolder(accountId, folderId).orElse(null);
+    public NoteEntity create(UUID accountId, NewNote newNote) {
+        UUID folderId = findAndLockFolder(accountId, newNote.folderId()).orElse(null);
+        Set<UUID> tagIds = tags.findAndLock(accountId, newNote.tagIds());
+        NoteContent content = newNote.content();
 
-        if (notes.insert(noteId, accountId, existingFolderId, title, content.json(), content.text()) == 0) {
+        if (notes.insert(newNote.id(), accountId, folderId, newNote.title(), content.json(), content.text()) == 0) {
             throw new NoteExistsException();
         }
 
-        return find(accountId, noteId);
+        NoteEntity note = find(accountId, newNote.id());
+        note.changeTags(tagIds);
+
+        return note;
     }
 
     /** @param cursor the last note of the page before. Empty for the first page */
@@ -82,27 +86,28 @@ public class NoteService {
         return note;
     }
 
-    /**
-     * Changes where the note is, and not its text.
-     *
-     * @param pinned {@code null} changes nothing
-     * @param folderId {@code null} changes nothing, and an empty one takes the note out of its folder
-     */
     @Transactional
-    public NoteEntity update(UUID accountId, UUID noteId, Boolean pinned, Optional<UUID> folderId) {
-        // First the folder and then the note, like the database does it when somebody deletes the folder.
-        Optional<UUID> newFolderId = folderId == null
+    public NoteEntity update(UUID accountId, UUID noteId, NoteChanges changes) {
+        // The folder and the tags come before the note, like when somebody deletes one of them.
+        // The other way round, two changes could wait for each other forever.
+        Optional<UUID> folderId = changes.folderId() == null
                 ? null
-                : folderId.map(id -> findAndLockFolder(accountId, id).orElseThrow(NoteFolderNotFoundException::new));
+                : changes.folderId()
+                        .map(id -> findAndLockFolder(accountId, id).orElseThrow(NoteFolderNotFoundException::new));
+        Set<UUID> tagIds = changes.tagIds() == null ? null : tags.findAndLock(accountId, changes.tagIds());
 
         NoteEntity note = findAndLock(accountId, noteId);
 
-        if (pinned != null) {
-            note.pin(pinned);
+        if (changes.pinned() != null) {
+            note.pin(changes.pinned());
         }
 
-        if (newFolderId != null) {
-            note.moveTo(newFolderId.orElse(null));
+        if (folderId != null) {
+            note.moveTo(folderId.orElse(null));
+        }
+
+        if (tagIds != null) {
+            note.changeTags(tagIds);
         }
 
         return note;

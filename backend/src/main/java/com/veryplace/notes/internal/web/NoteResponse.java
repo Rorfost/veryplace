@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonRawValue;
 import com.veryplace.notes.internal.persistence.NoteEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -26,6 +27,7 @@ record NoteResponse(
         String content,
 
         @Schema(nullable = true) UUID folderId,
+        List<UUID> tagIds,
         boolean pinned,
         int version,
         Instant createdAt,
@@ -37,6 +39,7 @@ record NoteResponse(
                 note.getTitle(),
                 note.getContent(),
                 note.getFolderId(),
+                List.copyOf(note.getTagIds()),
                 note.isPinned(),
                 note.getVersion(),
                 note.getCreatedAt(),

@@ -146,6 +146,7 @@ function showSaved(
         // For a new note.
         pinned: false,
         folderId: null,
+        tagIds: [],
         createdAt: changedAt,
         ...old,
         id: noteId,

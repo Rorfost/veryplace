@@ -3,7 +3,7 @@
  *
  * <p>Other modules get only numbers, from {@link com.veryplace.notes.NoteStatistics}.
  */
-@ApplicationModule(allowedDependencies = "common")
+@ApplicationModule(allowedDependencies = {"common", "tags"})
 package com.veryplace.notes;
 
 import org.springframework.modulith.ApplicationModule;

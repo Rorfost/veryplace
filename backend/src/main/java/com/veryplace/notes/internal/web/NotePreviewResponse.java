@@ -3,6 +3,7 @@ package com.veryplace.notes.internal.web;
 import com.veryplace.notes.internal.persistence.NotePreview;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -18,6 +19,7 @@ record NotePreviewResponse(
         @Schema(nullable = true) String title,
         String preview,
         @Schema(nullable = true) UUID folderId,
+        List<UUID> tagIds,
         boolean pinned,
         Instant createdAt,
         Instant changedAt) {
@@ -28,6 +30,7 @@ record NotePreviewResponse(
                 note.title(),
                 note.preview(),
                 note.folderId(),
+                note.tagIds(),
                 note.pinned(),
                 note.createdAt(),
                 note.changedAt());

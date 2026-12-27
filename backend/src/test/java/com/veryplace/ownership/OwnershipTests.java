@@ -20,6 +20,7 @@ import com.veryplace.sharing.internal.links.LinkItem;
 import com.veryplace.sharing.internal.secrets.SecretItem;
 import com.veryplace.sharing.internal.texts.TextItem;
 import com.veryplace.storage.FileStorageTestConfiguration;
+import com.veryplace.tags.internal.web.TagItem;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -52,6 +53,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     NoteFolderItem.class,
     NoteItem.class,
     PhotoItem.class,
+    TagItem.class,
     FeedbackItem.class,
     FileStorageTestConfiguration.class
 })
