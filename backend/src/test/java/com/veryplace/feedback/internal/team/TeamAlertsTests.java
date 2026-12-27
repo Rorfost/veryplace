@@ -150,6 +150,16 @@ class TeamAlertsTests {
         assertThat(emails.sentTo(team)).extracting(EmailMessage::subject).containsExactly("2 new reports");
     }
 
+    /** Otherwise the next run would do nothing, and the admin would see a job that works. */
+    @Test
+    void triesAFailedEmailAgainInTheNextRun() {
+        TeamAlerts alerts = alertsFor(FakeEmailSender.BROKEN_ADDRESS + team);
+        addReports("NEW", 1);
+
+        assertThatThrownBy(alerts::tellTheTeam).isInstanceOf(EmailException.class);
+        assertThatThrownBy(alerts::tellTheTeam).isInstanceOf(EmailException.class);
+    }
+
     @Test
     void withoutAnAddressNothingHappens() {
         addReports("NEW", 1);

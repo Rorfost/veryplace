@@ -50,9 +50,8 @@ public class UsageWarnings {
         double percent = 100.0 * space.usedBytes() / space.maxBytes();
 
         IntStream.of(LEVELS).filter(level -> percent >= level).findFirst().ifPresent(level -> {
-            if (rateLimiter.tryOnce(ONCE_A_DAY, "%s %d".formatted(what, level))) {
-                warn("%.0f%% of the %s is used".formatted(percent, what), space, whatHappens);
-            }
+            String title = "%.0f%% of the %s is used".formatted(percent, what);
+            rateLimiter.runOnce(ONCE_A_DAY, "%s %d".formatted(what, level), () -> warn(title, space, whatHappens));
         });
     }
 

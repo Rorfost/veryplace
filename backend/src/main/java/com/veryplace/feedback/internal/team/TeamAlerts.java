@@ -52,17 +52,18 @@ class TeamAlerts {
 
         List<UUID> newReports = reports.findUntold(AT_ONCE);
         List<UUID> newMessages = feedback.findUntold(AT_ONCE);
-        boolean isNothingNew = newReports.isEmpty() && newMessages.isEmpty();
 
-        if (isNothingNew || !rateLimiter.tryOnce(ONE_EMAIL, team.email())) {
+        if (newReports.isEmpty() && newMessages.isEmpty()) {
             return;
         }
 
-        emails.send(somethingNew(newReports.size(), newMessages.size()));
+        EmailMessage email = somethingNew(newReports.size(), newMessages.size());
 
-        // Only now. When the email fails, the next one still counts them.
-        reports.markAsTold(newReports, Instant.now());
-        feedback.markAsTold(newMessages, Instant.now());
+        // When the email fails, nothing is marked, so the next run tries it again.
+        if (rateLimiter.runOnce(ONE_EMAIL, team.email(), () -> emails.send(email))) {
+            reports.markAsTold(newReports, Instant.now());
+            feedback.markAsTold(newMessages, Instant.now());
+        }
     }
 
     private EmailMessage somethingNew(int newReports, int newMessages) {

@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, and the file library. Everything below is built, except the parts marked **Planned**.
+**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, feedback, reports, and the admin area. Everything below is built, except the parts marked **Planned**.
 
 ## Big Picture
 
@@ -447,7 +447,7 @@ Three groups of people get emails about reports (No. 74 in [DECISIONS.md](DECISI
 
 | Who | When | How |
 |---|---|---|
-| The team | something new arrived: reports, or messages from users | `TeamAlerts` looks once a minute, and sends one email in 15 minutes. It holds only numbers. Its button leads over the login page, because the admin area does not exist without a login. It needs `TEAM_EMAIL` |
+| The team | something new arrived: reports, or messages from users | `TeamAlerts` looks once a minute, and sends one email in 15 minutes. A failed one is tried again a minute later. It holds only numbers. Its button leads over the login page, because the admin area does not exist without a login. It needs `TEAM_EMAIL` |
 | The reporter, with an email | the report arrived | the event `AnswerWanted`, handled by `ReporterEmails` |
 | The reporter, with an email | the admin decided | a job in `ReporterEmails`, every 5 minutes with `DueWork` |
 | The owner, with an account | the admin turned the item off, or on again | the event `CaseDecided`, handled by `OwnerEmails` |

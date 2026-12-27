@@ -6,7 +6,6 @@ import com.veryplace.common.FrontendProperties;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.email.EmailButton;
-import com.veryplace.email.EmailException;
 import com.veryplace.email.EmailMessage;
 import com.veryplace.email.EmailSender;
 import com.veryplace.feedback.CaseDecision;
@@ -103,20 +102,7 @@ class ReporterEmails {
 
     /** Returns false when this address got enough emails for now. */
     private boolean send(RateLimit limit, EmailMessage email) {
-        String who = email.to().toLowerCase(Locale.ROOT);
-
-        if (!rateLimiter.tryOnce(limit, who)) {
-            return false;
-        }
-
-        try {
-            emailSender.send(email);
-        } catch (EmailException exception) {
-            rateLimiter.giveBack(limit, who);
-            throw exception;
-        }
-
-        return true;
+        return rateLimiter.runOnce(limit, email.to().toLowerCase(Locale.ROOT), () -> emailSender.send(email));
     }
 
     private static EmailMessage arrived(ReportEntity report) {

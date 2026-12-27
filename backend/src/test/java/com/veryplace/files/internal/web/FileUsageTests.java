@@ -1,7 +1,9 @@
 package com.veryplace.files.internal.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -17,6 +19,7 @@ import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
+import com.veryplace.email.EmailException;
 import com.veryplace.email.EmailMessage;
 import com.veryplace.email.EmailSender;
 import com.veryplace.files.internal.service.UsageWarnings;
@@ -302,6 +305,21 @@ class FileUsageTests {
         assertThat(first.paragraphs().getFirst()).startsWith("82 MB of 100 MB.");
 
         fill(SOMEBODY, 14 * MB);
+        warnings.check();
+        warnings.check();
+
+        assertThat(sentEmails(2).getLast().subject()).isEqualTo("96% of the space for files is used");
+    }
+
+    @Test
+    void aWarningThatCouldNotGoOutIsNotLost() {
+        fill(SOMEBODY, 96 * MB);
+        doThrow(new EmailException("Expected by the test"))
+                .doNothing()
+                .when(emails)
+                .send(any());
+
+        assertThatThrownBy(warnings::check).isInstanceOf(EmailException.class);
         warnings.check();
         warnings.check();
 

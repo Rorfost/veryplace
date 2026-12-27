@@ -20,4 +20,23 @@ public interface RateLimiter {
 
     /** Takes back one counted try. Use it when only failed tries should count, such as wrong passwords. */
     void giveBack(RateLimit limit, String who);
+
+    /**
+     * Does the work, or returns false when there are no tries left. Work that fails does not count, so the next try is
+     * possible at once. Use it for an email that must not get lost.
+     */
+    default boolean runOnce(RateLimit limit, String who, Runnable work) {
+        if (!tryOnce(limit, who)) {
+            return false;
+        }
+
+        try {
+            work.run();
+        } catch (RuntimeException exception) {
+            giveBack(limit, who);
+            throw exception;
+        }
+
+        return true;
+    }
 }

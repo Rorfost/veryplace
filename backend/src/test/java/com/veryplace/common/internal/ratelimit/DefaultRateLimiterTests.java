@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
@@ -111,6 +112,26 @@ class DefaultRateLimiterTests {
 
         useAllTries();
         assertThat(limiter.tryOnce(THREE_PER_HOUR, who)).isFalse();
+    }
+
+    @Test
+    void countsWorkOnlyWhenItSucceeds() {
+        var done = new AtomicInteger();
+
+        for (int i = 0; i < 5; i++) {
+            assertThatThrownBy(() -> limiter.runOnce(THREE_PER_HOUR, who, () -> {
+                        throw new IllegalStateException("Expected by the test");
+                    }))
+                    .isInstanceOf(IllegalStateException.class);
+        }
+
+        for (int i = 0; i < 3; i++) {
+            assertThat(limiter.runOnce(THREE_PER_HOUR, who, done::incrementAndGet))
+                    .isTrue();
+        }
+
+        assertThat(limiter.runOnce(THREE_PER_HOUR, who, done::incrementAndGet)).isFalse();
+        assertThat(done).hasValue(3);
     }
 
     @Test
