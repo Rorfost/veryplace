@@ -1,0 +1,135 @@
+package com.veryplace.notes.internal.web;
+
+import com.veryplace.common.ApiErrors;
+import com.veryplace.common.TooManyRequestsException;
+import com.veryplace.notes.internal.format.InvalidNoteException;
+import com.veryplace.notes.internal.format.NoteTooLongException;
+import com.veryplace.notes.internal.service.NoteChangedException;
+import com.veryplace.notes.internal.service.NoteExistsException;
+import com.veryplace.notes.internal.service.NoteLimits;
+import com.veryplace.notes.internal.service.NoteNotFoundException;
+import com.veryplace.notes.internal.service.NoteService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import jakarta.validation.Valid;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/v1/notes")
+@RequiredArgsConstructor
+class NoteController {
+
+    private final NoteService notes;
+    private final NoteLimits limits;
+
+    @Operation(
+            summary = "Create a note",
+            description =
+                    "Everything is optional. A note is private: only its owner can read it. It can have up to 100,000"
+                            + " characters.")
+    @ApiErrors({
+        InvalidNoteException.class,
+        NoteTooLongException.class,
+        NoteExistsException.class,
+        TooManyRequestsException.class
+    })
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    NoteResponse createNote(@AuthenticationPrincipal UUID accountId, @Valid @RequestBody CreateNoteRequest request) {
+        limits.checkNew(accountId);
+
+        return NoteResponse.from(notes.create(accountId, request.id(), request.title(), request.readContent()));
+    }
+
+    @Operation(
+            summary = "Show my notes",
+            description =
+                    "First the pinned notes, then the ones that changed last. The list has only the first 200 characters"
+                            + " of each note. Notes in the trash are not in the list.")
+    @GetMapping
+    NotesResponse showMyNotes(
+            @AuthenticationPrincipal UUID accountId,
+            @Parameter(description = "The \"nextCursor\" of the page before. Leave it out for the first page.")
+                    @RequestParam(required = false)
+                    UUID cursor) {
+        return NotesResponse.from(notes.findPage(accountId, cursor));
+    }
+
+    @Operation(summary = "Show one of my notes")
+    @ApiErrors(NoteNotFoundException.class)
+    @GetMapping("/{noteId}")
+    NoteResponse showNote(@AuthenticationPrincipal UUID accountId, @PathVariable UUID noteId) {
+        return NoteResponse.from(notes.find(accountId, noteId));
+    }
+
+    @Operation(
+            summary = "Save a new title or text of a note",
+            description =
+                    "Send the version that you got with the note. When the note has a newer text by now, for example"
+                            + " from another device, nothing is saved and the error is NOTE_CHANGED. So no text is lost."
+                            + " Sending the same text again is fine.")
+    @ApiErrors({
+        InvalidNoteException.class,
+        NoteTooLongException.class,
+        NoteNotFoundException.class,
+        NoteChangedException.class,
+        TooManyRequestsException.class
+    })
+    @PatchMapping("/{noteId}/text")
+    WrittenNoteResponse writeNote(
+            @AuthenticationPrincipal UUID accountId,
+            @PathVariable UUID noteId,
+            @Valid @RequestBody WriteNoteRequest request) {
+        limits.checkChange(accountId);
+
+        return WrittenNoteResponse.from(
+                notes.write(accountId, noteId, request.version(), request.title(), request.readContent()));
+    }
+
+    @Operation(summary = "Pin a note", description = "A pinned note stays at the top of the list.")
+    @ApiErrors({NoteNotFoundException.class, TooManyRequestsException.class})
+    @PatchMapping("/{noteId}")
+    NoteResponse updateNote(
+            @AuthenticationPrincipal UUID accountId,
+            @PathVariable UUID noteId,
+            @Valid @RequestBody UpdateNoteRequest request) {
+        limits.checkChange(accountId);
+
+        return NoteResponse.from(notes.pin(accountId, noteId, request.pinned()));
+    }
+
+    @Operation(
+            summary = "Delete a note",
+            description = "The note goes to the trash. The owner can restore it for 30 days.")
+    @ApiErrors(NoteNotFoundException.class)
+    @DeleteMapping("/{noteId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteNote(@AuthenticationPrincipal UUID accountId, @PathVariable UUID noteId) {
+        notes.moveToTrash(accountId, noteId);
+    }
+
+    @Operation(
+            summary = "Restore a deleted note",
+            description =
+                    "Works for 30 days after the note was deleted. A note that is not in the trash stays the same.")
+    @ApiErrors({NoteNotFoundException.class, TooManyRequestsException.class})
+    @PostMapping("/{noteId}/restore")
+    NoteResponse restoreNote(@AuthenticationPrincipal UUID accountId, @PathVariable UUID noteId) {
+        limits.checkChange(accountId);
+
+        return NoteResponse.from(notes.restore(accountId, noteId));
+    }
+}

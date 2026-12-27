@@ -232,6 +232,9 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `/api/v1/files/{fileId}/share` | the link to a file. `POST` makes it, `PATCH` changes its rules, and `DELETE` deletes it, so the file is private again. The file itself shows the link in `share` |
 | `/api/v1/files/{fileId}/analytics` and `/qr-code` | the same as for links |
 | `/api/v1/secrets` and `/api/v1/secrets/{secretId}` | the secrets of that user. `POST` saves a locked secret, `GET` says if and when somebody opened it, and `DELETE` deletes it for good. No answer has the content |
+| `/api/v1/notes` and `/api/v1/notes/{noteId}` | the notes of that user. The list has only the first 200 characters of each note. `DELETE` puts a note into the trash. See [Notes](#notes) |
+| `PATCH /api/v1/notes/{noteId}/text` | saves a new title or text, with the version that the user saw |
+| `POST /api/v1/notes/{noteId}/restore` | takes a note out of the trash, for 30 days |
 | `POST /api/v1/feedback` | tells us about a problem or an idea. See [Feedback](#feedback) |
 | `POST /api/v1/feedback/{feedbackId}/screenshot` | adds a picture to that message, for one hour. The user cannot open the message or the picture again |
 
@@ -280,7 +283,7 @@ The rest is **Planned**:
 
 | Address | What it is |
 |---|---|
-| `/api/v1/notes`, `/tasks`, `/bookmarks` | the data of the user |
+| `/api/v1/tasks`, `/bookmarks` | the data of the user |
 
 ### Sharing Without an Account
 
@@ -508,6 +511,17 @@ Notes, tasks, files and bookmarks have a trash (No. 59 in [DECISIONS.md](DECISIO
 - **Shared links:** The rows in `shared_items` stay. A visitor gets the content only from the module, and a deleted item gives none. So nobody has to turn a link off and on. "Delete forever" also calls `SharingService.delete`.
 - **Restore:** An item goes back to its folder. When the folder is gone, it goes to the top.
 - **Unique names:** A rule such as "each folder name only once" must count only items that are not in the trash.
+
+### Notes
+
+The module `notes` keeps a note two times: `content` has the text with its format as JSON, and `text` has only the words. The list and the search use `text`.
+
+- **`NoteReader` is the only way into the database.** It reads what the browser sent and builds a clean copy, out of the parts that we know. An unknown part gives 400 `INVALID_NOTE`, so HTML or a dangerous link is never saved.
+- **A new text needs the version that the user saw.** When the note has a newer one, nothing is saved, and the answer is 409 `NOTE_CHANGED`. Sending the same text again is fine, because the answer of the first try can get lost.
+- **Only the title and the text have a version.** Pinning a note is another request, and never fails because of a new text.
+- **The browser can choose the ID of a new note.** When it sends the same note two times, there is still only one. The ID of a note of another user gives 409 `NOTE_EXISTS`, and shows nothing about it.
+- **A note has up to 100,000 characters.** The number of notes has no limit.
+- **An empty title is no title.** Then the list shows the first line of the text.
 
 ### Opening a Shared Link
 

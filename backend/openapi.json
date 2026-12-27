@@ -5374,6 +5374,415 @@
                 "summary": "Get a QR code for my short link"
             }
         },
+        "/api/v1/notes": {
+            "get": {
+                "description": "First the pinned notes, then the ones that changed last. The list has only the first 200 characters of each note. Notes in the trash are not in the list.",
+                "operationId": "showMyNotes",
+                "parameters": [
+                    {
+                        "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotesResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show my notes"
+            },
+            "post": {
+                "description": "Everything is optional. A note is private: only its owner can read it. It can have up to 100,000 characters.",
+                "operationId": "createNote",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateNoteRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NoteResponse"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "INVALID_NOTE",
+                                                        "NOTE_TOO_LONG",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_NOTE: This note has a part that we do not know.\nNOTE_TOO_LONG: A note can have at most 100,000 characters.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/NOTE_EXISTS"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Create a note"
+            }
+        },
+        "/api/v1/notes/{noteId}": {
+            "delete": {
+                "description": "The note goes to the trash. The owner can restore it for 30 days.",
+                "operationId": "deleteNote",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "noteId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NOTE_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Delete a note"
+            },
+            "get": {
+                "operationId": "showNote",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "noteId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NoteResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NOTE_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show one of my notes"
+            },
+            "patch": {
+                "description": "A pinned note stays at the top of the list.",
+                "operationId": "updateNote",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "noteId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateNoteRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NoteResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NOTE_NOT_FOUND"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Pin a note"
+            }
+        },
+        "/api/v1/notes/{noteId}/restore": {
+            "post": {
+                "description": "Works for 30 days after the note was deleted. A note that is not in the trash stays the same.",
+                "operationId": "restoreNote",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "noteId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NoteResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NOTE_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Restore a deleted note"
+            }
+        },
+        "/api/v1/notes/{noteId}/text": {
+            "patch": {
+                "description": "Send the version that you got with the note. When the note has a newer text by now, for example from another device, nothing is saved and the error is NOTE_CHANGED. So no text is lost. Sending the same text again is fine.",
+                "operationId": "writeNote",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "noteId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/WriteNoteRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WrittenNoteResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "INVALID_NOTE",
+                                                        "NOTE_TOO_LONG",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_NOTE: This note has a part that we do not know.\nNOTE_TOO_LONG: A note can have at most 100,000 characters.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NOTE_NOT_FOUND"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/NOTE_CHANGED"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Save a new title or text of a note"
+            }
+        },
         "/api/v1/profile-photos/{photoId}": {
             "get": {
                 "description": "A JPEG. Only the user can see it.",
@@ -7118,6 +7527,81 @@
                 },
                 "description": "INTERNAL_SERVER_ERROR: Something went wrong on our side. Try again later."
             },
+            "NOTE_CHANGED": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "NOTE_CHANGED"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "NOTE_CHANGED: This note has a newer text. Load it before you save yours."
+            },
+            "NOTE_EXISTS": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "NOTE_EXISTS"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "NOTE_EXISTS: This note is saved already."
+            },
+            "NOTE_NOT_FOUND": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "NOTE_NOT_FOUND"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted."
+            },
             "NOT_FOUND": {
                 "content": {
                     "application/problem+json": {
@@ -7986,6 +8470,25 @@
                 "required": [
                     "targetUrl"
                 ]
+            },
+            "CreateNoteRequest": {
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "object",
+                        "$ref": "#/components/schemas/JsonNode",
+                        "additionalProperties": true,
+                        "description": "The text with its format, as JSON of the Tiptap editor. It can have paragraphs, headings (level 1 to 3), lists, checklists, quotes, code, lines and links."
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "title": {
+                        "type": "string",
+                        "maxLength": 200
+                    }
+                }
             },
             "CreateSecretRequest": {
                 "type": "object",
@@ -8878,6 +9381,7 @@
                     "waitingEvents"
                 ]
             },
+            "JsonNode": { },
             "KeepGuestItemsRequest": {
                 "type": "object",
                 "properties": {
@@ -9034,6 +9538,109 @@
                 "required": [
                     "email",
                     "password"
+                ]
+            },
+            "NotePreviewResponse": {
+                "type": "object",
+                "properties": {
+                    "changedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "pinned": {
+                        "type": "boolean"
+                    },
+                    "preview": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "changedAt",
+                    "createdAt",
+                    "id",
+                    "pinned",
+                    "preview",
+                    "title"
+                ]
+            },
+            "NoteResponse": {
+                "type": "object",
+                "properties": {
+                    "changedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "content": {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "description": "The text with its format, as JSON of the Tiptap editor. It can have paragraphs, headings (level 1 to 3), lists, checklists, quotes, code, lines and links."
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "pinned": {
+                        "type": "boolean"
+                    },
+                    "title": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "version": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "changedAt",
+                    "content",
+                    "createdAt",
+                    "id",
+                    "pinned",
+                    "title",
+                    "version"
+                ]
+            },
+            "NotesResponse": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NotePreviewResponse"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "items",
+                    "nextCursor"
                 ]
             },
             "OpenAdminAreaRequest": {
@@ -9284,6 +9891,7 @@
                             "INVALID_EMAIL_CHANGE_LINK",
                             "INVALID_END_DATE",
                             "INVALID_LINK_TARGET",
+                            "INVALID_NOTE",
                             "INVALID_OPEN_LIMIT",
                             "INVALID_PHOTO",
                             "INVALID_RESET_LINK",
@@ -9299,6 +9907,10 @@
                             "LINK_TARGET_ON_VERYPLACE",
                             "LINK_TARGET_TOO_LONG",
                             "NEW_ACCOUNT_LIMIT",
+                            "NOTE_CHANGED",
+                            "NOTE_EXISTS",
+                            "NOTE_NOT_FOUND",
+                            "NOTE_TOO_LONG",
                             "NOT_FOUND",
                             "NO_PASSWORD",
                             "OWN_ACCOUNT",
@@ -10426,6 +11038,17 @@
                     }
                 }
             },
+            "UpdateNoteRequest": {
+                "type": "object",
+                "properties": {
+                    "pinned": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "pinned"
+                ]
+            },
             "UpdateReportCaseRequest": {
                 "type": "object",
                 "properties": {
@@ -10941,6 +11564,47 @@
                 "required": [
                     "opens",
                     "website"
+                ]
+            },
+            "WriteNoteRequest": {
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "object",
+                        "$ref": "#/components/schemas/JsonNode",
+                        "additionalProperties": true,
+                        "description": "The text with its format, as JSON of the Tiptap editor. It can have paragraphs, headings (level 1 to 3), lists, checklists, quotes, code, lines and links."
+                    },
+                    "title": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "version": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "version"
+                ]
+            },
+            "WrittenNoteResponse": {
+                "type": "object",
+                "properties": {
+                    "changedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "changedAt",
+                    "version"
                 ]
             }
         }
