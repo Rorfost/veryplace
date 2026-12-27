@@ -103,19 +103,34 @@ function Numbers({ overview }: { overview: Overview }) {
                 title="Users"
                 help="An account counts as a user when its email is confirmed. Owners can restore a deleted account for 30 days."
             >
-                <Figures
-                    figures={[
-                        { name: "Users", value: accounts.users },
-                        { name: "New users", value: accounts.newUsers },
-                        { name: "Logged in now", value: accounts.loggedIn },
-                        {
-                            name: "Email not confirmed",
-                            value: accounts.waiting,
-                        },
-                        { name: "Blocked accounts", value: accounts.blocked },
-                        { name: "Deleted accounts", value: accounts.deleted },
-                    ]}
-                />
+                <div className="flex flex-col gap-6">
+                    <Figures
+                        figures={[
+                            { name: "Users", value: accounts.users },
+                            { name: "New users", value: accounts.newUsers },
+                            { name: "Logged in now", value: accounts.loggedIn },
+                            {
+                                name: "Email not confirmed",
+                                value: accounts.waiting,
+                            },
+                            {
+                                name: "Blocked accounts",
+                                value: accounts.blocked,
+                            },
+                            {
+                                name: "Deleted accounts",
+                                value: accounts.deleted,
+                            },
+                        ]}
+                    />
+                    <ButtonLink
+                        href="/admin/users"
+                        variant="outline"
+                        className="w-fit"
+                    >
+                        Show the users
+                    </ButtonLink>
+                </div>
             </PageSection>
 
             <PageSection

@@ -2,6 +2,7 @@ import type {
     InfiniteData,
     UseInfiniteQueryResult,
 } from "@tanstack/react-query";
+import { cn } from "cn";
 import { ListEnd } from "@/components/list-end";
 import { LoadingProblem } from "@/components/loading-problem";
 import { LoadingIndicator } from "@/components/ui/spinner";
@@ -19,7 +20,7 @@ type InboxListProps<Item> = {
     children: (item: Item, now: number) => React.ReactNode;
 };
 
-/** What people sent us, with every state of a list that comes in pages. */
+/** A list for the admin that comes in pages, with every state of loading. */
 export function InboxList<Item>({
     query,
     thing,
@@ -49,7 +50,15 @@ export function InboxList<Item>({
 
     return (
         <div className="flex flex-col gap-4">
-            <ul>{items.map((item) => children(item, query.dataUpdatedAt))}</ul>
+            <ul
+                aria-busy={query.isPlaceholderData}
+                className={cn(
+                    "transition-opacity duration-150 motion-reduce:transition-none",
+                    query.isPlaceholderData && "opacity-60",
+                )}
+            >
+                {items.map((item) => children(item, query.dataUpdatedAt))}
+            </ul>
 
             <ListEnd
                 query={query}

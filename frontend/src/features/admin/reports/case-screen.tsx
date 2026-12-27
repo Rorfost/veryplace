@@ -9,7 +9,8 @@ import { Fact, Facts } from "../inbox/facts";
 import { InboxPage } from "../inbox/inbox-page";
 import { workStatusNames } from "../inbox/work-status";
 import { sharedItemLooks } from "../shared-item-looks";
-import { describeNow, describeOwner, describeReasons } from "./case-names";
+import { UserLink } from "../users/user-link";
+import { describeNow, describeReasons } from "./case-names";
 import { DecisionSection } from "./decision-section";
 import { type CaseDetails, useReportCase } from "./queries";
 import { ReportsSection } from "./reports-section";
@@ -55,7 +56,13 @@ function CaseFacts({ details, now }: { details: CaseDetails; now: number }) {
                     {toDayAndTime(reportCase.lastReportAt, now)}
                 </Fact>
                 <Fact name="Kind">{sharedItemLooks[reportCase.kind].name}</Fact>
-                <Fact name="Shared by">{describeOwner(owner)}</Fact>
+                <Fact name="Shared by">
+                    {owner ? (
+                        <UserLink user={owner} />
+                    ) : (
+                        "Somebody without an account"
+                    )}
+                </Fact>
                 <Fact name="Now">{describeNow(details)}</Fact>
 
                 {item?.hasPassword && (

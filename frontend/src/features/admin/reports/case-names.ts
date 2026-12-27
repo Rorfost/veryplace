@@ -73,9 +73,3 @@ function whyOff(owner: CaseDetails["owner"]) {
             return "Turned off by its owner";
     }
 }
-
-export function describeOwner(owner: CaseDetails["owner"]) {
-    return owner
-        ? (owner.username ?? owner.name)
-        : "Somebody without an account";
-}

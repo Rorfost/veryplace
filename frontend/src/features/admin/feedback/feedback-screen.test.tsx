@@ -118,7 +118,7 @@ test("a message can have less", async () => {
     );
     await openMessage();
 
-    expect(fact("From")).toHaveTextContent("A deleted account");
+    expect(fact("From")).toHaveTextContent("A removed account");
     expect(screen.queryByText("Email")).toBeNull();
     expect(fact("Page")).toHaveTextContent("Unknown");
     expect(screen.queryByText("Window")).toBeNull();

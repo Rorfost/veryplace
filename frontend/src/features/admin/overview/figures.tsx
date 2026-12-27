@@ -1,6 +1,7 @@
 export type Figure = {
     name: string;
-    value: number;
+    /** A text already has its unit, such as "1.2 GB". */
+    value: number | string;
     /** One more fact about the number. */
     detail?: string;
 };

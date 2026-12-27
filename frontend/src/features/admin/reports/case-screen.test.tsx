@@ -127,7 +127,7 @@ test("nothing on the page opens a reported website", async () => {
     const addresses = screen
         .getAllByRole("link")
         .map((link) => link.getAttribute("href"));
-    expect(addresses).toEqual(["/admin/reports"]);
+    expect(addresses).toEqual(["/admin/reports", "/admin/users/user-1"]);
     expect(button("Copy link")).toBeVisible();
 });
 

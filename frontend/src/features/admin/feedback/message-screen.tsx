@@ -11,6 +11,7 @@ import { EmailLink } from "../inbox/email-link";
 import { Fact, Facts } from "../inbox/facts";
 import { InboxPage } from "../inbox/inbox-page";
 import { type WorkStatus, workStatusChoices } from "../inbox/work-status";
+import { UserLink } from "../users/user-link";
 import { messageKinds } from "./message-kinds";
 import { useChangeStatus } from "./mutations";
 import {
@@ -88,9 +89,7 @@ function MessageFacts({
         <Facts>
             <Fact name="Sent">{toDayAndTime(message.sentAt, now)}</Fact>
             <Fact name="From">
-                {sender
-                    ? (sender.username ?? sender.name)
-                    : "A deleted account"}
+                {sender ? <UserLink user={sender} /> : "A removed account"}
             </Fact>
 
             {sender && (

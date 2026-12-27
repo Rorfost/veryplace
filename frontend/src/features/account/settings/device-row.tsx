@@ -1,24 +1,10 @@
-import {
-    LaptopIcon,
-    MonitorSmartphoneIcon,
-    SmartphoneIcon,
-    TabletIcon,
-    type LucideIcon,
-} from "lucide-react";
-import { IconBox } from "@/components/icon-box";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { timeAgo } from "@/lib/time-ago";
 import { toDeviceName } from "../device-name";
 import { useLogOutDevice } from "../mutations";
 import type { Device } from "../queries";
-
-/** Every other system that we know runs on a computer. */
-const SMALL_DEVICES: Partial<Record<string, LucideIcon>> = {
-    iPhone: SmartphoneIcon,
-    Android: SmartphoneIcon,
-    iPad: TabletIcon,
-};
+import { DeviceLine } from "./device-line";
 
 type DeviceRowProps = {
     device: Device;
@@ -52,22 +38,11 @@ export function DeviceRow({ device, now, onLoggedOut }: DeviceRowProps) {
     }
 
     return (
-        <li className="flex items-center gap-4">
-            <IconBox
-                icon={chooseIcon(device)}
-                tone={device.current ? "strong" : "soft"}
-                className="size-12"
-            />
-
-            <div className="min-w-0 flex-1">
-                <p className="font-display text-lg leading-snug font-bold tracking-tight wrap-break-word">
-                    {name}
-                </p>
-                <p className="text-muted-foreground">
-                    {device.current ? "This device" : lastUsed}
-                </p>
-            </div>
-
+        <DeviceLine
+            device={device}
+            isThisOne={device.current}
+            note={device.current ? "This device" : lastUsed}
+        >
             {!device.current && (
                 <Button
                     variant="outline"
@@ -82,14 +57,6 @@ export function DeviceRow({ device, now, onLoggedOut }: DeviceRowProps) {
                     </span>
                 </Button>
             )}
-        </li>
+        </DeviceLine>
     );
-}
-
-function chooseIcon({ system }: Device) {
-    if (system === null) {
-        return MonitorSmartphoneIcon;
-    }
-
-    return SMALL_DEVICES[system] ?? LaptopIcon;
 }

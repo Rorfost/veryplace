@@ -1,16 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { ItemRow } from "@/components/item-row";
 import { ChoiceGroup } from "@/components/ui/choice-group";
-import { countOf } from "@/lib/count-of";
-import { timeAgo } from "@/lib/time-ago";
 import { InboxHeading } from "../inbox/inbox-heading";
 import { InboxList } from "../inbox/inbox-list";
 import { type WorkStatus, workStatusChoices } from "../inbox/work-status";
-import { sharedItemLooks } from "../shared-item-looks";
-import { describeReasons } from "./case-names";
-import { type ReportCase, useReportCases } from "./queries";
+import { CaseRow } from "./case-row";
+import { useReportCases } from "./queries";
 
 const emptyTexts: Record<WorkStatus, string> = {
     NEW: "Nobody reported anything new. Links that people report will stand here.",
@@ -53,20 +49,5 @@ export function ReportsScreen() {
                 </InboxList>
             </section>
         </>
-    );
-}
-
-function CaseRow({ reportCase, now }: { reportCase: ReportCase; now: number }) {
-    const { id, kind, link, reasons, lastReportAt } = reportCase;
-    const reports = reasons.reduce((sum, reason) => sum + reason.reports, 0);
-
-    return (
-        <ItemRow
-            icon={sharedItemLooks[kind].icon}
-            href={`/admin/reports/${id}`}
-            title={link}
-            details={describeReasons(reasons)}
-            side={[countOf(reports, "report"), timeAgo(lastReportAt, now)]}
-        />
     );
 }

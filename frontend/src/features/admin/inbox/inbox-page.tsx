@@ -13,15 +13,18 @@ type InboxPageProps<Item> = {
     thing: string;
     /** The list that the page belongs to. */
     list: { address: string; name: string };
+    /** Why it can be missing. */
+    goneText?: string;
     /** "now" is when the page arrived, in milliseconds. */
     children: (item: Item, now: number) => React.ReactNode;
 };
 
-/** The page of one thing that people sent us, with every state of loading. */
+/** The page of one thing in a list for the admin, with every state of loading. */
 export function InboxPage<Item>({
     query,
     thing,
     list,
+    goneText = `We delete a ${thing} one year after it arrived. Maybe the address is wrong too.`,
     children,
 }: InboxPageProps<Item>) {
     return (
@@ -33,7 +36,12 @@ export function InboxPage<Item>({
             )}
 
             {query.isLoadingError && (
-                <Problem query={query} thing={thing} list={list} />
+                <Problem
+                    query={query}
+                    thing={thing}
+                    list={list}
+                    goneText={goneText}
+                />
             )}
 
             {query.data !== undefined &&
@@ -46,7 +54,8 @@ function Problem({
     query: { error, isFetching, refetch },
     thing,
     list,
-}: Omit<InboxPageProps<unknown>, "children">) {
+    goneText,
+}: Required<Omit<InboxPageProps<unknown>, "children">>) {
     // An address that somebody typed wrong has an ID that the backend cannot read.
     const doesNotExist = error?.status === 404 || error?.status === 400;
 
@@ -56,7 +65,7 @@ function Problem({
                 icon={InboxIcon}
                 isBroken
                 title={`This ${thing} is not here`}
-                text={`We delete a ${thing} one year after it arrived. Maybe the address is wrong too.`}
+                text={goneText}
             >
                 <ButtonLink href={list.address} size="lg">
                     Back to the list

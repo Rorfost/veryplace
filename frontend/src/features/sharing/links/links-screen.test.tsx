@@ -108,7 +108,7 @@ test("searches after the user stops typing, and can show everything again", asyn
 
     expect(await screen.findByText("No link fits your search.")).toBeVisible();
     expect(requests.map(({ path }) => path)).toEqual([
-        "/links?",
+        "/links",
         "/links?search=goa+%26",
     ]);
 

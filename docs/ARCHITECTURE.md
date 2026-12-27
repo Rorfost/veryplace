@@ -522,7 +522,7 @@ frontend/src/
 └── proxy.ts          runs before every page: sets the rule for scripts, opens the login page and shared links
 ```
 
-Today `app/` has `(public)` with the home page, `/share`, `/report` and shared links, `(auth)` with the pages of an account, `(app)` with links, files, texts, secrets, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has its lock and its start page. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page, `/share`, `/report` and shared links, `(auth)` with the pages of an account, `(app)` with links, files, texts, secrets, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has its lock, its start page, the reports, the feedback, the users and the history. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
 
 ### Data from the API
 
@@ -628,6 +628,12 @@ What people sent us is on two pages that look the same: the reported links on `/
 - **The buttons for a decision come from the backend.** The page shows only what is in `possibleDecisions`. When something changed in the meantime, it loads the report again.
 - **Nobody opens a reported website by accident.** The addresses are only words, and a link can only be copied. A text or a file has a button to its public page. There the admin sees what every visitor sees, and it counts as an open like for everybody.
 - **An admin page never loads again by itself**, only when the admin comes back to the tab. Otherwise an open page would count as a use, and the area would never lock.
+
+The users are on `/admin/users`, one user on `/admin/users/{userId}`, and the history on `/admin/users/history`. The code is in `features/admin/users` and `features/admin/history`.
+
+- **The buttons come from `possibleActions`.** To add an action, add its words in `action-texts.ts`. `ActionButton` opens the same dialog for all of them, with a note for the history. `schemas.ts` says which action needs more, such as the password.
+- **Write the name of a user with `UserLink`.** It opens the page of this user, and says when the account is blocked or deleted.
+- **What happened is shown with `HistoryRow`**, for the logins of a user and for the actions of the admin.
 
 ### The theme
 

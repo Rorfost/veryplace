@@ -6,6 +6,7 @@ import {
     ChartNoAxesColumnIcon,
     FlagIcon,
     LockKeyholeIcon,
+    UsersRoundIcon,
 } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
@@ -28,6 +29,7 @@ const adminPages: MenuPage[] = [
         isStartPage: true,
     },
     { address: "/admin/reports", name: "Reports", icon: FlagIcon },
+    { address: "/admin/users", name: "Users", icon: UsersRoundIcon },
 ];
 
 /** Around every page of the admin area. It has its own menu, so nobody mixes it up with the app. */

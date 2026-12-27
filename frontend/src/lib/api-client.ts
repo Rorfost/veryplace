@@ -130,11 +130,10 @@ async function send<T>(
         headers.set("X-XSRF-TOKEN", await getCsrfToken());
     }
 
-    const query = options?.query
-        ? `?${new URLSearchParams(options.query)}`
-        : "";
+    const query = new URLSearchParams(options?.query).toString();
+    const address = query ? `${path}?${query}` : path;
 
-    const response = await fetchFromApi(path + query, {
+    const response = await fetchFromApi(address, {
         method,
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
