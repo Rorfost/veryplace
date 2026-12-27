@@ -49,6 +49,16 @@ test("the menu marks only the part where the admin is", () => {
         .forEach((link) => expect(link).not.toHaveAttribute("aria-current"));
 });
 
+test("the second tab of the start page belongs to it", () => {
+    openShell("/admin/numbers");
+
+    screen
+        .getAllByRole("link", { name: "Overview" })
+        .forEach((link) =>
+            expect(link).toHaveAttribute("aria-current", "page"),
+        );
+});
+
 test("the admin sees when the area could not be locked", async () => {
     fakeBackend("no connection");
     const user = userEvent.setup();

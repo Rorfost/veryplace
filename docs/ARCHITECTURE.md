@@ -660,6 +660,13 @@ What people sent us is on two pages that look the same: the reported links on `/
 
 The users are on `/admin/users`, one user on `/admin/users/{userId}`, and the history on `/admin/users/history`. The code is in `features/admin/users` and `features/admin/history`.
 
+The start page has a second tab, `/admin/numbers`, with one chart for each number. Its code is in `features/admin/numbers`. The background jobs are on `/admin/system`, and the database is on `/admin/system/database`. Their code is in `features/admin/system`:
+
+- **After "Start now", the page looks again every 2 seconds, but only for half a minute.** A page that asks for ever would keep the admin area open.
+- **A new job or a new email needs a text** in `job-texts.ts` or `email-names.ts`. Without one, the page shows its name from the backend in normal words.
+
+`BarChart` in `components/` draws every chart, also the opens of a link. A value of `null` means that nobody knows it.
+
 - **The buttons come from `possibleActions`.** To add an action, add its words in `action-texts.ts`. `ActionButton` opens the same dialog for all of them, with a note for the history. `schemas.ts` says which action needs more, such as the password.
 - **Write the name of a user with `UserLink`.** It opens the page of this user, and says when the account is blocked or deleted.
 - **What happened is shown with `HistoryRow`**, for the logins of a user and for the actions of the admin.

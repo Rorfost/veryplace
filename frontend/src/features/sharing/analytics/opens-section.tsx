@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { cn } from "cn";
+import { BarChart } from "@/components/bar-chart";
 import { LoadingProblem } from "@/components/loading-problem";
+import { MoreDetails } from "@/components/more-details";
 import { PageSection } from "@/components/page-section";
 import { ChoiceGroup } from "@/components/ui/choice-group";
 import { LoadingIndicator } from "@/components/ui/spinner";
@@ -11,8 +13,6 @@ import {
     describeOpens,
     type SharedItem,
 } from "../owner/item-state";
-import { MoreDetails } from "./more-details";
-import { OpensChart } from "./opens-chart";
 import { type Analytics, type AnalyticsPath, useAnalytics } from "./queries";
 import { Shares } from "./shares";
 
@@ -149,10 +149,14 @@ function Numbers({
 }) {
     return (
         <>
-            <OpensChart
+            <BarChart
                 key={numbers.days.length}
-                numbers={numbers}
-                counted={counted}
+                title={countedTitles[counted]}
+                days={numbers.days.map(({ date, opens }) => ({
+                    date,
+                    value: opens,
+                }))}
+                toText={(opens) => countOf(opens, counted)}
             />
 
             <div className="flex flex-col gap-8 @xl:flex-row @xl:gap-10">

@@ -2,14 +2,16 @@
 
 import { ExternalLinkIcon } from "lucide-react";
 import { LoadingProblem } from "@/components/loading-problem";
-import { PageHeading } from "@/components/page-heading";
 import { PageSection } from "@/components/page-section";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ButtonLink } from "@/components/ui/button-link";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Meter } from "@/components/ui/meter";
 import { LoadingIndicator } from "@/components/ui/spinner";
+import { countOf } from "@/lib/count-of";
 import { fileSize } from "@/lib/file-size";
 import { type Figure, Figures } from "./figures";
+import { OverviewHeading } from "./overview-heading";
 import { type Overview, useOverview } from "./queries";
 import { SharedKinds } from "./shared-kinds";
 
@@ -19,11 +21,11 @@ export function OverviewScreen() {
 
     return (
         <>
-            <PageHeading>Overview</PageHeading>
+            <OverviewHeading />
 
             {data ? (
                 <>
-                    <p className="mt-2 text-muted-foreground tabular-nums">
+                    <p className="text-muted-foreground tabular-nums">
                         Everything together, at{" "}
                         {new Date(dataUpdatedAt).toLocaleTimeString("en-GB", {
                             timeStyle: "short",
@@ -31,27 +33,50 @@ export function OverviewScreen() {
                         . “New” means the last 7 days.
                     </p>
 
+                    <JobWarning jobs={data.jobsWithProblems} />
+
                     <div className="mt-10 flex flex-col gap-10">
                         <Numbers overview={data} />
                     </div>
                 </>
+            ) : error ? (
+                <LoadingProblem
+                    title="We could not load the numbers"
+                    message={error.message}
+                    loading={isFetching}
+                    onTryAgain={() => refetch()}
+                />
             ) : (
-                <div className="mt-8">
-                    {error ? (
-                        <LoadingProblem
-                            title="We could not load the numbers"
-                            message={error.message}
-                            loading={isFetching}
-                            onTryAgain={() => refetch()}
-                        />
-                    ) : (
-                        <LoadingIndicator>
-                            Loading the numbers…
-                        </LoadingIndicator>
-                    )}
-                </div>
+                <LoadingIndicator>Loading the numbers…</LoadingIndicator>
             )}
         </>
+    );
+}
+
+/** Only when there is something to do. The logs alone would not tell anybody. */
+function JobWarning({ jobs }: { jobs: number }) {
+    if (jobs === 0) {
+        return null;
+    }
+
+    return (
+        <Alert variant="warning" className="mt-6 max-w-3xl">
+            <AlertTitle>
+                {countOf(jobs, "background job")} {jobs === 1 ? "has" : "have"}{" "}
+                a problem
+            </AlertTitle>
+            <AlertDescription>
+                A clean-up or a check failed, or did not run for 3 hours.
+            </AlertDescription>
+            <ButtonLink
+                href="/admin/system"
+                variant="outline"
+                size="sm"
+                className="mt-2 w-fit"
+            >
+                Show the background jobs
+            </ButtonLink>
+        </Alert>
     );
 }
 

@@ -1,30 +1,62 @@
 import { type PointerEvent, useState } from "react";
 import { cn } from "cn";
-import { countOf } from "@/lib/count-of";
-import { type Counted, countedTitles } from "../owner/item-state";
-import { type Bar, toBarName, toBars, toChartTop, toShortDay } from "./bars";
+import {
+    type Bar,
+    type DayValue,
+    toBarName,
+    toBars,
+    toChartTop,
+    toOneValue,
+    toShortDay,
+    type WeekValue,
+} from "@/lib/bars";
 import { MoreDetails } from "./more-details";
-import type { Analytics } from "./queries";
 
-type OpensChartProps = { numbers: Analytics; counted: Counted };
+type BarChartProps = {
+    /** What the bars show, such as "Opens". */
+    title: string;
+    /** The oldest first, and today last. */
+    days: DayValue[];
+    /** "last" is for the size of something. Then the big number is the newest one and not a sum. */
+    weekValue?: WeekValue;
+    /** Such as "12 opens" or "1.2 GB". */
+    toText: (value: number) => string;
+    /** The shorter text next to a line, and in the table. */
+    toShortText?: (value: number) => string;
+    /** The value at the top line. */
+    toTop?: (highest: number) => number;
+    /** For a page with many charts. */
+    isSmall?: boolean;
+};
+
+const toNumber = (value: number) => value.toLocaleString("en");
 
 /**
- * How often an item was opened, as one bar for each day. The big number is about all days, or about
- * the bar that the user points at. The arrow keys go from bar to bar.
+ * One bar for each day. The big number is about all days, or about the bar that the user points at.
+ * The arrow keys go from bar to bar.
  */
-export function OpensChart({ numbers, counted }: OpensChartProps) {
+export function BarChart({
+    title,
+    days,
+    weekValue = "sum",
+    toText,
+    toShortText = toNumber,
+    toTop = toChartTop,
+    isSmall = false,
+}: BarChartProps) {
     const [chosen, setChosen] = useState<number | null>(null);
 
-    const bars = toBars(numbers.days);
+    const bars = toBars(days, weekValue);
     const last = bars.length - 1;
-    const areWeeks = bars.length < numbers.days.length;
+    const areWeeks = bars.length < days.length;
 
-    const top = toChartTop(Math.max(...bars.map(({ opens }) => opens)));
+    const top = toTop(Math.max(...bars.map(({ value }) => value ?? 0)));
     const chosenBar = chosen === null ? null : bars[chosen];
 
-    const period = areWeeks
-        ? `${bars.length} weeks`
-        : `${numbers.days.length} days`;
+    const wholeTime = weekValue === "last" ? "today" : describeTime(days, bars);
+
+    const describe = (value: number | null) =>
+        value === null ? "Not known" : toText(value);
 
     function chooseUnderPointer(event: PointerEvent<HTMLElement>) {
         const { left, width } = event.currentTarget.getBoundingClientRect();
@@ -36,13 +68,22 @@ export function OpensChart({ numbers, counted }: OpensChartProps) {
     }
 
     return (
-        <div className="flex flex-col gap-5">
+        <div className={cn("flex flex-col", isSmall ? "gap-4" : "gap-5")}>
             <p className="flex flex-col">
-                <span className="font-display text-4xl font-bold tracking-tight tabular-nums">
-                    {countOf(chosenBar?.opens ?? numbers.opens, counted)}
+                <span
+                    className={cn(
+                        "font-display font-bold tracking-tight tabular-nums",
+                        isSmall ? "text-3xl" : "text-4xl",
+                    )}
+                >
+                    {describe(
+                        chosenBar
+                            ? chosenBar.value
+                            : toOneValue(days, weekValue),
+                    )}
                 </span>
                 <span className="text-muted-foreground">
-                    {chosenBar ? toBarName(chosenBar) : `in the last ${period}`}
+                    {chosenBar ? toBarName(chosenBar) : wholeTime}
                 </span>
             </p>
 
@@ -52,12 +93,15 @@ export function OpensChart({ numbers, counted }: OpensChartProps) {
                     className="-my-2.5 flex flex-col items-end justify-between"
                 >
                     {[top, top / 2, 0].map((line) => (
-                        <span key={line}>{line.toLocaleString("en")}</span>
+                        <span key={line}>{toShortText(line)}</span>
                     ))}
                 </div>
 
                 <div
-                    className="relative h-44 touch-pan-y rounded-sm outline-offset-4 outline-ring has-focus-visible:outline-2"
+                    className={cn(
+                        "relative touch-pan-y rounded-sm outline-offset-4 outline-ring has-focus-visible:outline-2",
+                        isSmall ? "h-32" : "h-44",
+                    )}
                     onPointerDown={chooseUnderPointer}
                     onPointerMove={chooseUnderPointer}
                     onPointerLeave={() => setChosen(null)}
@@ -78,9 +122,9 @@ export function OpensChart({ numbers, counted }: OpensChartProps) {
                             bars.length > 60 ? "gap-px" : "gap-0.5",
                         )}
                     >
-                        {bars.map((bar, index) => (
+                        {bars.map(({ from, value }, index) => (
                             <div
-                                key={bar.from}
+                                key={from}
                                 className={cn(
                                     "flex h-full flex-1 items-end justify-center",
                                     index === chosen && "bg-muted",
@@ -90,10 +134,10 @@ export function OpensChart({ numbers, counted }: OpensChartProps) {
                                     className={cn(
                                         "w-full max-w-6 rounded-t bg-primary",
                                         index === chosen && "bg-foreground",
-                                        bar.opens > 0 && "min-h-0.5",
+                                        value && "min-h-0.5",
                                     )}
                                     style={{
-                                        height: `${(bar.opens / top) * 100}%`,
+                                        height: `${((value ?? 0) / top) * 100}%`,
                                     }}
                                 />
                             </div>
@@ -103,8 +147,8 @@ export function OpensChart({ numbers, counted }: OpensChartProps) {
                     {/* Only for the keyboard and screen readers. It knows the arrow keys, Home and End. */}
                     <input
                         type="range"
-                        aria-label={`${countedTitles[counted]} each ${areWeeks ? "week" : "day"}`}
-                        aria-valuetext={describe(bars[chosen ?? last], counted)}
+                        aria-label={`${title} each ${areWeeks ? "week" : "day"}`}
+                        aria-valuetext={`${toBarName(bars[chosen ?? last])}: ${describe(bars[chosen ?? last].value)}`}
                         min={0}
                         max={last}
                         value={chosen ?? last}
@@ -127,24 +171,39 @@ export function OpensChart({ numbers, counted }: OpensChartProps) {
             </div>
 
             <MoreDetails title="Show as a table">
-                <OpensTable
+                <BarTable
                     bars={bars}
-                    columns={[
-                        areWeeks ? "Week" : "Day",
-                        countedTitles[counted],
-                    ]}
+                    columns={[areWeeks ? "Week" : "Day", title]}
+                    toText={(value) =>
+                        value === null ? "Not known" : toShortText(value)
+                    }
                 />
             </MoreDetails>
         </div>
     );
 }
 
-function OpensTable({
+/** The older days can be unknown. Then the sum is not about the whole time. */
+function describeTime(days: DayValue[], bars: Bar[]) {
+    const firstKnown = days.findIndex(({ value }) => value !== null);
+
+    if (firstKnown > 0) {
+        return `since ${toShortDay(days[firstKnown].date)}`;
+    }
+
+    return bars.length < days.length
+        ? `in the last ${bars.length} weeks`
+        : `in the last ${days.length} days`;
+}
+
+function BarTable({
     bars,
     columns: [first, second],
+    toText,
 }: {
     bars: Bar[];
     columns: [first: string, second: string];
+    toText: (value: number | null) => string;
 }) {
     return (
         <table className="w-full max-w-sm tabular-nums">
@@ -158,16 +217,10 @@ function OpensTable({
                 {bars.toReversed().map((bar) => (
                     <tr key={bar.from} className="border-b last:border-0">
                         <td className="py-2">{toBarName(bar)}</td>
-                        <td className="py-2 text-right">
-                            {bar.opens.toLocaleString("en")}
-                        </td>
+                        <td className="py-2 text-right">{toText(bar.value)}</td>
                     </tr>
                 ))}
             </tbody>
         </table>
     );
-}
-
-function describe(bar: Bar, counted: Counted) {
-    return `${toBarName(bar)}: ${countOf(bar.opens, counted)}`;
 }

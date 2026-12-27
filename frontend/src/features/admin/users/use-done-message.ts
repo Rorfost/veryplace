@@ -5,8 +5,8 @@ import { toast } from "@/components/ui/toast";
 export function useDoneMessage() {
     const heading = useRef<HTMLHeadingElement>(null);
 
-    function showDone(title: string) {
-        toast.add({ type: "success", title });
+    function showDone(title: string, description?: string) {
+        toast.add({ type: "success", title, description });
         heading.current?.focus();
     }
 

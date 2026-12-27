@@ -1,10 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { fakeBackend } from "@/test/fake-backend";
 import { OverviewScreen } from "./overview-screen";
 import type { Overview } from "./queries";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/admin" }));
 
 const GB = 1024 ** 3;
 
@@ -124,6 +126,24 @@ test("it shows how much space and traffic is left", async () => {
         "0 KB of 20 GB, 0%",
     );
     expect(meter("Database")).toHaveTextContent("Almost full");
+});
+
+test("it warns only when a background job has a problem", async () => {
+    await openOverview();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
+
+test.each([
+    [1, "1 background job has a problem"],
+    [2, "2 background jobs have a problem"],
+])("with %i broken jobs, it leads to them", async (jobs, text) => {
+    await openOverview({ jobsWithProblems: jobs });
+
+    const warning = within(screen.getByRole("alert"));
+    expect(warning.getByText(text)).toBeVisible();
+    expect(
+        warning.getByRole("link", { name: "Show the background jobs" }),
+    ).toHaveAttribute("href", "/admin/system");
 });
 
 test("it links to the logs only when there is an address", async () => {
