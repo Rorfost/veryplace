@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useFormContext, useWatch } from "react-hook-form";
@@ -62,12 +62,29 @@ export function GuestForm({
 
     useEffect(() => onKindChange?.(shownKind), [onKindChange, shownKind]);
 
-    const submit = form.handleSubmit((ready) =>
+    // "share.isPending" is true only after the page is drawn again, and that is too late for a second
+    // Enter in the same moment.
+    const isSending = useRef(false);
+
+    function send(ready: GuestShareValues) {
+        if (isSending.current) {
+            return;
+        }
+
+        isSending.current = true;
+
         share.mutate(ready, {
             onSuccess: onShared,
             onError: (error) => showServerError(form, error, guestShareErrors),
-        }),
-    );
+            onSettled: () => {
+                isSending.current = false;
+            },
+        });
+    }
+
+    function submit(event?: React.SyntheticEvent) {
+        return form.handleSubmit(send)(event);
+    }
 
     function sendWithEnter(event: React.KeyboardEvent) {
         const isEnter = event.key === "Enter" && !event.nativeEvent.isComposing;
@@ -77,11 +94,7 @@ export function GuestForm({
 
         if (isEnter && !wantsNewLine) {
             event.preventDefault();
-
-            // The button stops a second click by itself, but it does not know about this key.
-            if (!share.isPending) {
-                void submit();
-            }
+            void submit();
         }
     }
 

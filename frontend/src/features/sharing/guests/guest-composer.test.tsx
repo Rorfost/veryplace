@@ -1,4 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import {
+    act,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
@@ -173,6 +179,23 @@ test("Enter twice shares only one thing", async () => {
     await user.type(field(), "example.com{Enter}{Enter}");
     await user.type(field(), "{Enter}");
 
+    expect(requests).toHaveLength(1);
+});
+
+test("two Enter keys in the same moment share only one thing", async () => {
+    const requests = fakeBackend("no answer yet", answer);
+    const user = openComposer();
+    await user.type(field(), "example.com");
+
+    // Without a wait, so the page cannot show yet that it is busy.
+    act(() => {
+        fireEvent.keyDown(field(), { key: "Enter" });
+        fireEvent.keyDown(field(), { key: "Enter" });
+    });
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    // The second one would come right after the first.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
     expect(requests).toHaveLength(1);
 });
 
