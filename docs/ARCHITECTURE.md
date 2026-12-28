@@ -511,7 +511,7 @@ To add a job, write the method with its annotation, and give it a title and a sh
 
 **Failed events:** `DefaultFailedEvents` handles them again every 5 minutes, with the same waits. The first new try comes after 2 minutes at the earliest, because we never create two links for one account in the same minute. An earlier try would send nothing. So an email that could not go out is sent when the email service works again. After one day it is too late for the email. Then the event is deleted, and the log has an error. The table `given_up_events` remembers its kind and the time for 30 days, but never an address. An event that is still not handled after 10 minutes has failed too, for example because the server stopped.
 
-**When the server sleeps, no job runs.** Some free hosts stop a server that has no visitors. The jobs go on when it wakes up, so nothing is lost, but a reminder would come too late. The real site needs a server that is always on.
+**When the server sleeps, no job runs.** Some free hosts stop a server that has no visitors. The jobs go on when it wakes up, so nothing is lost, but a reminder would come too late. So the server of the real site must stay awake (No. 91 in [DECISIONS.md](DECISIONS.md)).
 
 ### Trash
 
@@ -1117,9 +1117,10 @@ All of this works today. The rules are mostly in `common/internal/security` and 
 | `e2e.yml` (planned) | pull request to `main` | tests full user flows |
 | `deploy.yml` (planned) | not decided | puts the app online |
 
+**The real site (Planned):** The website runs on Vercel, the backend on Render, the database at Aiven and the files at ImageKit, all with free plans. The limits and what we change before are in No. 91 in [DECISIONS.md](DECISIONS.md).
+
 ## Not Decided Yet
 
 - The detailed database design
-- Where we host the app
 
 The reasons for our choices are in [DECISIONS.md](DECISIONS.md).

@@ -102,6 +102,7 @@ This file lists our important choices, in short form.
 | 88 | Download all my data as one ZIP file | Accepted |
 | 89 | Remove an account for good | Accepted |
 | 90 | The pages to leave | Accepted |
+| 91 | The first real site runs on free plans | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 87 were made on 2026-12-28.
 
@@ -285,7 +286,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **What:** The browser sends every request to the frontend. Next.js passes requests that start with `/api/` on to the backend. Pages load and change data with one API client and TanStack Query.
 - **Why:** Our login cookie and the CSRF token work only when the pages and the API have the same address. This also works with every host and without our own domain.
 - **How:** The rule is in `next.config.ts`. `BACKEND_ADDRESS` says where the backend is, and it is saved when the frontend is built. `src/lib/api-client.ts` sends the requests. A failed read is tried again two times, a change never.
-- **User address:** The backend sees only the address of the frontend, so all users would share one rate limit. On the real site, `FORWARD_HEADERS_STRATEGY=native` makes the backend read the real address from the `X-Forwarded-For` header. This is safe only when the host adds the address itself and nobody can reach the backend directly. We must test it on the chosen host before launch.
+- **User address:** The backend sees only the address of the frontend, so all users would share one rate limit. On the real site, `FORWARD_HEADERS_STRATEGY=native` makes the backend read the real address from the `X-Forwarded-For` header. This is safe only when the host adds the address itself and nobody can reach the backend directly. We must test it on the chosen host before launch. On Render, everybody can reach the backend, so it needs one more step (No. 91).
 - **Limits:** Next.js cuts requests at 10 MB. JSON has a limit of 1 MB, but file uploads need another way or a higher limit.
 - **Other options:** The browser calls the backend directly (our cookies would need weaker rules). A separate proxy server such as Caddy (one more thing to run, but we can add it later without changing the pages).
 
@@ -996,6 +997,35 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **What:** The settings have "Download my data" and "Delete my account". The deletion has its own page. It says what happens, offers the download, and asks for the password only at the end.
 - **Why an own page:** It is a large step, so people need the time and the space to read. A small window over the settings would hide the download behind it.
 - **After the deletion:** All tabs of the browser are logged out, and a page says that the email with the way back is on its way. It has no name and no date, because nobody is logged in anymore.
+- **Date:** 2026-12-28
+
+### 91. The first real site runs on free plans
+
+- **What:** The real site uses only free plans for now, and no own domain:
+
+| Part | Service | Address or limit |
+|---|---|---|
+| Website | Vercel, plan "Hobby" | `veryplace.vercel.app` |
+| Backend | Render, free web service | `veryplace.onrender.com`. 512 MB of memory and 0.1 CPU |
+| Database | Aiven for PostgreSQL, free plan | 1 GB of space and 20 connections |
+| Files | ImageKit, free plan, with an own account for the real site | 3 GB of space and 20 GB of traffic in one month |
+
+- **If a name is taken:** `getveryplace.vercel.app` for the website and `veryplace-api.onrender.com` for the backend. Users see only the address of the website.
+- **Why:** It costs nothing. We can start with real users and choose a larger plan for one part when we need it. The code stays the same.
+- **We tested it on 2026-12-28:** We gave the backend 512 MB and 0.1 CPU on our own computer, with a database next to it. The version of that day was not ready after 7 minutes. Spring Modulith reads all our classes at each start, and this filled the memory. Without this part and with two Java settings, the backend was ready after less than 3 minutes and needed about 300 MB. A login took 1.5 to 2 seconds, and most lists 0.1 to 0.3 seconds. With 20 people at the same moment, the slowest answer took 5 seconds. On Render, the numbers will be a little different.
+- **What we change before the site opens (Planned):**
+    - **A lighter start:** Only the tests check the borders of the modules, not the running app. Java gets 45% of the memory for our data, and its simple compiler. The app uses at most 5 connections to the database, because an old and a new version run at the same time during an update.
+    - **Only our website can use the backend:** Everybody can reach the address at Render. So the website sends a secret with each request, and the backend refuses all others. The website also sends the address of the user, and the backend believes it only together with the secret. Without this, all users could share one rate limit (No. 26).
+    - **The server stays awake:** Render stops a free server after 15 minutes without visitors, and then no reminder is sent (No. 83). A free service opens `/actuator/health` every few minutes. One server can run the whole month with the 750 free hours, but not two.
+    - **Less traffic for files:** Render allows only 5 GB in one month and stops the server when it is used up. Uploads and downloads both count. So the real site has `MAX_FILE_TRAFFIC=4000MB`.
+    - **Uploads:** Vercel waits at most 2 minutes for an answer. We must test a file with 20 MB on the real site.
+    - **Database:** It must be PostgreSQL 18, because we use its `uuidv7()`. The connection checks the certificate of Aiven.
+    - **The same region:** Singapore for the backend and the website. The database is as close as the free plan allows. Render cannot change the region later.
+    - **Health check:** Render only checks that the port answers. A check that needs a quick answer could restart a server that is only busy.
+- **The price:** Render says that its free plan is not for real sites, and it can restart the server at any time. Then the site is away for some minutes. Aiven can move a free database, and gives no support for it. ClamAV does not fit, so files are not checked for viruses (No. 63).
+- **When we must pay:** Vercel allows the free plan only without earning money. The first step for more users is Render, because its next plan never sleeps (7 dollars in one month on 2026-12-28).
+- **A domain later:** Old links and QR codes keep working while the project at Vercel exists.
+- **Other options:** Everything on Render (its free database ends after 30 days, and the website would share the 750 hours). An own server (cheap, but we would do all updates and backups ourselves).
 - **Date:** 2026-12-28
 
 ## Add a New Decision
