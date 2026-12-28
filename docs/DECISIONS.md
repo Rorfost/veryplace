@@ -1013,8 +1013,9 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **If a name is taken:** `getveryplace.vercel.app` for the website and `veryplace-api.onrender.com` for the backend. Users see only the address of the website.
 - **Why:** It costs nothing. We can start with real users and choose a larger plan for one part when we need it. The code stays the same.
 - **We tested it on 2026-12-28:** We gave the backend 512 MB and 0.1 CPU on our own computer, with a database next to it. The version of that day was not ready after 7 minutes. Spring Modulith reads all our classes at each start, and this filled the memory. Without this part and with two Java settings, the backend was ready after less than 3 minutes and needed about 300 MB. A login took 1.5 to 2 seconds, and most lists 0.1 to 0.3 seconds. With 20 people at the same moment, the slowest answer took 5 seconds. On Render, the numbers will be a little different.
-- **What we change before the site opens (Planned):**
-    - **A lighter start:** Only the tests check the borders of the modules, not the running app. Java gets 45% of the memory for our data, and its simple compiler. The app uses at most 5 connections to the database, because an old and a new version run at the same time during an update.
+- **What we changed for it:**
+    - **A lighter start:** Only the tests check the borders of the modules, not the running app. The Docker image has the libraries as normal files.
+- **What we do when we put it online (Planned):**
     - **Only our website can use the backend:** Everybody can reach the address at Render. So the website sends a secret with each request, and the backend refuses all others. The website also sends the address of the user, and the backend believes it only together with the secret. Without this, all users could share one rate limit (No. 26).
     - **The server stays awake:** Render stops a free server after 15 minutes without visitors, and then no reminder is sent (No. 83). A free service opens `/actuator/health` every few minutes. One server can run the whole month with the 750 free hours, but not two.
     - **Less traffic for files:** Render allows only 5 GB in one month and stops the server when it is used up. Uploads and downloads both count. So the real site has `MAX_FILE_TRAFFIC=4000MB`.

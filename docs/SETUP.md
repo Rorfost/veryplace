@@ -304,6 +304,17 @@ When you add a setting, add it to the example of the app that reads it, with a c
 
 Never commit a `.env` file. On the real site, set the values at your host.
 
+### Settings for a Small Server
+
+The free server at Render has 512 MB of memory and very little CPU. Set these for the backend:
+
+| Setting | Value | Why |
+|---|---|---|
+| `JAVA_TOOL_OPTIONS` | `-XX:MaxRAMPercentage=45 -XX:TieredStopAtLevel=1` | Java uses the memory better and starts faster |
+| `PORT` | `8080` | Render looks for the app at this port |
+
+A larger server does not need `-XX:TieredStopAtLevel=1`. Without it, Java starts slower but works faster after some minutes.
+
 ### Before the Real Site Opens
 
 The rate limits need the real address of every user. Check these on the chosen host:
