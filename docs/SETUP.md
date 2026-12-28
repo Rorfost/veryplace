@@ -286,6 +286,23 @@ Without Make, run `docker compose --env-file backend/.env --profile app up -d --
 
 Stop the backend and frontend in your terminals first, because they use the same ports.
 
+### Journeys in a Real Browser
+
+A few tests walk through the running app like a user: sign up, write a note, share a link, and more. They are in `frontend/e2e`. You need an installed Chrome.
+
+```bash
+make up
+make e2e
+```
+
+Without Make, run `pnpm e2e` in `frontend/`. To watch the browser, add `--headed`. To run only one, add a part of its name: `pnpm e2e -g "secret"`.
+
+The tests also work with `make dev`. They make new users in your local database, and they read the emails in the test inbox. Never run them on the real site.
+
+The app allows 30 new users in one hour from the same network, and all journeys together need about 11. After two complete runs, wait an hour, or empty the counters: run `make db-shell`, then `DELETE FROM rate_limits;`.
+
+When a journey fails, it shows the path of a `trace.zip`. Open it with `pnpm exec playwright show-trace <path>` and see every step.
+
 ## Checks Before You Commit
 
 Fix the format of all code, then run every check:
@@ -305,6 +322,8 @@ make check
 | Frontend types are the same as the API contract | `frontend/` | `pnpm api:check` |
 | Frontend tests | `frontend/` | `pnpm test` |
 | Frontend types and build | `frontend/` | `pnpm build` |
+
+GitHub also starts the whole app and runs the [journeys in a real browser](#journeys-in-a-real-browser).
 
 While you write frontend code, `pnpm test:watch` runs the tests again after every change.
 

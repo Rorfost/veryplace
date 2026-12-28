@@ -62,6 +62,7 @@ Check and test
     make test              run the backend tests
     make test TEST=Name    run one backend test class
     make test-frontend     run the frontend tests with Vitest
+    make e2e               walk through the running app in Chrome (first: make up)
     make lint              frontend: find code problems with ESLint
     make typecheck         frontend: check TypeScript types
 
@@ -78,7 +79,7 @@ endef
     db db-stop db-shell db-logs db-reset \
     up down restart images ps logs \
     format format-backend format-frontend format-check api api-docs \
-    check verify test test-frontend lint typecheck \
+    check verify test test-frontend e2e lint typecheck \
     build build-backend build-frontend outdated clean
 
 help:
@@ -195,6 +196,10 @@ test:
 
 test-frontend:
 	$(FRONTEND) test
+
+# Needs the running app and an installed Chrome.
+e2e:
+	$(FRONTEND) e2e
 
 lint:
 	$(FRONTEND) lint

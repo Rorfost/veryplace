@@ -105,8 +105,9 @@ This file lists our important choices, in short form.
 | 91 | The first real site runs on free plans | Accepted |
 | 92 | How we see if VeryPlace works for people | Accepted |
 | 93 | The privacy policy and the terms | Accepted |
+| 94 | Journeys in a real browser with Playwright | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 93 were made on 2026-12-28.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 94 were made on 2026-12-28.
 
 ## Accepted
 
@@ -1054,6 +1055,15 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **One text, one place:** The times in the policy are the same as in [What We Keep, and How Long](ARCHITECTURE.md#what-we-keep-and-how-long). Whoever changes what we save also changes the policy.
 - **Not checked by a lawyer:** A person who knows the law should read both texts before many people use VeryPlace.
 - **Other options:** A text from a generator (long, hard to read, and it says things that are not true for us). A box to tick at the sign-up (one more step, and the sentence next to the button says the same).
+- **Date:** 2026-12-28
+
+### 94. Journeys in a real browser with Playwright
+
+- **What:** A few tests walk through the whole running app in Chrome, like a user: sign up, forget the password, delete the account and come back, write a note, share a link, a text and a secret. GitHub runs them after it started the app in Docker.
+- **Why:** Our other tests look at one part. They cannot see a problem between the browser, the website, the backend, the database and the emails.
+- **Only the important journeys:** They are slow, and they break easily when a text changes. The rules of each feature stay in the backend and frontend tests.
+- **How:** Each journey makes its own users and reads its emails in the test inbox. So all journeys can run at the same time, on every running app.
+- **Other options:** Cypress (it cannot work well with two users in one test). Only trying by hand (we would forget it).
 - **Date:** 2026-12-28
 
 ## Add a New Decision

@@ -1,0 +1,84 @@
+import { expect, test, type Page } from "@playwright/test";
+import { logInAsNewUser } from "./users";
+
+/** Copies the new link, like a user who sends it to a friend. */
+async function copyLink(page: Page) {
+    await page.getByRole("button", { name: "Copy link" }).first().click();
+
+    const { pathname, hash } = new URL(
+        await page.evaluate(() => navigator.clipboard.readText()),
+    );
+
+    return pathname + hash;
+}
+
+test("a short link opens for everybody, until it is turned off", async ({
+    page,
+    browser,
+}) => {
+    await logInAsNewUser(page);
+    const target = "https://example.com/goa";
+
+    await page.goto("/links");
+    await page.getByLabel("Long address").fill(target);
+    await page.getByRole("button", { name: "Create short link" }).click();
+    const link = await copyLink(page);
+
+    const visitor = await browser.newPage();
+    // The test needs no other website.
+    await visitor.route(target, (route) => route.fulfill({ body: "Goa" }));
+    await visitor.goto(link);
+    await expect(visitor).toHaveURL(target);
+
+    await page.getByRole("link", { name: link }).click();
+    await page.getByRole("button", { name: "Turn off" }).click();
+    await expect(page.getByRole("button", { name: "Turn on" })).toBeVisible();
+
+    await visitor.goto(link);
+    await expect(visitor.getByText("This link is turned off")).toBeVisible();
+});
+
+test("a secret opens only one time", async ({ page, browser }) => {
+    await logInAsNewUser(page);
+
+    await page.goto("/secrets/new");
+    await page.getByLabel("Your secret").fill("mango-lassi-42");
+    await page.getByRole("button", { name: "Create secret link" }).click();
+    const link = await copyLink(page);
+
+    const visitor = await browser.newPage();
+    await visitor.goto(link);
+    await visitor.getByRole("button", { name: "Open secret" }).click();
+    await expect(visitor.getByText("mango-lassi-42")).toBeVisible();
+
+    const second = await browser.newPage();
+    await second.goto(link);
+    await expect(
+        second.getByText("This secret was already opened"),
+    ).toBeVisible();
+});
+
+test("a shared text needs its password", async ({ page, browser }) => {
+    await logInAsNewUser(page);
+
+    await page.goto("/texts/new");
+    await page
+        .getByRole("textbox", { name: "Your text" })
+        .fill("Meet at the pier");
+    await page.getByRole("button", { name: /options/i }).click();
+    await page.getByLabel("Password", { exact: true }).fill("blue-boat");
+    await page.getByRole("button", { name: "Share text" }).click();
+    const link = await copyLink(page);
+
+    const visitor = await browser.newPage();
+    await visitor.goto(link);
+    await visitor.getByLabel("Password", { exact: true }).fill("red-boat");
+    await visitor.keyboard.press("Enter");
+    await expect(
+        visitor.getByText("This password is not correct."),
+    ).toBeVisible();
+
+    await visitor.getByLabel("Password", { exact: true }).fill("blue-boat");
+    await visitor.keyboard.press("Enter");
+    await expect(visitor.getByText("Meet at the pier")).toBeVisible();
+});
