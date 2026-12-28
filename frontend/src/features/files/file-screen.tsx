@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { BackLink } from "@/components/back-link";
 import { MainHeading } from "@/components/main-heading";
 import { PageSection } from "@/components/page-section";
+import { showProblem } from "@/components/show-problem";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DownloadLink } from "@/components/ui/download-link";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
@@ -14,7 +14,7 @@ import { toDayInSentence } from "@/lib/day-name";
 import { fileSize } from "@/lib/file-size";
 import { contentAddress } from "./file-address";
 import { FilesOff } from "./files-off";
-import { useDeleteFile } from "./mutations";
+import { useDeleteFile, useRestoreFile } from "./mutations";
 import { type SavedFile, useFile, useFileStorage } from "./queries";
 import { RenameFileForm } from "./rename-file-form";
 import { FileSharing } from "./share/file-sharing";
@@ -101,32 +101,40 @@ type DeleteSectionProps = { fileId: string; isShared: boolean };
 function DeleteSection({ fileId, isShared }: DeleteSectionProps) {
     const router = useRouter();
     const remove = useDeleteFile(fileId);
+    const restore = useRestoreFile(fileId);
 
     async function deleteFile() {
-        await remove.mutateAsync();
+        try {
+            await remove.mutateAsync();
+        } catch (error) {
+            showProblem(error as Error);
+            return;
+        }
 
-        toast.add({ type: "success", title: "File deleted" });
         router.replace("/files");
+        toast.add({
+            type: "success",
+            title: "File deleted",
+            actionProps: {
+                children: "Undo",
+                onClick: () => restore.mutateAsync().catch(showProblem),
+            },
+        });
     }
 
     return (
         <PageSection
             title="Delete"
-            help="Nobody can open the file after that, also not you."
+            help={`The file stays in the trash for 30 days, so you can bring it back.${isShared ? " Until then, its link does not work." : ""}`}
         >
-            <ConfirmDialog
-                trigger={
-                    <Button variant="outline" className="text-error">
-                        Delete file
-                    </Button>
-                }
-                title="Delete this file?"
-                description={`Nobody can open it anymore${isShared ? ", also not with its link" : ""}. If you still need it, download it first.`}
-                confirmLabel="Delete file"
-                destructive
-                onConfirm={deleteFile}
-                errorMessage="We could not delete this file. Please try again."
-            />
+            <Button
+                variant="outline"
+                className="text-error"
+                loading={remove.isPending}
+                onClick={deleteFile}
+            >
+                Delete file
+            </Button>
         </PageSection>
     );
 }

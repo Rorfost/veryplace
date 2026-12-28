@@ -19,7 +19,12 @@ import { useLogOut } from "@/features/account/session/log-out";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { useOpenFeedback } from "@/features/feedback/feedback-provider";
 import { chooseTheme, useTheme } from "@/lib/theme";
-import { menuPages, useCurrentMark, useUserPages } from "./menu-pages";
+import {
+    menuPages,
+    trashPage,
+    useCurrentMark,
+    useUserPages,
+} from "./menu-pages";
 import { phoneBarItem } from "./phone-bar-item";
 
 const row =
@@ -99,7 +104,7 @@ function UserRows({ onLeave }: { onLeave: () => void }) {
                 </div>
             </div>
 
-            {userPages.map((page) => (
+            {[trashPage, ...userPages].map((page) => (
                 <Link
                     key={page.address}
                     href={page.address}

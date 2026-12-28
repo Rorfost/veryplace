@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { ItemRow } from "@/components/item-row";
 import { itemIcons } from "@/components/item-kinds";
 import { ListEnd } from "@/components/list-end";
 import { LoadingProblem } from "@/components/loading-problem";
 import { DownloadLink } from "@/components/ui/download-link";
 import { LoadingIndicator } from "@/components/ui/spinner";
+import { textLink } from "@/features/account/form-parts";
 import { NoItemsYet } from "@/features/sharing/owner/no-items-yet";
 import { countOf } from "@/lib/count-of";
 import { toDayName } from "@/lib/day-name";
@@ -78,19 +80,31 @@ export function FileList({ canDownload, storage }: FileListProps) {
                 shown={`${countOf(items.length, "file")} shown`}
                 problem="We could not load the older files"
             >
-                {storage && describeSpace(storage)}
+                {storage && <UsedSpace storage={storage} />}
             </ListEnd>
         </>
     );
 }
 
 /** Such as "Your files use 340 MB of 1 GB. 20 MB of it are in the trash." */
-function describeSpace({ usedBytes, trashBytes, maxBytes }: FileStorage) {
+function UsedSpace({ storage }: { storage: FileStorage }) {
+    const { usedBytes, trashBytes, maxBytes } = storage;
     const limit = maxBytes === null ? "" : ` of ${fileSize(maxBytes)}`;
-    const trash =
-        trashBytes === 0
-            ? ""
-            : ` ${fileSize(trashBytes)} of it are in the trash.`;
 
-    return `Your files use ${fileSize(usedBytes)}${limit}.${trash}`;
+    return (
+        <>
+            Your files use {fileSize(usedBytes)}
+            {limit}.
+            {trashBytes > 0 && (
+                <>
+                    {" "}
+                    {fileSize(trashBytes)} of it are in{" "}
+                    <Link href="/trash" className={textLink}>
+                        the trash
+                    </Link>
+                    .
+                </>
+            )}
+        </>
+    );
 }

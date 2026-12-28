@@ -88,11 +88,12 @@ test("shows the files with a page and a download for each", async () => {
     expect(
         screen.getByRole("link", { name: "Download Trip to Goa.pdf" }),
     ).toHaveAttribute("href", `/api/v1/files/${someFile.id}/content`);
-    expect(
-        await screen.findByText(
-            "Your files use 5 MB. 2 MB of it are in the trash.",
-        ),
-    ).toBeVisible();
+
+    const trash = await screen.findByRole("link", { name: "the trash" });
+    expect(trash).toHaveAttribute("href", "/trash");
+    expect(trash.closest("p")).toHaveTextContent(
+        "Your files use 5 MB. 2 MB of it are in the trash.",
+    );
 });
 
 test("shows the limit when this user has one", async () => {

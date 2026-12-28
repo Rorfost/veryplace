@@ -1,12 +1,13 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
+import { Toaster } from "@/components/ui/toast";
 import { LoginWatcher } from "@/features/account/session/login-watcher";
 import { asha } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { fillIn } from "@/test/fill-in";
-import { someFile } from "@/test/some-file";
+import { someFile, someShare } from "@/test/some-file";
 import { FileScreen } from "./file-screen";
 import type { SavedFile } from "./queries";
 
@@ -29,6 +30,7 @@ async function openFile() {
     render(
         <LoginWatcher account={asha}>
             <FileScreen fileId={someFile.id} />
+            <Toaster />
         </LoginWatcher>,
         { wrapper: QueryProvider },
     );
@@ -94,18 +96,47 @@ test.each([
     expect(requests).toHaveLength(2);
 });
 
-test("deletes the file after a question", async () => {
-    const requests = fakeBackend(answer(), space(), { status: 204 }, space());
+test("deletes the file, and brings it back", async () => {
+    const requests = fakeBackend(
+        answer(),
+        space(),
+        { status: 204 },
+        space(),
+        answer(),
+        space(),
+        answer(),
+    );
     const user = await openFile();
 
     await user.click(press("Delete file"));
-    const dialog = await screen.findByRole("alertdialog");
-    await user.click(
-        within(dialog).getByRole("button", { name: "Delete file" }),
-    );
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/files"));
     expect(requests[2]).toEqual({ path: `/files/${someFile.id}`, body: null });
+
+    await user.click(await screen.findByRole("button", { name: "Undo" }));
+
+    await waitFor(() =>
+        expect(requests[4]?.path).toBe(`/files/${someFile.id}/restore`),
+    );
+});
+
+test("stays on the page when the file cannot be deleted", async () => {
+    fakeBackend(answer(), space(), { status: 500 });
+    const user = await openFile();
+
+    await user.click(press("Delete file"));
+
+    expect(await screen.findByText("That did not work")).toBeVisible();
+    expect(replace).not.toHaveBeenCalled();
+});
+
+test("says what happens to the link of a deleted file", async () => {
+    fakeBackend(answer({ share: someShare }), space());
+    await openFile();
+
+    expect(
+        screen.getByText(/30 days.*Until then, its link does not work/),
+    ).toBeVisible();
 });
 
 test("without a storage, nobody can download", async () => {

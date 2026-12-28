@@ -4,6 +4,7 @@ import {
     type LucideIcon,
     SettingsIcon,
     ShieldIcon,
+    Trash2Icon,
     UserRoundIcon,
 } from "lucide-react";
 import { itemIcons } from "@/components/item-kinds";
@@ -31,6 +32,13 @@ export const menuPages: MenuPage[] = [
     { address: "/texts", name: "Texts", icon: itemIcons.text },
     { address: "/secrets", name: "Secrets", icon: itemIcons.secret },
 ];
+
+/** After the other pages. A phone has it with the smaller links, because nobody needs it every day. */
+export const trashPage: MenuPage = {
+    address: "/trash",
+    name: "Trash",
+    icon: Trash2Icon,
+};
 
 /** Next to the name of the user, not between the other pages. */
 export const userPages: MenuPage[] = [

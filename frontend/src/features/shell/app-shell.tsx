@@ -1,7 +1,7 @@
 "use client";
 
 import { FeedbackProvider } from "@/features/feedback/feedback-provider";
-import { menuPages } from "./menu-pages";
+import { menuPages, trashPage } from "./menu-pages";
 import { PageFrame } from "./page-frame";
 import { PhoneBar } from "./phone-bar";
 import { PhoneMenu } from "./phone-menu";
@@ -20,7 +20,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <PageFrame
                 startPage={START_PAGE}
                 sideMenu={
-                    <SideMenu startPage={START_PAGE} pages={menuPages}>
+                    <SideMenu
+                        startPage={START_PAGE}
+                        pages={[...menuPages, trashPage]}
+                    >
                         <UserMenu />
                     </SideMenu>
                 }

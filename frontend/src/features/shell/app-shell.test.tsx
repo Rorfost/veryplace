@@ -9,7 +9,7 @@ import { openFreshPage } from "@/lib/fresh-page";
 import { usualAccount } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { AppShell } from "./app-shell";
-import { menuPages, userPages } from "./menu-pages";
+import { menuPages, trashPage, userPages } from "./menu-pages";
 
 vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
 vi.mock("@/lib/fresh-page");
@@ -84,9 +84,19 @@ test("the menus mark nothing on a page that they do not have", () => {
 });
 
 test("every page in the menu needs a login", () => {
-    [...menuPages, ...userPages].forEach(({ address }) =>
+    [...menuPages, trashPage, ...userPages].forEach(({ address }) =>
         expect(PRIVATE_PAGES).toContain(address),
     );
+});
+
+test("the trash is the last page of the side menu", () => {
+    openApp("/trash");
+
+    const [sideMenu] = screen.getAllByRole("navigation", { name: "Main" });
+    const links = within(sideMenu).getAllByRole("link");
+
+    expect(links.at(-1)).toHaveAccessibleName("Trash");
+    expect(links.at(-1)).toHaveAttribute("aria-current", "page");
 });
 
 test("the user menu shows who is logged in and changes the theme", async () => {
@@ -192,7 +202,7 @@ async function openPhoneMenu() {
 test("the phone menu has all pages, the user and the theme", async () => {
     const { user, menu } = await openPhoneMenu();
 
-    [...menuPages, ...userPages].forEach(({ name, address }) =>
+    [...menuPages, trashPage, ...userPages].forEach(({ name, address }) =>
         expect(within(menu).getByRole("link", { name })).toHaveAttribute(
             "href",
             address,

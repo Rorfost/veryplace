@@ -48,7 +48,8 @@ const jobTexts: Partial<Record<string, JobText>> = {
     },
     "delete-old-files": {
         title: "Empty the trash",
-        description: "Deletes files that were in the trash for 30 days.",
+        description:
+            "Deletes files that were in the trash for 30 days, or that their owner deleted forever.",
         thing: "file",
     },
     "delete-old-guest-items": {

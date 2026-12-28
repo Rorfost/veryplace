@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, notes, tasks, bookmarks, feedback, reports, and the admin area. Everything below is built, except the parts marked **Planned**.
+**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, notes, tasks, bookmarks, the trash, feedback, reports, and the admin area. Everything below is built, except the parts marked **Planned**.
 
 ## Big Picture
 
@@ -507,7 +507,7 @@ To add a job, write the method with its annotation, and give it a title and a sh
 
 ### Trash
 
-Notes, tasks, files and bookmarks have a trash (No. 59 in [DECISIONS.md](DECISIONS.md)). The API is ready, and its page is **Planned**. Each module with a trash follows the same rules:
+Notes, tasks, files and bookmarks have a trash (No. 59 in [DECISIONS.md](DECISIONS.md)). The user sees all of them on one page, see [The page for the trash](#the-page-for-the-trash). Each module with a trash follows the same rules:
 
 - **`deleted_at`:** It is empty for a normal item. "Delete" fills it in, and "Restore" makes it empty again. "Delete forever" deletes the row. A file is different, see below.
 - **Normal queries never return a deleted item.** Its normal address answers 404, also for the owner. Only the trash reads deleted items. One shared test tries this for every kind of item, like `OwnershipTests`.
@@ -631,7 +631,7 @@ frontend/src/
 └── proxy.ts          runs before every page: sets the rule for scripts, opens the login page and shared links
 ```
 
-Today `app/` has `(public)` with the home page, `/share`, `/report` and shared links, `(auth)` with the pages of an account, `(app)` with notes, links, files, texts, secrets, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has its lock, its start page, the reports, the feedback, the users and the history. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page, `/share`, `/report` and shared links, `(auth)` with the pages of an account, `(app)` with notes, tasks, bookmarks, links, files, texts, secrets, the trash, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has its lock, its start page, the reports, the feedback, the users and the history. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
 
 ### Data from the API
 
@@ -746,6 +746,16 @@ The code is in `features/bookmarks`. There is only one page, `/bookmarks`, becau
 - **Everything else is in the menu of a row**: edit, copy the address and delete. The page has one `EditBookmarkDialog` for all rows.
 - **A row shows the first letter of the website**, and not its icon. Loading icons would tell others what our users save (No. 84 in [DECISIONS.md](DECISIONS.md)).
 
+### The page for the trash
+
+The code is in `features/trash`. There is one page, `/trash`, for every kind of item.
+
+- **`trash-kinds.ts` has everything that is different for a kind**: how to restore it, where it is after that, and which lists must load again. A new kind only needs a new entry there.
+- **A row shows how long the item still has**, such as "12 days left". The last 3 days have the color of a warning.
+- **"Restore" works at once**, and the message after it has a button that opens the item. When it does not work, the item stays and a message says why, for example when the user saved the same website again.
+- **"Delete forever" and "Empty trash" ask first**, because nobody can undo them.
+- **Deleting an item asks nothing.** The message after it has "Undo", also for a file, and later there is the trash.
+
 ### Pages for sharing without an account
 
 The code is in `features/sharing/guests`. The home page and `/share` show the same field, `GuestComposer`. A visitor pastes a link or writes a text, and `recognizeKind` finds out which one it is. The visitor can change it.
@@ -836,7 +846,7 @@ The browser keeps the theme, so a page has the right colors from the start. The 
 |---|---|
 | Desktop, from 1024 px | On the left, with icons and words |
 | Tablet, from 768 px | On the left and narrow, with an icon above each word |
-| Phone | A bar at the bottom with the first 4 pages. "Menu" opens a full page with all pages, the profile, the settings, the theme and the logout |
+| Phone | A bar at the bottom with the first 4 pages. "Menu" opens a full page with all pages, the trash, the profile, the settings, the theme and the logout |
 
 - All menus use one list, `menu-pages.ts`.
 - `PageFrame` is the layout itself: the menu on the left, the bar on a phone and the part in the middle. `AppShell` and `AdminShell` both use it, and only their menus are different.

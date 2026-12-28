@@ -71,7 +71,7 @@ test("says for each job what it does and how it went", async () => {
 
     const [files, space, team] = await jobRows();
     expect(files).toHaveTextContent(
-        "Empty the trashDeletes files that were in the trash for 30 days.Worked 12 minutes ago",
+        "Empty the trashDeletes files that were in the trash for 30 days, or that their owner deleted forever.Worked 12 minutes ago",
     );
     expect(space).toHaveTextContent("Did not run yet");
     expect(team).toHaveTextContent("Is running now");
