@@ -54,6 +54,7 @@ The first start creates all tables. It can take 3 to 5 minutes. In the logs, wai
 1. Create a project from the GitHub repo, with the root directory `frontend`. The name of the project `veryplace` gives the address `veryplace.vercel.app`.
 2. Set `BACKEND_ADDRESS`, `FRONTEND_SECRET`, `OPERATOR_NAME`, `OPERATOR_COUNTRY` and `CONTACT_EMAIL`, as in [frontend/.env.example](../frontend/.env.example). Without them, the build stops and says what is missing.
 3. Also set `ENABLE_EXPERIMENTAL_COREPACK=1`. Then Vercel uses the pnpm version from our `package.json`. It looks for `packageManager` in the `package.json` of the repo root, so that small file must stay. Without it, Vercel takes a very old pnpm, and the build fails with "broken lockfile" and `ERR_INVALID_THIS`.
+4. Under "Settings", set "Node.js Version" to **24.x**, the version of our tests. `frontend/package.json` has it too, but Vercel starts Corepack before it reads that line, and Node.js 26 has no Corepack.
 
 If a name is taken, use `getveryplace.vercel.app` or `veryplace-api.onrender.com`. Then also change `FRONTEND_ADDRESS` at Render, the redirect address at Google, and `BACKEND_ADDRESS` at Vercel.
 
