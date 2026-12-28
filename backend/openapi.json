@@ -4376,7 +4376,7 @@
         },
         "/api/v1/files/{fileId}": {
             "delete": {
-                "description": "The file goes to the trash. From now on, nobody can see or download it.",
+                "description": "The file goes to the trash. From now on, nobody can see or download it. The owner can restore it for 30 days.",
                 "operationId": "deleteFile",
                 "parameters": [
                     {
@@ -4784,6 +4784,51 @@
                     }
                 },
                 "summary": "Get a QR code for my shared file"
+            }
+        },
+        "/api/v1/files/{fileId}/restore": {
+            "post": {
+                "description": "Works for 30 days after the file was deleted. Its link works again too. A file that is not in the trash stays the same.",
+                "operationId": "restoreFile",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "fileId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FileResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/FILE_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Restore a deleted file"
             }
         },
         "/api/v1/files/{fileId}/share": {
@@ -8721,6 +8766,122 @@
                 "summary": "Get a QR code for my shared text"
             }
         },
+        "/api/v1/trash": {
+            "delete": {
+                "description": "Deletes everything in the trash forever. Nobody can bring it back, also not our team.",
+                "operationId": "emptyTrash",
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Empty my trash"
+            },
+            "get": {
+                "description": "Deleted notes, tasks, bookmarks and files of the last 30 days. The last deleted one is first. To restore an item, use the address of its kind, such as \"/notes/{noteId}/restore\".",
+                "operationId": "showMyTrash",
+                "parameters": [
+                    {
+                        "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TrashResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show my trash"
+            }
+        },
+        "/api/v1/trash/{kind}/{itemId}": {
+            "delete": {
+                "description": "Only for an item in the trash. Nobody can bring it back, also not our team.",
+                "operationId": "deleteForever",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "NOTE",
+                                "TASK",
+                                "BOOKMARK",
+                                "FILE"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "itemId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TRASHED_ITEM_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Delete an item forever"
+            }
+        },
         "/api/v1/username-availability": {
             "get": {
                 "description": "Does not say why a username is not free. The own username of the user counts as free.",
@@ -9633,6 +9794,31 @@
                         }
                     }
                 }
+            },
+            "TRASHED_ITEM_NOT_FOUND": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "TRASHED_ITEM_NOT_FOUND"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "TRASHED_ITEM_NOT_FOUND: This item is not in your trash."
             },
             "UNAUTHORIZED": {
                 "content": {
@@ -12029,6 +12215,7 @@
                             "TOO_MANY_NOTE_FOLDERS",
                             "TOO_MANY_REQUESTS",
                             "TOO_MANY_TAGS",
+                            "TRASHED_ITEM_NOT_FOUND",
                             "UNAUTHORIZED",
                             "UPLOAD_LIMIT_REACHED",
                             "USERNAME_CHANGED_RECENTLY",
@@ -13260,6 +13447,66 @@
                 "required": [
                     "items",
                     "nextCursor"
+                ]
+            },
+            "TrashResponse": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TrashedItemResponse"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "items",
+                    "nextCursor"
+                ]
+            },
+            "TrashedItemResponse": {
+                "type": "object",
+                "properties": {
+                    "deletedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "NOTE",
+                            "TASK",
+                            "BOOKMARK",
+                            "FILE"
+                        ]
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "restoreUntil": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "deletedAt",
+                    "id",
+                    "kind",
+                    "name",
+                    "restoreUntil"
                 ]
             },
             "UndoEmailChangeRequest": {

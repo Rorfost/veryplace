@@ -7,6 +7,7 @@ import com.veryplace.common.ApiException;
 import com.veryplace.common.TooManyRequestsException;
 import com.veryplace.common.ValidEmail;
 import com.veryplace.common.ValidPassword;
+import com.veryplace.trash.TrashPosition;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
@@ -37,6 +38,7 @@ import java.util.stream.Stream;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springdoc.core.customizers.OperationCustomizer;
 import org.springdoc.core.customizers.PropertyCustomizer;
+import org.springdoc.core.utils.SpringDocUtils;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -77,6 +79,9 @@ class ApiContractConfiguration {
 
     @Bean
     OpenAPI contract() {
+        // This cursor is one text, but springdoc would show each value in it as an own parameter.
+        SpringDocUtils.getConfig().addSimpleTypesForParameterObject(TrashPosition.class);
+
         return new OpenAPI()
                 .info(new Info()
                         .title("VeryPlace API")

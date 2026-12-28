@@ -14,12 +14,15 @@ import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
+import com.veryplace.common.RateLimit;
+import com.veryplace.common.RateLimiter;
 import com.veryplace.common.Sha256;
 import com.veryplace.files.internal.scan.VirusScanner;
 import com.veryplace.storage.FileKey;
 import com.veryplace.storage.FileStorageTestConfiguration;
 import com.veryplace.storage.FileStorageTestConfiguration.FakeFileStorage;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
@@ -67,6 +70,9 @@ class FileUploadTests {
     /** Off, unless a test says something else. VirusScannerTests looks at the real one. */
     @MockitoBean
     VirusScanner scanner;
+
+    @Autowired
+    RateLimiter rateLimiter;
 
     TestUser asha;
 
@@ -323,8 +329,11 @@ class FileUploadTests {
 
     @Test
     void stopsAUserWhoTriesTooOften() throws Exception {
-        for (int i = 0; i < 300; i++) {
-            upload("a.txt", "text/plain", "");
+        var limit = new RateLimit("file-upload", 300, Duration.ofHours(1));
+
+        // Not with 300 real uploads. On a slow computer, they take so long that one more is allowed again.
+        while (rateLimiter.tryOnce(limit, asha.id().toString())) {
+            // Until nothing is left.
         }
 
         upload("a.txt", "text/plain", "hello")

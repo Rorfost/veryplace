@@ -9,6 +9,7 @@ import com.veryplace.tasks.internal.persistence.TaskFilter;
 import com.veryplace.tasks.internal.persistence.TaskList;
 import com.veryplace.tasks.internal.persistence.TaskRepository;
 import com.veryplace.tasks.internal.persistence.TaskSort;
+import com.veryplace.trash.TrashTime;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -137,7 +138,7 @@ public class TaskService {
     /** A task that is not in the trash stays as it is, so the browser can safely ask two times. */
     @Transactional
     public TaskEntity restore(UUID accountId, UUID taskId) {
-        tasks.takeOutOfTrash(taskId, accountId, TaskTrash.endOfTheTrash());
+        tasks.takeOutOfTrash(taskId, accountId, TrashTime.oldestDeletion());
 
         return find(accountId, taskId);
     }

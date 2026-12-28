@@ -5,7 +5,9 @@ import com.veryplace.common.RateLimiter;
 import com.veryplace.files.internal.persistence.FileEntity;
 import com.veryplace.files.internal.persistence.FileRepository;
 import com.veryplace.storage.FileStorage;
+import com.veryplace.trash.TrashTime;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -62,11 +64,12 @@ public class FileService {
     @Transactional(readOnly = true)
     public FileUsage findUsage(UUID accountId) {
         DataSize max = limits.maxFilesPerUser();
+        Instant oldestDeletion = TrashTime.oldestDeletion();
 
         return new FileUsage(
                 storage.isOn(),
-                files.countBytesOf(accountId, UploadService.failedBefore()),
-                files.countBytesInTheTrashOf(accountId),
+                files.countBytesOf(accountId, UploadService.failedBefore(), oldestDeletion),
+                files.countBytesInTheTrashOf(accountId, oldestDeletion),
                 max == null ? null : max.toBytes());
     }
 
@@ -87,6 +90,17 @@ public class FileService {
     @Transactional
     public void moveToTrash(UUID accountId, UUID fileId) {
         findAndLock(accountId, fileId).moveToTrash();
+    }
+
+    /**
+     * Its link works again too, with the same rules. A file that is not in the trash stays as it is, so the browser can
+     * safely ask two times.
+     */
+    @Transactional
+    public FileDetails restore(UUID accountId, UUID fileId) {
+        files.takeOutOfTrash(fileId, accountId, TrashTime.oldestDeletion());
+
+        return find(accountId, fileId);
     }
 
     private FileDetails describe(FileEntity file) {

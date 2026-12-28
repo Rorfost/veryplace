@@ -1132,7 +1132,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a file
-         * @description The file goes to the trash. From now on, nobody can see or download it.
+         * @description The file goes to the trash. From now on, nobody can see or download it. The owner can restore it for 30 days.
          */
         delete: operations["deleteFile"];
         options?: never;
@@ -1198,6 +1198,26 @@ export interface paths {
         get: operations["showFileQrCode"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/{fileId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore a deleted file
+         * @description Works for 30 days after the file was deleted. Its link works again too. A file that is not in the trash stays the same.
+         */
+        post: operations["restoreFile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1963,6 +1983,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show my trash
+         * @description Deleted notes, tasks, bookmarks and files of the last 30 days. The last deleted one is first. To restore an item, use the address of its kind, such as "/notes/{noteId}/restore".
+         */
+        get: operations["showMyTrash"];
+        put?: never;
+        post?: never;
+        /**
+         * Empty my trash
+         * @description Deletes everything in the trash forever. Nobody can bring it back, also not our team.
+         */
+        delete: operations["emptyTrash"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trash/{kind}/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete an item forever
+         * @description Only for an item in the trash. Nobody can bring it back, also not our team.
+         */
+        delete: operations["deleteForever"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/username-availability": {
         parameters: {
             query?: never;
@@ -2608,7 +2672,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_FOLDER_NAME_TAKEN" | "BOOKMARK_FOLDER_NOT_FOUND" | "BOOKMARK_NOT_FOUND" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_FOLDER_NAME_TAKEN" | "NOTE_FOLDER_NOT_FOUND" | "NOTE_NOT_FOUND" | "NOTE_TOO_LONG" | "NOT_FOUND" | "NO_PASSWORD" | "OWN_ACCOUNT" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TASK_NOT_FOUND" | "TOO_MANY_BOOKMARK_FOLDERS" | "TOO_MANY_NOTE_FOLDERS" | "TOO_MANY_REQUESTS" | "TOO_MANY_TAGS" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
+            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_FOLDER_NAME_TAKEN" | "BOOKMARK_FOLDER_NOT_FOUND" | "BOOKMARK_NOT_FOUND" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_FOLDER_NAME_TAKEN" | "NOTE_FOLDER_NOT_FOUND" | "NOTE_NOT_FOUND" | "NOTE_TOO_LONG" | "NOT_FOUND" | "NO_PASSWORD" | "OWN_ACCOUNT" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TASK_NOT_FOUND" | "TOO_MANY_BOOKMARK_FOLDERS" | "TOO_MANY_NOTE_FOLDERS" | "TOO_MANY_REQUESTS" | "TOO_MANY_TAGS" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -2922,6 +2986,21 @@ export interface components {
             items: components["schemas"]["TextPreviewResponse"][];
             /** Format: uuid */
             nextCursor: string | null;
+        };
+        TrashResponse: {
+            items: components["schemas"]["TrashedItemResponse"][];
+            nextCursor: string | null;
+        };
+        TrashedItemResponse: {
+            /** Format: date-time */
+            deletedAt: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "NOTE" | "TASK" | "BOOKMARK" | "FILE";
+            name: string | null;
+            /** Format: date-time */
+            restoreUntil: string;
         };
         UndoEmailChangeRequest: {
             /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
@@ -3554,6 +3633,18 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "TOO_MANY_REQUESTS";
+                };
+            };
+        };
+        /** @description TRASHED_ITEM_NOT_FOUND: This item is not in your trash. */
+        TRASHED_ITEM_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "TRASHED_ITEM_NOT_FOUND";
                 };
             };
         };
@@ -6588,6 +6679,33 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    restoreFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["FILE_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     shareFile: {
         parameters: {
             query?: never;
@@ -8937,6 +9055,81 @@ export interface operations {
             400: components["responses"]["VALIDATION_FAILED"];
             401: components["responses"]["UNAUTHORIZED"];
             404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showMyTrash: {
+        parameters: {
+            query?: {
+                /** @description The "nextCursor" of the page before. Leave it out for the first page. */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrashResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    emptyTrash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    deleteForever: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "NOTE" | "TASK" | "BOOKMARK" | "FILE";
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["TRASHED_ITEM_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };

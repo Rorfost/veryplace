@@ -10,6 +10,7 @@ import com.veryplace.notes.internal.persistence.NotePreview;
 import com.veryplace.notes.internal.persistence.NoteRepository;
 import com.veryplace.notes.internal.persistence.SearchWords;
 import com.veryplace.tags.UserTags;
+import com.veryplace.trash.TrashTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -137,7 +138,7 @@ public class NoteService {
     /** A note that is not in the trash stays as it is, so the browser can safely ask two times. */
     @Transactional
     public NoteEntity restore(UUID accountId, UUID noteId) {
-        notes.takeOutOfTrash(noteId, accountId, NoteTrash.endOfTheTrash());
+        notes.takeOutOfTrash(noteId, accountId, TrashTime.oldestDeletion());
 
         return find(accountId, noteId);
     }

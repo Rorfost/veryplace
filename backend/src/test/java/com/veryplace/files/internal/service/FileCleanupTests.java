@@ -7,6 +7,7 @@ import static org.awaitility.Awaitility.await;
 import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUsers;
+import com.veryplace.files.internal.persistence.FileRepository;
 import com.veryplace.sharing.AccessRules;
 import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.SharingService;
@@ -49,6 +50,12 @@ class FileCleanupTests {
 
     @Autowired
     FileService files;
+
+    @Autowired
+    FileTrash trash;
+
+    @Autowired
+    FileRepository repository;
 
     @Autowired
     FileShareService shares;
@@ -174,7 +181,67 @@ class FileCleanupTests {
         assertThat(storage.contentOf(key)).isNull();
     }
 
+    // Deleted forever
+
+    @Test
+    void deletesAFileThatItsOwnerDeletedForever() {
+        UUID file = upload(asha);
+        FileKey key = keyOf(file);
+        UUID link = share(file);
+        files.moveToTrash(asha, file);
+
+        assertThat(trash.deleteForever(asha, file)).isTrue();
+        cleanup.deleteOldFiles();
+
+        assertThat(exists(file)).isFalse();
+        assertThat(storage.contentOf(key)).isNull();
+        assertThat(linkExists(link)).isFalse();
+    }
+
+    /** Otherwise somebody could upload and delete the whole day. */
+    @Test
+    void anUploadCountsForOneDayAfterItsFileIsGone() {
+        UUID old = upload(asha);
+        UUID file = upload(asha);
+        jdbc.sql("UPDATE files SET created_at = now() - INTERVAL '25 hours' WHERE id = ?")
+                .param(old)
+                .update();
+        files.moveToTrash(asha, old);
+        files.moveToTrash(asha, file);
+        trash.empty(asha);
+
+        cleanup.deleteOldFiles();
+        assertThat(exists(file)).isFalse();
+        assertThat(countUploadsOfToday()).isEqualTo(content.length());
+
+        jdbc.sql("UPDATE deleted_uploads SET created_at = now() - INTERVAL '25 hours' WHERE account_id = ?")
+                .param(asha)
+                .update();
+        cleanup.deleteOldFiles();
+        assertThat(countUploadsOfToday()).isZero();
+        assertThat(count("SELECT count(*) FROM deleted_uploads WHERE account_id = ?", asha))
+                .isZero();
+    }
+
     // Blocked by VeryPlace
+
+    @Test
+    void aBlockedFileStaysBlockedAfterTheTrash() throws Exception {
+        UUID file = upload(asha);
+        UUID link = share(file);
+        sharing.block(link, BlockReason.HARMFUL);
+
+        files.moveToTrash(asha, file);
+        files.restore(asha, file);
+        assertThat(sharing.isAnyBlocked(List.of(link))).isTrue();
+
+        files.moveToTrash(asha, file);
+        trash.deleteForever(asha, file);
+        cleanup.deleteOldFiles();
+
+        UUID copy = upload(asha);
+        assertThatThrownBy(() -> shares.share(asha, copy, null, NO_RULES)).isInstanceOf(FileBlockedException.class);
+    }
 
     @Test
     void aBlockedFileLeavesTheStorageButCannotComeBack() throws Exception {
@@ -255,6 +322,10 @@ class FileCleanupTests {
     }
 
     // Helpers
+
+    private long countUploadsOfToday() {
+        return repository.countUploadedBytes(asha, UploadService.oneDayAgo(), UploadService.failedBefore());
+    }
 
     private UUID upload(UUID owner) {
         var file = new MockMultipartFile("file", "goa.jpg", "image/jpeg", content.getBytes(StandardCharsets.UTF_8));

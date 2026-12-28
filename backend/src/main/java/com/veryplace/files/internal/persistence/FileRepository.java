@@ -44,16 +44,19 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     int lockUploads();
 
     /**
-     * Files in the trash count too, or somebody could upload and delete the whole day. An upload that failed does not
-     * count.
+     * Deleted files count too, or somebody could upload and delete the whole day. An upload that failed does not count.
      *
      * @param failedBefore an upload without its content that is older than this has failed
      */
     @NativeQuery("""
-            SELECT COALESCE(SUM(size_bytes), 0) FROM files
-            WHERE account_id = :accountId
-                AND created_at > :since
-                AND (uploaded_at IS NOT NULL OR created_at > :failedBefore)
+            SELECT COALESCE(SUM(size_bytes), 0) FROM (
+                SELECT size_bytes FROM files
+                WHERE account_id = :accountId
+                    AND created_at > :since
+                    AND (uploaded_at IS NOT NULL OR created_at > :failedBefore)
+                UNION ALL
+                SELECT size_bytes FROM deleted_uploads WHERE account_id = :accountId AND created_at > :since
+            ) AS uploads
             """)
     long countUploadedBytes(UUID accountId, Instant since, Instant failedBefore);
 
@@ -68,17 +71,24 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
             """)
     long countBytes(Instant failedBefore);
 
-    /** The same for one user. */
+    /**
+     * The same for one user. A file that its owner deleted forever does not count, also when the storage still has it.
+     *
+     * @param oldestDeletion the time in the trash is over for a file that was deleted before this
+     */
     @NativeQuery("""
             SELECT COALESCE(SUM(size_bytes), 0) FROM files
-            WHERE account_id = :accountId AND (uploaded_at IS NOT NULL OR created_at > :failedBefore)
+            WHERE account_id = :accountId
+                AND (uploaded_at IS NOT NULL OR created_at > :failedBefore)
+                AND (deleted_at IS NULL OR deleted_at >= :oldestDeletion)
             """)
-    long countBytesOf(UUID accountId, Instant failedBefore);
+    long countBytesOf(UUID accountId, Instant failedBefore, Instant oldestDeletion);
 
     @NativeQuery("""
-            SELECT COALESCE(SUM(size_bytes), 0) FROM files WHERE account_id = :accountId AND deleted_at IS NOT NULL
+            SELECT COALESCE(SUM(size_bytes), 0) FROM files
+            WHERE account_id = :accountId AND deleted_at >= :oldestDeletion
             """)
-    long countBytesInTheTrashOf(UUID accountId);
+    long countBytesInTheTrashOf(UUID accountId, Instant oldestDeletion);
 
     /**
      * The files and the space of each of these users.
@@ -148,6 +158,14 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     @NativeQuery("DELETE FROM files WHERE id = :id AND uploaded_at IS NULL")
     void deleteUnfinished(UUID id);
 
+    /** Does nothing when the file is not in the trash, or when its time there is over. */
+    @Modifying
+    @NativeQuery("""
+            UPDATE files SET deleted_at = NULL
+            WHERE id = :id AND account_id = :accountId AND deleted_at >= :oldestDeletion
+            """)
+    void takeOutOfTrash(UUID id, UUID accountId, Instant oldestDeletion);
+
     /** The files that are in the trash for the longest time. */
     @NativeQuery("SELECT id FROM files WHERE deleted_at < :deletedBefore ORDER BY deleted_at LIMIT :max")
     List<UUID> findOldInTheTrash(Instant deletedBefore, int max);
@@ -160,6 +178,19 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     @Modifying
     @NativeQuery("DELETE FROM files WHERE id = :id")
     void deleteForGood(UUID id);
+
+    /** Call it before {@link #deleteForGood}. Does nothing when the upload was before this time. */
+    @Modifying
+    @NativeQuery("""
+            INSERT INTO deleted_uploads (account_id, size_bytes, created_at)
+            SELECT account_id, size_bytes, created_at FROM files WHERE id = :id AND created_at > :since
+            """)
+    void rememberUpload(UUID id, Instant since);
+
+    @Modifying
+    @Transactional
+    @NativeQuery("DELETE FROM deleted_uploads WHERE created_at < :time")
+    void forgetUploadsBefore(Instant time);
 
     /** Nobody can share the same content again as long as this link is blocked, also after the file is gone. */
     @Modifying

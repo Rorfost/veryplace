@@ -12,6 +12,7 @@ import com.veryplace.storage.FileKey;
 import com.veryplace.storage.FileStorage;
 import com.veryplace.storage.StorageException;
 import com.veryplace.storage.UnsupportedContentException;
+import com.veryplace.trash.TrashTime;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -92,20 +93,25 @@ public class UploadService {
         return Instant.now().minus(LONGEST_UPLOAD);
     }
 
+    /** Every upload after this counts for the limit of one day. */
+    static Instant oneDayAgo() {
+        return Instant.now().minus(Duration.ofDays(1));
+    }
+
     private void saveWithinTheLimits(FileEntity file) {
         // Uploads at the same moment must wait for each other. Otherwise all of them would see the same numbers.
         files.lockUploads();
 
         UUID owner = file.getAccountId();
         Instant failedBefore = failedBefore();
-        Instant yesterday = Instant.now().minus(Duration.ofDays(1));
         DataSize maxPerUser = limits.maxFilesPerUser();
 
-        if (isTooMuch(files.countUploadedBytes(owner, yesterday, failedBefore), file, MAX_PER_DAY)) {
+        if (isTooMuch(files.countUploadedBytes(owner, oneDayAgo(), failedBefore), file, MAX_PER_DAY)) {
             throw new DailyUploadLimitException();
         }
 
-        if (maxPerUser != null && isTooMuch(files.countBytesOf(owner, failedBefore), file, maxPerUser)) {
+        if (maxPerUser != null
+                && isTooMuch(files.countBytesOf(owner, failedBefore, TrashTime.oldestDeletion()), file, maxPerUser)) {
             throw new UserStorageFullException();
         }
 

@@ -6,6 +6,7 @@ import com.veryplace.files.internal.persistence.FileEntity;
 import com.veryplace.files.internal.persistence.FileRepository;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.storage.FileStorage;
+import com.veryplace.trash.TrashTime;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
@@ -24,9 +25,6 @@ public class FileCleanup {
 
     private static final String FAILED_UPLOADS = "delete-failed-uploads";
     private static final String OLD_FILES = "delete-old-files";
-
-    /** For this time, the owner can take a file out of the trash. */
-    private static final Duration TIME_IN_THE_TRASH = Duration.ofDays(30);
 
     /** Much longer than any upload takes. */
     private static final Duration TIME_FOR_AN_UPLOAD = Duration.ofHours(1);
@@ -57,7 +55,8 @@ public class FileCleanup {
             return;
         }
 
-        dueWork.run(OLD_FILES, files.findOldInTheTrash(endOfTheTrash(), AT_ONCE), this::deleteOldFile);
+        dueWork.run(OLD_FILES, files.findOldInTheTrash(TrashTime.oldestDeletion(), AT_ONCE), this::deleteOldFile);
+        files.forgetUploadsBefore(UploadService.oneDayAgo());
     }
 
     private void deleteFailedUpload(UUID fileId) {
@@ -70,7 +69,8 @@ public class FileCleanup {
     private void deleteOldFile(UUID fileId) {
         // If the owner takes the file out of the trash right now, this waits and then finds nothing. After it, the time
         // is over and nobody can take the file out anymore.
-        Optional<FileEntity> file = transactions.execute(_ -> files.findAndLockOldInTheTrash(fileId, endOfTheTrash()));
+        Optional<FileEntity> file =
+                transactions.execute(_ -> files.findAndLockOldInTheTrash(fileId, TrashTime.oldestDeletion()));
 
         if (file.isEmpty()) {
             return;
@@ -78,8 +78,8 @@ public class FileCleanup {
 
         storage.delete(file.get().getStorageKey());
 
-        transactions.executeWithoutResult(
-                _ -> files.findAndLockOldInTheTrash(fileId, endOfTheTrash()).ifPresent(this::forget));
+        transactions.executeWithoutResult(_ -> files.findAndLockOldInTheTrash(fileId, TrashTime.oldestDeletion())
+                .ifPresent(this::forget));
     }
 
     private void forget(FileEntity file) {
@@ -89,10 +89,7 @@ public class FileCleanup {
             files.rememberBlocked(link, file.getSha256());
         }
 
+        files.rememberUpload(file.getId(), UploadService.oneDayAgo());
         files.deleteForGood(file.getId());
-    }
-
-    private static Instant endOfTheTrash() {
-        return Instant.now().minus(TIME_IN_THE_TRASH);
     }
 }

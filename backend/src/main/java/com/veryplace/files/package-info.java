@@ -3,7 +3,15 @@
  * {@code storage}, and the rules of a link are in {@code sharing}.
  */
 @ApplicationModule(
-        allowedDependencies = {"common", "email", "storage", "sharing", "sharing :: errors", "sharing :: qr-codes"})
+        allowedDependencies = {
+            "common",
+            "email",
+            "storage",
+            "sharing",
+            "sharing :: errors",
+            "sharing :: qr-codes",
+            "trash"
+        })
 package com.veryplace.files;
 
 import org.springframework.modulith.ApplicationModule;

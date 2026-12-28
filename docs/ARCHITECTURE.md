@@ -41,6 +41,7 @@ backend/src/main/java/com/veryplace/
 ├── tags/            the tags of a user, for every kind of item
 ├── tasks/           the tasks of a user
 ├── bookmarks/       websites that a user wants to find again
+├── trash/           deleted items of all modules, to restore or delete forever
 ├── search/          search in all modules
 ├── feedback/        problems and ideas from users, content reports
 ├── notification/    reminders and other messages to users
@@ -50,7 +51,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `feedback`, `notification`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `notes` has the notes of a user and their folders. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user and their folders. `tasks` has the tasks of a user. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `trash`, `feedback`, `notification`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user and their folders. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user and their folders. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -242,6 +243,9 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `/api/v1/bookmarks` and `/api/v1/bookmarks/{bookmarkId}` | the bookmarks of that user, 50 on each page. `folderId` and `tagId` choose which ones. `POST` also answers when the user has this website already: `isNew` is then false. `DELETE` puts a bookmark into the trash. See [Bookmarks](#bookmarks) |
 | `POST /api/v1/bookmarks/{bookmarkId}/restore` | takes a bookmark out of the trash, for 30 days |
 | `/api/v1/bookmark-folders` and `/api/v1/bookmark-folders/{folderId}` | the folders for bookmarks. `DELETE` deletes only the folder, and its bookmarks stay |
+| `POST /api/v1/files/{fileId}/restore` | takes a file out of the trash, for 30 days. Its link works again |
+| `GET /api/v1/trash` | the deleted notes, tasks, bookmarks and files of that user, 20 on each page, the last deleted first. Only their names. `DELETE` empties the trash. See [Trash](#trash) |
+| `DELETE /api/v1/trash/{kind}/{itemId}` | deletes one item in the trash forever |
 | `/api/v1/tags` and `/api/v1/tags/{tagId}` | the tags of that user. `DELETE` takes the tag off everything |
 | `POST /api/v1/feedback` | tells us about a problem or an idea. See [Feedback](#feedback) |
 | `POST /api/v1/feedback/{feedbackId}/screenshot` | adds a picture to that message, for one hour. The user cannot open the message or the picture again |
@@ -503,13 +507,16 @@ To add a job, write the method with its annotation, and give it a title and a sh
 
 ### Trash
 
-Notes, tasks, files and bookmarks have a trash (No. 59 in [DECISIONS.md](DECISIONS.md)). They all have their part already. The page of the trash is **Planned**. Each module with a trash follows the same rules:
+Notes, tasks, files and bookmarks have a trash (No. 59 in [DECISIONS.md](DECISIONS.md)). The API is ready, and its page is **Planned**. Each module with a trash follows the same rules:
 
-- **`deleted_at`:** It is empty for a normal item. "Delete" fills it in, and "Restore" makes it empty again. "Delete forever" deletes the row.
+- **`deleted_at`:** It is empty for a normal item. "Delete" fills it in, and "Restore" makes it empty again. "Delete forever" deletes the row. A file is different, see below.
 - **Normal queries never return a deleted item.** Its normal address answers 404, also for the owner. Only the trash reads deleted items. One shared test tries this for every kind of item, like `OwnershipTests`.
-- **One page for all kinds:** Each module keeps its own deleted items, and gives them to the module `trash` through one small interface. `trash` knows no other module, so there is no circle.
+- **One list for all kinds:** Each module keeps its own deleted items, and gives them to the module `trash` through the interface `Trash`. `trash` knows no other module, so there is no circle. `TrashService` asks every kind for its next items, and puts them in one order.
+- **Only the names:** The list has no text, no address and no file. To read or change an item, the user restores it first. A note without a title shows its first words.
+- **A new kind joins in three steps:** a value in `TrashKind`, a class that extends `TableTrash` with the table and the name of an item, and the index for the list as in `V56__show_the_trash.sql`. `TrashTests` tries the same rules for every kind.
+- **Thirty days** are only in `TrashTime`. The list, "Restore" and the jobs all ask there.
 - **After 30 days:** Every module has a job that runs once an hour and gives its old items to `DueWork`. Notes have it in `NoteTrash`, tasks in `TaskTrash`, bookmarks in `BookmarkTrash`, and files in their own job, see [Deleting Files for Good](#deleting-files-for-good). It locks the item and checks the time again, because the user may restore it at the same moment. "Restore" must refuse an item that is in the trash for more than 30 days.
-- **Files:** The file leaves the storage first, and then the row goes. Otherwise a file could stay there and nobody would know about it.
+- **Files:** The file leaves the storage first, and then the row goes. Otherwise a file could stay there and nobody would know about it. So "Delete forever" sets `deleted_at` to the year 1970. The file is too old for the trash at once, and the next run of the job deletes its content, its link and its row.
 - **Shared links:** The rows in `shared_items` stay. A visitor gets the content only from the module, and a deleted item gives none. So nobody has to turn a link off and on. "Delete forever" also calls `SharingService.delete`.
 - **Restore:** An item goes back to its folder. When the folder is gone, it goes to the top.
 - **Unique names:** A rule such as "each folder name only once" must count only items that are not in the trash.
@@ -895,6 +902,7 @@ When the storage does not answer in step 4, the row stays without `uploaded_at`,
 | `GET /api/v1/files/{fileId}/content` | The file itself |
 | `PATCH /api/v1/files/{fileId}` | A new name |
 | `DELETE /api/v1/files/{fileId}` | Moves the file to the trash. Its content stays in the storage |
+| `POST /api/v1/files/{fileId}/restore` | Takes the file out of the trash |
 
 - The file of another user, a file in the trash and a file that never arrived all get the same 404 `FILE_NOT_FOUND`. `FileEntity` has this rule in one place, so no search can forget it.
 - The content goes from the storage to the visitor in small parts. When it breaks in the middle, the connection ends with an error, so half of a file never looks like the whole file.
@@ -904,7 +912,8 @@ When the storage does not answer in step 4, the row stays without `uploaded_at`,
 
 Our storage service allows only some space, and some traffic in one month (No. 64 in [DECISIONS.md](DECISIONS.md)):
 
-- **Space** is the sum of `files.size_bytes`, also for files in the trash. There is no second counter that could be wrong. For the whole app, the photos of the users count too: a module that keeps something in the storage says how much with `StorageUsage`.
+- **Space** is the sum of `files.size_bytes`, also for files in the trash. There is no second counter that could be wrong. A file that is deleted forever does not count for its user anymore, but for the whole app until its content is gone. For the whole app, the photos of the users count too: a module that keeps something in the storage says how much with `StorageUsage`.
+- **Uploads of one day** (500 MB for each user) also count files that are gone already. Before the job deletes a young row, it writes its size into `deleted_uploads` and keeps it there for one day. Otherwise somebody could upload and delete all day long.
 - **Traffic** is in `file_traffic`: one row for each day and user, and one more for the visitors of this user. `FileDownloads` is the only way to the content of a file. It checks the limits first, and counts the size when the download starts. Rows older than 30 days go away.
 - Too much traffic gets 429 `DOWNLOAD_LIMIT_REACHED`. A visitor gets it before the open of the link counts.
 - `GET /api/v1/file-storage` tells the website how much space the user has in use, and if files are on.
@@ -948,7 +957,7 @@ A file in the trash keeps its `shared_item_id`, but nobody finds it, so the visi
 | Job | What it deletes |
 |---|---|
 | `delete-failed-uploads` | an upload that did not arrive within one hour |
-| `delete-old-files` | a file that is in the trash for more than 30 days, together with its link |
+| `delete-old-files` | a file that is in the trash for more than 30 days, or that its owner deleted forever, together with its link |
 
 - The content leaves the storage first, and then the row goes. When the storage does not answer, the row stays, and `DueWork` tries again later.
 - **A blocked link stays.** Its file goes away like every other one, but the table `blocked_files` keeps the checksum. So nobody can share the same content again. When an admin unblocks the link, the checksum does not count anymore.

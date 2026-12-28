@@ -8,6 +8,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -162,6 +163,22 @@ class FileUsageTests {
 
         jdbc.sql("DELETE FROM files").update();
         upload("hello").andExpect(status().isCreated());
+    }
+
+    /** Our own space is only free after the content has left the storage. */
+    @Test
+    void aFileThatIsDeletedForeverFreesTheSpaceOfItsOwnerAtOnce() throws Exception {
+        fill(SOMEBODY, 35 * MB);
+        fill(asha.id(), 55 * MB);
+        moveToTrash(insertFile(asha.id(), 10 * MB, "2 days", true));
+        upload("hello").andExpect(jsonPath("$.code").value("YOUR_STORAGE_FULL"));
+
+        mvc.perform(delete("/api/v1/trash").with(asha)).andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/v1/file-storage").with(asha))
+                .andExpect(jsonPath("$.usedBytes").value(55 * MB))
+                .andExpect(jsonPath("$.trashBytes").value(0));
+        upload("hello").andExpect(jsonPath("$.code").value("STORAGE_FULL"));
     }
 
     /** Otherwise some minutes without the storage service would fill the whole app with nothing. */

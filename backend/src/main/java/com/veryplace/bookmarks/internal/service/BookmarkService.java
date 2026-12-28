@@ -8,6 +8,7 @@ import com.veryplace.bookmarks.internal.persistence.BookmarkList;
 import com.veryplace.bookmarks.internal.persistence.BookmarkRepository;
 import com.veryplace.common.BrokenRule;
 import com.veryplace.tags.UserTags;
+import com.veryplace.trash.TrashTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -122,7 +123,7 @@ public class BookmarkService {
     /** A bookmark that is not in the trash stays as it is, so the browser can safely ask two times. */
     @Transactional
     public BookmarkEntity restore(UUID accountId, UUID bookmarkId) {
-        refuseTheSameWebsiteTwice(() -> bookmarks.takeOutOfTrash(bookmarkId, accountId, BookmarkTrash.endOfTheTrash()));
+        refuseTheSameWebsiteTwice(() -> bookmarks.takeOutOfTrash(bookmarkId, accountId, TrashTime.oldestDeletion()));
 
         return find(accountId, bookmarkId);
     }

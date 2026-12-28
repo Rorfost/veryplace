@@ -97,8 +97,9 @@ This file lists our important choices, in short form.
 | 83 | Reminders come by email | Accepted |
 | 84 | The title of a bookmark comes from the website | Accepted |
 | 85 | Folders and tags for bookmarks | Accepted |
+| 86 | What the trash shows, and "Delete forever" | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 85 were made on 2026-12-28.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 86 were made on 2026-12-28.
 
 ## Accepted
 
@@ -937,6 +938,17 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Bookmarks have their own folders.** "Recipes" with 40 websites and "Recipes" with 3 notes are different lists, and each page shows only the folders that it can use.
 - **The tags are the same everywhere.** `goa` finds the notes, the tasks and the bookmarks of a trip.
 - **Other options:** The same folders for everything (then a folder on the notes page often looks empty, because it has only bookmarks).
+
+### 86. What the trash shows, and "Delete forever"
+
+- **What:** One list has the deleted notes, tasks, bookmarks and files together, the last deleted first. It shows only the name of each item, and how long the user can still restore it.
+- **Why only the name:** The trash is for getting something back. To read or change an item, the user restores it first. So there is no second way to the content that we must protect.
+- **Restore:** An item comes back with its folder and its tags. When the folder is gone, it comes back without one. A bookmark does not come back when the user saved the same website again, because every website is there only once (No. 84). The page says so.
+- **"Delete forever" is final.** Nobody can undo it, also not our team. The website asks before.
+- **Space for files:** A file in the trash still uses space. "Delete forever" gives the space back to the user at once. The content leaves the storage within about one hour, and until then nobody can open it.
+- **The 500 MB of one day (No. 61) do not come back.** Otherwise somebody could upload and delete all day long, and use up our storage service.
+- **A blocked file stays blocked** (No. 68). Its link does not work after a restore, and nobody can share the same content again after "Delete forever".
+- **Other options:** A trash on each page (the user must remember where the item was). Show the whole item in the trash (more pages, and more ways to the content). Delete the content of a file while the user waits (slow, and an error of the storage service would be a problem of the user).
 
 ## Add a New Decision
 

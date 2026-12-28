@@ -497,9 +497,7 @@ class FileShareTests {
         // Nobody got the file, so it does not count.
         assertThat(countOpens()).isEqualTo(1);
 
-        jdbc.sql("UPDATE files SET deleted_at = NULL WHERE id = ?")
-                .param(UUID.fromString(fileId))
-                .update();
+        mvc.perform(post("/api/v1/files/" + fileId + "/restore").with(asha)).andExpect(status().is2xxSuccessful());
 
         look(url).andExpect(status().isOk());
         download(open(url, "{\"password\": \"goa2026\"}")).andExpect(content().string(content));

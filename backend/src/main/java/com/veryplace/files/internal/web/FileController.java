@@ -121,11 +121,24 @@ class FileController {
 
     @Operation(
             summary = "Delete a file",
-            description = "The file goes to the trash. From now on, nobody can see or download it.")
+            description =
+                    "The file goes to the trash. From now on, nobody can see or download it. The owner can restore"
+                            + " it for 30 days.")
     @ApiErrors(FileNotFoundException.class)
     @DeleteMapping("/{fileId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void deleteFile(@AuthenticationPrincipal UUID accountId, @PathVariable UUID fileId) {
         files.moveToTrash(accountId, fileId);
+    }
+
+    @Operation(
+            summary = "Restore a deleted file",
+            description =
+                    "Works for 30 days after the file was deleted. Its link works again too. A file that is not in"
+                            + " the trash stays the same.")
+    @ApiErrors(FileNotFoundException.class)
+    @PostMapping("/{fileId}/restore")
+    FileResponse restoreFile(@AuthenticationPrincipal UUID accountId, @PathVariable UUID fileId) {
+        return FileResponse.from(files.restore(accountId, fileId));
     }
 }

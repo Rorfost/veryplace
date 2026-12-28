@@ -120,6 +120,7 @@ Rules:
 
 - Deleted notes, tasks, files and bookmarks go to the trash.
 - The user can restore them for 30 days, delete one forever, or empty the whole trash.
+- The trash shows only the name of each item, and how many days are left.
 - After 30 days, they are deleted for good.
 - When an item is deleted, its shared links stop working at once. After a restore, they work again.
 - Short links, texts and secrets do not go to the trash. Deleting them is final.
