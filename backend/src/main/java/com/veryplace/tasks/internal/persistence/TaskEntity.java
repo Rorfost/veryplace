@@ -3,6 +3,7 @@ package com.veryplace.tasks.internal.persistence;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -11,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -53,6 +55,17 @@ public class TaskEntity {
     @Column(nullable = false)
     private TaskPriority priority = TaskPriority.NONE;
 
+    /** Empty when the task has no due date. */
+    @Embedded
+    private Due due;
+
+    /** Empty when the user wants no reminder. */
+    @Embedded
+    private Reminder reminder;
+
+    /** The exact moment of the reminder. Empty when no reminder will come. */
+    private Instant remindAt;
+
     /** The tags belong to the module {@code tags}. Read for a whole page of tasks at once. */
     @ElementCollection(fetch = FetchType.EAGER)
     @BatchSize(size = TaskList.PAGE_SIZE)
@@ -87,6 +100,31 @@ public class TaskEntity {
         priority = newPriority;
     }
 
+    /**
+     * A reminder whose time is already over does not come.
+     *
+     * @param newDue {@code null} removes the due date
+     * @param newReminder {@code null} removes the reminder. Only a custom one works without a due date
+     */
+    public void schedule(Due newDue, Reminder newReminder, ZoneId timeZone) {
+        due = newDue;
+        reminder = newReminder;
+
+        moveReminderTo(timeZone);
+        dropMissedReminder();
+    }
+
+    /** Keeps a moment that is just over, so nobody loses a reminder on the way to another country. */
+    public void moveReminderTo(ZoneId timeZone) {
+        remindAt = reminder == null ? null : reminder.momentFor(due, timeZone);
+    }
+
+    private void dropMissedReminder() {
+        if (remindAt != null && !remindAt.isAfter(Instant.now())) {
+            remindAt = null;
+        }
+    }
+
     /** @param newTagIds tags of the same user */
     public void changeTags(Set<UUID> newTagIds) {
         tagIds.retainAll(newTagIds);
@@ -101,7 +139,10 @@ public class TaskEntity {
     }
 
     public void reopen() {
-        doneAt = null;
+        if (doneAt != null) {
+            doneAt = null;
+            dropMissedReminder();
+        }
     }
 
     /** From now on, no search finds the task. */

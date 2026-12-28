@@ -93,6 +93,7 @@ This file lists our important choices, in short form.
 | 79 | Folders and tags for notes | Accepted |
 | 80 | How the search in notes works | Accepted |
 | 81 | One list of tasks with views | Accepted |
+| 82 | Due dates, reminders and time zones | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 76 were made on 2026-12-27.
 
@@ -893,6 +894,15 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **A done task is not deleted.** It moves to the view "done", and can open again.
 - **The description is plain text** of up to 5,000 characters. For more, there are notes.
 - **Other options:** Several lists or projects (good for teams, but more to manage for one person). A board with columns (nice to look at, but hard to use on a phone).
+
+### 82. Due dates, reminders and time zones
+
+- **What:** A task can have a day, and a time only when the user wants one. It can have one reminder: when it is due, 1 hour before, 1 day before, or at a time that the user picks. A new task has none.
+- **The due date is saved as the user wrote it**, without a time zone. So "9:00" stays 9:00 on a journey. Only the moment of the reminder is an exact time.
+- **The account has one time zone.** The first browser sends its own, and the user can change it in the settings. After a change, all reminders move with it. We do not change it by ourselves when somebody travels, because reminders would then come at surprising times.
+- **"Overdue" starts the next day.** A task for today at 9:00 is still in "today" at 10:00, because most people do it later on the same day.
+- **Without a time, a reminder counts from 9:00 in the morning.** Midnight would be correct, but it helps nobody.
+- **Other options:** Save every due date as an exact moment (simple, but a task for Friday becomes a task for Thursday after a flight to the west). A time zone for each task (needed for meetings with other people, but not for tasks).
 
 ## Add a New Decision
 

@@ -26,7 +26,7 @@ public class TaskItem implements PrivateItem {
     @Override
     public String create(UUID ownerId) {
         return "/api/v1/tasks/"
-                + tasks.create(ownerId, new NewTask("Pay rent", null, TaskPriority.NONE, List.of()))
+                + tasks.create(ownerId, new NewTask("Pay rent", null, TaskPriority.NONE, null, null, List.of()))
                         .getId();
     }
 

@@ -10,9 +10,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.account.AccountService;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -54,6 +57,9 @@ class SettingsControllerTests {
     @Autowired
     TransactionTemplate transaction;
 
+    @Autowired
+    AccountService accounts;
+
     @BeforeEach
     void logIn() throws Exception {
         asha = users.createAndLogIn();
@@ -61,11 +67,12 @@ class SettingsControllerTests {
     }
 
     @Test
-    void showsNoThemeBeforeTheFirstChoice() throws Exception {
+    void showsNothingBeforeTheFirstChoice() throws Exception {
         show(asha)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$.theme").value(nullValue()));
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$.theme").value(nullValue()))
+                .andExpect(jsonPath("$.timeZone").value(nullValue()));
 
         assertThat(savedThemesOf(asha)).isEmpty();
     }
@@ -111,6 +118,40 @@ class SettingsControllerTests {
                 .andExpect(jsonPath("$.errors[*].field").value(contains("theme")));
 
         show(asha).andExpect(jsonPath("$.theme").value("dark"));
+    }
+
+    @Test
+    void savesTheTimeZone() throws Exception {
+        assertThat(accounts.findTimeZone(asha.id())).isEqualTo(ZoneOffset.UTC);
+        change(asha, DARK);
+        assertThat(accounts.findTimeZone(asha.id())).isEqualTo(ZoneOffset.UTC);
+
+        change(asha, "{\"timeZone\": \"Asia/Kolkata\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.timeZone").value("Asia/Kolkata"))
+                .andExpect(jsonPath("$.theme").value("dark"));
+
+        show(asha).andExpect(jsonPath("$.timeZone").value("Asia/Kolkata"));
+        show(ravi).andExpect(jsonPath("$.timeZone").value(nullValue()));
+        assertThat(accounts.findTimeZone(asha.id())).isEqualTo(ZoneId.of("Asia/Kolkata"));
+    }
+
+    /** Chrome still sends some old names. */
+    @ParameterizedTest
+    @ValueSource(strings = {"Asia/Calcutta", "UTC", "America/Argentina/Buenos_Aires"})
+    void knowsEveryNameThatABrowserSends(String timeZone) throws Exception {
+        change(asha, "{\"timeZone\": \"%s\"}".formatted(timeZone))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.timeZone").value(timeZone));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Asia/Atlantis", "asia", "../etc"})
+    void refusesAnUnknownTimeZone(String timeZone) throws Exception {
+        change(asha, "{\"timeZone\": \"%s\"}".formatted(timeZone))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.errors[*].field").value(contains("timeZone")));
     }
 
     /** Nothing in the request can point to another account. */

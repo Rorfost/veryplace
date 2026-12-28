@@ -1,5 +1,6 @@
 package com.veryplace.account;
 
+import java.time.ZoneId;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -15,6 +16,9 @@ public interface AccountService {
      * @param email in any letter case
      */
     boolean hasConfirmedEmail(UUID accountId, String email);
+
+    /** The time zone of the user. UTC as long as we do not know it. */
+    ZoneId findTimeZone(UUID accountId);
 
     /** The current username. Empty until the user chooses one. */
     Optional<String> findUsername(UUID accountId);

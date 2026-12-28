@@ -18,6 +18,8 @@ record TaskResponse(
         String title,
         @Schema(nullable = true) String description,
         TaskPriority priority,
+        @Schema(nullable = true) DueDate due,
+        @Schema(nullable = true) ReminderResponse reminder,
         List<UUID> tagIds,
         @Schema(nullable = true) Instant doneAt,
         Instant createdAt) {
@@ -28,6 +30,8 @@ record TaskResponse(
                 task.getTitle(),
                 task.getDescription(),
                 task.getPriority(),
+                DueDate.from(task.getDue()),
+                ReminderResponse.from(task),
                 List.copyOf(task.getTagIds()),
                 task.getDoneAt(),
                 task.getCreatedAt());

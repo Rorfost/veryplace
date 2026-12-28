@@ -1700,7 +1700,7 @@ export interface paths {
         };
         /**
          * Show my tasks
-         * @description The newest open task comes first, or the most important one with "sort=PRIORITY". In the list of done tasks, the one that was done last always comes first. Tasks in the trash are not in the list.
+         * @description The task that is due first comes first, and tasks without a date come last. In the list of done tasks, the one that was done last always comes first. OVERDUE, TODAY and UPCOMING look at the day in the time zone of the user. Tasks in the trash are not in the list.
          */
         get: operations["showMyTasks"];
         put?: never;
@@ -2032,8 +2032,10 @@ export interface components {
         };
         CreateTaskRequest: {
             description?: string;
+            due?: components["schemas"]["DueDate"];
             /** @enum {string} */
             priority?: "NONE" | "LOW" | "MEDIUM" | "HIGH";
+            reminder?: components["schemas"]["ReminderRequest"];
             tagIds?: string[];
             title: string;
         };
@@ -2130,6 +2132,12 @@ export interface components {
             device: "PHONE" | "TABLET" | "COMPUTER" | "UNKNOWN";
             /** Format: int64 */
             opens: number;
+        };
+        DueDate: {
+            /** Format: date */
+            date: string;
+            /** @example 09:30 */
+            time: string | null;
         };
         EmailChangeResponse: {
             newEmail: string | null;
@@ -2448,7 +2456,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_FOLDER_NAME_TAKEN" | "NOTE_FOLDER_NOT_FOUND" | "NOTE_NOT_FOUND" | "NOTE_TOO_LONG" | "NOT_FOUND" | "NO_PASSWORD" | "OWN_ACCOUNT" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TASK_NOT_FOUND" | "TOO_MANY_NOTE_FOLDERS" | "TOO_MANY_REQUESTS" | "TOO_MANY_TAGS" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
+            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_FOLDER_NAME_TAKEN" | "NOTE_FOLDER_NOT_FOUND" | "NOTE_NOT_FOUND" | "NOTE_TOO_LONG" | "NOT_FOUND" | "NO_PASSWORD" | "OWN_ACCOUNT" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TASK_NOT_FOUND" | "TOO_MANY_NOTE_FOLDERS" | "TOO_MANY_REQUESTS" | "TOO_MANY_TAGS" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -2473,6 +2481,20 @@ export interface components {
             reason: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER";
             /** Format: int64 */
             reports: number;
+        };
+        ReminderRequest: {
+            /** @example 2027-01-31T09:30 */
+            at?: string | null;
+            /** @enum {string} */
+            kind: "AT_DUE_TIME" | "HOUR_BEFORE" | "DAY_BEFORE" | "CUSTOM";
+        };
+        ReminderResponse: {
+            /** @example 2027-01-31T09:30 */
+            at: string | null;
+            /** Format: date-time */
+            comesAt: string | null;
+            /** @enum {string} */
+            kind: "AT_DUE_TIME" | "HOUR_BEFORE" | "DAY_BEFORE" | "CUSTOM";
         };
         RenameFileRequest: {
             name: string;
@@ -2586,6 +2608,8 @@ export interface components {
         SettingsResponse: {
             /** @enum {string|null} */
             theme: "light" | "dark" | null;
+            /** @example Asia/Kolkata */
+            timeZone: string | null;
         };
         ShareFileRequest: {
             /** Format: date-time */
@@ -2670,10 +2694,12 @@ export interface components {
             description: string | null;
             /** Format: date-time */
             doneAt: string | null;
+            due: components["schemas"]["DueDate"] | null;
             /** Format: uuid */
             id: string;
             /** @enum {string} */
             priority: "NONE" | "LOW" | "MEDIUM" | "HIGH";
+            reminder: components["schemas"]["ReminderResponse"] | null;
             tagIds: string[];
             title: string;
         };
@@ -2776,12 +2802,16 @@ export interface components {
         UpdateSettingsRequest: {
             /** @enum {string} */
             theme?: "light" | "dark";
+            /** @example Asia/Kolkata */
+            timeZone?: string;
         };
         UpdateTaskRequest: {
             description?: string | null;
             done?: boolean;
+            due?: components["schemas"]["DueDate"] | null;
             /** @enum {string} */
             priority?: "NONE" | "LOW" | "MEDIUM" | "HIGH";
+            reminder?: components["schemas"]["ReminderRequest"] | null;
             tagIds?: string[];
             title?: string;
         };
@@ -7814,13 +7844,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Which tasks to show. */
-                view?: "OPEN" | "DONE";
+                view?: "OPEN" | "OVERDUE" | "TODAY" | "UPCOMING" | "NO_DATE" | "DONE";
                 /** @description Only the tasks with this priority. */
                 priority?: "NONE" | "LOW" | "MEDIUM" | "HIGH";
                 /** @description Only the tasks with this tag. */
                 tagId?: string;
                 /** @description The order of open tasks. */
-                sort?: "NEWEST" | "PRIORITY";
+                sort?: "DUE_DATE" | "PRIORITY" | "NEWEST";
                 /** @description The "nextCursor" of the page before. Leave it out for the first page. */
                 cursor?: string;
             };
@@ -7868,6 +7898,7 @@ export interface operations {
             };
             /**
              * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_REMINDER: This reminder needs a due date, or its own date and time.
              *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
              */
             400: {
@@ -7877,7 +7908,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                        code?: "BAD_REQUEST" | "INVALID_REMINDER" | "VALIDATION_FAILED";
                     };
                 };
             };
@@ -7965,6 +7996,7 @@ export interface operations {
             };
             /**
              * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_REMINDER: This reminder needs a due date, or its own date and time.
              *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
              */
             400: {
@@ -7974,7 +8006,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                        code?: "BAD_REQUEST" | "INVALID_REMINDER" | "VALIDATION_FAILED";
                     };
                 };
             };

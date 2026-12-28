@@ -31,10 +31,17 @@ public interface TaskRepository extends JpaRepository<TaskEntity, UUID> {
     @NativeQuery("SELECT count(*) FROM tasks WHERE account_id = :accountId AND deleted_at IS NOT NULL")
     long countInTheTrashOf(UUID accountId);
 
-    /** Does nothing when the task is not in the trash, or when its time there is over. */
+    /** Also tasks that are done or in the trash, because the user can bring them back. */
+    @NativeQuery("SELECT * FROM tasks WHERE account_id = :accountId AND remind_at IS NOT NULL FOR UPDATE")
+    List<TaskEntity> findAndLockWithComingReminder(UUID accountId);
+
+    /**
+     * Does nothing when the task is not in the trash, or when its time there is over. A reminder that the user missed in
+     * the meantime does not come anymore.
+     */
     @Modifying
     @NativeQuery("""
-            UPDATE tasks SET deleted_at = NULL
+            UPDATE tasks SET deleted_at = NULL, remind_at = CASE WHEN remind_at > now() THEN remind_at END
             WHERE id = :id AND account_id = :accountId AND deleted_at >= :deletedSince
             """)
     void takeOutOfTrash(UUID id, UUID accountId, Instant deletedSince);

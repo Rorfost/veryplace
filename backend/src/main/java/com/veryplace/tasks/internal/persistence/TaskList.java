@@ -1,6 +1,7 @@
 package com.veryplace.tasks.internal.persistence;
 
 import jakarta.persistence.EntityManager;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -18,13 +19,17 @@ public class TaskList {
 
     private final EntityManager entities;
 
-    /** @param cursor the last task of the page before. Empty for the first page */
+    /**
+     * @param today where the user is
+     * @param cursor the last task of the page before. Empty for the first page
+     */
     @SuppressWarnings("unchecked")
-    public List<TaskEntity> find(UUID accountId, TaskFilter filter, TaskSort sort, UUID cursor, int max) {
+    public List<TaskEntity> find(
+            UUID accountId, LocalDate today, TaskFilter filter, TaskSort sort, UUID cursor, int max) {
         String order = filter.view() == TaskView.DONE ? LAST_DONE_FIRST : sort.columns;
 
         String sql = """
-                SELECT * FROM tasks
+                SELECT tasks.* FROM tasks, (SELECT CAST(:today AS DATE) AS today) AS calendar
                 WHERE account_id = :accountId AND deleted_at IS NULL AND %1$s
                     AND (CAST(:priority AS TEXT) IS NULL OR priority = :priority)
                     AND (CAST(:tagId AS UUID) IS NULL OR EXISTS (
@@ -37,6 +42,7 @@ public class TaskList {
 
         return entities.createNativeQuery(sql, TaskEntity.class)
                 .setParameter("accountId", accountId)
+                .setParameter("today", today)
                 .setParameter("priority", nameOf(filter.priority()))
                 .setParameter("tagId", filter.tagId())
                 .setParameter("cursor", cursor)

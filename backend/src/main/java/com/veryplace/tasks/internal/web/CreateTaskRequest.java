@@ -3,6 +3,7 @@ package com.veryplace.tasks.internal.web;
 import com.veryplace.common.UserInput;
 import com.veryplace.tasks.internal.persistence.TaskPriority;
 import com.veryplace.tasks.internal.service.NewTask;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
@@ -11,6 +12,8 @@ import java.util.UUID;
 /**
  * @param description more about the task, as plain text
  * @param priority "NONE" when it is empty
+ * @param due empty when the task has no due date
+ * @param reminder empty when the user wants no reminder. All kinds except CUSTOM need a due date
  * @param tagIds tags that are gone are left out
  */
 record CreateTaskRequest(
@@ -21,6 +24,10 @@ record CreateTaskRequest(
         String description,
 
         TaskPriority priority,
+
+        @Valid DueDate due,
+
+        @Valid ReminderRequest reminder,
 
         @Size(max = TaskRules.MAX_TAGS, message = TaskRules.TAGS_MESSAGE)
         List<@NotNull UUID> tagIds) {
@@ -33,7 +40,13 @@ record CreateTaskRequest(
     }
 
     NewTask toNewTask() {
-        return new NewTask(title, description, priority, tagIds);
+        return new NewTask(
+                title,
+                description,
+                priority,
+                due == null ? null : due.toDue(),
+                reminder == null ? null : reminder.toReminder(),
+                tagIds);
     }
 
     /** Leaves out the title and the description, because this could appear in the logs. */

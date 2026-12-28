@@ -50,7 +50,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `feedback`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `notes` has the notes of a user and their folders. `tags` has the tags, for notes and tasks now and for bookmarks later. `tasks` has the tasks of a user. `feedback` has messages from users to us, and reports about shared content. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `feedback`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `notes` has the notes of a user and their folders. `tags` has the tags, for notes and tasks now and for bookmarks later. `tasks` has the tasks of a user. `feedback` has messages from users to us, and reports about shared content. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -545,6 +545,11 @@ A task has a title, and maybe a description of up to 5,000 characters as plain t
 - **There is one list with views**, and no lists or projects to manage. `TaskView` has the views, and `TaskList` makes the query for them.
 - **A change has only the changed fields.** Two devices can change different fields at the same time, and both changes stay. For the same field, the last one wins. A title is short, so it does not need a version like a note.
 - **A priority is `NONE`, `LOW`, `MEDIUM` or `HIGH`.** A new task has `NONE`, because most people do not want to choose one each time.
+- **The due date has no time zone.** `due_on` and `due_time` are what the user chose, so "9:00" stays 9:00 in every country. The time can be empty.
+- **`remind_at` is the exact moment of the reminder.** Java calculates it with the time zone of the user when a task is saved. It is empty when no reminder will come: because there is none, because we sent it, or because its time was over already. So the job needs only this one column.
+- **Without a time, a reminder counts from 9:00 in the morning.**
+- **A new time zone moves the reminders.** The module `account` sends `TimeZoneChanged`, and `RemindersAfterMove` calculates them again in the same transaction.
+- **"Today" is the day of the user.** `AccountService.findTimeZone` gives the zone. It is UTC until the website sends the one of the browser.
 - **`done_at` says when a task was done.** It is empty while the task is open.
 - **Tags work like in notes**, with the table `task_tags`. Lock the tags first, and then the task.
 

@@ -7233,7 +7233,7 @@
         },
         "/api/v1/tasks": {
             "get": {
-                "description": "The newest open task comes first, or the most important one with \"sort=PRIORITY\". In the list of done tasks, the one that was done last always comes first. Tasks in the trash are not in the list.",
+                "description": "The task that is due first comes first, and tasks without a date come last. In the list of done tasks, the one that was done last always comes first. OVERDUE, TODAY and UPCOMING look at the day in the time zone of the user. Tasks in the trash are not in the list.",
                 "operationId": "showMyTasks",
                 "parameters": [
                     {
@@ -7246,6 +7246,10 @@
                             "default": "OPEN",
                             "enum": [
                                 "OPEN",
+                                "OVERDUE",
+                                "TODAY",
+                                "UPCOMING",
+                                "NO_DATE",
                                 "DONE"
                             ]
                         }
@@ -7282,10 +7286,11 @@
                         "required": false,
                         "schema": {
                             "type": "string",
-                            "default": "NEWEST",
+                            "default": "DUE_DATE",
                             "enum": [
-                                "NEWEST",
-                                "PRIORITY"
+                                "DUE_DATE",
+                                "PRIORITY",
+                                "NEWEST"
                             ]
                         }
                     },
@@ -7362,6 +7367,7 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "BAD_REQUEST",
+                                                        "INVALID_REMINDER",
                                                         "VALIDATION_FAILED"
                                                     ]
                                                 }
@@ -7371,7 +7377,7 @@
                                 }
                             }
                         },
-                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_REMINDER: This reminder needs a due date, or its own date and time.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
                     },
                     "401": {
                         "$ref": "#/components/responses/UNAUTHORIZED"
@@ -7518,6 +7524,7 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "BAD_REQUEST",
+                                                        "INVALID_REMINDER",
                                                         "VALIDATION_FAILED"
                                                     ]
                                                 }
@@ -7527,7 +7534,7 @@
                                 }
                             }
                         },
-                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_REMINDER: This reminder needs a due date, or its own date and time.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
                     },
                     "401": {
                         "$ref": "#/components/responses/UNAUTHORIZED"
@@ -9571,6 +9578,9 @@
                         "type": "string",
                         "maxLength": 5000
                     },
+                    "due": {
+                        "$ref": "#/components/schemas/DueDate"
+                    },
                     "priority": {
                         "type": "string",
                         "enum": [
@@ -9579,6 +9589,9 @@
                             "MEDIUM",
                             "HIGH"
                         ]
+                    },
+                    "reminder": {
+                        "$ref": "#/components/schemas/ReminderRequest"
                     },
                     "tagIds": {
                         "type": "array",
@@ -9902,6 +9915,26 @@
                 "required": [
                     "device",
                     "opens"
+                ]
+            },
+            "DueDate": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "09:30"
+                    }
+                },
+                "required": [
+                    "date",
+                    "time"
                 ]
             },
             "EmailChangeResponse": {
@@ -11081,6 +11114,7 @@
                             "INVALID_NOTE",
                             "INVALID_OPEN_LIMIT",
                             "INVALID_PHOTO",
+                            "INVALID_REMINDER",
                             "INVALID_RESET_LINK",
                             "INVALID_RESTORE_LINK",
                             "INVALID_SCREENSHOT",
@@ -11217,6 +11251,63 @@
                 "required": [
                     "reason",
                     "reports"
+                ]
+            },
+            "ReminderRequest": {
+                "type": "object",
+                "properties": {
+                    "at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "2027-01-31T09:30"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "AT_DUE_TIME",
+                            "HOUR_BEFORE",
+                            "DAY_BEFORE",
+                            "CUSTOM"
+                        ]
+                    }
+                },
+                "required": [
+                    "kind"
+                ]
+            },
+            "ReminderResponse": {
+                "type": "object",
+                "properties": {
+                    "at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "2027-01-31T09:30"
+                    },
+                    "comesAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "AT_DUE_TIME",
+                            "HOUR_BEFORE",
+                            "DAY_BEFORE",
+                            "CUSTOM"
+                        ]
+                    }
+                },
+                "required": [
+                    "at",
+                    "comesAt",
+                    "kind"
                 ]
             },
             "RenameFileRequest": {
@@ -11669,10 +11760,18 @@
                             "dark",
                             null
                         ]
+                    },
+                    "timeZone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "Asia/Kolkata"
                     }
                 },
                 "required": [
-                    "theme"
+                    "theme",
+                    "timeZone"
                 ]
             },
             "ShareFileRequest": {
@@ -11958,6 +12057,16 @@
                         ],
                         "format": "date-time"
                     },
+                    "due": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/DueDate"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
                     "id": {
                         "type": "string",
                         "format": "uuid"
@@ -11969,6 +12078,16 @@
                             "LOW",
                             "MEDIUM",
                             "HIGH"
+                        ]
+                    },
+                    "reminder": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ReminderResponse"
+                            },
+                            {
+                                "type": "null"
+                            }
                         ]
                     },
                     "tagIds": {
@@ -11986,8 +12105,10 @@
                     "createdAt",
                     "description",
                     "doneAt",
+                    "due",
                     "id",
                     "priority",
+                    "reminder",
                     "tagIds",
                     "title"
                 ]
@@ -12395,6 +12516,10 @@
                             "light",
                             "dark"
                         ]
+                    },
+                    "timeZone": {
+                        "type": "string",
+                        "example": "Asia/Kolkata"
                     }
                 }
             },
@@ -12410,6 +12535,16 @@
                     "done": {
                         "type": "boolean"
                     },
+                    "due": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/DueDate"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
                     "priority": {
                         "type": "string",
                         "enum": [
@@ -12417,6 +12552,16 @@
                             "LOW",
                             "MEDIUM",
                             "HIGH"
+                        ]
+                    },
+                    "reminder": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ReminderRequest"
+                            },
+                            {
+                                "type": "null"
+                            }
                         ]
                     },
                     "tagIds": {

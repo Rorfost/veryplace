@@ -6,6 +6,7 @@ import com.veryplace.tasks.internal.persistence.TaskFilter;
 import com.veryplace.tasks.internal.persistence.TaskPriority;
 import com.veryplace.tasks.internal.persistence.TaskSort;
 import com.veryplace.tasks.internal.persistence.TaskView;
+import com.veryplace.tasks.internal.service.InvalidReminderException;
 import com.veryplace.tasks.internal.service.TaskLimits;
 import com.veryplace.tasks.internal.service.TaskNotFoundException;
 import com.veryplace.tasks.internal.service.TaskService;
@@ -38,7 +39,7 @@ class TaskController {
     @Operation(
             summary = "Create a task",
             description = "Only the title is required. A task is private: only its owner can read it.")
-    @ApiErrors(TooManyRequestsException.class)
+    @ApiErrors({InvalidReminderException.class, TooManyRequestsException.class})
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     TaskResponse createTask(@AuthenticationPrincipal UUID accountId, @Valid @RequestBody CreateTaskRequest request) {
@@ -50,9 +51,9 @@ class TaskController {
     @Operation(
             summary = "Show my tasks",
             description =
-                    "The newest open task comes first, or the most important one with \"sort=PRIORITY\". In the list of done"
-                            + " tasks, the one that was done last always comes first. Tasks in the trash are not in the"
-                            + " list.")
+                    "The task that is due first comes first, and tasks without a date come last. In the list of done tasks,"
+                            + " the one that was done last always comes first. OVERDUE, TODAY and UPCOMING look at the"
+                            + " day in the time zone of the user. Tasks in the trash are not in the list.")
     @GetMapping
     TasksResponse showMyTasks(
             @AuthenticationPrincipal UUID accountId,
@@ -60,7 +61,7 @@ class TaskController {
             @Parameter(description = "Only the tasks with this priority.") @RequestParam(required = false)
                     TaskPriority priority,
             @Parameter(description = "Only the tasks with this tag.") @RequestParam(required = false) UUID tagId,
-            @Parameter(description = "The order of open tasks.") @RequestParam(defaultValue = "NEWEST") TaskSort sort,
+            @Parameter(description = "The order of open tasks.") @RequestParam(defaultValue = "DUE_DATE") TaskSort sort,
             @Parameter(description = "The \"nextCursor\" of the page before. Leave it out for the first page.")
                     @RequestParam(required = false)
                     UUID cursor) {
@@ -81,7 +82,7 @@ class TaskController {
             description =
                     "A field that the request does not have stays the same. The tags replace all tags of the task, and"
                             + " tags that are gone are left out.")
-    @ApiErrors({TaskNotFoundException.class, TooManyRequestsException.class})
+    @ApiErrors({TaskNotFoundException.class, InvalidReminderException.class, TooManyRequestsException.class})
     @PatchMapping("/{taskId}")
     TaskResponse updateTask(
             @AuthenticationPrincipal UUID accountId,
