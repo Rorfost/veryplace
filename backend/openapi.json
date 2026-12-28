@@ -4339,7 +4339,7 @@
                 "summary": "Show my files"
             },
             "post": {
-                "description": "Send a form with one field \"file\". A file can have up to 20 MB, and one user can upload 500 MB in one day. Every type works, only a web page (HTML) must be in a ZIP file. The file is private: only its owner can open it.",
+                "description": "Send a form with one field \"file\". A file can have up to 20 MB, and one user can upload 200 MB in one day. Every type works, only a web page (HTML) must be in a ZIP file. The file is private: only its owner can open it.",
                 "operationId": "uploadFile",
                 "requestBody": {
                     "content": {
@@ -4481,7 +4481,7 @@
                                 }
                             }
                         },
-                        "description": "TOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.\nUPLOAD_LIMIT_REACHED: You can upload 500 MB in one day. Try again tomorrow.",
+                        "description": "TOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.\nUPLOAD_LIMIT_REACHED: You can upload 200 MB in one day. Try again tomorrow.",
                         "headers": {
                             "Retry-After": {
                                 "description": "How many seconds to wait.",

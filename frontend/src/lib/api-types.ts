@@ -1151,7 +1151,7 @@ export interface paths {
         put?: never;
         /**
          * Upload a file
-         * @description Send a form with one field "file". A file can have up to 20 MB, and one user can upload 500 MB in one day. Every type works, only a web page (HTML) must be in a ZIP file. The file is private: only its owner can open it.
+         * @description Send a form with one field "file". A file can have up to 20 MB, and one user can upload 200 MB in one day. Every type works, only a web page (HTML) must be in a ZIP file. The file is private: only its owner can open it.
          */
         post: operations["uploadFile"];
         delete?: never;
@@ -6681,7 +6681,7 @@ export interface operations {
             413: components["responses"]["FILE_TOO_LARGE"];
             /**
              * @description TOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.
-             *     UPLOAD_LIMIT_REACHED: You can upload 500 MB in one day. Try again tomorrow.
+             *     UPLOAD_LIMIT_REACHED: You can upload 200 MB in one day. Try again tomorrow.
              */
             429: {
                 headers: {

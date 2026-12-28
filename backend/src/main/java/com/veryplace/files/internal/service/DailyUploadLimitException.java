@@ -9,6 +9,6 @@ public class DailyUploadLimitException extends ApiException {
         super(
                 HttpStatus.TOO_MANY_REQUESTS,
                 "UPLOAD_LIMIT_REACHED",
-                "You can upload 500 MB in one day. Try again tomorrow.");
+                "You can upload 200 MB in one day. Try again tomorrow.");
     }
 }

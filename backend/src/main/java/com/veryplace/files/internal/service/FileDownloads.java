@@ -24,11 +24,12 @@ import org.springframework.util.unit.DataSize;
 @EnableConfigurationProperties(UsageProperties.class)
 class FileDownloads {
 
-    private static final long MAX_BYTES_PER_DAY = DataSize.ofGigabytes(2).toBytes();
+    /** The uploads of the owner on this day count too. */
+    private static final long MAX_BYTES_PER_DAY = DataSize.ofMegabytes(500).toBytes();
 
     /** For all shared files of one user together. Without it, one popular file could use up everything. */
     private static final long MAX_VISITOR_BYTES_PER_DAY =
-            DataSize.ofGigabytes(1).toBytes();
+            DataSize.ofMegabytes(300).toBytes();
 
     /** Visitors stop a little earlier than the owners, so people still get their own files. */
     private static final double SHARE_OF_VISITORS = 0.9;

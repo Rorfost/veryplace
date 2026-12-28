@@ -40,7 +40,7 @@ public class UploadService {
     /** Also counts tries that fail. High enough for a big photo album. */
     private static final RateLimit TRIES_PER_HOUR = new RateLimit("file-upload", 300, Duration.ofHours(1));
 
-    private static final DataSize MAX_PER_DAY = DataSize.ofMegabytes(500);
+    private static final DataSize MAX_PER_DAY = DataSize.ofMegabytes(200);
 
     /** No upload takes this long, so an older one without its content has failed. */
     private static final Duration LONGEST_UPLOAD = Duration.ofMinutes(10);

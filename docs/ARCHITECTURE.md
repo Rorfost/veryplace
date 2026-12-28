@@ -981,7 +981,7 @@ We use ImageKit and can move to another service later, such as Cloudflare R2. Th
 
 1. The server puts the file on its own disk for a moment and counts the size. A larger file gets 413 `FILE_TOO_LARGE`, and one that did not arrive as a whole gets 400.
 2. When a virus scanner is connected, it checks the file. A virus gets 400 `HARMFUL_FILE`. When the scanner does not answer, the user gets the general error, and nothing is saved.
-3. `UploadService` saves a row in `files` without `uploaded_at`. In the same transaction, it checks that the user stays below 500 MB in one day, and that the whole app has space left (409 `STORAGE_FULL`). One lock lets only one upload do this at a time, so uploads at the same moment cannot pass a limit together.
+3. `UploadService` saves a row in `files` without `uploaded_at`. In the same transaction, it checks that the user stays below 200 MB in one day, and that the whole app has space left (409 `STORAGE_FULL`). One lock lets only one upload do this at a time, so uploads at the same moment cannot pass a limit together.
 4. The content goes to the storage. A web page gets 400 `WEB_PAGE_NOT_ALLOWED`, and nothing of it stays.
 5. The row gets its `uploaded_at`. Only now the owner can see the file.
 
@@ -1007,7 +1007,7 @@ When the storage does not answer in step 4, the row stays without `uploaded_at`,
 Our storage service allows only some space, and some traffic in one month (No. 64 in [DECISIONS.md](DECISIONS.md)):
 
 - **Space** is the sum of `files.size_bytes`, also for files in the trash. There is no second counter that could be wrong. A file that is deleted forever does not count for its user anymore, but for the whole app until its content is gone. For the whole app, the photos of the users count too: a module that keeps something in the storage says how much with `StorageUsage`.
-- **Uploads of one day** (500 MB for each user) also count files that are gone already. Before the job deletes a young row, it writes its size into `deleted_uploads` and keeps it there for one day. Otherwise somebody could upload and delete all day long.
+- **Uploads of one day** (200 MB for each user) also count files that are gone already. Before the job deletes a young row, it writes its size into `deleted_uploads` and keeps it there for one day. Otherwise somebody could upload and delete all day long.
 - **Traffic** is in `file_traffic`: one row for each day and user, and one more for the visitors of this user. `FileDownloads` is the only way to the content of a file. It checks the limits first, and counts the size when the download starts. Rows older than 30 days go away.
 - Too much traffic gets 429 `DOWNLOAD_LIMIT_REACHED`. A visitor gets it before the open of the link counts.
 - `GET /api/v1/file-storage` tells the website how much space the user has in use, and if files are on.
@@ -1084,7 +1084,7 @@ All of this works today. The rules are mostly in `common/internal/security` and 
 | Headers | No caching, no showing in frames, no guessing of file types, and no use of our files on other websites |
 | Files | The browser saves a file and never shows it. Programs cannot be shared. A virus scanner can check every new file, but is off until we have a larger server |
 | Too many requests | Each module sets its own limits with `RateLimiter`. The numbers are in PostgreSQL, so all copies of the backend share them |
-| Space and traffic for files | One user can upload 500 MB and download 2 GB of their own files in one day. Visitors can download 1 GB in one day from the files of one user. The whole app stops before the plan of the storage service ends |
+| Space and traffic for files | One user can upload 200 MB and download 500 MB of their own files in one day. Visitors can download 300 MB in one day from the files of one user. The whole app stops before the plan of the storage service ends |
 | Large requests | JSON can have up to 1 MB, and an upload 21 MB. Only the addresses for files, for the profile photo and for a picture in feedback read an upload |
 | Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. Owners can change, turn off and delete their links, and see how often people opened them. Visitors can open links, with a limit for those who guess. With a key, links to websites that Google knows as dangerous are refused or stopped. Anyone can report an item, and the admin can turn it off |
 | Security history | Logins and changes such as a new password are saved for 90 days, for the owner of the account. No IP address and no wrong logins |

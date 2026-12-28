@@ -664,7 +664,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 ### 61. What people can upload
 
-- **What:** Every type of file, up to 20 MB, except a web page (HTML). A web page must be in a ZIP file, and the error says so. One user can upload 500 MB in one day.
+- **What:** Every type of file, up to 20 MB, except a web page (HTML). A web page must be in a ZIP file, and the error says so. One user can upload 200 MB in one day.
 - **Why no web pages:** ImageKit saves them but never gives them back (No. 6). It is better to say it at the upload than at the download.
 - **Why all other types:** A list of allowed types always misses something that people need. We never open or run a file, and the browser saves it and does not show it.
 - **Why a limit for each day:** The free plan of ImageKit has 3 GB of space for all users and 20 GB of traffic in one month. Without a limit, one person could use all of it. A limit for the whole space of one user comes later.
@@ -696,8 +696,9 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **What:** The app counts how much space and traffic all files need, and stops a little before the free plan of the storage service ends. The team gets a warning at 80% and at 95%.
 - **Why:** The free plan has 3 GB of space and 20 GB of traffic in one month, for all users together. When we pass it, the service can stop everything, and then nobody gets their own files anymore.
 - **Space:** Nobody can upload when 2.8 GB are used. The user reads that VeryPlace has no space right now and that the other files are safe. Files in the trash count, because they still use space.
-- **For one user:** There is no limit for the space of one user. The setting `MAX_FILE_STORAGE_PER_USER` turns one on. 500 MB for uploads in one day stay.
-- **Traffic:** Visitors can download 1 GB in one day from all files of one user, so one popular file cannot use up everything. Owners can download 2 GB of their own files in one day. At 90% of the traffic of the last 30 days, visitors must wait, and owners still get their files.
+- **For one user:** There is no limit for the space of one user. The setting `MAX_FILE_STORAGE_PER_USER` turns one on. 200 MB for uploads in one day stay.
+- **Traffic:** Visitors can download 300 MB in one day from all files of one user, so one popular file cannot use up everything. Owners can download 500 MB of their own files in one day, and their uploads of this day count too. At 90% of the traffic of the last 30 days, visitors must wait, and owners still get their files.
+- **Why so little for one day:** Our free server allows only 5 GB in one month for everything (No. 91). Until 2026-12-28, it was 500 MB for uploads, 2 GB for owners and 1 GB for visitors, so the files of one user could use up almost the whole month in one day. Now it is at most 1 GB. The price: the ZIP file with all data (No. 88) has at most 500 MB of files. The user can download the others on the next days.
 - **What visitors notice:** When a file cannot be downloaded right now, they read it before the open counts. So nobody loses one of the opens.
 - **Database:** We only warn, because the database service itself refuses more than its plan allows.
 - **How we count:** Space comes from the list of files itself. For traffic, we add the size of the file when a download starts, also when it stops in the middle. So we count a little too much and never too little.
@@ -953,7 +954,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Restore:** An item comes back with its folder and its tags. When the folder is gone, it comes back without one. A bookmark does not come back when the user saved the same website again, because every website is there only once (No. 84). The page says so.
 - **"Delete forever" is final.** Nobody can undo it, also not our team. The website asks before.
 - **Space for files:** A file in the trash still uses space. "Delete forever" gives the space back to the user at once. The content leaves the storage within about one hour, and until then nobody can open it.
-- **The 500 MB of one day (No. 61) do not come back.** Otherwise somebody could upload and delete all day long, and use up our storage service.
+- **The 200 MB of one day (No. 61) do not come back.** Otherwise somebody could upload and delete all day long, and use up our storage service.
 - **A blocked file stays blocked** (No. 68). Its link does not work after a restore, and nobody can share the same content again after "Delete forever".
 - **Other options:** A trash on each page (the user must remember where the item was). Show the whole item in the trash (more pages, and more ways to the content). Delete the content of a file while the user waits (slow, and an error of the storage service would be a problem of the user).
 

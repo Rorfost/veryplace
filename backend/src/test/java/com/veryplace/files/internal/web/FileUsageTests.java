@@ -66,7 +66,6 @@ import org.springframework.test.web.servlet.ResultActions;
 class FileUsageTests {
 
     private static final int MB = 1024 * 1024;
-    private static final int GB = 1024 * MB;
     private static final UUID SOMEBODY = UUID.randomUUID();
 
     @Autowired
@@ -255,13 +254,13 @@ class FileUsageTests {
         assertThat(traffic("VISITORS")).isZero();
     }
 
-    /** Visitors stop after 1 GB for the files of one user. This owner and all other users go on. */
+    /** Visitors stop after 300 MB for the files of one user. This owner and all other users go on. */
     @Test
     void onePopularFileCannotUseUpEverything() throws Exception {
         String id = idOf(upload("hello"));
         String url = share(id);
         String address = open(url);
-        insertTraffic(asha.id(), "VISITORS", 0, GB - 4L);
+        insertTraffic(asha.id(), "VISITORS", 0, 300L * MB - 4);
         // Do not look at the limit for everybody here.
         jdbc.sql("UPDATE file_traffic SET day = day - 30 WHERE used_by = 'OWNER'")
                 .update();
@@ -290,10 +289,10 @@ class FileUsageTests {
     @Test
     void ownersHaveALimitForOneDay() throws Exception {
         String id = idOf(upload("hello"));
-        insertTraffic(asha.id(), "OWNER", 1, 2L * GB);
+        insertTraffic(asha.id(), "OWNER", 1, 500L * MB);
         downloadMyFile(id).andExpect(status().isOk());
 
-        insertTraffic(asha.id(), "OWNER", 0, 2L * GB - 14);
+        insertTraffic(asha.id(), "OWNER", 0, 500L * MB - 14);
         assertStopped(downloadMyFile(id));
     }
 

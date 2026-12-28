@@ -265,8 +265,8 @@ class FileUploadTests {
     // Limits
 
     @Test
-    void allows500MbInOneDay() throws Exception {
-        for (int i = 0; i < 24; i++) {
+    void allows200MbInOneDay() throws Exception {
+        for (int i = 0; i < 9; i++) {
             insertFile(asha.id(), 20 * MB, "1 hour", true);
         }
 
@@ -280,7 +280,7 @@ class FileUploadTests {
 
     @Test
     void doesNotCountOldFilesFailedUploadsAndOtherUsers() throws Exception {
-        for (int i = 0; i < 25; i++) {
+        for (int i = 0; i < 10; i++) {
             insertFile(asha.id(), 20 * MB, "25 hours", true);
             insertFile(asha.id(), 20 * MB, "11 minutes", false);
             insertFile(UUID.randomUUID(), 20 * MB, "1 minute", true);
@@ -292,7 +292,7 @@ class FileUploadTests {
     /** Otherwise a user could upload and delete the whole day. */
     @Test
     void countsDeletedFilesAndUploadsOnTheirWay() throws Exception {
-        for (int i = 0; i < 24; i++) {
+        for (int i = 0; i < 9; i++) {
             insertFile(asha.id(), 20 * MB, "1 hour", true);
         }
 
@@ -306,7 +306,7 @@ class FileUploadTests {
 
     @Test
     void twoUploadsAtTheSameMomentCannotPassTheLimitTogether() throws Exception {
-        for (int i = 0; i < 24; i++) {
+        for (int i = 0; i < 9; i++) {
             insertFile(asha.id(), 20 * MB, "1 hour", true);
         }
 

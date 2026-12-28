@@ -50,7 +50,7 @@ class FileController {
     @Operation(
             summary = "Upload a file",
             description =
-                    "Send a form with one field \"file\". A file can have up to 20 MB, and one user can upload 500 MB in"
+                    "Send a form with one field \"file\". A file can have up to 20 MB, and one user can upload 200 MB in"
                             + " one day. Every type works, only a web page (HTML) must be in a ZIP file. The file is private:"
                             + " only its owner can open it.")
     @ApiErrors({
