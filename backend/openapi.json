@@ -7839,6 +7839,38 @@
                 "summary": "Open a shared item, with its own name"
             }
         },
+        "/api/v1/status": {
+            "get": {
+                "description": "For a service that watches the app. PROBLEM means that the admin should look at /admin/system.",
+                "operationId": "findStatus",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppStatusResponse"
+                                }
+                            }
+                        },
+                        "description": "Everything works"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppStatusResponse"
+                                }
+                            }
+                        },
+                        "description": "A job, an email or another work in the background fails"
+                    }
+                },
+                "summary": "See if the app works"
+            }
+        },
         "/api/v1/tags": {
             "get": {
                 "description": "All of them, from A to Z. Notes use them.",
@@ -10351,6 +10383,21 @@
                     "devices",
                     "opens",
                     "websites"
+                ]
+            },
+            "AppStatusResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "OK",
+                            "PROBLEM"
+                        ]
+                    }
+                },
+                "required": [
+                    "status"
                 ]
             },
             "BackgroundJobState": {

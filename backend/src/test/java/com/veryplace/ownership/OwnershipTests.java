@@ -72,6 +72,8 @@ class OwnershipTests {
     /** Anyone can open these without a login. Add one only on purpose. */
     private static final Set<String> PUBLIC = Set.of(
             "GET /api/v1/csrf-token",
+            // A service watches if the app works.
+            "GET /api/v1/status",
             "POST /api/v1/auth/signup",
             "POST /api/v1/auth/verify-email",
             "POST /api/v1/auth/resend-verification",

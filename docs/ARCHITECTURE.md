@@ -207,7 +207,7 @@ Every address starts with `/api/v1`. There are two kinds. The rules for new addr
 
 The exact fields, answers and errors are in the API contract, `backend/openapi.json`. Only `/auth/google/callback` is missing there, because only Google uses it.
 
-`GET /api/v1/csrf-token` also works today. It gives the browser its CSRF token.
+`GET /api/v1/csrf-token` also works today. It gives the browser its CSRF token. `GET /api/v1/status` tells a watching service if everything works. See [Background Jobs](#background-jobs).
 
 **Everything else is a thing.** These work today:
 
@@ -499,6 +499,15 @@ There are two kinds:
 - The work must look first if the thing is still due, and it must be safe to do twice.
 
 `DueWork` keeps the number of tries in the table `job_tries`.
+
+**The team hears about problems without looking.** `GET /api/v1/status` answers 200 with `OK`, or 503 with `PROBLEM`. Everybody can open it, so it never says what is wrong. It is a problem when:
+
+- a job is `FAILED` or `LATE`
+- the same thing failed 3 times, such as a reminder or deleting a file
+- an email waits for more than one hour
+- the app gave up an email in the last day
+
+UptimeRobot opens the address every 5 minutes and writes to the team (No. 95 in [DECISIONS.md](DECISIONS.md)). An email from our own app is not enough, because the emails can be the problem.
 
 **The admin sees all jobs on `/admin/system`.** `BackgroundJobs` in `common` finds them by their annotation, and saves the last run of each one in the table `job_runs`:
 

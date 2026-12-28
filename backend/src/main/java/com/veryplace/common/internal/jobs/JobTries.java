@@ -73,6 +73,16 @@ class JobTries {
                         """).query(FailedItems.class).list();
     }
 
+    /** The third try failed too, so this did not end by itself after 20 minutes. */
+    boolean somethingFailsAgainAndAgain() {
+        return jdbc.sql("""
+                        SELECT EXISTS (
+                            SELECT FROM job_tries
+                            WHERE tries >= 3 AND failed_at IS NOT NULL AND next_try_at > now() - INTERVAL '2 hours'
+                        )
+                        """).query(Boolean.class).single();
+    }
+
     void forget(String job, UUID itemId) {
         jdbc.sql("DELETE FROM job_tries WHERE job = ? AND item_id = ?")
                 .params(job, itemId)

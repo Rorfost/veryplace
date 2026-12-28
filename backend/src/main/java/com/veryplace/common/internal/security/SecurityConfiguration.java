@@ -32,7 +32,8 @@ class SecurityConfiguration {
         "/api/v1/shared-items/{code}",
         "/api/v1/shared-items/{username}/{name}",
         "/api/v1/shared-files/{downloadKey}",
-        "/api/v1/guest-sharing"
+        "/api/v1/guest-sharing",
+        "/api/v1/status"
     };
 
     /**

@@ -87,6 +87,22 @@ class DueWorkTests {
         assertThat(countRows()).isZero();
     }
 
+    /** The team hears only about a problem that does not end by itself. */
+    @Test
+    void theThirdErrorIsNewsForTheTeam() {
+        jdbc.sql("DELETE FROM job_tries").update();
+        List<UUID> ids = newIds(1);
+        List<Boolean> isNews = new ArrayList<>();
+
+        for (int i = 0; i < 3; i++) {
+            endTheWait();
+            dueWork.run(job, ids, failFor(ids));
+            isNews.add(tries.somethingFailsAgainAndAgain());
+        }
+
+        assertThat(isNews).containsExactly(false, false, true);
+    }
+
     /** Otherwise 500 files would each wait for a storage service that does not answer. */
     @Test
     void stopsWhenEverythingFails() {

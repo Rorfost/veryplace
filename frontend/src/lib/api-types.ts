@@ -1844,6 +1844,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * See if the app works
+         * @description For a service that watches the app. PROBLEM means that the admin should look at /admin/system.
+         */
+        get: operations["findStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tags": {
         parameters: {
             query?: never;
@@ -2173,6 +2193,10 @@ export interface components {
             /** Format: int64 */
             opens: number;
             websites: components["schemas"]["WebsiteOpensResponse"][];
+        };
+        AppStatusResponse: {
+            /** @enum {string} */
+            status: "OK" | "PROBLEM";
         };
         BackgroundJobState: {
             /** Format: int64 */
@@ -8708,6 +8732,36 @@ export interface operations {
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    findStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Everything works */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppStatusResponse"];
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+            /** @description A job, an email or another work in the background fails */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppStatusResponse"];
+                };
+            };
         };
     };
     showMyTags: {

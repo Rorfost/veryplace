@@ -106,8 +106,9 @@ This file lists our important choices, in short form.
 | 92 | How we see if VeryPlace works for people | Accepted |
 | 93 | The privacy policy and the terms | Accepted |
 | 94 | Journeys in a real browser with Playwright | Accepted |
+| 95 | Who tells us when something is wrong | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 94 were made on 2026-12-28.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 95 were made on 2026-12-28.
 
 ## Accepted
 
@@ -1024,7 +1025,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
     - **A safe connection:** The backend can check with a certificate that it talks to our database.
     - **Less traffic for files:** Render allows only 5 GB in one month and stops the server when it is used up. Uploads and downloads both count. So the limit for the whole app is now 4,000 MB in 30 days (No. 64).
 - **What we do when we put it online (Planned):**
-    - **The server stays awake:** Render stops a free server after 15 minutes without visitors, and then no reminder is sent (No. 83). A free service opens `/actuator/health` every few minutes. One server can run the whole month with the 750 free hours, but not two.
+    - **The server stays awake:** Render stops a free server after 15 minutes without visitors, and then no reminder is sent (No. 83). A free service opens our website every 5 minutes (No. 95). One server can run the whole month with the 750 free hours, but not two.
     - **Uploads:** Vercel waits at most 2 minutes for an answer. We must test a file with 20 MB on the real site.
     - **Database:** It must be PostgreSQL 18, because we use its `uuidv7()`.
     - **The same region:** Singapore for the backend and the website. The database is as close as the free plan allows. Render cannot change the region later.
@@ -1064,6 +1065,15 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Only the important journeys:** They are slow, and they break easily when a text changes. The rules of each feature stay in the backend and frontend tests.
 - **How:** Each journey makes its own users and reads its emails in the test inbox. So all journeys can run at the same time, on every running app.
 - **Other options:** Cypress (it cannot work well with two users in one test). Only trying by hand (we would forget it).
+- **Date:** 2026-12-28
+
+### 95. Who tells us when something is wrong
+
+- **What:** UptimeRobot (free) opens `/api/v1/status` through the website every 5 minutes. It writes an email when the answer is not `OK`.
+- **Why:** One address checks the website, the backend, the database and the work in the background. It also keeps the free server awake (No. 91).
+- **No Sentry and no log service for now:** Both would get data about our users, and we would have to name them in the privacy policy. Render keeps the logs for 7 days, and the admin area shows failed jobs and emails. When we cannot find a problem with this, we look again.
+- **What it cannot see:** An error that only one browser shows. The user can tell us with "Send feedback".
+- **Other options:** An email from our own app (it does not come when the app or the emails are the problem). GitHub Actions as a clock (it often starts late).
 - **Date:** 2026-12-28
 
 ## Add a New Decision
