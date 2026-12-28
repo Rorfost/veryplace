@@ -202,6 +202,8 @@ class ReportEmailTests {
         await().untilAsserted(() -> assertThat(numberOf("answered_at IS NULL")).isZero());
         assertThat(countEmails(DECIDED)).isEqualTo(1);
         assertThat(waitForEmail(other, DECIDED)).isNotNull();
+        // We asked for the addresses only for this answer.
+        assertThat(numberOf("reporter_email IS NOT NULL")).isZero();
     }
 
     @Test

@@ -812,7 +812,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **A report never stops a link by itself:** Otherwise a few people could stop every link that they do not like. The admin looks at it and decides.
 - **We save proof:** A short link can go to another website tomorrow. So we save where it goes at the moment of the report.
 - **We do not save who sent it:** No network address and no account, so nobody has to be afraid to report something. The owner never learns who it was.
-- **The email is optional:** It is only for our answers (No. 74). We do not check if it belongs to this person.
+- **The email is optional:** It is only for our answers (No. 74), so we delete it after the last one. We do not check if it belongs to this person.
 - **The key of a secret stays with the person:** It comes after `#` in the link, and we take that part away. So the admin can block a secret after a report, but never read it.
 - **When we already blocked the item**, we say so and save nothing. One more report would only be more work.
 - **Limits:** One network can send 20 reports in one hour and 50 in one day, the same numbers as for sharing without an account. Many people can share one network, for example in a college.

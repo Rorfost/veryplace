@@ -546,6 +546,35 @@ Notes, tasks, files and bookmarks have a trash (No. 59 in [DECISIONS.md](DECISIO
 - **What stays:** reports with their decisions and the history of the admin for one year, banned usernames, checksums of blocked files, the size of new uploads for one day, and the size of the traffic for 30 days. They have only the ID of the account.
 - **`AccountRemovalTests` finds every table with `account_id` by itself.** It fails when a new table has no data in `FullAccount`, or when data stays behind.
 
+### What We Keep, and How Long
+
+The privacy policy on `/privacy` tells our users the same. When you change a time here, change it there too.
+
+| Data | How long |
+|---|---|
+| Account, settings, usernames, profile photo, the last active day | as long as the account, and 30 days after the user deletes it |
+| A sign-up that nobody confirmed | 7 days |
+| Notes, tasks, bookmarks, files, links and texts | until the user deletes them. Notes, tasks, bookmarks and files stay 30 days in the trash |
+| A secret | its text until it was opened or its time is over. Its label and its rules 30 days longer |
+| Things shared without an account | 30 days after they end |
+| An old email address after a change | 7 days, so the owner can undo it |
+| Login of a device | one day without a visit, or 30 days with "keep me logged in" |
+| Security history, with time, browser and system | 90 days |
+| Which reminders we sent, without the words | 90 days |
+| How often a link was opened, for each 15 minutes, with website and kind of device | one year |
+| Messages to us | one year, a picture 90 days |
+| Reports and our decisions | one year. The email of the person who reported only until our answer |
+| History of the admin | one year |
+| Limits, saved as a hash of the network address or the account | until the limit is full again, at most about one day |
+| Size of new uploads, and of the traffic | one day, and 30 days |
+| An event that failed again and again, only its kind | 30 days |
+| Checksums of blocked files, banned usernames, totals of each day | for ever, without a person |
+| Sent emails in our Gmail account | about 5 weeks. See [Send Real Emails with Gmail](SETUP.md#send-real-emails-with-gmail) |
+
+- **A blocked account stays** until the owner asks us to delete it. Otherwise a block would end by itself.
+- **The logs have only IDs**, never an email, a name or words of a user.
+- **Not in the download of all data:** our technical traces, such as limits, traffic and sent reminders. The user can ask us for them.
+
 ### Search
 
 One search finds everything that a user has (No. 87 in [DECISIONS.md](DECISIONS.md)):

@@ -100,6 +100,25 @@ Use a separate Gmail account for the app, with 2-step verification. Gmail keeps 
 
 Never commit these values. Anyone who has them can send emails from that account. If they leak, remove the access in the Google account and create new ones.
 
+**Delete old sent emails.** Our emails have private things in them, such as the name of a task, and our privacy policy says that they do not stay. The app may only send, so a small script in the Gmail account does it:
+
+1. Open [Google Apps Script](https://script.google.com/) with the app's Gmail account and create a project.
+2. Put this in, and save it:
+
+    ```js
+    function deleteOldEmails() {
+        GmailApp.search("in:sent older_than:7d", 0, 100)
+            // Somebody answered this one, so a person should read it first.
+            .filter((thread) => !thread.isInInbox())
+            .forEach((thread) => thread.moveToTrash());
+    }
+    ```
+
+3. Click "Run" one time and allow the access.
+4. Under "Triggers", add one for `deleteOldEmails`, "Time-driven", every hour.
+
+Gmail empties its trash after 30 days, so an email is gone after about 5 weeks.
+
 ### When We Have Our Own Domain
 
 Then we can send from an address such as `hello@our-domain` with an email service. Before that, we need:

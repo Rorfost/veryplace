@@ -53,14 +53,14 @@ public interface ReportRepository extends JpaRepository<ReportEntity, UUID> {
     List<UUID> findUnanswered(Limit limit);
 
     /**
-     * All reports of one person about the same item get one answer.
+     * All reports of one person about the same item get one answer. After it, we do not need the address any more.
      *
      * @param decidedAt a report that arrived later needs a new decision
      */
     @Modifying
     @Transactional
     @Query("""
-            UPDATE ReportEntity r SET r.answeredAt = :now
+            UPDATE ReportEntity r SET r.answeredAt = :now, r.reporterEmail = NULL
             WHERE r.caseId = :caseId AND lower(r.reporterEmail) = lower(:email) AND r.createdAt <= :decidedAt
                 AND r.answeredAt IS NULL
             """)
