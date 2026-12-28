@@ -73,7 +73,7 @@ If a name is taken, use `getveryplace.vercel.app` or `veryplace-api.onrender.com
 7. "Download my data" gives a ZIP file with a file from ImageKit in it.
 8. You can open `/admin`, and "System" shows no failed job.
 9. `/privacy` and `/terms` show the right name, country and email.
-10. `GUEST_SHARING_ENABLED` is `false`, as long as no service checks the links (No. 58 in [DECISIONS.md](DECISIONS.md)).
+10. A visitor without an account can share a link on the home page. Opened on another device, it first shows where it goes.
 
 ### The Secret Between Website and Backend
 
@@ -220,11 +220,6 @@ Look at the page for the state of each service first: [Vercel](https://www.verce
 
 People can report a shared item. You get an email, and `/admin/reports` shows the case. "Turn off" stops the link at once. You can also block the account.
 
-### A Key Is Not Secret Any More
-
-Make a new one at once. It does not matter if you are not sure.
-
-| Key | What to do | What users notice |
 Do many bad links come from people without an account? Set `GUEST_SHARING_ENABLED=false` at Render. Then nobody can share something new without an account, and the old links stay as they are.
 
 ### Somebody Writes a Complaint
@@ -233,6 +228,11 @@ Do many bad links come from people without an account? Set `GUEST_SHARING_ENABLE
 
 Gmail can send the first answer by itself: "Settings" → "General" → "Vacation responder". Write that you got the message and will solve it within 7 days. Gmail sends it to the same person only once every 4 days, so still look into the inbox every day.
 
+### A Key Is Not Secret Any More
+
+Make a new one at once. It does not matter if you are not sure.
+
+| Key | What to do | What users notice |
 |---|---|---|
 | Password of the database | Change it at Aiven, at Render, and in the backup repo | Some minutes without the site |
 | `FRONTEND_SECRET` | New value at Render and at Vercel | Some minutes without the site |

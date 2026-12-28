@@ -69,7 +69,7 @@ This file lists our important choices, in short form.
 | 55 | QR codes in our own look | Accepted |
 | 56 | Our own small chart | Accepted |
 | 57 | Check links with Google Web Risk | Accepted. Off until we have a key |
-| 58 | Share without an account | Accepted. Off on the real site until it is safe |
+| 58 | Share without an account | Accepted |
 | 59 | How the trash works | Accepted |
 | 60 | One module for all stored files | Accepted |
 | 61 | What people can upload | Accepted |
@@ -536,7 +536,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** An account can share 20 things in its first 24 hours, because people who send spam often use new accounts. After that, it is 100 in one hour and 500 in one day. Links, texts, secrets and files count together. We chose these numbers ourselves, and they are easy to change.
 - **What counts:** For new accounts, only what is really saved, so a typing mistake costs nothing. For the other two limits, every try counts, because they also protect the server.
 - **How:** `SharingService` has `block`, `unblock` and `checkLimits`. For a new account, the requests of one user wait for each other, so many requests at the same moment cannot pass the limit.
-- **Limits of this decision:** We block something only after somebody finds it. People can report a link (No. 73), and the admin decides about it (No. 74). The check against a list of bad websites (No. 57) has no key yet. It must have one before public sharing opens.
+- **Limits of this decision:** We block something only after somebody finds it. People can report a link (No. 73), and the admin decides about it (No. 74). The check against a list of bad websites (No. 57) has no key yet. The first real site starts without it (see No. 57 and No. 58).
 - **Other options:** Delete a bad item (nobody could undo a mistake, and the proof would be gone). Block the whole account at once (one mistake would stop all links of a good user). A limit for each kind (one user could share four times as much).
 
 ### 50. How a shared link opens
@@ -626,7 +626,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 - **What:** Before we save a short link, we ask Google Web Risk if the website is known for phishing, malware or unwanted software. When a link opens, we ask again if the last answer is older than one day. We refuse a dangerous new link, and stop a link that became dangerous.
 - **Why:** People use short links to hide bad websites. Google already knows many of them. Without this check, we would find one only after somebody was hurt and told us.
-- **It is off until we have a key:** Google asks for a card, also for the free part. Without a key, nothing goes to Google and everything else works. We must have the key before strangers can use the site.
+- **It is off until we have a key:** Google asks for a card, also for the free part. Without a key, nothing goes to Google and everything else works. **Changed on 2026-12-28:** The first real site starts without the key, because it has only a few users. We get the key when more people come, or after the first dangerous link.
 - **What Google gets:** Only the address of the website, without the parts after `?` and `#`, because they can hold private codes. Google does not learn who made or opened the link. The privacy policy must say this.
 - **When Google does not answer:** The link works. We wait at most about one second, and ask again at a later open. A problem at Google must not stop all links of VeryPlace.
 - **It can end by itself:** Google often warns about a good website that someone attacked, until it is clean again. So a stopped link works again when Google does not warn any more. This is only for blocks of this check. A block that a person made always stays (No. 49).
@@ -645,7 +645,8 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **After the end:** The name stays taken for 30 more days. Otherwise a stranger could take it at once, and send the people who still have the old link to another website. When a guest deletes an item, the name is free at once, because this is how a typing mistake is fixed.
 - **A page before the website:** A link of a guest first says "This link goes to example.com", and opens after a click. Nobody knows who made it, so the visitor must be able to decide. After the item moves into an account, it opens at once.
 - **Against spam:** One network can share 20 things in one hour and 50 in one day. Texts have at most 10,000 characters. Websites are checked like all others (No. 57), and an admin can block everything.
-- **It can be turned off:** With one setting (`GUEST_SHARING_ENABLED`), nobody can share something new without an account. On the real site, it stays off until the check of websites has its key (No. 49).
+- **It can be turned off:** With one setting (`GUEST_SHARING_ENABLED`), nobody can share something new without an account.
+- **Changed on 2026-12-28:** It is on at the real site from the start, also without the check of websites (No. 57). People should be able to try VeryPlace at once, and there are only a few users at the beginning. Three things still protect visitors: the page before the website, the limits for each network, and the reports. When somebody misuses it, we turn it off with the setting.
 - **Limits:** Whoever clears the data of the browser, or uses another one, cannot delete or keep the items any more. They end by themselves. Someone could take many names, but only 50 in one day and for 60 days. Someone can later choose a username that is already the name of a guest. Then `/s/raj` is not a link of `raj`.
 - **Other options:** One key for the whole browser (simpler, but we could see everything that one guest shared together). A test against bots (it needs a script of another company on our pages. We can add it if spam comes). An account for everything (safer, but people cannot try it first).
 
@@ -1058,10 +1059,10 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **We are honest about notes:** Only secrets are locked in the browser. The policy says that somebody with access to the database could technically read a note.
 - **Who runs VeryPlace:** The name, the country and the email are settings of the website (`OPERATOR_NAME`, `OPERATOR_COUNTRY` and `CONTACT_EMAIL`), because this repo is public and other people can run the code too. Vercel does not build the real site without them.
 - **One text, one place:** The times in the policy are the same as in [What We Keep, and How Long](ARCHITECTURE.md#what-we-keep-and-how-long). Whoever changes what we save also changes the policy.
+- **Complaints:** The terms name the person who takes care of complaints. They promise an answer within 24 hours and a solution within 7 days, because the law of India asks for this.
 - **Not checked by a lawyer:** A person who knows the law should read both texts before many people use VeryPlace.
 - **Other options:** A text from a generator (long, hard to read, and it says things that are not true for us). A box to tick at the sign-up (one more step, and the sentence next to the button says the same).
 - **Date:** 2026-12-28
-- **Complaints:** The terms name the person who takes care of complaints. They promise an answer within 24 hours and a solution within 7 days, because the law of India asks for this.
 
 ### 94. Journeys in a real browser with Playwright
 
@@ -1103,8 +1104,6 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Other options:** Lighthouse in GitHub Actions (its points change from run to run, so the check would fail without a reason).
 - **Date:** 2026-12-28
 
-## Add a New Decision
-
 ### 98. Two addresses that show where a problem is
 
 - **What:** `/api/v1/health` shows how our server is doing. `/api/v1/health/services` really asks the database and the file storage, and shows which one is down.
@@ -1113,6 +1112,8 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Not too many questions:** The answer of the services is kept for 30 seconds. So nobody can use the address to make the database or ImageKit slow.
 - **Other options:** Only in the admin area (away together with the database). The health page of Spring with all details (it shows more than strangers should see).
 - **Date:** 2026-12-28
+
+## Add a New Decision
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
