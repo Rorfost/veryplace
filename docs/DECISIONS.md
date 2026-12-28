@@ -201,7 +201,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 ### 13. pnpm with a fixed version
 
-- **What:** The frontend uses pnpm, and `package.json` sets the exact version.
+- **What:** The frontend uses pnpm, and `frontend/package.json` sets the exact version. The `package.json` in the repo root has the same line, only because Vercel looks for it there. After an update of pnpm, change both.
 - **Why:** Everyone installs the same packages. pnpm also blocks packages less than one day old, which helps against hacked releases.
 - **How:** Run `corepack enable pnpm` once. Keep the protection on.
 
