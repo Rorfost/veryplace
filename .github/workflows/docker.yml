@@ -1,0 +1,56 @@
+name: Docker
+
+on:
+    push:
+        branches: ["**"]
+        paths:
+            - "docker-compose.yml"
+            - "backend/.env.example"
+            - "**/Dockerfile"
+            - "**/.dockerignore"
+            - "backend/pom.xml"
+            - "backend/src/main/**"
+            - "frontend/package.json"
+            - "frontend/next.config.ts"
+            - "frontend/playwright.config.ts"
+            - "frontend/e2e/**"
+            - "frontend/src/**"
+            - ".github/workflows/docker.yml"
+
+permissions:
+    contents: read
+
+# A newer push cancels the older run on the same branch.
+concurrency:
+    group: docker-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    start:
+        name: Build and start the whole app
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v7
+            - run: cp backend/.env.example backend/.env
+            - run: docker compose --env-file backend/.env --profile app up -d --build --wait
+            - name: Reach the backend through the frontend
+              run: curl --fail --silent --show-error http://localhost:3000/api/v1/csrf-token
+            # Reads the pnpm version from package.json.
+            - uses: pnpm/action-setup@v6
+              with:
+                  package_json_file: frontend/package.json
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: pnpm
+                  cache-dependency-path: frontend/pnpm-lock.yaml
+            - run: pnpm install --frozen-lockfile
+              working-directory: frontend
+            # Chrome is already installed on this computer of GitHub.
+            - name: Walk through the app in a real browser
+              run: pnpm e2e
+              working-directory: frontend
+            - name: Show logs if it fails
+              if: failure()
+              run: docker compose --env-file backend/.env --profile app logs

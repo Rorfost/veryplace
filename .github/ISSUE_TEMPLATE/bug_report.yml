@@ -1,0 +1,57 @@
+name: Bug report
+description: Something does not work as it should
+title: "[Bug]: "
+labels: ["bug"]
+body:
+    - type: markdown
+      attributes:
+          value: |
+              Thank you for helping us. **Is it a security problem?** Do not write it here. Follow the [security policy](https://github.com/Rorfost/veryplace/security/policy).
+              Please remove passwords, private links and personal details from your text and screenshots.
+    - type: textarea
+      id: what-happened
+      attributes:
+          label: What happened?
+          description: Also tell us what you expected to happen.
+      validations:
+          required: true
+    - type: textarea
+      id: steps
+      attributes:
+          label: Steps to see the problem
+          placeholder: |
+              1. Open ...
+              2. Click ...
+              3. See ...
+      validations:
+          required: true
+    - type: dropdown
+      id: area
+      attributes:
+          label: Which part has the problem?
+          options:
+              - Accounts and login
+              - Sharing and files
+              - Notes, tasks or bookmarks
+              - Dashboard or search
+              - Setup or Docker
+              - Documents
+              - Other or not sure
+      validations:
+          required: true
+    - type: input
+      id: device
+      attributes:
+          label: Browser and device
+          placeholder: Chrome on Windows 11
+    - type: textarea
+      id: extra
+      attributes:
+          label: Screenshots or logs
+    - type: checkboxes
+      id: checks
+      attributes:
+          label: Before you send
+          options:
+              - label: I searched the existing issues and did not find this one.
+                required: true

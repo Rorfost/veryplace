@@ -1,0 +1,221 @@
+/* VeryPlace brand tokens. See README.md for usage. */
+
+/* The brand. These are the same in both themes. */
+:root {
+    --vp-navy: #1a2360;
+    --vp-ink: #141b41;
+    --vp-ultramarine: #3048dc;
+    --vp-periwinkle: #6f83ff;
+    --vp-ice: #8fdcf5;
+    --vp-paper: #f4f6ff;
+
+    --vp-font-display: "Familjen Grotesk", system-ui, sans-serif;
+    --vp-font-body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+
+    /* Ice marks one thing, such as the words that a search found. Text on it is always dark. */
+    --vp-mark: var(--vp-ice);
+    --vp-on-mark: var(--vp-ink);
+
+    /* The shade of one leaf on the leaf behind it */
+    --vp-leaf-shade: rgb(11 16 48 / 0.24);
+
+    /* The corner of a sheet that is turned over */
+    --vp-leaf-fold: #aab6ff;
+}
+
+:root,
+.light {
+    color-scheme: light;
+
+    /* Backgrounds, from the page up to things that float above it */
+    --vp-bg: #f5f7fd;
+    --vp-surface: #ffffff;
+    --vp-surface-muted: #e8ecfa;
+    --vp-surface-muted-hover: #d9e0f6;
+    --vp-overlay: #ffffff;
+    --vp-scrim: rgb(16 22 58 / 0.5);
+
+    /* Text */
+    --vp-text: var(--vp-ink);
+    --vp-text-muted: #525b80;
+    --vp-link: #2a3fc9;
+
+    /* Lines. "field" is strong enough to show where an input is. */
+    --vp-line: #d5dcf1;
+    --vp-field: #7781a8;
+    --vp-field-hover: #525b80;
+    --vp-focus: var(--vp-ultramarine);
+
+    /* Main button */
+    --vp-primary: var(--vp-ultramarine);
+    --vp-primary-hover: #2437b4;
+    --vp-on-primary: #ffffff;
+
+    /* A quiet blue: something that is chosen, and the place behind an icon */
+    --vp-soft: #dbe2ff;
+    --vp-on-soft: #2334a3;
+
+    /* Button for actions that delete or cannot be undone */
+    --vp-danger: #bd2440;
+    --vp-danger-hover: #991a32;
+    --vp-on-danger: #ffffff;
+
+    /* Messages. The "soft" color goes behind the message. */
+    --vp-error: #b3203b;
+    --vp-error-soft: #fde9ed;
+    --vp-success: #0f6a55;
+    --vp-success-soft: #dcf3ed;
+    --vp-warning: #7c4c00;
+    --vp-warning-soft: #fbefd9;
+    --vp-info: #1c5a8f;
+    --vp-info-soft: #e0f0fb;
+
+    --vp-shadow:
+        0 2px 6px rgb(20 27 65 / 0.06), 0 24px 56px -20px rgb(20 27 65 / 0.35);
+
+    /* The four leaves of the logo, from the back to the front, and what is drawn on them */
+    --vp-leaf-1: var(--vp-ink);
+    --vp-on-leaf-1: var(--vp-paper);
+    --vp-leaf-2: var(--vp-periwinkle);
+    --vp-on-leaf-2: var(--vp-ink);
+    --vp-leaf-3: var(--vp-ice);
+    --vp-on-leaf-3: var(--vp-ink);
+    --vp-leaf-4: var(--vp-ultramarine);
+    --vp-on-leaf-4: #ffffff;
+
+    /* The lines of text on the sheet at the front */
+    --vp-leaf-lines: #e3e8ff;
+
+    /* The top of the home page. It is light in the light theme, and navy in the dark one. */
+    --vp-sky: #d9e2ff;
+
+    /* The large navy areas: the menu of the app, next to a login, the end of the home page */
+    --vp-brand: var(--vp-navy);
+}
+
+.dark {
+    color-scheme: dark;
+
+    --vp-bg: #0d0f14;
+    --vp-surface: #15181f;
+    --vp-surface-muted: #1e222b;
+    --vp-surface-muted-hover: #2a2f3a;
+    --vp-overlay: #1a1d25;
+    --vp-scrim: rgb(0 0 0 / 0.7);
+
+    --vp-text: #eceef4;
+    --vp-text-muted: #a6acbb;
+    --vp-link: #a9b6ff;
+
+    --vp-line: #272b36;
+    --vp-field: #747c8f;
+    --vp-field-hover: #a6acbb;
+    --vp-focus: var(--vp-ice);
+
+    --vp-primary: #5468f0;
+    --vp-primary-hover: #475be4;
+    --vp-on-primary: #ffffff;
+
+    --vp-soft: #262c44;
+    --vp-on-soft: #d3dbff;
+
+    --vp-danger: #d0405b;
+    --vp-danger-hover: #b32d46;
+    --vp-on-danger: #ffffff;
+
+    --vp-error: #ff9dae;
+    --vp-error-soft: #35181f;
+    --vp-success: #7cdcc2;
+    --vp-success-soft: #12302a;
+    --vp-warning: #f2c374;
+    --vp-warning-soft: #302612;
+    --vp-info: #93cdf5;
+    --vp-info-soft: #142c3f;
+
+    --vp-shadow:
+        0 2px 6px rgb(0 0 0 / 0.3), 0 28px 64px -20px rgb(0 0 0 / 0.75);
+
+    --vp-leaf-1: #8496ff;
+    --vp-on-leaf-1: var(--vp-ink);
+    --vp-leaf-2: #4358e8;
+    --vp-on-leaf-2: #ffffff;
+    --vp-leaf-4: var(--vp-paper);
+    --vp-on-leaf-4: var(--vp-ink);
+    --vp-leaf-lines: #5468f0;
+
+    /* Only a little lighter than the page. Blue is for actions here, never for an area. */
+    --vp-sky: #12151c;
+    --vp-brand: #12151c;
+}
+
+/*
+ * Everything on a large navy area. The names stay the same, so every button, input and link works
+ * there without a change. Its main button is as light as the leaf at the front of the logo.
+ */
+[data-field="brand"] {
+    color-scheme: dark;
+
+    --vp-bg: var(--vp-brand);
+    --vp-surface: #121a4c;
+    --vp-surface-muted: #28337e;
+    --vp-surface-muted-hover: #344094;
+    --vp-overlay: #121a4c;
+
+    --vp-text: var(--vp-paper);
+    --vp-text-muted: #c1caf3;
+    --vp-link: var(--vp-paper);
+
+    --vp-line: #36428f;
+    --vp-field: #8794da;
+    --vp-field-hover: #c1caf3;
+    --vp-focus: var(--vp-ice);
+
+    --vp-primary: var(--vp-paper);
+    --vp-primary-hover: #d6deff;
+    --vp-on-primary: var(--vp-ink);
+
+    --vp-soft: #344094;
+    --vp-on-soft: var(--vp-paper);
+
+    --vp-danger: #ffc4cd;
+    --vp-danger-hover: #ffd8de;
+    --vp-on-danger: var(--vp-ink);
+
+    --vp-error: #ffc4cd;
+    --vp-error-soft: #121a4c;
+    --vp-success: #9ce9d4;
+    --vp-success-soft: #121a4c;
+    --vp-warning: #f8d595;
+    --vp-warning-soft: #121a4c;
+    --vp-info: #b5defa;
+    --vp-info-soft: #121a4c;
+
+    --vp-leaf-1: #8496ff;
+    --vp-on-leaf-1: var(--vp-ink);
+    --vp-leaf-2: #4358e8;
+    --vp-on-leaf-2: #ffffff;
+    --vp-leaf-4: var(--vp-paper);
+    --vp-on-leaf-4: var(--vp-ink);
+    --vp-leaf-lines: #5468f0;
+}
+
+/* Not for a picture of the light theme on a dark page, such as in the settings. */
+.dark [data-field="brand"]:not(.dark .light *) {
+    --vp-surface: #1a1d25;
+    --vp-surface-muted: #222630;
+    --vp-surface-muted-hover: #2e333f;
+    --vp-overlay: #1a1d25;
+
+    --vp-text-muted: #a6acbb;
+
+    --vp-line: #272b36;
+    --vp-field: #7c8497;
+    --vp-field-hover: #a6acbb;
+
+    --vp-soft: #2b314a;
+
+    --vp-error-soft: #1a1d25;
+    --vp-success-soft: #1a1d25;
+    --vp-warning-soft: #1a1d25;
+    --vp-info-soft: #1a1d25;
+}

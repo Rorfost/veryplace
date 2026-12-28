@@ -1,0 +1,128 @@
+/*
+ * Movement that Tailwind classes cannot describe: parts that come in while the user scrolls, and
+ * changes from one page or theme to the next. Nothing here runs for users who want less motion.
+ */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    /* ---- Parts that come in while the user scrolls. "Reveal" sets data-reveal. ---- */
+
+    [data-reveal="waiting"] {
+        .reveal-fade {
+            opacity: 0;
+            translate: 0 1.25rem;
+        }
+
+        .reveal-tab {
+            translate: -100% 0;
+        }
+
+        .fan-leaf {
+            transform: rotate(0deg)
+                translateZ(calc(var(--leaf) * 0.2 * var(--layer)));
+        }
+    }
+
+    [data-reveal="shown"] {
+        .reveal-fade {
+            transition:
+                opacity 0.6s var(--ease-settle),
+                translate 0.6s var(--ease-settle);
+            transition-delay: var(--reveal-delay, 0s);
+        }
+
+        .reveal-tab {
+            transition: translate 0.7s var(--ease-settle);
+            transition-delay: var(--reveal-delay, 0s);
+        }
+    }
+
+    /* ---- From one page to the next ---- */
+
+    /* The navy area slides to its new side, above the form. */
+    ::view-transition-group(.auth-side),
+    ::view-transition-group(.auth-form) {
+        animation-duration: 0.7s;
+        animation-timing-function: var(--ease-sweep);
+    }
+
+    ::view-transition-group(.auth-side) {
+        z-index: 2;
+    }
+
+    ::view-transition-old(.auth-side) {
+        animation: none;
+        mix-blend-mode: normal;
+    }
+
+    ::view-transition-new(.auth-side) {
+        animation: appear 0.45s 0.25s both;
+        mix-blend-mode: normal;
+    }
+
+    ::view-transition-old(.auth-form) {
+        animation: disappear 0.14s both;
+    }
+
+    ::view-transition-new(.auth-form) {
+        animation: appear 0.4s 0.34s var(--ease-settle) both;
+    }
+
+    ::view-transition-old(.page) {
+        animation: disappear 0.18s both;
+    }
+
+    ::view-transition-new(.page) {
+        animation: appear 0.4s 0.1s var(--ease-settle) both;
+    }
+
+    /* ---- From one theme to the other ---- */
+
+    [data-theme-wipe]::view-transition-old(root) {
+        animation: none;
+    }
+
+    [data-theme-wipe]::view-transition-new(root) {
+        animation: sweep-down 0.6s var(--ease-sweep);
+        mix-blend-mode: normal;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
+@keyframes sweep-down {
+    from {
+        clip-path: inset(0 0 100% 0);
+    }
+
+    to {
+        clip-path: inset(0);
+    }
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
+}
+
+@keyframes disappear {
+    to {
+        opacity: 0;
+    }
+}
+
+/* The colors change at once with the theme. */
+[data-theme-changing] * {
+    transition: none !important;
+}

@@ -1,0 +1,105 @@
+import Link from "next/link";
+import { cn } from "cn";
+import { Logo } from "@/components/logo";
+import { chapters } from "./chapters";
+import { pageWidth } from "./page-width";
+
+const SOURCE_CODE = "https://github.com/Rorfost/veryplace";
+
+const linkClasses =
+    "flex min-h-9 items-center rounded-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11";
+
+export function HomeFooter({
+    isGuestSharingOn,
+}: {
+    isGuestSharingOn: boolean;
+}) {
+    return (
+        <footer data-field="brand">
+            <div className={cn(pageWidth, "pb-10")}>
+                <div className="flex flex-wrap gap-x-16 gap-y-10 border-t pt-10 sm:gap-x-24">
+                    <div className="mr-auto max-sm:w-full">
+                        <Logo className="h-9 w-auto" />
+                        <p className="mt-4 text-muted-foreground">
+                            The very place for everything.
+                        </p>
+                    </div>
+
+                    <FooterLinks title="Product">
+                        {chapters.map(({ id, label }) => (
+                            <li key={id}>
+                                <a href={`#${id}`} className={linkClasses}>
+                                    {label}
+                                </a>
+                            </li>
+                        ))}
+
+                        {isGuestSharingOn && (
+                            <li>
+                                <Link href="/share" className={linkClasses}>
+                                    Share without an account
+                                </Link>
+                            </li>
+                        )}
+                    </FooterLinks>
+
+                    <FooterLinks title="Account">
+                        <li>
+                            <Link href="/login" className={linkClasses}>
+                                Log in
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href="/signup" className={linkClasses}>
+                                Get started
+                            </Link>
+                        </li>
+                    </FooterLinks>
+
+                    <FooterLinks title="Project">
+                        <li>
+                            <a href={SOURCE_CODE} className={linkClasses}>
+                                Source code
+                            </a>
+                        </li>
+                        <li>
+                            <Link href="/report" className={linkClasses}>
+                                Report a link
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href="/privacy" className={linkClasses}>
+                                Privacy policy
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href="/terms" className={linkClasses}>
+                                Terms
+                            </Link>
+                        </li>
+                    </FooterLinks>
+                </div>
+
+                <div className="mt-14 flex flex-wrap justify-between gap-x-8 gap-y-2 text-sm text-muted-foreground">
+                    <p>© 2026 VeryPlace</p>
+                    <p>Open source, under the AGPL-3.0 license</p>
+                </div>
+            </div>
+        </footer>
+    );
+}
+
+function FooterLinks({
+    title,
+    children,
+}: {
+    title: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <nav aria-label={title}>
+            <p className="mb-2 font-semibold">{title}</p>
+            <ul>{children}</ul>
+        </nav>
+    );
+}

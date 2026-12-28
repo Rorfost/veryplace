@@ -1,0 +1,96 @@
+package com.veryplace.files.internal.persistence;
+
+import com.veryplace.storage.FileKey;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import org.hibernate.annotations.SQLRestriction;
+import org.hibernate.annotations.UuidGenerator;
+
+/**
+ * A file of a user. Its content is in the storage, under {@link #getStorageKey}.
+ *
+ * <p>Searches find only complete files that are not in the trash, so nobody can forget this condition. To reach the
+ * others, write the SQL yourself, with {@code nativeQuery = true}.
+ */
+@Entity
+@Table(name = "files")
+@SQLRestriction("uploaded_at IS NOT NULL AND deleted_at IS NULL")
+@Getter
+// Only for Hibernate.
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class FileEntity {
+
+    @Id
+    @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
+    private UUID id;
+
+    @Column(nullable = false)
+    private UUID accountId;
+
+    @Column(nullable = false)
+    private String storageKey;
+
+    @Column(nullable = false)
+    private String name;
+
+    /** What the browser said. Never trust it. */
+    @Column(nullable = false)
+    private String contentType;
+
+    private long sizeBytes;
+
+    @Column(nullable = false)
+    private byte[] sha256;
+
+    @Column(nullable = false)
+    private Instant createdAt;
+
+    /** Empty while the content is on its way to the storage. */
+    private Instant uploadedAt;
+
+    /** Empty when the file is not in the trash. */
+    private Instant deletedAt;
+
+    /** The link to this file. Empty when the file is private. It stays while the file is in the trash. */
+    private UUID sharedItemId;
+
+    public FileEntity(
+            UUID accountId, FileKey storageKey, String name, String contentType, long sizeBytes, byte[] sha256) {
+
+        this.accountId = accountId;
+        this.storageKey = storageKey.value();
+        this.name = name;
+        this.contentType = contentType;
+        this.sizeBytes = sizeBytes;
+        this.sha256 = sha256;
+        this.createdAt = Instant.now();
+    }
+
+    public FileKey getStorageKey() {
+        return new FileKey(storageKey);
+    }
+
+    public void rename(String newName) {
+        name = newName;
+    }
+
+    public void share(UUID itemId) {
+        sharedItemId = itemId;
+    }
+
+    public void stopSharing() {
+        sharedItemId = null;
+    }
+
+    /** From now on, no search finds the file, so its link stops too. Its content stays in the storage. */
+    public void moveToTrash() {
+        deletedAt = Instant.now();
+    }
+}

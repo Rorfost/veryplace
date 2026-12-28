@@ -1,0 +1,101 @@
+# Docker does not find the settings by itself, so every command needs "--env-file backend/.env".
+# The "make" commands add it for you.
+#
+# Starts PostgreSQL and Mailpit: docker compose --env-file backend/.env up -d
+# Starts the whole application:  docker compose --env-file backend/.env --profile app up -d --build
+name: veryplace
+
+services:
+    postgres:
+        image: postgres:18-alpine
+        environment:
+            POSTGRES_DB: ${POSTGRES_DB:-veryplace}
+            POSTGRES_USER: ${POSTGRES_USER:-veryplace}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy backend/.env.example to backend/.env and add --env-file backend/.env}
+            # Lets "psql" connect without extra options.
+            PGUSER: ${POSTGRES_USER:-veryplace}
+            PGDATABASE: ${POSTGRES_DB:-veryplace}
+        ports:
+            # Reachable from this computer only, not from the network.
+            - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+        volumes:
+            - postgres-data:/var/lib/postgresql
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+            interval: 5s
+            timeout: 3s
+            retries: 10
+
+    # A test inbox. It catches every email from the backend, so no real email is sent.
+    mailpit:
+        image: axllent/mailpit:v1.35.1
+        ports:
+            - "127.0.0.1:${MAIL_PORT:-1025}:1025"
+            # Read the emails here: http://localhost:8025
+            - "127.0.0.1:${MAIL_WEB_PORT:-8025}:8025"
+
+    backend:
+        profiles: ["app"]
+        build: ./backend
+        environment:
+            POSTGRES_HOST: postgres
+            POSTGRES_PORT: 5432
+            POSTGRES_DB: ${POSTGRES_DB:-veryplace}
+            POSTGRES_USER: ${POSTGRES_USER:-veryplace}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy backend/.env.example to backend/.env and add --env-file backend/.env}
+            MAIL_HOST: mailpit
+            MAIL_PORT: 1025
+            FRONTEND_ADDRESS: ${FRONTEND_ADDRESS:-http://localhost:3000}
+            FORWARD_HEADERS_STRATEGY: ${FORWARD_HEADERS_STRATEGY:-none}
+            GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+            GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+            WEB_RISK_API_KEY: ${WEB_RISK_API_KEY:-}
+            IMAGEKIT_PRIVATE_KEY: ${IMAGEKIT_PRIVATE_KEY:-}
+            IMAGEKIT_URL_ENDPOINT: ${IMAGEKIT_URL_ENDPOINT:-}
+            IMAGEKIT_FOLDER: ${IMAGEKIT_FOLDER:-veryplace-development}
+            CLAMAV_HOST: ${CLAMAV_HOST:-}
+            CLAMAV_PORT: ${CLAMAV_PORT:-3310}
+            MAX_FILE_STORAGE: ${MAX_FILE_STORAGE:-2800MB}
+            MAX_FILE_TRAFFIC: ${MAX_FILE_TRAFFIC:-4000MB}
+            MAX_DATABASE_SIZE: ${MAX_DATABASE_SIZE:-950MB}
+            MAX_FILE_STORAGE_PER_USER: ${MAX_FILE_STORAGE_PER_USER:-}
+            TEAM_EMAIL: ${TEAM_EMAIL:-}
+            SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
+            GUEST_SHARING_ENABLED: ${GUEST_SHARING_ENABLED:-false}
+            ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+            ADMIN_CODE_KEY: ${ADMIN_CODE_KEY:-}
+            ADMIN_LOGS_ADDRESS: ${ADMIN_LOGS_ADDRESS:-}
+        ports:
+            - "127.0.0.1:8080:8080"
+        depends_on:
+            postgres:
+                condition: service_healthy
+            mailpit:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+            interval: 10s
+            timeout: 3s
+            retries: 5
+            start_period: 60s
+
+    frontend:
+        profiles: ["app"]
+        build:
+            context: ./frontend
+            args:
+                BACKEND_ADDRESS: http://backend:8080
+        ports:
+            - "127.0.0.1:3000:3000"
+        depends_on:
+            backend:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000"]
+            interval: 10s
+            timeout: 3s
+            retries: 5
+            start_period: 30s
+
+volumes:
+    postgres-data:

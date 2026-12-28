@@ -1,0 +1,46 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+tab_width = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Keep opening braces on the same line. Read by JetBrains editors.
+[*.java]
+ij_java_class_brace_style = end_of_line
+ij_java_method_brace_style = end_of_line
+ij_java_block_brace_style = end_of_line
+ij_java_lambda_brace_style = end_of_line
+
+[*.{js,jsx,mjs}]
+ij_javascript_class_brace_style = end_of_line
+ij_javascript_method_brace_style = end_of_line
+ij_javascript_block_brace_style = end_of_line
+
+[*.{ts,tsx}]
+ij_typescript_class_brace_style = end_of_line
+ij_typescript_method_brace_style = end_of_line
+ij_typescript_block_brace_style = end_of_line
+
+# Two trailing spaces are a line break in Markdown.
+[*.md]
+trim_trailing_whitespace = false
+
+# Makefiles only work with tabs.
+[Makefile]
+indent_style = tab
+
+[*.cmd]
+end_of_line = crlf
+
+# Generated files keep the format of the tool that owns them.
+[{pnpm-lock.yaml,mvnw,mvnw.cmd}]
+indent_style = unset
+indent_size = unset
+tab_width = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset

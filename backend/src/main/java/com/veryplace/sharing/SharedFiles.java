@@ -1,0 +1,22 @@
+package com.veryplace.sharing;
+
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * The content of everything of the kind {@link SharedItemKind#FILE}. The module {@code files} has it and implements this,
+ * so {@code sharing} does not need to know that module.
+ */
+public interface SharedFiles {
+
+    /** Empty when nobody can have the file now, for example because it is in the trash. Then its link is turned off. */
+    Optional<SharedFile> find(UUID itemId);
+
+    /**
+     * Lets one visitor download the file in the next minutes. Only {@link SharingService#open} may run this, because it
+     * checks if the visitor may have the file.
+     *
+     * @return the address of the content, such as "/api/v1/shared-files/…"
+     */
+    String allowDownload(UUID itemId);
+}

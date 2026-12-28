@@ -1,0 +1,36 @@
+# Opens pull requests with newer versions of the packages that we use, one time in each month.
+#
+# "cooldown" waits 7 days, because a broken or dangerous version is often found in the first days.
+# "groups" puts all small updates into one pull request.
+version: 2
+
+updates:
+    - package-ecosystem: maven
+      directory: /backend
+      target-branch: development
+      schedule:
+          interval: monthly
+      cooldown:
+          default-days: 7
+      groups:
+          small-updates:
+              update-types: [minor, patch]
+
+    - package-ecosystem: npm
+      directory: /frontend
+      target-branch: development
+      schedule:
+          interval: monthly
+      cooldown:
+          default-days: 7
+      groups:
+          small-updates:
+              update-types: [minor, patch]
+
+    - package-ecosystem: github-actions
+      directory: /
+      target-branch: development
+      schedule:
+          interval: monthly
+      cooldown:
+          default-days: 7

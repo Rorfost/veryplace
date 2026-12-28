@@ -1,0 +1,44 @@
+"use client";
+
+import { LoadingProblem } from "@/components/loading-problem";
+import { LoadingIndicator } from "@/components/ui/spinner";
+import { useAccount } from "@/features/account/session/login-watcher";
+import { KeepGuestItems } from "@/features/sharing/guests/keep-guest-items";
+import { DashboardLists } from "./dashboard-lists";
+import { useDashboard } from "./queries";
+import { QuickAdd } from "./quick-add";
+
+/** The first page after the login: what to do next, and the newest things of the user. */
+export function DashboardScreen() {
+    const firstName = useAccount().name.split(" ")[0];
+    const dashboard = useDashboard();
+
+    return (
+        <>
+            <h1 className="font-display text-4xl font-bold tracking-tight wrap-anywhere md:text-5xl">
+                {`Hello, ${firstName}`}
+            </h1>
+
+            <QuickAdd className="mt-6" />
+            <KeepGuestItems className="mt-8" />
+
+            <div className="mt-10">
+                {dashboard.data ? (
+                    <DashboardLists
+                        dashboard={dashboard.data}
+                        now={dashboard.dataUpdatedAt}
+                    />
+                ) : dashboard.isError ? (
+                    <LoadingProblem
+                        title="We could not load your dashboard"
+                        message={dashboard.error.message}
+                        loading={dashboard.isFetching}
+                        onTryAgain={() => dashboard.refetch()}
+                    />
+                ) : (
+                    <LoadingIndicator>Loading your dashboard…</LoadingIndicator>
+                )}
+            </div>
+        </>
+    );
+}

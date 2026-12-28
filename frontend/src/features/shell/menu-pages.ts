@@ -1,0 +1,79 @@
+import { usePathname } from "next/navigation";
+import {
+    LayoutDashboardIcon,
+    type LucideIcon,
+    SearchIcon,
+    SettingsIcon,
+    ShieldIcon,
+    Trash2Icon,
+    UserRoundIcon,
+} from "lucide-react";
+import { itemIcons } from "@/components/item-kinds";
+import { useAccount } from "@/features/account/session/login-watcher";
+import { isInsidePage } from "@/lib/page-address";
+
+export type MenuPage = {
+    address: string;
+    name: string;
+    icon: LucideIcon;
+    /** The address of a start page is also the beginning of every other address. */
+    isStartPage?: boolean;
+    /** Another page that belongs to a start page, such as its second tab. */
+    alsoAt?: string;
+};
+
+/** The pages in the menu, the most important ones first. Add a page only when it works. */
+export const menuPages: MenuPage[] = [
+    { address: "/dashboard", name: "Dashboard", icon: LayoutDashboardIcon },
+    { address: "/notes", name: "Notes", icon: itemIcons.note },
+    { address: "/tasks", name: "Tasks", icon: itemIcons.task },
+    { address: "/bookmarks", name: "Bookmarks", icon: itemIcons.bookmark },
+    { address: "/links", name: "Links", icon: itemIcons.link },
+    { address: "/files", name: "Files", icon: itemIcons.file },
+    { address: "/texts", name: "Texts", icon: itemIcons.text },
+    { address: "/secrets", name: "Secrets", icon: itemIcons.secret },
+];
+
+/** Above the other pages. A phone has it at the top of every page. */
+export const searchPage: MenuPage = {
+    address: "/search",
+    name: "Search",
+    icon: SearchIcon,
+};
+
+/** After the other pages. A phone has it with the smaller links, because nobody needs it every day. */
+export const trashPage: MenuPage = {
+    address: "/trash",
+    name: "Trash",
+    icon: Trash2Icon,
+};
+
+/** Next to the name of the user, not between the other pages. */
+export const userPages: MenuPage[] = [
+    { address: "/profile", name: "Profile", icon: UserRoundIcon },
+    { address: "/settings", name: "Settings", icon: SettingsIcon },
+];
+
+const adminPage: MenuPage = {
+    address: "/admin",
+    name: "Admin",
+    icon: ShieldIcon,
+};
+
+/** Only the admin sees the link to the admin area. */
+export function useUserPages() {
+    return useAccount().isAdmin ? [...userPages, adminPage] : userPages;
+}
+
+/** For "aria-current". The menu also marks a page while the user is on a page inside it. */
+export function useCurrentMark() {
+    const pathname = usePathname();
+
+    return ({ address, isStartPage, alsoAt }: MenuPage) => {
+        const isHere = isStartPage
+            ? pathname === address || pathname === alsoAt
+            : isInsidePage(pathname, address);
+
+        return isHere ? ("page" as const) : undefined;
+    };
+}

@@ -1,0 +1,233 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/leaves.css";
+@import "../styles/motion.css";
+@import "../styles/note-text.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Without this, "aria-current:" knows only the value "true", but a menu uses "page". */
+@custom-variant aria-current (&[aria-current]:not([aria-current="false"]));
+
+/*
+ * Gives our brand tokens the names that shadcn/ui uses, so a new shadcn/ui part gets our colors
+ * at once. In shadcn/ui, "accent" is the background of a hovered item. Our Ice is "mark".
+ */
+@theme inline {
+    --color-background: var(--vp-bg);
+    --color-foreground: var(--vp-text);
+    --color-card: var(--vp-surface);
+    --color-card-foreground: var(--vp-text);
+    --color-popover: var(--vp-overlay);
+    --color-popover-foreground: var(--vp-text);
+    --color-scrim: var(--vp-scrim);
+
+    --color-muted: var(--vp-surface-muted);
+    --color-muted-foreground: var(--vp-text-muted);
+    --color-secondary: var(--vp-surface-muted);
+    --color-secondary-foreground: var(--vp-text);
+    --color-secondary-hover: var(--vp-surface-muted-hover);
+    --color-accent: var(--vp-surface-muted);
+    --color-accent-foreground: var(--vp-text);
+
+    --color-primary: var(--vp-primary);
+    --color-primary-foreground: var(--vp-on-primary);
+    --color-primary-hover: var(--vp-primary-hover);
+    --color-destructive: var(--vp-danger);
+    --color-destructive-foreground: var(--vp-on-danger);
+    --color-destructive-hover: var(--vp-danger-hover);
+    --color-link: var(--vp-link);
+    --color-brand: var(--vp-brand);
+    --color-sky: var(--vp-sky);
+    --color-soft: var(--vp-soft);
+    --color-soft-foreground: var(--vp-on-soft);
+    --color-mark: var(--vp-mark);
+    --color-mark-foreground: var(--vp-on-mark);
+
+    --color-leaf-1: var(--vp-leaf-1);
+    --color-leaf-1-foreground: var(--vp-on-leaf-1);
+    --color-leaf-2: var(--vp-leaf-2);
+    --color-leaf-2-foreground: var(--vp-on-leaf-2);
+    --color-leaf-3: var(--vp-leaf-3);
+    --color-leaf-3-foreground: var(--vp-on-leaf-3);
+    --color-leaf-4: var(--vp-leaf-4);
+    --color-leaf-4-foreground: var(--vp-on-leaf-4);
+    --color-leaf-fold: var(--vp-leaf-fold);
+    --color-leaf-lines: var(--vp-leaf-lines);
+
+    --color-border: var(--vp-line);
+    --color-input: var(--vp-field);
+    --color-input-hover: var(--vp-field-hover);
+    --color-ring: var(--vp-focus);
+
+    --color-error: var(--vp-error);
+    --color-error-soft: var(--vp-error-soft);
+    --color-success: var(--vp-success);
+    --color-success-soft: var(--vp-success-soft);
+    --color-warning: var(--vp-warning);
+    --color-warning-soft: var(--vp-warning-soft);
+    --color-info: var(--vp-info);
+    --color-info-soft: var(--vp-info-soft);
+
+    --shadow-overlay: var(--vp-shadow);
+
+    --font-sans: var(--font-atkinson), system-ui, sans-serif;
+    --font-display: var(--font-familjen), system-ui, sans-serif;
+}
+
+@theme {
+    /* The sizes from the brand guide: 14, 16, 18, 22, 28, 36 and 48 px. The last two grow with the window. */
+    --text-xl: 1.375rem;
+    --text-xl--line-height: 1.3;
+    --text-2xl: 1.75rem;
+    --text-2xl--line-height: 1.2;
+    --text-3xl: 2.25rem;
+    --text-3xl--line-height: 1.12;
+    --text-4xl: 3rem;
+    --text-4xl--line-height: 1.04;
+    --text-5xl: clamp(2.375rem, 1.5rem + 3.6vw, 4rem);
+    --text-5xl--line-height: 1.02;
+    --text-6xl: clamp(2.75rem, 1.4rem + 3.8vw, 4.875rem);
+    --text-6xl--line-height: 1;
+
+    --tracking-tight: -0.02em;
+
+    /* lg is for buttons and inputs, xl is for areas and for things that float above the page */
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.625rem;
+    --radius-xl: 0.875rem;
+    --radius-2xl: 1.25rem;
+
+    --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-sweep: cubic-bezier(0.65, 0, 0.15, 1);
+
+    /* How a thing falls over: faster and faster, then one small jump */
+    --ease-drop: linear(
+        0,
+        0.08 10%,
+        0.32 21%,
+        0.72 32%,
+        1 40%,
+        0.92 50%,
+        0.9 57%,
+        0.93 65%,
+        1 76%,
+        0.99 86%,
+        1
+    );
+
+    --animate-spinner: turn 0.8s linear infinite;
+    --animate-breathe: breathe 1.6s ease-in-out infinite;
+    --animate-slide: slide 1.4s ease-in-out infinite;
+    --animate-appear: appear 0.4s var(--ease-settle) backwards;
+    --animate-rise: rise 0.8s var(--ease-settle) backwards;
+    --animate-fall: fall 0.75s 0.2s var(--ease-drop) backwards;
+    --animate-refuse: refuse 0.45s;
+    --animate-sheet-up: sheet-up 0.65s 0.2s var(--ease-settle) both;
+    --animate-grow: grow 0.6s var(--ease-settle) backwards;
+
+    @keyframes turn {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes breathe {
+        50% {
+            opacity: 0.4;
+        }
+    }
+
+    /* The bar has a third of the full width, so 300% is just past the end. */
+    @keyframes slide {
+        from {
+            transform: translateX(-100%);
+        }
+
+        to {
+            transform: translateX(300%);
+        }
+    }
+
+    @keyframes rise {
+        from {
+            transform: translateY(105%);
+        }
+    }
+
+    /* A large sheet comes up from below, and its corner folds back. */
+    @keyframes sheet-up {
+        from {
+            --fold: 14rem;
+
+            transform: translateY(100%) rotate(5deg);
+        }
+
+        to {
+            --fold: 0rem;
+        }
+    }
+
+    /* A leaf that stood upright now lies on its side. */
+    @keyframes fall {
+        from {
+            transform: rotate(-78deg);
+            transform-origin: 0 100%;
+        }
+
+        to {
+            transform-origin: 0 100%;
+        }
+    }
+
+    /* A short "no" */
+    @keyframes refuse {
+        20% {
+            transform: translateX(-7px);
+        }
+
+        45% {
+            transform: translateX(6px);
+        }
+
+        70% {
+            transform: translateX(-3px);
+        }
+    }
+
+    @keyframes grow {
+        from {
+            transform: scaleY(0.1);
+        }
+    }
+}
+
+@layer base {
+    * {
+        border-color: var(--vp-line);
+    }
+
+    body {
+        background: var(--vp-bg);
+        color: var(--vp-text);
+        font-family: var(--font-sans);
+    }
+
+    /* A large navy area. "tokens.css" gives everything on it its own colors. */
+    [data-field] {
+        background: var(--vp-bg);
+        color: var(--vp-text);
+    }
+
+    button {
+        /* No zoom and no gray flash when a button is tapped quickly on a phone */
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    ::selection {
+        background: var(--vp-mark);
+        color: var(--vp-on-mark);
+    }
+}

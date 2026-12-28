@@ -1,0 +1,44 @@
+name: Frontend
+
+on:
+    push:
+        branches: ["**"]
+        paths: ["frontend/**", "branding/**", "backend/openapi.json", ".github/workflows/frontend.yml"]
+
+permissions:
+    contents: read
+
+# A newer push cancels the older run on the same branch.
+concurrency:
+    group: frontend-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    build:
+        name: Format, lint, test and build
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        defaults:
+            run:
+                working-directory: frontend
+        env:
+            NEXT_TELEMETRY_DISABLED: 1
+        steps:
+            - uses: actions/checkout@v7
+            # Reads the pnpm version from package.json.
+            - uses: pnpm/action-setup@v6
+              with:
+                  package_json_file: frontend/package.json
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: pnpm
+                  cache-dependency-path: frontend/pnpm-lock.yaml
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm format:check
+            - run: pnpm lint
+            # Fails when the types are older than the API contract.
+            - run: pnpm api:check
+            - run: pnpm test
+            # The build also checks types.
+            - run: pnpm build

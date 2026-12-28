@@ -1,0 +1,184 @@
+spring:
+    application:
+        name: veryplace
+
+    config:
+        # Reads backend/.env on your own computer. An editor may start the app from the repo root.
+        import: "optional:file:./.env[.properties],optional:file:./backend/.env[.properties]"
+
+    datasource:
+        url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:veryplace}
+        username: ${POSTGRES_USER:veryplace}
+        password: ${POSTGRES_PASSWORD:}
+        hikari:
+            # How many questions the app can ask the database at the same moment. The rate limits have two more of their own.
+            maximum-pool-size: ${POSTGRES_MAX_CONNECTIONS:10}
+            data-source-properties:
+                # "prefer" encrypts the connection when the database can do it. "verify-full" also checks with the
+                # certificate that it is really our database.
+                sslmode: ${POSTGRES_SSL_MODE:prefer}
+                sslrootcert: ${POSTGRES_SSL_CERTIFICATE:}
+                # PostgreSQL adds the values of the row to its errors. Keep emails and hashes out of the logs.
+                logServerErrorDetail: false
+
+    jpa:
+        # Services load all the data they need, so no database query can run later by accident.
+        open-in-view: false
+        hibernate:
+            # Flyway creates the tables. Stop at startup if they do not match the code.
+            ddl-auto: validate
+
+    jackson:
+        # Every value needs the right type. Without these two, an empty text would mean "no limit", and 2.5 would become 2.
+        mapper:
+            allow-coercion-of-scalars: false
+        deserialization:
+            accept-float-as-int: false
+            # A field of the type Optional is null when it is missing, and empty when it is null. Without this, both would
+            # be empty, and a request that changes one rule would remove all others.
+            use-null-for-missing-reference-values: true
+        datatype:
+            enum:
+                # A fixed word, such as a theme, must be the word itself. Without this, 0 means the first one.
+                fail-on-numbers-for-enums: true
+
+    mail:
+        # The test inbox (Mailpit) from docker-compose.yml. Real emails go through the Gmail API, not here.
+        host: ${MAIL_HOST:localhost}
+        port: ${MAIL_PORT:1025}
+        properties:
+            # In milliseconds. Without these limits, a broken connection would wait forever.
+            mail.smtp.connectiontimeout: 5000
+            mail.smtp.timeout: 5000
+            mail.smtp.writetimeout: 5000
+
+    modulith:
+        events:
+            # Handled events are not needed again. Failed events stay in the table, and a job tries them again.
+            completion-mode: delete
+            # An event that is still not handled after this time has failed too. For example, the server stopped
+            # while it sent an email.
+            staleness:
+                published: 10m
+                processing: 10m
+                resubmitted: 10m
+                check-interval: 5m
+
+    servlet:
+        multipart:
+            # For files. The form around a file needs a little more. The website has the same limit in next.config.ts.
+            max-file-size: 20MB
+            max-request-size: 21MB
+            # Reads a file only for an address that takes one, and after the login check.
+            resolve-lazily: true
+
+    session:
+        # A user who does nothing for this long must log in again.
+        timeout: 1d
+        jdbc:
+            # Flyway creates the tables.
+            initialize-schema: never
+
+    task:
+        scheduling:
+            pool:
+                # So a slow job, such as deleting many files, does not make the others wait.
+                size: 4
+
+    thymeleaf:
+        # Only for emails. The frontend makes all web pages.
+        enabled: false
+
+    web:
+        # The app is in English only, so error messages must not follow the browser language.
+        locale: en
+        locale-resolver: fixed
+
+logging:
+    level:
+        # It writes every 5 minutes that there is nothing to do.
+        org.springframework.modulith.events.core: warn
+
+management:
+    health:
+        mail:
+            # The app must stay healthy when only the test inbox is missing.
+            enabled: false
+
+server:
+    # Off by default, because anyone can write a false address into the X-Forwarded-For header. Use
+    # "native" when the backend is in a private network behind a proxy. The server then believes the
+    # header only when the connection comes from a private network. With FRONTEND_SECRET, it stays off.
+    forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
+    tomcat:
+        # When a file is too large, the server reads the rest and throws it away, up to this size. Without this, the
+        # connection breaks, and the user never sees the error.
+        max-swallow-size: 50MB
+
+veryplace:
+    email:
+        # "smtp" sends to the test inbox. "gmail" sends real emails and needs all settings below.
+        provider: ${EMAIL_PROVIDER:smtp}
+        from: ${EMAIL_FROM:veryplace@example.com}
+        gmail:
+            client-id: ${GMAIL_CLIENT_ID:}
+            client-secret: ${GMAIL_CLIENT_SECRET:}
+            refresh-token: ${GMAIL_REFRESH_TOKEN:}
+
+    frontend:
+        # Where users open the website. Links in emails start with it.
+        address: ${FRONTEND_ADDRESS:http://localhost:3000}
+        # When it is set, the backend answers only our own website, which sends it with every request.
+        secret: ${FRONTEND_SECRET:}
+
+    health:
+        # The commit that runs. The host sets this itself.
+        version: ${RENDER_GIT_COMMIT:}
+
+    google-login:
+        # "Log in with Google" is off while both are empty.
+        client-id: ${GOOGLE_CLIENT_ID:}
+        client-secret: ${GOOGLE_CLIENT_SECRET:}
+
+    web-risk:
+        # The check of links against known bad websites is off while this is empty.
+        api-key: ${WEB_RISK_API_KEY:}
+
+    storage:
+        imagekit:
+            # Files are off while the key and the address are empty.
+            private-key: ${IMAGEKIT_PRIVATE_KEY:}
+            url-endpoint: ${IMAGEKIT_URL_ENDPOINT:}
+            folder: ${IMAGEKIT_FOLDER:veryplace-development}
+
+    virus-scan:
+        # New files are not checked for viruses while the host is empty.
+        host: ${CLAMAV_HOST:}
+        port: ${CLAMAV_PORT:3310}
+
+    usage:
+        # What the plans of our services allow for the whole app. 1 MB is 1024 x 1024 bytes here.
+        max-files: ${MAX_FILE_STORAGE:2800MB}
+        max-traffic: ${MAX_FILE_TRAFFIC:4000MB}
+        max-database: ${MAX_DATABASE_SIZE:950MB}
+        # One user has no limit while this is empty.
+        max-files-per-user: ${MAX_FILE_STORAGE_PER_USER:}
+
+    team:
+        # Gets an email about new reports and feedback, and before a plan is used up. Empty means no emails.
+        email: ${TEAM_EMAIL:}
+
+    support:
+        # Users see this address, for example when their account is blocked. Empty means that the texts do not mention it.
+        email: ${SUPPORT_EMAIL:}
+
+    admin:
+        # Who the admin is. The admin area is off while one of them is empty.
+        email: ${ADMIN_EMAIL:}
+        code-key: ${ADMIN_CODE_KEY:}
+        # A link on the start page of the area. Without it, the page shows no link.
+        logs-address: ${ADMIN_LOGS_ADDRESS:}
+
+    guest-sharing:
+        # People without an account can share links and texts. Off, so nobody opens it to strangers by mistake.
+        enabled: ${GUEST_SHARING_ENABLED:false}

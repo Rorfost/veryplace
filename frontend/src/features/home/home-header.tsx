@@ -1,0 +1,62 @@
+"use client";
+
+import Link from "next/link";
+import { cn } from "cn";
+import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { chapters } from "./chapters";
+import { HeaderLinks } from "./header-links";
+import { HomeMenu } from "./home-menu";
+import { pageWidth } from "./page-width";
+import { useCurrentChapter } from "./use-current-chapter";
+
+/** Stays at the top. A small mark shows the name of the part that the user reads now. */
+export function HomeHeader({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
+    const currentChapter = useCurrentChapter();
+
+    return (
+        <header className="sticky top-0 z-30 bg-sky">
+            <div
+                className={cn(
+                    pageWidth,
+                    "flex h-16 items-center gap-2 max-sm:pr-3 lg:h-18",
+                )}
+            >
+                <Link
+                    href="/"
+                    className="flex min-h-11 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring max-lg:mr-auto"
+                >
+                    <Logo className="h-7 w-auto lg:h-8" />
+                </Link>
+
+                <nav aria-label="Main" className="mx-auto hidden lg:block">
+                    <ul className="flex">
+                        {chapters.map(({ id, label }) => (
+                            <li key={id}>
+                                <a
+                                    href={`#${id}`}
+                                    aria-current={
+                                        id === currentChapter
+                                            ? "true"
+                                            : undefined
+                                    }
+                                    className={cn(
+                                        "relative flex h-18 items-center rounded-lg px-4 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:-outline-offset-8 focus-visible:outline-2 focus-visible:outline-ring aria-current:text-foreground motion-reduce:transition-none",
+                                        "after:absolute after:inset-x-4 after:bottom-0 after:h-1 after:scale-x-0 after:rounded-t-full after:bg-primary after:transition-[scale] after:duration-500 after:ease-settle aria-current:after:scale-x-100 motion-reduce:after:transition-none",
+                                    )}
+                                >
+                                    {label}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+
+                <ThemeToggle />
+
+                <HeaderLinks isLoggedIn={isLoggedIn} />
+                <HomeMenu isLoggedIn={isLoggedIn} />
+            </div>
+        </header>
+    );
+}

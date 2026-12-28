@@ -1,0 +1,232 @@
+package com.veryplace.ownership;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+
+import com.jayway.jsonpath.JsonPath;
+import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.account.TestUser;
+import com.veryplace.account.TestUsers;
+import com.veryplace.account.internal.photo.PhotoItem;
+import com.veryplace.account.internal.sessions.SessionItem;
+import com.veryplace.bookmarks.internal.web.BookmarkFolderItem;
+import com.veryplace.bookmarks.internal.web.BookmarkItem;
+import com.veryplace.feedback.internal.messages.FeedbackItem;
+import com.veryplace.files.internal.web.FileItem;
+import com.veryplace.notes.internal.web.NoteFolderItem;
+import com.veryplace.notes.internal.web.NoteItem;
+import com.veryplace.sharing.internal.links.LinkItem;
+import com.veryplace.sharing.internal.secrets.SecretItem;
+import com.veryplace.sharing.internal.texts.TextItem;
+import com.veryplace.storage.FileStorageTestConfiguration;
+import com.veryplace.tags.internal.web.TagItem;
+import com.veryplace.tasks.internal.web.TaskItem;
+import com.veryplace.trash.internal.web.TrashedNoteItem;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+
+/** Checks every address of our API, also the ones that we add later. */
+@Import({
+    TestcontainersConfiguration.class,
+    AccountTestConfiguration.class,
+    TestUsers.class,
+    OwnershipCheck.class,
+    // Add every PrivateItem here.
+    SessionItem.class,
+    LinkItem.class,
+    TextItem.class,
+    SecretItem.class,
+    FileItem.class,
+    NoteFolderItem.class,
+    NoteItem.class,
+    PhotoItem.class,
+    TagItem.class,
+    TaskItem.class,
+    BookmarkFolderItem.class,
+    BookmarkItem.class,
+    TrashedNoteItem.class,
+    FeedbackItem.class,
+    FileStorageTestConfiguration.class
+})
+@SpringBootTest
+@AutoConfigureMockMvc
+class OwnershipTests {
+
+    /** Anyone can open these without a login. Add one only on purpose. */
+    private static final Set<String> PUBLIC = Set.of(
+            "GET /api/v1/csrf-token",
+            // A service watches if the app works.
+            "GET /api/v1/status",
+            // They must work when nobody can log in, because the database is away.
+            "GET /api/v1/health",
+            "GET /api/v1/health/services",
+            "POST /api/v1/auth/signup",
+            "POST /api/v1/auth/verify-email",
+            "POST /api/v1/auth/resend-verification",
+            "POST /api/v1/auth/login",
+            "POST /api/v1/auth/logout",
+            "POST /api/v1/auth/forgot-password",
+            "POST /api/v1/auth/reset-password",
+            "POST /api/v1/auth/undo-email-change",
+            "POST /api/v1/auth/restore-account",
+            // Visitors open what other people shared.
+            "GET /api/v1/shared-items/{code}",
+            "GET /api/v1/shared-items/{username}/{name}",
+            "POST /api/v1/shared-items/{code}/opens",
+            "POST /api/v1/shared-items/{username}/{name}/opens",
+            "GET /api/v1/shared-files/{downloadKey}",
+            // Everybody can tell us about something harmful.
+            "POST /api/v1/content-reports",
+            // Guests share something without an account.
+            "GET /api/v1/guest-sharing",
+            "POST /api/v1/guest-links",
+            "POST /api/v1/guest-texts",
+            "DELETE /api/v1/guest-items/{itemId}");
+
+    @Autowired
+    MockMvc mvc;
+
+    @Autowired
+    RequestMappingHandlerMapping requestMappingHandlerMapping;
+
+    @Autowired
+    TestUsers users;
+
+    @Autowired
+    OwnershipCheck ownership;
+
+    @Autowired
+    ObjectProvider<PrivateItem> privateItems;
+
+    List<ApiAddress> addresses;
+
+    @BeforeEach
+    void readTheAddresses() {
+        addresses = ApiAddress.allFrom(requestMappingHandlerMapping).stream()
+                .filter(address -> address.path().startsWith("/api/"))
+                .toList();
+    }
+
+    @Test
+    void onlyPublicAddressesWorkWithoutALogin() throws Exception {
+        var open = Stream.<String>builder();
+
+        for (ApiAddress address : addresses) {
+            if (statusOf(requestTo(address).with(csrf().asHeader())) != 401) {
+                open.add(address.toString());
+            }
+        }
+
+        assertThat(open.build()).containsExactlyInAnyOrderElementsOf(PUBLIC);
+    }
+
+    @Test
+    void everyChangeNeedsTheCsrfToken() throws Exception {
+        for (ApiAddress address : addresses) {
+            if (!address.isRead()) {
+                assertThat(statusOf(requestTo(address))).as(address.toString()).isEqualTo(403);
+            }
+        }
+    }
+
+    /** Without the ID of the user, a method cannot know whose data it may show or change. */
+    @Test
+    void everyPrivateAddressAsksWhoIsLoggedIn() {
+        var forgotten = privateAddresses()
+                .filter(address -> Stream.of(address.handler().getMethodParameters())
+                        .noneMatch(parameter -> parameter.hasParameterAnnotation(AuthenticationPrincipal.class)
+                                && parameter.getParameterType().equals(UUID.class)));
+
+        assertThat(forgotten)
+                .as("Add \"@AuthenticationPrincipal UUID accountId\"")
+                .isEmpty();
+    }
+
+    @Test
+    void everyPrivateItemBelongsToOneUser() throws Exception {
+        var forgotten = privateAddresses()
+                .filter(address -> address.path().contains("{"))
+                .filter(address -> privateItems.stream().noneMatch(address::isPartOf));
+
+        assertThat(forgotten).as("Write a PrivateItem for these addresses").isEmpty();
+
+        for (PrivateItem item : privateItems) {
+            ownership.check(item);
+        }
+    }
+
+    /** For all other users, the admin area looks like addresses that do not exist. */
+    @Test
+    void onlyTheAdminReachesTheAdminArea() throws Exception {
+        TestUser admin = users.createAdminAndLogIn();
+        TestUser stranger = users.createAndLogIn();
+        var missing = problemOf(get("/api/v1/nothing").with(stranger));
+
+        for (ApiAddress address : adminAddresses()) {
+            assertThat(problemOf(requestTo(address).with(stranger)))
+                    .as("%s must look like an address that does not exist", address)
+                    .isEqualTo(missing);
+
+            // The admin has not opened the area with the second check yet.
+            if (!address.path().equals("/api/v1/admin/access")) {
+                assertThat(problemOf(requestTo(address).with(admin)))
+                        .as(address.toString())
+                        .containsEntry("code", "ADMIN_LOCKED");
+            }
+        }
+    }
+
+    private List<ApiAddress> adminAddresses() {
+        return addresses.stream().filter(OwnershipTests::isForAdmin).toList();
+    }
+
+    private static boolean isForAdmin(ApiAddress address) {
+        return address.path().startsWith("/api/v1/admin/");
+    }
+
+    /** Without the address, which every error repeats. */
+    private Map<String, Object> problemOf(MockHttpServletRequestBuilder request) throws Exception {
+        Map<String, Object> problem =
+                JsonPath.read(mvc.perform(request).andReturn().getResponse().getContentAsString(), "$");
+        problem.remove("instance");
+
+        return problem;
+    }
+
+    /**
+     * Each one is about the data of one user. The admin area is not, and its own check is in
+     * {@link #onlyTheAdminReachesTheAdminArea}.
+     */
+    private Stream<ApiAddress> privateAddresses() {
+        return addresses.stream()
+                .filter(address -> !PUBLIC.contains(address.toString()))
+                .filter(address -> !isForAdmin(address));
+    }
+
+    private static MockHttpServletRequestBuilder requestTo(ApiAddress address) {
+        return request(
+                address.method(),
+                address.path().replaceAll("\\{[^}]+}", UUID.randomUUID().toString()));
+    }
+
+    private int statusOf(MockHttpServletRequestBuilder request) throws Exception {
+        return mvc.perform(request).andReturn().getResponse().getStatus();
+    }
+}

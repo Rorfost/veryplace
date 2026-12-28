@@ -1,0 +1,20 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "regions": ["sin1"],
+    "routes": [
+        {
+            "src": "/api/(.*)",
+            "dest": "$BACKEND_ADDRESS/api/$1",
+            "env": ["BACKEND_ADDRESS"],
+            "transforms": [
+                {
+                    "type": "request.headers",
+                    "op": "set",
+                    "target": { "key": "x-frontend-secret" },
+                    "args": "$FRONTEND_SECRET",
+                    "env": ["FRONTEND_SECRET"]
+                }
+            ]
+        }
+    ]
+}
