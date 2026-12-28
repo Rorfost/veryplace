@@ -1,15 +1,22 @@
 package com.veryplace.bookmarks.internal.persistence;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UuidGenerator;
@@ -50,6 +57,16 @@ public class BookmarkEntity {
     @Getter(AccessLevel.NONE)
     private Instant lookingUpSince;
 
+    /** Empty when the bookmark is in no folder. */
+    private UUID folderId;
+
+    /** The tags belong to the module {@code tags}. Read for a whole page of bookmarks at once. */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @BatchSize(size = BookmarkList.PAGE_SIZE)
+    @CollectionTable(name = "bookmark_tags", joinColumns = @JoinColumn(name = "bookmark_id"))
+    @Column(name = "tag_id")
+    private Set<UUID> tagIds = new HashSet<>();
+
     @CreationTimestamp
     private Instant createdAt;
 
@@ -68,6 +85,17 @@ public class BookmarkEntity {
     /** @param newDescription {@code null} removes it */
     public void describe(String newDescription) {
         description = newDescription;
+    }
+
+    /** @param newFolderId a folder of the same user. {@code null} takes the bookmark out of its folder */
+    public void moveTo(UUID newFolderId) {
+        folderId = newFolderId;
+    }
+
+    /** @param newTagIds tags of the same user */
+    public void changeTags(Set<UUID> newTagIds) {
+        tagIds.retainAll(newTagIds);
+        tagIds.addAll(newTagIds);
     }
 
     public void startLookup() {

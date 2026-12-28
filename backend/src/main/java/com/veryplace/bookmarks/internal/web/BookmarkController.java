@@ -1,7 +1,9 @@
 package com.veryplace.bookmarks.internal.web;
 
+import com.veryplace.bookmarks.internal.persistence.BookmarkFilter;
 import com.veryplace.bookmarks.internal.service.BookmarkAddressTooLongException;
 import com.veryplace.bookmarks.internal.service.BookmarkExistsException;
+import com.veryplace.bookmarks.internal.service.BookmarkFolderNotFoundException;
 import com.veryplace.bookmarks.internal.service.BookmarkLimits;
 import com.veryplace.bookmarks.internal.service.BookmarkNotFoundException;
 import com.veryplace.bookmarks.internal.service.BookmarkService;
@@ -59,10 +61,13 @@ class BookmarkController {
     @GetMapping
     BookmarksResponse showMyBookmarks(
             @AuthenticationPrincipal UUID accountId,
+            @Parameter(description = "Only the bookmarks in this folder.") @RequestParam(required = false)
+                    UUID folderId,
+            @Parameter(description = "Only the bookmarks with this tag.") @RequestParam(required = false) UUID tagId,
             @Parameter(description = "The \"nextCursor\" of the page before. Leave it out for the first page.")
                     @RequestParam(required = false)
                     UUID cursor) {
-        return BookmarksResponse.from(bookmarks.findPage(accountId, cursor));
+        return BookmarksResponse.from(bookmarks.findPage(accountId, new BookmarkFilter(folderId, tagId), cursor));
     }
 
     @Operation(summary = "Show one of my bookmarks")
@@ -79,6 +84,7 @@ class BookmarkController {
                             + " address or the title, we ask the website for it.")
     @ApiErrors({
         BookmarkNotFoundException.class,
+        BookmarkFolderNotFoundException.class,
         InvalidBookmarkAddressException.class,
         BookmarkAddressTooLongException.class,
         BookmarkExistsException.class,

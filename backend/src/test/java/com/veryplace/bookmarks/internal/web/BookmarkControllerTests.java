@@ -169,6 +169,25 @@ class BookmarkControllerTests {
         list("").andExpect(jsonPath("$.items[*].id", contains(id)));
     }
 
+    /** The user chose the folder of the old one on purpose. */
+    @Test
+    void savingTheSameWebsiteAgainKeepsItsFolderAndTags() throws Exception {
+        String id = saveWithTitle(URL, "Trains");
+        String folder = JsonPath.read(
+                textOf(mvc.perform(json(post("/api/v1/bookmark-folders"), "{\"name\": \"Trips\"}")
+                        .with(asha))),
+                "$.id");
+        String tag = JsonPath.read(
+                textOf(mvc.perform(
+                        json(post("/api/v1/tags"), "{\"name\": \"goa\"}").with(asha))),
+                "$.id");
+
+        save("{\"url\": \"%s\", \"folderId\": \"%s\", \"tagIds\": [\"%s\"]}".formatted(URL, folder, tag))
+                .andExpect(jsonPath("$.isNew").value(false));
+
+        show(id).andExpect(jsonPath("$.folderId").value(nullValue())).andExpect(jsonPath("$.tagIds", empty()));
+    }
+
     @Test
     void twoRequestsAtTheSameMomentSaveOnlyOne() throws Exception {
         for (int i = 0; i < 10; i++) {

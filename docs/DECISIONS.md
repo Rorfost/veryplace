@@ -96,8 +96,9 @@ This file lists our important choices, in short form.
 | 82 | Due dates, reminders and time zones | Accepted |
 | 83 | Reminders come by email | Accepted |
 | 84 | The title of a bookmark comes from the website | Accepted |
+| 85 | Folders and tags for bookmarks | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 84 were made on 2026-12-28.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 85 were made on 2026-12-28.
 
 ## Accepted
 
@@ -928,6 +929,14 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **What can go wrong:** A link that works only once, such as for a new password, is used up by our visit. Nearly nobody saves such a link as a bookmark, and an own title prevents the visit.
 - **No small pictures of websites for now.** Loading them in the browser would tell each website, or a service such as the one of Google, what our users save.
 - **Other options:** The browser of the user reads the title (websites do not allow this). A service for previews (costs money, and it would see every address that our users save).
+
+### 85. Folders and tags for bookmarks
+
+- **What:** Both work exactly like for notes (No. 79): one folder or none, up to 20 tags, and no folders inside folders. Deleting a folder never deletes a bookmark.
+- **Why:** Who knows it from the notes has nothing new to learn.
+- **Bookmarks have their own folders.** "Recipes" with 40 websites and "Recipes" with 3 notes are different lists, and each page shows only the folders that it can use.
+- **The tags are the same everywhere.** `goa` finds the notes, the tasks and the bookmarks of a trip.
+- **Other options:** The same folders for everything (then a folder on the notes page often looks empty, because it has only bookmarks).
 
 ## Add a New Decision
 

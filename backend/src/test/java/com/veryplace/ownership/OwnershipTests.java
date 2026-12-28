@@ -12,6 +12,7 @@ import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.account.internal.photo.PhotoItem;
 import com.veryplace.account.internal.sessions.SessionItem;
+import com.veryplace.bookmarks.internal.web.BookmarkFolderItem;
 import com.veryplace.bookmarks.internal.web.BookmarkItem;
 import com.veryplace.feedback.internal.messages.FeedbackItem;
 import com.veryplace.files.internal.web.FileItem;
@@ -57,6 +58,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     PhotoItem.class,
     TagItem.class,
     TaskItem.class,
+    BookmarkFolderItem.class,
     BookmarkItem.class,
     FeedbackItem.class,
     FileStorageTestConfiguration.class

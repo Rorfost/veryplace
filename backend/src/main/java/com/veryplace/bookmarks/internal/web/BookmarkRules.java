@@ -9,5 +9,8 @@ final class BookmarkRules {
     static final int MAX_DESCRIPTION = 1000;
     static final String DESCRIPTION_MESSAGE = "must have at most 1,000 characters";
 
+    static final int MAX_TAGS = 20;
+    static final String TAGS_MESSAGE = "must have at most 20 tags";
+
     private BookmarkRules() {}
 }

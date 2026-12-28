@@ -4,7 +4,7 @@
  *
  * <p>Other modules get only numbers, from {@link com.veryplace.bookmarks.BookmarkStatistics}.
  */
-@ApplicationModule(allowedDependencies = "common")
+@ApplicationModule(allowedDependencies = {"common", "tags"})
 package com.veryplace.bookmarks;
 
 import org.springframework.modulith.ApplicationModule;

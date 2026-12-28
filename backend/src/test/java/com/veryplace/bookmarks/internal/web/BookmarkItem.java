@@ -3,6 +3,7 @@ package com.veryplace.bookmarks.internal.web;
 import com.veryplace.bookmarks.internal.service.BookmarkService;
 import com.veryplace.bookmarks.internal.service.NewBookmark;
 import com.veryplace.ownership.PrivateItem;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.boot.test.context.TestComponent;
@@ -24,7 +25,7 @@ public class BookmarkItem implements PrivateItem {
     /** With a title, so nobody opens the website. */
     @Override
     public String create(UUID ownerId) {
-        var bookmark = new NewBookmark("https://a.example/" + UUID.randomUUID(), "Trains", null);
+        var bookmark = new NewBookmark("https://a.example/" + UUID.randomUUID(), "Trains", null, null, List.of());
 
         return "/api/v1/bookmarks/"
                 + bookmarks.save(ownerId, bookmark).bookmark().getId();

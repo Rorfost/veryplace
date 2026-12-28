@@ -3278,11 +3278,272 @@
                 "summary": "Confirm the email"
             }
         },
+        "/api/v1/bookmark-folders": {
+            "get": {
+                "description": "All of them, from A to Z.",
+                "operationId": "showMyFolders_1",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookmarkFoldersResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show my folders for bookmarks"
+            },
+            "post": {
+                "description": "Each name exists only once. A folder is never inside another one. A user can have up to 200.",
+                "operationId": "createFolder_1",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BookmarkFolderRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookmarkFolderResponse"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "409": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BOOKMARK_FOLDER_NAME_TAKEN",
+                                                        "TOO_MANY_BOOKMARK_FOLDERS"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BOOKMARK_FOLDER_NAME_TAKEN: You already have a folder with this name. Choose another one.\nTOO_MANY_BOOKMARK_FOLDERS: You can have up to 200 folders. Delete one that you do not need."
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Create a folder for bookmarks"
+            }
+        },
+        "/api/v1/bookmark-folders/{folderId}": {
+            "delete": {
+                "description": "The bookmarks in it are not deleted. They are in no folder after that.",
+                "operationId": "deleteFolder_1",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "folderId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/BOOKMARK_FOLDER_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Delete a folder for bookmarks"
+            },
+            "patch": {
+                "operationId": "renameFolder_1",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "folderId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BookmarkFolderRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookmarkFolderResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/BOOKMARK_FOLDER_NOT_FOUND"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/BOOKMARK_FOLDER_NAME_TAKEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Rename a folder for bookmarks"
+            }
+        },
         "/api/v1/bookmarks": {
             "get": {
                 "description": "The newest ones come first. Bookmarks in the trash are not in the list.",
                 "operationId": "showMyBookmarks",
                 "parameters": [
+                    {
+                        "description": "Only the bookmarks in this folder.",
+                        "in": "query",
+                        "name": "folderId",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "description": "Only the bookmarks with this tag.",
+                        "in": "query",
+                        "name": "tagId",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
                     {
                         "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
                         "in": "query",
@@ -3534,7 +3795,30 @@
                         "$ref": "#/components/responses/FORBIDDEN"
                     },
                     "404": {
-                        "$ref": "#/components/responses/BOOKMARK_NOT_FOUND"
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BOOKMARK_FOLDER_NOT_FOUND",
+                                                        "BOOKMARK_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BOOKMARK_FOLDER_NOT_FOUND: This folder does not exist. Maybe it was deleted.\nBOOKMARK_NOT_FOUND: This bookmark does not exist. Maybe it was deleted."
                     },
                     "409": {
                         "$ref": "#/components/responses/BOOKMARK_EXISTS"
@@ -7436,7 +7720,7 @@
         },
         "/api/v1/tags/{tagId}": {
             "delete": {
-                "description": "The notes with it are not deleted. They only lose this tag.",
+                "description": "The notes, tasks and bookmarks with it are not deleted. They only lose this tag.",
                 "operationId": "deleteTag",
                 "parameters": [
                     {
@@ -8531,6 +8815,56 @@
                     }
                 },
                 "description": "BOOKMARK_EXISTS: You already have a bookmark for this website."
+            },
+            "BOOKMARK_FOLDER_NAME_TAKEN": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "BOOKMARK_FOLDER_NAME_TAKEN"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "BOOKMARK_FOLDER_NAME_TAKEN: You already have a folder with this name. Choose another one."
+            },
+            "BOOKMARK_FOLDER_NOT_FOUND": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "BOOKMARK_FOLDER_NOT_FOUND"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "BOOKMARK_FOLDER_NOT_FOUND: This folder does not exist. Maybe it was deleted."
             },
             "BOOKMARK_NOT_FOUND": {
                 "content": {
@@ -9662,6 +9996,70 @@
                     "status"
                 ]
             },
+            "BookmarkFolderPreviewResponse": {
+                "type": "object",
+                "properties": {
+                    "bookmarks": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "bookmarks",
+                    "id",
+                    "name"
+                ]
+            },
+            "BookmarkFolderRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 60,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "BookmarkFolderResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ]
+            },
+            "BookmarkFoldersResponse": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BookmarkFolderPreviewResponse"
+                        }
+                    }
+                },
+                "required": [
+                    "items"
+                ]
+            },
             "BookmarkResponse": {
                 "type": "object",
                 "properties": {
@@ -9675,12 +10073,27 @@
                             "null"
                         ]
                     },
+                    "folderId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
                     "id": {
                         "type": "string",
                         "format": "uuid"
                     },
                     "lookingUp": {
                         "type": "boolean"
+                    },
+                    "tagIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "uniqueItems": true
                     },
                     "title": {
                         "type": [
@@ -9695,8 +10108,10 @@
                 "required": [
                     "createdAt",
                     "description",
+                    "folderId",
                     "id",
                     "lookingUp",
+                    "tagIds",
                     "title",
                     "url"
                 ]
@@ -11531,6 +11946,8 @@
                             "BLOCK_REASON_NEEDED",
                             "BOOKMARK_ADDRESS_TOO_LONG",
                             "BOOKMARK_EXISTS",
+                            "BOOKMARK_FOLDER_NAME_TAKEN",
+                            "BOOKMARK_FOLDER_NOT_FOUND",
                             "BOOKMARK_NOT_FOUND",
                             "DOWNLOAD_ENDED",
                             "DOWNLOAD_LIMIT_REACHED",
@@ -11608,6 +12025,7 @@
                             "TAG_NAME_TAKEN",
                             "TAG_NOT_FOUND",
                             "TASK_NOT_FOUND",
+                            "TOO_MANY_BOOKMARK_FOLDERS",
                             "TOO_MANY_NOTE_FOLDERS",
                             "TOO_MANY_REQUESTS",
                             "TOO_MANY_TAGS",
@@ -11986,6 +12404,19 @@
                     "description": {
                         "type": "string",
                         "maxLength": 1000
+                    },
+                    "folderId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "tagIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "maxItems": 20,
+                        "minItems": 0
                     },
                     "title": {
                         "type": "string",
@@ -12873,6 +13304,22 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "folderId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "tagIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "maxItems": 20,
+                        "minItems": 0
                     },
                     "title": {
                         "type": [

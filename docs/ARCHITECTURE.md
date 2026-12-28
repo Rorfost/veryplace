@@ -50,7 +50,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `feedback`, `notification`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `notes` has the notes of a user and their folders. `tags` has the tags, for notes and tasks now and for bookmarks later. `tasks` has the tasks of a user. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `feedback`, `notification`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `notes` has the notes of a user and their folders. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user and their folders. `tasks` has the tasks of a user. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -239,8 +239,9 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `/api/v1/note-folders` and `/api/v1/note-folders/{folderId}` | the folders for notes. `DELETE` deletes only the folder, and its notes stay |
 | `/api/v1/tasks` and `/api/v1/tasks/{taskId}` | the tasks of that user, 50 on each page. `view`, `priority` and `tagId` choose which ones, and `sort` the order. `PATCH` changes only the fields that it has, and `DELETE` puts a task into the trash. See [Tasks](#tasks) |
 | `POST /api/v1/tasks/{taskId}/restore` | takes a task out of the trash, for 30 days |
-| `/api/v1/bookmarks` and `/api/v1/bookmarks/{bookmarkId}` | the bookmarks of that user, 50 on each page. `POST` also answers when the user has this website already: `isNew` is then false. `DELETE` puts a bookmark into the trash. See [Bookmarks](#bookmarks) |
+| `/api/v1/bookmarks` and `/api/v1/bookmarks/{bookmarkId}` | the bookmarks of that user, 50 on each page. `folderId` and `tagId` choose which ones. `POST` also answers when the user has this website already: `isNew` is then false. `DELETE` puts a bookmark into the trash. See [Bookmarks](#bookmarks) |
 | `POST /api/v1/bookmarks/{bookmarkId}/restore` | takes a bookmark out of the trash, for 30 days |
+| `/api/v1/bookmark-folders` and `/api/v1/bookmark-folders/{folderId}` | the folders for bookmarks. `DELETE` deletes only the folder, and its bookmarks stay |
 | `/api/v1/tags` and `/api/v1/tags/{tagId}` | the tags of that user. `DELETE` takes the tag off everything |
 | `POST /api/v1/feedback` | tells us about a problem or an idea. See [Feedback](#feedback) |
 | `POST /api/v1/feedback/{feedbackId}/screenshot` | adds a picture to that message, for one hour. The user cannot open the message or the picture again |
@@ -525,7 +526,7 @@ The module `notes` keeps a note two times: `content` has the text with its forma
 - **An empty title is no title.** Then the list shows the first line of the text.
 - **A note is in one folder or in none.** Deleting a folder empties `folder_id` of its notes, also in the trash.
 - **Lock the folder and the tags first, and then the note.** Every change follows this order, so two requests never wait for each other.
-- **The module `tags` knows nothing about notes.** `notes` has the table `note_tags`, and asks `UserTags` which tags belong to the user. When a tag is deleted, the event `TagDeleted` takes it off the notes in the same transaction. Bookmarks can do the same later.
+- **The module `tags` knows nothing about notes.** `notes` has the table `note_tags`, and asks `UserTags` which tags belong to the user. When a tag is deleted, the event `TagDeleted` takes it off the notes in the same transaction. `tasks` and `bookmarks` do the same.
 
 **The search** is a part of the list (No. 80 in [DECISIONS.md](DECISIONS.md)):
 
@@ -560,6 +561,8 @@ A bookmark is a website that a user wants to find again: an address, and maybe a
 - **The words of the user always win.** The answer of the website fills only empty fields. When the address changed in the meantime, the answer is forgotten.
 - **With a title from the user, nobody opens the website.** We open it only when the title is empty after a new address or title.
 - **After a crash, the title stays empty.** `looking_up_since` counts for one minute only, so the page does not wait forever. Removing the title asks the website again.
+- **Folders and tags work like in notes**, with the tables `bookmark_folders` and `bookmark_tags`. The folders are not the ones of the notes. Lock the folder and the tags first, and then the bookmark.
+- **A new bookmark is more important than its place.** When its folder is gone, we save it without a folder. Moving a bookmark into a folder that is gone is an error.
 
 `WebsiteVisitor` opens websites that users typed. Without care, our server could be used to reach computers that only the server can reach. So these rules must stay (No. 84 in [DECISIONS.md](DECISIONS.md)):
 

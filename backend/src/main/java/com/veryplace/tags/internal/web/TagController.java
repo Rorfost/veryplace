@@ -59,7 +59,9 @@ class TagController {
         return TagResponse.from(tags.rename(accountId, tagId, request.name()));
     }
 
-    @Operation(summary = "Delete a tag", description = "The notes with it are not deleted. They only lose this tag.")
+    @Operation(
+            summary = "Delete a tag",
+            description = "The notes, tasks and bookmarks with it are not deleted. They only lose this tag.")
     @ApiErrors(TagNotFoundException.class)
     @DeleteMapping("/{tagId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

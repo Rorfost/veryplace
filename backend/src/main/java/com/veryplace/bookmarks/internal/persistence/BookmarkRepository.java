@@ -26,11 +26,11 @@ public interface BookmarkRepository extends JpaRepository<BookmarkEntity, UUID> 
      */
     @Modifying
     @NativeQuery("""
-            INSERT INTO bookmarks (account_id, url, title, description)
-            VALUES (:accountId, :url, CAST(:title AS TEXT), CAST(:description AS TEXT))
+            INSERT INTO bookmarks (account_id, url, title, description, folder_id)
+            VALUES (:accountId, :url, CAST(:title AS TEXT), CAST(:description AS TEXT), CAST(:folderId AS UUID))
             ON CONFLICT (account_id, url) WHERE deleted_at IS NULL DO NOTHING
             """)
-    int insert(UUID accountId, String url, String title, String description);
+    int insert(UUID accountId, String url, String title, String description, UUID folderId);
 
     Optional<BookmarkEntity> findByAccountIdAndUrl(UUID accountId, String url);
 
@@ -45,6 +45,10 @@ public interface BookmarkRepository extends JpaRepository<BookmarkEntity, UUID> 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT b FROM BookmarkEntity b WHERE b.id = :id AND b.url = :url")
     Optional<BookmarkEntity> findAndLockByIdAndUrl(UUID id, String url);
+
+    @Modifying
+    @NativeQuery("DELETE FROM bookmark_tags WHERE tag_id = :tagId")
+    void takeTagOffAllBookmarks(UUID tagId);
 
     /** Does nothing when the bookmark is not in the trash, or when its time there is over. */
     @Modifying
