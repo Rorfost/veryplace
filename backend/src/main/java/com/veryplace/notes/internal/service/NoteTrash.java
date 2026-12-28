@@ -16,7 +16,7 @@ class NoteTrash extends TableTrash {
     private static final String OLD_NOTES = "delete-old-notes";
 
     /** The title, or the first words of the text. */
-    private static final String NAME = """
+    static final String NAME = """
             COALESCE(title, NULLIF(btrim(regexp_replace(left(text, 100), '[[:space:]]+', ' ', 'g')), ''))""";
 
     private static final int AT_ONCE = 1000;

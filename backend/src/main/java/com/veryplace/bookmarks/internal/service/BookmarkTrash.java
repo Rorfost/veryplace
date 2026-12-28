@@ -16,7 +16,7 @@ class BookmarkTrash extends TableTrash {
     private static final String OLD_BOOKMARKS = "delete-old-bookmarks";
 
     /** The title, or the address without the parts that nobody needs to read. */
-    private static final String NAME = "COALESCE(title, regexp_replace(url, '^https?://(www[.])?|/$', '', 'g'))";
+    static final String NAME = "COALESCE(title, regexp_replace(url, '^https?://(www[.])?|/$', '', 'g'))";
 
     private static final int AT_ONCE = 1000;
 

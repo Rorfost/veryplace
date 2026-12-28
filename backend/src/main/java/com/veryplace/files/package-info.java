@@ -6,6 +6,7 @@
         allowedDependencies = {
             "common",
             "email",
+            "search",
             "storage",
             "sharing",
             "sharing :: errors",

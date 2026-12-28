@@ -1575,6 +1575,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Search in everything I have
+         * @description Finds notes, tasks, bookmarks, files, links, texts and secrets. Items with all words in their name come first, then the newest. Files are found only by their name, and secrets only by their label. Items in the trash are never found.
+         */
+        post: operations["search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/secrets": {
         parameters: {
             query?: never;
@@ -2480,6 +2500,17 @@ export interface components {
              */
             email: string;
         };
+        FoundItemResponse: {
+            found: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "NOTE" | "TASK" | "BOOKMARK" | "FILE" | "LINK" | "TEXT" | "SECRET";
+            name: string | null;
+            /** Format: date-time */
+            savedAt: string;
+            url: string | null;
+        };
         GivenUpEvents: {
             /** Format: int64 */
             events: number;
@@ -2782,6 +2813,14 @@ export interface components {
         SavedBookmarkResponse: {
             bookmark: components["schemas"]["BookmarkResponse"];
             isNew: boolean;
+        };
+        SearchRequest: {
+            cursor?: string;
+            words: string;
+        };
+        SearchResponse: {
+            items: components["schemas"]["FoundItemResponse"][];
+            nextCursor: string | null;
         };
         SecretResponse: {
             /** @enum {string|null} */
@@ -7868,6 +7907,50 @@ export interface operations {
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["PHOTOS_OFF"];
             404: components["responses"]["PHOTO_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    search: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };

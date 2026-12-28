@@ -246,6 +246,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `POST /api/v1/files/{fileId}/restore` | takes a file out of the trash, for 30 days. Its link works again |
 | `GET /api/v1/trash` | the deleted notes, tasks, bookmarks and files of that user, 20 on each page, the last deleted first. Only their names. `DELETE` empties the trash. See [Trash](#trash) |
 | `DELETE /api/v1/trash/{kind}/{itemId}` | deletes one item in the trash forever |
+| `POST /api/v1/search` | finds everything of that user that has all `words`, 20 on each page. It is a `POST` that changes nothing, so the words are not in an address. See [Search](#search) |
 | `/api/v1/tags` and `/api/v1/tags/{tagId}` | the tags of that user. `DELETE` takes the tag off everything |
 | `POST /api/v1/feedback` | tells us about a problem or an idea. See [Feedback](#feedback) |
 | `POST /api/v1/feedback/{feedbackId}/screenshot` | adds a picture to that message, for one hour. The user cannot open the message or the picture again |
@@ -529,7 +530,10 @@ One search finds everything that a user has (No. 87 in [DECISIONS.md](DECISIONS.
 - **`TableSearch` has the rules for every kind:** only the items of this user, all words, the order, and the part of the text around the found word. A module only says in SQL which items it has.
 - **`SearchWords` makes the query out of what the user typed.** It leaves out all signs, so nobody can change the query. The notes page uses it too.
 - **The order is the same everywhere:** first the items with all words in their name, then the newest. For a note, the time is its last change.
-- **A new kind joins in two steps:** a value in `SearchKind`, and a class that extends `TableSearch`. It must leave out the trash.
+- **`to_search_words` in the database makes the words of an item.** Tasks, bookmarks and shared texts keep them in the column `search_words`, because their text can be long. A name is short, so files, links and secrets make them during the search.
+- **There is no index for it**, because the search looks only through the items of one user.
+- **Links** are found by their name, their code and the page that they open.
+- **A new kind joins in two steps:** a value in `SearchKind`, and a class that extends `TableSearch`. It must leave out the trash. `SearchTests` tries the same rules for every kind.
 
 ### Notes
 

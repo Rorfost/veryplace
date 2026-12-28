@@ -36,6 +36,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.exc.InputCoercionException;
 import tools.jackson.databind.exc.MismatchedInputException;
+import tools.jackson.databind.exc.ValueInstantiationException;
 
 /** Turns every error from the API into one format: Problem Details (RFC 9457) with a fixed {@code code}. */
 @RestControllerAdvice
@@ -145,7 +146,9 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             // Valid JSON, but one value has the wrong type or is too large. The message of the JSON library repeats it.
             case HttpMessageNotReadableException unreadable
             when unreadable.getCause() instanceof JacksonException wrong
-                    && (wrong instanceof MismatchedInputException || wrong instanceof InputCoercionException)
+                    && (wrong instanceof MismatchedInputException
+                            || wrong instanceof InputCoercionException
+                            || wrong instanceof ValueInstantiationException)
                     && !wrong.getPath().isEmpty() ->
                 validationProblem(status, List.of(new InvalidField(fieldOf(wrong), NOT_VALID)));
 

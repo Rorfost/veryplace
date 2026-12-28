@@ -4,7 +4,7 @@
  * <p>Other modules, such as files, use {@link com.veryplace.sharing.SharingService} and never check a rule themselves.
  * Its errors are in {@code sharing.errors}.
  */
-@ApplicationModule(allowedDependencies = {"account", "common"})
+@ApplicationModule(allowedDependencies = {"account", "common", "search"})
 package com.veryplace.sharing;
 
 import org.springframework.modulith.ApplicationModule;
