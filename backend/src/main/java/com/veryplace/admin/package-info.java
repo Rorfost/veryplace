@@ -8,6 +8,7 @@
         allowedDependencies = {
             "account",
             "account :: errors",
+            "bookmarks",
             "common",
             "feedback",
             "feedback :: errors",

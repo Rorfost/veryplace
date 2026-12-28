@@ -169,6 +169,14 @@ class OverviewControllerTests {
     }
 
     @Test
+    void countsBookmarksWithoutTheTrash() throws Exception {
+        insertBookmark(null);
+        insertBookmark("now");
+
+        assertGrown(readOverview(), "$.bookmarks", 1);
+    }
+
+    @Test
     void countsWhatWaitsForTheAdmin() throws Exception {
         insertCase("NEW");
         insertCase("NEW");
@@ -290,6 +298,14 @@ class OverviewControllerTests {
         jdbc.sql("""
                         INSERT INTO tasks (account_id, title, deleted_at)
                         VALUES (uuidv4(), 'A task', CAST(? AS TIMESTAMPTZ))
+                        """).param(deletedAt).update();
+    }
+
+    /** @param deletedAt {@code null} for a bookmark that is not in the trash */
+    private void insertBookmark(String deletedAt) {
+        jdbc.sql("""
+                        INSERT INTO bookmarks (account_id, url, deleted_at)
+                        VALUES (uuidv4(), 'https://a.example', CAST(? AS TIMESTAMPTZ))
                         """).param(deletedAt).update();
     }
 

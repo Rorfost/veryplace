@@ -2429,6 +2429,8 @@ export interface components {
         };
         OverviewResponse: {
             accounts: components["schemas"]["AccountNumbers"];
+            /** Format: int64 */
+            bookmarks: number;
             feedback: components["schemas"]["FeedbackNumbers"];
             files: components["schemas"]["FileNumbers"];
             /** Format: int64 */
@@ -2839,6 +2841,12 @@ export interface components {
             status: "ACTIVE" | "WAITING" | "BLOCKED" | "DELETED";
             username: string | null;
         };
+        UserBookmarkNumbers: {
+            /** Format: int64 */
+            bookmarks: number;
+            /** Format: int64 */
+            bookmarksInTheTrash: number;
+        };
         UserDetails: {
             /** @enum {string|null} */
             blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER" | null;
@@ -2858,6 +2866,7 @@ export interface components {
         };
         UserDetailsResponse: {
             account: components["schemas"]["UserDetails"];
+            bookmarks: components["schemas"]["UserBookmarkNumbers"];
             devices: components["schemas"]["UserDeviceResponse"][];
             files: components["schemas"]["UserFileNumbers"];
             notes: components["schemas"]["UserNoteNumbers"];

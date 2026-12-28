@@ -28,6 +28,11 @@ const jobTexts: Partial<Record<string, JobText>> = {
         title: "Delete the old history",
         description: "Removes what the admin did more than one year ago.",
     },
+    "delete-old-bookmarks": {
+        title: "Empty the trash of bookmarks",
+        description: "Deletes bookmarks that were in the trash for 30 days.",
+        thing: "bookmark",
+    },
     "delete-old-downloads": {
         title: "Delete old download links",
         description: "Removes the links for downloads that ended.",

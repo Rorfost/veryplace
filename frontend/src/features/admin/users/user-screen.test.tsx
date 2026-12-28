@@ -59,6 +59,7 @@ const someDetails: UserDetails = {
     },
     notes: { notes: 21, notesInTheTrash: 5 },
     tasks: { tasks: 34, tasksInTheTrash: 7 },
+    bookmarks: { bookmarks: 58, bookmarksInTheTrash: 9 },
     possibleActions: [
         "LOG_OUT_DEVICE",
         "LOG_OUT_EVERYWHERE",
@@ -139,6 +140,7 @@ test("shows the account and the numbers of a user", async () => {
     expect(screen.getByText("21")).toBeVisible();
     expect(screen.getByText("5 in the trash")).toBeVisible();
     expect(screen.getByText("34")).toBeVisible();
+    expect(screen.getByText("58")).toBeVisible();
     expect(screen.getByText("7 in the trash")).toBeVisible();
     expect(screen.getByRole("row", { name: "Links 12 3 1 90" })).toBeVisible();
 

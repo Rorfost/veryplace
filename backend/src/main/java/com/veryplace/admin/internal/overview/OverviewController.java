@@ -1,6 +1,7 @@
 package com.veryplace.admin.internal.overview;
 
 import com.veryplace.account.AccountStatistics;
+import com.veryplace.bookmarks.BookmarkStatistics;
 import com.veryplace.common.BackgroundJobState;
 import com.veryplace.common.BackgroundJobs;
 import com.veryplace.feedback.FeedbackStatistics;
@@ -30,6 +31,7 @@ class OverviewController {
     private final FileStatistics files;
     private final NoteStatistics notes;
     private final TaskStatistics tasks;
+    private final BookmarkStatistics bookmarks;
     private final FeedbackStatistics feedback;
     private final BackgroundJobs jobs;
     private final LogsProperties logs;
@@ -48,6 +50,7 @@ class OverviewController {
                 files.count(),
                 notes.count(),
                 tasks.count(),
+                bookmarks.count(),
                 feedback.count(),
                 jobs.findAll().stream().filter(BackgroundJobState::hasProblem).count(),
                 logsAddress);

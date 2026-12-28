@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  *
  * @param notes the private notes of all users, without the trash
  * @param tasks the private tasks of all users, open and done, without the trash
+ * @param bookmarks the private bookmarks of all users, without the trash
  * @param jobsWithProblems how many background jobs failed the last time, or did not run for a long time
  * @param logsAddress the page with the logs. Empty when the setting for it is empty
  */
@@ -20,6 +21,7 @@ record OverviewResponse(
         FileNumbers files,
         long notes,
         long tasks,
+        long bookmarks,
         FeedbackNumbers feedback,
         long jobsWithProblems,
         @Schema(nullable = true) String logsAddress) {}

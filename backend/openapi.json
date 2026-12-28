@@ -10989,6 +10989,10 @@
                     "accounts": {
                         "$ref": "#/components/schemas/AccountNumbers"
                     },
+                    "bookmarks": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
                     "feedback": {
                         "$ref": "#/components/schemas/FeedbackNumbers"
                     },
@@ -11019,6 +11023,7 @@
                 },
                 "required": [
                     "accounts",
+                    "bookmarks",
                     "feedback",
                     "files",
                     "jobsWithProblems",
@@ -12674,6 +12679,23 @@
                     "username"
                 ]
             },
+            "UserBookmarkNumbers": {
+                "type": "object",
+                "properties": {
+                    "bookmarks": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "bookmarksInTheTrash": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "bookmarks",
+                    "bookmarksInTheTrash"
+                ]
+            },
             "UserDetails": {
                 "type": "object",
                 "properties": {
@@ -12756,6 +12778,9 @@
                     "account": {
                         "$ref": "#/components/schemas/UserDetails"
                     },
+                    "bookmarks": {
+                        "$ref": "#/components/schemas/UserBookmarkNumbers"
+                    },
                     "devices": {
                         "type": "array",
                         "items": {
@@ -12793,6 +12818,7 @@
                 },
                 "required": [
                     "account",
+                    "bookmarks",
                     "devices",
                     "files",
                     "notes",

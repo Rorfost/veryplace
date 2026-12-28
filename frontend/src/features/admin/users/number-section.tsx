@@ -6,7 +6,7 @@ import type { UserDetails } from "./queries";
 
 /** How much this user shares and saves. */
 export function NumberSection({
-    details: { sharing, files, notes, tasks },
+    details: { sharing, files, notes, tasks, bookmarks },
 }: {
     details: UserDetails;
 }) {
@@ -41,6 +41,11 @@ export function NumberSection({
                             name: "Tasks",
                             value: tasks.tasks,
                             detail: inTheTrash(tasks.tasksInTheTrash),
+                        },
+                        {
+                            name: "Bookmarks",
+                            value: bookmarks.bookmarks,
+                            detail: inTheTrash(bookmarks.bookmarksInTheTrash),
                         },
                     ]}
                 />

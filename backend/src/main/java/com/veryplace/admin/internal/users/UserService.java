@@ -8,6 +8,7 @@ import com.veryplace.account.UserDetails;
 import com.veryplace.account.UserDirectory;
 import com.veryplace.account.UserPage;
 import com.veryplace.account.UserStatus;
+import com.veryplace.bookmarks.BookmarkStatistics;
 import com.veryplace.common.LoginSessions;
 import com.veryplace.files.FileStatistics;
 import com.veryplace.files.FileTotals;
@@ -39,6 +40,7 @@ class UserService {
     private final FileStatistics files;
     private final NoteStatistics notes;
     private final TaskStatistics tasks;
+    private final BookmarkStatistics bookmarks;
     private final LoginSessions sessions;
 
     UsersResponse findPage(UserStatus status, String search, UUID cursor) {
@@ -74,6 +76,7 @@ class UserService {
                 files.countOf(accountId),
                 notes.countOf(accountId),
                 tasks.countOf(accountId),
+                bookmarks.countOf(accountId),
                 possibleActions);
     }
 

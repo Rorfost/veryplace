@@ -1,6 +1,7 @@
 package com.veryplace.admin.internal.users;
 
 import com.veryplace.account.UserDetails;
+import com.veryplace.bookmarks.UserBookmarkNumbers;
 import com.veryplace.files.UserFileNumbers;
 import com.veryplace.notes.UserNoteNumbers;
 import com.veryplace.sharing.UserSharingNumbers;
@@ -21,4 +22,5 @@ record UserDetailsResponse(
         UserFileNumbers files,
         UserNoteNumbers notes,
         UserTaskNumbers tasks,
+        UserBookmarkNumbers bookmarks,
         List<UserAction> possibleActions) {}

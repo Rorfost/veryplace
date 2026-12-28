@@ -401,6 +401,8 @@ class UserControllerTests {
         insertNote(asha.id(), hidden, true);
         insertTask(asha.id(), hidden, false);
         insertTask(asha.id(), hidden, true);
+        insertBookmark(asha.id(), hidden, false);
+        insertBookmark(asha.id(), hidden, true);
 
         String passwordHash = jdbc.sql("SELECT password_hash FROM accounts WHERE id = ?")
                 .param(asha.id())
@@ -413,7 +415,9 @@ class UserControllerTests {
                 .andExpect(jsonPath("$.notes.notes").value(1))
                 .andExpect(jsonPath("$.notes.notesInTheTrash").value(1))
                 .andExpect(jsonPath("$.tasks.tasks").value(1))
-                .andExpect(jsonPath("$.tasks.tasksInTheTrash").value(1)));
+                .andExpect(jsonPath("$.tasks.tasksInTheTrash").value(1))
+                .andExpect(jsonPath("$.bookmarks.bookmarks").value(1))
+                .andExpect(jsonPath("$.bookmarks.bookmarksInTheTrash").value(1)));
 
         assertThat(details).doesNotContain(hidden, passwordHash, asha.session().getValue());
         assertThat(textOf(list("?search=" + word))).contains("asha" + word).doesNotContain(hidden);
@@ -531,6 +535,17 @@ class UserControllerTests {
         jdbc.sql("""
                         INSERT INTO tasks (account_id, title, description, deleted_at)
                         VALUES (:owner, :word, :word, CASE WHEN :trash THEN now() END)
+                        """)
+                .param("owner", accountId)
+                .param("word", word)
+                .param("trash", inTheTrash)
+                .update();
+    }
+
+    private void insertBookmark(UUID accountId, String word, boolean inTheTrash) {
+        jdbc.sql("""
+                        INSERT INTO bookmarks (account_id, url, title, description, deleted_at)
+                        VALUES (:owner, 'https://a.example/' || :word, :word, :word, CASE WHEN :trash THEN now() END)
                         """)
                 .param("owner", accountId)
                 .param("word", word)

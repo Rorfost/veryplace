@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, notes, tasks, feedback, reports, and the admin area. Everything below is built, except the parts marked **Planned**.
+**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, notes, tasks, feedback, reports, and the admin area. Bookmarks have only their table so far. Everything below is built, except the parts marked **Planned**.
 
 ## Big Picture
 
@@ -40,7 +40,7 @@ backend/src/main/java/com/veryplace/
 ├── notes/           the notes of a user, and their folders
 ├── tags/            the tags of a user, for every kind of item
 ├── tasks/           the tasks of a user
-├── bookmarks/
+├── bookmarks/       websites that a user wants to find again
 ├── search/          search in all modules
 ├── feedback/        problems and ideas from users, content reports
 ├── notification/    reminders and other messages to users
@@ -50,7 +50,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `feedback`, `notification`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `notes` has the notes of a user and their folders. `tags` has the tags, for notes and tasks now and for bookmarks later. `tasks` has the tasks of a user. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `feedback`, `notification`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `notes` has the notes of a user and their folders. `tags` has the tags, for notes and tasks now and for bookmarks later. `tasks` has the tasks of a user. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -506,12 +506,12 @@ To add a job, write the method with its annotation, and give it a title and a sh
 
 ### Trash
 
-Notes, tasks, files and bookmarks have a trash (No. 59 in [DECISIONS.md](DECISIONS.md)). Notes, tasks and files have their part already. Bookmarks and the page of the trash are **Planned**. Each module with a trash follows the same rules:
+Notes, tasks, files and bookmarks have a trash (No. 59 in [DECISIONS.md](DECISIONS.md)). They all have their part already. The page of the trash is **Planned**. Each module with a trash follows the same rules:
 
 - **`deleted_at`:** It is empty for a normal item. "Delete" fills it in, and "Restore" makes it empty again. "Delete forever" deletes the row.
 - **Normal queries never return a deleted item.** Its normal address answers 404, also for the owner. Only the trash reads deleted items. One shared test tries this for every kind of item, like `OwnershipTests`.
 - **One page for all kinds:** Each module keeps its own deleted items, and gives them to the module `trash` through one small interface. `trash` knows no other module, so there is no circle.
-- **After 30 days:** Every module has a job that runs once an hour and gives its old items to `DueWork`. Notes have it in `NoteTrash`, tasks in `TaskTrash`, and files in their own job, see [Deleting Files for Good](#deleting-files-for-good). It locks the item and checks the time again, because the user may restore it at the same moment. "Restore" must refuse an item that is in the trash for more than 30 days.
+- **After 30 days:** Every module has a job that runs once an hour and gives its old items to `DueWork`. Notes have it in `NoteTrash`, tasks in `TaskTrash`, bookmarks in `BookmarkTrash`, and files in their own job, see [Deleting Files for Good](#deleting-files-for-good). It locks the item and checks the time again, because the user may restore it at the same moment. "Restore" must refuse an item that is in the trash for more than 30 days.
 - **Files:** The file leaves the storage first, and then the row goes. Otherwise a file could stay there and nobody would know about it.
 - **Shared links:** The rows in `shared_items` stay. A visitor gets the content only from the module, and a deleted item gives none. So nobody has to turn a link off and on. "Delete forever" also calls `SharingService.delete`.
 - **Restore:** An item goes back to its folder. When the folder is gone, it goes to the top.
