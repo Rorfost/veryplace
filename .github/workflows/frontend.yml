@@ -2,9 +2,7 @@ name: Frontend
 
 on:
     push:
-        branches: [main, development]
-        paths: ["frontend/**", "branding/**", "backend/openapi.json", ".github/workflows/frontend.yml"]
-    pull_request:
+        branches: ["**"]
         paths: ["frontend/**", "branding/**", "backend/openapi.json", ".github/workflows/frontend.yml"]
 
 permissions:

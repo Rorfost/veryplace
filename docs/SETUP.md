@@ -329,7 +329,7 @@ While you write frontend code, `pnpm test:watch` runs the tests again after ever
 
 After you change the API, run `make api`. Without Make, run `./mvnw test "-Dtest=ApiContractTests" "-Dapi.update=true"` in `backend/`, then `pnpm api:types` in `frontend/`. Keep the quotes, because PowerShell needs them.
 
-GitHub runs the same checks after you push to `main` or `development`, and on pull requests.
+GitHub runs the same checks after each push, on every branch.
 
 ## Settings
 

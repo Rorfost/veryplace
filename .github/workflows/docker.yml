@@ -2,8 +2,8 @@ name: Docker
 
 on:
     push:
-        branches: [main, development]
-        paths: &docker-files
+        branches: ["**"]
+        paths:
             - "docker-compose.yml"
             - "backend/.env.example"
             - "**/Dockerfile"
@@ -16,8 +16,6 @@ on:
             - "frontend/e2e/**"
             - "frontend/src/**"
             - ".github/workflows/docker.yml"
-    pull_request:
-        paths: *docker-files
 
 permissions:
     contents: read

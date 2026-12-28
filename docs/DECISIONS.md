@@ -193,9 +193,11 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 ### 12. GitHub Actions for automatic checks
 
-- **What:** GitHub builds and tests the code after each push to `main` or `development`, and on pull requests.
+- **What:** GitHub builds and tests the code after each push, on every branch. A pull request starts no checks of its own. It shows the checks of the last push.
 - **Why:** We find problems early.
 - **How:** The backend and frontend have separate checks. Each one runs only when its files change.
+- **Limits:** A pull request from a copy of the repo (a fork) shows no checks here. Run them on your own computer before you merge it.
+- **Other options:** Checks on pull requests too (each push to an open pull request ran everything two times).
 
 ### 13. pnpm with a fixed version
 

@@ -2,9 +2,7 @@ name: Backend
 
 on:
     push:
-        branches: [main, development]
-        paths: ["backend/**", ".github/workflows/backend.yml"]
-    pull_request:
+        branches: ["**"]
         paths: ["backend/**", ".github/workflows/backend.yml"]
 
 permissions:

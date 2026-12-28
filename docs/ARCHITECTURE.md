@@ -1181,7 +1181,7 @@ All of this works today. The rules are mostly in `common/internal/security` and 
 | `backend.yml` | backend files change | builds and tests with a real PostgreSQL |
 | `frontend.yml` | frontend files or the API contract change | checks code, types and tests, then builds |
 | `docker.yml` | Docker files or backend app files change | builds and starts the whole app |
-| `e2e.yml` (planned) | pull request to `main` | tests full user flows |
+| `e2e.yml` (planned) | push to `main` | tests full user flows |
 | `deploy.yml` (planned) | not decided | puts the app online |
 
 **The real site (Planned):** The website runs on Vercel, the backend on Render, the database at Aiven and the files at ImageKit, all with free plans. The limits and what we change before are in No. 91 in [DECISIONS.md](DECISIONS.md).
