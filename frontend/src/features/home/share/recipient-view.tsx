@@ -6,7 +6,7 @@ import { DecryptedText } from "@/components/decrypted-text";
 import { IconBox } from "@/components/icon-box";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { ShareRules } from "./share-rules";
+import { nameOfKind, type ShareRules } from "./share-rules";
 
 type RecipientViewProps = {
     name: string;
@@ -30,7 +30,9 @@ export function RecipientView({ name, ...props }: RecipientViewProps) {
                     strokeWidth={2.2}
                     className="size-3.5 shrink-0"
                 />
-                <span className="truncate">veryplace.example/{name}</span>
+                <span className="truncate">
+                    veryplace.example/s/asha/{name}
+                </span>
             </p>
 
             <div
@@ -74,9 +76,9 @@ function LinkPage({
                 }}
             >
                 <IconBox icon={LockIcon} className="size-12" />
-                <Title>Enter the password</Title>
+                <Title>This {nameOfKind(rules)} needs a password</Title>
                 <p className="text-lg text-pretty text-muted-foreground">
-                    Asha protected this link.
+                    Ask the person who sent it if you do not have one.
                 </p>
 
                 {/* Not a real password input, or browsers would offer to fill in the real password of the user. */}
@@ -99,10 +101,10 @@ function LinkPage({
     return (
         <>
             <IconBox icon={LockIcon} className="size-12" />
-            <Title>Asha sent you a secret</Title>
+            <Title>This {nameOfKind(rules)} is ready to open</Title>
             <p className="text-lg text-pretty text-muted-foreground">
                 {rules.opensOnce
-                    ? "You can open it once. After that, it is deleted."
+                    ? "It opens only one time and is then gone."
                     : "Open it when nobody is looking at your screen."}
             </p>
             <Button className="mt-6" onClick={onOpen}>
@@ -129,8 +131,8 @@ function Secret({ opensOnce }: { opensOnce: boolean }) {
             </p>
             <Footnote>
                 {opensOnce
-                    ? "Copy it now. When you leave this page, it is deleted."
-                    : "Shared by Asha"}
+                    ? "Save it now if you need it later. It is deleted already."
+                    : "The link still works for the next person."}
             </Footnote>
         </>
     );

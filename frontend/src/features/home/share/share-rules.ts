@@ -31,7 +31,7 @@ export const ruleTexts: {
     {
         rule: "opensOnce",
         title: "Open only once",
-        detail: "Then the content is deleted",
+        detail: "After that, nobody gets in",
     },
     {
         rule: "closesSoon",
@@ -39,6 +39,11 @@ export const ruleTexts: {
         detail: "The link closes by itself",
     },
 ];
+
+/** Only a secret opens one time. A text stays, so the page has another name for it. */
+export function nameOfKind({ opensOnce }: ShareRules) {
+    return opensOnce ? "secret" : "text";
+}
 
 /** Changes a name into one that can be a part of a link, such as "goa-wifi". */
 export function toLinkName(text: string) {

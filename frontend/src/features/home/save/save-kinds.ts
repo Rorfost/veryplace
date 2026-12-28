@@ -22,7 +22,7 @@ export const saveKinds: SaveKindDetails[] = [
     {
         kind: "task",
         title: "Tasks",
-        text: "Set a date, and we email you before it is due.",
+        text: "Set a date and a reminder, and we email you in time.",
         label: "What do you need to do?",
         example: "Renew passport",
     },

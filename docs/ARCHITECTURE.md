@@ -898,6 +898,7 @@ The code is in `features/legal` (No. 93 in [DECISIONS.md](DECISIONS.md)). `Legal
 
 - **Change the words together with the app:** what we save, how long, and which company works for us. Change the date too.
 - **`AgreementNote`** belongs next to every button that makes an account or shares something without one.
+- **For search engines and chats:** `robots.ts`, `sitemap.ts` and `opengraph-image.png` in `src/app`. A shared link shows the same picture and never its content. Private pages and shared links tell search engines to stay away.
 
 ### Pages that need a login
 

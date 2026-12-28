@@ -5,15 +5,19 @@ import { QueryProvider } from "@/components/query-provider";
 import { ThemeSync } from "@/components/theme-sync";
 import { fontClasses } from "@/lib/fonts";
 import { applySavedThemeScript } from "@/lib/theme-script";
+import { websiteAddress } from "@/lib/website-address";
 import "./globals.css";
 
 export const metadata: Metadata = {
+    metadataBase: new URL(websiteAddress),
     title: {
         default: "VeryPlace",
         template: "%s | VeryPlace",
     },
     description:
         "The very place for everything. Save your things, find them quickly and share them safely.",
+    // For the preview in a chat. The picture is "opengraph-image.png".
+    openGraph: { siteName: "VeryPlace", type: "website" },
 };
 
 /**

@@ -7,18 +7,18 @@ import { pageWidth } from "./page-width";
 const promises = [
     {
         icon: EyeOffIcon,
-        title: "Only you see what you save",
-        text: "Nothing is public until you share it yourself.",
+        title: "Private until you share it",
+        text: "Other people see only what you share. A secret is even locked in your browser, so we cannot read it either.",
     },
     {
         icon: HandIcon,
         title: "We never sell your data",
-        text: "We collect only what we need, and we tell you what it is.",
+        text: "No advertising and no tracking. The privacy policy says what we save, in easy words.",
     },
     {
         icon: Trash2Icon,
         title: "Deleted the wrong thing?",
-        text: "It waits in the trash for 30 days, so you can put it back.",
+        text: "Notes, tasks, bookmarks and files wait in the trash for 30 days, so you can put them back.",
     },
     {
         icon: DownloadIcon,
