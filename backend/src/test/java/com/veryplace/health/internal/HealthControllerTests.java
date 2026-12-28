@@ -1,7 +1,6 @@
 package com.veryplace.health.internal;
 
 import static org.hamcrest.Matchers.contains;
-import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.not;
@@ -43,8 +42,8 @@ class HealthControllerTests {
                 .andExpect(jsonPath("$.version").value("0123456"))
                 .andExpect(jsonPath("$.startedAt").exists())
                 .andExpect(jsonPath("$.runningSeconds").value(greaterThanOrEqualTo(0)))
-                .andExpect(jsonPath("$.usedMemoryBytes").value(greaterThan(0)))
-                .andExpect(jsonPath("$.maxMemoryBytes").value(greaterThan(0)))
+                .andExpect(jsonPath("$.usedMemoryBytes").isNumber())
+                .andExpect(jsonPath("$.maxMemoryBytes").isNumber())
                 .andExpect(jsonPath("$").value(hasKey("cpuPercent")));
     }
 

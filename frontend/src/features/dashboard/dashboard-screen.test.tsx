@@ -128,7 +128,8 @@ test("shows what is due, with the day where the user is", async () => {
         "href",
         "/tasks/t1",
     );
-    expect(tasks.getByText("Yesterday")).toHaveClass("text-error");
+    // The time zone of the user comes with the settings. Until then, the device decides.
+    expect(await tasks.findByText("Yesterday")).toHaveClass("text-error");
 
     expect(tasks.getByText("Today at 18:30")).not.toHaveClass("text-error");
     expect(tasks.getByRole("link", { name: "All tasks" })).toHaveAttribute(

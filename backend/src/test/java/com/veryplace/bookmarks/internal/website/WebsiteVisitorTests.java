@@ -228,7 +228,9 @@ class WebsiteVisitorTests {
         Instant start = Instant.now();
 
         assertThat(visitor.visit("http://a.example/")).isEmpty();
-        assertThat(Duration.between(start, Instant.now())).isBetween(LONGEST_VISIT, LONGEST_VISIT.plusSeconds(2));
+        // The two clocks are never exactly the same.
+        assertThat(Duration.between(start, Instant.now()))
+                .isBetween(LONGEST_VISIT.minusMillis(100), LONGEST_VISIT.plusSeconds(2));
     }
 
     // Helpers

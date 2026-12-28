@@ -21,6 +21,11 @@ vi.mock("next/link", () => import("@/test/next-link"));
 installNotesApp();
 
 const press = (name: string) => screen.getByRole("button", { name });
+/** The editor moves the cursor a moment later, not at once. */
+const waitForCursorInText = async () => {
+    const text = await noteText();
+    await waitFor(() => expect(text).toHaveFocus());
+};
 const writes = () =>
     backend.requests.filter(({ path }) => path.endsWith("/text"));
 
@@ -31,7 +36,7 @@ test("an empty note waits next to the list, and gets an address with the first l
     expect(screen.queryByText("Saved")).not.toBeInTheDocument();
 
     await user.type(noteTitle(), "Shopping{Enter}");
-    expect(await noteText()).toHaveFocus();
+    await waitForCursorInText();
     expect(window.location.pathname).toMatch(/^\/notes\/[0-9a-f-]{36}$/);
     expect(noteTitle()).toHaveValue("Shopping");
 
@@ -47,7 +52,7 @@ test("an empty note waits next to the list, and gets an address with the first l
     // Another new note is really a new one.
     await user.click(await noteRow("New note"));
     expect(noteTitle()).toHaveValue("");
-    expect(await noteText()).toHaveFocus();
+    await waitForCursorInText();
 });
 
 test("opens a note, saves a change and shows it in the list", async () => {

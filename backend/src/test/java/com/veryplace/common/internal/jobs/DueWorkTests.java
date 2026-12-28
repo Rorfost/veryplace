@@ -149,10 +149,13 @@ class DueWorkTests {
         List<UUID> ids = newIds(1);
         CyclicBarrier start = new CyclicBarrier(6);
 
-        List<CompletableFuture<Void>> copies = Stream.generate(() -> CompletableFuture.runAsync(() -> {
-                    waitFor(start);
-                    dueWork.run(job, ids, this::doSlowly);
-                }))
+        // All of them wait for each other, so each one needs its own thread, also on a small computer.
+        List<CompletableFuture<Void>> copies = Stream.generate(() -> CompletableFuture.runAsync(
+                        () -> {
+                            waitFor(start);
+                            dueWork.run(job, ids, this::doSlowly);
+                        },
+                        Thread::startVirtualThread))
                 .limit(6)
                 .toList();
         copies.forEach(CompletableFuture::join);
