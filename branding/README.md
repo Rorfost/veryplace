@@ -56,23 +56,23 @@ Cool blues from deep navy to light ice. One color is for actions, and one marks 
 
 ### Themes
 
-The app has a light and a dark theme. The user changes it with one button. Until then, the app uses the theme of the device. The light theme is bright and airy, like a clear sky. The dark theme is a deep navy, never black. Both have the same leaves, so both are clearly VeryPlace.
+The app has a light and a dark theme. The user changes it with one button. Until then, the app uses the theme of the device. The light theme is bright and airy, like a clear sky. The dark theme is almost black, with a small cool tint. Blue is only for actions, links and the leaves there, never for an area. Both have the same leaves, so both are clearly VeryPlace.
 
 | Use | Token | Light | Dark |
 |---|---|---|---|
-| Page | `--vp-bg` | `#F5F7FD` | `#0F1534` |
-| Inputs and surfaces on the page | `--vp-surface` | `#FFFFFF` | `#171F48` |
-| Quiet buttons and areas | `--vp-surface-muted` | `#E8ECFA` | `#1E2858` |
-| Menus, dialogs and toasts | `--vp-overlay` | `#FFFFFF` | `#1B244F` |
-| Top of the home page | `--vp-sky` | `#D9E2FF` | `#1A2466` |
-| Text | `--vp-text` | Ink | `#ECEFFD` |
-| Second text | `--vp-text-muted` | `#525B80` | `#AAB4D9` |
+| Page | `--vp-bg` | `#F5F7FD` | `#0D0F14` |
+| Inputs and surfaces on the page | `--vp-surface` | `#FFFFFF` | `#15181F` |
+| Quiet buttons and areas | `--vp-surface-muted` | `#E8ECFA` | `#1E222B` |
+| Menus, dialogs and toasts | `--vp-overlay` | `#FFFFFF` | `#1A1D25` |
+| Top of the home page | `--vp-sky` | `#D9E2FF` | `#12151C` |
+| Text | `--vp-text` | Ink | `#ECEEF4` |
+| Second text | `--vp-text-muted` | `#525B80` | `#A6ACBB` |
 | Links | `--vp-link` | `#2A3FC9` | `#A9B6FF` |
-| Lines between parts | `--vp-line` | `#D5DCF1` | `#2C376E` |
-| Border of an input | `--vp-field` | `#7781A8` | `#7683BD` |
+| Lines between parts | `--vp-line` | `#D5DCF1` | `#272B36` |
+| Border of an input | `--vp-field` | `#7781A8` | `#747C8F` |
 | Focus | `--vp-focus` | Ultramarine | Ice |
 | Main button | `--vp-primary` | Ultramarine | `#5468F0` |
-| Something that is chosen, place behind an icon | `--vp-soft` | `#DBE2FF` | `#2D3A88` |
+| Something that is chosen, place behind an icon | `--vp-soft` | `#DBE2FF` | `#262C44` |
 | Button that deletes | `--vp-danger` | `#BD2440` | `#D0405B` |
 | Error | `--vp-error` | `#B3203B` | `#FF9DAE` |
 | Success | `--vp-success` | `#0F6A55` | `#7CDCC2` |
@@ -84,7 +84,7 @@ The app has a light and a dark theme. The user changes it with one button. Until
 
 ### Navy areas
 
-Large navy areas are the frame of the product: the menu of the app, the side of the account pages, and two parts of the home page. The content of the user is never on navy.
+Large navy areas are the frame of the product in the light theme: the menu of the app, the side of the account pages, and two parts of the home page. The content of the user is never on navy. In the dark theme, the same areas are only a little lighter than the page.
 
 Give the area `data-field="brand"`. Then every color name inside it has the right value for navy, in both themes. Buttons, inputs and links need no change. The main button is Paper there, like the leaf at the front of the logo.
 

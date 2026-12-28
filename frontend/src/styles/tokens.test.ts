@@ -60,6 +60,7 @@ function contrast(colors: Colors, one: string, two: string): number {
 const light = readBlocks(":root");
 const dark = { ...light, ...readBlocks(".dark") };
 const onNavy = readBlocks('[data-field="brand"]');
+const onDarkArea = readBlocks('.dark [data-field="brand"]:not(.dark .light *)');
 
 /** The large navy areas have their own colors, in each theme. */
 const themes = {
@@ -69,7 +70,7 @@ const themes = {
     "dark, on navy": {
         ...dark,
         ...onNavy,
-        ...readBlocks('.dark [data-field="brand"]'),
+        ...onDarkArea,
     },
 };
 
@@ -109,6 +110,15 @@ const shapePairs = [
 ].flatMap((shape) =>
     ["bg", "surface", "overlay"].map((background) => [shape, background]),
 );
+
+// A wrong name of a block finds no colors, and then the checks below would look at the wrong ones.
+test("finds the colors of every block", () => {
+    expect(Object.keys(dark).length).toBeGreaterThan(
+        Object.keys(onNavy).length,
+    );
+    expect(onDarkArea).not.toEqual({});
+    expect(onNavy).not.toEqual({});
+});
 
 test("the frontend uses the same tokens as the brand folder", () => {
     expect(copy).toBe(original);
