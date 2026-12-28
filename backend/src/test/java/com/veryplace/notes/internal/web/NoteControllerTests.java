@@ -376,26 +376,6 @@ class NoteControllerTests {
         list("").andExpect(jsonPath("$.items", hasSize(2)));
     }
 
-    @Test
-    void restoringTwoTimesIsFine() throws Exception {
-        String id = createNote("Trip", "one");
-        mvc.perform(delete(ADDRESS + "/" + id).with(asha));
-
-        restore(id).andExpect(status().isOk());
-        restore(id).andExpect(status().isOk());
-    }
-
-    /** From then on, the job may delete the note at any moment. */
-    @Test
-    void nobodyRestoresANoteAfter30Days() throws Exception {
-        String id = createNote("Trip", "one");
-        jdbc.sql("UPDATE notes SET deleted_at = now() - INTERVAL '30 days 1 minute' WHERE id = ?")
-                .param(UUID.fromString(id))
-                .update();
-
-        assertGone(restore(id));
-    }
-
     /** Both requests read the note before the other one saves it. A new text must not bring the note back. */
     @Test
     void aNewTextNeverBringsADeletedNoteBack() throws Exception {

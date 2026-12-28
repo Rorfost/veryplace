@@ -2,6 +2,7 @@ package com.veryplace.files.internal.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
@@ -188,6 +189,19 @@ class FileShareTests {
 
         assertThat(url).endsWith("/s/" + username + "/goa-photo");
         download(open(url, "{}")).andExpect(content().string(content));
+    }
+
+    @Test
+    void ownersCanChangeTheName() throws Exception {
+        String username = chooseUsername();
+        String url = urlOf(share("{}"));
+
+        change("{\"name\": \"Goa-Photo\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.url").value(endsWith("/s/" + username + "/goa-photo")));
+
+        // The first link stays, because somebody can have it already.
+        look(url).andExpect(status().isOk());
     }
 
     @Test

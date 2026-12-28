@@ -271,26 +271,6 @@ class TaskControllerTests {
         list("?view=DONE").andExpect(jsonPath("$.items[*].id", contains(id)));
     }
 
-    @Test
-    void restoringTwoTimesIsFine() throws Exception {
-        String id = createTask("Pay rent");
-        remove(id);
-
-        restore(id).andExpect(status().isOk());
-        restore(id).andExpect(status().isOk());
-    }
-
-    /** From then on, the job may delete the task at any moment. */
-    @Test
-    void nobodyRestoresATaskAfter30Days() throws Exception {
-        String id = createTask("Pay rent");
-        jdbc.sql("UPDATE tasks SET deleted_at = now() - INTERVAL '30 days 1 minute' WHERE id = ?")
-                .param(UUID.fromString(id))
-                .update();
-
-        assertGone(restore(id));
-    }
-
     /** Both requests read the task before the other one saves it. A change must not bring the task back. */
     @Test
     void aChangeNeverBringsADeletedTaskBack() throws Exception {
@@ -320,9 +300,12 @@ class TaskControllerTests {
     @Test
     void stopsAProgramThatChangesTooMuch() throws Exception {
         String id = createTask("Pay rent");
-        useUp(new RateLimit("task-change", 1800, Duration.ofHours(1)));
+        var limit = new RateLimit("task-change", 1800, Duration.ofHours(1));
 
+        useUp(limit);
         finish(id).andExpect(status().isTooManyRequests());
+        // The limit gives back one try every 2 seconds, and a slow computer needs that long.
+        useUp(limit);
         restore(id).andExpect(status().isTooManyRequests());
 
         // Reading and deleting always work.

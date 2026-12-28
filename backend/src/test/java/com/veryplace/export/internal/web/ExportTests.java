@@ -199,6 +199,25 @@ class ExportTests {
         assertThat(export(asha).keySet()).noneMatch(path -> path.toLowerCase().contains("old"));
     }
 
+    @Test
+    void aNoteWithoutATitleHasItsFirstLineAsName() throws Exception {
+        String id = account.create(asha, post("/api/v1/notes"), """
+                {"content": {"type": "doc", "content": [
+                    {"type": "paragraph", "content": [{"type": "text", "text": "Call the hotel"}]},
+                    {"type": "paragraph", "content": [{"type": "text", "text": "Ask for a boat"}]}
+                ]}}
+                """);
+        mvc.perform(patch("/api/v1/notes/" + id)
+                        .with(asha)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"pinned\": true}"))
+                .andExpect(status().isOk());
+
+        assertThat(text(export(asha), "notes/Call the hotel.md"))
+                .startsWith("---\npinned: true\ncreated: 20")
+                .endsWith("---\n\nCall the hotel\n\nAsk for a boat\n");
+    }
+
     /** More than one page of each kind, so nothing is missing between two pages. */
     @Test
     void hasEveryItemOnce() throws Exception {

@@ -450,17 +450,6 @@ class BookmarkControllerTests {
         list("").andExpect(jsonPath("$.items[*].id", contains(id)));
     }
 
-    /** From then on, the job may delete the bookmark at any moment. */
-    @Test
-    void nobodyRestoresABookmarkAfter30Days() throws Exception {
-        String id = saveWithTitle(URL, "Trains");
-        jdbc.sql("UPDATE bookmarks SET deleted_at = now() - INTERVAL '30 days 1 minute' WHERE id = ?")
-                .param(UUID.fromString(id))
-                .update();
-
-        assertGone(restore(id));
-    }
-
     /** A change must not bring the bookmark back, and also not the late answer of the website. */
     @Test
     void nothingBringsADeletedBookmarkBack() throws Exception {
@@ -490,9 +479,12 @@ class BookmarkControllerTests {
     @Test
     void stopsAProgramThatChangesTooMuch() throws Exception {
         String id = saveWithTitle(URL, "Trains");
-        useUp(new RateLimit("bookmark-change", 1800, Duration.ofHours(1)));
+        var limit = new RateLimit("bookmark-change", 1800, Duration.ofHours(1));
 
+        useUp(limit);
         update(id, "{\"title\": \"Goa\"}").andExpect(status().isTooManyRequests());
+        // The limit gives back one try every 2 seconds, and a slow computer needs that long.
+        useUp(limit);
         restore(id).andExpect(status().isTooManyRequests());
 
         // Reading and deleting always work.

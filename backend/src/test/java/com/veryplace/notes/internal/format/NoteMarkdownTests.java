@@ -67,7 +67,9 @@ class NoteMarkdownTests {
                 Arguments.of(
                         text("a ", "bold") + "," + text("b", "italic", "bold") + "," + text(" c", "bold"),
                         "**a *b* c**"),
+                Arguments.of(text("a") + "," + text(" ", "bold") + "," + text("b"), "a b"),
                 Arguments.of(text("x`y", "code") + "," + text(" z"), "``x`y`` z"),
+                Arguments.of(text("`x`", "code"), "`` `x` ``"),
                 Arguments.of(text("One") + ",{\"type\": \"hardBreak\"}," + text("Two"), "One  \nTwo"),
                 Arguments.of(link("our site", "https://a.example/x"), "[our site](https://a.example/x)"),
                 Arguments.of(link("wiki", "https://a.example/Goa_(state)"), "[wiki](<https://a.example/Goa_(state)>)"));
