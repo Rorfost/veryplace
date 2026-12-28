@@ -61,6 +61,11 @@ const jobTexts: Partial<Record<string, JobText>> = {
         description: "Deletes notes that were in the trash for 30 days.",
         thing: "note",
     },
+    "delete-old-notifications": {
+        title: "Delete old messages",
+        description:
+            "Forgets which reminders we sent more than 90 days ago. It never knows their words.",
+    },
     "delete-old-opens": {
         title: "Delete old opens",
         description:
