@@ -11,7 +11,13 @@ spring:
         username: ${POSTGRES_USER:veryplace}
         password: ${POSTGRES_PASSWORD:}
         hikari:
+            # How many questions the app can ask the database at the same moment. The rate limits have two more of their own.
+            maximum-pool-size: ${POSTGRES_MAX_CONNECTIONS:10}
             data-source-properties:
+                # "prefer" encrypts the connection when the database can do it. "verify-full" also checks with the
+                # certificate that it is really our database.
+                sslmode: ${POSTGRES_SSL_MODE:prefer}
+                sslrootcert: ${POSTGRES_SSL_CERTIFICATE:}
                 # PostgreSQL adds the values of the row to its errors. Keep emails and hashes out of the logs.
                 logServerErrorDetail: false
 

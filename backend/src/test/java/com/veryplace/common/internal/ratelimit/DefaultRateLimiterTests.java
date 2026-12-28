@@ -3,13 +3,17 @@ package com.veryplace.common.internal.ratelimit;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.common.TooManyRequestsException;
+import com.zaxxer.hikari.HikariDataSource;
 import io.github.bucket4j.TimeMeter;
+import java.sql.Connection;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
@@ -42,6 +46,10 @@ class DefaultRateLimiterTests {
     @Autowired
     JdbcClient jdbc;
 
+    /** The one that the app uses. */
+    @Autowired
+    RateLimiter appLimiter;
+
     @BeforeEach
     void createLimiter() {
         limiter = new DefaultRateLimiter(database, clock);
@@ -52,6 +60,30 @@ class DefaultRateLimiterTests {
         useAllTries();
 
         assertThat(limiter.tryOnce(THREE_PER_HOUR, who)).isFalse();
+    }
+
+    /**
+     * Some services count a try while they already hold a connection. When it needed a second one from the same place,
+     * a few people at the same moment would wait for each other.
+     */
+    @Test
+    void doesNotNeedAConnectionThatOthersHold() throws Exception {
+        int all = database.unwrap(HikariDataSource.class).getMaximumPoolSize();
+        var busy = new ArrayList<Connection>();
+
+        try {
+            for (int i = 0; i < all; i++) {
+                busy.add(database.getConnection());
+            }
+
+            assertTimeoutPreemptively(
+                    Duration.ofSeconds(5),
+                    () -> assertThat(appLimiter.tryOnce(THREE_PER_HOUR, who)).isTrue());
+        } finally {
+            for (Connection connection : busy) {
+                connection.close();
+            }
+        }
     }
 
     @Test

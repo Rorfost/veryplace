@@ -321,6 +321,9 @@ The free server at Render has 512 MB of memory and very little CPU. Set these fo
 |---|---|---|
 | `JAVA_TOOL_OPTIONS` | `-XX:MaxRAMPercentage=45 -XX:TieredStopAtLevel=1` | Java uses the memory better and starts faster |
 | `PORT` | `8080` | Render looks for the app at this port |
+| `POSTGRES_MAX_CONNECTIONS` | `4` | The free database allows only 20 connections for everything |
+| `POSTGRES_SSL_MODE` | `verify-full` | Checks that it is really our database |
+| `POSTGRES_SSL_CERTIFICATE` | the path of the certificate file | Download the file from the page of the database at Aiven, and add it at Render as a secret file |
 
 A larger server does not need `-XX:TieredStopAtLevel=1`. Without it, Java starts slower but works faster after some minutes.
 
