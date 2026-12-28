@@ -1059,6 +1059,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Not checked by a lawyer:** A person who knows the law should read both texts before many people use VeryPlace.
 - **Other options:** A text from a generator (long, hard to read, and it says things that are not true for us). A box to tick at the sign-up (one more step, and the sentence next to the button says the same).
 - **Date:** 2026-12-28
+- **Complaints:** The terms name the person who takes care of complaints. They promise an answer within 24 hours and a solution within 7 days, because the law of India asks for this.
 
 ### 94. Journeys in a real browser with Playwright
 

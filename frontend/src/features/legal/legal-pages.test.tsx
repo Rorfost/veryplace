@@ -35,6 +35,27 @@ test("both pages say who runs the website and how to write to this person", asyn
     }
 });
 
+test("the terms name the person for complaints, and how long an answer takes", async () => {
+    vi.stubEnv("OPERATOR_NAME", "Asha Rao");
+    vi.stubEnv("CONTACT_EMAIL", "help@example.com");
+
+    const [, Terms] = await openPages();
+    render(<Terms />);
+
+    const complaints = within(
+        screen.getByRole("region", { name: "Complaints" }),
+    );
+
+    expect(
+        complaints.getByText(/Asha Rao.*Grievance Officer/),
+    ).toBeInTheDocument();
+    expect(
+        complaints.getByRole("link", { name: "help@example.com" }),
+    ).toBeInTheDocument();
+    expect(complaints.getByText(/24 hours/)).toBeInTheDocument();
+    expect(complaints.getByText(/7 days/)).toBeInTheDocument();
+});
+
 test("a missing name is easy to see", async () => {
     vi.stubEnv("OPERATOR_NAME", "");
 

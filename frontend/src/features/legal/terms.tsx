@@ -31,6 +31,11 @@ export function Terms() {
                     content: <Decisions />,
                 },
                 {
+                    id: "complaints",
+                    title: "Complaints",
+                    content: <Complaints />,
+                },
+                {
                     id: "limits",
                     title: "What you can expect",
                     content: <Limits />,
@@ -149,6 +154,39 @@ function Decisions() {
                 mistake? Use “Send feedback” in VeryPlace, or write to{" "}
                 <ContactEmail />. A person looks at it again. It costs nothing.
                 You can also go to a court.
+            </p>
+        </>
+    );
+}
+
+/** The law of India asks for a named person and for these times. */
+function Complaints() {
+    return (
+        <>
+            <p>
+                {operator.name} takes care of complaints about VeryPlace, and
+                about things that somebody shared here. The law of India calls
+                this person the “Grievance Officer”. Write to <ContactEmail />,
+                and say what happened and which link it is about.
+            </p>
+            <Points>
+                <li>
+                    Within 24 hours, we tell you that we got your complaint.
+                </li>
+                <li>Within 7 days, we solve it and tell you what we did.</li>
+                <li>
+                    Did somebody share an intimate picture of you without your
+                    permission? Say this first. We look at it before everything
+                    else.
+                </li>
+            </Points>
+            <p>
+                Are you in India and not happy with our answer, or did you get
+                none? Then you can ask the{" "}
+                <a href="https://gac.gov.in" className={textLink}>
+                    Grievance Appellate Committee
+                </a>{" "}
+                of the government within 30 days.
             </p>
         </>
     );

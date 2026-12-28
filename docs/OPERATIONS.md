@@ -220,6 +220,14 @@ People can report a shared item. You get an email, and `/admin/reports` shows th
 Make a new one at once. It does not matter if you are not sure.
 
 | Key | What to do | What users notice |
+Do many bad links come from people without an account? Set `GUEST_SHARING_ENABLED=false` at Render. Then nobody can share something new without an account, and the old links stay as they are.
+
+### Somebody Writes a Complaint
+
+`/terms` promises an answer to the contact email within 24 hours, and a solution within 7 days.
+
+Gmail can send the first answer by itself: "Settings" → "General" → "Vacation responder". Write that you got the message and will solve it within 7 days. Gmail sends it to the same person only once every 4 days, so still look into the inbox every day.
+
 |---|---|---|
 | Password of the database | Change it at Aiven, at Render, and in the backup repo | Some minutes without the site |
 | `FRONTEND_SECRET` | New value at Render and at Vercel | Some minutes without the site |
