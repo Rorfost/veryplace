@@ -7,6 +7,7 @@ import com.veryplace.feedback.FeedbackStatistics;
 import com.veryplace.files.FileStatistics;
 import com.veryplace.notes.NoteStatistics;
 import com.veryplace.sharing.SharingStatistics;
+import com.veryplace.tasks.TaskStatistics;
 import io.swagger.v3.oas.annotations.Operation;
 import java.time.Duration;
 import java.time.Instant;
@@ -28,6 +29,7 @@ class OverviewController {
     private final SharingStatistics sharing;
     private final FileStatistics files;
     private final NoteStatistics notes;
+    private final TaskStatistics tasks;
     private final FeedbackStatistics feedback;
     private final BackgroundJobs jobs;
     private final LogsProperties logs;
@@ -45,6 +47,7 @@ class OverviewController {
                 sharing.count(since),
                 files.count(),
                 notes.count(),
+                tasks.count(),
                 feedback.count(),
                 jobs.findAll().stream().filter(BackgroundJobState::hasProblem).count(),
                 logsAddress);

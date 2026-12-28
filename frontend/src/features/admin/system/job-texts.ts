@@ -84,6 +84,11 @@ const jobTexts: Partial<Record<string, JobText>> = {
         title: "Delete the old history of users",
         description: "Removes logins and changes of accounts after 90 days.",
     },
+    "delete-old-tasks": {
+        title: "Empty the trash of tasks",
+        description: "Deletes tasks that were in the trash for 30 days.",
+        thing: "task",
+    },
     "delete-old-tries": {
         title: "Delete old tries",
         description: "Removes notes about failed things that are done now.",

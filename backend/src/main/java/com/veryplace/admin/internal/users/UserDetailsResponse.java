@@ -4,6 +4,7 @@ import com.veryplace.account.UserDetails;
 import com.veryplace.files.UserFileNumbers;
 import com.veryplace.notes.UserNoteNumbers;
 import com.veryplace.sharing.UserSharingNumbers;
+import com.veryplace.tasks.UserTaskNumbers;
 import java.util.List;
 
 /**
@@ -19,4 +20,5 @@ record UserDetailsResponse(
         UserSharingNumbers sharing,
         UserFileNumbers files,
         UserNoteNumbers notes,
+        UserTaskNumbers tasks,
         List<UserAction> possibleActions) {}

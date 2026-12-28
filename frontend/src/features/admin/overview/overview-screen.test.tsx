@@ -52,6 +52,7 @@ const overview: Overview = {
         database: { usedBytes: 0.9 * GB, maxBytes: GB },
     },
     notes: 340,
+    tasks: 512,
     feedback: {
         newCases: 3,
         casesInProgress: 1,
@@ -97,6 +98,7 @@ test("it shows the numbers of all users together", async () => {
     expect(numberOf("Deleted accounts")).toHaveTextContent("2");
     expect(numberOf("Files in the trash")).toHaveTextContent("32 MB");
     expect(numberOf("Notes")).toHaveTextContent("340");
+    expect(numberOf("Tasks")).toHaveTextContent("512");
 });
 
 test("it shows what people share, in total and by kind", async () => {

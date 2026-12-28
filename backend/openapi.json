@@ -10551,6 +10551,10 @@
                     },
                     "sharing": {
                         "$ref": "#/components/schemas/SharingNumbers"
+                    },
+                    "tasks": {
+                        "type": "integer",
+                        "format": "int64"
                     }
                 },
                 "required": [
@@ -10560,7 +10564,8 @@
                     "jobsWithProblems",
                     "logsAddress",
                     "notes",
-                    "sharing"
+                    "sharing",
+                    "tasks"
                 ]
             },
             "PastDecision": {
@@ -12095,6 +12100,9 @@
                     },
                     "sharing": {
                         "$ref": "#/components/schemas/UserSharingNumbers"
+                    },
+                    "tasks": {
+                        "$ref": "#/components/schemas/UserTaskNumbers"
                     }
                 },
                 "required": [
@@ -12103,7 +12111,8 @@
                     "files",
                     "notes",
                     "possibleActions",
-                    "sharing"
+                    "sharing",
+                    "tasks"
                 ]
             },
             "UserDeviceResponse": {
@@ -12231,6 +12240,23 @@
                 "required": [
                     "kinds",
                     "newOpens"
+                ]
+            },
+            "UserTaskNumbers": {
+                "type": "object",
+                "properties": {
+                    "tasks": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "tasksInTheTrash": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "tasks",
+                    "tasksInTheTrash"
                 ]
             },
             "UsernameAvailabilityResponse": {

@@ -105,6 +105,7 @@ class BackgroundJobsTests {
                         "delete-old-screenshots",
                         "delete-old-secrets",
                         "delete-old-security-history",
+                        "delete-old-tasks",
                         "delete-old-tries",
                         "delete-unused-photos",
                         "empty-expired-secrets",

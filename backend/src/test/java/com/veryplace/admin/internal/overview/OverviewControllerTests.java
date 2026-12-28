@@ -161,6 +161,14 @@ class OverviewControllerTests {
     }
 
     @Test
+    void countsTasksWithoutTheTrash() throws Exception {
+        insertTask(null);
+        insertTask("now");
+
+        assertGrown(readOverview(), "$.tasks", 1);
+    }
+
+    @Test
     void countsWhatWaitsForTheAdmin() throws Exception {
         insertCase("NEW");
         insertCase("NEW");
@@ -274,6 +282,14 @@ class OverviewControllerTests {
         jdbc.sql("""
                         INSERT INTO notes (account_id, content, text, deleted_at)
                         VALUES (uuidv4(), '{}', '', CAST(? AS TIMESTAMPTZ))
+                        """).param(deletedAt).update();
+    }
+
+    /** @param deletedAt {@code null} for a task that is not in the trash */
+    private void insertTask(String deletedAt) {
+        jdbc.sql("""
+                        INSERT INTO tasks (account_id, title, deleted_at)
+                        VALUES (uuidv4(), 'A task', CAST(? AS TIMESTAMPTZ))
                         """).param(deletedAt).update();
     }
 

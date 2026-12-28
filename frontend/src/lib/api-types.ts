@@ -2353,6 +2353,8 @@ export interface components {
             /** Format: int64 */
             notes: number;
             sharing: components["schemas"]["SharingNumbers"];
+            /** Format: int64 */
+            tasks: number;
         };
         PastDecision: {
             /** Format: date-time */
@@ -2729,6 +2731,7 @@ export interface components {
             notes: components["schemas"]["UserNoteNumbers"];
             possibleActions: ("LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE")[];
             sharing: components["schemas"]["UserSharingNumbers"];
+            tasks: components["schemas"]["UserTaskNumbers"];
         };
         UserDeviceResponse: {
             /** @example Chrome */
@@ -2771,6 +2774,12 @@ export interface components {
             kinds: components["schemas"]["SharedKindNumbers"][];
             /** Format: int64 */
             newOpens: number;
+        };
+        UserTaskNumbers: {
+            /** Format: int64 */
+            tasks: number;
+            /** Format: int64 */
+            tasksInTheTrash: number;
         };
         UsernameAvailabilityResponse: {
             available: boolean;

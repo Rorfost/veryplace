@@ -81,7 +81,8 @@ function JobWarning({ jobs }: { jobs: number }) {
 }
 
 function Numbers({ overview }: { overview: Overview }) {
-    const { accounts, sharing, files, notes, feedback, logsAddress } = overview;
+    const { accounts, sharing, files, notes, tasks, feedback, logsAddress } =
+        overview;
 
     const sharedItems = sharing.kinds.reduce(
         (sum, { items }) => sum + items,
@@ -178,8 +179,8 @@ function Numbers({ overview }: { overview: Overview }) {
             </PageSection>
 
             <PageSection
-                title="Files and notes"
-                help="What the users save. Files can be shared, and notes are always private."
+                title="Files, notes and tasks"
+                help="What the users save. Files can be shared. Notes and tasks are always private."
             >
                 <Figures
                     figures={[
@@ -193,6 +194,7 @@ function Numbers({ overview }: { overview: Overview }) {
                                     : undefined,
                         },
                         { name: "Notes", value: notes },
+                        { name: "Tasks", value: tasks },
                     ]}
                 />
             </PageSection>

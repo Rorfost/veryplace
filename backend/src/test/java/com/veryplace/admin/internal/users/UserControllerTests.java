@@ -399,6 +399,8 @@ class UserControllerTests {
         mvc.perform(multipart("/api/v1/files").file(file).with(asha)).andExpect(status().isCreated());
         insertNote(asha.id(), hidden, false);
         insertNote(asha.id(), hidden, true);
+        insertTask(asha.id(), hidden, false);
+        insertTask(asha.id(), hidden, true);
 
         String passwordHash = jdbc.sql("SELECT password_hash FROM accounts WHERE id = ?")
                 .param(asha.id())
@@ -409,7 +411,9 @@ class UserControllerTests {
                 .andExpect(jsonPath("$.sharing.kinds[?(@.kind != 'FILE')].items", contains(1, 1, 1)))
                 .andExpect(jsonPath("$.files.files").value(1))
                 .andExpect(jsonPath("$.notes.notes").value(1))
-                .andExpect(jsonPath("$.notes.notesInTheTrash").value(1)));
+                .andExpect(jsonPath("$.notes.notesInTheTrash").value(1))
+                .andExpect(jsonPath("$.tasks.tasks").value(1))
+                .andExpect(jsonPath("$.tasks.tasksInTheTrash").value(1)));
 
         assertThat(details).doesNotContain(hidden, passwordHash, asha.session().getValue());
         assertThat(textOf(list("?search=" + word))).contains("asha" + word).doesNotContain(hidden);
@@ -516,6 +520,17 @@ class UserControllerTests {
                         INSERT INTO notes (account_id, title, content, text, deleted_at)
                         VALUES (:owner, :word, jsonb_build_object('type', :word), :word,
                             CASE WHEN :trash THEN now() END)
+                        """)
+                .param("owner", accountId)
+                .param("word", word)
+                .param("trash", inTheTrash)
+                .update();
+    }
+
+    private void insertTask(UUID accountId, String word, boolean inTheTrash) {
+        jdbc.sql("""
+                        INSERT INTO tasks (account_id, title, description, deleted_at)
+                        VALUES (:owner, :word, :word, CASE WHEN :trash THEN now() END)
                         """)
                 .param("owner", accountId)
                 .param("word", word)
