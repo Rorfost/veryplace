@@ -20,7 +20,10 @@ export type AuthSideProps = {
  */
 export function AuthSide({ words, text, leaves, problem }: AuthSideProps) {
     return (
-        <div className="flex h-full flex-col overflow-hidden lg:sticky lg:top-0 lg:h-svh">
+        <aside
+            aria-label="About VeryPlace"
+            className="flex h-full flex-col overflow-hidden lg:sticky lg:top-0 lg:h-svh"
+        >
             <header className="flex h-16 shrink-0 items-center justify-between px-5 sm:px-8 lg:h-20 lg:px-12">
                 <Link
                     href="/"
@@ -52,6 +55,6 @@ export function AuthSide({ words, text, leaves, problem }: AuthSideProps) {
                     className="[--leaf:3.5rem] max-lg:mt-1 sm:[--leaf:5.5rem] lg:[--leaf:min(21cqw,28cqh)]"
                 />
             </div>
-        </div>
+        </aside>
     );
 }

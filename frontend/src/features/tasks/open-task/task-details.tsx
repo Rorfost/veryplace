@@ -69,7 +69,7 @@ export function TaskDetails({ task, now }: TaskDetailsProps) {
                 className="flex flex-1 flex-col px-5 pt-6 pb-10 md:px-8 lg:px-6"
             >
                 <div className="flex items-start gap-3">
-                    <TaskCheckbox task={task} className="mt-1" />
+                    <TaskCheckbox task={task} className="mt-0.5 md:mt-1" />
 
                     <div className="min-w-0 flex-1">
                         <TitleInput

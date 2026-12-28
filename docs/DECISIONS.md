@@ -108,8 +108,9 @@ This file lists our important choices, in short form.
 | 94 | Journeys in a real browser with Playwright | Accepted |
 | 95 | Who tells us when something is wrong | Accepted |
 | 96 | Our own backup every night | Accepted |
+| 97 | Fast pages that work for everybody | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 96 were made on 2026-12-28.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 97 were made on 2026-12-28.
 
 ## Accepted
 
@@ -1087,6 +1088,16 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **What is missing:** The files of the users have no second copy. They would need 3 GB at another service, and the download would use up the traffic of a whole month. We look again when we pay for the storage.
 - **At most one day is lost.** For less, we would need a paid database.
 - **Other options:** Only the backups of the database host (they are gone together with the account). A backup on the computer of the team (somebody has to think of it).
+- **Date:** 2026-12-28
+
+### 97. Fast pages that work for everybody
+
+- **What:** A test in the browser opens the public pages and the main private pages, in light and dark. It fails when a page loads too much code, or when axe finds a problem for people who use a keyboard or a screen reader.
+- **The limits:** 470 kB of code for a public page and 640 kB for a private page. Today they need 203 to 430 kB and 566 to 582 kB.
+- **Why:** Pages get slow in small steps that nobody sees. We measured with a slow phone and a slow connection: the main pages show their content after about 1 second. This should stay so.
+- **What axe cannot see:** If a text is easy to understand, or if the order of the parts makes sense. We still try new pages with the keyboard.
+- **No cache service:** We found no slow question to the database that a cache would solve. Redis would be one more service to run, to pay for and to keep safe. We look again when the numbers show a problem.
+- **Other options:** Lighthouse in GitHub Actions (its points change from run to run, so the check would fail without a reason).
 - **Date:** 2026-12-28
 
 ## Add a New Decision

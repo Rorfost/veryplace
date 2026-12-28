@@ -25,7 +25,7 @@ export function TaskRow({ task, tags = [], isOpen, now, today }: TaskRowProps) {
 
     return (
         <li className="group flex items-start rounded-lg transition-colors duration-150 not-has-aria-current:hover:bg-muted/70 has-aria-current:bg-soft has-aria-current:text-soft-foreground motion-reduce:transition-none">
-            <TaskCheckbox task={task} className="mt-3 ml-3" />
+            <TaskCheckbox task={task} className="mt-2.5 ml-2.5" />
 
             <PlaceLink
                 place={id}

@@ -35,7 +35,7 @@ export function DoneBox({ title, isDone, onChange, className }: DoneBoxProps) {
             onCheckedChange={(checked) => onChange(checked)}
             className={cn(
                 // Looks smaller, but the area that reacts to a finger is still 44 px.
-                "relative size-5.5 rounded-full after:absolute after:-inset-3",
+                "relative size-6 rounded-full after:absolute after:-inset-2.5",
                 className,
             )}
         />

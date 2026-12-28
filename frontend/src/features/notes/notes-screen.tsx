@@ -99,6 +99,9 @@ export function NotesScreen() {
                     isListOpen && "max-lg:hidden",
                 )}
             >
+                {/* On a phone, the list with the heading of the page is not there. */}
+                <h1 className="sr-only lg:hidden">Note</h1>
+
                 <FreshVisit>
                     <NotePane
                         key={noteId}

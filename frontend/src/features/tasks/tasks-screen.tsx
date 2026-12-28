@@ -51,6 +51,9 @@ export function TasksScreen() {
                     aria-label="Task"
                     className="flex min-w-0 flex-1 flex-col bg-card lg:h-dvh lg:overflow-y-auto lg:overscroll-contain lg:border-l"
                 >
+                    {/* On a phone, the list with the heading of the page is not there. */}
+                    <h1 className="sr-only lg:hidden">Task</h1>
+
                     <FreshVisit>
                         <TaskPane key={openId} taskId={openId} />
                     </FreshVisit>
