@@ -11,6 +11,8 @@ RUN java -Djarmode=tools -jar app.jar extract --destination unpacked
 FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 RUN addgroup -S app && adduser -S app -G app
+# At Render, only the group 1000 can read secret files, such as the certificate of the database.
+RUN addgroup -g 1000 secrets && addgroup app secrets
 # The libraries change less often than our code, so a new version has less to download.
 COPY --from=build /app/unpacked/lib lib
 COPY --from=build /app/unpacked/app.jar app.jar

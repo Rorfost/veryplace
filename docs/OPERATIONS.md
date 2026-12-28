@@ -44,7 +44,7 @@ Do the steps in this order. Each one needs values from the one before. Keep all 
 1. Create a web service from the GitHub repo: language "Docker", root directory `backend`, branch `main`, region Singapore, the free plan.
 2. Under "Auto-Deploy", choose "After CI Checks Pass". Then a version with a failed check never goes online.
 3. Leave the health check path empty. The free server is sometimes slow, and a check could restart it for no reason.
-4. Under "Environment" → "Secret Files", add `ca.pem` with the name `database-ca.pem`.
+4. Under "Environment" → "Secret Files", add a file with the name `database-ca.pem`, and paste the whole text of `ca.pem` into it. The setting `POSTGRES_SSL_CERTIFICATE` gets only the path `/etc/secrets/database-ca.pem`, never the text.
 5. Go through [backend/.env.example](../backend/.env.example) and set every value that has a "Production" line. With "Add variable" → "Import from .env", you can paste many at once. The last part of the file has the [settings for a small server](#settings-for-a-small-server).
 
 The first start creates all tables. It can take 3 to 5 minutes. In the logs, wait for `Started VeryplaceApplication`.
