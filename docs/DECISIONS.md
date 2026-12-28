@@ -107,8 +107,9 @@ This file lists our important choices, in short form.
 | 93 | The privacy policy and the terms | Accepted |
 | 94 | Journeys in a real browser with Playwright | Accepted |
 | 95 | Who tells us when something is wrong | Accepted |
+| 96 | Our own backup every night | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 95 were made on 2026-12-28.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 96 were made on 2026-12-28.
 
 ## Accepted
 
@@ -1074,6 +1075,18 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **No Sentry and no log service for now:** Both would get data about our users, and we would have to name them in the privacy policy. Render keeps the logs for 7 days, and the admin area shows failed jobs and emails. When we cannot find a problem with this, we look again.
 - **What it cannot see:** An error that only one browser shows. The user can tell us with "Send feedback".
 - **Other options:** An email from our own app (it does not come when the app or the emails are the problem). GitHub Actions as a clock (it often starts late).
+- **Date:** 2026-12-28
+
+### 96. Our own backup every night
+
+- **What:** A job in a second, private GitHub repo copies the database every night, locks the copy, and deletes it after 30 days. A script puts a copy into a new, empty database. How to use both is in [OPERATIONS.md](OPERATIONS.md#backups).
+- **Why:** The database is on a free plan without support. When the account or the service has a problem, we need a copy at another place.
+- **Locked:** The job has only the key that locks. The key that opens a copy is not at GitHub, so a stolen GitHub account does not give away the data of our users.
+- **30 days:** After that, deleted things are gone from the copies too (No. 17 and No. 59).
+- **No secrets in a copy:** A secret opens one time. If it came back from a copy, somebody could open it again.
+- **What is missing:** The files of the users have no second copy. They would need 3 GB at another service, and the download would use up the traffic of a whole month. We look again when we pay for the storage.
+- **At most one day is lost.** For less, we would need a paid database.
+- **Other options:** Only the backups of the database host (they are gone together with the account). A backup on the computer of the team (somebody has to think of it).
 - **Date:** 2026-12-28
 
 ## Add a New Decision

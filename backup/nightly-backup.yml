@@ -1,0 +1,58 @@
+# Copies the database every night, locks the copy, and keeps it for 30 days.
+#
+# This file does nothing in this repo. It belongs in a second, PRIVATE repo, as
+# ".github/workflows/nightly-backup.yml". See "Backups" in docs/OPERATIONS.md.
+name: Nightly backup
+
+on:
+    schedule:
+        # 20:30 in UTC. Not at the full hour, because then GitHub is busy and starts late.
+        - cron: "30 20 * * *"
+    workflow_dispatch:
+
+permissions: {}
+
+jobs:
+    backup:
+        name: Copy the database
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - run: sudo apt-get update -qq && sudo apt-get install -qq -y age
+
+            - name: Copy and lock
+              env:
+                  # postgresql://user:password@host:port/database
+                  DATABASE_ADDRESS: ${{ secrets.DATABASE_ADDRESS }}
+                  # The file ca.pem from the database host.
+                  DATABASE_CERTIFICATE: ${{ secrets.DATABASE_CERTIFICATE }}
+                  # Starts with "age1". It can only lock. The key that opens a copy is never at GitHub.
+                  BACKUP_PUBLIC_KEY: ${{ secrets.BACKUP_PUBLIC_KEY }}
+              run: |
+                  set -euo pipefail
+                  printf '%s' "$DATABASE_CERTIFICATE" > ca.pem
+
+                  # Nobody needs old logins and limits. After a restore, everybody logs in again.
+                  # Secrets stay out, because a secret that somebody opened must never come back.
+                  docker run --rm --volume "$PWD/ca.pem:/ca.pem:ro" \
+                      --env PGSSLMODE=verify-full --env PGSSLROOTCERT=/ca.pem --env DATABASE_ADDRESS \
+                      postgres:18-alpine sh -c 'pg_dump "$DATABASE_ADDRESS" --format=custom --compress=9 \
+                          --no-owner --no-privileges \
+                          --exclude-table-data=spring_session --exclude-table-data=spring_session_attributes \
+                          --exclude-table-data=rate_limits --exclude-table-data=shared_secrets' \
+                      | age --recipient "$BACKUP_PUBLIC_KEY" --output veryplace.dump.age
+
+                  size=$(stat --format=%s veryplace.dump.age)
+                  echo "The copy has $size bytes"
+
+                  # The tables alone need more than this. So a smaller file is broken.
+                  test "$size" -gt 20000
+
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: veryplace-${{ github.run_id }}
+                  path: veryplace.dump.age
+                  # Our privacy policy says that a copy ends after 30 days.
+                  retention-days: 30
+                  compression-level: 0
+                  if-no-files-found: error
