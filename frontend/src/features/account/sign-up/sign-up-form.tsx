@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Form, FormError } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { AgreementNote } from "@/features/legal/agreement-note";
 import { EmailField, OrLine } from "../form-parts";
 import { GoogleButton } from "../google-button";
 import { NewPasswordField } from "../new-password-field";
@@ -45,6 +46,8 @@ export function SignUpForm({ form, isPending, onSubmit }: SignUpFormProps) {
 
             <OrLine />
             <GoogleButton />
+
+            <AgreementNote action="With a new account" />
         </Form>
     );
 }

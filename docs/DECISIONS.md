@@ -104,8 +104,9 @@ This file lists our important choices, in short form.
 | 90 | The pages to leave | Accepted |
 | 91 | The first real site runs on free plans | Accepted |
 | 92 | How we see if VeryPlace works for people | Accepted |
+| 93 | The privacy policy and the terms | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 92 were made on 2026-12-28.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 93 were made on 2026-12-28.
 
 ## Accepted
 
@@ -1041,6 +1042,18 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **How:** A job counts the users of each day, and saves only the two totals. The admin never sees the day of one user.
 - **What it cannot say:** Our days are in UTC. Somebody who signs up shortly before midnight in UTC and stays a little longer counts as "came back".
 - **Other options:** A tool such as Google Analytics (it would see every page of our users, and needs a cookie banner). Counting only users who save something new (people who only read their notes come back too). The times of the logins (most people stay logged in for weeks).
+- **Date:** 2026-12-28
+
+### 93. The privacy policy and the terms
+
+- **What:** Two public pages, `/privacy` and `/terms`, in easy English and written by us. Each one starts with the most important points. The footer, the sign-up, the login with Google, sharing without an account and the settings link to them.
+- **At least 18 years old:** Younger people need the checked permission of a parent in some countries, for example in India. The user agrees with the sign-up. There is no field for the birthday, because it would be one more private thing to save.
+- **No question about cookies:** We have only the two cookies that the login needs, and no tracking.
+- **We are honest about notes:** Only secrets are locked in the browser. The policy says that somebody with access to the database could technically read a note.
+- **Who runs VeryPlace:** The name, the country and the email are settings of the website (`OPERATOR_NAME`, `OPERATOR_COUNTRY` and `CONTACT_EMAIL`), because this repo is public and other people can run the code too. Vercel does not build the real site without them.
+- **One text, one place:** The times in the policy are the same as in [What We Keep, and How Long](ARCHITECTURE.md#what-we-keep-and-how-long). Whoever changes what we save also changes the policy.
+- **Not checked by a lawyer:** A person who knows the law should read both texts before many people use VeryPlace.
+- **Other options:** A text from a generator (long, hard to read, and it says things that are not true for us). A box to tick at the sign-up (one more step, and the sentence next to the button says the same).
 - **Date:** 2026-12-28
 
 ## Add a New Decision

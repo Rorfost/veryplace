@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
+import { AgreementNote } from "@/features/legal/agreement-note";
 import { toLongDate } from "@/lib/long-date";
 import { ReadyLink } from "../owner/ready-link";
 import { GuestForm } from "./guest-form";
@@ -33,16 +34,19 @@ export function GuestComposer({
             {shared ? (
                 <SharedNow item={shared} onAgain={() => setShared(null)} />
             ) : (
-                <GuestForm
-                    label={label}
-                    // The button "Share something else" is gone, so the focus needs a new place.
-                    autoFocus={madeOne}
-                    onKindChange={onKindChange}
-                    onShared={(item) => {
-                        setShared(item);
-                        setMadeOne(true);
-                    }}
-                />
+                <>
+                    <GuestForm
+                        label={label}
+                        // The button "Share something else" is gone, so the focus needs a new place.
+                        autoFocus={madeOne}
+                        onKindChange={onKindChange}
+                        onShared={(item) => {
+                            setShared(item);
+                            setMadeOne(true);
+                        }}
+                    />
+                    <AgreementNote action="When you share" className="mt-3" />
+                </>
             )}
 
             {linksToList && hasItems && (

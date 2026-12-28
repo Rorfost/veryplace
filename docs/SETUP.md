@@ -168,6 +168,8 @@ This is optional on your computer. Without the key, short links work, but nobody
     WEB_RISK_API_KEY=...
     ```
 
+Then add "Google (Web Risk)" to the companies in the privacy policy (`frontend/src/features/legal/privacy-policy.tsx`): it gets the address of a shared website, without the parts after `?` and `#`.
+
 To try it, create a short link to `http://testsafebrowsing.appspot.com/s/malware.html`. This is a harmless test page of Google, and VeryPlace must refuse it.
 
 The backend asks at most 3,000 times in one day. So it stays below the 100,000 questions in one month that were free in December 2026. Look at the [prices](https://cloud.google.com/web-risk/pricing) before you turn it on, and set a budget alert.
@@ -234,6 +236,8 @@ To give each user a limit, set `MAX_FILE_STORAGE_PER_USER`, such as `1GB`. Nobod
 ## Tell Users Where to Write
 
 When the admin blocks an account, the user cannot log in and cannot send feedback. Set `SUPPORT_EMAIL` to a public email address of the team before real users come. Then the message about the block says where to write. Without it, the app works, but the user does not know whom to ask.
+
+The website shows the same address in the privacy policy and the terms, together with who runs VeryPlace. Set `CONTACT_EMAIL`, `OPERATOR_NAME` and `OPERATOR_COUNTRY` in the settings of the website.
 
 ## Become the Admin
 

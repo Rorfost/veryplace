@@ -67,6 +67,16 @@ export function HomeFooter({
                                 Report a link
                             </Link>
                         </li>
+                        <li>
+                            <Link href="/privacy" className={linkClasses}>
+                                Privacy policy
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href="/terms" className={linkClasses}>
+                                Terms
+                            </Link>
+                        </li>
                     </FooterLinks>
                 </div>
 

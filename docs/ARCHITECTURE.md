@@ -892,6 +892,13 @@ The code is in `features/sharing/report`. A simple short link opens the website 
 
 `useReport` holds the answers and sends them. It lives outside the dialog, so closing the dialog keeps the text. When VeryPlace already turned off the link, the person sees this in place of an error. The browser never sends the part after `#`, because it is the key of a secret.
 
+### The privacy policy and the terms
+
+The code is in `features/legal` (No. 93 in [DECISIONS.md](DECISIONS.md)). `LegalPage` is the layout, and `privacy-policy.tsx` and `terms.tsx` have the words.
+
+- **Change the words together with the app:** what we save, how long, and which company works for us. Change the date too.
+- **`AgreementNote`** belongs next to every button that makes an account or shares something without one.
+
 ### Pages that need a login
 
 Every page in `app/(app)` needs a login. The code for this is in `features/account/session`.

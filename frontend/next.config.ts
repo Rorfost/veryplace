@@ -14,6 +14,25 @@ const securityHeaders = [
 const backendAddress = () =>
     process.env.BACKEND_ADDRESS ?? "http://localhost:8080";
 
+// The real site must not go online while one of these is missing. The law asks who runs a website.
+const neededOnTheRealSite = [
+    "BACKEND_ADDRESS",
+    "FRONTEND_SECRET",
+    "OPERATOR_NAME",
+    "OPERATOR_COUNTRY",
+    "CONTACT_EMAIL",
+];
+
+if (process.env.VERCEL_ENV === "production") {
+    const missing = neededOnTheRealSite.filter((name) => !process.env[name]);
+
+    if (missing.length > 0) {
+        throw new Error(
+            `Set these in Vercel first (see frontend/.env.example): ${missing.join(", ")}`,
+        );
+    }
+}
+
 const nextConfig = (phase: string): NextConfig => ({
     // A file such as "page.dev.tsx" is a page only while "next dev" runs. A production build does
     // not see it, so the address does not exist on the real site.

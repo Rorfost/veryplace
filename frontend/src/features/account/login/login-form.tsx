@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Form, FormError } from "@/components/ui/form";
 import { PasswordInput } from "@/components/ui/password-input";
+import { AgreementNote } from "@/features/legal/agreement-note";
 import { showServerError } from "@/lib/form-errors";
 import { EmailField, OrLine, textLink } from "../form-parts";
 import { GoogleButton } from "../google-button";
@@ -100,6 +101,9 @@ export function LoginForm({
             <Suspense fallback={<GoogleButton keepLoggedIn={keepLoggedIn} />}>
                 <GoogleButton keepLoggedIn={keepLoggedIn} nextPage={nextPage} />
             </Suspense>
+
+            {/* Somebody without an account gets one from the button of Google. */}
+            <AgreementNote action="With a new account" />
         </Form>
     );
 }
