@@ -13,6 +13,7 @@ export const PRIVATE_PAGES = [
     "/profile",
     "/secrets",
     "/settings",
+    "/tasks",
     "/texts",
 ];
 

@@ -1,0 +1,61 @@
+"use client";
+
+import { cn } from "cn";
+import { FreshVisit } from "@/components/fresh-visit";
+import { PageHeading } from "@/components/page-heading";
+import { useScrollPlace } from "@/lib/use-scroll-place";
+import { NewTask } from "./list/new-task";
+import { TaskFilters } from "./list/task-filters";
+import { TaskList } from "./list/task-list";
+import { TaskPane } from "./open-task/task-pane";
+import { usePlace, useTaskFilter } from "./tasks-address";
+
+/**
+ * The list and the open task. On a large screen, the task opens on the right. On a phone, it takes
+ * the place of the list.
+ */
+export function TasksScreen() {
+    const filter = useTaskFilter();
+    const openId = usePlace();
+    const isListOpen = openId === undefined;
+
+    useScrollPlace(isListOpen, openId);
+
+    return (
+        <div
+            className={cn(
+                "-mx-(--page-x) -mt-6 -mb-(--page-bottom) flex flex-1 flex-col md:-mt-10",
+                !isListOpen &&
+                    "lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[minmax(0,1fr)_29rem]",
+            )}
+        >
+            <section
+                aria-label="Your tasks"
+                className={cn(
+                    // It scrolls by itself, so it does not move when a task opens.
+                    "px-(--page-x) pt-6 pb-(--page-bottom) md:pt-10 lg:h-dvh lg:overflow-y-auto lg:overscroll-contain",
+                    !isListOpen && "max-lg:hidden lg:px-8",
+                )}
+            >
+                <div className="@container max-w-3xl">
+                    <PageHeading>Tasks</PageHeading>
+
+                    <NewTask filter={filter} />
+                    <TaskFilters filter={filter} />
+                    <TaskList filter={filter} openId={openId} />
+                </div>
+            </section>
+
+            {openId && (
+                <section
+                    aria-label="Task"
+                    className="flex min-w-0 flex-1 flex-col bg-card lg:h-dvh lg:overflow-y-auto lg:overscroll-contain lg:border-l"
+                >
+                    <FreshVisit>
+                        <TaskPane key={openId} taskId={openId} />
+                    </FreshVisit>
+                </section>
+            )}
+        </div>
+    );
+}

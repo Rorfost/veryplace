@@ -12,7 +12,7 @@ import {
     PickerTrigger,
 } from "@/components/ui/picker";
 import { LoadingIndicator } from "@/components/ui/spinner";
-import { showProblem } from "../show-problem";
+import { showProblem } from "@/components/show-problem";
 import { type GroupKind, groupKinds } from "./group-kinds";
 import { useCreateGroup, useGroups } from "./group-queries";
 import { findGroups, toGroupName } from "./find-groups";
@@ -187,7 +187,7 @@ export function GroupPicker({
 
                 {chosen.length >= max && (
                     <p className="border-t px-4.5 py-3 text-sm text-muted-foreground">
-                        A note can have up to {max} {kind}s.
+                        You can choose up to {max} {kind}s.
                     </p>
                 )}
 

@@ -3,15 +3,24 @@ import { cn } from "cn";
 /** The same limit as in the backend. */
 const MAX_LENGTH = 200;
 
-type NoteTitleProps = {
+type TitleInputProps = {
     value: string;
     onChange: (title: string) => void;
     /** After Enter or the arrow down. */
     onContinue: () => void;
+    placeholder?: string;
+    /** Such as the size of the text. */
+    className?: string;
 };
 
-/** The title of a note. It is one line of text, and gets more lines on the screen when it is long. */
-export function NoteTitle({ value, onChange, onContinue }: NoteTitleProps) {
+/** The title of an open note or task. It is one line of text, and gets more lines on the screen when it is long. */
+export function TitleInput({
+    value,
+    onChange,
+    onContinue,
+    placeholder = "Title",
+    className,
+}: TitleInputProps) {
     function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
         const { key, nativeEvent, currentTarget } = event;
         const isAtTheEnd = currentTarget.selectionStart === value.length;
@@ -32,7 +41,11 @@ export function NoteTitle({ value, onChange, onContinue }: NoteTitleProps) {
             {/* It makes the place as high as the text, and the real one fills it. */}
             <span
                 aria-hidden="true"
-                className={cn(titleLook, "invisible whitespace-pre-wrap")}
+                className={cn(
+                    titleLook,
+                    className,
+                    "invisible whitespace-pre-wrap",
+                )}
             >
                 {value || " "}
             </span>
@@ -41,7 +54,7 @@ export function NoteTitle({ value, onChange, onContinue }: NoteTitleProps) {
                 rows={1}
                 dir="auto"
                 aria-label="Title"
-                placeholder="Title"
+                placeholder={placeholder}
                 autoComplete="off"
                 maxLength={MAX_LENGTH}
                 value={value}
@@ -51,6 +64,7 @@ export function NoteTitle({ value, onChange, onContinue }: NoteTitleProps) {
                 onKeyDown={handleKeyDown}
                 className={cn(
                     titleLook,
+                    className,
                     "resize-none overflow-hidden bg-transparent outline-none placeholder:text-muted-foreground/70",
                 )}
             />
@@ -59,4 +73,4 @@ export function NoteTitle({ value, onChange, onContinue }: NoteTitleProps) {
 }
 
 const titleLook =
-    "col-start-1 row-start-1 min-w-0 font-display text-2xl font-bold tracking-tight wrap-anywhere md:text-3xl";
+    "col-start-1 row-start-1 min-w-0 font-display font-bold tracking-tight wrap-anywhere";

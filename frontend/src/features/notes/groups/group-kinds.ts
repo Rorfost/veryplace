@@ -2,7 +2,7 @@ import { FolderIcon, type LucideIcon, TagIcon } from "lucide-react";
 import { api, type ApiErrorCode } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
 
-/** The user sorts notes with two kinds of groups. A note has one folder, and many tags. */
+/** The user sorts notes with two kinds of groups. A note has one folder, and many tags. Tasks use the same tags. */
 export type GroupKind = "folder" | "tag";
 
 export type Group = {
@@ -22,7 +22,7 @@ type GroupKindInfo = {
     edit: string;
     /** The same limit as in the backend. */
     maxLength: number;
-    /** What happens with the notes of a deleted group. */
+    /** What happens with the notes and tasks of a deleted group. */
     afterDelete: string;
     nameTaken: ApiErrorCode;
 
@@ -61,7 +61,7 @@ export const groupKinds: Record<GroupKind, GroupKindInfo> = {
         edit: "Edit tags",
         maxLength: 40,
         afterDelete:
-            "The notes with it are not deleted. They only lose this tag.",
+            "The notes and tasks with it are not deleted. They only lose this tag.",
         nameTaken: "TAG_NAME_TAKEN",
 
         load: (signal) => api.get("/tags", { signal }),

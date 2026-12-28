@@ -18,6 +18,8 @@ type ListEndProps = {
     shown: string;
     /** Such as "We could not load the older links". */
     problem: string;
+    /** The text of the button. */
+    more?: string;
     className?: string;
     /** The last line. It gets the focus when the button is gone. */
     children: React.ReactNode;
@@ -28,6 +30,7 @@ export function ListEnd({
     query,
     shown,
     problem,
+    more = "Show older",
     className,
     children,
 }: ListEndProps) {
@@ -62,7 +65,7 @@ export function ListEnd({
                         loading={query.isFetchingNextPage}
                         onClick={showOlder}
                     >
-                        Show older
+                        {more}
                     </Button>
                 )
             )}

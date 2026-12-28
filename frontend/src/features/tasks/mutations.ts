@@ -1,0 +1,131 @@
+import {
+    type QueryClient,
+    useMutation,
+    useQueryClient,
+} from "@tanstack/react-query";
+import { showProblem } from "@/components/show-problem";
+import { api, type ApiError } from "@/lib/api-client";
+import { withIds } from "@/lib/api-path";
+import {
+    findTask,
+    type Task,
+    TASK_LISTS_KEY,
+    taskKey,
+    TASKS_KEY,
+} from "./queries";
+import { forgetTask, showTask } from "./task-cache";
+
+export type NewTask = Pick<Task, "title"> & Partial<Pick<Task, "tagIds">>;
+
+export type TaskChange = Partial<
+    Pick<Task, "title" | "description" | "tagIds">
+> & { done?: boolean };
+
+/** Two changes of the same task never overtake each other. */
+const scopeOf = (taskId: string) => ({ id: `task ${taskId}` });
+
+const reloadLists = (queryClient: QueryClient) =>
+    queryClient.invalidateQueries({ queryKey: TASK_LISTS_KEY });
+
+export function useAddTask() {
+    const queryClient = useQueryClient();
+
+    return useMutation<Task, ApiError, NewTask>({
+        mutationFn: (task) => api.post("/tasks", task),
+        // Only the backend knows the right place in each list.
+        onSuccess: () => reloadLists(queryClient),
+    });
+}
+
+/** Everything that a task had before a change. */
+type Before = Task | undefined;
+
+/** The user sees the change at once. If it cannot be saved, the old values come back. */
+export function useChangeTask(taskId: string) {
+    const queryClient = useQueryClient();
+    const mutationKey = [...taskKey(taskId), "change"];
+
+    return useMutation<Task, ApiError, TaskChange, Before>({
+        mutationKey,
+        scope: scopeOf(taskId),
+        // The same change twice does no harm, so a lost connection gets some more tries.
+        retry: (failures, { status }) => status === 0 && failures < 3,
+        mutationFn: (change) =>
+            api.patch(withIds("/tasks/{taskId}", { taskId }), change, {
+                // It still arrives when the user closes the page.
+                keepalive: true,
+            }),
+
+        onMutate: async (change) => {
+            // An answer that is still on its way may have the old values.
+            await queryClient.cancelQueries({
+                queryKey: TASKS_KEY,
+                predicate: ({ state }) => state.data !== undefined,
+            });
+
+            const task = findTask(queryClient, taskId);
+
+            if (task) {
+                showTask(queryClient, withChange(task, change));
+            }
+
+            return task;
+        },
+
+        onError: (error, _change, before) => {
+            if (before) {
+                showTask(queryClient, before);
+            }
+
+            showProblem(error);
+        },
+
+        onSuccess: (task) => {
+            // An older answer must not hide a newer change.
+            if (queryClient.isMutating({ mutationKey }) === 1) {
+                showTask(queryClient, task);
+            }
+        },
+
+        onSettled: (_task, _error, change) => {
+            const isSameList = change.tagIds === undefined;
+
+            // A done task stays in the open list until the user comes back to it.
+            void queryClient.invalidateQueries({
+                queryKey: TASK_LISTS_KEY,
+                refetchType: isSameList ? "none" : "active",
+            });
+        },
+    });
+}
+
+function withChange(task: Task, { done, ...values }: TaskChange): Task {
+    const doneAt = done ? new Date().toISOString() : null;
+
+    return { ...task, ...values, ...(done !== undefined && { doneAt }) };
+}
+
+/** The task goes to the trash. "useRestoreTask" brings it back. */
+export function useDeleteTask(taskId: string) {
+    const queryClient = useQueryClient();
+
+    return useMutation<void, ApiError, void>({
+        scope: scopeOf(taskId),
+        mutationFn: () => api.delete(withIds("/tasks/{taskId}", { taskId })),
+        onSuccess: () => {
+            forgetTask(queryClient, taskId);
+            void reloadLists(queryClient);
+        },
+    });
+}
+
+export function useRestoreTask(taskId: string) {
+    const queryClient = useQueryClient();
+
+    return useMutation<Task, ApiError, void>({
+        scope: scopeOf(taskId),
+        mutationFn: () =>
+            api.post(withIds("/tasks/{taskId}/restore", { taskId })),
+        onSuccess: () => reloadLists(queryClient),
+    });
+}

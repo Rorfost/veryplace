@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeftIcon } from "lucide-react";
+import { SaveStatus } from "@/components/save-status";
+import { TitleInput } from "@/components/title-input";
 import { toast } from "@/components/ui/toast";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { EditorText } from "../editor/editor-text";
@@ -17,8 +19,6 @@ import { useNoteSaver } from "../saving/use-note-saver";
 import { NoteActions } from "./note-actions";
 import { NoteGroups } from "./note-groups";
 import { NoteProblem } from "./note-problem";
-import { NoteTitle } from "./note-title";
-import { SaveStatus } from "./save-status";
 
 type NoteEditorProps = {
     noteId: string;
@@ -110,6 +110,7 @@ export function NoteEditor({
     }
 
     const editLink = () => setIsLinkOpen(true);
+    const isFine = state.status === "saved" || state.status === "saving";
 
     return (
         <div
@@ -135,7 +136,10 @@ export function NoteEditor({
                 <div className="ml-auto flex min-h-11 min-w-px items-center">
                     {note && (
                         <>
-                            <SaveStatus state={state} />
+                            {/* "NoteProblem" explains it when something is wrong. */}
+                            <SaveStatus
+                                status={isFine ? state.status : "not saved"}
+                            />
                             <NoteActions note={note} saver={saver} />
                         </>
                     )}
@@ -153,10 +157,11 @@ export function NoteEditor({
                     isBringingBack={restore.isPending}
                 />
 
-                <NoteTitle
+                <TitleInput
                     value={title}
                     onChange={(title) => write({ title })}
                     onContinue={() => editor.commands.focus("start")}
+                    className="text-2xl md:text-3xl"
                 />
 
                 {/* It keeps its place, so the text does not move after the first letters. */}

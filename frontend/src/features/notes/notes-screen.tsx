@@ -1,12 +1,13 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { cn } from "cn";
 import { PlusIcon } from "lucide-react";
 import { FreshVisit } from "@/components/fresh-visit";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { SearchInput } from "@/components/ui/search-input";
+import { useScrollPlace } from "@/lib/use-scroll-place";
 import { useSettled } from "@/lib/use-settled";
 import { NoteFilters } from "./groups/note-filters";
 import { useNoteFilter } from "./groups/note-filter";
@@ -115,30 +116,4 @@ export function NotesScreen() {
             </section>
         </div>
     );
-}
-
-/** Another note starts at its top. On a phone, the list comes back where the user left it. */
-function useScrollPlace(isListOpen: boolean, noteId: string) {
-    const listPlace = useRef(0);
-    const isFirstView = useRef(true);
-
-    useLayoutEffect(() => {
-        if (isFirstView.current) {
-            isFirstView.current = false;
-        } else {
-            window.scrollTo(0, isListOpen ? listPlace.current : 0);
-        }
-
-        if (!isListOpen) {
-            return;
-        }
-
-        const remember = () => {
-            listPlace.current = window.scrollY;
-        };
-
-        window.addEventListener("scroll", remember, { passive: true });
-
-        return () => window.removeEventListener("scroll", remember);
-    }, [isListOpen, noteId]);
 }

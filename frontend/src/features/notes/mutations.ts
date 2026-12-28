@@ -4,7 +4,7 @@ import { withIds } from "@/lib/api-path";
 import { reloadFolders } from "./groups/group-queries";
 import { forgetNote, showNote } from "./note-cache";
 import { type Note, noteKey } from "./queries";
-import { showProblem } from "./show-problem";
+import { showProblem } from "@/components/show-problem";
 
 type NoteChange = Partial<Pick<Note, "pinned" | "folderId" | "tagIds">>;
 

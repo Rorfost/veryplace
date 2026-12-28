@@ -7,7 +7,7 @@ import { useChangeNote, useDeleteNote, useRestoreNote } from "../mutations";
 import { openPlace } from "../notes-address";
 import type { Note } from "../queries";
 import type { NoteSaver } from "../saving/note-saver";
-import { showProblem } from "../show-problem";
+import { showProblem } from "@/components/show-problem";
 
 type NoteActionsProps = { note: Note; saver: NoteSaver };
 

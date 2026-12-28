@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { ListEnd } from "@/components/list-end";
 import { LoadingProblem } from "@/components/loading-problem";
-import { Button } from "@/components/ui/button";
+import { NothingHere } from "@/components/nothing-here";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { NoItemsYet } from "@/features/sharing/owner/no-items-yet";
 import { countOf } from "@/lib/count-of";
@@ -118,24 +118,6 @@ export function NoteList({
             >
                 {notes.hasNextPage ? `${count} shown` : count}
             </ListEnd>
-        </div>
-    );
-}
-
-type NothingHereProps = { text: string; action: string; onAction: () => void };
-
-function NothingHere({ text, action, onAction }: NothingHereProps) {
-    return (
-        <div className="flex flex-col items-start gap-4 px-3">
-            <p
-                role="status"
-                className="max-w-full text-pretty wrap-anywhere text-muted-foreground"
-            >
-                {text}
-            </p>
-            <Button variant="outline" size="sm" onClick={onAction}>
-                {action}
-            </Button>
         </div>
     );
 }

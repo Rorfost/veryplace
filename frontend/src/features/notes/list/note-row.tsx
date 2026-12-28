@@ -1,6 +1,7 @@
 import { PinIcon } from "lucide-react";
 import { cn } from "cn";
 import type { Group } from "../groups/group-kinds";
+import { SmallTags } from "../groups/small-tags";
 import { PlaceLink } from "../notes-address";
 import type { NotePreview } from "../queries";
 import { describeNote, toShortMoment } from "./describe-note";
@@ -64,20 +65,7 @@ export function NoteRow({ note, tags = [], words, isOpen, now }: NoteRowProps) {
                     </span>
                 </span>
 
-                {/* Only one line. A tag that does not fit goes to the next one, which nobody sees. */}
-                {tags.length > 0 && (
-                    <span className="mt-1.5 flex h-5.5 flex-wrap gap-x-1.5 gap-y-1 overflow-hidden text-xs font-medium text-muted-foreground group-aria-current:text-inherit">
-                        {tags.map(({ id, name }) => (
-                            <span
-                                key={id}
-                                dir="auto"
-                                className="max-w-full truncate rounded-md border px-1.5 py-px group-aria-current:border-current/25"
-                            >
-                                {name}
-                            </span>
-                        ))}
-                    </span>
-                )}
+                <SmallTags tags={tags} />
             </PlaceLink>
         </li>
     );

@@ -5,6 +5,7 @@ import {
     useQueryClient,
 } from "@tanstack/react-query";
 import type { ApiError } from "@/lib/api-client";
+import { TASKS_KEY } from "@/features/tasks/queries";
 import { NOTE_LISTS_KEY, SAVED_NOTES_KEY } from "../queries";
 import { type Group, type GroupKind, groupKinds } from "./group-kinds";
 
@@ -49,7 +50,7 @@ export function useRenameGroup(kind: GroupKind, id: string) {
     });
 }
 
-/** The notes stay. They only leave the folder, or lose the tag. */
+/** The notes and tasks stay. They only leave the folder, or lose the tag. */
 export function useDeleteGroup(kind: GroupKind, id: string) {
     const queryClient = useQueryClient();
 
@@ -62,6 +63,7 @@ export function useDeleteGroup(kind: GroupKind, id: string) {
 
             void queryClient.invalidateQueries({ queryKey: NOTE_LISTS_KEY });
             void queryClient.invalidateQueries({ queryKey: SAVED_NOTES_KEY });
+            void queryClient.invalidateQueries({ queryKey: TASKS_KEY });
         },
     });
 }

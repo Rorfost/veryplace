@@ -61,7 +61,7 @@ const toastMotion = [
 ];
 
 function ToastList() {
-    const { toasts } = ToastPrimitive.useToastManager();
+    const { toasts, close } = ToastPrimitive.useToastManager();
 
     return toasts.map((item) => (
         <ToastPrimitive.Root
@@ -89,6 +89,8 @@ function ToastList() {
                 <div className="flex shrink-0 items-center gap-1">
                     <ToastPrimitive.Action
                         className="my-1"
+                        // After "Undo", the message is not true anymore.
+                        onClick={() => close(item.id)}
                         render={<Button variant="secondary" size="sm" />}
                     />
 

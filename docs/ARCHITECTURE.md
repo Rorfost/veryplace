@@ -663,10 +663,10 @@ The folder `share/` has everything about the link to a file. `FileSharing` shows
 The code is in `features/notes`. `/notes` is the list, `/notes/new` a new note, and `/notes/{id}` one note.
 
 - **All three are one screen**, `NotesScreen` in the layout of `app/(app)/notes`. On a large screen, the list and the note are next to each other. On a phone, the note takes the place of the list.
-- **Opening a note does not ask the server for a page.** `openPlace` and `PlaceLink` in `notes-address.tsx` change only the address. Use them for every link inside the notes.
+- **Opening a note does not ask the server for a page.** `openPlace` and `PlaceLink` in `notes-address.tsx` change only the address. Use them for every link inside the notes. `lib/screen-places.tsx` makes them, for the tasks too.
 - **A new note is ready before the user clicks.** It gets its address with the first letter, and an empty one is never saved.
 - **The chosen folder and tag are in the address**, such as `/notes?folder=…&tag=…`. So they are still there after a reload, and Back works. A new note goes into both.
-- **Folders and tags share their code**, in `features/notes/groups`. `group-kinds.ts` has the few things that are different.
+- **Folders and tags share their code**, in `features/notes/groups`. `group-kinds.ts` has the few things that are different. The tasks use the parts for tags too.
 - **The search looks only in the chosen folder and tag.** Without a result, one click searches in all notes. The words are not in the address, because they can be private.
 - **`FoundText` marks the found words**, with the same rules as the backend. The found notes stay in their order while the user changes one of them.
 
@@ -692,6 +692,17 @@ The code is in `features/notes/saving` (No. 78 in [DECISIONS.md](DECISIONS.md)).
 
 - **Drafts are in `lib/private-storage.ts`.** Everything in it is deleted after a logout, so use it for all private things in the storage of the browser.
 - **The lists change at once.** `showNote` in `note-cache.ts` puts a saved note into every list, with the same rules as the backend. So the list does not load again after each save.
+
+### Pages for tasks
+
+The code is in `features/tasks`. `/tasks` is the list, and `/tasks/{id}` is the list with one open task. The button in a reminder opens this page too.
+
+- **Both are one screen**, `TasksScreen`, like the notes. A task opens on the right, and on a phone it takes the place of the list. `lib/screen-places.tsx` has the shared code for this.
+- **The view and the filters are in the address**, such as `/tasks?view=done&tag=…`.
+- **A new task always fits to the list**, so it does not disappear. It gets the chosen tag.
+- **Every change is visible at once.** `useChangeTask` first changes the saved data in the browser, and then asks the backend. If that fails, the old values come back with a message.
+- **A done task keeps its place** until the list loads again. So nothing moves under the finger, and a click by mistake is easy to undo.
+- **The title and the description save by themselves** after a short pause, and when the user leaves them. `useTaskText` does this. It is much smaller than the saver for notes, because a task is short.
 
 ### Pages for sharing without an account
 

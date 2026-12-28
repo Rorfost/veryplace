@@ -1,4 +1,5 @@
 import { useSearchParams } from "next/navigation";
+import { openChoices } from "@/lib/screen-places";
 import type { NoteFilter } from "../queries";
 import type { GroupKind } from "./group-kinds";
 import { useGroups } from "./group-queries";
@@ -6,12 +7,13 @@ import { useGroups } from "./group-queries";
 /** Which notes the list shows. It is in the address, so it is still there after a reload. */
 export function useNoteFilter(): NoteFilter {
     return {
-        folderId: useChosen("folder"),
-        tagId: useChosen("tag"),
+        folderId: useChosenGroup("folder"),
+        tagId: useChosenGroup("tag"),
     };
 }
 
-function useChosen(kind: GroupKind) {
+/** The folder or the tag in the address, such as "?tag=1". */
+export function useChosenGroup(kind: GroupKind) {
     const id = useSearchParams().get(kind);
     const groups = useGroups(kind);
 
@@ -21,22 +23,5 @@ function useChosen(kind: GroupKind) {
     return id && !isGone ? id : undefined;
 }
 
-export function openFilter({ folderId, tagId }: NoteFilter) {
-    const choices = new URLSearchParams();
-
-    if (folderId) {
-        choices.set("folder", folderId);
-    }
-
-    if (tagId) {
-        choices.set("tag", tagId);
-    }
-
-    const { pathname } = window.location;
-
-    window.history.pushState(
-        null,
-        "",
-        choices.size > 0 ? `${pathname}?${choices}` : pathname,
-    );
-}
+export const openFilter = ({ folderId, tagId }: NoteFilter) =>
+    openChoices({ folder: folderId, tag: tagId });

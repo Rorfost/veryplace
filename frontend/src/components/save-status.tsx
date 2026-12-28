@@ -1,23 +1,21 @@
 import { CheckIcon, CloudOffIcon } from "lucide-react";
-import type { SaveState } from "../saving/note-saver";
 
-/** Next to the tools. "NoteProblem" explains it when something is wrong. */
-export function SaveStatus({ state }: { state: SaveState }) {
-    const isSaved = state.status === "saved";
-    const isSaving = state.status === "saving";
+type SaveStatusProps = { status: "saved" | "saving" | "not saved" };
 
+/** For a text that saves by itself. */
+export function SaveStatus({ status }: SaveStatusProps) {
     return (
         <p className="flex h-9 shrink-0 items-center gap-1.5 px-2 text-sm text-muted-foreground">
-            {isSaving && "Saving…"}
+            {status === "saving" && "Saving…"}
 
-            {isSaved && (
+            {status === "saved" && (
                 <>
                     <CheckIcon aria-hidden="true" className="size-4" />
                     Saved
                 </>
             )}
 
-            {!isSaved && !isSaving && (
+            {status === "not saved" && (
                 <>
                     <CloudOffIcon
                         aria-hidden="true"
