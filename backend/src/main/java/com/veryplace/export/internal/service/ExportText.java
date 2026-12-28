@@ -20,7 +20,7 @@ final class ExportText {
 
             WHAT IS HERE
 
-            account.json            Your name, email, usernames and settings
+            account.json            Your name, email, usernames and settings, and the last day you used VeryPlace
             photo.jpg               Your profile photo
             security-history.json   What happened with the security of your account in the last 90 days
             notes                   Your notes, in the same folders. Each one is a Markdown file

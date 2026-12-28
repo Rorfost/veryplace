@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api, type ApiError } from "@/lib/api-client";
 import type { ApiAnswer } from "@/lib/api-contract";
 
-type DailyNumbers = ApiAnswer<"get", "/admin/daily-numbers">;
+export type DailyNumbers = ApiAnswer<"get", "/admin/daily-numbers">;
 
 /** The totals of the whole app for one day. A number is null when nobody knows it. */
 export type DayNumbers = DailyNumbers["days"][number];

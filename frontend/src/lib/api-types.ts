@@ -2375,6 +2375,7 @@ export interface components {
         };
         DailyNumbersResponse: {
             days: components["schemas"]["DayNumbersResponse"][];
+            reports: components["schemas"]["HandledReports"];
         };
         DashboardBookmark: {
             /** Format: date-time */
@@ -2443,6 +2444,10 @@ export interface components {
             newUsers: number | null;
             /** Format: int64 */
             opens: number | null;
+            /** Format: int64 */
+            returnedUsers: number | null;
+            /** Format: int64 */
+            startedUsers: number | null;
             /** Format: int64 */
             storageBytes: number | null;
             /** Format: int64 */
@@ -2631,6 +2636,12 @@ export interface components {
         };
         GuestSharingResponse: {
             enabled: boolean;
+        };
+        HandledReports: {
+            /** Format: int64 */
+            decisions: number;
+            /** Format: int64 */
+            typicalMinutes: number | null;
         };
         Item: {
             /** Format: uuid */

@@ -5,6 +5,7 @@ import static java.util.stream.Collectors.toMap;
 
 import com.veryplace.account.AccountStatistics;
 import com.veryplace.common.BackgroundJob;
+import com.veryplace.feedback.FeedbackStatistics;
 import com.veryplace.files.FileNumbers;
 import com.veryplace.files.FileStatistics;
 import com.veryplace.sharing.SharingStatistics;
@@ -13,6 +14,7 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -28,10 +30,13 @@ public class DailyNumbers {
     /** We know the traffic only for the last 30 days, together with today. */
     private static final int DAYS_WE_CAN_COUNT = 30;
 
+    private static final int DAYS_TO_COME_BACK = 7;
+
     private final DailyNumbersRepository repository;
     private final AccountStatistics accounts;
     private final SharingStatistics sharing;
     private final FileStatistics files;
+    private final FeedbackStatistics feedback;
 
     /** Saves every day that ended, also the days when the backend was off. */
     @BackgroundJob("save-daily-numbers")
@@ -45,6 +50,29 @@ public class DailyNumbers {
                 .filter(day -> !saved.containsKey(day))
                 .map(day -> day.equals(yesterday) ? countWithSpace(day) : count(day, null, null))
                 .forEach(repository::save);
+
+        saved.values().forEach(this::addWhoStayed);
+    }
+
+    private void addWhoStayed(DayNumbersResponse saved) {
+        LocalDate day = saved.day();
+        Long startedUsers = saved.startedUsers() == null ? countStarted(day) : saved.startedUsers();
+        Long returnedUsers = saved.returnedUsers() == null ? countReturned(day) : saved.returnedUsers();
+
+        if (!Objects.equals(startedUsers, saved.startedUsers())
+                || !Objects.equals(returnedUsers, saved.returnedUsers())) {
+            repository.saveWhoStayed(day, startedUsers, returnedUsers);
+        }
+    }
+
+    /** Empty until the first 24 hours of the last new user of this day are over. */
+    private Long countStarted(LocalDate day) {
+        return day.plusDays(1).isBefore(today()) ? accounts.countUsersWhoStarted(day) : null;
+    }
+
+    /** Empty until the next 7 days are over. */
+    private Long countReturned(LocalDate day) {
+        return day.plusDays(DAYS_TO_COME_BACK).isBefore(today()) ? accounts.countUsersWhoCameBack(day) : null;
     }
 
     /** @param days how many, together with today */
@@ -59,7 +87,7 @@ public class DailyNumbers {
                         : saved.getOrDefault(day, DayNumbersResponse.unknown(day)))
                 .toList();
 
-        return new DailyNumbersResponse(everyDay);
+        return new DailyNumbersResponse(everyDay, feedback.countHandled(startOf(firstDay)));
     }
 
     private Map<LocalDate, DayNumbersResponse> findSaved(LocalDate firstDay) {
@@ -74,17 +102,23 @@ public class DailyNumbers {
     }
 
     private DayNumbersResponse count(LocalDate day, Long storageBytes, Long databaseBytes) {
-        Instant from = day.atStartOfDay(ZoneOffset.UTC).toInstant();
-        Instant to = day.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
+        Instant from = startOf(day);
+        Instant to = startOf(day.plusDays(1));
 
         return new DayNumbersResponse(
                 day,
                 accounts.countNew(from, to),
+                countStarted(day),
+                countReturned(day),
                 sharing.countNewItems(from, to),
                 sharing.countOpens(from, to),
                 files.countTraffic(day),
                 storageBytes,
                 databaseBytes);
+    }
+
+    private static Instant startOf(LocalDate day) {
+        return day.atStartOfDay(ZoneOffset.UTC).toInstant();
     }
 
     private static LocalDate today() {

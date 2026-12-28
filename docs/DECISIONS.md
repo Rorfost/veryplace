@@ -103,8 +103,9 @@ This file lists our important choices, in short form.
 | 89 | Remove an account for good | Accepted |
 | 90 | The pages to leave | Accepted |
 | 91 | The first real site runs on free plans | Accepted |
+| 92 | How we see if VeryPlace works for people | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 87 were made on 2026-12-28.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 92 were made on 2026-12-28.
 
 ## Accepted
 
@@ -1030,6 +1031,16 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **When we must pay:** Vercel allows the free plan only without earning money. The first step for more users is Render, because its next plan never sleeps (7 dollars in one month on 2026-12-28).
 - **A domain later:** Old links and QR codes keep working while the project at Vercel exists.
 - **Other options:** Everything on Render (its free database ends after 30 days, and the website would share the 750 hours). An own server (cheap, but we would do all updates and backups ourselves).
+- **Date:** 2026-12-28
+
+### 92. How we see if VeryPlace works for people
+
+- **What:** The admin panel shows how many new users save or share something on their first day, how many come back in the next 7 days, how often people open shared links, and how fast we decide about reports.
+- **Why:** The number of sign-ups alone says little. Many people try an app one time and never come back.
+- **What we save for it:** Only one new thing: the last day on which a user opened VeryPlace. No time, no page and no list of days. Each new day replaces the one before. The user finds it in the download of all data.
+- **How:** A job counts the users of each day, and saves only the two totals. The admin never sees the day of one user.
+- **What it cannot say:** Our days are in UTC. Somebody who signs up shortly before midnight in UTC and stays a little longer counts as "came back".
+- **Other options:** A tool such as Google Analytics (it would see every page of our users, and needs a cookie banner). Counting only users who save something new (people who only read their notes come back too). The times of the logins (most people stay logged in for weeks).
 - **Date:** 2026-12-28
 
 ## Add a New Decision

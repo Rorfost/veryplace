@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Locale;
 import java.util.UUID;
 import lombok.AccessLevel;
@@ -61,6 +62,9 @@ public class AccountEntity {
     private Instant updatedAt;
 
     private Instant deletedAt;
+
+    /** In UTC. Only for our own numbers, see "Numbers for Each Day" in docs/ARCHITECTURE.md. */
+    private LocalDate lastActiveOn;
 
     /** Empty when the account is not blocked. The same is true for the reason. */
     private Instant blockedAt;

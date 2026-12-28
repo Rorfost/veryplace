@@ -29,6 +29,7 @@ class AccountController {
     private final PhotoService photos;
     private final GooglePhotos googlePhotos;
     private final AdminAccess admins;
+    private final LastActiveDay lastActiveDay;
 
     @Operation(
             summary = "Show the account of the user who is logged in",
@@ -38,6 +39,7 @@ class AccountController {
             @AuthenticationPrincipal UUID accountId, @Parameter(hidden = true) HttpSession session) {
         Account account = accounts.findById(accountId).orElseThrow(AccountDeletedException::new);
         String username = profiles.findUsername(accountId).orElse(null);
+        lastActiveDay.remember(accountId, session);
 
         return new AccountResponse(
                 account.id(),

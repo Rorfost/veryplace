@@ -2,12 +2,14 @@ package com.veryplace.account.internal.persistence;
 
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.jpa.repository.Query;
 
@@ -100,6 +102,19 @@ public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
             WHERE a.emailVerifiedAt >= :from AND a.emailVerifiedAt < :to AND a.createdAt >= :createdAfter
             """)
     long countConfirmed(Instant from, Instant to, Instant createdAfter);
+
+    /** The same accounts as in {@link #countConfirmed}. */
+    @Query("""
+            SELECT new com.veryplace.account.internal.persistence.NewUser(a.id, a.emailVerifiedAt, a.lastActiveOn)
+            FROM AccountEntity a
+            WHERE a.emailVerifiedAt >= :from AND a.emailVerifiedAt < :to AND a.createdAt >= :createdAfter
+            """)
+    List<NewUser> findConfirmed(Instant from, Instant to, Instant createdAfter);
+
+    /** Leaves the time of the last change as it is, because the user changed nothing. */
+    @Modifying
+    @Query("UPDATE AccountEntity a SET a.lastActiveOn = :day WHERE a.id = :accountId")
+    void saveLastActiveDay(UUID accountId, LocalDate day);
 
     /** Accounts that the job removes for good, the oldest first. See {@link #IS_DUE}. */
     @NativeQuery("SELECT a.id FROM accounts a WHERE " + IS_DUE + " ORDER BY a.id LIMIT :max")

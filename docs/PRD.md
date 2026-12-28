@@ -211,6 +211,8 @@ We will measure these after launch, and set target numbers when we have real dat
 - How many shared links are opened
 - How fast we handle reports
 
+The admin panel shows all four under "Over time", without a tracking tool.
+
 ## Open Questions
 
 1. Who is the first group of users we should talk to?

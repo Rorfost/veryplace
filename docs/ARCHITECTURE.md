@@ -117,6 +117,7 @@ Spring Modulith is a tool that checks the borders between modules. `ModuleBorder
 - `admin` may use the public services of every module, but no module may use `admin`. See [The admin area](#the-admin-area).
 - When other modules only need to react to a change, publish an event. For example: the user deletes a tag, and each module takes it off its own items.
 - **Data of a user needs an end.** When you add a table with data of a user, it needs an `AccountDataRemover`. See [Removing an Account for Good](#removing-an-account-for-good).
+- **Where users save something, we count if they start.** Such a module needs a `FirstItems`. Most of them extend `TableFirstItems` and only name their table. See [Numbers of Each Day](#numbers-of-each-day).
 - A deleted account stays for 30 days, and a blocked one stays too, but `AccountService` does not find them. Ask this service for the owner before you show something to other people, such as a shared link. Then the link stops at once, and works again when the account does.
 - Put only IDs in an event, never emails or private content. Events are saved in the `event_publication` table until they are handled. A failed event stays there, and a job tries it again. See [Background jobs](#background-jobs).
 - Send emails from an event too, so the user does not wait for them. If the email needs a secret code, create the code when the event is handled, so it is never saved in the event.
@@ -354,6 +355,10 @@ To add something for the admin, put its controller in `admin` with an address be
 - **Today is not in the table.** It is counted when the page opens.
 - **An empty number means that we do not know it.** It is not a zero, and the website says so.
 - **A user counts on the day when the email was confirmed**, and only with a new account. A new email address of an old account does not count.
+- **Two numbers say if new users stay** (No. 92). They come some days later than the others, because the users need time:
+    - `started_users`: they saved or shared something in their first 24 hours. Each module tells `account` the first moment with `FirstItems`.
+    - `returned_users`: they came back on one of the next 7 days. `LastActiveDay` saves only the last day of each user, when the website asks for the account.
+- **The speed of our decisions about reports** is not saved. It is counted from the reports and decisions, which stay for one year.
 
 ### One User for the Admin
 

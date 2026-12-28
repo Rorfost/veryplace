@@ -1,6 +1,7 @@
 package com.veryplace.account;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 
@@ -12,6 +13,7 @@ import java.util.List;
  * @param oldUsernames links with them still work. The last one is first
  * @param theme empty until the user chooses one
  * @param timeZone empty until we know it
+ * @param lastActiveOn the last day in UTC on which the user opened VeryPlace
  */
 public record ExportedAccount(
         String name,
@@ -22,4 +24,5 @@ public record ExportedAccount(
         boolean hasPassword,
         boolean canLogInWithGoogle,
         String theme,
-        ZoneId timeZone) {}
+        ZoneId timeZone,
+        LocalDate lastActiveOn) {}

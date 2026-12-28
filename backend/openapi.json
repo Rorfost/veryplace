@@ -11048,10 +11048,14 @@
                         "items": {
                             "$ref": "#/components/schemas/DayNumbersResponse"
                         }
+                    },
+                    "reports": {
+                        "$ref": "#/components/schemas/HandledReports"
                     }
                 },
                 "required": [
-                    "days"
+                    "days",
+                    "reports"
                 ]
             },
             "DashboardBookmark": {
@@ -11294,6 +11298,20 @@
                         ],
                         "format": "int64"
                     },
+                    "returnedUsers": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    },
+                    "startedUsers": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    },
                     "storageBytes": {
                         "type": [
                             "integer",
@@ -11315,6 +11333,8 @@
                     "newItems",
                     "newUsers",
                     "opens",
+                    "returnedUsers",
+                    "startedUsers",
                     "storageBytes",
                     "trafficBytes"
                 ]
@@ -11949,6 +11969,26 @@
                 },
                 "required": [
                     "enabled"
+                ]
+            },
+            "HandledReports": {
+                "type": "object",
+                "properties": {
+                    "decisions": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "typicalMinutes": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "decisions",
+                    "typicalMinutes"
                 ]
             },
             "Item": {

@@ -11,6 +11,7 @@ import { countOf } from "@/lib/count-of";
 import { fileSize } from "@/lib/file-size";
 import { OverviewHeading } from "../overview/overview-heading";
 import { type DayNumbers, useDailyNumbers } from "./queries";
+import { SuccessFigures } from "./success-figures";
 
 const periods = [
     { value: "30", label: "30 days" },
@@ -84,35 +85,39 @@ export function NumbersScreen() {
             <OverviewHeading />
 
             <div className="flex max-w-5xl flex-col gap-8">
-                <div className="flex flex-col gap-3">
-                    <ChoiceGroup
-                        aria-label="Which days"
-                        options={periods}
-                        value={period}
-                        onValueChange={setPeriod}
-                    />
-                    <p className="max-w-prose text-pretty text-muted-foreground">
-                        Point at a bar to see its day. A day starts at midnight
-                        in UTC, and today still grows.
-                    </p>
-                </div>
+                <ChoiceGroup
+                    aria-label="Which days"
+                    options={periods}
+                    value={period}
+                    onValueChange={setPeriod}
+                />
 
                 {data ? (
                     <div
                         aria-busy={isPlaceholderData}
                         className={cn(
-                            "grid gap-x-14 gap-y-12 transition-opacity duration-150 motion-reduce:transition-none @3xl:grid-cols-2",
+                            "flex flex-col gap-10 transition-opacity duration-150 motion-reduce:transition-none",
                             isPlaceholderData && "opacity-60",
                         )}
                     >
-                        {charts.map((chart) => (
-                            <ChartSection
-                                // A bar that somebody points at does not exist in another period.
-                                key={`${chart.title} ${data.days.length}`}
-                                chart={chart}
-                                days={data.days}
-                            />
-                        ))}
+                        <SuccessFigures numbers={data} />
+
+                        <div className="flex flex-col gap-6">
+                            <p className="max-w-prose text-pretty text-muted-foreground">
+                                Point at a bar to see its day. A day starts at
+                                midnight in UTC, and today still grows.
+                            </p>
+                            <div className="grid gap-x-14 gap-y-12 @3xl:grid-cols-2">
+                                {charts.map((chart) => (
+                                    <ChartSection
+                                        // A bar that somebody points at does not exist in another period.
+                                        key={`${chart.title} ${data.days.length}`}
+                                        chart={chart}
+                                        days={data.days}
+                                    />
+                                ))}
+                            </div>
+                        </div>
                     </div>
                 ) : error ? (
                     <LoadingProblem

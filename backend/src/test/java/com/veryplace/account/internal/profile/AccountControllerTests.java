@@ -13,6 +13,9 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -81,6 +84,24 @@ class AccountControllerTests {
 
         assertThat(JsonPath.<Boolean>read(getMe(session).body(), "$.hasPassword"))
                 .isFalse();
+    }
+
+    @Test
+    void remembersOnlyTheLastDayOfAVisit() throws Exception {
+        var email = newEmail();
+        var accountId = createAccount("Asha", email);
+        jdbc.sql("UPDATE accounts SET last_active_on = '2026-01-01', updated_at = '2026-01-01' WHERE id = ?")
+                .param(accountId)
+                .update();
+
+        getMe(logIn(email));
+
+        assertThat(jdbc.sql("SELECT last_active_on, updated_at < '2026-01-02' AS unchanged FROM accounts WHERE id = ?")
+                        .param(accountId)
+                        .query()
+                        .singleRow())
+                .containsEntry("last_active_on", Date.valueOf(LocalDate.now(ZoneOffset.UTC)))
+                .containsEntry("unchanged", true);
     }
 
     @Test
@@ -270,7 +291,7 @@ class AccountControllerTests {
     /** Everything that a new name must not touch. */
     private Map<String, Object> accountWithoutName(UUID accountId) {
         var account = account(accountId);
-        account.keySet().removeAll(Set.of("name", "updated_at"));
+        account.keySet().removeAll(Set.of("name", "updated_at", "last_active_on"));
 
         return account;
     }

@@ -21,6 +21,8 @@ function answer(count: number) {
                 .toISOString()
                 .slice(0, 10),
             newUsers: know(1),
+            startedUsers: know(1),
+            returnedUsers: null,
             newItems: know(400),
             opens: know(0),
             trafficBytes: know(2 * MB),
@@ -29,7 +31,10 @@ function answer(count: number) {
         };
     });
 
-    return { status: 200, body: { days } };
+    return {
+        status: 200,
+        body: { days, reports: { decisions: 2, typicalMinutes: 95 } },
+    };
 }
 
 function openNumbers() {
@@ -60,6 +65,34 @@ test("adds up what happened, since the first day that we know", async () => {
         "aria-current",
         "page",
     );
+});
+
+test("shows how many new users stay, and how fast we decide", async () => {
+    const { days } = answer(30).body;
+    const reports = { decisions: 1, typicalMinutes: 60 * 24 * 3 };
+
+    // The newest day does not count, because its users still have time.
+    days[28] = { ...days[28], newUsers: 7, startedUsers: 1, returnedUsers: 4 };
+    days[29] = { ...days[29], newUsers: 100, startedUsers: null };
+    fakeBackend({ status: 200, body: { days, reports } });
+    openNumbers();
+
+    const figures = within(
+        await screen.findByRole("region", {
+            name: "Does VeryPlace work for people?",
+        }),
+    );
+    const figure = (name: string) => figures.getByText(name).nextElementSibling;
+
+    expect(
+        figure("New users who saved or shared something on their first day"),
+    ).toHaveTextContent("25%2 of 8");
+    expect(
+        figure("New users who came back in the next 7 days"),
+    ).toHaveTextContent("57%4 of 7");
+    expect(
+        figure("Typical time until we decide about a report"),
+    ).toHaveTextContent("3 days1 decision");
 });
 
 test("the space is the one of today, and never a sum", async () => {

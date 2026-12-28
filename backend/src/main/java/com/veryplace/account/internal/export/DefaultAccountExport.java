@@ -75,7 +75,8 @@ class DefaultAccountExport implements AccountExport {
                 account.getPasswordHash() != null,
                 account.getGoogleId() != null,
                 chosen.map(AccountSettingsEntity::getTheme).map(Enum::name).orElse(null),
-                chosen.map(AccountSettingsEntity::getTimeZone).orElse(null));
+                chosen.map(AccountSettingsEntity::getTimeZone).orElse(null),
+                account.getLastActiveOn());
     }
 
     @Override
