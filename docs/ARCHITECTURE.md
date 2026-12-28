@@ -50,7 +50,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `feedback`, `notification`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `notes` has the notes of a user and their folders. `tags` has the tags, for notes and tasks now and for bookmarks later. `tasks` has the tasks of a user. `feedback` has messages from users to us, and reports about shared content. `notification` remembers what we told a user. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `feedback`, `notification`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `notes` has the notes of a user and their folders. `tags` has the tags, for notes and tasks now and for bookmarks later. `tasks` has the tasks of a user. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -552,6 +552,15 @@ A task has a title, and maybe a description of up to 5,000 characters as plain t
 - **"Today" is the day of the user.** `AccountService.findTimeZone` gives the zone. It is UTC until the website sends the one of the browser.
 - **`done_at` says when a task was done.** It is empty while the task is open.
 - **Tags work like in notes**, with the table `task_tags`. Lock the tags first, and then the task.
+
+### Messages to Users
+
+The module `notification` sends every message about the things of a user (No. 83 in [DECISIONS.md](DECISIONS.md)). A module gives it a `Notification` with the things, and `Notifications` does the rest. Emails about the account itself, such as a new password, do not go through it.
+
+- **`NotificationEmails` has the words.** For a new kind of message, add it to `NotificationKind`, to the list in the database, and there.
+- **Nobody gets the same message two times.** The table `notifications` remembers each thing with its moment, for 90 days. It never has the words of a message, because a title is private.
+- **Limits for each day:** 20 emails for one user, and 300 for all users together. Our email service allows about 500, so the emails for a login or a new password always have room.
+- **`send` returns false when one user had enough.** Over the limit for all users, it throws an error, so the admin sees it on `/admin/system`. In both cases, the caller tries again later.
 
 ### Opening a Shared Link
 

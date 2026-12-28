@@ -94,6 +94,7 @@ This file lists our important choices, in short form.
 | 80 | How the search in notes works | Accepted |
 | 81 | One list of tasks with views | Accepted |
 | 82 | Due dates, reminders and time zones | Accepted |
+| 83 | Reminders come by email | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 76 were made on 2026-12-27.
 
@@ -903,6 +904,17 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **"Overdue" starts the next day.** A task for today at 9:00 is still in "today" at 10:00, because most people do it later on the same day.
 - **Without a time, a reminder counts from 9:00 in the morning.** Midnight would be correct, but it helps nobody.
 - **Other options:** Save every due date as an exact moment (simple, but a task for Friday becomes a task for Thursday after a flight to the west). A time zone for each task (needed for meetings with other people, but not for tasks).
+
+### 83. Reminders come by email
+
+- **What:** A reminder is an email with the title of the task and a button that opens it. All tasks with the same moment are in one email.
+- **Why:** Everybody already has email, and it works on every device without an app. A message inside VeryPlace can follow later (it is **Planned**), and uses the same module `notification`.
+- **Only the title is in the email, never the description.** Emails stay in mailboxes for years, and our email account keeps a copy of each one.
+- **Limits for each day:** 20 emails for one user, and 300 for all users together. Our Gmail account may send about 500 emails for each day (No. 22), so there is always room for a login or a new password. When we have more users, a real email service comes first, and then higher limits.
+- **A reminder can come up to 12 hours late**, for example when the email service has a problem. After that it helps nobody, so it does not come anymore. The task shows as overdue.
+- **We remember what we sent for 90 days**, only with the ID and the moment. So nobody gets the same reminder two times, also after a crash.
+- **A job looks every minute**, so the server must always run. A free plan that sleeps without visitors cannot send reminders.
+- **Other options:** Push messages from the browser (faster, but the user must allow them on each device, and iPhones need an installed app). SMS (costs money for each message).
 
 ## Add a New Decision
 

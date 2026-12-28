@@ -1,0 +1,38 @@
+package com.veryplace.notification;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * One message to one user, about one or more things of the same kind.
+ *
+ * @param items at least one, in the order for the user
+ */
+public record Notification(UUID accountId, NotificationKind kind, List<Item> items) {
+
+    public Notification {
+        if (items.isEmpty()) {
+            throw new IllegalArgumentException("A message needs something to say");
+        }
+
+        items = List.copyOf(items);
+    }
+
+    /**
+     * One thing in the message.
+     *
+     * @param sourceId the ID of the thing. Together with the moment, it stops us from sending the same message again
+     * @param dueAt the moment that the user chose for this message
+     * @param title what the user called the thing, on one line
+     * @param details more in one sentence, such as "Due on 15 June 2030 at 10:00". May be empty
+     */
+    public record Item(UUID sourceId, Instant dueAt, String title, String details) {
+
+        /** Leaves out the title, because it is private and this could appear in the logs. */
+        @Override
+        public String toString() {
+            return "Item[sourceId=%s, dueAt=%s]".formatted(sourceId, dueAt);
+        }
+    }
+}
