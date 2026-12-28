@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { toWords } from "@/components/found-text";
 import { ListEnd } from "@/components/list-end";
 import { LoadingProblem } from "@/components/loading-problem";
 import { NothingHere } from "@/components/nothing-here";
@@ -9,7 +10,6 @@ import { NoItemsYet } from "@/features/sharing/owner/no-items-yet";
 import { countOf } from "@/lib/count-of";
 import type { Place } from "../notes-address";
 import { type NoteFilter, useNotes } from "../queries";
-import { toWords } from "./found-text";
 import { NoteRow } from "./note-row";
 
 type NoteListProps = {

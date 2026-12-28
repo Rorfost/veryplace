@@ -2,7 +2,12 @@ import { useRouter } from "next/navigation";
 import { cn } from "cn";
 import { Trash2Icon } from "lucide-react";
 import { IconBox } from "@/components/icon-box";
-import { itemIcons } from "@/components/item-kinds";
+import {
+    addressOf,
+    itemIcons,
+    nameOfKind,
+    toItemKind,
+} from "@/components/item-kinds";
 import { showProblem } from "@/components/show-problem";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -11,7 +16,6 @@ import { toDayInSentence } from "@/lib/day-name";
 import { daysLeft } from "./days-left";
 import { useDeleteForever, useRestoreItem } from "./mutations";
 import type { TrashedItem } from "./queries";
-import { trashKinds } from "./trash-kinds";
 
 type TrashedItemRowProps = {
     item: TrashedItem;
@@ -27,8 +31,8 @@ export function TrashedItemRow({ item, now, onGone }: TrashedItemRowProps) {
     const restore = useRestoreItem(item);
     const remove = useDeleteForever(item);
 
-    const { kind, addressOf } = trashKinds[item.kind];
-    const kindName = kind.charAt(0).toUpperCase() + kind.slice(1);
+    const kind = toItemKind(item.kind);
+    const kindName = nameOfKind(kind);
     const name = item.name ?? `Empty ${kind}`;
     const { text: timeLeft, isSoon } = daysLeft(item.restoreUntil, now);
 
@@ -46,7 +50,7 @@ export function TrashedItemRow({ item, now, onGone }: TrashedItemRowProps) {
             title: `${kindName} restored`,
             actionProps: {
                 children: "Open",
-                onClick: () => router.push(addressOf(item.id)),
+                onClick: () => router.push(addressOf(kind, item.id)),
             },
         });
     }

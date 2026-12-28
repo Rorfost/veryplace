@@ -23,3 +23,18 @@ export const itemIcons: Record<ItemKind, LucideIcon> = {
     text: TextInitialIcon,
     secret: LockIcon,
 };
+
+/** The API writes a kind in capital letters. */
+export const toItemKind = (kind: Uppercase<ItemKind>) =>
+    kind.toLowerCase() as ItemKind;
+
+/** Such as "Note", for the start of a sentence. */
+export const nameOfKind = (kind: ItemKind) =>
+    kind.charAt(0).toUpperCase() + kind.slice(1);
+
+/** Where the user finds an item. A bookmark and a secret have no page of their own. */
+export function addressOf(kind: ItemKind, id: string) {
+    return kind === "bookmark" || kind === "secret"
+        ? `/${kind}s`
+        : `/${kind}s/${id}`;
+}

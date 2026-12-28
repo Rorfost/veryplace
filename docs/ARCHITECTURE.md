@@ -645,7 +645,7 @@ frontend/src/
 └── proxy.ts          runs before every page: sets the rule for scripts, opens the login page and shared links
 ```
 
-Today `app/` has `(public)` with the home page, `/share`, `/report` and shared links, `(auth)` with the pages of an account, `(app)` with notes, tasks, bookmarks, links, files, texts, secrets, the trash, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has its lock, its start page, the reports, the feedback, the users and the history. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page, `/share`, `/report` and shared links, `(auth)` with the pages of an account, `(app)` with notes, tasks, bookmarks, links, files, texts, secrets, the trash, the search, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has its lock, its start page, the reports, the feedback, the users and the history. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
 
 ### Data from the API
 
@@ -760,11 +760,21 @@ The code is in `features/bookmarks`. There is only one page, `/bookmarks`, becau
 - **Everything else is in the menu of a row**: edit, copy the address and delete. The page has one `EditBookmarkDialog` for all rows.
 - **A row shows the first letter of the website**, and not its icon. Loading icons would tell others what our users save (No. 84 in [DECISIONS.md](DECISIONS.md)).
 
+### The page for the search
+
+The code is in `features/search`. There is one page, `/search`, and every page after the login leads to it: a box at the top of the side menu, an icon at the top of a phone, and the keys Ctrl + K.
+
+- **It searches while the user types**, after a short break. The words are not in the address, because they can be private.
+- **A row shows the kind, the name and the place in the text**, with the found words in our color. `FoundText` in `components/` marks them, also on the notes page.
+- **A click opens the item.** `addressOf` in `components/item-kinds.ts` knows its page. A bookmark opens its website in a new tab.
+- **The results stay when the user comes back** from an item, because Next.js keeps the page in memory.
+- **`useSearchShortcut` does nothing in a dialog**, and lets the editor of a note use the same keys for a link.
+
 ### The page for the trash
 
 The code is in `features/trash`. There is one page, `/trash`, for every kind of item.
 
-- **`trash-kinds.ts` has everything that is different for a kind**: how to restore it, where it is after that, and which lists must load again. A new kind only needs a new entry there.
+- **`trash-kinds.ts` has everything that is different for a kind**: how to restore it, and which lists must load again. A new kind only needs a new entry there.
 - **A row shows how long the item still has**, such as "12 days left". The last 3 days have the color of a warning.
 - **"Restore" works at once**, and the message after it has a button that opens the item. When it does not work, the item stays and a message says why, for example when the user saved the same website again.
 - **"Delete forever" and "Empty trash" ask first**, because nobody can undo them.
@@ -860,7 +870,7 @@ The browser keeps the theme, so a page has the right colors from the start. The 
 |---|---|
 | Desktop, from 1024 px | On the left, with icons and words |
 | Tablet, from 768 px | On the left and narrow, with an icon above each word |
-| Phone | A bar at the bottom with the first 4 pages. "Menu" opens a full page with all pages, the trash, the profile, the settings, the theme and the logout |
+| Phone | The logo and the search at the top. A bar at the bottom with the first 4 pages. "Menu" opens a full page with all pages, the trash, the profile, the settings, the theme and the logout |
 
 - All menus use one list, `menu-pages.ts`.
 - `PageFrame` is the layout itself: the menu on the left, the bar on a phone and the part in the middle. `AppShell` and `AdminShell` both use it, and only their menus are different.

@@ -1,0 +1,87 @@
+import { cn } from "cn";
+import { toWords } from "@/components/found-text";
+import { ListEnd } from "@/components/list-end";
+import { LoadingProblem } from "@/components/loading-problem";
+import { NothingHere } from "@/components/nothing-here";
+import { LoadingIndicator } from "@/components/ui/spinner";
+import { countOf } from "@/lib/count-of";
+import { FoundItemRow } from "./found-item-row";
+import { useSearch } from "./queries";
+
+type SearchResultsProps = {
+    /** What the user looks for. Empty before the search. */
+    words: string;
+    onClear: () => void;
+};
+
+export function SearchResults({ words, onClear }: SearchResultsProps) {
+    const results = useSearch(words);
+    const items = results.data?.pages.flatMap((page) => page.items) ?? [];
+
+    if (!words) {
+        return (
+            <p className="max-w-prose text-lg text-pretty text-muted-foreground">
+                Find your notes, tasks, bookmarks, links and texts by any word
+                in them, and your files and secrets by their name.
+            </p>
+        );
+    }
+
+    if (results.isPending) {
+        return <LoadingIndicator>Searching…</LoadingIndicator>;
+    }
+
+    if (results.isLoadingError) {
+        return (
+            <LoadingProblem
+                title="We could not search"
+                message={results.error.message}
+                loading={results.isFetching}
+                onTryAgain={() => results.refetch()}
+            />
+        );
+    }
+
+    if (items.length === 0) {
+        return (
+            <NothingHere
+                text={`Nothing found for “${words}”.`}
+                action="Clear search"
+                onAction={onClear}
+            />
+        );
+    }
+
+    const count = countOf(items.length, "result");
+
+    return (
+        <div
+            aria-busy={results.isPlaceholderData}
+            className={cn(
+                "transition-opacity duration-150 motion-reduce:transition-none",
+                results.isPlaceholderData && "opacity-60",
+            )}
+        >
+            <ul>
+                {items.map((item) => (
+                    <FoundItemRow
+                        key={item.id}
+                        item={item}
+                        words={toWords(words)}
+                        now={results.dataUpdatedAt}
+                    />
+                ))}
+            </ul>
+
+            <ListEnd
+                className="mt-4"
+                query={results}
+                shown={`${count} shown`}
+                problem="We could not load more results"
+                more="Show more"
+            >
+                {!results.hasNextPage && count}
+            </ListEnd>
+        </div>
+    );
+}

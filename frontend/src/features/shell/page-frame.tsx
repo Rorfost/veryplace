@@ -10,6 +10,8 @@ type PageFrameProps = {
     /** For a part of VeryPlace with its own menu, such as "Admin area". */
     title?: string;
     sideMenu: React.ReactNode;
+    /** At the top of a phone. */
+    phoneSearch?: React.ReactNode;
     phoneBar: React.ReactNode;
     children: React.ReactNode;
 };
@@ -22,6 +24,7 @@ export function PageFrame({
     startPage,
     title,
     sideMenu,
+    phoneSearch,
     phoneBar,
     children,
 }: PageFrameProps) {
@@ -45,6 +48,8 @@ export function PageFrame({
                             {title}
                         </p>
                     )}
+
+                    {phoneSearch}
                 </header>
 
                 <main

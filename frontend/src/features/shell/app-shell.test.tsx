@@ -1,4 +1,10 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+    within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { usePathname } from "next/navigation";
 import { beforeEach, expect, test, vi } from "vitest";
@@ -9,12 +15,19 @@ import { openFreshPage } from "@/lib/fresh-page";
 import { usualAccount } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { AppShell } from "./app-shell";
-import { menuPages, trashPage, userPages } from "./menu-pages";
+import { menuPages, searchPage, trashPage, userPages } from "./menu-pages";
 
-vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
+const push = vi.fn();
+vi.mock("next/navigation", () => ({
+    usePathname: vi.fn(),
+    useRouter: () => ({ push }),
+}));
 vi.mock("@/lib/fresh-page");
 
-beforeEach(() => void vi.mocked(openFreshPage).mockReset());
+beforeEach(() => {
+    vi.mocked(openFreshPage).mockReset();
+    push.mockReset();
+});
 
 function appOn(address: string, isAdmin = false) {
     vi.mocked(usePathname).mockReturnValue(address);
@@ -84,7 +97,7 @@ test("the menus mark nothing on a page that they do not have", () => {
 });
 
 test("every page in the menu needs a login", () => {
-    [...menuPages, trashPage, ...userPages].forEach(({ address }) =>
+    [searchPage, ...menuPages, trashPage, ...userPages].forEach(({ address }) =>
         expect(PRIVATE_PAGES).toContain(address),
     );
 });
@@ -97,6 +110,54 @@ test("the trash is the last page of the side menu", () => {
 
     expect(links.at(-1)).toHaveAccessibleName("Trash");
     expect(links.at(-1)).toHaveAttribute("aria-current", "page");
+});
+
+test("the search is one click away, on a computer and on a phone", () => {
+    openApp("/search");
+
+    const links = screen.getAllByRole("link", { name: "Search" });
+
+    expect(links).toHaveLength(2);
+    links.forEach((link) => {
+        expect(link).toHaveAttribute("href", "/search");
+        expect(link).toHaveAttribute("aria-current", "page");
+    });
+});
+
+test.each([{ ctrlKey: true }, { metaKey: true }])(
+    "a shortcut opens the search: %o",
+    (keys) => {
+        openApp();
+
+        const isNormal = fireEvent.keyDown(document.body, {
+            key: "k",
+            ...keys,
+        });
+
+        expect(push).toHaveBeenCalledWith("/search");
+        // Some browsers have their own search on these keys.
+        expect(isNormal).toBe(false);
+    },
+);
+
+test("the shortcut never takes a key from the page or from a dialog", () => {
+    openApp();
+    const heading = screen.getByRole("heading");
+
+    fireEvent.keyDown(heading, { key: "k" });
+    fireEvent.keyDown(heading, { key: "k", ctrlKey: true, shiftKey: true });
+
+    // The editor of a note does this for a link.
+    heading.addEventListener("keydown", (event) => event.preventDefault());
+    fireEvent.keyDown(heading, { key: "k", ctrlKey: true });
+
+    const dialog = document.createElement("div");
+    dialog.role = "dialog";
+    document.body.append(dialog);
+    fireEvent.keyDown(dialog, { key: "k", ctrlKey: true });
+    dialog.remove();
+
+    expect(push).not.toHaveBeenCalled();
 });
 
 test("the user menu shows who is logged in and changes the theme", async () => {

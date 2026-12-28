@@ -1,11 +1,11 @@
 import { PinIcon } from "lucide-react";
 import { cn } from "cn";
+import { FoundText } from "@/components/found-text";
 import type { Group } from "@/features/groups/group-kinds";
 import { SmallTags } from "@/features/groups/small-tags";
 import { PlaceLink } from "../notes-address";
 import type { NotePreview } from "../queries";
 import { describeNote, toShortMoment } from "./describe-note";
-import { FoundText } from "./found-text";
 
 type NoteRowProps = {
     note: NotePreview;

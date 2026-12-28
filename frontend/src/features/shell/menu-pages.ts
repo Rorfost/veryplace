@@ -2,6 +2,7 @@ import { usePathname } from "next/navigation";
 import {
     LayoutDashboardIcon,
     type LucideIcon,
+    SearchIcon,
     SettingsIcon,
     ShieldIcon,
     Trash2Icon,
@@ -32,6 +33,13 @@ export const menuPages: MenuPage[] = [
     { address: "/texts", name: "Texts", icon: itemIcons.text },
     { address: "/secrets", name: "Secrets", icon: itemIcons.secret },
 ];
+
+/** Above the other pages. A phone has it at the top of every page. */
+export const searchPage: MenuPage = {
+    address: "/search",
+    name: "Search",
+    icon: SearchIcon,
+};
 
 /** After the other pages. A phone has it with the smaller links, because nobody needs it every day. */
 export const trashPage: MenuPage = {

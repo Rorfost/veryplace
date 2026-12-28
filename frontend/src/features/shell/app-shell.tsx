@@ -5,7 +5,9 @@ import { menuPages, trashPage } from "./menu-pages";
 import { PageFrame } from "./page-frame";
 import { PhoneBar } from "./phone-bar";
 import { PhoneMenu } from "./phone-menu";
+import { PhoneSearchLink, SearchLink } from "./search-links";
 import { SideMenu } from "./side-menu";
+import { useSearchShortcut } from "./use-search-shortcut";
 import { UserMenu } from "./user-menu";
 
 const START_PAGE = "/dashboard";
@@ -15,6 +17,8 @@ const LINKS_IN_THE_BAR = 4;
 
 /** Around every page after the login. */
 export function AppShell({ children }: { children: React.ReactNode }) {
+    useSearchShortcut();
+
     return (
         <FeedbackProvider>
             <PageFrame
@@ -22,11 +26,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 sideMenu={
                     <SideMenu
                         startPage={START_PAGE}
+                        search={<SearchLink />}
                         pages={[...menuPages, trashPage]}
                     >
                         <UserMenu />
                     </SideMenu>
                 }
+                phoneSearch={<PhoneSearchLink />}
                 phoneBar={
                     <PhoneBar pages={menuPages.slice(0, LINKS_IN_THE_BAR)}>
                         <PhoneMenu />

@@ -1,0 +1,212 @@
+import { Activity } from "react";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, expect, test, vi } from "vitest";
+import { QueryProvider } from "@/components/query-provider";
+import type { FoundItem } from "./queries";
+import { SearchScreen } from "./search-screen";
+
+vi.mock("next/link", () => import("@/test/next-link"));
+
+const PAGE_SIZE = 3;
+
+const itemOf = (
+    kind: FoundItem["kind"],
+    name: string | null,
+    details: Partial<FoundItem> = {},
+): FoundItem => ({
+    id: `${kind}-1`,
+    kind,
+    name,
+    found: null,
+    url: null,
+    savedAt: "2027-01-01T10:00:00Z",
+    ...details,
+});
+
+type Request = { words: string; cursor?: string };
+
+let items: FoundItem[];
+let requests: Request[];
+let isBroken: boolean;
+
+/** A small backend for the search. */
+beforeEach(() => {
+    items = [itemOf("NOTE", "Goa trip")];
+    requests = [];
+    isBroken = false;
+    document.cookie = "XSRF-TOKEN=token; path=/";
+    window.matchMedia = () => ({ matches: true }) as MediaQueryList;
+
+    vi.stubGlobal(
+        "fetch",
+        vi.fn(async (address: string, options: RequestInit) => {
+            // The words are private, so they must not be in an address.
+            expect(address).toBe("/api/v1/search");
+
+            const request = JSON.parse(String(options.body)) as Request;
+            requests.push(request);
+
+            if (isBroken) {
+                return Response.json(
+                    { code: "INTERNAL_ERROR", detail: "Something went wrong." },
+                    { status: 500 },
+                );
+            }
+
+            const start = Number(request.cursor ?? 0);
+            const end = start + PAGE_SIZE;
+
+            return Response.json({
+                items: items.slice(start, end),
+                nextCursor: items.length > end ? String(end) : null,
+            });
+        }),
+    );
+});
+
+function openSearch() {
+    render(<SearchScreen />, { wrapper: QueryProvider });
+
+    return userEvent.setup();
+}
+
+const box = () =>
+    screen.getByRole("searchbox", { name: "Search everything you have" });
+
+test("the user can write at once, and one search has the whole word", async () => {
+    const user = openSearch();
+    expect(box()).toHaveFocus();
+    expect(screen.getByText(/^Find your notes, tasks,/)).toBeVisible();
+
+    await user.keyboard("goa ");
+
+    expect(await screen.findByRole("link", { name: "Goa trip" })).toBeVisible();
+    expect(requests).toEqual([{ words: "goa" }]);
+    expect(window.location.href).not.toContain("goa");
+});
+
+test.each([
+    ["NOTE", "/notes/NOTE-1"],
+    ["TASK", "/tasks/TASK-1"],
+    ["FILE", "/files/FILE-1"],
+    ["LINK", "/links/LINK-1"],
+    ["TEXT", "/texts/TEXT-1"],
+    ["SECRET", "/secrets"],
+] as const)("a result opens its item: %s", async (kind, address) => {
+    items = [itemOf(kind, "Goa")];
+    const user = openSearch();
+
+    await user.type(box(), "goa");
+
+    expect(await screen.findByRole("link", { name: "Goa" })).toHaveAttribute(
+        "href",
+        address,
+    );
+});
+
+test("a bookmark opens its website in a new tab", async () => {
+    const url = "https://hotel.example/goa";
+    items = [itemOf("BOOKMARK", "Goa hotel", { url })];
+    const user = openSearch();
+
+    await user.type(box(), "goa");
+
+    const link = await screen.findByRole("link", { name: /Goa hotel/ });
+    expect(link).toHaveAttribute("href", url);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noreferrer");
+});
+
+test("says what a result is, and marks the words", async () => {
+    items = [
+        itemOf("NOTE", "Plan", { found: "…the train to Goa" }),
+        itemOf("TEXT", null),
+    ];
+    const user = openSearch();
+
+    await user.type(box(), "goa tra");
+
+    const [note, text] = await screen.findAllByRole("listitem");
+    expect(note).toHaveTextContent("Note, 1 January 2027");
+    expect(
+        [...note.querySelectorAll("mark")].map((mark) => mark.textContent),
+    ).toEqual(["tra", "Goa"]);
+    expect(within(text).getByRole("link")).toHaveTextContent("Empty text");
+});
+
+test("without a result, one click starts again", async () => {
+    items = [];
+    const user = openSearch();
+    await user.type(box(), "delhi");
+    expect(await screen.findByText("Nothing found for “delhi”.")).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Clear search" }));
+
+    expect(box()).toHaveValue("");
+    expect(box()).toHaveFocus();
+    expect(await screen.findByText(/^Find your notes, tasks,/)).toBeVisible();
+});
+
+test("shows more results", async () => {
+    items = [1, 2, 3, 4].map((number) =>
+        itemOf("TASK", `Goa ${number}`, { id: String(number) }),
+    );
+    const user = openSearch();
+    await user.type(box(), "goa");
+    expect(await screen.findAllByRole("listitem")).toHaveLength(3);
+
+    await user.click(screen.getByRole("button", { name: "Show more" }));
+
+    await waitFor(() =>
+        expect(screen.getAllByRole("listitem")).toHaveLength(4),
+    );
+    expect(requests.at(-1)).toEqual({ words: "goa", cursor: "3" });
+    expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
+});
+
+test("says when the search did not work, and tries again", async () => {
+    isBroken = true;
+    const user = openSearch();
+    await user.type(box(), "goa");
+    const again = await screen.findByRole(
+        "button",
+        { name: "Try again" },
+        // The app first tries again by itself.
+        { timeout: 5000 },
+    );
+
+    isBroken = false;
+    await user.click(again);
+
+    expect(await screen.findByRole("link", { name: "Goa trip" })).toBeVisible();
+});
+
+test.each([
+    { device: "computer", hover: true, hasFocus: true },
+    // The keyboard of the phone would hide the results.
+    { device: "phone", hover: false, hasFocus: false },
+])(
+    "who comes back to the results on a $device can go on",
+    async ({ hover, hasFocus }) => {
+        window.matchMedia = () => ({ matches: hover }) as MediaQueryList;
+        const user = userEvent.setup();
+        const page = (mode: "visible" | "hidden") => (
+            <Activity mode={mode}>
+                <SearchScreen />
+            </Activity>
+        );
+        const app = render(page("visible"), { wrapper: QueryProvider });
+        await user.type(box(), "goa");
+        const link = await screen.findByRole("link", { name: "Goa trip" });
+        link.focus();
+
+        // Next.js does this when another page opens, and when the user comes back.
+        app.rerender(page("hidden"));
+        app.rerender(page("visible"));
+
+        expect(box()).toHaveValue("goa");
+        expect(link).toBeVisible();
+        expect(document.activeElement === box()).toBe(hasFocus);
+    },
+);

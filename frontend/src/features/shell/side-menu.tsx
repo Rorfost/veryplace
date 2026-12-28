@@ -20,13 +20,21 @@ type SideMenuProps = {
     startPage: string;
     /** For a part of VeryPlace with its own menu, such as "Admin area". */
     title?: string;
+    /** Above the pages. */
+    search?: React.ReactNode;
     pages: MenuPage[];
     /** Below the pages, at the bottom. */
     children: React.ReactNode;
 };
 
 /** On a desktop with icons and words. On a tablet it is narrow, with an icon above each word. */
-export function SideMenu({ startPage, title, pages, children }: SideMenuProps) {
+export function SideMenu({
+    startPage,
+    title,
+    search,
+    pages,
+    children,
+}: SideMenuProps) {
     const currentMark = useCurrentMark();
 
     return (
@@ -53,6 +61,8 @@ export function SideMenu({ startPage, title, pages, children }: SideMenuProps) {
                         {title}
                     </p>
                 )}
+
+                {search}
 
                 <ul className="flex flex-col gap-1">
                     {pages.map((page) => (

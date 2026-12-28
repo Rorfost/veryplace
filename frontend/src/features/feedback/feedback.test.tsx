@@ -19,7 +19,10 @@ import { fakeUploads } from "@/test/fake-uploads";
 import { fillIn } from "@/test/fill-in";
 import { prepareScreenshot } from "./screenshot";
 
-vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
+vi.mock("next/navigation", () => ({
+    usePathname: vi.fn(),
+    useRouter: vi.fn(),
+}));
 
 // The test browser cannot draw pictures.
 vi.mock("./screenshot");
