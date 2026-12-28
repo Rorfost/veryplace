@@ -65,6 +65,7 @@ veryplace/
 |---|---|
 | [Setup](docs/SETUP.md) | How to run and test the project |
 | [Product requirements](docs/PRD.md) | What we are building, and for whom |
+| [Operations](docs/OPERATIONS.md) | How to run the real site, and what to do when something breaks |
 | [Architecture](docs/ARCHITECTURE.md) | How the parts fit together |
 | [Code rules](docs/CODE_RULES.md) | How we write code |
 | [Decisions](docs/DECISIONS.md) | What we chose, and why |

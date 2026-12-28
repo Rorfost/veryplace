@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
- * Only our website and the backend know this secret. See "The Secret Between Website and Backend" in docs/SETUP.md.
+ * Only our website and the backend know this secret. See "The Secret Between Website and Backend" in docs/OPERATIONS.md.
  *
  * @param secret empty when nobody else can reach the backend, such as on your own computer
  */
