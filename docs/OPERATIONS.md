@@ -29,7 +29,7 @@ Do the steps in this order. Each one needs values from the one before. Keep all 
 
 ### 2. Database (Aiven)
 
-1. Create a PostgreSQL service on the free plan. It must be **version 18**, because we use its `uuidv7()`. Choose the region that is closest to Singapore.
+1. Create a PostgreSQL service on the free plan. It must be **version 18**, because we use its `uuidv7()`. The free plan lets you choose at most the part of the world, not the city: take Asia Pacific, because the other servers are in Singapore.
 2. Copy the host, the port, the name of the database, the user and the password.
 3. Download the file `ca.pem`. The backend uses it to check that it talks to our database.
 
@@ -44,8 +44,8 @@ Do the steps in this order. Each one needs values from the one before. Keep all 
 1. Create a web service from the GitHub repo: language "Docker", root directory `backend`, branch `main`, region Singapore, the free plan.
 2. Under "Auto-Deploy", choose "After CI Checks Pass". Then a version with a failed check never goes online.
 3. Leave the health check path empty. The free server is sometimes slow, and a check could restart it for no reason.
-4. Add `ca.pem` as a secret file with the name `database-ca.pem`.
-5. Go through [backend/.env.example](../backend/.env.example) and set every value that has a "Production:" line. Then add the [settings for a small server](#settings-for-a-small-server).
+4. Under "Environment" → "Secret Files", add `ca.pem` with the name `database-ca.pem`.
+5. Go through [backend/.env.example](../backend/.env.example) and set every value that has a "Production" line. With "Add variable" → "Import from .env", you can paste many at once. The last part of the file has the [settings for a small server](#settings-for-a-small-server).
 
 The first start creates all tables. It can take 3 to 5 minutes. In the logs, wait for `Started VeryplaceApplication`.
 
