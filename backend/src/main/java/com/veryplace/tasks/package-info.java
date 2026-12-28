@@ -3,7 +3,7 @@
  *
  * <p>Other modules get only numbers, from {@link com.veryplace.tasks.TaskStatistics}.
  */
-@ApplicationModule(allowedDependencies = "common")
+@ApplicationModule(allowedDependencies = {"common", "tags"})
 package com.veryplace.tasks;
 
 import org.springframework.modulith.ApplicationModule;

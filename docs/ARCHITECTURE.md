@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, notes, feedback, reports, and the admin area. Everything below is built, except the parts marked **Planned**.
+**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, notes, tasks, feedback, reports, and the admin area. Everything below is built, except the parts marked **Planned**.
 
 ## Big Picture
 
@@ -50,7 +50,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `feedback`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `notes` has the notes of a user and their folders. `tags` has the tags, for notes now and for bookmarks later. `tasks` has only the table for the tasks yet. `feedback` has messages from users to us, and reports about shared content. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `feedback`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold only the theme. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names and deleting, but nobody can restore a deleted file yet. `notes` has the notes of a user and their folders. `tags` has the tags, for notes and tasks now and for bookmarks later. `tasks` has the tasks of a user. `feedback` has messages from users to us, and reports about shared content. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -237,6 +237,8 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `PATCH /api/v1/notes/{noteId}/text` | saves a new title or text, with the version that the user saw |
 | `POST /api/v1/notes/{noteId}/restore` | takes a note out of the trash, for 30 days |
 | `/api/v1/note-folders` and `/api/v1/note-folders/{folderId}` | the folders for notes. `DELETE` deletes only the folder, and its notes stay |
+| `/api/v1/tasks` and `/api/v1/tasks/{taskId}` | the tasks of that user, 50 on each page. `view` and `tagId` choose which ones. `PATCH` changes only the fields that it has, and `DELETE` puts a task into the trash. See [Tasks](#tasks) |
+| `POST /api/v1/tasks/{taskId}/restore` | takes a task out of the trash, for 30 days |
 | `/api/v1/tags` and `/api/v1/tags/{tagId}` | the tags of that user. `DELETE` takes the tag off everything |
 | `POST /api/v1/feedback` | tells us about a problem or an idea. See [Feedback](#feedback) |
 | `POST /api/v1/feedback/{feedbackId}/screenshot` | adds a picture to that message, for one hour. The user cannot open the message or the picture again |
@@ -286,7 +288,7 @@ The rest is **Planned**:
 
 | Address | What it is |
 |---|---|
-| `/api/v1/tasks`, `/bookmarks` | the data of the user |
+| `/api/v1/bookmarks` | the data of the user |
 
 ### Sharing Without an Account
 
@@ -535,6 +537,15 @@ The module `notes` keeps a note two times: `content` has the text with its forma
 - **`SearchWords` makes the query out of what the user typed.** It leaves out all signs, so nobody can change the query.
 - **It has no index of its own.** The search looks only through the notes of one user: 10 ms for 500 notes, and 0.2 seconds for 10,000. An index would have to change with every autosave.
 - **`found` is the text around the first found word.** The list shows it, so the user sees why the note is there.
+
+### Tasks
+
+A task has a title, and maybe a description of up to 5,000 characters as plain text. The number of tasks has no limit.
+
+- **There is one list with views**, and no lists or projects to manage. `TaskView` has the views, and `TaskList` makes the query for them.
+- **A change has only the changed fields.** Two devices can change different fields at the same time, and both changes stay. For the same field, the last one wins. A title is short, so it does not need a version like a note.
+- **`done_at` says when a task was done.** It is empty while the task is open.
+- **Tags work like in notes**, with the table `task_tags`. Lock the tags first, and then the task.
 
 ### Opening a Shared Link
 
