@@ -98,8 +98,9 @@ This file lists our important choices, in short form.
 | 84 | The title of a bookmark comes from the website | Accepted |
 | 85 | Folders and tags for bookmarks | Accepted |
 | 86 | What the trash shows, and "Delete forever" | Accepted |
+| 87 | One search for everything | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 86 were made on 2026-12-28.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 87 were made on 2026-12-28.
 
 ## Accepted
 
@@ -949,6 +950,17 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **The 500 MB of one day (No. 61) do not come back.** Otherwise somebody could upload and delete all day long, and use up our storage service.
 - **A blocked file stays blocked** (No. 68). Its link does not work after a restore, and nobody can share the same content again after "Delete forever".
 - **Other options:** A trash on each page (the user must remember where the item was). Show the whole item in the trash (more pages, and more ways to the content). Delete the content of a file while the user waits (slow, and an error of the storage service would be a problem of the user).
+
+### 87. One search for everything
+
+- **What:** One box finds notes, tasks, bookmarks, files, links, texts and secrets. The rules are the same as in notes (No. 80): all words must be there, the beginning of a word is enough, and mistakes are not corrected. Items with all words in their name come first, and then the newest.
+- **Each module searches its own items.** The module `search` only puts the results in one order. So no module reads the tables of another one, and a new kind of item joins with one small class.
+- **What it looks in:** the title and the text of a note, a task, a bookmark and a shared text, and the address of a bookmark and a link.
+- **Files only by their name.** Reading the text inside a PDF or a picture needs a new service, and most people remember the name.
+- **Secrets only by their label.** The browser locks the secret itself, so we cannot read it (No. 54).
+- **Never in the trash**, and never the items of another user.
+- **The words stay private.** They are not in the address of the page and not in our logs. They also go to the backend inside the request and not in its address, because many servers write every address into a log.
+- **Other options:** A search service (see No. 80). One table with a copy of the words of all items (faster for a million items, but every module must keep the copy right, and a mistake would show deleted things).
 
 ## Add a New Decision
 

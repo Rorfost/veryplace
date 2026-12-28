@@ -8,7 +8,7 @@ import com.veryplace.notes.internal.persistence.NoteFolderRepository;
 import com.veryplace.notes.internal.persistence.NoteList;
 import com.veryplace.notes.internal.persistence.NotePreview;
 import com.veryplace.notes.internal.persistence.NoteRepository;
-import com.veryplace.notes.internal.persistence.SearchWords;
+import com.veryplace.search.SearchWords;
 import com.veryplace.tags.UserTags;
 import com.veryplace.trash.TrashTime;
 import java.util.List;

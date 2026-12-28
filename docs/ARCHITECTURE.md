@@ -20,7 +20,7 @@ flowchart LR
 
 - The **frontend** shows the screens. It gets all data from the backend API. The browser talks only to the frontend, and the frontend passes every address that starts with `/api/` on to the backend.
 - The **backend** holds all business rules and security checks.
-- **PostgreSQL** stores the data. It also remembers what the background jobs still have to do. Later it will handle search too.
+- **PostgreSQL** stores the data. It also remembers what the background jobs still have to do, and it does the search.
 - **Outside services** send emails, log users in with Google, and tell us when a password was leaked or a website is dangerous, and store files.
 
 ## Main Ideas
@@ -42,7 +42,7 @@ backend/src/main/java/com/veryplace/
 ├── tasks/           the tasks of a user
 ├── bookmarks/       websites that a user wants to find again
 ├── trash/           deleted items of all modules, to restore or delete forever
-├── search/          search in all modules
+├── search/          one search for the items of all modules
 ├── feedback/        problems and ideas from users, content reports
 ├── notification/    reminders and other messages to users
 ├── email/           sends emails for every module
@@ -51,7 +51,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `trash`, `feedback`, `notification`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user and their folders. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user and their folders. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `trash`, `search`, `feedback`, `notification`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user and their folders. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user and their folders. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -521,6 +521,16 @@ Notes, tasks, files and bookmarks have a trash (No. 59 in [DECISIONS.md](DECISIO
 - **Restore:** An item goes back to its folder. When the folder is gone, it goes to the top.
 - **Unique names:** A rule such as "each folder name only once" must count only items that are not in the trash.
 
+### Search
+
+One search finds everything that a user has (No. 87 in [DECISIONS.md](DECISIONS.md)):
+
+- **Each module searches its own items**, and gives them to the module `search` through the interface `Search`. `search` knows no other module, so there is no circle.
+- **`TableSearch` has the rules for every kind:** only the items of this user, all words, the order, and the part of the text around the found word. A module only says in SQL which items it has.
+- **`SearchWords` makes the query out of what the user typed.** It leaves out all signs, so nobody can change the query. The notes page uses it too.
+- **The order is the same everywhere:** first the items with all words in their name, then the newest. For a note, the time is its last change.
+- **A new kind joins in two steps:** a value in `SearchKind`, and a class that extends `TableSearch`. It must leave out the trash.
+
 ### Notes
 
 The module `notes` keeps a note two times: `content` has the text with its format as JSON, and `text` has only the words. The list and the search use `text`.
@@ -538,7 +548,7 @@ The module `notes` keeps a note two times: `content` has the text with its forma
 **The search** is a part of the list (No. 80 in [DECISIONS.md](DECISIONS.md)):
 
 - **PostgreSQL makes `notes.search_words` by itself** after each change. The words of the title have the weight A.
-- **`SearchWords` makes the query out of what the user typed.** It leaves out all signs, so nobody can change the query.
+- **`SearchWords` makes the query out of what the user typed**, see [Search](#search).
 - **It has no index of its own.** The search looks only through the notes of one user: 10 ms for 500 notes, and 0.2 seconds for 10,000. An index would have to change with every autosave.
 - **`found` is the text around the first found word.** The list shows it, so the user sees why the note is there.
 

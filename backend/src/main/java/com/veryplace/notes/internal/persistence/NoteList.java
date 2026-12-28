@@ -1,10 +1,11 @@
 package com.veryplace.notes.internal.persistence;
 
+import com.veryplace.search.FoundText;
+import com.veryplace.search.SearchWords;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.UUID;
-import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -15,9 +16,6 @@ import org.springframework.stereotype.Repository;
 public class NoteList {
 
     private static final int PREVIEW_LENGTH = 200;
-
-    /** How much text a found word has before it. */
-    private static final int BEFORE_THE_WORD = 30;
 
     /** What both lists need from a note, and which notes they show. */
     private static final String COLUMNS = """
@@ -31,9 +29,6 @@ public class NoteList {
             AND (CAST(:tagId AS UUID) IS NULL OR EXISTS (
                 SELECT 1 FROM note_tags WHERE note_id = notes.id AND tag_id = :tagId))
             """;
-
-    /** At the start of a part that begins in the middle of a text. It is shorter than what comes before the found word. */
-    private static final Pattern CUT_WORD = Pattern.compile("^\\S{0,%d}\\s+".formatted(BEFORE_THE_WORD - 1));
 
     private final JdbcClient jdbc;
 
@@ -84,9 +79,9 @@ public class NoteList {
 
         return start(sql, accountId, filter, cursor, max)
                 .param("query", words.toQuery())
-                .param("titleQuery", words.toTitleQuery())
+                .param("titleQuery", words.toNameQuery())
                 .param("pattern", words.toPattern())
-                .param("beforeTheWord", BEFORE_THE_WORD)
+                .param("beforeTheWord", FoundText.BEFORE_THE_WORD)
                 .query(NoteList::toPreview)
                 .list();
     }
@@ -106,25 +101,11 @@ public class NoteList {
                 row.getObject("id", UUID.class),
                 row.getString("title"),
                 row.getString("preview"),
-                toFound(row.getString("found"), row.getInt("found_at")),
+                FoundText.of(row.getString("found"), row.getInt("found_at")),
                 row.getObject("folder_id", UUID.class),
                 List.of((UUID[]) row.getArray("tag_ids").getArray()),
                 row.getBoolean("pinned"),
                 row.getTimestamp("created_at").toInstant(),
                 row.getTimestamp("changed_at").toInstant());
-    }
-
-    /**
-     * @param text a part of the text, which can start in the middle of a word
-     * @param foundAt the place of the found word in the whole text. 0 when no word is there
-     */
-    private static String toFound(String text, int foundAt) {
-        if (foundAt == 0) {
-            return null;
-        }
-
-        boolean isTheStart = foundAt <= BEFORE_THE_WORD + 1;
-
-        return isTheStart ? text : "…" + CUT_WORD.matcher(text).replaceFirst("");
     }
 }
