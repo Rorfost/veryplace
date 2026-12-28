@@ -11,6 +11,9 @@ public enum TaskView {
     OVERDUE("done_at IS NULL AND due_on < today"),
     TODAY("done_at IS NULL AND due_on = today"),
     UPCOMING("done_at IS NULL AND due_on > today"),
+
+    /** Everything late, today and in the 7 days after it. */
+    SOON("done_at IS NULL AND due_on <= today + 7"),
     NO_DATE("done_at IS NULL AND due_on IS NULL"),
     DONE("done_at IS NOT NULL");
 

@@ -1,7 +1,8 @@
 /**
  * Private tasks. Only the owner can read them, and nothing here is ever shared.
  *
- * <p>Other modules get only numbers, from {@link com.veryplace.tasks.TaskStatistics}.
+ * <p>Other modules get only numbers, from {@link com.veryplace.tasks.TaskStatistics}. The dashboard of the owner is
+ * the only exception, with {@code tasks.dashboard}.
  */
 @ApplicationModule(allowedDependencies = {"account", "common", "notification", "search", "tags", "trash"})
 package com.veryplace.tasks;

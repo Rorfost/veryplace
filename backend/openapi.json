@@ -3969,6 +3969,31 @@
                 "summary": "Get the first CSRF token"
             }
         },
+        "/api/v1/dashboard": {
+            "get": {
+                "description": "At most 5 items of each kind: open tasks that are late or due in the next 7 days, the notes that changed last, the newest bookmarks, and the newest short links that people can open.",
+                "operationId": "showMyDashboard",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DashboardResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show my dashboard"
+            }
+        },
         "/api/v1/feedback": {
             "post": {
                 "description": "We save the message with the account, the page, the size of the window, and the names of the browser and its system. Everything goes away after one year.",
@@ -7957,7 +7982,7 @@
         },
         "/api/v1/tasks": {
             "get": {
-                "description": "The task that is due first comes first, and tasks without a date come last. In the list of done tasks, the one that was done last always comes first. OVERDUE, TODAY and UPCOMING look at the day in the time zone of the user. Tasks in the trash are not in the list.",
+                "description": "The task that is due first comes first, and tasks without a date come last. In the list of done tasks, the one that was done last always comes first. SOON has everything late and the next 7 days. OVERDUE, TODAY, UPCOMING and SOON look at the day in the time zone of the user. Tasks in the trash are not in the list.",
                 "operationId": "showMyTasks",
                 "parameters": [
                     {
@@ -7973,6 +7998,7 @@
                                 "OVERDUE",
                                 "TODAY",
                                 "UPCOMING",
+                                "SOON",
                                 "NO_DATE",
                                 "DONE"
                             ]
@@ -10872,6 +10898,187 @@
                 },
                 "required": [
                     "days"
+                ]
+            },
+            "DashboardBookmark": {
+                "type": "object",
+                "properties": {
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "lookingUp": {
+                        "type": "boolean"
+                    },
+                    "title": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "url": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "id",
+                    "lookingUp",
+                    "title",
+                    "url"
+                ]
+            },
+            "DashboardDue": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "09:30"
+                    }
+                },
+                "required": [
+                    "date",
+                    "time"
+                ]
+            },
+            "DashboardLink": {
+                "type": "object",
+                "properties": {
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "expiresAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "maxOpens": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "openCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "shortUrl": {
+                        "type": "string"
+                    },
+                    "targetUrl": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "expiresAt",
+                    "id",
+                    "maxOpens",
+                    "openCount",
+                    "shortUrl",
+                    "targetUrl"
+                ]
+            },
+            "DashboardNote": {
+                "type": "object",
+                "properties": {
+                    "changedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "preview": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "changedAt",
+                    "id",
+                    "preview",
+                    "title"
+                ]
+            },
+            "DashboardResponse": {
+                "type": "object",
+                "properties": {
+                    "bookmarks": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DashboardBookmark"
+                        }
+                    },
+                    "links": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DashboardLink"
+                        }
+                    },
+                    "notes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DashboardNote"
+                        }
+                    },
+                    "tasks": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DashboardTask"
+                        }
+                    }
+                },
+                "required": [
+                    "bookmarks",
+                    "links",
+                    "notes",
+                    "tasks"
+                ]
+            },
+            "DashboardTask": {
+                "type": "object",
+                "properties": {
+                    "due": {
+                        "$ref": "#/components/schemas/DashboardDue"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "due",
+                    "id",
+                    "title"
                 ]
             },
             "DatabaseResponse": {

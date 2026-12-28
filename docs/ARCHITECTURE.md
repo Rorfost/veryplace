@@ -43,6 +43,7 @@ backend/src/main/java/com/veryplace/
 ├── bookmarks/       websites that a user wants to find again
 ├── trash/           deleted items of all modules, to restore or delete forever
 ├── search/          one search for the items of all modules
+├── dashboard/       a few items of each kind for the first page
 ├── feedback/        problems and ideas from users, content reports
 ├── notification/    reminders and other messages to users
 ├── email/           sends emails for every module
@@ -51,7 +52,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `trash`, `search`, `feedback`, `notification`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user and their folders. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user and their folders. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `trash`, `search`, `dashboard`, `feedback`, `notification`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user and their folders. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user and their folders. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -247,6 +248,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `GET /api/v1/trash` | the deleted notes, tasks, bookmarks and files of that user, 20 on each page, the last deleted first. Only their names. `DELETE` empties the trash. See [Trash](#trash) |
 | `DELETE /api/v1/trash/{kind}/{itemId}` | deletes one item in the trash forever |
 | `POST /api/v1/search` | finds everything of that user that has all `words`, 20 on each page. `kind` and `period` choose which ones. It is a `POST` that changes nothing, so the words are not in an address. See [Search](#search) |
+| `GET /api/v1/dashboard` | at most 5 items of each kind: tasks that are due soon, the last notes and bookmarks, and links that work. See [Dashboard](#dashboard) |
 | `/api/v1/tags` and `/api/v1/tags/{tagId}` | the tags of that user. `DELETE` takes the tag off everything |
 | `POST /api/v1/feedback` | tells us about a problem or an idea. See [Feedback](#feedback) |
 | `POST /api/v1/feedback/{feedbackId}/screenshot` | adds a picture to that message, for one hour. The user cannot open the message or the picture again |
@@ -534,6 +536,15 @@ One search finds everything that a user has (No. 87 in [DECISIONS.md](DECISIONS.
 - **There is no index for it**, because the search looks only through the items of one user.
 - **Links** are found by their name, their code and the page that they open.
 - **A new kind joins in two steps:** a value in `SearchKind`, and a class that extends `TableSearch`. It must leave out the trash. `SearchTests` tries the same rules for every kind.
+
+### Dashboard
+
+The first page after the login needs a few items of each kind. It gets all of them in one request, with at most 5 of each:
+
+- **Tasks** that are open, and late or due in the next 7 days. "Today" is the day in the time zone of the user.
+- **Notes** that changed last, **bookmarks** that are new, and new **links** that people can open now.
+
+The module `dashboard` only puts the answer together. Each module chooses its own items and gives them out in its package `dashboard`, such as `tasks.dashboard`. These items have private titles, so this package is a named interface: a module can use it only when its own `package-info.java` says so. Only `dashboard` does, and the admin area must never do it. `ModuleBorderTests` checks this.
 
 ### Notes
 

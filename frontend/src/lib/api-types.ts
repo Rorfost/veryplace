@@ -1032,6 +1032,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show my dashboard
+         * @description At most 5 items of each kind: open tasks that are late or due in the next 7 days, the notes that changed last, the newest bookmarks, and the newest short links that people can open.
+         */
+        get: operations["showMyDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/feedback": {
         parameters: {
             query?: never;
@@ -1854,7 +1874,7 @@ export interface paths {
         };
         /**
          * Show my tasks
-         * @description The task that is due first comes first, and tasks without a date come last. In the list of done tasks, the one that was done last always comes first. OVERDUE, TODAY and UPCOMING look at the day in the time zone of the user. Tasks in the trash are not in the list.
+         * @description The task that is due first comes first, and tasks without a date come last. In the list of done tasks, the one that was done last always comes first. SOON has everything late and the next 7 days. OVERDUE, TODAY, UPCOMING and SOON look at the day in the time zone of the user. Tasks in the trash are not in the list.
          */
         get: operations["showMyTasks"];
         put?: never;
@@ -2321,6 +2341,55 @@ export interface components {
         };
         DailyNumbersResponse: {
             days: components["schemas"]["DayNumbersResponse"][];
+        };
+        DashboardBookmark: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            lookingUp: boolean;
+            title: string | null;
+            url: string;
+        };
+        DashboardDue: {
+            /** Format: date */
+            date: string;
+            /** @example 09:30 */
+            time: string | null;
+        };
+        DashboardLink: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            maxOpens: number | null;
+            /** Format: int64 */
+            openCount: number;
+            shortUrl: string;
+            targetUrl: string;
+        };
+        DashboardNote: {
+            /** Format: date-time */
+            changedAt: string;
+            /** Format: uuid */
+            id: string;
+            preview: string;
+            title: string | null;
+        };
+        DashboardResponse: {
+            bookmarks: components["schemas"]["DashboardBookmark"][];
+            links: components["schemas"]["DashboardLink"][];
+            notes: components["schemas"]["DashboardNote"][];
+            tasks: components["schemas"]["DashboardTask"][];
+        };
+        DashboardTask: {
+            due: components["schemas"]["DashboardDue"];
+            /** Format: uuid */
+            id: string;
+            title: string;
         };
         DatabaseResponse: {
             /** Format: int64 */
@@ -6243,6 +6312,28 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    showMyDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     sendFeedback: {
         parameters: {
             query?: never;
@@ -8650,7 +8741,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Which tasks to show. */
-                view?: "OPEN" | "OVERDUE" | "TODAY" | "UPCOMING" | "NO_DATE" | "DONE";
+                view?: "OPEN" | "OVERDUE" | "TODAY" | "UPCOMING" | "SOON" | "NO_DATE" | "DONE";
                 /** @description Only the tasks with this priority. */
                 priority?: "NONE" | "LOW" | "MEDIUM" | "HIGH";
                 /** @description Only the tasks with this tag. */

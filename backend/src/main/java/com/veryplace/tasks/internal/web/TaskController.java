@@ -52,7 +52,8 @@ class TaskController {
             summary = "Show my tasks",
             description =
                     "The task that is due first comes first, and tasks without a date come last. In the list of done tasks,"
-                            + " the one that was done last always comes first. OVERDUE, TODAY and UPCOMING look at the"
+                            + " the one that was done last always comes first. SOON has everything late and"
+                            + " the next 7 days. OVERDUE, TODAY, UPCOMING and SOON look at the"
                             + " day in the time zone of the user. Tasks in the trash are not in the list.")
     @GetMapping
     TasksResponse showMyTasks(

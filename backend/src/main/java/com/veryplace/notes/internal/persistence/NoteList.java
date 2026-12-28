@@ -15,7 +15,7 @@ import org.springframework.stereotype.Repository;
 @RequiredArgsConstructor
 public class NoteList {
 
-    private static final int PREVIEW_LENGTH = 200;
+    static final int PREVIEW_LENGTH = 200;
 
     /** What both lists need from a note, and which notes they show. */
     private static final String COLUMNS = """
