@@ -7,6 +7,7 @@ import { LoginWatcher } from "@/features/account/session/login-watcher";
 import type { Group } from "@/features/notes/groups/group-kinds";
 import type { Task } from "@/features/tasks/queries";
 import { TasksScreen } from "@/features/tasks/tasks-screen";
+import { momentIn } from "@/lib/calendar-day";
 import { asha } from "./asha";
 
 type Request = {
@@ -24,6 +25,8 @@ export const backend = {
     requests: [] as Request[],
     /** Every change fails, such as during a problem on our side. */
     isBroken: false,
+    /** When the next new reminder comes. Empty for a time in the past. */
+    comesAt: null as string | null,
 };
 
 export const taskOf = (
@@ -43,9 +46,15 @@ export const taskOf = (
     ...details,
 });
 
+/** In the tests, it is already Thursday in India, and still Wednesday in Europe. */
+export const NOW = "2027-01-06T20:00:00Z";
+export const TODAY = "2027-01-07";
+
 /** Two open tasks and one done task are there. Call it at the top of a test file. */
 export function installTasksApp() {
     beforeEach(() => {
+        vi.useFakeTimers({ toFake: ["Date"], now: new Date(NOW) });
+
         setTasks(
             taskOf("t1", "Buy milk", { tagIds: ["home"] }),
             taskOf("t2", "Call the bank"),
@@ -55,6 +64,7 @@ export function installTasksApp() {
         backend.tags = [{ id: "home", name: "Home" }];
         backend.requests = [];
         backend.isBroken = false;
+        backend.comesAt = null;
         document.cookie = "XSRF-TOKEN=token; path=/";
 
         vi.stubGlobal("scrollTo", vi.fn());
@@ -85,6 +95,10 @@ export function setTasks(...tasks: Task[]) {
 function answer(request: Request) {
     const { method, path, body } = request;
     const [, , id, action] = path.split("/");
+
+    if (path === "/accounts/me/settings") {
+        return Response.json({ theme: "light", timeZone: "Asia/Kolkata" });
+    }
 
     if (path === "/tags") {
         return Response.json({ items: backend.tags });
@@ -118,13 +132,19 @@ function answer(request: Request) {
     }
 
     if (method === "PATCH") {
-        const { done, ...values } = body!;
+        const { done, reminder, ...values } = body!;
         const doneAt = done ? "2027-01-03T10:00:00Z" : null;
 
         backend.tasks.set(id, {
             ...task,
             ...values,
             ...(done !== undefined && { doneAt }),
+            ...(reminder !== undefined && {
+                reminder: reminder && {
+                    ...reminder,
+                    comesAt: backend.comesAt,
+                },
+            }),
         });
     }
 
@@ -132,11 +152,27 @@ function answer(request: Request) {
 }
 
 function findTasks({ query }: Request) {
-    const isDone = query.get("view") === "DONE";
+    const view = query.get("view");
     const tag = query.get("tagId");
+    const priority = query.get("priority");
+    const today = momentIn("Asia/Kolkata", Date.now()).date;
+
+    const isInView = ({ due, doneAt }: Task) => {
+        switch (view) {
+            case "TODAY":
+                return !doneAt && due?.date === today;
+            case "UPCOMING":
+                return !doneAt && due !== null && due.date > today;
+            case "OVERDUE":
+                return !doneAt && due !== null && due.date < today;
+            default:
+                return (doneAt !== null) === (view === "DONE");
+        }
+    };
 
     const items = [...backend.tasks.values()]
-        .filter(({ doneAt }) => (doneAt !== null) === isDone)
+        .filter(isInView)
+        .filter((task) => !priority || priority === task.priority)
         .filter(({ tagIds }) => !tag || tagIds.includes(tag));
 
     return Response.json({ items, nextCursor: null });

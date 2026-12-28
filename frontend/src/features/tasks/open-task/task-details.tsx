@@ -4,13 +4,16 @@ import { SaveStatus } from "@/components/save-status";
 import { TitleInput } from "@/components/title-input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { useTimeZone } from "@/features/account/time-zone/use-time-zone";
 import { TagPicker } from "@/features/notes/groups/tag-picker";
+import { momentIn } from "@/lib/calendar-day";
 import { toDayAndTime } from "@/lib/day-name";
 import { useChangeTask } from "../mutations";
 import type { Task } from "../queries";
 import { TaskCheckbox } from "../task-checkbox";
 import { openPlace, PlaceLink } from "../tasks-address";
 import { TaskActions } from "./task-actions";
+import { TaskFields } from "./task-fields";
 import { useTaskText } from "./use-task-text";
 
 /** The same limit as in the backend. */
@@ -26,6 +29,7 @@ type TaskDetailsProps = {
 export function TaskDetails({ task, now }: TaskDetailsProps) {
     const change = useChangeTask(task.id);
     const text = useTaskText(task);
+    const today = momentIn(useTimeZone(), now).date;
     const description = useRef<HTMLTextAreaElement>(null);
 
     return (
@@ -79,6 +83,7 @@ export function TaskDetails({ task, now }: TaskDetailsProps) {
                 </div>
 
                 <div className="mt-4 -ml-2.5 flex flex-col items-start">
+                    <TaskFields task={task} today={today} />
                     <TagPicker
                         tagIds={task.tagIds}
                         onChoose={(tagIds) => change.mutate({ tagIds })}

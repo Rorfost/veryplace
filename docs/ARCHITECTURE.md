@@ -698,11 +698,18 @@ The code is in `features/notes/saving` (No. 78 in [DECISIONS.md](DECISIONS.md)).
 The code is in `features/tasks`. `/tasks` is the list, and `/tasks/{id}` is the list with one open task. The button in a reminder opens this page too.
 
 - **Both are one screen**, `TasksScreen`, like the notes. A task opens on the right, and on a phone it takes the place of the list. `lib/screen-places.tsx` has the shared code for this.
-- **The view and the filters are in the address**, such as `/tasks?view=done&tag=…`.
-- **A new task always fits to the list**, so it does not disappear. It gets the chosen tag.
+- **The view and the filters are in the address**, such as `/tasks?view=today&priority=high&tag=…`.
+- **A new task always fits to the list**, so it does not disappear. It gets the chosen tag and priority, and in the view "today" it is due today.
 - **Every change is visible at once.** `useChangeTask` first changes the saved data in the browser, and then asks the backend. If that fails, the old values come back with a message.
 - **A done task keeps its place** until the list loads again. So nothing moves under the finger, and a click by mistake is easy to undo.
 - **The title and the description save by themselves** after a short pause, and when the user leaves them. `useTaskText` does this. It is much smaller than the saver for notes, because a task is short.
+
+**Days and times** (No. 82 in [DECISIONS.md](DECISIONS.md)):
+
+- **`lib/calendar-day.ts` works with days as texts**, such as `2027-01-31`. A `Date` has a time zone, and then a day can become the day before.
+- **`useTimeZone` says where the user is.** Use it for "today", and never the clock of the device.
+- **`AccountTimeZone` tells a new account the time zone of the browser**, one time. After that, only the settings change it.
+- **Only the backend knows when a reminder comes.** The page shows its `comesAt`.
 
 ### Pages for sharing without an account
 

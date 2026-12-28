@@ -1,23 +1,30 @@
 import { useSearchParams } from "next/navigation";
 import { useChosenGroup } from "@/features/notes/groups/note-filter";
 import { openChoices, placesOf } from "@/lib/screen-places";
-import type { TaskFilter } from "./queries";
+import { isPriority } from "./priorities";
+import type { TaskFilter, View } from "./queries";
 
 /** A place in the tasks: the ID of a task, or nothing for the list. */
 export const { usePlace, openPlace, PlaceLink } = placesOf("/tasks");
 
+const VIEWS: View[] = ["OPEN", "TODAY", "UPCOMING", "OVERDUE", "DONE"];
+
 /** Which tasks the list shows. It is in the address, so it is still there after a reload. */
 export function useTaskFilter(): TaskFilter {
-    const view = useSearchParams().get("view");
+    const choices = useSearchParams();
+    const view = choices.get("view")?.toUpperCase();
+    const priority = choices.get("priority")?.toUpperCase();
 
     return {
-        view: view === "done" ? "DONE" : "OPEN",
+        view: VIEWS.find((known) => known === view) ?? "OPEN",
+        priority: isPriority(priority) ? priority : undefined,
         tagId: useChosenGroup("tag"),
     };
 }
 
-export const openFilter = ({ view, tagId }: TaskFilter) =>
+export const openFilter = ({ view, priority, tagId }: TaskFilter) =>
     openChoices({
         view: view === "OPEN" ? undefined : view.toLowerCase(),
+        priority: priority?.toLowerCase(),
         tag: tagId,
     });

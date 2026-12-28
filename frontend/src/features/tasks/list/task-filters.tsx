@@ -1,15 +1,24 @@
 import Link from "next/link";
+import { FlagIcon } from "lucide-react";
+import { FilterButton } from "@/components/filter-button";
 import { FilterPicker } from "@/features/notes/groups/filter-picker";
+import { PriorityMenu } from "../fields/priority-menu";
+import { findPriority } from "../priorities";
 import type { TaskFilter } from "../queries";
 import { openFilter } from "../tasks-address";
 
 const views: { view: TaskFilter["view"]; name: string; address: string }[] = [
     { view: "OPEN", name: "Open", address: "/tasks" },
+    { view: "TODAY", name: "Today", address: "/tasks?view=today" },
+    { view: "UPCOMING", name: "Upcoming", address: "/tasks?view=upcoming" },
+    { view: "OVERDUE", name: "Overdue", address: "/tasks?view=overdue" },
     { view: "DONE", name: "Done", address: "/tasks?view=done" },
 ];
 
 /** Chooses which tasks the list shows. */
 export function TaskFilters({ filter }: { filter: TaskFilter }) {
+    const chosen = filter.priority && findPriority(filter.priority).name;
+
     return (
         <div className="mt-6 mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 border-b">
             <nav
@@ -35,6 +44,20 @@ export function TaskFilters({ filter }: { filter: TaskFilter }) {
             </nav>
 
             <div className="order-first flex w-full min-w-0 gap-2 @xl:order-none @xl:w-auto @xl:pb-2">
+                <PriorityMenu
+                    all="All priorities"
+                    chosen={filter.priority}
+                    onChoose={(priority) => openFilter({ ...filter, priority })}
+                    trigger={
+                        <FilterButton
+                            icon={FlagIcon}
+                            aria-label={`Show priority: ${chosen ?? "All priorities"}`}
+                            isOn={chosen !== undefined}
+                        >
+                            {chosen ?? "Priority"}
+                        </FilterButton>
+                    }
+                />
                 <FilterPicker
                     kind="tag"
                     chosenId={filter.tagId}

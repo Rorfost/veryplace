@@ -15,11 +15,16 @@ import {
 } from "./queries";
 import { forgetTask, showTask } from "./task-cache";
 
-export type NewTask = Pick<Task, "title"> & Partial<Pick<Task, "tagIds">>;
+type NewReminder = Omit<NonNullable<Task["reminder"]>, "comesAt">;
+
+export type NewTask = Pick<Task, "title" | "due" | "priority" | "tagIds">;
 
 export type TaskChange = Partial<
-    Pick<Task, "title" | "description" | "tagIds">
-> & { done?: boolean };
+    Pick<Task, "title" | "description" | "tagIds" | "priority" | "due">
+> & { reminder?: NewReminder | null; done?: boolean };
+
+/** After these, a task may belong to another place in the list. */
+const MOVES = ["tagIds", "priority", "due"] as const;
 
 /** Two changes of the same task never overtake each other. */
 const scopeOf = (taskId: string) => ({ id: `task ${taskId}` });
@@ -31,11 +36,14 @@ export function useAddTask() {
     const queryClient = useQueryClient();
 
     return useMutation<Task, ApiError, NewTask>({
-        mutationFn: (task) => api.post("/tasks", task),
+        mutationFn: ({ due, ...task }) =>
+            api.post("/tasks", { ...task, due: due ?? undefined }),
         // Only the backend knows the right place in each list.
         onSuccess: () => reloadLists(queryClient),
     });
 }
+
+export const changeKey = (taskId: string) => [...taskKey(taskId), "change"];
 
 /** Everything that a task had before a change. */
 type Before = Task | undefined;
@@ -43,7 +51,7 @@ type Before = Task | undefined;
 /** The user sees the change at once. If it cannot be saved, the old values come back. */
 export function useChangeTask(taskId: string) {
     const queryClient = useQueryClient();
-    const mutationKey = [...taskKey(taskId), "change"];
+    const mutationKey = changeKey(taskId);
 
     return useMutation<Task, ApiError, TaskChange, Before>({
         mutationKey,
@@ -88,7 +96,7 @@ export function useChangeTask(taskId: string) {
         },
 
         onSettled: (_task, _error, change) => {
-            const isSameList = change.tagIds === undefined;
+            const isSameList = MOVES.every((name) => !(name in change));
 
             // A done task stays in the open list until the user comes back to it.
             void queryClient.invalidateQueries({
@@ -99,10 +107,21 @@ export function useChangeTask(taskId: string) {
     });
 }
 
-function withChange(task: Task, { done, ...values }: TaskChange): Task {
+function withChange(
+    task: Task,
+    { done, reminder, ...values }: TaskChange,
+): Task {
     const doneAt = done ? new Date().toISOString() : null;
 
-    return { ...task, ...values, ...(done !== undefined && { doneAt }) };
+    return {
+        ...task,
+        ...values,
+        ...(done !== undefined && { doneAt }),
+        // Only the backend knows when it comes.
+        ...(reminder !== undefined && {
+            reminder: reminder && { ...reminder, comesAt: null },
+        }),
+    };
 }
 
 /** The task goes to the trash. "useRestoreTask" brings it back. */

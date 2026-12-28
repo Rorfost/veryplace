@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { FreshVisit } from "@/components/fresh-visit";
 import { PageHeading } from "@/components/page-heading";
 import { useScrollPlace } from "@/lib/use-scroll-place";
-import { NewTask } from "./list/new-task";
+import { canAddTo, NewTask } from "./list/new-task";
 import { TaskFilters } from "./list/task-filters";
 import { TaskList } from "./list/task-list";
 import { TaskPane } from "./open-task/task-pane";
@@ -40,7 +40,7 @@ export function TasksScreen() {
                 <div className="@container max-w-3xl">
                     <PageHeading>Tasks</PageHeading>
 
-                    <NewTask filter={filter} />
+                    {canAddTo(filter.view) && <NewTask filter={filter} />}
                     <TaskFilters filter={filter} />
                     <TaskList filter={filter} openId={openId} />
                 </div>

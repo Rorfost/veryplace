@@ -14,8 +14,15 @@ export type Task = ApiAnswer<"get", "/tasks/{taskId}">;
 
 export type Tasks = ApiAnswer<"get", "/tasks">;
 
-/** Which tasks a list shows. An empty tag does not matter. */
-export type TaskFilter = { view: "OPEN" | "DONE"; tagId?: string };
+export type Due = NonNullable<Task["due"]>;
+
+export type Priority = Task["priority"];
+
+/** All views except DONE have only open tasks. */
+export type View = "OPEN" | "TODAY" | "UPCOMING" | "OVERDUE" | "DONE";
+
+/** Which tasks a list shows. An empty tag or priority does not matter. */
+export type TaskFilter = { view: View; priority?: Priority; tagId?: string };
 
 /** Every request about the tasks of the user starts with it. */
 export const TASKS_KEY = ["tasks"];
@@ -24,7 +31,7 @@ export const TASK_LISTS_KEY = [...TASKS_KEY, "list"];
 
 export const taskKey = (taskId: string) => [...TASKS_KEY, "one", taskId];
 
-/** They come in pages. */
+/** The task that is due first comes first. They come in pages. */
 export function useTasks(filter: TaskFilter) {
     return useInfiniteQuery<
         Tasks,

@@ -143,15 +143,15 @@ test("explains an empty list", async () => {
     expect(await screen.findByText(/^Your tasks will be here/)).toBeVisible();
 });
 
-test("an empty tag leads back to all tasks", async () => {
+test("an empty filter leads back to all tasks", async () => {
     setTasks();
     const user = openTasks("/tasks?tag=home");
 
     expect(
-        await screen.findByText("No open tasks with this tag."),
+        await screen.findByText("No tasks here with this filter."),
     ).toBeVisible();
 
-    await user.click(screen.getByRole("button", { name: "Show all tags" }));
+    await user.click(screen.getByRole("button", { name: "Remove the filter" }));
 
     expect(window.location.search).toBe("");
 });

@@ -1,23 +1,46 @@
 import { useState } from "react";
-import { PlusIcon } from "lucide-react";
+import { CalendarIcon, FlagIcon, PlusIcon } from "lucide-react";
+import { cn } from "cn";
 import { showProblem } from "@/components/show-problem";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { toast } from "@/components/ui/toast";
+import { useTimeZone } from "@/features/account/time-zone/use-time-zone";
+import { quietButton } from "@/features/notes/groups/tag-picker";
+import {
+    addDays,
+    inSentence,
+    momentIn,
+    nameOfMoment,
+} from "@/lib/calendar-day";
+import { DuePicker } from "../fields/due-picker";
+import { PriorityMenu } from "../fields/priority-menu";
 import { useAddTask } from "../mutations";
-import type { TaskFilter } from "../queries";
+import { findPriority } from "../priorities";
+import type { Due, Priority, TaskFilter, View } from "../queries";
 
 /** The same limit as in the backend. */
 const MAX_LENGTH = 200;
 
-/** Adds one task after the other. A new task gets the tag of the list, so it does not disappear. */
+/** Nobody plans a task that is already done or late. */
+export const canAddTo = (view: View) => view !== "DONE" && view !== "OVERDUE";
+
+/** Adds one task after the other. A new task fits to the list, so it does not disappear. */
 export function NewTask({ filter }: { filter: TaskFilter }) {
     const add = useAddTask();
-    const [typed, setTyped] = useState("");
+    const timeZone = useTimeZone();
 
-    if (filter.view === "DONE") {
-        return null;
-    }
+    const [typed, setTyped] = useState("");
+    // Empty until the user starts. From then on the choices stay, so the list below does not jump.
+    const [startedAt, setStartedAt] = useState<number>();
+    // Empty until the user chooses something else than the list suggests.
+    const [chosenDue, setChosenDue] = useState<Due | null>();
+    const [chosenPriority, setChosenPriority] = useState<Priority>();
+
+    const today = momentIn(timeZone, startedAt ?? 0).date;
+    const due = chosenDue === undefined ? dueIn(filter.view, today) : chosenDue;
+    const priority = chosenPriority ?? filter.priority ?? "NONE";
+    const { name: priorityName, look } = findPriority(priority);
 
     async function save(event: React.FormEvent) {
         event.preventDefault();
@@ -29,47 +52,147 @@ export function NewTask({ filter }: { filter: TaskFilter }) {
 
         // The user can already write the next one.
         setTyped("");
+        setChosenDue(undefined);
+        setChosenPriority(undefined);
 
         try {
             await add.mutateAsync({
                 title,
+                due,
+                priority,
                 tagIds: filter.tagId ? [filter.tagId] : [],
             });
         } catch (error) {
             setTyped((next) => next || title);
+            setChosenDue(due);
+            setChosenPriority(priority);
             showProblem(error as Error);
+            return;
+        }
+
+        if (!isInView(filter.view, due, today)) {
+            toast.add({
+                type: "success",
+                title: "Task added",
+                description: due
+                    ? `It is due ${inSentence(nameOfMoment(due, today))}.`
+                    : "It has no due date.",
+            });
         }
     }
 
     const Icon = add.isPending ? Spinner : PlusIcon;
 
     return (
-        <form onSubmit={save} className="relative mt-6">
-            <Icon
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-                dir="auto"
-                aria-label="Add a task"
-                placeholder="Add a task"
-                autoComplete="off"
-                enterKeyHint="done"
-                maxLength={MAX_LENGTH}
-                value={typed}
-                onChange={({ target }) => setTyped(target.value)}
-                className="h-13 pr-20 pl-11"
-            />
+        <form
+            onSubmit={save}
+            onFocus={() => setStartedAt(Date.now())}
+            className="mt-6 rounded-xl border border-input bg-card transition-[border-color,box-shadow] duration-150 hover:border-input-hover has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-ring motion-reduce:transition-none"
+        >
+            <label className="flex items-center gap-3 pl-3.5">
+                <Icon
+                    aria-hidden="true"
+                    className="size-5 shrink-0 text-muted-foreground"
+                />
+                <input
+                    dir="auto"
+                    aria-label="Add a task"
+                    placeholder="Add a task"
+                    autoComplete="off"
+                    enterKeyHint="done"
+                    maxLength={MAX_LENGTH}
+                    value={typed}
+                    onChange={({ target }) => setTyped(target.value)}
+                    className="h-13 min-w-0 flex-1 rounded-r-xl bg-transparent pr-3.5 text-base outline-none placeholder:text-muted-foreground"
+                />
+            </label>
 
-            {typed.trim() && (
-                <Button
-                    type="submit"
-                    size="sm"
-                    className="absolute top-1/2 right-2 -translate-y-1/2 active:-translate-y-1/2 motion-safe:animate-appear"
-                >
-                    Add
-                </Button>
+            {startedAt && (
+                <div className="flex flex-wrap items-center gap-x-1 px-1.5 pb-1.5 motion-safe:animate-appear">
+                    <DuePicker
+                        due={due}
+                        today={today}
+                        onChoose={setChosenDue}
+                        trigger={
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                aria-label={
+                                    due
+                                        ? `Due: ${nameOfMoment(due, today)}`
+                                        : "Add a due date"
+                                }
+                                className={cn(
+                                    quietButton,
+                                    due && "text-foreground",
+                                )}
+                            >
+                                <CalendarIcon
+                                    aria-hidden="true"
+                                    className="size-4"
+                                />
+                                {due ? nameOfMoment(due, today) : "Due date"}
+                            </Button>
+                        }
+                    />
+
+                    <PriorityMenu
+                        chosen={priority}
+                        onChoose={setChosenPriority}
+                        trigger={
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                aria-label={`Priority: ${priorityName}`}
+                                className={cn(
+                                    quietButton,
+                                    priority !== "NONE" && "text-foreground",
+                                )}
+                            >
+                                <FlagIcon
+                                    aria-hidden="true"
+                                    className={cn("size-4", look)}
+                                />
+                                {priority === "NONE"
+                                    ? "Priority"
+                                    : priorityName}
+                            </Button>
+                        }
+                    />
+
+                    <Button
+                        type="submit"
+                        size="sm"
+                        disabled={!typed.trim()}
+                        className="mr-0.5 ml-auto"
+                    >
+                        Add task
+                    </Button>
+                </div>
             )}
         </form>
     );
+}
+
+/** The due date that a new task needs for this view. */
+function dueIn(view: View, today: string): Due | null {
+    switch (view) {
+        case "TODAY":
+            return { date: today, time: null };
+        case "UPCOMING":
+            return { date: addDays(today, 1), time: null };
+        default:
+            return null;
+    }
+}
+
+function isInView(view: View, due: Due | null, today: string) {
+    switch (view) {
+        case "TODAY":
+            return due?.date === today;
+        case "UPCOMING":
+            return due !== null && due.date > today;
+        default:
+            return true;
+    }
 }

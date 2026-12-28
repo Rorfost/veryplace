@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { TASKS_KEY } from "@/features/tasks/queries";
 import { api, type ApiError } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
 import {
@@ -271,6 +272,9 @@ export function useChangeUsername() {
     });
 }
 
+/** One after the other. Otherwise an older choice could arrive last and stay. */
+const ONE_CHANGE_OF_SETTINGS = { id: "settings" };
+
 export const SAVE_THEME_KEY = [...SETTINGS_KEY, "theme"];
 
 /** Saves the theme in the account, so the other devices of the user get it too. */
@@ -279,8 +283,7 @@ export function useSaveTheme() {
 
     return useMutation<Settings, ApiError, Theme>({
         mutationKey: SAVE_THEME_KEY,
-        // One after the other. Otherwise an older choice could arrive last and stay.
-        scope: { id: "theme" },
+        scope: ONE_CHANGE_OF_SETTINGS,
         mutationFn: (theme) => api.patch("/accounts/me/settings", { theme }),
 
         onSuccess: async (changed, theme) => {
@@ -289,6 +292,25 @@ export function useSaveTheme() {
 
             markThemeAsSaved(theme);
             queryClient.setQueryData(SETTINGS_KEY, changed);
+        },
+    });
+}
+
+/** Reminders and due dates move to the new time zone, and the backend does that at once. */
+export function useSaveTimeZone() {
+    const queryClient = useQueryClient();
+
+    return useMutation<Settings, ApiError, string>({
+        scope: ONE_CHANGE_OF_SETTINGS,
+        mutationFn: (timeZone) =>
+            api.patch("/accounts/me/settings", { timeZone }),
+
+        onSuccess: async (changed) => {
+            // An answer that is still on its way may have the old time zone.
+            await queryClient.cancelQueries({ queryKey: SETTINGS_KEY });
+
+            queryClient.setQueryData(SETTINGS_KEY, changed);
+            void queryClient.invalidateQueries({ queryKey: TASKS_KEY });
         },
     });
 }

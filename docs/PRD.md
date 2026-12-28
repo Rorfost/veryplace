@@ -108,6 +108,7 @@ Rules:
 
 - Create, edit, complete and delete tasks.
 - Add a priority and a due date.
+- See what is due today, what comes next and what is late.
 - Get an email reminder before the due date.
 
 ### 5. Bookmarks

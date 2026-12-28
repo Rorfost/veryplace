@@ -25,6 +25,11 @@ const device = (id: string, browser: string, current: boolean) => ({
     current,
 });
 
+const settings = {
+    status: 200,
+    body: { theme: null, timeZone: "Asia/Kolkata" },
+};
+
 const nothingWaits = {
     status: 200,
     body: { newEmail: null, nextChangeAt: null },
@@ -32,6 +37,7 @@ const nothingWaits = {
 
 test("after a new password, only this device is in the list and no email waits", async () => {
     fakeBackend(
+        settings,
         {
             status: 200,
             body: { newEmail: "new@example.com", nextChangeAt: null },
@@ -81,7 +87,8 @@ test.each(["Change email", "Change password"])(
     "a typed password is gone after leaving the page (%s)",
     async (form) => {
         const devices = { status: 200, body: [device("1", "Chrome", true)] };
-        fakeBackend(nothingWaits, devices, nothingWaits, devices);
+        const answers = [settings, nothingWaits, devices];
+        fakeBackend(...answers, ...answers);
         const user = userEvent.setup();
 
         // This is how Next.js hides a page and shows it again.
@@ -113,7 +120,7 @@ test.each(["Change email", "Change password"])(
 );
 
 test("other pages can link to the password and the devices", async () => {
-    fakeBackend(nothingWaits, {
+    fakeBackend(settings, nothingWaits, {
         status: 200,
         body: [device("1", "Chrome", true)],
     });
