@@ -2,6 +2,7 @@ import {
     AtSignIcon,
     BanIcon,
     CircleDotIcon,
+    DownloadIcon,
     KeyRoundIcon,
     LogInIcon,
     LogOutIcon,
@@ -72,6 +73,11 @@ const LOOKS: Record<SecurityEvent["kind"], Look> = {
         ...CHANGE,
         icon: AtSignIcon,
         text: "Changed the username",
+    },
+    DATA_DOWNLOADED: {
+        ...CHANGE,
+        icon: DownloadIcon,
+        text: "Downloaded all data",
     },
     ACCOUNT_DELETED: {
         ...CHANGE,

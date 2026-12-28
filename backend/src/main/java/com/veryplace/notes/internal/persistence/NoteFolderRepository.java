@@ -1,6 +1,7 @@
 package com.veryplace.notes.internal.persistence;
 
 import jakarta.persistence.LockModeType;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -27,4 +28,8 @@ public interface NoteFolderRepository extends JpaRepository<NoteFolderEntity, UU
     @Modifying
     @Query("DELETE FROM NoteFolderEntity f WHERE f.id = :id AND f.accountId = :accountId")
     int deleteByIdAndAccountId(UUID id, UUID accountId);
+
+    /** From A to Z. */
+    @Query("SELECT f FROM NoteFolderEntity f WHERE f.accountId = :accountId ORDER BY lower(f.name)")
+    List<NoteFolderEntity> findAllOf(UUID accountId);
 }

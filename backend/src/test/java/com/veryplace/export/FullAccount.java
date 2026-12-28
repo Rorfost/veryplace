@@ -1,0 +1,142 @@
+package com.veryplace.export;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.jayway.jsonpath.JsonPath;
+import com.veryplace.account.TestUser;
+import com.veryplace.common.TestPictures;
+import java.awt.Color;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.boot.test.context.TestComponent;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+/** Fills an account with something of every kind, for the tests about all data of a user. */
+@TestComponent
+public class FullAccount {
+
+    public static final String FILE_CONTENT = "Two seats at the window";
+
+    /** Looks like something that a browser locked. */
+    private static final String LOCKED = "bG9ja2VkLXdpdGgtYS1rZXktdGhhdC1vbmx5LXRoZS1saW5rLWhhcw_-";
+
+    private final MockMvc mvc;
+
+    FullAccount(MockMvc mvc) {
+        this.mvc = mvc;
+    }
+
+    /** @param word is in every title and name, so a test finds it again. Only small letters */
+    public void fill(TestUser user, String word) throws Exception {
+        chooseUsername(user, word);
+        create(user, patch("/api/v1/accounts/me/settings"), "{\"theme\": \"dark\"}");
+        upload(
+                user,
+                "/api/v1/accounts/me/photo",
+                new MockMultipartFile("file", TestPictures.draw("png", 300, 200, Color.BLUE)));
+
+        String tag = create(user, post("/api/v1/tags"), "{\"name\": \"%s tag\"}".formatted(word));
+        String noteFolder = create(user, post("/api/v1/note-folders"), "{\"name\": \"%s trips\"}".formatted(word));
+        String bookmarkFolder =
+                create(user, post("/api/v1/bookmark-folders"), "{\"name\": \"%s sites\"}".formatted(word));
+
+        create(user, post("/api/v1/notes"), """
+                {"title": "%s plan", "folderId": "%s", "tagIds": ["%s"], "content": {"type": "doc", "content": [
+                    {"type": "paragraph", "content": [
+                        {"type": "text", "text": "Pack the "},
+                        {"type": "text", "text": "tent", "marks": [{"type": "bold"}]}
+                    ]}
+                ]}}
+                """.formatted(word, noteFolder, tag));
+        create(user, post("/api/v1/tasks"), """
+                {"title": "%s task", "description": "Ask Ravi", "priority": "HIGH", "tagIds": ["%s"],
+                    "due": {"date": "2030-01-05", "time": "09:30"}, "reminder": {"kind": "HOUR_BEFORE"}}
+                """.formatted(word, tag));
+        create(user, post("/api/v1/bookmarks"), """
+                {"url": "https://a.example/%s", "title": "%s hotel", "description": "Near the <beach>",
+                    "folderId": "%s", "tagIds": ["%s"]}
+                """.formatted(word, word, bookmarkFolder, tag));
+
+        create(
+                user,
+                post("/api/v1/links"),
+                "{\"targetUrl\": \"https://b.example/%s\", \"maxOpens\": 5}".formatted(word));
+        create(
+                user,
+                post("/api/v1/texts"),
+                "{\"title\": \"%s text\", \"content\": \"First\\nSecond\"}".formatted(word));
+        create(
+                user,
+                post("/api/v1/secrets"),
+                "{\"label\": \"%s wifi\", \"encryptedText\": \"%s\"}".formatted(word, LOCKED));
+
+        String file = uploadFile(user, word + " tickets.txt");
+        create(user, post("/api/v1/files/{fileId}/share", file), "{}");
+
+        String feedback = create(
+                user, post("/api/v1/feedback"), "{\"kind\": \"IDEA\", \"message\": \"%s idea\"}".formatted(word));
+        upload(
+                user,
+                "/api/v1/feedback/" + feedback + "/screenshot",
+                new MockMultipartFile("file", TestPictures.draw("png", 300, 200, Color.BLUE)));
+    }
+
+    /** @param start only small letters */
+    public void chooseUsername(TestUser user, String start) throws Exception {
+        String username = start + randomLetters();
+
+        create(user, patch("/api/v1/accounts/me/username"), "{\"username\": \"%s\"}".formatted(username));
+    }
+
+    /** Returns the ID of the file. */
+    public String uploadFile(TestUser user, String name) throws Exception {
+        return uploadFile(user, name, FILE_CONTENT);
+    }
+
+    /** Returns the ID of the file. */
+    public String uploadFile(TestUser user, String name, String content) throws Exception {
+        byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+        String answer = upload(user, "/api/v1/files", new MockMultipartFile("file", name, "text/plain", bytes));
+
+        return JsonPath.read(answer, "$.id");
+    }
+
+    /** Returns the ID of the new thing, or nothing when it has none. */
+    public String create(TestUser user, MockHttpServletRequestBuilder request, String body) throws Exception {
+        String answer = mvc.perform(request.with(user)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().is2xxSuccessful())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
+
+        return answer.contains("\"id\"") ? idIn(answer) : null;
+    }
+
+    private static String idIn(String answer) {
+        Object found = JsonPath.read(answer, "$..id");
+
+        return ((List<?>) found).getFirst().toString();
+    }
+
+    private String upload(TestUser user, String address, MockMultipartFile file) throws Exception {
+        return mvc.perform(multipart(address).file(file).with(user))
+                .andExpect(status().is2xxSuccessful())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
+    }
+
+    /** Two tests must not want the same username. */
+    private static String randomLetters() {
+        return UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+    }
+}

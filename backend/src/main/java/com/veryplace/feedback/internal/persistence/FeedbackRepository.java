@@ -40,4 +40,8 @@ public interface FeedbackRepository extends JpaRepository<FeedbackEntity, UUID> 
     @Modifying
     @Query("DELETE FROM FeedbackEntity f WHERE f.createdAt < :time")
     void deleteOlderThan(Instant time);
+
+    /** For the export. In the order of the IDs, so an item that changes meanwhile never comes two times. */
+    @Query("SELECT x FROM FeedbackEntity x WHERE x.accountId = :accountId AND x.id > :after ORDER BY x.id")
+    List<FeedbackEntity> findAfter(UUID accountId, UUID after, Limit limit);
 }

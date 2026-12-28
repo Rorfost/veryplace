@@ -82,7 +82,7 @@ public class PhotoService implements StorageUsage {
     }
 
     /** Only the owner sees the photo. Do not call it inside a transaction, because the content comes from the storage. */
-    InputStream open(UUID accountId, UUID photoId) {
+    public InputStream open(UUID accountId, UUID photoId) {
         checkIsOn();
         rateLimiter.check(VIEWS_PER_HOUR, accountId.toString());
 

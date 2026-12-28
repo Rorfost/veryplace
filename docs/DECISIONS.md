@@ -99,6 +99,7 @@ This file lists our important choices, in short form.
 | 85 | Folders and tags for bookmarks | Accepted |
 | 86 | What the trash shows, and "Delete forever" | Accepted |
 | 87 | One search for everything | Accepted |
+| 88 | Download all my data as one ZIP file | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 87 were made on 2026-12-28.
 
@@ -961,6 +962,18 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Never in the trash**, and never the items of another user.
 - **The words stay private.** They are not in the address of the page and not in our logs. They also go to the backend inside the request and not in its address, because many servers write every address into a log.
 - **Other options:** A search service (see No. 80). One table with a copy of the words of all items (faster for a million items, but every module must keep the copy right, and a mistake would show deleted things).
+
+### 88. Download all my data as one ZIP file
+
+- **What:** A user can download everything in one ZIP file: the account, the photo, the security history, notes, tasks, bookmarks, files, links, texts, the labels of secrets, and the messages to us with their pictures.
+- **Why:** The data belongs to the user. People trust an app more when they can leave it, and the law asks for it in many countries. It also makes a good backup before somebody deletes the account.
+- **Formats that other apps can open:** Notes are Markdown, in the same folders. Bookmarks are one HTML page that every browser can import. Texts and files are normal files. The rest is JSON. A README in the ZIP explains all of it.
+- **The trash is not in it.** A user can restore an item first. Secrets are only there with their label, because we cannot read them (No. 54).
+- **We never save the ZIP.** We make it while the user downloads it. So there is no second copy that somebody could steal, and nothing to delete later. The price: the browser does not know the size, and a download that breaks starts again from the beginning.
+- **The proof:** The user types the current password first, or the username when there is no password, like before a deletion (No. 43). So nobody can take everything from an open laptop. It counts for 10 minutes, only on this device, and the security history shows it.
+- **Limits:** 5 times in one day. The files count for the traffic of the user (No. 64). When it is used up, the rest of the files is missing, and a text in the ZIP names them.
+- **Other options:** Make the ZIP in the background and send an email with a link (we would keep a copy of everything, and the link would open it for everybody who has it). One JSON file for everything (a user cannot read it). An own download for each kind (many clicks, and people forget one).
+- **Date:** 2026-12-28
 
 ## Add a New Decision
 

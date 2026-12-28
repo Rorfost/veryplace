@@ -6,6 +6,7 @@
         allowedDependencies = {
             "common",
             "email",
+            "export",
             "search",
             "storage",
             "sharing",

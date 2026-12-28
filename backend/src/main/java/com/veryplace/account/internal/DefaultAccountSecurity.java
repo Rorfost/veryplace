@@ -2,9 +2,9 @@ package com.veryplace.account.internal;
 
 import com.veryplace.account.AccountSecurity;
 import com.veryplace.account.SecurityEventKind;
+import com.veryplace.account.errors.NoPasswordException;
 import com.veryplace.account.errors.WrongCurrentPasswordException;
 import com.veryplace.account.internal.shared.CurrentPasswords;
-import com.veryplace.account.internal.shared.NoPasswordException;
 import com.veryplace.account.internal.shared.SecurityHistory;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;

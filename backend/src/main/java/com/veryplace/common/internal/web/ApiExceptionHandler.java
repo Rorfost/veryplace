@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.veryplace.common.FileTooLargeException;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
@@ -53,7 +54,16 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    ResponseEntity<Object> handleUnexpected(Exception exception, WebRequest request) {
+    ResponseEntity<Object> handleUnexpected(Exception exception, WebRequest request) throws Exception {
+        HttpServletResponse response = ((ServletWebRequest) request).getResponse();
+
+        // A download that fails in the middle. Only a closed connection tells the browser that the rest is missing, and
+        // the server closes it when the error leaves this class again.
+        if (response != null && response.isCommitted()) {
+            log.warn("An answer ended in the middle, accountId={}", findAccountId());
+            throw exception;
+        }
+
         return handleExceptionInternal(exception, null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR, request);
     }
 

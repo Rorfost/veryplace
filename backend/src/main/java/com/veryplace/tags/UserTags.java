@@ -14,4 +14,7 @@ public interface UserTags {
      * @return the tags that exist and belong to this user. The others are left out
      */
     Set<UUID> findAndLock(UUID accountId, Collection<UUID> tagIds);
+
+    /** For the export of a user. */
+    TagNames findNames(UUID accountId);
 }

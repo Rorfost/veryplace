@@ -1,8 +1,8 @@
 package com.veryplace.account.internal.emailchange;
 
+import com.veryplace.account.errors.NoPasswordException;
 import com.veryplace.account.errors.WrongCurrentPasswordException;
 import com.veryplace.account.internal.shared.LeakedPasswordException;
-import com.veryplace.account.internal.shared.NoPasswordException;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.ClientAddress;
 import com.veryplace.common.RateLimit;

@@ -109,7 +109,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/DeleteAccountRequest"
+                                "$ref": "#/components/schemas/ConfirmOwnerRequest"
                             }
                         }
                     },
@@ -314,6 +314,103 @@
                     }
                 },
                 "summary": "Ask for a new email"
+            }
+        },
+        "/api/v1/accounts/me/export": {
+            "get": {
+                "description": "A ZIP file with notes, tasks, bookmarks, files, links and everything else of the account. We make it during the download and never save it, so its size is not known before.",
+                "operationId": "downloadExport",
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/EXPORT_NOT_CONFIRMED"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Download all my data"
+            },
+            "post": {
+                "description": "Needs the current password, or the username when the account has no password. After it, this device can download the data for 10 minutes. Possible 5 times in one day.",
+                "operationId": "confirmExport",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ConfirmOwnerRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConfirmedExportResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED",
+                                                        "WRONG_CURRENT_PASSWORD",
+                                                        "WRONG_USERNAME"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nWRONG_CURRENT_PASSWORD: This is not your current password. Try again.\nWRONG_USERNAME: This is not your username. Try again."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/NO_PASSWORD"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Confirm the download of all my data"
             }
         },
         "/api/v1/accounts/me/google-photo": {
@@ -9173,6 +9270,31 @@
                 },
                 "description": "EMAIL_USED: This email address now belongs to another account, so it cannot come back to this one."
             },
+            "EXPORT_NOT_CONFIRMED": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "EXPORT_NOT_CONFIRMED"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "EXPORT_NOT_CONFIRMED: Confirm first that it is you. Then download your data."
+            },
             "FEEDBACK_NOT_FOUND": {
                 "content": {
                     "application/problem+json": {
@@ -10473,6 +10595,33 @@
                     "token"
                 ]
             },
+            "ConfirmOwnerRequest": {
+                "type": "object",
+                "properties": {
+                    "currentPassword": {
+                        "type": "string",
+                        "description": "For an account with a password",
+                        "maxLength": 72
+                    },
+                    "username": {
+                        "type": "string",
+                        "description": "For an account without a password. The user types it, so nothing happens by mistake",
+                        "maxLength": 100
+                    }
+                }
+            },
+            "ConfirmedExportResponse": {
+                "type": "object",
+                "properties": {
+                    "downloadableUntil": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "downloadableUntil"
+                ]
+            },
             "ContentReport": {
                 "type": "object",
                 "properties": {
@@ -11181,21 +11330,6 @@
                     "date",
                     "opens"
                 ]
-            },
-            "DeleteAccountRequest": {
-                "type": "object",
-                "properties": {
-                    "currentPassword": {
-                        "type": "string",
-                        "description": "For an account with a password",
-                        "maxLength": 72
-                    },
-                    "username": {
-                        "type": "string",
-                        "description": "For an account without a password. The user types it, so nobody deletes an account by mistake",
-                        "maxLength": 100
-                    }
-                }
             },
             "DeleteAccountResponse": {
                 "type": "object",
@@ -12468,6 +12602,7 @@
                             "EMAIL_CHANGED_RECENTLY",
                             "EMAIL_NOT_CONFIRMED",
                             "EMAIL_USED",
+                            "EXPORT_NOT_CONFIRMED",
                             "FEEDBACK_NOT_FOUND",
                             "FILES_OFF",
                             "FILE_ALREADY_SHARED",
@@ -13143,6 +13278,7 @@
                             "EMAIL_CHANGE_UNDONE",
                             "GOOGLE_CONNECTED",
                             "USERNAME_CHANGED",
+                            "DATA_DOWNLOADED",
                             "ACCOUNT_DELETED",
                             "ACCOUNT_RESTORED",
                             "DEVICE_LOGGED_OUT_BY_US",

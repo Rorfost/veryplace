@@ -1,5 +1,6 @@
 package com.veryplace.account.internal.shared;
 
+import com.veryplace.account.errors.NoPasswordException;
 import com.veryplace.account.errors.WrongCurrentPasswordException;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;

@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, notes, tasks, bookmarks, the trash, feedback, reports, and the admin area. Everything below is built, except the parts marked **Planned**.
+**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, notes, tasks, bookmarks, the trash, the download of all data, feedback, reports, and the admin area. Everything below is built, except the parts marked **Planned**.
 
 ## Big Picture
 
@@ -44,6 +44,7 @@ backend/src/main/java/com/veryplace/
 ├── trash/           deleted items of all modules, to restore or delete forever
 ├── search/          one search for the items of all modules
 ├── dashboard/       a few items of each kind for the first page
+├── export/          all data of a user as one ZIP file
 ├── feedback/        problems and ideas from users, content reports
 ├── notification/    reminders and other messages to users
 ├── email/           sends emails for every module
@@ -52,7 +53,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `trash`, `search`, `dashboard`, `feedback`, `notification`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user and their folders. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user and their folders. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user and their folders. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user and their folders. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -218,6 +219,8 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `/api/v1/accounts/me/settings` | the settings of that user. `GET` reads them and `PATCH` changes only the ones you send. Today it is only the theme |
 | `PATCH /api/v1/accounts/me/password` | changes the password of that user and logs out all other devices |
 | `/api/v1/accounts/me/email-change` | a new email that is not confirmed yet. `GET` reads it, `POST` sends the link and `DELETE` cancels it |
+| `POST /api/v1/accounts/me/export` | confirms the download of all data with the password, or with the username when there is no password. It counts for 10 minutes and only on this device |
+| `GET /api/v1/accounts/me/export` | downloads all data as a ZIP file |
 | `POST /api/v1/accounts/me/deletion` | deletes that account. The owner can restore it for 30 days |
 | `GET /api/v1/accounts/me/security-events` | what happened with the security of that account in the last 90 days, the newest first |
 | `/api/v1/sessions` | the devices where that user is logged in |
@@ -536,6 +539,19 @@ One search finds everything that a user has (No. 87 in [DECISIONS.md](DECISIONS.
 - **There is no index for it**, because the search looks only through the items of one user.
 - **Links** are found by their name, their code and the page that they open.
 - **A new kind joins in two steps:** a value in `SearchKind`, and a class that extends `TableSearch`. It must leave out the trash. `SearchTests` tries the same rules for every kind.
+
+### Download of All Data
+
+A user can download everything as one ZIP file (No. 88 in [DECISIONS.md](DECISIONS.md)):
+
+- **Each module writes its own part** through the interface `ExportPart`. `export` knows only `account`, so there is no circle. When you build something new that belongs to a user, write its part in the same task. `ExportTests` has the list of all files.
+- **`ExportFiles` is what a part can do:** add a text, a list as JSON, or a file from the storage. It makes every name safe and unique, so the ZIP opens on Windows, macOS and Linux.
+- **Nothing is saved on our side.** The ZIP goes to the browser while we write it. A part reads its items in small pages with `ExportPages`, so a large account needs no more memory than a small one.
+- **Never open a transaction for a whole part.** The download is as slow as the connection of the user, and it would keep a connection to the database for this time.
+- **Two steps:** `POST` checks the password, and `GET` downloads. A browser saves a large file only from a normal link, and a password must never be in an address. The session remembers for 10 minutes that this device may download.
+- **A missing file does not stop the rest.** When the storage does not answer, `files-not-included.txt` in the ZIP has the names of the missing files.
+- **Any other error closes the connection.** The first files are with the user already, so we cannot send an error anymore. Then the browser shows a failed download, and never a broken file that looks complete. `ApiExceptionHandler` does the same for every other answer that breaks in the middle.
+- **It is not in the trash:** Deleted items are not in the ZIP. The page says so.
 
 ### Dashboard
 

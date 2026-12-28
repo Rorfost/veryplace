@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
@@ -72,4 +73,16 @@ public interface BookmarkRepository extends JpaRepository<BookmarkEntity, UUID> 
     @Transactional
     @NativeQuery("DELETE FROM bookmarks WHERE id = :id AND deleted_at < :deletedBefore")
     void deleteOldInTheTrash(UUID id, Instant deletedBefore);
+
+    /**
+     * For the export. In the order of the IDs, so an item that changes meanwhile never comes two times.
+     *
+     * @param folderId {@code null} for the bookmarks without a folder
+     */
+    @Query("""
+            SELECT b FROM BookmarkEntity b
+            WHERE b.accountId = :accountId AND b.folderId IS NOT DISTINCT FROM :folderId AND b.id > :after
+            ORDER BY b.id
+            """)
+    List<BookmarkEntity> findInFolderAfter(UUID accountId, UUID folderId, UUID after, Limit limit);
 }

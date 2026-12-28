@@ -46,7 +46,8 @@ This is our first guess. We need to check it with real people.
 - Add a profile photo, or use the one from my Google account. Without one, I see the first letter of my name.
 - Change name, email, password and theme (light or dark). A new email address must be confirmed first.
 - See what happened with the security of my account in the last 90 days, such as logins and a new password.
-- Download my data, and delete my account. For 30 days, I can restore it with a link that I get by email.
+- Download all my data as one ZIP file, in formats that other apps can open.
+- Delete my account. For 30 days, I can restore it with a link that I get by email.
 
 ### 2. Sharing
 

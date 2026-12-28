@@ -21,7 +21,7 @@ import tools.jackson.databind.node.ObjectNode;
  */
 class NoteReader {
 
-    private static final Set<String> BLOCKS = Set.of(
+    static final Set<String> BLOCKS = Set.of(
             "paragraph",
             "heading",
             "bulletList",

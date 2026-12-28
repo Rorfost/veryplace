@@ -1,7 +1,9 @@
 package com.veryplace.account.internal.deletion;
 
+import com.veryplace.account.ConfirmOwnerRequest;
+import com.veryplace.account.errors.NoPasswordException;
 import com.veryplace.account.errors.WrongCurrentPasswordException;
-import com.veryplace.account.internal.shared.NoPasswordException;
+import com.veryplace.account.errors.WrongUsernameException;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.LoginSessions;
 import com.veryplace.common.TooManyRequestsException;
@@ -39,7 +41,7 @@ class AccountDeletionController {
     @PostMapping
     DeleteAccountResponse deleteMyAccount(
             @AuthenticationPrincipal UUID accountId,
-            @Valid @RequestBody DeleteAccountRequest request,
+            @Valid @RequestBody ConfirmOwnerRequest request,
             HttpServletRequest http,
             HttpServletResponse response) {
         Instant restorableUntil = deletions.delete(accountId, request);

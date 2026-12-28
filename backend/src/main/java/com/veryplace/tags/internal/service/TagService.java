@@ -2,6 +2,7 @@ package com.veryplace.tags.internal.service;
 
 import com.veryplace.common.BrokenRule;
 import com.veryplace.tags.TagDeleted;
+import com.veryplace.tags.TagNames;
 import com.veryplace.tags.UserTags;
 import com.veryplace.tags.internal.persistence.TagEntity;
 import com.veryplace.tags.internal.persistence.TagRepository;
@@ -41,6 +42,13 @@ public class TagService implements UserTags {
         return tags.findAndLockByIdInAndAccountId(tagIds, accountId).stream()
                 .map(TagEntity::getId)
                 .collect(Collectors.toSet());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TagNames findNames(UUID accountId) {
+        return new TagNames(
+                tags.findAllOf(accountId).stream().collect(Collectors.toMap(TagEntity::getId, TagEntity::getName)));
     }
 
     @Transactional

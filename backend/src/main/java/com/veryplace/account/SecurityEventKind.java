@@ -26,6 +26,9 @@ public enum SecurityEventKind {
     GOOGLE_CONNECTED,
     USERNAME_CHANGED,
 
+    /** The ZIP file with everything. See the module {@code export}. */
+    DATA_DOWNLOADED,
+
     ACCOUNT_DELETED,
     ACCOUNT_RESTORED,
 

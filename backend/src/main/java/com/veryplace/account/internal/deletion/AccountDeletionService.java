@@ -1,15 +1,15 @@
 package com.veryplace.account.internal.deletion;
 
+import com.veryplace.account.ConfirmOwnerRequest;
 import com.veryplace.account.SecurityEventKind;
 import com.veryplace.account.errors.UserChangedException;
 import com.veryplace.account.errors.UserNotFoundException;
-import com.veryplace.account.errors.WrongCurrentPasswordException;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
-import com.veryplace.account.internal.persistence.UsernameRepository;
 import com.veryplace.account.internal.shared.AccountDeletedException;
 import com.veryplace.account.internal.shared.CurrentPasswords;
 import com.veryplace.account.internal.shared.OpenAccess;
+import com.veryplace.account.internal.shared.OwnUsernames;
 import com.veryplace.account.internal.shared.SecurityHistory;
 import java.time.Instant;
 import java.util.UUID;
@@ -25,8 +25,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class AccountDeletionService {
 
     private final AccountRepository accounts;
-    private final UsernameRepository usernames;
     private final CurrentPasswords currentPasswords;
+    private final OwnUsernames ownUsernames;
     private final OpenAccess openAccess;
     private final SecurityHistory history;
     private final ApplicationEventPublisher events;
@@ -37,7 +37,7 @@ public class AccountDeletionService {
      *
      * @return the moment until which the owner can restore the account
      */
-    public Instant delete(UUID accountId, DeleteAccountRequest request) {
+    public Instant delete(UUID accountId, ConfirmOwnerRequest request) {
         if (request.currentPassword() == null) {
             return transaction.execute(_ -> delete(lockAndCheckUsername(accountId, request.username())));
         }
@@ -47,20 +47,12 @@ public class AccountDeletionService {
         return transaction.execute(_ -> delete(currentPasswords.lockAndCheckAgain(checked)));
     }
 
-    /** Only for people who log in with Google. Everyone can see a username, so it never replaces a password. */
     private AccountEntity lockAndCheckUsername(UUID accountId, String username) {
         AccountEntity account = accounts.findAndLockById(accountId)
                 .filter(AccountEntity::isUsable)
                 .orElseThrow(AccountDeletedException::new);
 
-        if (account.getPasswordHash() != null) {
-            throw new WrongCurrentPasswordException();
-        }
-
-        usernames
-                .findCurrent(accountId)
-                .filter(current -> current.getUsername().equals(username))
-                .orElseThrow(WrongUsernameException::new);
+        ownUsernames.check(account, username);
 
         return account;
     }
