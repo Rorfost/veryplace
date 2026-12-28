@@ -656,7 +656,7 @@ frontend/src/
 └── proxy.ts          runs before every page: sets the rule for scripts, opens the login page and shared links
 ```
 
-Today `app/` has `(public)` with the home page, `/share`, `/report` and shared links, `(auth)` with the pages of an account, `(app)` with notes, tasks, bookmarks, links, files, texts, secrets, the trash, the search, the profile, the settings and a simple dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has its lock, its start page, the reports, the feedback, the users and the history. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page, `/share`, `/report` and shared links, `(auth)` with the pages of an account, `(app)` with notes, tasks, bookmarks, links, files, texts, secrets, the trash, the search, the profile, the settings and the dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has its lock, its start page, the reports, the feedback, the users and the history. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
 
 ### Data from the API
 
@@ -770,6 +770,15 @@ The code is in `features/bookmarks`. There is only one page, `/bookmarks`, becau
 - **For the same website again, a message shows the old bookmark**, with a button to edit it.
 - **Everything else is in the menu of a row**: edit, copy the address and delete. The page has one `EditBookmarkDialog` for all rows.
 - **A row shows the first letter of the website**, and not its icon. Loading icons would tell others what our users save (No. 84 in [DECISIONS.md](DECISIONS.md)).
+
+### The dashboard
+
+The code is in `features/dashboard`. It is the first page after the login, and one request loads all of it.
+
+- **Four lists:** what is due soon, and the newest notes, bookmarks and links. Each one has a link to all items of its kind, and says what will stand there when it is empty.
+- **It has no own rules.** The texts come from the features, such as `describeNote`, `describeBookmark` and `describeOpens`.
+- **A task can be done here.** It stays in its place until the next load, so a wrong click does no harm.
+- **Each visit loads it again.** A change that the user can make on the page itself has to do this too, with `DASHBOARD_KEY`.
 
 ### The page for the search
 

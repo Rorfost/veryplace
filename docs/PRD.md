@@ -127,7 +127,9 @@ Rules:
 
 ### 7. Dashboard
 
-- See tasks that are due soon, recent notes, recent bookmarks and active shared links.
+- See tasks that are due soon, recent notes, recent bookmarks and active short links, with the number of opens.
+- Mark a task as done.
+- It is the same for everybody. A user cannot choose the parts yet.
 - Quickly add a new item from here.
 
 ### 8. Search

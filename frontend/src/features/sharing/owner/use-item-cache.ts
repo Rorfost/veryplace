@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import type { ApiError } from "@/lib/api-client";
+import { DASHBOARD_KEY } from "@/lib/query-client";
 
 /** The key of one item. The key of its list starts with the same "itemsKey", such as ["links"]. */
 export const toItemKey = (itemsKey: string[], id: string) => [
@@ -19,6 +20,7 @@ export function useItemCache<Item extends { id: string }>(itemsKey: string[]) {
             void queryClient.invalidateQueries({
                 queryKey: [...itemsKey, "list"],
             });
+            void queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY });
         },
 
         /** Finds out what happened when a change did not work. */

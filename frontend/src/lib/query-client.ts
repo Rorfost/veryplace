@@ -24,6 +24,12 @@ export const SECURITY_EVENTS_KEY = [...ACCOUNT_KEY, "security-events"];
 /** The devices where that user is logged in. */
 export const SESSIONS_KEY = ["sessions"];
 
+/**
+ * The first page after the login. Each visit loads it again. A change that a user can make on this
+ * page itself has to do the same.
+ */
+export const DASHBOARD_KEY = ["dashboard"];
+
 /** If the admin area is open in this browser. "AdminGate" keeps it up to date. */
 export const ADMIN_ACCESS_KEY = ["admin", "access"];
 

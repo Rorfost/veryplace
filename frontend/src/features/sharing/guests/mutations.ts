@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
-import { FORGET_AT_ONCE } from "@/lib/query-client";
+import { DASHBOARD_KEY, FORGET_AT_ONCE } from "@/lib/query-client";
 import { LINKS_KEY } from "../links/queries";
 import { TEXTS_KEY } from "../texts/queries";
 import {
@@ -81,6 +81,7 @@ export function useKeepGuestItems() {
 
             void queryClient.invalidateQueries({ queryKey: LINKS_KEY });
             void queryClient.invalidateQueries({ queryKey: TEXTS_KEY });
+            void queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY });
         },
     });
 }

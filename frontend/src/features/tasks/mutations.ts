@@ -6,6 +6,7 @@ import {
 import { showProblem } from "@/components/show-problem";
 import { api, type ApiError } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
+import { DASHBOARD_KEY } from "@/lib/query-client";
 import {
     findTask,
     type Task,
@@ -29,8 +30,11 @@ const MOVES = ["tagIds", "priority", "due"] as const;
 /** Two changes of the same task never overtake each other. */
 const scopeOf = (taskId: string) => ({ id: `task ${taskId}` });
 
-const reloadLists = (queryClient: QueryClient) =>
-    queryClient.invalidateQueries({ queryKey: TASK_LISTS_KEY });
+function reloadLists(queryClient: QueryClient) {
+    void queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY });
+
+    return queryClient.invalidateQueries({ queryKey: TASK_LISTS_KEY });
+}
 
 export function useAddTask() {
     const queryClient = useQueryClient();

@@ -9,7 +9,7 @@ export function describeNote({
     title,
     preview,
     found,
-}: Pick<NotePreview, "title" | "preview" | "found">) {
+}: Pick<NotePreview, "title" | "preview"> & { found?: string | null }) {
     const lines = toLines(preview);
     const name = title ?? lines.shift() ?? "Empty note";
     const isFoundLater = found?.startsWith("…");

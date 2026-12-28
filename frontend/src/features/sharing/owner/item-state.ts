@@ -46,7 +46,7 @@ export function describeState(item: SharedItem, now: number) {
 
 /** Such as "12 opens", or "3 of 10 opens" with a limit. */
 export function describeOpens(
-    { openCount, maxOpens }: SharedItem,
+    { openCount, maxOpens }: Pick<SharedItem, "openCount" | "maxOpens">,
     counted: Counted = "open",
 ) {
     return maxOpens === null

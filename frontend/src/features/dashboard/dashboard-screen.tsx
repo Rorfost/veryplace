@@ -1,47 +1,42 @@
 "use client";
 
-import { itemIcons } from "@/components/item-kinds";
-import { Leaf, Shelf } from "@/components/leaf";
+import { LoadingProblem } from "@/components/loading-problem";
+import { LoadingIndicator } from "@/components/ui/spinner";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { KeepGuestItems } from "@/features/sharing/guests/keep-guest-items";
+import { DashboardLists } from "./dashboard-lists";
+import { useDashboard } from "./queries";
 
-/** What this page will show later. */
-const places = [
-    { name: "Tasks", icon: itemIcons.task },
-    { name: "Bookmarks", icon: itemIcons.bookmark },
-];
-
-/** The first page after the login. It is simple, because there is nothing to show on it yet. */
+/** The first page after the login: what to do next, and the newest things of the user. */
 export function DashboardScreen() {
     const firstName = useAccount().name.split(" ")[0];
+    const dashboard = useDashboard();
 
     return (
         <>
-            <h1 className="font-display text-5xl font-bold tracking-tight wrap-anywhere">
+            <h1 className="font-display text-4xl font-bold tracking-tight wrap-anywhere md:text-5xl">
                 {`Hello, ${firstName}`}
             </h1>
 
-            <p className="mt-4 max-w-prose text-lg text-pretty text-muted-foreground">
-                Your tasks and bookmarks will get their place here.
-            </p>
+            <KeepGuestItems className="mt-8" />
 
-            <KeepGuestItems className="mt-10" />
-
-            <ul className="mt-14 grid max-w-5xl grid-cols-2 gap-y-12 @2xl:grid-cols-3">
-                {places.map(({ name, icon: Icon }) => (
-                    <li key={name}>
-                        <Shelf>
-                            <Leaf position="low">
-                                <Icon />
-                            </Leaf>
-                        </Shelf>
-
-                        <p className="mt-5 font-display text-xl font-bold tracking-tight">
-                            {name}
-                        </p>
-                    </li>
-                ))}
-            </ul>
+            <div className="mt-10">
+                {dashboard.data ? (
+                    <DashboardLists
+                        dashboard={dashboard.data}
+                        now={dashboard.dataUpdatedAt}
+                    />
+                ) : dashboard.isError ? (
+                    <LoadingProblem
+                        title="We could not load your dashboard"
+                        message={dashboard.error.message}
+                        loading={dashboard.isFetching}
+                        onTryAgain={() => dashboard.refetch()}
+                    />
+                ) : (
+                    <LoadingIndicator>Loading your dashboard…</LoadingIndicator>
+                )}
+            </div>
         </>
     );
 }

@@ -15,7 +15,7 @@ export type Bookmarks = ApiAnswer<"get", "/bookmarks">;
 export const BOOKMARKS_KEY = ["bookmarks"];
 
 /** Most websites answer in this time. */
-const ASK_AGAIN_AFTER = 1500;
+export const ASK_AGAIN_AFTER = 1500;
 
 /** The newest ones first. They come in pages. */
 export function useBookmarks(filter: GroupFilter) {

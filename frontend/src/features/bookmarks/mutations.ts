@@ -8,6 +8,7 @@ import { reloadFolders } from "@/features/groups/group-queries";
 import { api, type ApiError } from "@/lib/api-client";
 import type { ApiAnswer } from "@/lib/api-contract";
 import { withIds } from "@/lib/api-path";
+import { DASHBOARD_KEY } from "@/lib/query-client";
 import { type Bookmark, type Bookmarks, BOOKMARKS_KEY } from "./queries";
 
 export type NewBookmark = Pick<Bookmark, "url" | "tagIds"> & {
@@ -22,6 +23,7 @@ export type BookmarkChange = Pick<
 /** Only the backend knows which lists have the bookmark now. */
 function reload(queryClient: QueryClient) {
     void queryClient.invalidateQueries({ queryKey: BOOKMARKS_KEY });
+    void queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY });
     void reloadFolders(queryClient, "bookmarkFolder");
 }
 
