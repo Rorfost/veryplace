@@ -3,7 +3,7 @@ import { ListEnd } from "@/components/list-end";
 import { LoadingProblem } from "@/components/loading-problem";
 import { NothingHere } from "@/components/nothing-here";
 import { LoadingIndicator } from "@/components/ui/spinner";
-import { useGroups } from "@/features/notes/groups/group-queries";
+import { useGroups } from "@/features/groups/group-queries";
 import { useTimeZone } from "@/features/account/time-zone/use-time-zone";
 import { NoItemsYet } from "@/features/sharing/owner/no-items-yet";
 import { momentIn } from "@/lib/calendar-day";

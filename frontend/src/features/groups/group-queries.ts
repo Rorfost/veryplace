@@ -5,24 +5,29 @@ import {
     useQueryClient,
 } from "@tanstack/react-query";
 import type { ApiError } from "@/lib/api-client";
+import { BOOKMARKS_KEY } from "@/features/bookmarks/queries";
+import { NOTE_LISTS_KEY, SAVED_NOTES_KEY } from "@/features/notes/queries";
 import { TASKS_KEY } from "@/features/tasks/queries";
-import { NOTE_LISTS_KEY, SAVED_NOTES_KEY } from "../queries";
-import { type Group, type GroupKind, groupKinds } from "./group-kinds";
+import {
+    type FolderKind,
+    type Group,
+    type GroupKind,
+    groupKinds,
+} from "./group-kinds";
 
-const groupsKey = (kind: GroupKind) => ["note-groups", kind];
+const groupsKey = (kind: GroupKind) => ["groups", kind];
 
-/** All folders or all tags of the user, from A to Z. */
+/** All folders of one kind or all tags of the user, from A to Z. */
 export function useGroups(kind: GroupKind) {
     return useQuery<Group[], ApiError>({
         queryKey: groupsKey(kind),
-        queryFn: async ({ signal }) =>
-            (await groupKinds[kind].load(signal)).items,
+        queryFn: ({ signal }) => groupKinds[kind].load(signal),
     });
 }
 
-/** The numbers of the folders change with every note that comes, goes or moves. */
-export function reloadFolders(queryClient: QueryClient) {
-    return queryClient.invalidateQueries({ queryKey: groupsKey("folder") });
+/** The numbers of the folders change with every thing that comes, goes or moves. */
+export function reloadFolders(queryClient: QueryClient, kind: FolderKind) {
+    return queryClient.invalidateQueries({ queryKey: groupsKey(kind) });
 }
 
 export function useCreateGroup(kind: GroupKind) {
@@ -50,7 +55,7 @@ export function useRenameGroup(kind: GroupKind, id: string) {
     });
 }
 
-/** The notes and tasks stay. They only leave the folder, or lose the tag. */
+/** The things in it stay. They only leave the folder, or lose the tag. */
 export function useDeleteGroup(kind: GroupKind, id: string) {
     const queryClient = useQueryClient();
 
@@ -64,6 +69,7 @@ export function useDeleteGroup(kind: GroupKind, id: string) {
             void queryClient.invalidateQueries({ queryKey: NOTE_LISTS_KEY });
             void queryClient.invalidateQueries({ queryKey: SAVED_NOTES_KEY });
             void queryClient.invalidateQueries({ queryKey: TASKS_KEY });
+            void queryClient.invalidateQueries({ queryKey: BOOKMARKS_KEY });
         },
     });
 }

@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, notes, tasks, feedback, reports, and the admin area. Bookmarks have an API, but no page yet. Everything below is built, except the parts marked **Planned**.
+**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, notes, tasks, bookmarks, feedback, reports, and the admin area. Everything below is built, except the parts marked **Planned**.
 
 ## Big Picture
 
@@ -684,7 +684,7 @@ The code is in `features/notes`. `/notes` is the list, `/notes/new` a new note, 
 - **Opening a note does not ask the server for a page.** `openPlace` and `PlaceLink` in `notes-address.tsx` change only the address. Use them for every link inside the notes. `lib/screen-places.tsx` makes them, for the tasks too.
 - **A new note is ready before the user clicks.** It gets its address with the first letter, and an empty one is never saved.
 - **The chosen folder and tag are in the address**, such as `/notes?folder=…&tag=…`. So they are still there after a reload, and Back works. A new note goes into both.
-- **Folders and tags share their code**, in `features/notes/groups`. `group-kinds.ts` has the few things that are different. The tasks use the parts for tags too.
+- **Folders and tags share their code**, in `features/groups`. `group-kinds.ts` has the few things that are different. The tasks and the bookmarks use the same parts.
 - **The search looks only in the chosen folder and tag.** Without a result, one click searches in all notes. The words are not in the address, because they can be private.
 - **`FoundText` marks the found words**, with the same rules as the backend. The found notes stay in their order while the user changes one of them.
 
@@ -728,6 +728,16 @@ The code is in `features/tasks`. `/tasks` is the list, and `/tasks/{id}` is the 
 - **`useTimeZone` says where the user is.** Use it for "today", and never the clock of the device.
 - **`AccountTimeZone` tells a new account the time zone of the browser**, one time. After that, only the settings change it.
 - **Only the backend knows when a reminder comes.** The page shows its `comesAt`.
+
+### Pages for bookmarks
+
+The code is in `features/bookmarks`. There is only one page, `/bookmarks`, because a click on a bookmark opens the website in a new tab.
+
+- **Saving needs only an address.** `SaveBookmark` sends it, and the new bookmark is in the list at once. It goes into the chosen folder and gets the chosen tag.
+- **The title comes a moment later.** While `lookingUp` is true for one bookmark in the list, `useBookmarks` asks again every 1.5 seconds.
+- **For the same website again, a message shows the old bookmark**, with a button to edit it.
+- **Everything else is in the menu of a row**: edit, copy the address and delete. The page has one `EditBookmarkDialog` for all rows.
+- **A row shows the first letter of the website**, and not its icon. Loading icons would tell others what our users save (No. 84 in [DECISIONS.md](DECISIONS.md)).
 
 ### Pages for sharing without an account
 

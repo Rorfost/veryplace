@@ -47,13 +47,14 @@ export function EditGroupsDialog({
 }
 
 function GroupList({ kind }: { kind: GroupKind }) {
+    const { word } = groupKinds[kind];
     const groups = useGroups(kind);
     const [renamedId, setRenamedId] = useState<string>();
 
     if (!groups.data?.length) {
         return (
             <p className="text-muted-foreground">
-                You have no {kind}s anymore.
+                You have no {word}s anymore.
             </p>
         );
     }
@@ -88,7 +89,7 @@ type GroupLineProps = {
 };
 
 function GroupLine({ kind, group, onRename }: GroupLineProps) {
-    const { afterDelete } = groupKinds[kind];
+    const { word, thing, afterDelete } = groupKinds[kind];
     const remove = useDeleteGroup(kind, group.id);
 
     return (
@@ -97,9 +98,9 @@ function GroupLine({ kind, group, onRename }: GroupLineProps) {
                 <span dir="auto" className="block truncate font-medium">
                     {group.name}
                 </span>
-                {group.notes !== undefined && (
+                {group.count !== undefined && (
                     <span className="block text-sm text-muted-foreground tabular-nums">
-                        {countOf(group.notes, "note")}
+                        {countOf(group.count, thing)}
                     </span>
                 )}
             </p>
@@ -127,9 +128,9 @@ function GroupLine({ kind, group, onRename }: GroupLineProps) {
                         <Trash2Icon aria-hidden="true" />
                     </Button>
                 }
-                title={`Delete the ${kind} “${group.name}”?`}
+                title={`Delete the ${word} “${group.name}”?`}
                 description={afterDelete}
-                confirmLabel={`Delete ${kind}`}
+                confirmLabel={`Delete ${word}`}
                 destructive
                 onConfirm={() => remove.mutateAsync()}
             />
@@ -144,7 +145,7 @@ type RenameFormProps = {
 };
 
 function RenameForm({ kind, group, onClose }: RenameFormProps) {
-    const { maxLength, nameTaken } = groupKinds[kind];
+    const { word, maxLength, nameTaken } = groupKinds[kind];
     const rename = useRenameGroup(kind, group.id);
 
     const form = useForm<GroupValues>({
@@ -179,7 +180,7 @@ function RenameForm({ kind, group, onClose }: RenameFormProps) {
             <FormError>{errors.root?.server?.message}</FormError>
 
             <Field invalid={errors.name !== undefined}>
-                <FieldLabel className="sr-only">Name of the {kind}</FieldLabel>
+                <FieldLabel className="sr-only">Name of the {word}</FieldLabel>
                 <Input
                     autoFocus
                     dir="auto"

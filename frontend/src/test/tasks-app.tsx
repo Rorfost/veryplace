@@ -4,7 +4,7 @@ import { beforeEach, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui/toast";
 import { LoginWatcher } from "@/features/account/session/login-watcher";
-import type { Group } from "@/features/notes/groups/group-kinds";
+import type { Group } from "@/features/groups/group-kinds";
 import type { Task } from "@/features/tasks/queries";
 import { TasksScreen } from "@/features/tasks/tasks-screen";
 import { momentIn } from "@/lib/calendar-day";

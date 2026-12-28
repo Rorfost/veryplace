@@ -1,5 +1,5 @@
 import { useSearchParams } from "next/navigation";
-import { useChosenGroup } from "@/features/notes/groups/note-filter";
+import { useChosenGroup } from "@/features/groups/group-filter";
 import { openChoices, placesOf } from "@/lib/screen-places";
 import { isPriority } from "./priorities";
 import type { TaskFilter, View } from "./queries";

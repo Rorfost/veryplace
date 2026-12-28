@@ -9,7 +9,7 @@ import { api } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
 import { saveBeforeLogout } from "@/lib/private-storage";
 import { FORGET_AT_ONCE } from "@/lib/query-client";
-import { reloadFolders } from "../groups/group-queries";
+import { reloadFolders } from "@/features/groups/group-queries";
 import { showNote } from "../note-cache";
 import { loadNote, type Note, type NoteGroups, noteKey } from "../queries";
 import { deleteDraft, saveDraft } from "./drafts";
@@ -166,6 +166,6 @@ function showSaved(
     });
 
     if (!old) {
-        void reloadFolders(queryClient);
+        void reloadFolders(queryClient, "noteFolder");
     }
 }

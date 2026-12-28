@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FlagIcon } from "lucide-react";
 import { FilterButton } from "@/components/filter-button";
-import { FilterPicker } from "@/features/notes/groups/filter-picker";
+import { FilterPicker } from "@/features/groups/filter-picker";
 import { PriorityMenu } from "../fields/priority-menu";
 import { findPriority } from "../priorities";
 import type { TaskFilter } from "../queries";

@@ -3,7 +3,7 @@ import { BellIcon, CalendarIcon, FlagIcon } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { useTimeZone } from "@/features/account/time-zone/use-time-zone";
-import { quietButton } from "@/features/notes/groups/tag-picker";
+import { quietButton } from "@/features/groups/tag-picker";
 import { momentIn, nameOfMoment } from "@/lib/calendar-day";
 import { DuePicker } from "../fields/due-picker";
 import { isOverdue } from "../fields/due-text";

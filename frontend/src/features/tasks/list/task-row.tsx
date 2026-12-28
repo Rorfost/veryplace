@@ -1,7 +1,7 @@
 import { BellIcon, FlagIcon } from "lucide-react";
 import { cn } from "cn";
-import type { Group } from "@/features/notes/groups/group-kinds";
-import { SmallTags } from "@/features/notes/groups/small-tags";
+import type { Group } from "@/features/groups/group-kinds";
+import { SmallTags } from "@/features/groups/small-tags";
 import { toDayAndTime } from "@/lib/day-name";
 import { DueText } from "../fields/due-text";
 import { findPriority } from "../priorities";

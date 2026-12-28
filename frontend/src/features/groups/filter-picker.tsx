@@ -13,7 +13,7 @@ type FilterPickerProps = {
 
 /** Above a list. It shows only the things in one folder or with one tag. */
 export function FilterPicker({ kind, chosenId, onChoose }: FilterPickerProps) {
-    const { icon, all, title } = groupKinds[kind];
+    const { icon, word, all, title } = groupKinds[kind];
     const groups = useGroups(kind);
     const [isEditing, setIsEditing] = useState(false);
 
@@ -30,7 +30,7 @@ export function FilterPicker({ kind, chosenId, onChoose }: FilterPickerProps) {
                 trigger={
                     <FilterButton
                         icon={icon}
-                        aria-label={`Show ${kind}: ${chosen?.name ?? all}`}
+                        aria-label={`Show ${word}: ${chosen?.name ?? all}`}
                         isOn={chosenId !== undefined}
                     >
                         {chosen?.name ?? title}

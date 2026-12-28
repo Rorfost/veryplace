@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useTimeZone } from "@/features/account/time-zone/use-time-zone";
-import { quietButton } from "@/features/notes/groups/tag-picker";
+import { quietButton } from "@/features/groups/tag-picker";
 import {
     addDays,
     inSentence,

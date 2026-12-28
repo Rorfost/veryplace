@@ -6,7 +6,7 @@ import { useGroups } from "./group-queries";
 /** The same limit as in the backend. */
 const MAX_TAGS = 20;
 
-/** A button that looks like a part of an open note or task. */
+/** A button that looks like a part of an open thing. */
 export const quietButton =
     "h-auto min-h-11 max-w-full min-w-0 px-2.5 text-sm font-medium text-muted-foreground pointer-fine:min-h-9";
 
@@ -15,7 +15,7 @@ type TagPickerProps = {
     onChoose: (tagIds: string[]) => void;
 };
 
-/** Shows the tags of a note or a task, and changes them. */
+/** Shows the tags of a thing, and changes them. */
 export function TagPicker({ tagIds, onChoose }: TagPickerProps) {
     const tags = useGroups("tag");
 

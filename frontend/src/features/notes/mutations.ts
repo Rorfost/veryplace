@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
-import { reloadFolders } from "./groups/group-queries";
+import { reloadFolders } from "@/features/groups/group-queries";
 import { forgetNote, showNote } from "./note-cache";
 import { type Note, noteKey } from "./queries";
 import { showProblem } from "@/components/show-problem";
@@ -39,7 +39,7 @@ export function useChangeNote(noteId: string) {
         },
         onSettled: (_answer, _error, { folderId }) => {
             if (folderId !== undefined) {
-                void reloadFolders(queryClient);
+                void reloadFolders(queryClient, "noteFolder");
             }
         },
     });
@@ -53,7 +53,7 @@ export function useDeleteNote(noteId: string) {
         mutationFn: () => api.delete(withIds("/notes/{noteId}", { noteId })),
         onSuccess: () => {
             forgetNote(queryClient, noteId);
-            void reloadFolders(queryClient);
+            void reloadFolders(queryClient, "noteFolder");
         },
     });
 }
@@ -68,7 +68,7 @@ export function useRestoreNote(noteId: string) {
             ) as Promise<Note>,
         onSuccess: (note) => {
             showNote(queryClient, note);
-            void reloadFolders(queryClient);
+            void reloadFolders(queryClient, "noteFolder");
         },
     });
 }

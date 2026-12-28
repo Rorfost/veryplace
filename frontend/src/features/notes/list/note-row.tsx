@@ -1,7 +1,7 @@
 import { PinIcon } from "lucide-react";
 import { cn } from "cn";
-import type { Group } from "../groups/group-kinds";
-import { SmallTags } from "../groups/small-tags";
+import type { Group } from "@/features/groups/group-kinds";
+import { SmallTags } from "@/features/groups/small-tags";
 import { PlaceLink } from "../notes-address";
 import type { NotePreview } from "../queries";
 import { describeNote, toShortMoment } from "./describe-note";

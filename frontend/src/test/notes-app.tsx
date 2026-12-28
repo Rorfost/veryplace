@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, expect, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui/toast";
 import { LoginWatcher } from "@/features/account/session/login-watcher";
-import type { Group } from "@/features/notes/groups/group-kinds";
+import type { Group } from "@/features/groups/group-kinds";
 import { NotesScreen } from "@/features/notes/notes-screen";
 import type { Note } from "@/features/notes/queries";
 import { asha } from "./asha";
@@ -21,7 +21,7 @@ type Request = {
 export const backend = {
     notes: new Map<string, Note>(),
     trash: new Map<string, Note>(),
-    folders: [] as Group[],
+    folders: [] as (Group & { notes?: number })[],
     tags: [] as Group[],
     requests: [] as Request[],
     isOffline: false,

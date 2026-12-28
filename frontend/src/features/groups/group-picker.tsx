@@ -46,7 +46,7 @@ export function GroupPicker({
     max = Infinity,
     onEdit,
 }: GroupPickerProps) {
-    const { icon: Icon, edit, maxLength } = groupKinds[kind];
+    const { icon: Icon, word, edit, maxLength } = groupKinds[kind];
     const isSingle = none !== undefined;
 
     const groups = useGroups(kind);
@@ -106,10 +106,10 @@ export function GroupPicker({
         >
             <PickerTrigger render={trigger} />
 
-            <PickerContent aria-label={`Choose a ${kind}`}>
+            <PickerContent aria-label={`Choose a ${word}`}>
                 <PickerInput
-                    aria-label={`Find or create a ${kind}`}
-                    placeholder={`Find or create a ${kind}`}
+                    aria-label={`Find or create a ${word}`}
+                    placeholder={`Find or create a ${word}`}
                     maxLength={maxLength}
                 />
 
@@ -135,7 +135,7 @@ export function GroupPicker({
 
                 {groups.data?.length === 0 && !name && (
                     <p className="px-4.5 pt-4 pb-3 text-muted-foreground">
-                        You have no {kind}s yet. Type a name to create your
+                        You have no {word}s yet. Type a name to create your
                         first one.
                     </p>
                 )}
@@ -175,9 +175,9 @@ export function GroupPicker({
                                 <span dir="auto" className="min-w-0 truncate">
                                     {group.name}
                                 </span>
-                                {group.notes !== undefined && (
+                                {group.count !== undefined && (
                                     <span className="text-sm text-muted-foreground tabular-nums">
-                                        {group.notes}
+                                        {group.count}
                                     </span>
                                 )}
                             </PickerItem>
@@ -187,7 +187,7 @@ export function GroupPicker({
 
                 {chosen.length >= max && (
                     <p className="border-t px-4.5 py-3 text-sm text-muted-foreground">
-                        You can choose up to {max} {kind}s.
+                        You can choose up to {max} {word}s.
                     </p>
                 )}
 

@@ -1,20 +1,22 @@
 import { useSearchParams } from "next/navigation";
 import { openChoices } from "@/lib/screen-places";
-import type { NoteFilter } from "../queries";
-import type { GroupKind } from "./group-kinds";
+import { type FolderKind, type GroupKind, groupKinds } from "./group-kinds";
 import { useGroups } from "./group-queries";
 
-/** Which notes the list shows. It is in the address, so it is still there after a reload. */
-export function useNoteFilter(): NoteFilter {
+/** Which things a list shows. An empty part does not matter. */
+export type GroupFilter = { folderId?: string; tagId?: string };
+
+/** It is in the address, so it is still there after a reload. */
+export function useGroupFilter(folders: FolderKind): GroupFilter {
     return {
-        folderId: useChosenGroup("folder"),
+        folderId: useChosenGroup(folders),
         tagId: useChosenGroup("tag"),
     };
 }
 
 /** The folder or the tag in the address, such as "?tag=1". */
 export function useChosenGroup(kind: GroupKind) {
-    const id = useSearchParams().get(kind);
+    const id = useSearchParams().get(groupKinds[kind].word);
     const groups = useGroups(kind);
 
     // Another device may have deleted it.
@@ -23,5 +25,5 @@ export function useChosenGroup(kind: GroupKind) {
     return id && !isGone ? id : undefined;
 }
 
-export const openFilter = ({ folderId, tagId }: NoteFilter) =>
+export const openGroupFilter = ({ folderId, tagId }: GroupFilter) =>
     openChoices({ folder: folderId, tag: tagId });

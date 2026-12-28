@@ -5,7 +5,7 @@ import { TitleInput } from "@/components/title-input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useTimeZone } from "@/features/account/time-zone/use-time-zone";
-import { TagPicker } from "@/features/notes/groups/tag-picker";
+import { TagPicker } from "@/features/groups/tag-picker";
 import { momentIn } from "@/lib/calendar-day";
 import { toDayAndTime } from "@/lib/day-name";
 import { useChangeTask } from "../mutations";

@@ -3,10 +3,10 @@ import { ListEnd } from "@/components/list-end";
 import { LoadingProblem } from "@/components/loading-problem";
 import { NothingHere } from "@/components/nothing-here";
 import { LoadingIndicator } from "@/components/ui/spinner";
+import { openGroupFilter } from "@/features/groups/group-filter";
+import { useGroups } from "@/features/groups/group-queries";
 import { NoItemsYet } from "@/features/sharing/owner/no-items-yet";
 import { countOf } from "@/lib/count-of";
-import { useGroups } from "../groups/group-queries";
-import { openFilter } from "../groups/note-filter";
 import type { Place } from "../notes-address";
 import { type NoteFilter, useNotes } from "../queries";
 import { toWords } from "./found-text";
@@ -61,7 +61,9 @@ export function NoteList({
                         : `Nothing found for “${search}”.`
                 }
                 action={isFiltered ? "Search in all notes" : "Clear search"}
-                onAction={isFiltered ? () => openFilter({}) : onClearSearch}
+                onAction={
+                    isFiltered ? () => openGroupFilter({}) : onClearSearch
+                }
             />
         );
     }
@@ -71,7 +73,7 @@ export function NoteList({
             <NothingHere
                 text="No notes here yet. A new note goes here by itself."
                 action="Show all notes"
-                onAction={() => openFilter({})}
+                onAction={() => openGroupFilter({})}
             />
         );
     }

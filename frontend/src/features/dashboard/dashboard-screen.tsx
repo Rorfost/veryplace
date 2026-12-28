@@ -5,7 +5,7 @@ import { Leaf, Shelf } from "@/components/leaf";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { KeepGuestItems } from "@/features/sharing/guests/keep-guest-items";
 
-/** What does not have its own page yet. */
+/** What this page will show later. */
 const places = [
     { name: "Tasks", icon: itemIcons.task },
     { name: "Bookmarks", icon: itemIcons.bookmark },

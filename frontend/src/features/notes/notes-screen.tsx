@@ -7,10 +7,10 @@ import { PlusIcon } from "lucide-react";
 import { FreshVisit } from "@/components/fresh-visit";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { SearchInput } from "@/components/ui/search-input";
+import { useGroupFilter } from "@/features/groups/group-filter";
+import { GroupFilters } from "@/features/groups/group-filters";
 import { useScrollPlace } from "@/lib/use-scroll-place";
 import { useSettled } from "@/lib/use-settled";
-import { NoteFilters } from "./groups/note-filters";
-import { useNoteFilter } from "./groups/note-filter";
 import { NoteList } from "./list/note-list";
 import { UnsentNotes } from "./list/unsent-notes";
 import { openPlace, PlaceLink } from "./notes-address";
@@ -30,7 +30,7 @@ const WAIT_AFTER_LAST_LETTER = 250;
  * for the first letter. On a phone, the note takes the place of the list.
  */
 export function NotesScreen() {
-    const filter = useNoteFilter();
+    const filter = useGroupFilter("noteFolder");
     const { place, noteId, isNew, groups } = useOpenNote(filter);
     const isListOpen = place === undefined;
     const unsentNotes = useUnsentNotes(noteId);
@@ -76,7 +76,7 @@ export function NotesScreen() {
                         value={typed}
                         onChange={({ target }) => setTyped(target.value)}
                     />
-                    <NoteFilters filter={filter} />
+                    <GroupFilters folders="noteFolder" filter={filter} />
                 </div>
 
                 <div className="max-lg:-mx-3">
