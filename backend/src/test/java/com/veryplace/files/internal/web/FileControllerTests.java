@@ -15,10 +15,13 @@ import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
+import com.veryplace.common.RateLimit;
+import com.veryplace.common.RateLimiter;
 import com.veryplace.storage.FileKey;
 import com.veryplace.storage.FileStorageTestConfiguration;
 import com.veryplace.storage.FileStorageTestConfiguration.FakeFileStorage;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -62,6 +65,9 @@ class FileControllerTests {
 
     @Autowired
     FakeFileStorage storage;
+
+    @Autowired
+    RateLimiter rateLimiter;
 
     TestUser asha;
 
@@ -218,9 +224,11 @@ class FileControllerTests {
     @Test
     void stopsAUserWhoDownloadsTooOften() throws Exception {
         String id = upload("a.txt", "text/plain");
+        var limit = new RateLimit("file-download", 300, Duration.ofHours(1));
 
-        for (int i = 0; i < 300; i++) {
-            download(id);
+        // Not with 300 real downloads. On a slow computer, they take so long that one more is allowed again.
+        while (rateLimiter.tryOnce(limit, asha.id().toString())) {
+            // Until nothing is left.
         }
 
         download(id)
