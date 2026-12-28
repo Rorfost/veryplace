@@ -778,6 +778,7 @@ The code is in `features/dashboard`. It is the first page after the login, and o
 - **Four lists:** what is due soon, and the newest notes, bookmarks and links. Each one has a link to all items of its kind, and says what will stand there when it is empty.
 - **It has no own rules.** The texts come from the features, such as `describeNote`, `describeBookmark` and `describeOpens`.
 - **A task can be done here.** It stays in its place until the next load, so a wrong click does no harm.
+- **Quick add has no own forms.** `quick-add.tsx` opens `NewTask`, `SaveBookmark` or `NewLink`, the same parts as on their pages. A new note opens in the editor.
 - **Each visit loads it again.** A change that the user can make on the page itself has to do this too, with `DASHBOARD_KEY`.
 
 ### The page for the search

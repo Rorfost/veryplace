@@ -130,7 +130,7 @@ Rules:
 - See tasks that are due soon, recent notes, recent bookmarks and active short links, with the number of opens.
 - Mark a task as done.
 - It is the same for everybody. A user cannot choose the parts yet.
-- Quickly add a new item from here.
+- Quickly add a task, a note, a bookmark or a short link from here.
 
 ### 8. Search
 

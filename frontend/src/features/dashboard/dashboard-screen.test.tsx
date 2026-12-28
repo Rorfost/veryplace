@@ -79,6 +79,10 @@ beforeEach(() => {
                 );
             }
 
+            if (path === "/bookmarks") {
+                return Response.json({ bookmark, isNew: true });
+            }
+
             return Response.json(path === "/dashboard" ? dashboard : {});
         }),
     );
@@ -253,4 +257,75 @@ test("can try again when the dashboard does not load", async () => {
     await user.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(await part("Due soon")).toBeDefined();
+});
+
+test("adds a task that is due today, and shows it in the list", async () => {
+    const user = userEvent.setup();
+    open();
+    await part("Due soon");
+
+    await user.click(screen.getByRole("button", { name: "New task" }));
+    expect(screen.getByRole("textbox", { name: "Add a task" })).toHaveFocus();
+
+    dashboard = {
+        ...empty,
+        tasks: [taskOf("t1", "Buy milk", "2027-01-07")],
+    };
+    await user.keyboard("Buy milk{Enter}");
+
+    expect(await screen.findByText("It is due today.")).toBeVisible();
+    expect(await screen.findByRole("link", { name: /Buy milk/ })).toBeVisible();
+    expect(requests.find(({ path }) => path === "/tasks")?.body).toMatchObject({
+        title: "Buy milk",
+        due: { date: "2027-01-07", time: null },
+    });
+});
+
+test("saves a bookmark, and shows it in the list", async () => {
+    const user = userEvent.setup();
+    open();
+    await part("Recent bookmarks");
+
+    await user.click(screen.getByRole("button", { name: "New bookmark" }));
+    dashboard = { ...empty, bookmarks: [bookmark] };
+    await user.keyboard("example.com/goa{Enter}");
+
+    expect(
+        await screen.findByRole("link", { name: /Hotels in Goa/ }),
+    ).toBeVisible();
+    expect(requests.find(({ path }) => path === "/bookmarks")?.body).toEqual({
+        url: "example.com/goa",
+        tagIds: [],
+    });
+});
+
+test("opens one form at a time, and closes it again", async () => {
+    const user = userEvent.setup();
+    open();
+    const newLink = screen.getByRole("button", { name: "New link" });
+
+    await user.click(screen.getByRole("button", { name: "New task" }));
+    await user.click(newLink);
+
+    expect(newLink).toHaveAttribute("aria-expanded", "true");
+    expect(
+        screen.getByRole("button", { name: "Create short link" }),
+    ).toBeVisible();
+    expect(screen.queryByRole("textbox", { name: "Add a task" })).toBeNull();
+
+    await user.click(newLink);
+
+    expect(newLink).toHaveAttribute("aria-expanded", "false");
+    expect(
+        screen.queryByRole("button", { name: "Create short link" }),
+    ).toBeNull();
+});
+
+test("a new note opens in the editor", () => {
+    open();
+
+    expect(screen.getByRole("link", { name: "New note" })).toHaveAttribute(
+        "href",
+        "/notes/new",
+    );
 });

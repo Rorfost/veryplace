@@ -25,8 +25,13 @@ const MAX_LENGTH = 200;
 /** Nobody plans a task that is already done or late. */
 export const canAddTo = (view: View) => view !== "DONE" && view !== "OVERDUE";
 
+/** The list below the form. SOON is the one on the dashboard. */
+type ListView = View | "SOON";
+
+type NewTaskProps = { filter: Omit<TaskFilter, "view"> & { view: ListView } };
+
 /** Adds one task after the other. A new task fits to the list, so it does not disappear. */
-export function NewTask({ filter }: { filter: TaskFilter }) {
+export function NewTask({ filter }: NewTaskProps) {
     const add = useAddTask();
     const timeZone = useTimeZone();
 
@@ -175,9 +180,10 @@ export function NewTask({ filter }: { filter: TaskFilter }) {
 }
 
 /** The due date that a new task needs for this view. */
-function dueIn(view: View, today: string): Due | null {
+function dueIn(view: ListView, today: string): Due | null {
     switch (view) {
         case "TODAY":
+        case "SOON":
             return { date: today, time: null };
         case "UPCOMING":
             return { date: addDays(today, 1), time: null };
@@ -186,12 +192,15 @@ function dueIn(view: View, today: string): Due | null {
     }
 }
 
-function isInView(view: View, due: Due | null, today: string) {
+function isInView(view: ListView, due: Due | null, today: string) {
     switch (view) {
         case "TODAY":
             return due?.date === today;
         case "UPCOMING":
             return due !== null && due.date > today;
+        case "SOON":
+            // The dashboard has only the first tasks, so the user always gets an answer.
+            return false;
         default:
             return true;
     }
