@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { PageHeading } from "@/components/page-heading";
 import { SearchInput } from "@/components/ui/search-input";
 import { useSettled } from "@/lib/use-settled";
+import type { SearchFilter } from "./queries";
 import { focusSearch, focusSearchOnOpen, SEARCH_BOX } from "./search-box";
+import { SearchFilters } from "./search-filters";
 import { SearchResults } from "./search-results";
 
 const WAIT_AFTER_LAST_LETTER = 250;
@@ -13,6 +15,7 @@ const WAIT_AFTER_LAST_LETTER = 250;
 export function SearchScreen() {
     // It is not in the address, because private words should not be in the history of the browser.
     const [typed, setTyped] = useState("");
+    const [filter, setFilter] = useState<SearchFilter>({});
     const words = useSettled(typed.trim(), WAIT_AFTER_LAST_LETTER);
 
     // Next.js keeps the page in memory, so this also runs when the user comes back.
@@ -33,11 +36,16 @@ export function SearchScreen() {
                     onChange={({ target }) => setTyped(target.value)}
                     className="h-13 rounded-xl pl-11"
                 />
+                <div className="mt-3">
+                    <SearchFilters filter={filter} onChange={setFilter} />
+                </div>
             </search>
 
             <section aria-label="Results" className="mt-6">
                 <SearchResults
                     words={words}
+                    filter={filter}
+                    onShowAll={() => setFilter({})}
                     onClear={() => {
                         setTyped("");
                         focusSearch();

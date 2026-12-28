@@ -3,6 +3,7 @@ package com.veryplace.search;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +36,9 @@ public abstract class TableSearch implements Search {
 
     /** Looks for the place of the words only in the items of this page, because this takes time in a long text. */
     @Override
-    public List<FoundItem> find(UUID accountId, SearchWords words, SearchPosition after, int max) {
+    public List<FoundItem> find(SearchFilter filter, SearchPosition after, int max) {
+        SearchWords words = filter.words();
+
         String sql = """
                 SELECT id, name, url, saved_at, in_name, found_at,
                     substr(text, greatest(1, found_at - :beforeTheWord), :foundLength) AS found
@@ -47,6 +50,7 @@ public abstract class TableSearch implements Search {
                         WHERE account_id = :accountId
                     ) AS items
                     WHERE words @@ to_tsquery('simple', :query)
+                        AND (CAST(:savedAfter AS TIMESTAMPTZ) IS NULL OR saved_at > :savedAfter)
                         AND (CAST(:afterId AS UUID) IS NULL OR (in_name, saved_at, id) < (
                             CAST(:afterInName AS BOOLEAN),
                             CAST(:afterTime AS TIMESTAMPTZ),
@@ -59,18 +63,23 @@ public abstract class TableSearch implements Search {
                 """.formatted(items);
 
         return jdbc.sql(sql)
-                .param("accountId", accountId)
+                .param("accountId", filter.accountId())
+                .param("savedAfter", toTimestamp(filter.savedAfter()))
                 .param("query", words.toQuery())
                 .param("nameQuery", words.toNameQuery())
                 .param("pattern", words.toPattern())
                 .param("beforeTheWord", FoundText.BEFORE_THE_WORD)
                 .param("foundLength", FOUND_LENGTH)
                 .param("afterInName", after == null ? null : after.inName())
-                .param("afterTime", after == null ? null : Timestamp.from(after.savedAt()))
+                .param("afterTime", after == null ? null : toTimestamp(after.savedAt()))
                 .param("afterId", after == null ? null : after.id())
                 .param("max", max)
                 .query(this::toItem)
                 .list();
+    }
+
+    private static Timestamp toTimestamp(Instant time) {
+        return time == null ? null : Timestamp.from(time);
     }
 
     private FoundItem toItem(ResultSet row, int number) throws SQLException {

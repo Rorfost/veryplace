@@ -10,8 +10,14 @@ export type SearchResults = ApiAnswer<"post", "/search">;
 
 export type FoundItem = SearchResults["items"][number];
 
+/** Which results the user wants. Empty for all of them. */
+export type SearchFilter = {
+    kind?: FoundItem["kind"];
+    period?: "WEEK" | "MONTH" | "YEAR";
+};
+
 /** Everything of the user that has these words, the best results first. They come in pages. */
-export function useSearch(words: string) {
+export function useSearch(words: string, filter: SearchFilter) {
     return useInfiniteQuery<
         SearchResults,
         ApiError,
@@ -19,11 +25,11 @@ export function useSearch(words: string) {
         readonly unknown[],
         string | null
     >({
-        queryKey: ["search", words],
+        queryKey: ["search", words, filter],
         queryFn: ({ pageParam: cursor, signal }) =>
             api.post(
                 "/search",
-                { words, ...(cursor && { cursor }) },
+                { words, ...filter, ...(cursor && { cursor }) },
                 { signal },
             ),
         enabled: words !== "",

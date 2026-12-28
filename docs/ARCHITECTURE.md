@@ -246,7 +246,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `POST /api/v1/files/{fileId}/restore` | takes a file out of the trash, for 30 days. Its link works again |
 | `GET /api/v1/trash` | the deleted notes, tasks, bookmarks and files of that user, 20 on each page, the last deleted first. Only their names. `DELETE` empties the trash. See [Trash](#trash) |
 | `DELETE /api/v1/trash/{kind}/{itemId}` | deletes one item in the trash forever |
-| `POST /api/v1/search` | finds everything of that user that has all `words`, 20 on each page. It is a `POST` that changes nothing, so the words are not in an address. See [Search](#search) |
+| `POST /api/v1/search` | finds everything of that user that has all `words`, 20 on each page. `kind` and `period` choose which ones. It is a `POST` that changes nothing, so the words are not in an address. See [Search](#search) |
 | `/api/v1/tags` and `/api/v1/tags/{tagId}` | the tags of that user. `DELETE` takes the tag off everything |
 | `POST /api/v1/feedback` | tells us about a problem or an idea. See [Feedback](#feedback) |
 | `POST /api/v1/feedback/{feedbackId}/screenshot` | adds a picture to that message, for one hour. The user cannot open the message or the picture again |
@@ -766,6 +766,7 @@ The code is in `features/search`. There is one page, `/search`, and every page a
 
 - **It searches while the user types**, after a short break. The words are not in the address, because they can be private.
 - **A row shows the kind, the name and the place in the text**, with the found words in our color. `FoundText` in `components/` marks them, also on the notes page.
+- **Two filters:** only one kind, or only the last 7 days, 30 days or year. When a filter hides everything, one click takes it away.
 - **A click opens the item.** `addressOf` in `components/item-kinds.ts` knows its page. A bookmark opens its website in a new tab.
 - **The results stay when the user comes back** from an item, because Next.js keeps the page in memory.
 - **`useSearchShortcut` does nothing in a dialog**, and lets the editor of a note use the same keys for a link.

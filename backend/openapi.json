@@ -12760,6 +12760,26 @@
                     "cursor": {
                         "type": "string"
                     },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "NOTE",
+                            "TASK",
+                            "BOOKMARK",
+                            "FILE",
+                            "LINK",
+                            "TEXT",
+                            "SECRET"
+                        ]
+                    },
+                    "period": {
+                        "type": "string",
+                        "enum": [
+                            "WEEK",
+                            "MONTH",
+                            "YEAR"
+                        ]
+                    },
                     "words": {
                         "type": "string",
                         "maxLength": 100,

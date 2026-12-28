@@ -2816,6 +2816,10 @@ export interface components {
         };
         SearchRequest: {
             cursor?: string;
+            /** @enum {string} */
+            kind?: "NOTE" | "TASK" | "BOOKMARK" | "FILE" | "LINK" | "TEXT" | "SECRET";
+            /** @enum {string} */
+            period?: "WEEK" | "MONTH" | "YEAR";
             words: string;
         };
         SearchResponse: {

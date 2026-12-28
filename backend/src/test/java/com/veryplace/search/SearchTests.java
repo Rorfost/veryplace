@@ -25,6 +25,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -228,6 +229,46 @@ class SearchTests {
 
         String second = find("goa", JsonPath.read(first, "$.nextCursor"));
         assertThat(idsIn(second)).hasSize(1).doesNotContainAnyElementsOf(idsIn(first));
+    }
+
+    // Filters
+
+    @ParameterizedTest
+    @EnumSource
+    void showsOnlyTheChosenKind(SearchKind kind) throws Exception {
+        for (SearchKind each : SearchKind.values()) {
+            create(each);
+        }
+
+        String answer = textOf(postJson("/api/v1/search", Map.of("words", "goa", "kind", kind)));
+
+        assertThat(JsonPath.<List<String>>read(answer, "$.items[*].kind")).containsExactly(kind.name());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WEEK, 6 days 23 hours, 7 days 1 hour", "MONTH, 29 days, 31 days", "YEAR, 364 days, 366 days"})
+    void showsOnlyTheChosenPeriod(String period, String inside, String outside) throws Exception {
+        String sql = """
+                INSERT INTO tasks (account_id, title, created_at) VALUES (:accountId, 'Goa ' || :age, now() - CAST(:age AS INTERVAL))
+                """;
+
+        for (String age : List.of(inside, outside)) {
+            jdbc.sql(sql).param("accountId", asha.id()).param("age", age).update();
+        }
+
+        String answer = textOf(postJson("/api/v1/search", Map.of("words", "goa", "period", period)));
+
+        assertThat(JsonPath.<List<String>>read(answer, "$.items[*].name")).containsExactly("Goa " + inside);
+        assertThat(idsIn(find("goa"))).hasSize(2);
+    }
+
+    @Test
+    void refusesAWrongFilter() throws Exception {
+        for (String filter : List.of("kind", "period")) {
+            postJson("/api/v1/search", Map.of("words", "goa", filter, "PHOTO"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[0].field").value(filter));
+        }
     }
 
     // What the user types

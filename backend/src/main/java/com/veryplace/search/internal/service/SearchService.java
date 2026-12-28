@@ -4,11 +4,11 @@ import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.search.FoundItem;
 import com.veryplace.search.Search;
+import com.veryplace.search.SearchFilter;
+import com.veryplace.search.SearchKind;
 import com.veryplace.search.SearchPosition;
-import com.veryplace.search.SearchWords;
 import java.time.Duration;
 import java.util.List;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,21 +30,21 @@ public class SearchService {
     private final RateLimiter rateLimiter;
 
     /**
-     * @param typed what the user looks for. Only signs find nothing
+     * @param filter without a word, for example when the user typed only signs, it finds nothing
+     * @param kind only items of this kind. {@code null} for all kinds
      * @param after the last item of the page before. {@code null} for the first page
      */
     @Transactional(readOnly = true)
-    public SearchPage find(UUID accountId, String typed, SearchPosition after) {
-        rateLimiter.check(SEARCHES, accountId.toString());
+    public SearchPage find(SearchFilter filter, SearchKind kind, SearchPosition after) {
+        rateLimiter.check(SEARCHES, filter.accountId().toString());
 
-        SearchWords words = SearchWords.of(typed);
-
-        if (words.isEmpty()) {
+        if (filter.words().isEmpty()) {
             return new SearchPage(List.of(), null);
         }
 
         List<FoundItem> found = searches.stream()
-                .flatMap(search -> search.find(accountId, words, after, ONE_MORE).stream())
+                .filter(search -> kind == null || search.kind() == kind)
+                .flatMap(search -> search.find(filter, after, ONE_MORE).stream())
                 .sorted(FoundItem.BEST_FIRST)
                 .limit(ONE_MORE)
                 .toList();

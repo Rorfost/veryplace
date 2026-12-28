@@ -6,16 +6,25 @@ import { NothingHere } from "@/components/nothing-here";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { countOf } from "@/lib/count-of";
 import { FoundItemRow } from "./found-item-row";
-import { useSearch } from "./queries";
+import { type SearchFilter, useSearch } from "./queries";
 
 type SearchResultsProps = {
     /** What the user looks for. Empty before the search. */
     words: string;
+    filter: SearchFilter;
+    /** Takes the filter away. */
+    onShowAll: () => void;
     onClear: () => void;
 };
 
-export function SearchResults({ words, onClear }: SearchResultsProps) {
-    const results = useSearch(words);
+export function SearchResults({
+    words,
+    filter,
+    onShowAll,
+    onClear,
+}: SearchResultsProps) {
+    const results = useSearch(words, filter);
+    const isFiltered = Boolean(filter.kind || filter.period);
     const items = results.data?.pages.flatMap((page) => page.items) ?? [];
 
     if (!words) {
@@ -45,9 +54,13 @@ export function SearchResults({ words, onClear }: SearchResultsProps) {
     if (items.length === 0) {
         return (
             <NothingHere
-                text={`Nothing found for “${words}”.`}
-                action="Clear search"
-                onAction={onClear}
+                text={
+                    isFiltered
+                        ? `Nothing found here for “${words}”.`
+                        : `Nothing found for “${words}”.`
+                }
+                action={isFiltered ? "Search in everything" : "Clear search"}
+                onAction={isFiltered ? onShowAll : onClear}
             />
         );
     }

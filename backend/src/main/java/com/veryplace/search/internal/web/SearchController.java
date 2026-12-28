@@ -30,6 +30,6 @@ class SearchController {
     @ApiErrors(TooManyRequestsException.class)
     @PostMapping
     SearchResponse search(@AuthenticationPrincipal UUID accountId, @Valid @RequestBody SearchRequest request) {
-        return SearchResponse.from(search.find(accountId, request.words(), request.cursor()));
+        return SearchResponse.from(search.find(request.filterFor(accountId), request.kind(), request.cursor()));
     }
 }

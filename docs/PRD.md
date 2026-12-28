@@ -132,8 +132,10 @@ Rules:
 
 ### 8. Search
 
-- Search notes, tasks, bookmarks and shared items from one box.
-- Filter results by type.
+- Search notes, tasks, bookmarks, files, links, texts and secrets from one box. Every page leads to it.
+- All words must be in the item, and the beginning of a word is enough. The result shows the place in the text.
+- Files are found by their name, and secrets by their label.
+- Filter results by kind, and by the last week, month or year.
 - A user can only find their own items.
 
 ### 9. Feedback and Reports

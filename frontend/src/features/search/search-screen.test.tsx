@@ -24,7 +24,12 @@ const itemOf = (
     ...details,
 });
 
-type Request = { words: string; cursor?: string };
+type Request = {
+    words: string;
+    kind?: string;
+    period?: string;
+    cursor?: string;
+};
 
 let items: FoundItem[];
 let requests: Request[];
@@ -56,10 +61,13 @@ beforeEach(() => {
 
             const start = Number(request.cursor ?? 0);
             const end = start + PAGE_SIZE;
+            const found = items.filter(
+                ({ kind }) => !request.kind || kind === request.kind,
+            );
 
             return Response.json({
-                items: items.slice(start, end),
-                nextCursor: items.length > end ? String(end) : null,
+                items: found.slice(start, end),
+                nextCursor: found.length > end ? String(end) : null,
             });
         }),
     );
@@ -146,6 +154,56 @@ test("without a result, one click starts again", async () => {
     expect(box()).toHaveValue("");
     expect(box()).toHaveFocus();
     expect(await screen.findByText(/^Find your notes, tasks,/)).toBeVisible();
+});
+
+test("shows only one kind, and only from the last days", async () => {
+    items = [itemOf("NOTE", "Goa note"), itemOf("TASK", "Goa task")];
+    const user = openSearch();
+    await user.type(box(), "goa");
+    expect(await screen.findAllByRole("listitem")).toHaveLength(2);
+
+    await user.click(screen.getByRole("button", { name: "Kind: All kinds" }));
+    await user.click(
+        await screen.findByRole("menuitemcheckbox", { name: "Tasks" }),
+    );
+
+    await waitFor(() =>
+        expect(screen.getAllByRole("listitem")).toHaveLength(1),
+    );
+    expect(screen.getByRole("link", { name: "Goa task" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Kind: Tasks" })).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Time: Any time" }));
+    await user.click(
+        await screen.findByRole("menuitemcheckbox", { name: "Last 7 days" }),
+    );
+
+    await waitFor(() =>
+        expect(requests.at(-1)).toEqual({
+            words: "goa",
+            kind: "TASK",
+            period: "WEEK",
+        }),
+    );
+});
+
+test("when a filter hides everything, one click takes it away", async () => {
+    const user = openSearch();
+    await user.click(screen.getByRole("button", { name: "Kind: All kinds" }));
+    await user.click(
+        await screen.findByRole("menuitemcheckbox", { name: "Secrets" }),
+    );
+    await user.type(box(), "goa");
+    expect(
+        await screen.findByText("Nothing found here for “goa”."),
+    ).toBeVisible();
+
+    await user.click(
+        screen.getByRole("button", { name: "Search in everything" }),
+    );
+
+    expect(await screen.findByRole("link", { name: "Goa trip" })).toBeVisible();
+    expect(box()).toHaveValue("goa");
 });
 
 test("shows more results", async () => {
