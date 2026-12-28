@@ -1,11 +1,15 @@
 package com.veryplace.bookmarks.internal.persistence;
 
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.NativeQuery;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -14,6 +18,41 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>The queries in SQL see all rows.
  */
 public interface BookmarkRepository extends JpaRepository<BookmarkEntity, UUID> {
+
+    /**
+     * Waits when another request saves the same website at this moment.
+     *
+     * @return 0 when the user has this website already
+     */
+    @Modifying
+    @NativeQuery("""
+            INSERT INTO bookmarks (account_id, url, title, description)
+            VALUES (:accountId, :url, CAST(:title AS TEXT), CAST(:description AS TEXT))
+            ON CONFLICT (account_id, url) WHERE deleted_at IS NULL DO NOTHING
+            """)
+    int insert(UUID accountId, String url, String title, String description);
+
+    Optional<BookmarkEntity> findByAccountIdAndUrl(UUID accountId, String url);
+
+    Optional<BookmarkEntity> findByIdAndAccountId(UUID id, UUID accountId);
+
+    /** For every change. Other changes to this bookmark wait until our transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT b FROM BookmarkEntity b WHERE b.id = :id AND b.accountId = :accountId")
+    Optional<BookmarkEntity> findAndLockByIdAndAccountId(UUID id, UUID accountId);
+
+    /** For the answer of a website. Empty when the owner chose another address in the meantime. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT b FROM BookmarkEntity b WHERE b.id = :id AND b.url = :url")
+    Optional<BookmarkEntity> findAndLockByIdAndUrl(UUID id, String url);
+
+    /** Does nothing when the bookmark is not in the trash, or when its time there is over. */
+    @Modifying
+    @NativeQuery("""
+            UPDATE bookmarks SET deleted_at = NULL
+            WHERE id = :id AND account_id = :accountId AND deleted_at >= :deletedSince
+            """)
+    void takeOutOfTrash(UUID id, UUID accountId, Instant deletedSince);
 
     long countByAccountId(UUID accountId);
 

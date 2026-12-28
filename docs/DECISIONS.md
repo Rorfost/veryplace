@@ -95,8 +95,9 @@ This file lists our important choices, in short form.
 | 81 | One list of tasks with views | Accepted |
 | 82 | Due dates, reminders and time zones | Accepted |
 | 83 | Reminders come by email | Accepted |
+| 84 | The title of a bookmark comes from the website | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 76 were made on 2026-12-27.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 84 were made on 2026-12-28.
 
 ## Accepted
 
@@ -915,6 +916,18 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **We remember what we sent for 90 days**, only with the ID and the moment. So nobody gets the same reminder two times, also after a crash.
 - **A job looks every minute**, so the server must always run. A free plan that sleeps without visitors cannot send reminders.
 - **Other options:** Push messages from the browser (faster, but the user must allow them on each device, and iPhones need an installed app). SMS (costs money for each message).
+
+### 84. The title of a bookmark comes from the website
+
+- **What:** The user only pastes an address. We save it at once, and our server opens the website in the background to read its title and its description. When the website does not answer, we show the address, such as `bbc.com/news`.
+- **Why:** Most people do not want to write a title, and a list of addresses is hard to read.
+- **The words of the user always win.** A title or description of the user is never replaced. With an own title, we do not open the website at all.
+- **Every website only once:** Who saves the same address again sees the bookmark that is there already. Two equal ones help nobody.
+- **How we open websites safely:** Only public websites, never a computer inside our own network. At most 10 seconds and 1 MB. We read only the text and never run the code of the website. The rules are in [ARCHITECTURE.md](ARCHITECTURE.md#bookmarks).
+- **Two libraries for it:** Apache HttpClient, because we can tell it which computers it may reach, and the client in Java cannot do this. jsoup, because it reads broken pages like a browser does. Reading HTML with our own code would be full of mistakes. Both are free, old and used by very many projects.
+- **What can go wrong:** A link that works only once, such as for a new password, is used up by our visit. Nearly nobody saves such a link as a bookmark, and an own title prevents the visit.
+- **No small pictures of websites for now.** Loading them in the browser would tell each website, or a service such as the one of Google, what our users save.
+- **Other options:** The browser of the user reads the title (websites do not allow this). A service for previews (costs money, and it would see every address that our users save).
 
 ## Add a New Decision
 

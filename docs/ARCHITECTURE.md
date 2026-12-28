@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, notes, tasks, feedback, reports, and the admin area. Bookmarks have only their table so far. Everything below is built, except the parts marked **Planned**.
+**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, notes, tasks, feedback, reports, and the admin area. Bookmarks have an API, but no page yet. Everything below is built, except the parts marked **Planned**.
 
 ## Big Picture
 
@@ -239,6 +239,8 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `/api/v1/note-folders` and `/api/v1/note-folders/{folderId}` | the folders for notes. `DELETE` deletes only the folder, and its notes stay |
 | `/api/v1/tasks` and `/api/v1/tasks/{taskId}` | the tasks of that user, 50 on each page. `view`, `priority` and `tagId` choose which ones, and `sort` the order. `PATCH` changes only the fields that it has, and `DELETE` puts a task into the trash. See [Tasks](#tasks) |
 | `POST /api/v1/tasks/{taskId}/restore` | takes a task out of the trash, for 30 days |
+| `/api/v1/bookmarks` and `/api/v1/bookmarks/{bookmarkId}` | the bookmarks of that user, 50 on each page. `POST` also answers when the user has this website already: `isNew` is then false. `DELETE` puts a bookmark into the trash. See [Bookmarks](#bookmarks) |
+| `POST /api/v1/bookmarks/{bookmarkId}/restore` | takes a bookmark out of the trash, for 30 days |
 | `/api/v1/tags` and `/api/v1/tags/{tagId}` | the tags of that user. `DELETE` takes the tag off everything |
 | `POST /api/v1/feedback` | tells us about a problem or an idea. See [Feedback](#feedback) |
 | `POST /api/v1/feedback/{feedbackId}/screenshot` | adds a picture to that message, for one hour. The user cannot open the message or the picture again |
@@ -283,12 +285,6 @@ The addresses for the admin all start with `/api/v1/admin/`. See [The Admin Area
 | `POST /api/v1/admin/users/{userId}/actions` | does something with the account, such as `BLOCK`. See [What the Admin Does With an Account](#what-the-admin-does-with-an-account) |
 | `GET /api/v1/admin/top-users?by=SPACE` | the 50 users with the most space, or with the most opens |
 | `GET /api/v1/admin/actions?group=CHANGES&userId=` | the history: what the admin did. `VIEWS` lists whose page the admin opened |
-
-The rest is **Planned**:
-
-| Address | What it is |
-|---|---|
-| `/api/v1/bookmarks` | the data of the user |
 
 ### Sharing Without an Account
 
@@ -554,6 +550,25 @@ A task has a title, and maybe a description of up to 5,000 characters as plain t
 - **"Today" is the day of the user.** `AccountService.findTimeZone` gives the zone. It is UTC until the website sends the one of the browser.
 - **`done_at` says when a task was done.** It is empty while the task is open.
 - **Tags work like in notes**, with the table `task_tags`. Lock the tags first, and then the task.
+
+### Bookmarks
+
+A bookmark is a website that a user wants to find again: an address, and maybe a title of up to 200 and a description of up to 1,000 characters. The number of bookmarks has no limit.
+
+- **Every website only once.** The unique index `bookmarks_url_unique` makes sure of it. Bookmarks in the trash do not count. `BookmarkUrls` writes every address in one way, so `Example.com` and `https://example.com/` are the same.
+- **Saving never waits for a website.** `BookmarkService` saves the bookmark without a title, and `WebsiteLookup` asks the website after the transaction, in its own threads. Until then, `lookingUp` is true in the answer.
+- **The words of the user always win.** The answer of the website fills only empty fields. When the address changed in the meantime, the answer is forgotten.
+- **With a title from the user, nobody opens the website.** We open it only when the title is empty after a new address or title.
+- **After a crash, the title stays empty.** `looking_up_since` counts for one minute only, so the page does not wait forever. Removing the title asks the website again.
+
+`WebsiteVisitor` opens websites that users typed. Without care, our server could be used to reach computers that only the server can reach. So these rules must stay (No. 84 in [DECISIONS.md](DECISIONS.md)):
+
+- **Only public websites.** `PublicAddresses` answers the question which computer belongs to a domain, and leaves out all private ones. The connection goes to exactly this answer. A check before the visit would not be enough, because the answer can change in between.
+- **Every redirect is checked like the first address**, and there can be at most 5.
+- **Only the normal ports**, 80 and 443.
+- **At most 10 seconds and 1 MB**, also when a website sends its page very slowly. Not more than 10 visits at the same time, and 300 in one hour for one user.
+- **We read only the text of the page.** Its scripts never run, and we load no pictures. We send no cookies and nothing about the user.
+- **A redirect to a login gives no title**, because "Sign in" says nothing about a private document.
 
 ### Messages to Users
 

@@ -34,7 +34,7 @@ record CreateTaskRequest(
 
     CreateTaskRequest {
         title = UserInput.onOneLine(title);
-        description = Description.clean(description);
+        description = UserInput.onManyLines(description);
         priority = priority == null ? TaskPriority.NONE : priority;
         tagIds = tagIds == null ? List.of() : tagIds;
     }

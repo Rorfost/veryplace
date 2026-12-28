@@ -42,7 +42,7 @@ record UpdateTaskRequest(
     UpdateTaskRequest {
         // An empty title must give an error, and not look like a title that stays the same.
         title = title == null ? null : Objects.requireNonNullElse(UserInput.onOneLine(title), "");
-        description = description == null ? null : description.map(Description::clean);
+        description = description == null ? null : description.map(UserInput::onManyLines);
     }
 
     TaskChanges toChanges() {

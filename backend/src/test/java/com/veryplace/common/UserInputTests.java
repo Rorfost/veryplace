@@ -28,4 +28,11 @@ class UserInputTests {
         assertThat(UserInput.removeBrokenCharacters("a\u0000b\ud83dc\udf34d🌴")).isEqualTo("abcd🌴");
         assertThat(UserInput.onOneLine("a\ud83db")).isEqualTo("ab");
     }
+
+    @Test
+    void keepsTheLinesOfALongText() {
+        assertThat(UserInput.onManyLines("  To the bank\r\n\nbefore\u0000 5  ")).isEqualTo("To the bank\r\n\nbefore 5");
+        assertThat(UserInput.onManyLines(" \n ")).isNull();
+        assertThat(UserInput.onManyLines(null)).isNull();
+    }
 }

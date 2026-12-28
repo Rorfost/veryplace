@@ -30,6 +30,13 @@ public final class UserInput {
         return line.isEmpty() ? null : line;
     }
 
+    /** For a description. Returns {@code null} when nothing is left, because an empty description is no description. */
+    public static String onManyLines(String text) {
+        String clean = removeSpacesAround(removeBrokenCharacters(text));
+
+        return clean == null || clean.isEmpty() ? null : clean;
+    }
+
     /**
      * For long text that must stay as it is. Removes only what we cannot save or send: the character with the number 0,
      * and half of an emoji. Nobody can type or see them, but a copied file can have them.

@@ -3278,6 +3278,331 @@
                 "summary": "Confirm the email"
             }
         },
+        "/api/v1/bookmarks": {
+            "get": {
+                "description": "The newest ones come first. Bookmarks in the trash are not in the list.",
+                "operationId": "showMyBookmarks",
+                "parameters": [
+                    {
+                        "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookmarksResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show my bookmarks"
+            },
+            "post": {
+                "description": "Only the address is required. Without a title, we open the website in the background and use its title and description. A user has each website only once: for the same address again, the answer has the bookmark that is there already. A bookmark is private: only its owner can read it.",
+                "operationId": "saveBookmark",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveBookmarkRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SavedBookmarkResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "BOOKMARK_ADDRESS_TOO_LONG",
+                                                        "INVALID_BOOKMARK_ADDRESS",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nBOOKMARK_ADDRESS_TOO_LONG: This address is too long. It can have at most 2,048 characters.\nINVALID_BOOKMARK_ADDRESS: Enter the address of a public website, such as https://example.com.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Save a website as a bookmark"
+            }
+        },
+        "/api/v1/bookmarks/{bookmarkId}": {
+            "delete": {
+                "description": "The bookmark goes to the trash. The owner can restore it for 30 days.",
+                "operationId": "deleteBookmark",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "bookmarkId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/BOOKMARK_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Delete a bookmark"
+            },
+            "get": {
+                "operationId": "showBookmark",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "bookmarkId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookmarkResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/BOOKMARK_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show one of my bookmarks"
+            },
+            "patch": {
+                "description": "A field that the request does not have stays the same. When the title is empty after a change of the address or the title, we ask the website for it.",
+                "operationId": "updateBookmark",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "bookmarkId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateBookmarkRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookmarkResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "BOOKMARK_ADDRESS_TOO_LONG",
+                                                        "INVALID_BOOKMARK_ADDRESS",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nBOOKMARK_ADDRESS_TOO_LONG: This address is too long. It can have at most 2,048 characters.\nINVALID_BOOKMARK_ADDRESS: Enter the address of a public website, such as https://example.com.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/BOOKMARK_NOT_FOUND"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/BOOKMARK_EXISTS"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Change a bookmark"
+            }
+        },
+        "/api/v1/bookmarks/{bookmarkId}/restore": {
+            "post": {
+                "description": "Works for 30 days after the bookmark was deleted. A bookmark that is not in the trash stays the same. It fails when the user saved the same website again in the meantime.",
+                "operationId": "restoreBookmark",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "bookmarkId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookmarkResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/BOOKMARK_NOT_FOUND"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/BOOKMARK_EXISTS"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Restore a deleted bookmark"
+            }
+        },
         "/api/v1/content-reports": {
             "post": {
                 "description": "Needs no login. For a link, a text, a secret or a file that is spam or harmful. We do not save who sent the report, only the email if there is one, and the owner never learns who it was. OTHER needs details. One network can send 20 reports in one hour and 50 in one day. Everything goes away after one year.",
@@ -8182,6 +8507,56 @@
                 },
                 "description": "ADMIN_LOCKED: The admin area is locked. Open it again to continue."
             },
+            "BOOKMARK_EXISTS": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "BOOKMARK_EXISTS"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "BOOKMARK_EXISTS: You already have a bookmark for this website."
+            },
+            "BOOKMARK_NOT_FOUND": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "BOOKMARK_NOT_FOUND"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "BOOKMARK_NOT_FOUND: This bookmark does not exist. Maybe it was deleted."
+            },
             "EMAIL_USED": {
                 "content": {
                     "application/problem+json": {
@@ -9285,6 +9660,67 @@
                     "name",
                     "nextTryAt",
                     "status"
+                ]
+            },
+            "BookmarkResponse": {
+                "type": "object",
+                "properties": {
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "lookingUp": {
+                        "type": "boolean"
+                    },
+                    "title": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "url": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "description",
+                    "id",
+                    "lookingUp",
+                    "title",
+                    "url"
+                ]
+            },
+            "BookmarksResponse": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BookmarkResponse"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "items",
+                    "nextCursor"
                 ]
             },
             "ChangeEmailRequest": {
@@ -11093,6 +11529,9 @@
                             "ADMIN_LOCKED",
                             "BAD_REQUEST",
                             "BLOCK_REASON_NEEDED",
+                            "BOOKMARK_ADDRESS_TOO_LONG",
+                            "BOOKMARK_EXISTS",
+                            "BOOKMARK_NOT_FOUND",
                             "DOWNLOAD_ENDED",
                             "DOWNLOAD_LIMIT_REACHED",
                             "EMAIL_CHANGED_RECENTLY",
@@ -11113,6 +11552,7 @@
                             "GUEST_SHARING_OFF",
                             "HARMFUL_FILE",
                             "INTERNAL_SERVER_ERROR",
+                            "INVALID_BOOKMARK_ADDRESS",
                             "INVALID_EMAIL_CHANGE_LINK",
                             "INVALID_END_DATE",
                             "INVALID_LINK_TARGET",
@@ -11538,6 +11978,41 @@
                 },
                 "required": [
                     "token"
+                ]
+            },
+            "SaveBookmarkRequest": {
+                "type": "object",
+                "properties": {
+                    "description": {
+                        "type": "string",
+                        "maxLength": 1000
+                    },
+                    "title": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "url": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "url"
+                ]
+            },
+            "SavedBookmarkResponse": {
+                "type": "object",
+                "properties": {
+                    "bookmark": {
+                        "$ref": "#/components/schemas/BookmarkResponse"
+                    },
+                    "isNew": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "bookmark",
+                    "isNew"
                 ]
             },
             "SecretResponse": {
@@ -12389,6 +12864,28 @@
                 "required": [
                     "name"
                 ]
+            },
+            "UpdateBookmarkRequest": {
+                "type": "object",
+                "properties": {
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "title": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "url": {
+                        "type": "string",
+                        "maxLength": 2147483647,
+                        "minLength": 1
+                    }
+                }
             },
             "UpdateFeedbackRequest": {
                 "type": "object",
