@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
@@ -30,6 +31,35 @@ public interface TaskRepository extends JpaRepository<TaskEntity, UUID> {
 
     @NativeQuery("SELECT count(*) FROM tasks WHERE account_id = :accountId AND deleted_at IS NOT NULL")
     long countInTheTrashOf(UUID accountId);
+
+    /** Users with a reminder that is due now. Who waits for the longest time comes first. */
+    @NativeQuery("""
+            SELECT account_id FROM tasks
+            WHERE remind_at <= :now AND done_at IS NULL AND deleted_at IS NULL
+            GROUP BY account_id
+            ORDER BY min(remind_at)
+            LIMIT :max
+            """)
+    List<UUID> findUsersToRemind(Instant now, int max);
+
+    @Query("""
+            SELECT t FROM TaskEntity t
+            WHERE t.accountId = :accountId AND t.remindAt <= :now AND t.doneAt IS NULL
+            ORDER BY t.remindAt, t.id
+            """)
+    List<TaskEntity> findAllToRemind(UUID accountId, Instant now, Limit limit);
+
+    /** Leaves a new moment alone, which the user may have chosen while the email went out. */
+    @Modifying
+    @Transactional
+    @NativeQuery("UPDATE tasks SET remind_at = NULL WHERE id = :id AND remind_at = :remindAt")
+    void markReminderAsSent(UUID id, Instant remindAt);
+
+    /** Also for tasks that are done or in the trash. */
+    @Modifying
+    @Transactional
+    @NativeQuery("UPDATE tasks SET remind_at = NULL WHERE remind_at < :time")
+    void dropRemindersBefore(Instant time);
 
     /** Also tasks that are done or in the trash, because the user can bring them back. */
     @NativeQuery("SELECT * FROM tasks WHERE account_id = :accountId AND remind_at IS NOT NULL FOR UPDATE")

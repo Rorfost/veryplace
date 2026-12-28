@@ -112,6 +112,7 @@ class BackgroundJobsTests {
                         "empty-expired-secrets",
                         "handle-failed-events",
                         "save-daily-numbers",
+                        "send-task-reminders",
                         "tell-the-team");
     }
 
@@ -130,9 +131,9 @@ class BackgroundJobsTests {
                 .collect(groupingBy(task -> task.getIntervalDuration().toMinutes(), mapping(task -> task, toList())));
 
         assertThat(byMinutes).containsOnlyKeys(1L, 5L, 60L);
-        assertThat(byMinutes.get(1L)).hasSize(1);
+        assertThat(byMinutes.get(1L)).hasSize(2);
         assertThat(byMinutes.get(5L)).hasSize(2);
-        assertThat(byMinutes.get(60L)).hasSize(realJobs.findAll().size() - 3);
+        assertThat(byMinutes.get(60L)).hasSize(realJobs.findAll().size() - 4);
     }
 
     /** Otherwise only one of them would run. */

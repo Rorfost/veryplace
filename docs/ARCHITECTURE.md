@@ -547,6 +547,8 @@ A task has a title, and maybe a description of up to 5,000 characters as plain t
 - **A priority is `NONE`, `LOW`, `MEDIUM` or `HIGH`.** A new task has `NONE`, because most people do not want to choose one each time.
 - **The due date has no time zone.** `due_on` and `due_time` are what the user chose, so "9:00" stays 9:00 in every country. The time can be empty.
 - **`remind_at` is the exact moment of the reminder.** Java calculates it with the time zone of the user when a task is saved. It is empty when no reminder will come: because there is none, because we sent it, or because its time was over already. So the job needs only this one column.
+- **The job `send-task-reminders` runs every minute.** `TaskReminders` sends everything that is due for one user in one email, and then empties `remind_at`. Tasks that are done or in the trash are left out.
+- **A reminder can come up to 12 hours late**, for example when the email service had a problem. After that, it does not come anymore, and the task only shows as overdue.
 - **Without a time, a reminder counts from 9:00 in the morning.**
 - **A new time zone moves the reminders.** The module `account` sends `TimeZoneChanged`, and `RemindersAfterMove` calculates them again in the same transaction.
 - **"Today" is the day of the user.** `AccountService.findTimeZone` gives the zone. It is UTC until the website sends the one of the browser.

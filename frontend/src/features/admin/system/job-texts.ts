@@ -115,6 +115,11 @@ const jobTexts: Partial<Record<string, JobText>> = {
         title: "Save the numbers of each day",
         description: "Keeps the totals for the charts.",
     },
+    "send-task-reminders": {
+        title: "Send reminders for tasks",
+        description: "Sends the emails that users asked for in their tasks.",
+        thing: "user",
+    },
     "tell-the-team": {
         title: "Tell the team",
         description: "Sends the team an email about new reports and feedback.",
