@@ -16,5 +16,5 @@ import org.springframework.util.unit.DataSize;
 record UsageProperties(
         @DefaultValue("2800MB") DataSize maxFiles,
         DataSize maxFilesPerUser,
-        @DefaultValue("19000MB") DataSize maxTraffic,
+        @DefaultValue("4000MB") DataSize maxTraffic,
         @DefaultValue("950MB") DataSize maxDatabase) {}

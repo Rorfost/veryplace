@@ -155,7 +155,7 @@ veryplace:
     usage:
         # What the plans of our services allow for the whole app. 1 MB is 1024 x 1024 bytes here.
         max-files: ${MAX_FILE_STORAGE:2800MB}
-        max-traffic: ${MAX_FILE_TRAFFIC:19000MB}
+        max-traffic: ${MAX_FILE_TRAFFIC:4000MB}
         max-database: ${MAX_DATABASE_SIZE:950MB}
         # One user has no limit while this is empty.
         max-files-per-user: ${MAX_FILE_STORAGE_PER_USER:}

@@ -1018,9 +1018,9 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
     - **Only our website can use the backend:** Everybody can reach the address at Render. So the website sends a secret with each request, and the backend refuses all others. The website also sends the address of the user, and the backend believes it only together with the secret. Without this, all users could share one rate limit (No. 26). A rule in `vercel.json` adds the secret to the requests of the browser. Our own `proxy.ts` cannot do it, because Vercel allows only 4 MB for a request that goes through it.
     - **Few connections to the database:** The app uses at most 4, and the rate limits 2 of their own. An old and a new version run at the same time during an update, so this is at most 12 of 20. The limits need their own, because some services count a try while they already hold a connection. With one place for all, a few people at the same moment would wait for each other.
     - **A safe connection:** The backend can check with a certificate that it talks to our database.
+    - **Less traffic for files:** Render allows only 5 GB in one month and stops the server when it is used up. Uploads and downloads both count. So the limit for the whole app is now 4,000 MB in 30 days (No. 64).
 - **What we do when we put it online (Planned):**
     - **The server stays awake:** Render stops a free server after 15 minutes without visitors, and then no reminder is sent (No. 83). A free service opens `/actuator/health` every few minutes. One server can run the whole month with the 750 free hours, but not two.
-    - **Less traffic for files:** Render allows only 5 GB in one month and stops the server when it is used up. Uploads and downloads both count. So the real site has `MAX_FILE_TRAFFIC=4000MB`.
     - **Uploads:** Vercel waits at most 2 minutes for an answer. We must test a file with 20 MB on the real site.
     - **Database:** It must be PostgreSQL 18, because we use its `uuidv7()`.
     - **The same region:** Singapore for the backend and the website. The database is as close as the free plan allows. Render cannot change the region later.

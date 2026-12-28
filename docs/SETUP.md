@@ -199,7 +199,7 @@ The free plans of our services have limits for the whole app. The backend counts
 | What | Free plan | Our limit | At our limit |
 |---|---|---|---|
 | Space for files | 3 GB at ImageKit | `MAX_FILE_STORAGE=2800MB` | Nobody can upload a new file. All other files still work |
-| Uploads and downloads in 30 days | 20 GB at ImageKit | `MAX_FILE_TRAFFIC=19000MB` | From 90%, visitors cannot download shared files. Owners still get their own files |
+| Uploads and downloads in 30 days | 5 GB at Render, for everything that the backend sends (20 GB at ImageKit) | `MAX_FILE_TRAFFIC=4000MB` | From 90%, visitors cannot download shared files. Owners still get their own files |
 | Database | 1 GB | `MAX_DATABASE_SIZE=950MB` | We only warn, because the service itself refuses more |
 
 With `TEAM_EMAIL`, the team gets an email at 80% and at 95%, at most one a day for each. The same address gets the emails about new reports and feedback. Without it, the warning is only in the logs of the backend. The backend looks once an hour.
