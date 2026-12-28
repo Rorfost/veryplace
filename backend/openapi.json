@@ -7233,7 +7233,7 @@
         },
         "/api/v1/tasks": {
             "get": {
-                "description": "The newest open task comes first. In the list of done tasks, the one that was done last comes first. Tasks in the trash are not in the list.",
+                "description": "The newest open task comes first, or the most important one with \"sort=PRIORITY\". In the list of done tasks, the one that was done last always comes first. Tasks in the trash are not in the list.",
                 "operationId": "showMyTasks",
                 "parameters": [
                     {
@@ -7251,6 +7251,21 @@
                         }
                     },
                     {
+                        "description": "Only the tasks with this priority.",
+                        "in": "query",
+                        "name": "priority",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "NONE",
+                                "LOW",
+                                "MEDIUM",
+                                "HIGH"
+                            ]
+                        }
+                    },
+                    {
                         "description": "Only the tasks with this tag.",
                         "in": "query",
                         "name": "tagId",
@@ -7258,6 +7273,20 @@
                         "schema": {
                             "type": "string",
                             "format": "uuid"
+                        }
+                    },
+                    {
+                        "description": "The order of open tasks.",
+                        "in": "query",
+                        "name": "sort",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "NEWEST",
+                            "enum": [
+                                "NEWEST",
+                                "PRIORITY"
+                            ]
                         }
                     },
                     {
@@ -9541,6 +9570,15 @@
                     "description": {
                         "type": "string",
                         "maxLength": 5000
+                    },
+                    "priority": {
+                        "type": "string",
+                        "enum": [
+                            "NONE",
+                            "LOW",
+                            "MEDIUM",
+                            "HIGH"
+                        ]
                     },
                     "tagIds": {
                         "type": "array",
@@ -11924,6 +11962,15 @@
                         "type": "string",
                         "format": "uuid"
                     },
+                    "priority": {
+                        "type": "string",
+                        "enum": [
+                            "NONE",
+                            "LOW",
+                            "MEDIUM",
+                            "HIGH"
+                        ]
+                    },
                     "tagIds": {
                         "type": "array",
                         "items": {
@@ -11940,6 +11987,7 @@
                     "description",
                     "doneAt",
                     "id",
+                    "priority",
                     "tagIds",
                     "title"
                 ]
@@ -12361,6 +12409,15 @@
                     },
                     "done": {
                         "type": "boolean"
+                    },
+                    "priority": {
+                        "type": "string",
+                        "enum": [
+                            "NONE",
+                            "LOW",
+                            "MEDIUM",
+                            "HIGH"
+                        ]
                     },
                     "tagIds": {
                         "type": "array",

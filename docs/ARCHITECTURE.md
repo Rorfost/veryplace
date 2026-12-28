@@ -237,7 +237,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `PATCH /api/v1/notes/{noteId}/text` | saves a new title or text, with the version that the user saw |
 | `POST /api/v1/notes/{noteId}/restore` | takes a note out of the trash, for 30 days |
 | `/api/v1/note-folders` and `/api/v1/note-folders/{folderId}` | the folders for notes. `DELETE` deletes only the folder, and its notes stay |
-| `/api/v1/tasks` and `/api/v1/tasks/{taskId}` | the tasks of that user, 50 on each page. `view` and `tagId` choose which ones. `PATCH` changes only the fields that it has, and `DELETE` puts a task into the trash. See [Tasks](#tasks) |
+| `/api/v1/tasks` and `/api/v1/tasks/{taskId}` | the tasks of that user, 50 on each page. `view`, `priority` and `tagId` choose which ones, and `sort` the order. `PATCH` changes only the fields that it has, and `DELETE` puts a task into the trash. See [Tasks](#tasks) |
 | `POST /api/v1/tasks/{taskId}/restore` | takes a task out of the trash, for 30 days |
 | `/api/v1/tags` and `/api/v1/tags/{tagId}` | the tags of that user. `DELETE` takes the tag off everything |
 | `POST /api/v1/feedback` | tells us about a problem or an idea. See [Feedback](#feedback) |
@@ -544,6 +544,7 @@ A task has a title, and maybe a description of up to 5,000 characters as plain t
 
 - **There is one list with views**, and no lists or projects to manage. `TaskView` has the views, and `TaskList` makes the query for them.
 - **A change has only the changed fields.** Two devices can change different fields at the same time, and both changes stay. For the same field, the last one wins. A title is short, so it does not need a version like a note.
+- **A priority is `NONE`, `LOW`, `MEDIUM` or `HIGH`.** A new task has `NONE`, because most people do not want to choose one each time.
 - **`done_at` says when a task was done.** It is empty while the task is open.
 - **Tags work like in notes**, with the table `task_tags`. Lock the tags first, and then the task.
 

@@ -1700,7 +1700,7 @@ export interface paths {
         };
         /**
          * Show my tasks
-         * @description The newest open task comes first. In the list of done tasks, the one that was done last comes first. Tasks in the trash are not in the list.
+         * @description The newest open task comes first, or the most important one with "sort=PRIORITY". In the list of done tasks, the one that was done last always comes first. Tasks in the trash are not in the list.
          */
         get: operations["showMyTasks"];
         put?: never;
@@ -2032,6 +2032,8 @@ export interface components {
         };
         CreateTaskRequest: {
             description?: string;
+            /** @enum {string} */
+            priority?: "NONE" | "LOW" | "MEDIUM" | "HIGH";
             tagIds?: string[];
             title: string;
         };
@@ -2670,6 +2672,8 @@ export interface components {
             doneAt: string | null;
             /** Format: uuid */
             id: string;
+            /** @enum {string} */
+            priority: "NONE" | "LOW" | "MEDIUM" | "HIGH";
             tagIds: string[];
             title: string;
         };
@@ -2776,6 +2780,8 @@ export interface components {
         UpdateTaskRequest: {
             description?: string | null;
             done?: boolean;
+            /** @enum {string} */
+            priority?: "NONE" | "LOW" | "MEDIUM" | "HIGH";
             tagIds?: string[];
             title?: string;
         };
@@ -7809,8 +7815,12 @@ export interface operations {
             query?: {
                 /** @description Which tasks to show. */
                 view?: "OPEN" | "DONE";
+                /** @description Only the tasks with this priority. */
+                priority?: "NONE" | "LOW" | "MEDIUM" | "HIGH";
                 /** @description Only the tasks with this tag. */
                 tagId?: string;
+                /** @description The order of open tasks. */
+                sort?: "NEWEST" | "PRIORITY";
                 /** @description The "nextCursor" of the page before. Leave it out for the first page. */
                 cursor?: string;
             };

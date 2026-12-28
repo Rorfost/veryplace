@@ -85,7 +85,8 @@ class TaskControllerTests {
     void needsOnlyATitle() throws Exception {
         create("{\"title\": \"Pay rent\", \"description\": \"  \"}")
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.description").value(nullValue()));
+                .andExpect(jsonPath("$.description").value(nullValue()))
+                .andExpect(jsonPath("$.priority").value("NONE"));
     }
 
     @ParameterizedTest

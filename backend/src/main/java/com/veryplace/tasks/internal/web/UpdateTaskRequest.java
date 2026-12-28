@@ -1,6 +1,7 @@
 package com.veryplace.tasks.internal.web;
 
 import com.veryplace.common.UserInput;
+import com.veryplace.tasks.internal.persistence.TaskPriority;
 import com.veryplace.tasks.internal.service.TaskChanges;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
@@ -24,6 +25,8 @@ record UpdateTaskRequest(
         @Schema(nullable = true)
         Optional<@Size(max = TaskRules.MAX_DESCRIPTION, message = TaskRules.DESCRIPTION_MESSAGE) String> description,
 
+        TaskPriority priority,
+
         Boolean done,
 
         @Size(max = TaskRules.MAX_TAGS, message = TaskRules.TAGS_MESSAGE)
@@ -36,7 +39,7 @@ record UpdateTaskRequest(
     }
 
     TaskChanges toChanges() {
-        return new TaskChanges(title, description, done, tagIds);
+        return new TaskChanges(title, description, priority, done, tagIds);
     }
 
     /** Leaves out the title and the description, because this could appear in the logs. */

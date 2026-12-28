@@ -5,6 +5,7 @@ import com.veryplace.tasks.internal.persistence.TaskEntity;
 import com.veryplace.tasks.internal.persistence.TaskFilter;
 import com.veryplace.tasks.internal.persistence.TaskList;
 import com.veryplace.tasks.internal.persistence.TaskRepository;
+import com.veryplace.tasks.internal.persistence.TaskSort;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -29,6 +30,7 @@ public class TaskService {
 
         var task = new TaskEntity(accountId, newTask.title());
         task.describe(newTask.description());
+        task.prioritize(newTask.priority());
         task.changeTags(tagIds);
 
         return tasks.save(task);
@@ -36,8 +38,8 @@ public class TaskService {
 
     /** @param cursor the last task of the page before. Empty for the first page */
     @Transactional(readOnly = true)
-    public TaskPage findPage(UUID accountId, TaskFilter filter, UUID cursor) {
-        List<TaskEntity> found = list.find(accountId, filter, cursor, ONE_MORE);
+    public TaskPage findPage(UUID accountId, TaskFilter filter, TaskSort sort, UUID cursor) {
+        List<TaskEntity> found = list.find(accountId, filter, sort, cursor, ONE_MORE);
 
         List<TaskEntity> page = found.stream().limit(TaskList.PAGE_SIZE).toList();
         UUID nextCursor = found.size() == ONE_MORE ? page.getLast().getId() : null;
@@ -64,6 +66,10 @@ public class TaskService {
 
         if (changes.description() != null) {
             task.describe(changes.description().orElse(null));
+        }
+
+        if (changes.priority() != null) {
+            task.prioritize(changes.priority());
         }
 
         if (tagIds != null) {

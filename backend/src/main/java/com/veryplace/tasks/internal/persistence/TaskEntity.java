@@ -4,6 +4,8 @@ import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -47,6 +49,10 @@ public class TaskEntity {
     /** Plain text. Empty when there is nothing more to say. */
     private String description;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TaskPriority priority = TaskPriority.NONE;
+
     /** The tags belong to the module {@code tags}. Read for a whole page of tasks at once. */
     @ElementCollection(fetch = FetchType.EAGER)
     @BatchSize(size = TaskList.PAGE_SIZE)
@@ -75,6 +81,10 @@ public class TaskEntity {
     /** @param newDescription {@code null} removes it */
     public void describe(String newDescription) {
         description = newDescription;
+    }
+
+    public void prioritize(TaskPriority newPriority) {
+        priority = newPriority;
     }
 
     /** @param newTagIds tags of the same user */

@@ -3,6 +3,8 @@ package com.veryplace.tasks.internal.web;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.TooManyRequestsException;
 import com.veryplace.tasks.internal.persistence.TaskFilter;
+import com.veryplace.tasks.internal.persistence.TaskPriority;
+import com.veryplace.tasks.internal.persistence.TaskSort;
 import com.veryplace.tasks.internal.persistence.TaskView;
 import com.veryplace.tasks.internal.service.TaskLimits;
 import com.veryplace.tasks.internal.service.TaskNotFoundException;
@@ -48,17 +50,23 @@ class TaskController {
     @Operation(
             summary = "Show my tasks",
             description =
-                    "The newest open task comes first. In the list of done tasks, the one that was done last comes"
-                            + " first. Tasks in the trash are not in the list.")
+                    "The newest open task comes first, or the most important one with \"sort=PRIORITY\". In the list of done"
+                            + " tasks, the one that was done last always comes first. Tasks in the trash are not in the"
+                            + " list.")
     @GetMapping
     TasksResponse showMyTasks(
             @AuthenticationPrincipal UUID accountId,
             @Parameter(description = "Which tasks to show.") @RequestParam(defaultValue = "OPEN") TaskView view,
+            @Parameter(description = "Only the tasks with this priority.") @RequestParam(required = false)
+                    TaskPriority priority,
             @Parameter(description = "Only the tasks with this tag.") @RequestParam(required = false) UUID tagId,
+            @Parameter(description = "The order of open tasks.") @RequestParam(defaultValue = "NEWEST") TaskSort sort,
             @Parameter(description = "The \"nextCursor\" of the page before. Leave it out for the first page.")
                     @RequestParam(required = false)
                     UUID cursor) {
-        return TasksResponse.from(tasks.findPage(accountId, new TaskFilter(view, tagId), cursor));
+        var filter = new TaskFilter(view, priority, tagId);
+
+        return TasksResponse.from(tasks.findPage(accountId, filter, sort, cursor));
     }
 
     @Operation(summary = "Show one of my tasks")

@@ -1,6 +1,7 @@
 package com.veryplace.tasks.internal.web;
 
 import com.veryplace.ownership.PrivateItem;
+import com.veryplace.tasks.internal.persistence.TaskPriority;
 import com.veryplace.tasks.internal.service.NewTask;
 import com.veryplace.tasks.internal.service.TaskService;
 import java.util.List;
@@ -25,7 +26,7 @@ public class TaskItem implements PrivateItem {
     @Override
     public String create(UUID ownerId) {
         return "/api/v1/tasks/"
-                + tasks.create(ownerId, new NewTask("Pay rent", null, List.of()))
+                + tasks.create(ownerId, new NewTask("Pay rent", null, TaskPriority.NONE, List.of()))
                         .getId();
     }
 

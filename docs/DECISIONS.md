@@ -92,6 +92,7 @@ This file lists our important choices, in short form.
 | 78 | Notes save by themselves, and never overwrite another text | Accepted |
 | 79 | Folders and tags for notes | Accepted |
 | 80 | How the search in notes works | Accepted |
+| 81 | One list of tasks with views | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 76 were made on 2026-12-27.
 
@@ -882,6 +883,16 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Never in the trash**, and never in the notes of another user.
 - **The words are private too.** Our app never logs them, and they are not in the address of the page, because the history of a browser keeps addresses.
 - **Other options:** `LIKE` (also finds the middle of a word, but has no order and slows down with long notes). A search service such as Elasticsearch or Meilisearch (corrects mistakes, but it is one more server with a copy of all private notes).
+
+### 81. One list of tasks with views
+
+- **What:** All tasks of a user are in one list. The user looks at it with views: open, today, upcoming, overdue and done. Tags and four priorities (none, low, medium, high) make a long list shorter.
+- **Why:** Most people have some dozens of tasks. One list needs no work before the first task, and nobody has to remember in which list something is.
+- **The tags are the same as for notes** (No. 79), so everything about "Travel" has one tag.
+- **A new task has no priority.** Most people do not want to choose one each time, and then the few important ones are easy to see.
+- **A done task is not deleted.** It moves to the view "done", and can open again.
+- **The description is plain text** of up to 5,000 characters. For more, there are notes.
+- **Other options:** Several lists or projects (good for teams, but more to manage for one person). A board with columns (nice to look at, but hard to use on a phone).
 
 ## Add a New Decision
 

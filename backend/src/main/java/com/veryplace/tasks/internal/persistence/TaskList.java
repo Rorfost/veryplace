@@ -16,18 +16,17 @@ public class TaskList {
     /** What was done last comes first. */
     private static final String LAST_DONE_FIRST = "-extract(epoch FROM done_at), id";
 
-    private static final String NEWEST_FIRST = "-extract(epoch FROM created_at), id";
-
     private final EntityManager entities;
 
     /** @param cursor the last task of the page before. Empty for the first page */
     @SuppressWarnings("unchecked")
-    public List<TaskEntity> find(UUID accountId, TaskFilter filter, UUID cursor, int max) {
-        String order = filter.view() == TaskView.DONE ? LAST_DONE_FIRST : NEWEST_FIRST;
+    public List<TaskEntity> find(UUID accountId, TaskFilter filter, TaskSort sort, UUID cursor, int max) {
+        String order = filter.view() == TaskView.DONE ? LAST_DONE_FIRST : sort.columns;
 
         String sql = """
                 SELECT * FROM tasks
                 WHERE account_id = :accountId AND deleted_at IS NULL AND %1$s
+                    AND (CAST(:priority AS TEXT) IS NULL OR priority = :priority)
                     AND (CAST(:tagId AS UUID) IS NULL OR EXISTS (
                         SELECT 1 FROM task_tags WHERE task_id = tasks.id AND tag_id = :tagId))
                     AND (CAST(:cursor AS UUID) IS NULL OR (%2$s) > (
@@ -38,9 +37,14 @@ public class TaskList {
 
         return entities.createNativeQuery(sql, TaskEntity.class)
                 .setParameter("accountId", accountId)
+                .setParameter("priority", nameOf(filter.priority()))
                 .setParameter("tagId", filter.tagId())
                 .setParameter("cursor", cursor)
                 .setParameter("max", max)
                 .getResultList();
+    }
+
+    private static String nameOf(TaskPriority priority) {
+        return priority == null ? null : priority.name();
     }
 }
