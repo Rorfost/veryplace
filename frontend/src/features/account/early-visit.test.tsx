@@ -4,6 +4,7 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
+import { holdEarlySubmitScript } from "@/lib/early-submit";
 import { usualAccount } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { LoginScreen } from "./login/login-screen";
@@ -82,6 +83,39 @@ test.each(pages)(
         act(() => root.unmount());
     },
 );
+
+test("a form that is sent early waits until the page is ready", async () => {
+    new Function(holdEarlySubmitScript)();
+
+    const requests = fakeBackend({ status: 204 });
+    const content = (
+        <QueryProvider>
+            <LoginScreen />
+        </QueryProvider>
+    );
+    const container = showWithoutReact(content);
+
+    for (const input of container.querySelectorAll("input")) {
+        input.value =
+            input.name === "email" ? "asha@example.com" : "blue river";
+    }
+
+    const form = container.querySelector("form")!;
+    const early = new Event("submit", { bubbles: true, cancelable: true });
+    form.dispatchEvent(early);
+    // Without this, the browser opens the page again, and the form is empty.
+    expect(early.defaultPrevented).toBe(true);
+
+    const root = await act(async () => hydrateRoot(container, content));
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(requests[0].body).toMatchObject({
+        email: "asha@example.com",
+        password: "blue river",
+    });
+
+    act(() => root.unmount());
+});
 
 test("profile: the name and the username are there from the start", () => {
     showWithoutReact(profile);

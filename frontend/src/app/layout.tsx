@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { QueryProvider } from "@/components/query-provider";
 import { ThemeSync } from "@/components/theme-sync";
 import { fontClasses } from "@/lib/fonts";
+import { holdEarlySubmitScript } from "@/lib/early-submit";
 import { applySavedThemeScript } from "@/lib/theme-script";
 import { websiteAddress } from "@/lib/website-address";
 import "./globals.css";
@@ -49,7 +50,9 @@ async function HtmlPage({ children }: { children: React.ReactNode }) {
                     nonce={nonce}
                     // Browsers hide the code from JavaScript, so React would see a difference.
                     suppressHydrationWarning
-                    dangerouslySetInnerHTML={{ __html: applySavedThemeScript }}
+                    dangerouslySetInnerHTML={{
+                        __html: applySavedThemeScript + holdEarlySubmitScript,
+                    }}
                 />
             </head>
             <body className="flex min-h-full flex-col">

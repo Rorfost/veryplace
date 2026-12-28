@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import {
     type FieldValues,
     FormProvider,
@@ -7,10 +8,11 @@ import {
 } from "react-hook-form";
 import { cn } from "cn";
 import { Alert } from "@/components/ui/alert";
+import { sendEarlySubmit } from "@/lib/early-submit";
 
 type FormProps<Values extends FieldValues> = Omit<
     React.ComponentProps<"form">,
-    "form" | "method" | "noValidate"
+    "form" | "method" | "noValidate" | "ref"
 > & {
     form: UseFormReturn<Values>;
 };
@@ -18,8 +20,9 @@ type FormProps<Values extends FieldValues> = Omit<
 /**
  * Use it for every form, with a Field for each input.
  *
- * It says "post" because of slow connections. When the user sends the form before the page is
- * ready, the browser sends it by itself. The usual "get" would put a password into the address.
+ * On a slow connection, the user can send it before the page is ready. Then it waits, and goes out
+ * as soon as it can. It says "post" in case the browser is faster than this. The usual "get" would
+ * put a password into the address.
  *
  * Fields that several forms share, such as ShareOptions, get the form with "useFormContext".
  */
@@ -28,9 +31,19 @@ function Form<Values extends FieldValues>({
     className,
     ...props
 }: FormProps<Values>) {
+    const ref = useRef<HTMLFormElement>(null);
+
+    useEffect(() => {
+        // First, all parts of the form must know what the user typed.
+        const timer = setTimeout(() => sendEarlySubmit(ref.current));
+
+        return () => clearTimeout(timer);
+    }, []);
+
     return (
         <FormProvider {...form}>
             <form
+                ref={ref}
                 data-slot="form"
                 method="post"
                 // Our own messages take the place of the ones from the browser.
