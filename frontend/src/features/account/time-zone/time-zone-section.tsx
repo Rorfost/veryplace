@@ -17,11 +17,13 @@ import {
     offsetOf,
     placeOf,
 } from "@/lib/time-zones";
+import { useHasStarted } from "@/lib/use-has-started";
 import { useSaveTimeZone } from "../mutations";
 import { useSettings } from "../queries";
 
 /** Where the user is. It decides when a day begins, and when a reminder comes. */
 export function TimeZoneSection() {
+    const hasStarted = useHasStarted();
     const settings = useSettings();
     const save = useSaveTimeZone();
 
@@ -33,7 +35,8 @@ export function TimeZoneSection() {
             title="Time zone"
             help="Your due dates and reminders use it, on all your devices."
         >
-            {settings.data && (
+            {/* The theme needs the settings too, so they may be here before this page. */}
+            {hasStarted && settings.data && (
                 <TimeZonePicker
                     // The user sees the new one at once.
                     timeZone={

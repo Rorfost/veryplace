@@ -1,8 +1,11 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToString } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui/toast";
+import { createQueryClient, SETTINGS_KEY } from "@/lib/query-client";
 import { fakeBackend } from "@/test/fake-backend";
 import { AccountTimeZone } from "./account-time-zone";
 import { TimeZoneSection } from "./time-zone-section";
@@ -121,4 +124,27 @@ test("goes back when a new time zone cannot be saved", async () => {
     expect(
         screen.getByRole("combobox", { name: "Time zone: Kolkata" }),
     ).toBeVisible();
+});
+
+test("the first look is the one of the server, also when the settings are here already", async () => {
+    fakeBackend(settings("Asia/Kolkata"));
+    const queryClient = createQueryClient();
+    const page = (
+        <QueryClientProvider client={queryClient}>
+            <TimeZoneSection />
+        </QueryClientProvider>
+    );
+    const container = document.createElement("div");
+    document.body.append(container);
+    container.innerHTML = renderToString(page);
+
+    // Another part of the app asked for them, and the answer was faster than this page.
+    queryClient.setQueryData(SETTINGS_KEY, settings("Asia/Kolkata").body);
+    const drawAgain = vi.fn();
+    render(page, { container, hydrate: true, onRecoverableError: drawAgain });
+
+    expect(
+        await screen.findByRole("combobox", { name: "Time zone: Kolkata" }),
+    ).toBeVisible();
+    expect(drawAgain).not.toHaveBeenCalled();
 });
