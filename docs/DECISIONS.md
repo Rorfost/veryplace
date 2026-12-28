@@ -101,6 +101,7 @@ This file lists our important choices, in short form.
 | 87 | One search for everything | Accepted |
 | 88 | Download all my data as one ZIP file | Accepted |
 | 89 | Remove an account for good | Accepted |
+| 90 | The pages to leave | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 87 were made on 2026-12-28.
 
@@ -988,6 +989,13 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Blocked links go away too.** Nobody can open them, and without the account there is nothing left to unblock.
 - **No last email:** We told the user the day when the account was deleted. After that day, we have no reason to use the address again.
 - **Other options:** One step for each kind of data (after an error, a half of the account would stay). Keep the empty account and only remove the name and the email (easier, but it is not what we promise). Ask the admin before each one (nobody would do it for years).
+- **Date:** 2026-12-28
+
+### 90. The pages to leave
+
+- **What:** The settings have "Download my data" and "Delete my account". The deletion has its own page. It says what happens, offers the download, and asks for the password only at the end.
+- **Why an own page:** It is a large step, so people need the time and the space to read. A small window over the settings would hide the download behind it.
+- **After the deletion:** All tabs of the browser are logged out, and a page says that the email with the way back is on its way. It has no name and no date, because nobody is logged in anymore.
 - **Date:** 2026-12-28
 
 ## Add a New Decision

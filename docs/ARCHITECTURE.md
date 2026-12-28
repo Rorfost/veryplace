@@ -832,6 +832,14 @@ The code is in `features/trash`. There is one page, `/trash`, for every kind of 
 - **"Delete forever" and "Empty trash" ask first**, because nobody can undo them.
 - **Deleting an item asks nothing.** The message after it has "Undo", also for a file, and later there is the trash.
 
+### Pages to leave
+
+The settings have the download of all data, and the way to `/settings/delete-account` (No. 90 in [DECISIONS.md](DECISIONS.md)).
+
+- **`OwnerProofForm` asks for the proof** before both: the password, or the username when the account has none.
+- **The download is a normal link.** `POST` checks the password first, and then `startDownload` lets the browser save the file. So even a large file needs no memory of the page. `download` on the link keeps our page open when the server answers with an error.
+- **After the deletion**, `useDeleteAccount` does the same as a logout and opens `/account-deleted`. Before it, open texts are saved, so they are there again after a restore.
+
 ### Pages for sharing without an account
 
 The code is in `features/sharing/guests`. The home page and `/share` show the same field, `GuestComposer`. A visitor pastes a link or writes a text, and `recognizeKind` finds out which one it is. The visitor can change it.

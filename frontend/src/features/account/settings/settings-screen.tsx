@@ -1,6 +1,8 @@
 "use client";
 
 import { PageHeading } from "@/components/page-heading";
+import { DataSection } from "./data-section";
+import { DeletionSection } from "./deletion-section";
 import { DeviceSection } from "./device-section";
 import { EmailSection } from "./email-section";
 import { PasswordSection } from "./password-section";
@@ -8,7 +10,7 @@ import { SecurityActivitySection } from "./security-activity-section";
 import { ThemePicker } from "./theme-picker";
 import { TimeZoneSection } from "../time-zone/time-zone-section";
 
-/** What the user prefers, and who can open the account. The name and username are in the profile. */
+/** What the user prefers, who can open the account, and how to leave with everything. The name and username are in the profile. */
 export function SettingsScreen() {
     return (
         <>
@@ -21,6 +23,8 @@ export function SettingsScreen() {
                 <PasswordSection />
                 <DeviceSection />
                 <SecurityActivitySection />
+                <DataSection />
+                <DeletionSection />
             </div>
         </>
     );

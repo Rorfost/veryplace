@@ -2,15 +2,19 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { TASKS_KEY } from "@/features/tasks/queries";
 import { api, type ApiError } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
+import { openFreshPage } from "@/lib/fresh-page";
+import { closePrivateStorage, saveOpenTexts } from "@/lib/private-storage";
 import {
     ACCOUNT_KEY,
     EMAIL_CHANGE_KEY,
     FORGET_AT_ONCE,
+    SECURITY_EVENTS_KEY,
     SESSIONS_KEY,
     SETTINGS_KEY,
     USERNAME_KEY,
 } from "@/lib/query-client";
 import { markThemeAsSaved, type Theme } from "@/lib/theme";
+import type { OwnerProof } from "./owner-proof-form";
 import {
     type EmailChange,
     type Settings,
@@ -28,6 +32,7 @@ import type {
     UsernameValues,
 } from "./schemas";
 import type { Account } from "./session/login-state";
+import { tellOtherTabsAboutLogout } from "./session/logout-signal";
 
 export function useLogin() {
     return useMutation<void, ApiError, LoginValues>({
@@ -85,6 +90,40 @@ export function useRestoreAccount() {
     return useMutation<void, ApiError, string>({
         gcTime: FORGET_AT_ONCE,
         mutationFn: (token) => api.post("/auth/restore-account", { token }),
+    });
+}
+
+/** After it, this device can download all data for 10 minutes. */
+export function useConfirmDataDownload() {
+    const queryClient = useQueryClient();
+
+    return useMutation<unknown, ApiError, OwnerProof>({
+        gcTime: FORGET_AT_ONCE,
+        mutationFn: (proof) => api.post("/accounts/me/export", proof),
+        onSuccess: () => {
+            // The download is a new entry in it.
+            void queryClient.invalidateQueries({
+                queryKey: SECURITY_EVENTS_KEY,
+            });
+        },
+    });
+}
+
+/** Logs the user out everywhere, and opens a page that says how to come back. */
+export function useDeleteAccount() {
+    return useMutation<unknown, ApiError, OwnerProof>({
+        gcTime: FORGET_AT_ONCE,
+        mutationFn: async (proof) => {
+            // After a restore, the last words of a note must be there too.
+            await saveOpenTexts();
+
+            return api.post("/accounts/me/deletion", proof);
+        },
+        onSuccess: () => {
+            closePrivateStorage();
+            tellOtherTabsAboutLogout();
+            openFreshPage("/account-deleted");
+        },
     });
 }
 
