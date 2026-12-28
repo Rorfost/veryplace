@@ -16,6 +16,9 @@ public enum AdminActionKind {
     USER_DELETED,
     USER_RESTORED,
 
+    /** The account is gone, so the history has only its ID. */
+    USER_DELETED_FOR_GOOD,
+
     // Decisions about something that people reported
     ITEM_TURNED_OFF,
     ITEM_TURNED_ON,

@@ -115,7 +115,8 @@ Spring Modulith is a tool that checks the borders between modules. `ModuleBorder
 - Two modules must not depend on each other in a circle.
 - Almost every module uses `account`, so `account` must not use them back. It may use only shared basics, such as errors, sending email and storing files. These must not know about accounts: `email` gets an address and a message, and `storage` gets a key and a file.
 - `admin` may use the public services of every module, but no module may use `admin`. See [The admin area](#the-admin-area).
-- When other modules only need to react to a change, publish an event. For example: an account is removed for good, and each module removes its own data.
+- When other modules only need to react to a change, publish an event. For example: the user deletes a tag, and each module takes it off its own items.
+- **Data of a user needs an end.** When you add a table with data of a user, it needs an `AccountDataRemover`. See [Removing an Account for Good](#removing-an-account-for-good).
 - A deleted account stays for 30 days, and a blocked one stays too, but `AccountService` does not find them. Ask this service for the owner before you show something to other people, such as a shared link. Then the link stops at once, and works again when the account does.
 - Put only IDs in an event, never emails or private content. Events are saved in the `event_publication` table until they are handled. A failed event stays there, and a job tries it again. See [Background jobs](#background-jobs).
 - Send emails from an event too, so the user does not wait for them. If the email needs a secret code, create the code when the event is handled, so it is never saved in the event.
@@ -377,6 +378,7 @@ The admin finds an account and sees how it uses the app, but nothing private (No
 | `UNBLOCK` | everything works like before, but the user must log in again | |
 | `DELETE` | starts the normal deletion, with 30 days to restore the account | a note, and the password of the admin |
 | `RESTORE` | stops the deletion | |
+| `DELETE_FOR_GOOD` | removes a deleted account at once, with everything in it. Nobody can undo it, so the answer is empty | a note, and the password of the admin |
 
 - **`possibleActions` in the answer about a user** says which buttons the page shows. When the account changed since then, the answer is 409 `USER_CHANGED`.
 - **`isUsable()` in `AccountEntity`** is false for a deleted and for a blocked account. In a repository, use `findUsableById`.
@@ -526,6 +528,18 @@ Notes, tasks, files and bookmarks have a trash (No. 59 in [DECISIONS.md](DECISIO
 - **Shared links:** The rows in `shared_items` stay. A visitor gets the content only from the module, and a deleted item gives none. So nobody has to turn a link off and on. "Delete forever" also calls `SharingService.delete`.
 - **Restore:** An item goes back to its folder. When the folder is gone, it goes to the top.
 - **Unique names:** A rule such as "each folder name only once" must count only items that are not in the trash.
+
+### Removing an Account for Good
+
+`AccountRemovalService` has the job `delete-old-accounts` (No. 89 in [DECISIONS.md](DECISIONS.md)). It removes an account that was deleted 30 days ago, and one whose email nobody confirmed for 7 days. The admin can remove a deleted account at once.
+
+- **Each module deletes its own data** through the interface `AccountDataRemover` in `account`. Most of them extend `TableRemover` and only name their tables. So `account` knows no other module.
+- **All of it is one transaction**, together with the account itself. When one module has a problem, nothing is gone, and `DueWork` tries again later. So a username is never free while an old link with it still works.
+- **Inside `account`**, the tables have `ON DELETE CASCADE`. Other modules cannot have it, because no table points to a table of another module.
+- **Files:** A transaction cannot delete something in the storage. So `FileRemover` does the same as "Delete forever", and `delete-old-files` deletes the content a little later. The photo and the pictures in feedback go away with their own jobs.
+- **Blocked files:** `FileRemover` runs before the links are gone, and marks their checksums with `is_forever` in `blocked_files`. So the same content can never come back.
+- **What stays:** reports with their decisions and the history of the admin for one year, banned usernames, checksums of blocked files, the size of new uploads for one day, and the size of the traffic for 30 days. They have only the ID of the account.
+- **`AccountRemovalTests` finds every table with `account_id` by itself.** It fails when a new table has no data in `FullAccount`, or when data stays behind.
 
 ### Search
 
@@ -1029,10 +1043,10 @@ A file in the trash keeps its `shared_item_id`, but nobody finds it, so the visi
 | Job | What it deletes |
 |---|---|
 | `delete-failed-uploads` | an upload that did not arrive within one hour |
-| `delete-old-files` | a file that is in the trash for more than 30 days, or that its owner deleted forever, together with its link |
+| `delete-old-files` | a file that is in the trash for more than 30 days, or that its owner deleted forever, together with its link. Also the files of a removed account |
 
 - The content leaves the storage first, and then the row goes. When the storage does not answer, the row stays, and `DueWork` tries again later.
-- **A blocked link stays.** Its file goes away like every other one, but the table `blocked_files` keeps the checksum. So nobody can share the same content again. When an admin unblocks the link, the checksum does not count anymore.
+- **A blocked link stays.** Its file goes away like every other one, but the table `blocked_files` keeps the checksum. So nobody can share the same content again. When an admin unblocks the link, the checksum does not count anymore. When the account of the owner is gone, it counts forever.
 - To take a file out of the trash, lock its row and refuse a file that is there for more than 30 days. The job locks the row too, so only one of them wins.
 
 The website passes uploads and downloads on to the backend, so Next.js has its own limits for the size and the time of a request. They are in `next.config.ts`.

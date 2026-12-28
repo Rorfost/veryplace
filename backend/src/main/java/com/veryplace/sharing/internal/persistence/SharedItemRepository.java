@@ -94,6 +94,9 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
 
     boolean existsByIdInAndBlockedAtIsNotNull(Collection<UUID> ids);
 
+    @Query("SELECT i.id FROM SharedItemEntity i WHERE i.accountId = :accountId AND i.blockedAt IS NOT NULL")
+    List<UUID> findBlocked(UUID accountId);
+
     /** For everything that only the owner may change. Other changes to this item wait until our transaction ends. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT i FROM SharedItemEntity i WHERE i.id = :id AND i.accountId = :accountId")

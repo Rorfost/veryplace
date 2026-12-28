@@ -8,9 +8,24 @@ import java.util.UUID;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.jpa.repository.Query;
 
 public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
+
+    /**
+     * Deleted long ago, or nobody ever confirmed the email. A new sign-up or a new link in an email starts the time to
+     * confirm again.
+     */
+    String IS_DUE = """
+            a.deleted_at <= :deletedUntil
+            OR (a.deleted_at IS NULL
+                AND a.email_verified_at IS NULL
+                AND a.updated_at < :unconfirmedSince
+                AND NOT EXISTS (
+                    SELECT 1 FROM email_verifications v
+                    WHERE v.account_id = a.id AND v.created_at >= :unconfirmedSince))
+            """;
 
     /** Accepts any letter case. Also finds deleted accounts, because their owner may restore them. */
     @Query("SELECT a FROM AccountEntity a WHERE a.email = lower(trim(:email))")
@@ -85,4 +100,12 @@ public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
             WHERE a.emailVerifiedAt >= :from AND a.emailVerifiedAt < :to AND a.createdAt >= :createdAfter
             """)
     long countConfirmed(Instant from, Instant to, Instant createdAfter);
+
+    /** Accounts that the job removes for good, the oldest first. See {@link #IS_DUE}. */
+    @NativeQuery("SELECT a.id FROM accounts a WHERE " + IS_DUE + " ORDER BY a.id LIMIT :max")
+    List<UUID> findDueForRemoval(Instant deletedUntil, Instant unconfirmedSince, int max);
+
+    /** Empty when the account is not due anymore. Other changes to it wait until our transaction ends. */
+    @NativeQuery("SELECT a.* FROM accounts a WHERE a.id = :id AND (" + IS_DUE + ") FOR UPDATE OF a")
+    Optional<AccountEntity> findAndLockDueForRemoval(UUID id, Instant deletedUntil, Instant unconfirmedSince);
 }

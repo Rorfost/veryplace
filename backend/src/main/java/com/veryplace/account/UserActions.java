@@ -35,4 +35,7 @@ public interface UserActions {
     void delete(UUID accountId);
 
     void restore(UUID accountId);
+
+    /** Removes a deleted account with everything in it, at once. Nobody can undo it. */
+    void deleteForGood(UUID accountId);
 }

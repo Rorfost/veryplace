@@ -47,7 +47,7 @@ This is our first guess. We need to check it with real people.
 - Change name, email, password and theme (light or dark). A new email address must be confirmed first.
 - See what happened with the security of my account in the last 90 days, such as logins and a new password.
 - Download all my data as one ZIP file, in formats that other apps can open.
-- Delete my account. For 30 days, I can restore it with a link that I get by email.
+- Delete my account. For 30 days, I can restore it with a link that I get by email. After that, everything is gone for good.
 
 ### 2. Sharing
 
@@ -159,7 +159,7 @@ Rules:
 - The panel shows only numbers here, never the private content of a user.
 - A list shows all users, with filters (active, not confirmed, blocked, deleted) and a search by username, email or account ID.
 - One page for each user shows the account, the open logins, the security history, numbers, and what people reported.
-- The admin can log out a user, send a link for a new password, block an account, take away a bad username, and delete or restore an account.
+- The admin can log out a user, send a link for a new password, block an account, take away a bad username, delete or restore an account, and remove a deleted one for good.
 - A blocked user gets an email with the reason. All links of this user stop until the admin ends the block.
 - A history shows everything that the admin did, with who, what, when and why. Nobody can change it.
 - Charts show how the app grows: new users, new shared things, opens, traffic and space, for 30 days, 90 days or one year.

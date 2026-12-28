@@ -10,6 +10,10 @@ import { someUser } from "@/test/some-user";
 import type { UserDetails } from "./queries";
 import { UserScreen } from "./user-screen";
 
+const replace = vi.fn();
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
+
 const now = new Date().toISOString();
 
 const someDetails: UserDetails = {
@@ -237,6 +241,51 @@ test("a deletion needs a note", async () => {
     );
 
     expect(dialog().getByText(/^Write a few words/)).toBeVisible();
+});
+
+test("a deleted account can go for good, and the page goes back to the list", async () => {
+    const requests = fakeBackend(
+        ...page({
+            ...someDetails,
+            account: {
+                ...someDetails.account,
+                user: { ...someUser, status: "DELETED" },
+                deletedAt: now,
+                restorableUntil: now,
+            },
+            devices: [],
+            possibleActions: ["RESTORE", "DELETE_FOR_GOOD"],
+        }),
+        { status: 204 },
+        list(),
+    );
+    const user = await openUser();
+
+    await user.click(button("Delete for good now"));
+    expect(dialog().getByText(/^Everything in it is gone/)).toBeVisible();
+    await user.type(dialog().getByLabelText("Current password"), "secret");
+    await user.click(
+        dialog().getByRole("button", { name: "Delete for good now" }),
+    );
+    expect(dialog().getByText(/^Write a few words/)).toBeVisible();
+
+    await user.type(dialog().getByLabelText("Why?"), "Asked by email");
+    await user.click(
+        dialog().getByRole("button", { name: "Delete for good now" }),
+    );
+
+    expect(
+        await screen.findByText("The account is gone for good"),
+    ).toBeVisible();
+    expect(replace).toHaveBeenCalledExactlyOnceWith("/admin/users");
+    expect(requests[4]).toEqual({
+        path: "/admin/users/user-1/actions",
+        body: {
+            action: "DELETE_FOR_GOOD",
+            note: "Asked by email",
+            currentPassword: "secret",
+        },
+    });
 });
 
 test("the dialog forgets the password when it closes", async () => {

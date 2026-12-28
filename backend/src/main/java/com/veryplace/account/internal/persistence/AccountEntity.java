@@ -34,7 +34,7 @@ import org.hibernate.annotations.UuidGenerator;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class AccountEntity {
 
-    private static final Duration TIME_TO_RESTORE = Duration.ofDays(30);
+    public static final Duration TIME_TO_RESTORE = Duration.ofDays(30);
 
     @Id
     @UuidGenerator(style = UuidGenerator.Style.VERSION_7)

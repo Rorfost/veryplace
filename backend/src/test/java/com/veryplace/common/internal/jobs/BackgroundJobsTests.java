@@ -92,6 +92,7 @@ class BackgroundJobsTests {
                         "answer-reports",
                         "check-space",
                         "delete-failed-uploads",
+                        "delete-old-accounts",
                         "delete-old-admin-history",
                         "delete-old-bookmarks",
                         "delete-old-downloads",

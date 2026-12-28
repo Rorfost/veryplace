@@ -39,6 +39,10 @@ const looks = {
     USERNAME_REMOVED: { text: "Took a username away from", icon: AtSignIcon },
     USER_DELETED: { text: "Deleted the account of", icon: Trash2Icon },
     USER_RESTORED: { text: "Restored the account of", icon: RotateCcwIcon },
+    USER_DELETED_FOR_GOOD: {
+        text: "Deleted an account for good",
+        icon: Trash2Icon,
+    },
     ITEM_TURNED_OFF: { text: "Turned off a link of", icon: UnlinkIcon },
     ITEM_TURNED_ON: { text: "Turned on a link of", icon: LinkIcon },
     REPORT_CLOSED: { text: "Closed a report about", icon: FlagIcon },
@@ -105,7 +109,7 @@ export function ActionRow({
 
 /** Who or what the action was about. */
 function Whom({ action: { kind, user, job, reportCaseId } }: ActionProps) {
-    if (kind === "FAILED_EVENTS_TRIED") {
+    if (kind === "FAILED_EVENTS_TRIED" || kind === "USER_DELETED_FOR_GOOD") {
         return null;
     }
 

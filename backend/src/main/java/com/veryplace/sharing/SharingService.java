@@ -102,6 +102,9 @@ public interface SharingService {
     /** Says if VeryPlace blocked one of these items. For content that must not come back in a new item. */
     boolean isAnyBlocked(Collection<UUID> itemIds);
 
+    /** Everything of this user that VeryPlace blocked. Call it before the account is removed for good. */
+    List<UUID> findBlocked(UUID accountId);
+
     /** For a mistake. The rules of the owner still count, so an item that the owner turned off stays closed. */
     void unblock(UUID itemId);
 

@@ -33,7 +33,7 @@ final class PossibleActions {
             case BLOCK -> !isBlocked && account.isEmailConfirmed();
             case UNBLOCK -> isBlocked;
             case DELETE -> !isDeleted;
-            case RESTORE -> isDeleted;
+            case RESTORE, DELETE_FOR_GOOD -> isDeleted;
         };
     }
 }

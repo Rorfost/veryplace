@@ -4,7 +4,11 @@ import type { UserAction } from "./queries";
 
 /** The ones that hurt a user the most. */
 export const needsPassword = (action: UserAction) =>
-    action === "BLOCK" || action === "DELETE";
+    action === "BLOCK" || isDeletion(action);
+
+/** The history must say why, because later nobody can look at the account anymore. */
+export const isDeletion = (action: UserAction) =>
+    action === "DELETE" || action === "DELETE_FOR_GOOD";
 
 const values = z.object({
     /** Null until the admin chooses one. */
@@ -29,7 +33,7 @@ export function userActionSchema(action: UserAction) {
             });
         }
 
-        if (note === "" && (action === "DELETE" || isUnclear)) {
+        if (note === "" && (isDeletion(action) || isUnclear)) {
             context.addIssue({
                 code: "custom",
                 path: ["note"],

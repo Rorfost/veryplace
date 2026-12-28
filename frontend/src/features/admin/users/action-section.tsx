@@ -1,3 +1,4 @@
+import { useRouter } from "next/navigation";
 import { PageSection } from "@/components/page-section";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { ActionButton } from "./action-button";
@@ -10,6 +11,7 @@ const isAboutDevices = (action: UserAction) =>
 
 /** What the admin can do with this account now. */
 export function ActionSection({ details }: { details: UserDetails }) {
+    const router = useRouter();
     const { heading, showDone } = useDoneMessage();
     const isMe = useAccount().id === details.account.user.id;
 
@@ -30,7 +32,13 @@ export function ActionSection({ details }: { details: UserDetails }) {
                             key={action}
                             action={action}
                             details={details}
-                            onDone={showDone}
+                            onDone={(title) => {
+                                showDone(title);
+
+                                if (action === "DELETE_FOR_GOOD") {
+                                    router.replace("/admin/users");
+                                }
+                            }}
                         />
                     ))}
                 </div>

@@ -79,6 +79,14 @@ export function textOf(action: UserAction, { account }: UserDetails) {
                 : "The user can log in again, and everything that this user shared works like before. The user gets an email.",
             done: "The account is back",
         },
+        DELETE_FOR_GOOD: {
+            button: "Delete for good now",
+            title: "Delete this account for good?",
+            description:
+                "Everything in it is gone at once, also its files and links. The user cannot restore it anymore, and neither can you. Then anyone can use the email and the username again.",
+            done: "The account is gone for good",
+            isDestructive: true,
+        },
     };
 
     return texts[action];

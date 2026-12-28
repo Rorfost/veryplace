@@ -7,15 +7,21 @@ import { OVERVIEW_KEY } from "../overview/queries";
 export function useInboxCache(inboxKey: string[], id: string) {
     const queryClient = useQueryClient();
 
+    function refreshLists() {
+        void queryClient.invalidateQueries({
+            queryKey: [...inboxKey, "list"],
+        });
+        void queryClient.invalidateQueries({ queryKey: OVERVIEW_KEY });
+    }
+
     return {
         showSaved: (saved: unknown) => {
             queryClient.setQueryData([...inboxKey, "one", id], saved);
-
-            void queryClient.invalidateQueries({
-                queryKey: [...inboxKey, "list"],
-            });
-            void queryClient.invalidateQueries({ queryKey: OVERVIEW_KEY });
+            refreshLists();
         },
+
+        /** Enough when the thing of this page is gone. */
+        refreshLists,
 
         /** The page was too old for the change, so it must show how things are now. */
         checkAfter: ({ status, message }: ApiError) => {

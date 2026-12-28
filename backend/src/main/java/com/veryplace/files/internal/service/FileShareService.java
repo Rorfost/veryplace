@@ -44,7 +44,8 @@ public class FileShareService {
         }
 
         // Otherwise the owner could upload a blocked file again, or share it from another account.
-        if (sharing.isAnyBlocked(files.findLinksWithContent(file.getSha256()))) {
+        if (files.isBlockedForever(file.getSha256())
+                || sharing.isAnyBlocked(files.findLinksWithContent(file.getSha256()))) {
             throw new FileBlockedException();
         }
 

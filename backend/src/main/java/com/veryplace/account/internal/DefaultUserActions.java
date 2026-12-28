@@ -6,6 +6,7 @@ import com.veryplace.account.internal.block.AccountBlockService;
 import com.veryplace.account.internal.deletion.AccountDeletionService;
 import com.veryplace.account.internal.deletion.AccountRestoreService;
 import com.veryplace.account.internal.passwordreset.PasswordResetService;
+import com.veryplace.account.internal.removal.AccountRemovalService;
 import com.veryplace.account.internal.sessions.SessionService;
 import com.veryplace.account.internal.username.UsernameService;
 import java.util.UUID;
@@ -23,6 +24,7 @@ class DefaultUserActions implements UserActions {
     private final UsernameService usernames;
     private final AccountDeletionService deletions;
     private final AccountRestoreService restores;
+    private final AccountRemovalService removals;
 
     @Override
     public void logOutDevice(UUID accountId, UUID sessionId) {
@@ -62,5 +64,10 @@ class DefaultUserActions implements UserActions {
     @Override
     public void restore(UUID accountId) {
         restores.restoreByUs(accountId);
+    }
+
+    @Override
+    public void deleteForGood(UUID accountId) {
+        removals.removeByUs(accountId);
     }
 }

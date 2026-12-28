@@ -2466,7 +2466,10 @@
                                 }
                             }
                         },
-                        "description": "Created"
+                        "description": "The user after the change"
+                    },
+                    "204": {
+                        "description": "The user is deleted for good, so there is nothing left to show"
                     },
                     "400": {
                         "content": {
@@ -10231,6 +10234,7 @@
                             "USERNAME_REMOVED",
                             "USER_DELETED",
                             "USER_RESTORED",
+                            "USER_DELETED_FOR_GOOD",
                             "ITEM_TURNED_OFF",
                             "ITEM_TURNED_ON",
                             "REPORT_CLOSED",
@@ -10949,7 +10953,8 @@
                             "BLOCK",
                             "UNBLOCK",
                             "DELETE",
-                            "RESTORE"
+                            "RESTORE",
+                            "DELETE_FOR_GOOD"
                         ]
                     },
                     "currentPassword": {
@@ -14517,7 +14522,8 @@
                                 "BLOCK",
                                 "UNBLOCK",
                                 "DELETE",
-                                "RESTORE"
+                                "RESTORE",
+                                "DELETE_FOR_GOOD"
                             ]
                         }
                     },

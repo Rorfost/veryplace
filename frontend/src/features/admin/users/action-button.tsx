@@ -32,6 +32,7 @@ import { textOf } from "./action-texts";
 import { useChangeUser } from "./mutations";
 import type { UserAction, UserDetails } from "./queries";
 import {
+    isDeletion,
     needsPassword,
     userActionSchema,
     type UserActionValues,
@@ -213,7 +214,7 @@ function ActionForm({
 
             <Field invalid={errors.note !== undefined}>
                 <FieldLabel>
-                    {action === "DELETE" ? "Why?" : "Note (optional)"}
+                    {isDeletion(action) ? "Why?" : "Note (optional)"}
                 </FieldLabel>
                 <Textarea
                     rows={2}

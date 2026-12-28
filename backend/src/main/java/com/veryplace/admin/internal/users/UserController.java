@@ -13,6 +13,8 @@ import com.veryplace.feedback.ReportCasePage;
 import com.veryplace.feedback.ReportCases;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
@@ -20,6 +22,7 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,7 +30,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -92,9 +94,13 @@ class UserController {
         WrongCurrentPasswordException.class,
         TooManyRequestsException.class
     })
+    @ApiResponse(responseCode = "201", description = "The user after the change")
+    @ApiResponse(
+            responseCode = "204",
+            description = "The user is deleted for good, so there is nothing left to show",
+            content = @Content)
     @PostMapping("/users/{userId}/actions")
-    @ResponseStatus(HttpStatus.CREATED)
-    UserDetailsResponse changeUser(
+    ResponseEntity<UserDetailsResponse> changeUser(
             @AuthenticationPrincipal UUID adminId,
             @PathVariable UUID userId,
             @Valid @RequestBody CreateUserActionRequest request,
@@ -102,7 +108,11 @@ class UserController {
 
         actions.act(adminId, userId, request);
 
-        return users.find(adminId, userId, http);
+        if (request.action() == UserAction.DELETE_FOR_GOOD) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(users.find(adminId, userId, http));
     }
 
     @Operation(

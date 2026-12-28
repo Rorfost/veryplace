@@ -13,11 +13,12 @@ enum UserAction {
     BLOCK(AdminActionKind.USER_BLOCKED, true),
     UNBLOCK(AdminActionKind.USER_UNBLOCKED, false),
     DELETE(AdminActionKind.USER_DELETED, true),
-    RESTORE(AdminActionKind.USER_RESTORED, false);
+    RESTORE(AdminActionKind.USER_RESTORED, false),
+    DELETE_FOR_GOOD(AdminActionKind.USER_DELETED_FOR_GOOD, true);
 
     private final AdminActionKind nameInTheHistory;
 
-    /** These two hurt the user most, so nobody may do them on an open laptop. */
+    /** These hurt the user most, so nobody may do them on an open laptop. */
     private final boolean needsPassword;
 
     AdminActionKind nameInTheHistory() {

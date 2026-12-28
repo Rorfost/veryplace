@@ -2153,7 +2153,7 @@ export interface components {
             id: string;
             job: string | null;
             /** @enum {string} */
-            kind: "USER_OPENED" | "DEVICE_LOGGED_OUT" | "ALL_DEVICES_LOGGED_OUT" | "PASSWORD_RESET_SENT" | "USER_BLOCKED" | "USER_UNBLOCKED" | "USERNAME_REMOVED" | "USER_DELETED" | "USER_RESTORED" | "ITEM_TURNED_OFF" | "ITEM_TURNED_ON" | "REPORT_CLOSED" | "JOB_STARTED" | "FAILED_EVENTS_TRIED";
+            kind: "USER_OPENED" | "DEVICE_LOGGED_OUT" | "ALL_DEVICES_LOGGED_OUT" | "PASSWORD_RESET_SENT" | "USER_BLOCKED" | "USER_UNBLOCKED" | "USERNAME_REMOVED" | "USER_DELETED" | "USER_RESTORED" | "USER_DELETED_FOR_GOOD" | "ITEM_TURNED_OFF" | "ITEM_TURNED_ON" | "REPORT_CLOSED" | "JOB_STARTED" | "FAILED_EVENTS_TRIED";
             note: string | null;
             /** @enum {string|null} */
             reason: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER" | null;
@@ -2345,7 +2345,7 @@ export interface components {
         };
         CreateUserActionRequest: {
             /** @enum {string} */
-            action: "LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE";
+            action: "LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE" | "DELETE_FOR_GOOD";
             /** @description The password of the admin. Only for BLOCK and DELETE. */
             currentPassword?: string;
             /**
@@ -3259,7 +3259,7 @@ export interface components {
             devices: components["schemas"]["UserDeviceResponse"][];
             files: components["schemas"]["UserFileNumbers"];
             notes: components["schemas"]["UserNoteNumbers"];
-            possibleActions: ("LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE")[];
+            possibleActions: ("LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE" | "DELETE_FOR_GOOD")[];
             sharing: components["schemas"]["UserSharingNumbers"];
             tasks: components["schemas"]["UserTaskNumbers"];
         };
@@ -5379,7 +5379,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Created */
+            /** @description The user after the change */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -5387,6 +5387,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UserDetailsResponse"];
                 };
+            };
+            /** @description The user is deleted for good, so there is nothing left to show */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /**
              * @description ACTION_INCOMPLETE: Something is missing. Say why, and fill in every field.

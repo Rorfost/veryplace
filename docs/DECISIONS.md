@@ -100,6 +100,7 @@ This file lists our important choices, in short form.
 | 86 | What the trash shows, and "Delete forever" | Accepted |
 | 87 | One search for everything | Accepted |
 | 88 | Download all my data as one ZIP file | Accepted |
+| 89 | Remove an account for good | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 87 were made on 2026-12-28.
 
@@ -744,7 +745,9 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 | The content of a secret | when somebody opens it, or after its end date |
 | The label of a secret, and when it was opened | 30 days after that |
 | A link or a text of a guest | 30 days after its end |
-| A link or a text of a user | never. Only the owner deletes it |
+| A link or a text of a user | never. Only the owner deletes it, or it goes away with the account |
+| A deleted account with everything in it | after 30 days (No. 89) |
+| A sign-up that nobody confirmed | after 7 days (No. 89) |
 
 - **Why links and texts of a user stay:** The owner chose the end date and may want to open the item again. Without its row, the name would be free, and an old link could suddenly show something else (No. 45).
 - **Why the label of a secret goes away:** After 30 days, nobody asks anymore if the secret was opened. A label such as "Password of the bank" is private, so we do not keep it without a reason.
@@ -794,7 +797,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **One picture:** The user can add a screenshot. We draw it again, like a profile photo (No. 69), so hidden data in the file is gone. Only the admin can open it.
 - **The picture goes away after 90 days:** It can show more than the user wanted, and it needs much more space than a text.
 - **The text comes first:** The browser sends the picture after the message. When the picture fails, we still have the message, and the user sees that the picture is missing.
-- **We keep a message for one year:** By then, we have solved the problem, or it is not important anymore. If the user deletes the account for good, the messages go away too (**Planned**, with the job that removes accounts).
+- **We keep a message for one year:** By then, we have solved the problem, or it is not important anymore. If the user deletes the account for good, the messages go away too (No. 89).
 - **Limits:** One user can send 5 messages in one hour and 20 in one day, and 10 pictures in one hour. Pictures count for the space of the whole app, but a full storage does not stop them, because each one usually has less than 1 MB.
 - **Other options:** Feedback without a login (more spam, and we could not answer). An outside tool (see No. 8). Taking a picture of the page automatically (it could show something private that the user does not notice).
 
@@ -973,6 +976,18 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **The proof:** The user types the current password first, or the username when there is no password, like before a deletion (No. 43). So nobody can take everything from an open laptop. It counts for 10 minutes, only on this device, and the security history shows it.
 - **Limits:** 5 times in one day. The files count for the traffic of the user (No. 64). When it is used up, the rest of the files is missing, and a text in the ZIP names them.
 - **Other options:** Make the ZIP in the background and send an email with a link (we would keep a copy of everything, and the link would open it for everybody who has it). One JSON file for everything (a user cannot read it). An own download for each kind (many clicks, and people forget one).
+- **Date:** 2026-12-28
+
+### 89. Remove an account for good
+
+- **What:** 30 days after a user deleted the account, a job removes it with everything in it. Nobody can bring it back. The job runs once an hour.
+- **Everything at once:** All data and the username go in one step. So nobody can take the username while an old link with it still works. The files leave our storage a little later, and nobody can open them in this time.
+- **A sign-up that nobody confirmed goes after 7 days.** Somebody may have typed a wrong email, and then its real owner could not sign up in a normal way. A new sign-up or a new link starts the 7 days again.
+- **The admin can do it at once** with "Delete for good now", for example when somebody asks us by email. Only for an account that is deleted already, so it always needs two steps. The admin types the own password and says why.
+- **What stays, and why:** Reports and our decisions about them, and the history of the admin, for one year (No. 74 and No. 76). Banned usernames, and the checksums of blocked files, so harmful content cannot come back. How much a user uploaded and downloaded, for one day and 30 days. All of this has only the ID of the account, and no name or email.
+- **Blocked links go away too.** Nobody can open them, and without the account there is nothing left to unblock.
+- **No last email:** We told the user the day when the account was deleted. After that day, we have no reason to use the address again.
+- **Other options:** One step for each kind of data (after an error, a half of the account would stay). Keep the empty account and only remove the name and the email (easier, but it is not what we promise). Ask the admin before each one (nobody would do it for years).
 - **Date:** 2026-12-28
 
 ## Add a New Decision

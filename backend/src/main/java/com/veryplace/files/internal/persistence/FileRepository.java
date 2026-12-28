@@ -136,6 +136,10 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
             """)
     List<UUID> findLinksWithContent(byte[] sha256);
 
+    /** Says if we blocked this content, and its link is gone together with the account of the owner. */
+    @NativeQuery("SELECT EXISTS (SELECT 1 FROM blocked_files WHERE sha256 = :sha256 AND is_forever)")
+    boolean isBlockedForever(byte[] sha256);
+
     /** From now on, the owner sees the file. */
     @Modifying
     @Transactional
@@ -196,4 +200,30 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     @Modifying
     @NativeQuery("INSERT INTO blocked_files (shared_item_id, sha256) VALUES (:sharedItemId, :sha256)")
     void rememberBlocked(UUID sharedItemId, byte[] sha256);
+
+    /** For files that are not remembered yet. Then nobody can share the same content again, also without the link. */
+    @Modifying
+    @NativeQuery("""
+            INSERT INTO blocked_files (shared_item_id, sha256, is_forever)
+            SELECT shared_item_id, sha256, TRUE FROM files WHERE shared_item_id IN :sharedItemIds
+            ON CONFLICT (shared_item_id) DO NOTHING
+            """)
+    void rememberBlockedForever(Collection<UUID> sharedItemIds);
+
+    /** For files that were gone before their link. */
+    @Modifying
+    @NativeQuery("UPDATE blocked_files SET is_forever = TRUE WHERE shared_item_id IN :sharedItemIds")
+    void blockForever(Collection<UUID> sharedItemIds);
+
+    /**
+     * The same as "Delete forever" for all files of a user, also for an upload that is still on its way. The next job
+     * deletes them.
+     */
+    @Modifying
+    @NativeQuery("""
+            UPDATE files
+            SET deleted_at = to_timestamp(0), uploaded_at = COALESCE(uploaded_at, created_at), shared_item_id = NULL
+            WHERE account_id = :accountId
+            """)
+    void deleteAllForever(UUID accountId);
 }

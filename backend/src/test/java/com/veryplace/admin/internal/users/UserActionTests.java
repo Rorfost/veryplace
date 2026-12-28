@@ -188,7 +188,7 @@ class UserActionTests {
     @ParameterizedTest
     @EnumSource(
             value = UserAction.class,
-            names = {"BLOCK", "DELETE"})
+            names = {"BLOCK", "DELETE", "DELETE_FOR_GOOD"})
     void theWorstActionsNeedThePasswordOfTheAdmin(UserAction action) throws Exception {
         Map<String, String> fields = new HashMap<>(Map.of("reason", "SPAM", "note", "Spam"));
         act(action.name(), fields)
@@ -389,6 +389,27 @@ class UserActionTests {
     }
 
     @Test
+    void deletesADeletedAccountForGood() throws Exception {
+        String link = createLink(asha);
+        Map<String, String> reason = Map.of("note", "Asked for it by email", "currentPassword", PASSWORD);
+
+        act("DELETE_FOR_GOOD", reason)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("USER_CHANGED"));
+
+        act("DELETE", reason).andExpect(status().isCreated());
+        act("DELETE_FOR_GOOD", reason).andExpect(status().isNoContent());
+
+        show().andExpect(status().isNotFound());
+        visit(link).andExpect(status().isNotFound());
+        assertThat(savedActions())
+                .extracting(action -> action.get("kind"))
+                .containsExactly("USER_DELETED", "USER_DELETED_FOR_GOOD");
+
+        act("DELETE_FOR_GOOD", reason).andExpect(status().isNotFound());
+    }
+
+    @Test
     void theAdminBringsADeletedUserBack() throws Exception {
         delete();
         String token = newestEmail(1).button().address().split("#token=")[1];
@@ -448,10 +469,10 @@ class UserActionTests {
         show().andExpect(jsonPath("$.possibleActions", contains("UNBLOCK", "DELETE")));
 
         delete();
-        show().andExpect(jsonPath("$.possibleActions", contains("UNBLOCK", "RESTORE")));
+        show().andExpect(jsonPath("$.possibleActions", contains("UNBLOCK", "RESTORE", "DELETE_FOR_GOOD")));
 
         act("UNBLOCK", Map.of());
-        show().andExpect(jsonPath("$.possibleActions", contains("BLOCK", "RESTORE")));
+        show().andExpect(jsonPath("$.possibleActions", contains("BLOCK", "RESTORE", "DELETE_FOR_GOOD")));
 
         change("deleted_at = now() - interval '31 days'");
         show().andExpect(jsonPath("$.possibleActions", empty()));
@@ -489,6 +510,7 @@ class UserActionTests {
                 Map.of("action", "BLOCK", "reason", "OTHER", "currentPassword", PASSWORD),
                 Map.of("action", "BLOCK", "reason", "OTHER", "note", "  ", "currentPassword", PASSWORD),
                 Map.of("action", "DELETE", "currentPassword", PASSWORD),
+                Map.of("action", "DELETE_FOR_GOOD", "currentPassword", PASSWORD),
                 Map.of("action", "REMOVE_USERNAME"),
                 Map.of("action", "LOG_OUT_DEVICE"));
 

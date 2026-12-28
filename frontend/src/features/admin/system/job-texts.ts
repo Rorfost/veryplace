@@ -24,6 +24,12 @@ const jobTexts: Partial<Record<string, JobText>> = {
         description: "Removes files whose upload did not finish.",
         thing: "file",
     },
+    "delete-old-accounts": {
+        title: "Delete old accounts",
+        description:
+            "Removes accounts with everything in them, 30 days after they were deleted. Also sign-ups that nobody confirmed for 7 days.",
+        thing: "account",
+    },
     "delete-old-admin-history": {
         title: "Delete the old history",
         description: "Removes what the admin did more than one year ago.",

@@ -51,7 +51,7 @@ class UserActionService {
             case REMOVE_USERNAME -> request.username() != null;
             case BLOCK ->
                 request.reason() != null && (request.reason() != AccountBlockReason.OTHER || request.note() != null);
-            case DELETE -> request.note() != null;
+            case DELETE, DELETE_FOR_GOOD -> request.note() != null;
             case LOG_OUT_EVERYWHERE, SEND_PASSWORD_RESET, UNBLOCK, RESTORE -> true;
         };
 
@@ -72,6 +72,7 @@ class UserActionService {
             case UNBLOCK -> users.unblock(accountId);
             case DELETE -> users.delete(accountId);
             case RESTORE -> users.restore(accountId);
+            case DELETE_FOR_GOOD -> users.deleteForGood(accountId);
         }
     }
 }
