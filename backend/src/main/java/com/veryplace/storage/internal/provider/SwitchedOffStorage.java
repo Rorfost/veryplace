@@ -15,6 +15,11 @@ class SwitchedOffStorage implements FileStorage {
     }
 
     @Override
+    public void checkConnection() {
+        throw switchedOff();
+    }
+
+    @Override
     public void save(FileKey key, Resource content) {
         throw switchedOff();
     }

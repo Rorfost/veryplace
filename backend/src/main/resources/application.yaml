@@ -131,6 +131,10 @@ veryplace:
         # When it is set, the backend answers only our own website, which sends it with every request.
         secret: ${FRONTEND_SECRET:}
 
+    health:
+        # The commit that runs. The host sets this itself.
+        version: ${RENDER_GIT_COMMIT:}
+
     google-login:
         # "Log in with Google" is off while both are empty.
         client-id: ${GOOGLE_CLIENT_ID:}

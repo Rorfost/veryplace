@@ -103,6 +103,25 @@ class ImageKitStorageTests {
         assertFails("ImageKit did not get the whole file", () -> save("hello"));
     }
 
+    // Check the connection
+
+    @Test
+    void checksTheConnectionWithOneQuestion() {
+        storage.checkConnection();
+
+        assertThat(imageKit.requests()).containsExactly("GET /v1/files");
+    }
+
+    /** Somebody waits for the answer, so there is no second try. */
+    @ParameterizedTest
+    @ValueSource(ints = {401, 403, 429, 500})
+    void aCheckFailsAtOnce(int status) {
+        imageKit.failNext(1, status);
+
+        assertFails("ImageKit refused to answer a check, status " + status, storage::checkConnection);
+        assertThat(imageKit.requests()).hasSize(1);
+    }
+
     // Delete
 
     @Test

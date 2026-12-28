@@ -109,8 +109,9 @@ This file lists our important choices, in short form.
 | 95 | Who tells us when something is wrong | Accepted |
 | 96 | Our own backup every night | Accepted |
 | 97 | Fast pages that work for everybody | Accepted |
+| 98 | Two addresses that show where a problem is | Accepted |
 
-Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 97 were made on 2026-12-28.
+Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 98 were made on 2026-12-28.
 
 ## Accepted
 
@@ -1102,6 +1103,15 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Date:** 2026-12-28
 
 ## Add a New Decision
+
+### 98. Two addresses that show where a problem is
+
+- **What:** `/api/v1/health` shows how our server is doing. `/api/v1/health/services` really asks the database and the file storage, and shows which one is down.
+- **Why:** `/api/v1/status` (No. 95) says only that there is a problem. With these two, the team finds the place in seconds.
+- **Open for everybody:** The login needs the database. With a login, the address would not work when we need it most. So the answers never have a secret, an address or an error text.
+- **Not too many questions:** The answer of the services is kept for 30 seconds. So nobody can use the address to make the database or ImageKit slow.
+- **Other options:** Only in the admin area (away together with the database). The health page of Spring with all details (it shows more than strangers should see).
+- **Date:** 2026-12-28
 
 Copy this and use the next number. Also add a line to the summary table. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 

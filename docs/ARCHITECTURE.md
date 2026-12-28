@@ -50,10 +50,11 @@ backend/src/main/java/com/veryplace/
 ├── email/           sends emails for every module
 ├── storage/         keeps the content of files for every module
 ├── admin/           the admin area
+├── health/          shows if the server, the database and the storage work
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `admin` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user and their folders. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user and their folders. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `admin`, `health` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user and their folders. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user and their folders. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. `health` has the two addresses that show where a problem is. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -207,7 +208,7 @@ Every address starts with `/api/v1`. There are two kinds. The rules for new addr
 
 The exact fields, answers and errors are in the API contract, `backend/openapi.json`. Only `/auth/google/callback` is missing there, because only Google uses it.
 
-`GET /api/v1/csrf-token` also works today. It gives the browser its CSRF token. `GET /api/v1/status` tells a watching service if everything works. See [Background Jobs](#background-jobs).
+`GET /api/v1/csrf-token` also works today. It gives the browser its CSRF token. `GET /api/v1/status` tells a watching service if everything works. See [Background Jobs](#background-jobs). `GET /api/v1/health` and `GET /api/v1/health/services` show where a problem is. See [Health](#health).
 
 **Everything else is a thing.** These work today:
 
@@ -526,6 +527,20 @@ To add a job, write the method with its annotation, and give it a title and a sh
 **Failed events:** `DefaultFailedEvents` handles them again every 5 minutes, with the same waits. The first new try comes after 2 minutes at the earliest, because we never create two links for one account in the same minute. An earlier try would send nothing. So an email that could not go out is sent when the email service works again. After one day it is too late for the email. Then the event is deleted, and the log has an error. The table `given_up_events` remembers its kind and the time for 30 days, but never an address. An event that is still not handled after 10 minutes has failed too, for example because the server stopped.
 
 **When the server sleeps, no job runs.** Some free hosts stop a server that has no visitors. The jobs go on when it wakes up, so nothing is lost, but a reminder would come too late. So the server of the real site must stay awake (No. 91 in [DECISIONS.md](DECISIONS.md)).
+
+### Health
+
+Two addresses show where a problem is. Everybody can open them, because the login needs the database, and it can be the database that is away.
+
+| Address | What it shows |
+|---|---|
+| `GET /api/v1/health` | the server only: since when it runs, the commit that runs, the memory and the processor. It asks no other service |
+| `GET /api/v1/health/services` | the database and the file storage. It asks both a small question, and shows `UP`, `DOWN` or `OFF` and how long the answer took. It answers 503 when one is `DOWN` |
+
+- They never read the login cookie (`SessionCookie`). Without this, a logged-in browser would wait 30 seconds for the database first.
+- A service that needs more than 5 seconds counts as `DOWN`.
+- The answer of the services is kept for 30 seconds. So many visitors never become many questions.
+- The answers never have a secret, an address or an error text. The reason for a `DOWN` is in the log.
 
 ### Trash
 

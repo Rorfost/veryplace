@@ -1376,6 +1376,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * See how the server is doing
+         * @description Asks no other service, so it also answers while the database is away.
+         */
+        get: operations["findServerHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/health/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * See if the database and the file storage work
+         * @description Asks both a small question. The answer can be up to 30 seconds old.
+         */
+        get: operations["findServicesHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/links": {
         parameters: {
             query?: never;
@@ -2996,6 +3036,46 @@ export interface components {
             items: components["schemas"]["SecurityEventResponse"][];
             /** Format: uuid */
             nextCursor: string | null;
+        };
+        ServerHealthResponse: {
+            /**
+             * Format: int32
+             * @description What the app uses of the processor now. Empty while this is not known
+             */
+            cpuPercent: number | null;
+            /** Format: int64 */
+            maxMemoryBytes: number;
+            /** Format: int64 */
+            runningSeconds: number;
+            /** Format: date-time */
+            startedAt: string;
+            /** @enum {string} */
+            status: "UP" | "DOWN" | "OFF";
+            /**
+             * Format: int64
+             * @description The part of the memory of Java that is in use
+             */
+            usedMemoryBytes: number;
+            /** @description The start of the commit that runs. Empty when the host does not tell it */
+            version: string | null;
+        };
+        ServiceHealth: {
+            /**
+             * Format: int64
+             * @description How long the answer took. Empty when the service is off
+             */
+            milliseconds: number | null;
+            /** @enum {string} */
+            name: "DATABASE" | "FILE_STORAGE";
+            /** @enum {string} */
+            status: "UP" | "DOWN" | "OFF";
+        };
+        ServicesHealthResponse: {
+            /** Format: date-time */
+            checkedAt: string;
+            services: components["schemas"]["ServiceHealth"][];
+            /** @enum {string} */
+            status: "UP" | "DOWN" | "OFF";
         };
         SessionResponse: {
             /** @example Chrome */
@@ -7398,6 +7478,57 @@ export interface operations {
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["GUEST_LIMIT"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    findServerHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServerHealthResponse"];
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    findServicesHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Everything that is connected works */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServicesHealthResponse"];
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+            /** @description At least one of them is down */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServicesHealthResponse"];
+                };
+            };
         };
     };
     showMyLinks: {

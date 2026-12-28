@@ -102,6 +102,17 @@ class ImageKitStorage implements FileStorage {
         return true;
     }
 
+    /** Somebody waits for the answer, so there is no second try. */
+    @Override
+    public void checkConnection() {
+        hideErrors(
+                "answer a check",
+                () -> api.get()
+                        .uri(settings.apiAddress() + "/files?limit=1")
+                        .retrieve()
+                        .toBodilessEntity());
+    }
+
     @Override
     public void save(FileKey key, Resource content) {
         UploadedFile uploaded = ask("save a file", () -> upload(key, content));
@@ -247,10 +258,15 @@ class ImageKitStorage implements FileStorage {
         }
     }
 
-    /** Tries again after a short problem. Turns every error into one that is safe to log. */
+    /** Tries again after a short problem. */
     private <T> T ask(String action, Supplier<T> question) {
+        return hideErrors(action, () -> retries.invoke(question));
+    }
+
+    /** Turns every error into one that is safe to log. */
+    private static <T> T hideErrors(String action, Supplier<T> question) {
         try {
-            return retries.invoke(question);
+            return question.get();
         } catch (RestClientResponseException exception) {
             throw new StorageException("ImageKit refused to %s, status %d"
                     .formatted(action, exception.getStatusCode().value()));

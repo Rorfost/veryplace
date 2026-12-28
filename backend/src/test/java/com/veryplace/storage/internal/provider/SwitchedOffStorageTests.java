@@ -26,6 +26,7 @@ class SwitchedOffStorageTests {
         assertRefused(() -> storage.save(key, new ByteArrayResource(new byte[] {1, 2, 3})));
         assertRefused(() -> storage.open(key));
         assertRefused(() -> storage.delete(key));
+        assertRefused(storage::checkConnection);
     }
 
     private static void assertRefused(ThrowingCallable action) {

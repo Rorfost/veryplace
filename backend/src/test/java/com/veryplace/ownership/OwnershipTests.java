@@ -74,6 +74,9 @@ class OwnershipTests {
             "GET /api/v1/csrf-token",
             // A service watches if the app works.
             "GET /api/v1/status",
+            // They must work when nobody can log in, because the database is away.
+            "GET /api/v1/health",
+            "GET /api/v1/health/services",
             "POST /api/v1/auth/signup",
             "POST /api/v1/auth/verify-email",
             "POST /api/v1/auth/resend-verification",

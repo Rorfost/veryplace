@@ -1,6 +1,7 @@
 package com.veryplace.common.internal.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import com.jayway.jsonpath.JsonPath;
 import com.veryplace.TestcontainersConfiguration;
@@ -17,6 +18,7 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -39,6 +41,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.transaction.support.TransactionOperations;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -67,6 +70,9 @@ class SecurityConfigurationTests {
     JdbcClient jdbc;
 
     @Autowired
+    TransactionOperations transactions;
+
+    @Autowired
     ObjectProvider<UserDetailsService> userDetailsServices;
 
     @Test
@@ -80,6 +86,21 @@ class SecurityConfigurationTests {
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.body()).contains("\"status\":\"UP\"").doesNotContain("components");
+    }
+
+    // The team opens these addresses while it is logged in. The database can be the problem that it looks for.
+    @ParameterizedTest
+    @ValueSource(strings = {"/api/v1/health", "/api/v1/health/services"})
+    void showsTheHealthWhileNobodyCanReadTheLogins(String path) throws Exception {
+        var session = login();
+
+        var response = transactions.execute(_ -> {
+            jdbc.sql("LOCK TABLE spring_session IN ACCESS EXCLUSIVE MODE").update();
+
+            return assertTimeoutPreemptively(Duration.ofSeconds(10), () -> get(path, "Cookie", session));
+        });
+
+        assertThat(response.statusCode()).isEqualTo(200);
     }
 
     @ParameterizedTest

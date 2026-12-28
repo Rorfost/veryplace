@@ -5619,6 +5619,60 @@
                 "summary": "Share a text without an account"
             }
         },
+        "/api/v1/health": {
+            "get": {
+                "description": "Asks no other service, so it also answers while the database is away.",
+                "operationId": "findServerHealth",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ServerHealthResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "See how the server is doing"
+            }
+        },
+        "/api/v1/health/services": {
+            "get": {
+                "description": "Asks both a small question. The answer can be up to 30 seconds old.",
+                "operationId": "findServicesHealth",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ServicesHealthResponse"
+                                }
+                            }
+                        },
+                        "description": "Everything that is connected works"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ServicesHealthResponse"
+                                }
+                            }
+                        },
+                        "description": "At least one of them is down"
+                    }
+                },
+                "summary": "See if the database and the file storage work"
+            }
+        },
         "/api/v1/links": {
             "get": {
                 "description": "The newest is first.",
@@ -13419,6 +13473,121 @@
                 "required": [
                     "items",
                     "nextCursor"
+                ]
+            },
+            "ServerHealthResponse": {
+                "type": "object",
+                "properties": {
+                    "cpuPercent": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "description": "What the app uses of the processor now. Empty while this is not known"
+                    },
+                    "maxMemoryBytes": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "runningSeconds": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "startedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "UP",
+                            "DOWN",
+                            "OFF"
+                        ]
+                    },
+                    "usedMemoryBytes": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "The part of the memory of Java that is in use"
+                    },
+                    "version": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The start of the commit that runs. Empty when the host does not tell it"
+                    }
+                },
+                "required": [
+                    "cpuPercent",
+                    "maxMemoryBytes",
+                    "runningSeconds",
+                    "startedAt",
+                    "status",
+                    "usedMemoryBytes",
+                    "version"
+                ]
+            },
+            "ServiceHealth": {
+                "type": "object",
+                "properties": {
+                    "milliseconds": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64",
+                        "description": "How long the answer took. Empty when the service is off"
+                    },
+                    "name": {
+                        "type": "string",
+                        "enum": [
+                            "DATABASE",
+                            "FILE_STORAGE"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "UP",
+                            "DOWN",
+                            "OFF"
+                        ]
+                    }
+                },
+                "required": [
+                    "milliseconds",
+                    "name",
+                    "status"
+                ]
+            },
+            "ServicesHealthResponse": {
+                "type": "object",
+                "properties": {
+                    "checkedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "services": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ServiceHealth"
+                        }
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "UP",
+                            "DOWN",
+                            "OFF"
+                        ]
+                    }
+                },
+                "required": [
+                    "checkedAt",
+                    "services",
+                    "status"
                 ]
             },
             "SessionResponse": {

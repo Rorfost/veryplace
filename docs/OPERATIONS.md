@@ -197,6 +197,11 @@ What users notice:
 
 ## When Something Breaks
 
+These two pages show where the problem is:
+
+- `https://veryplace.vercel.app/api/v1/health` is the server: since when it runs, and its memory. No answer means that the backend is away.
+- `https://veryplace.vercel.app/api/v1/health/services` asks the database and ImageKit. `DOWN` shows which one has the problem. The logs at Render say why.
+
 Look at the page for the state of each service first: [Vercel](https://www.vercel-status.com/), [Render](https://status.render.com/), [Aiven](https://status.aiven.io/), [ImageKit](https://statuspage.imagekit.io/). When a service has a problem, we can only wait.
 
 | What you see | What it usually is | What to do |

@@ -13,6 +13,9 @@ public interface FileStorage {
     /** False when no storage service is connected. Then all other methods refuse. */
     boolean isOn();
 
+    /** Asks the service a small question, only once. Returns when it answers and accepts us. */
+    void checkConnection();
+
     /**
      * Saves the file. When this method returns, the whole file is there. A second file with the same key replaces the
      * first one, so it is safe to try again.

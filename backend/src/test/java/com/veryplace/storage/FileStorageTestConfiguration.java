@@ -82,6 +82,11 @@ public class FileStorageTestConfiguration {
         }
 
         @Override
+        public void checkConnection() {
+            checkTheCall();
+        }
+
+        @Override
         public void save(FileKey key, Resource content) {
             checkTheCall();
 
