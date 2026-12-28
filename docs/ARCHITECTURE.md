@@ -664,7 +664,7 @@ Visitors need no login. They open `/s/k7m2xq9r` or `/s/raj/my-trip`, and capital
 
 In the backend, `VisitorController` in `sharing/internal/visitors` is the only code that a visitor can reach. After 100 links that do not exist in 10 minutes, `SharedItemFinder` refuses every link for this network address, also the right ones. So nobody can search for links by guessing.
 
-The proxy also passes on three headers of the visitor. Without `X-Forwarded-For`, the backend would see only the address of our own frontend, and all visitors would share one limit. `User-Agent` and `Referer` are for the numbers of the owner. When the visitor clicks on our page, the browser sends our own address as the `Referer`. So the page sends the website before in the field `referrer`.
+The proxy asks the backend with `askBackend` (`frontend/src/lib/ask-backend.ts`), like every question from the server of the website. It also passes on three headers of the visitor. Without `X-Forwarded-For`, the backend would see only the address of our own frontend, and all visitors would share one limit. `User-Agent` and `Referer` are for the numbers of the owner. When the visitor clicks on our page, the browser sends our own address as the `Referer`. So the page sends the website before in the field `referrer`.
 
 Some browsers load a page before the click, and say so in the header `Sec-Purpose`. For a shared link, the proxy answers with the status 503. Then the browser asks again at the real click, and the visit counts one time.
 
@@ -1089,7 +1089,8 @@ All of this works today. The rules are mostly in `common/internal/security` and 
 | Shared items | End date, password, limit for opens, "turned off" and "blocked" work inside the backend, with limits for wrong passwords and for new items. A new link can have an end date, a password and a limit. Owners can change, turn off and delete their links, and see how often people opened them. Visitors can open links, with a limit for those who guess. With a key, links to websites that Google knows as dangerous are refused or stopped. Anyone can report an item, and the admin can turn it off |
 | Security history | Logins and changes such as a new password are saved for 90 days, for the owner of the account. No IP address and no wrong logins |
 | Scripts on our pages | Only our own scripts run, and pages load nothing from other websites (`frontend/src/proxy.ts`) |
-| Address of the user | The address of the connection. Behind a host, `FORWARD_HEADERS_STRATEGY=native` reads it from the proxy |
+| Only our website | On the real site, the backend answers only requests with the secret of our website (`FRONTEND_SECRET`). `FrontendOnlyFilter` checks it before everything else |
+| Address of the user | On the real site, the website sends it in `X-Forwarded-For`, and the backend believes it only together with the secret. Without a secret, it is the address of the connection, or `FORWARD_HEADERS_STRATEGY=native` reads it from a proxy in a private network |
 
 ## Ready for Growth
 

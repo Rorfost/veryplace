@@ -101,8 +101,8 @@ management:
 
 server:
     # Off by default, because anyone can write a false address into the X-Forwarded-For header. Use
-    # "native" on the real site, where every request comes through a proxy. The server then believes the
-    # header only when the connection comes from a private network.
+    # "native" when the backend is in a private network behind a proxy. The server then believes the
+    # header only when the connection comes from a private network. With FRONTEND_SECRET, it stays off.
     forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
     tomcat:
         # When a file is too large, the server reads the rest and throws it away, up to this size. Without this, the
@@ -122,6 +122,8 @@ veryplace:
     frontend:
         # Where users open the website. Links in emails start with it.
         address: ${FRONTEND_ADDRESS:http://localhost:3000}
+        # When it is set, the backend answers only our own website, which sends it with every request.
+        secret: ${FRONTEND_SECRET:}
 
     google-login:
         # "Log in with Google" is off while both are empty.

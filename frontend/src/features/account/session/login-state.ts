@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
 import type { ApiAnswer } from "@/lib/api-contract";
+import { askBackend } from "@/lib/ask-backend";
 
 export type Account = ApiAnswer<"get", "/accounts/me">;
 
@@ -22,14 +23,10 @@ export async function findLogin(
     }
 
     try {
-        const response = await fetch(
-            `${process.env.BACKEND_ADDRESS}/api/v1/accounts/me`,
-            {
-                headers: { Cookie: `${LOGIN_COOKIE}=${loginCookie}` },
-                cache: "no-store",
-                signal: AbortSignal.timeout(LONGEST_WAIT_IN_MILLISECONDS),
-            },
-        );
+        const response = await askBackend("/accounts/me", {
+            headers: { Cookie: `${LOGIN_COOKIE}=${loginCookie}` },
+            longestWait: LONGEST_WAIT_IN_MILLISECONDS,
+        });
 
         if (response.status === 401) {
             return { status: "logged out" };

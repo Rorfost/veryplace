@@ -289,7 +289,7 @@ Never put private data, the wrong value or internal details in an error message.
 - Save passwords only as a hash (a one-way code that cannot be turned back), with the `PasswordEncoder` of Spring.
 - Show something that a user shared only through `SharingService.open`, and read the content in the code that you give it. Never check one of its rules yourself.
 - The addresses under `/shared-items` are for visitors without a login. Never show anything about the owner there.
-- When the server of the frontend calls the backend for a visitor, pass on the header `X-Forwarded-For`, so the limits count the visitor and not our own server.
+- When the server of the frontend calls the backend, use `askBackend`, because it adds the secret of our website. For a visitor, also pass on the header `X-Forwarded-For`, so the limits count the visitor and not our own server.
 - Check every new password with `@ValidPassword`. For the password of an account, also use `NewPasswords`, which looks for leaked passwords.
 - Before a change that could lock the owner out, such as a new email, ask for the current password and check it with `CurrentPasswords`. All these changes share one limit for wrong tries.
 - A new password stops all links that wait: delete the email change and the password reset of the account in the same transaction.

@@ -43,10 +43,10 @@ test("finds the user, and gives the backend only the login cookie", async () => 
 
     const [address, options] = send.mock.calls[0];
     expect(address).toBe("http://localhost:8080/api/v1/accounts/me");
-    expect(options).toMatchObject({
-        headers: { Cookie: "__Host-session=abc" },
-        cache: "no-store",
+    expect(Object.fromEntries(new Headers(options?.headers))).toEqual({
+        cookie: "__Host-session=abc",
     });
+    expect(options?.cache).toBe("no-store");
 });
 
 test("asks nobody when there is no login cookie", async () => {

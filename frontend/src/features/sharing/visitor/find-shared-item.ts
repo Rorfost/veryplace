@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import type { ApiErrorCode } from "@/lib/api-client";
 import type { ApiAnswer } from "@/lib/api-contract";
 import { withIds } from "@/lib/api-path";
+import { askBackend } from "@/lib/ask-backend";
 import { isInsidePage } from "@/lib/page-address";
 import { readSharedLink, type SharedLink } from "../shared-link";
 
@@ -39,7 +40,7 @@ export async function findSharedItem(
     const link = readSharedLink(page);
 
     return link
-        ? askBackend(link, aboutVisitor(request))
+        ? findItem(link, aboutVisitor(request))
         : { problem: "SHARED_ITEM_NOT_FOUND" };
 }
 
@@ -64,7 +65,7 @@ function aboutVisitor({ headers, method }: NextRequest) {
     return passedOn;
 }
 
-async function askBackend(
+async function findItem(
     link: SharedLink,
     visitor: Headers,
 ): Promise<FoundItem> {
@@ -74,14 +75,10 @@ async function askBackend(
             : withIds("/shared-items/{username}/{name}", link);
 
     try {
-        const response = await fetch(
-            `${process.env.BACKEND_ADDRESS}/api/v1${path}`,
-            {
-                headers: visitor,
-                cache: "no-store",
-                signal: AbortSignal.timeout(LONGEST_WAIT_IN_MILLISECONDS),
-            },
-        );
+        const response = await askBackend(path, {
+            headers: visitor,
+            longestWait: LONGEST_WAIT_IN_MILLISECONDS,
+        });
 
         const answer = await response.json();
 

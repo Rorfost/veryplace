@@ -304,6 +304,15 @@ When you add a setting, add it to the example of the app that reads it, with a c
 
 Never commit a `.env` file. On the real site, set the values at your host.
 
+### The Secret Between Website and Backend
+
+At Render, everybody can reach the address of the backend. So the website sends a secret with every request, and the backend answers nobody else. Then it also believes the address of the user that the website sends, and the rate limits need this.
+
+1. Make a secret: `openssl rand -hex 32`
+2. Set it as `FRONTEND_SECRET` for the backend and for the website, and start both again. When they are different, every request ends with 403.
+
+Leave it empty on your computer. Only Vercel can add it to the requests of the browser, with the rule in [frontend/vercel.json](../frontend/vercel.json). `/actuator/health` works without it, so the host can see that the server is up.
+
 ### Settings for a Small Server
 
 The free server at Render has 512 MB of memory and very little CPU. Set these for the backend:
@@ -317,12 +326,11 @@ A larger server does not need `-XX:TieredStopAtLevel=1`. Without it, Java starts
 
 ### Before the Real Site Opens
 
-The rate limits need the real address of every user. Check these on the chosen host:
+Check these on the real site:
 
-1. Nobody can reach the backend directly, only through the frontend.
-2. The host adds the user's address at the end of the `X-Forwarded-For` header, or replaces the header.
-3. Set `FORWARD_HEADERS_STRATEGY=native`.
-4. Send a request with a false `X-Forwarded-For` header and check that the limits still count your real address. Do this for the API and for a shared link (`/s/...`), because they reach the backend in two different ways.
+1. `/api/v1/csrf-token` at the address of the backend ends with 403. At the address of the website, it works.
+2. The limits count your real address. Send requests with a false `X-Forwarded-For` header to the website until a limit stops you. Then nobody else is stopped, and another false address does not help you. Do this for the API and for a shared link (`/s/...`), because they reach the backend in two different ways.
+3. You can upload and download a file with 20 MB, also with a slow connection. Vercel waits at most 2 minutes for an answer.
 
 ## Stop or Reset
 

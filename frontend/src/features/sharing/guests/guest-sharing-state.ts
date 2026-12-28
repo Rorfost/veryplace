@@ -1,6 +1,7 @@
 import { cacheLife } from "next/cache";
 import { connection } from "next/server";
 import type { ApiAnswer } from "@/lib/api-contract";
+import { askBackend } from "@/lib/ask-backend";
 
 const LONGEST_WAIT_IN_MILLISECONDS = 1000;
 
@@ -13,25 +14,20 @@ export async function isGuestSharingOn() {
     await connection();
 
     try {
-        return await askBackend();
+        return await findSetting();
     } catch {
         return false;
     }
 }
 
 /** Every visitor of the home page needs the answer, so we ask only once a minute. */
-async function askBackend() {
+async function findSetting() {
     "use cache";
     cacheLife("minutes");
 
-    const response = await fetch(
-        `${process.env.BACKEND_ADDRESS}/api/v1/guest-sharing`,
-        {
-            // Next.js would save it a second time, in a file that also survives a restart.
-            cache: "no-store",
-            signal: AbortSignal.timeout(LONGEST_WAIT_IN_MILLISECONDS),
-        },
-    );
+    const response = await askBackend("/guest-sharing", {
+        longestWait: LONGEST_WAIT_IN_MILLISECONDS,
+    });
 
     if (!response.ok) {
         // An error is never saved, so the next visitor asks again.
