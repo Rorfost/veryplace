@@ -85,7 +85,7 @@ class EmailVerificationControllerTests {
 
         var message = onlyEmail();
 
-        assertThat(message.subject()).isEqualTo("Confirm your email");
+        assertThat(message.subject()).isEqualTo("Confirm your email for VeryPlace");
         assertThat(message.button().address()).matches(LINK_START + "[A-Za-z0-9_-]{43}");
     }
 

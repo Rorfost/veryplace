@@ -91,6 +91,21 @@ class EmailSenderTests {
                 .doesNotContain("href=");
     }
 
+    // Honest emails say this, and spam filters look for it.
+    @Test
+    void saysWhoSendsTheEmailAndWhyThisPersonGetsIt() {
+        emailSender.send(new EmailMessage(to, "Welcome", List.of("Hello."), null));
+
+        var email = receivedEmail();
+
+        for (String version : List.of("$.HTML", "$.Text")) {
+            assertThat(JsonPath.<String>read(email, version).replaceAll("\\s+", " "))
+                    .contains("because someone used the address " + to + " on VeryPlace")
+                    .contains("http://localhost:3000")
+                    .contains("Questions? Write to help@example.com");
+        }
+    }
+
     @Test
     void showsHtmlAndOtherLettersAsPlainText() {
         emailSender.send(new EmailMessage(to, "नमस्ते <b>", List.of("Hello <script>alert(1)</script> राज"), null));

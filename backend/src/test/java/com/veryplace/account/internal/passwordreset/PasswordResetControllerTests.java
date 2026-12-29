@@ -113,7 +113,7 @@ class PasswordResetControllerTests {
                 .andExpect(content().string(""));
 
         var message = emailNumber(1);
-        assertThat(message.subject()).isEqualTo("Choose a new password");
+        assertThat(message.subject()).isEqualTo("Choose a new VeryPlace password");
         assertThat(message.button().address()).matches(LINK_START + "[A-Za-z0-9_-]{43}");
         assertThat(message.paragraphs()).noneMatch(text -> text.contains("Raj"));
 

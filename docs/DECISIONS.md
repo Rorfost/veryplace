@@ -264,7 +264,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **What:** The real site sends emails from a Gmail account, through the Gmail API. On a developer's computer, a test inbox (Mailpit) catches them.
 - **Why:** It works without our own domain and is free. The API uses HTTPS, and hosts such as Render and Railway block SMTP on their cheaper plans.
 - **How:** The rest of the code uses only `EmailSender`. All Gmail code is in one folder, so we can change to another service later by adding one class.
-- **Limits:** Gmail limits how many emails an account can send in a day. The sender is a Gmail address, which looks less professional. After a broken connection, a user can rarely get the same email twice.
+- **Limits:** Gmail limits how many emails an account can send in a day. The sender is a Gmail address, which looks less professional. Some of our emails can land in the spam folder: a new sender has no good name yet, and nobody can prove that the address belongs to our website. Every email says who sends it and why, and our pages tell people where to look. Only our own domain, with SPF, DKIM and DMARC, solves it. After a broken connection, a user can rarely get the same email twice.
 - **Other options:** Resend or a similar service (better for a big product, but needs our own domain).
 
 ### 23. Confirm the email with a link and the password

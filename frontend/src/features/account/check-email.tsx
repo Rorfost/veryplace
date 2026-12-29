@@ -51,13 +51,19 @@ export function CheckEmail({
     return (
         <>
             <FormHeading title="Check your email" takesFocus>
-                {children} If you cannot find it, look in your spam folder.
+                {children}
             </FormHeading>
 
             <div className="flex flex-col items-stretch gap-5">
                 <FormError>{sendLink.error?.message}</FormError>
 
                 {isSentAgain && <Alert variant="success">{sentAgain}</Alert>}
+
+                <p className="text-pretty text-muted-foreground">
+                    Nothing there after a minute? Look in your spam folder. If
+                    you find it there, choose &ldquo;Not spam&rdquo;, so our
+                    next emails reach your inbox.
+                </p>
 
                 <Button
                     variant="outline"

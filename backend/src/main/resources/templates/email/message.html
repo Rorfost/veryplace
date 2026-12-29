@@ -105,8 +105,17 @@
                         </tr>
 
                         <tr>
-                            <td style="padding: 20px 32px 0; color: #525b80; font-size: 14px; line-height: 21px">
-                                The very place for everything.
+                            <td
+                                style="
+                                    padding: 20px 32px 0;
+                                    color: #525b80;
+                                    font-size: 14px;
+                                    line-height: 21px;
+                                    word-break: break-word;
+                                "
+                            >
+                                <p th:text="${reason}" style="margin: 0 0 8px">Why this person gets it</p>
+                                <p th:text="${contact}" style="margin: 0">Who sends it</p>
                             </td>
                         </tr>
                     </table>

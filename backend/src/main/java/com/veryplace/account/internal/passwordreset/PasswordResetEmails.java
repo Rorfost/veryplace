@@ -56,7 +56,7 @@ class PasswordResetEmails {
     private EmailMessage resetPassword(EmailLink link) {
         return new EmailMessage(
                 link.email(),
-                "Choose a new password",
+                "Choose a new VeryPlace password",
                 List.of(
                         "Someone asked for a new password for your VeryPlace account. If it was you, open the link and choose one.",
                         "The link works once, and only for 1 hour.",

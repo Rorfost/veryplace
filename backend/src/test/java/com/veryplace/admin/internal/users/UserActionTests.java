@@ -272,7 +272,7 @@ class UserActionTests {
         String answer = textOf(act("SEND_PASSWORD_RESET", Map.of()));
 
         EmailMessage email = newestEmail(1);
-        assertThat(email.subject()).isEqualTo("Choose a new password");
+        assertThat(email.subject()).isEqualTo("Choose a new VeryPlace password");
         String token = email.button().address().split("#token=")[1];
         // The admin could take over the account with it.
         assertThat(answer).doesNotContain(token);
