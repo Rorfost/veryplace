@@ -233,6 +233,10 @@ After a warning:
 
 To give each user a limit, set `MAX_FILE_STORAGE_PER_USER`, such as `1GB`. Nobody loses a file. People who have more already can only not upload more.
 
+## Usernames for the Team
+
+Nobody can take usernames such as `support` or `admin_veryplace`, except the team. Sign up with the address from `TEAM_EMAIL` or `SUPPORT_EMAIL` and confirm it. This account can choose them, like every other username.
+
 ## Tell Users Where to Write
 
 When the admin blocks an account, the user cannot log in and cannot send feedback. Set `SUPPORT_EMAIL` to a public email address of the team before real users come. Then the message about the block says where to write. Without it, the app works, but the user does not know whom to ask.

@@ -38,6 +38,7 @@ public class UsernameService {
     private final AccountRepository accounts;
     private final UsernameRepository usernames;
     private final BannedUsernameRepository banned;
+    private final OurAccounts ourAccounts;
     private final SecurityHistory history;
     private final ApplicationEventPublisher events;
 
@@ -67,7 +68,8 @@ public class UsernameService {
                 .findById(username)
                 .map(taken -> taken.belongsTo(accountId))
                 // After the search above. The other way around, we could miss a name that moves there at this moment.
-                .orElseGet(() -> !ReservedUsernames.contains(username) && !banned.existsById(username));
+                .orElseGet(() -> !banned.existsById(username)
+                        && (!ReservedUsernames.contains(username) || ourAccounts.contains(accountId)));
     }
 
     /** Chooses the first username, or changes it. */

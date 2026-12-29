@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -44,10 +45,17 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
 @Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
-@SpringBootTest
+@SpringBootTest(
+        properties = {
+            "veryplace.team.email=" + UsernameControllerTests.TEAM_EMAIL,
+            "veryplace.support.email=" + UsernameControllerTests.SUPPORT_EMAIL
+        })
 @AutoConfigureMockMvc
 @ExtendWith(OutputCaptureExtension.class)
 class UsernameControllerTests {
+
+    static final String TEAM_EMAIL = "our.team@example.com";
+    static final String SUPPORT_EMAIL = "our.support@example.com";
 
     private static final String ACCOUNT = "/api/v1/accounts/me";
     private static final String USERNAME = "/api/v1/accounts/me/username";
@@ -250,6 +258,33 @@ class UsernameControllerTests {
                 .andExpect(jsonPath("$.code").value("USERNAME_TAKEN"));
         assertAvailable(asha, "administer_" + id, true);
         assertAvailable(asha, "helping_" + id, true);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {TEAM_EMAIL, SUPPORT_EMAIL})
+    void givesABlockedNameToOurOwnAccounts(String ourEmail) throws Exception {
+        var ourName = "veryplace_" + id;
+        assertAvailable(asha, ourName, false);
+
+        giveEmail(asha, ourEmail);
+
+        assertAvailable(asha, ourName, true);
+        choose(asha, ourName)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value(ourName));
+
+        choose(ravi, ourName).andExpect(jsonPath("$.code").value("USERNAME_TAKEN"));
+        assertAvailable(ravi, "admin_veryplace", false);
+    }
+
+    @Test
+    void givesNoBlockedNameBeforeTheEmailIsConfirmed() throws Exception {
+        giveEmail(asha, TEAM_EMAIL);
+        jdbc.sql("UPDATE accounts SET email_verified_at = NULL WHERE id = ?")
+                .param(asha.id())
+                .update();
+
+        assertAvailable(asha, "admin_veryplace", false);
     }
 
     // Taken names
@@ -589,6 +624,16 @@ class UsernameControllerTests {
                         UPDATE usernames SET replaced_at = replaced_at - make_interval(days => ?)
                         WHERE account_id = ?
                         """).params(days, asha.id()).update();
+    }
+
+    /** Only one account can have an email, so the one of the test before gets another. */
+    private void giveEmail(TestUser user, String email) {
+        jdbc.sql("UPDATE accounts SET email = id || '@example.com' WHERE email = ?")
+                .param(email)
+                .update();
+        jdbc.sql("UPDATE accounts SET email = ? WHERE id = ?")
+                .params(email, user.id())
+                .update();
     }
 
     private void rename(TestUser user, String name) {

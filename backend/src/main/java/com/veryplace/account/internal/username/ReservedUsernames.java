@@ -2,7 +2,10 @@ package com.veryplace.account.internal.username;
 
 import java.util.Set;
 
-/** Usernames that nobody can take, because other people could believe that VeryPlace itself is writing. */
+/**
+ * Usernames that only {@link OurAccounts} can take. With another account, people could believe that VeryPlace itself is
+ * writing.
+ */
 public final class ReservedUsernames {
 
     private static final String OUR_NAME = "veryplace";
