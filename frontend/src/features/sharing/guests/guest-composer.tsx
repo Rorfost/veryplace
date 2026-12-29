@@ -16,6 +16,8 @@ type GuestComposerProps = {
     label: string;
     /** For a page that does not show the list of all things by itself. */
     linksToList?: boolean;
+    /** Stands below the form as long as nothing is shared. */
+    belowForm?: React.ReactNode;
     onKindChange?: (kind: GuestKind | null) => void;
 };
 
@@ -23,6 +25,7 @@ type GuestComposerProps = {
 export function GuestComposer({
     label,
     linksToList = false,
+    belowForm,
     onKindChange,
 }: GuestComposerProps) {
     const [shared, setShared] = useState<GuestItem | null>(null);
@@ -46,6 +49,7 @@ export function GuestComposer({
                         }}
                     />
                     <AgreementNote action="When you share" className="mt-3" />
+                    {belowForm}
                 </>
             )}
 
@@ -92,10 +96,19 @@ function SharedNow({ item, onAgain }: SharedNowProps) {
             </ReadyLink>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t pt-5">
-                <p className="min-w-60 flex-1 text-pretty text-muted-foreground">
-                    With a free account you can keep it for as long as you like,
-                    change it, and see how often it was opened.
-                </p>
+                <div className="min-w-60 flex-1">
+                    <p className="font-display text-xl font-bold tracking-tight">
+                        Keep it, and make it yours
+                    </p>
+                    <p className="mt-1 text-pretty text-muted-foreground">
+                        A free account gives it a name such as{" "}
+                        <span className="font-medium whitespace-nowrap text-foreground">
+                            /s/raj/goa-trip
+                        </span>
+                        , a password, a QR code and no end date. It also has
+                        room for your notes, tasks, bookmarks and files.
+                    </p>
+                </div>
                 <ButtonLink href="/signup" variant="secondary">
                     Keep it with an account
                 </ButtonLink>

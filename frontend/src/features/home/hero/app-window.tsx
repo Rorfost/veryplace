@@ -70,9 +70,9 @@ function SideMenu({ view, onViewChange }: MenuProps) {
                     aria-hidden="true"
                     className="grid size-9 place-items-center rounded-lg bg-leaf-3 font-display text-lg font-bold text-leaf-3-foreground"
                 >
-                    A
+                    R
                 </span>
-                Asha Rao
+                Raj Patel
             </p>
         </div>
     );

@@ -11,7 +11,7 @@ export function PrivacyPolicy() {
     return (
         <LegalPage
             title="Privacy policy"
-            changedOn="28 December 2026"
+            changedOn="29 December 2026"
             summary={[
                 "We save only what VeryPlace needs to work. No advertising, no tracking, and we never sell your data.",
                 "What you save is private until you share it yourself.",
@@ -370,8 +370,10 @@ function Rights() {
                 </li>
             </Points>
             <p>
-                You are not happy with our answer? You can complain to the data
-                protection authority of your country.
+                If you are not satisfied with how we handle your data or your
+                request, please contact us first at <ContactEmail />. You also
+                have the right to lodge a complaint with your local data
+                protection authority, where applicable.
             </p>
         </>
     );

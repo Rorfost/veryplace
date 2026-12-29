@@ -1,4 +1,3 @@
-import { Fragment } from "react";
 import { cn } from "cn";
 
 /* All shapes are from branding/logo/logo-on-light.svg. */
@@ -66,7 +65,7 @@ function Leaves() {
     return (
         <>
             {LEAVES.map((leaf, index) => (
-                <Fragment key={leaf}>
+                <g key={leaf} className="logo-leaf origin-[24.5px_38.4px]">
                     <path d={leaf} className={leafColors[index]} />
                     {index < SHADES.length && (
                         <path
@@ -74,7 +73,7 @@ function Leaves() {
                             className="fill-(--vp-leaf-shade)"
                         />
                     )}
-                </Fragment>
+                </g>
             ))}
 
             <path d={FOLD} className="fill-leaf-fold" />

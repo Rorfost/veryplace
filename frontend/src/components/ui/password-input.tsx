@@ -13,7 +13,8 @@ type PasswordInputProps = Omit<React.ComponentProps<typeof Input>, "type"> & {
 
 /**
  * An input for a password, with a button to show or hide it. Set "autoComplete" to
- * "current-password" for login and to "new-password" for sign-up, so password managers can help.
+ * "current-password" for login and to "new-password" for sign-up, so password managers can help. A
+ * password that is not for the account is also a "new-password", so no browser fills in the login.
  */
 function PasswordInput({
     className,

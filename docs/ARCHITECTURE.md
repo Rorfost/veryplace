@@ -904,7 +904,7 @@ The code is in `features/sharing/guests`. The home page and `/share` show the sa
 
 - **The browser remembers what the visitor shared**, with the secret key of each item. `guest-items.ts` keeps this list in the storage of the browser, and it is the only code that reads or writes it. Without the key, nobody can delete or keep the item.
 - **After a login, `KeepGuestItems` asks** if the user wants these items in the account. It never moves them by itself, because on a shared computer they may belong to another person.
-- **The server asks the backend if sharing without an account is on**, at most once a minute. Without an answer it is off. Then the home page has no field, and `/share` says that people need an account.
+- **The server asks the backend if sharing without an account is on**, at most once a minute. Without an answer after 3 seconds it is off. On the home page, only the field waits for the answer. When it is off, the home page has no field, and `/share` says that people need an account.
 - **A user who is logged in** gets no field on the home page, and `proxy.ts` opens `/links` in place of `/share`.
 
 ### Reporting a Link

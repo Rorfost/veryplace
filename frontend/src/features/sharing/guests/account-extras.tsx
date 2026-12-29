@@ -1,95 +1,100 @@
+import Link from "next/link";
 import {
     CalendarClockIcon,
     ChartColumnIcon,
     KeyRoundIcon,
-    LockOpenIcon,
+    type LucideIcon,
     PencilIcon,
     QrCodeIcon,
+    SearchIcon,
     SignatureIcon,
 } from "lucide-react";
 import { itemIcons } from "@/components/item-kinds";
 import { ButtonLink } from "@/components/ui/button-link";
+import { WaitingLeaves } from "./waiting-leaves";
 
-/** Only what works today. */
-const extras = [
-    {
-        icon: CalendarClockIcon,
-        title: "Your own end date",
-        text: "Or no end at all",
-    },
-    {
-        icon: KeyRoundIcon,
-        title: "A password",
-        text: "Only people who know it get in",
-    },
-    {
-        icon: SignatureIcon,
-        title: "Every name you like",
-        text: "Such as /s/asha/my-trip",
-    },
-    {
-        icon: PencilIcon,
-        title: "Changes at any time",
-        text: "The link stays the same",
-    },
-    {
-        icon: ChartColumnIcon,
-        title: "Numbers",
-        text: "See how often it was opened",
-    },
-    {
-        icon: QrCodeIcon,
-        title: "QR codes",
-        text: "For a poster, a card or a slide",
-    },
-    {
-        icon: itemIcons.file,
-        title: "Files",
-        text: "Up to 20 MB each, for you or to share",
-    },
-    {
-        icon: itemIcons.secret,
-        title: "Secrets",
-        text: "They open once and are gone",
-    },
+type Extra = { icon: LucideIcon; text: string };
+
+/* Only what works today. */
+
+const wholePlace: Extra[] = [
+    { icon: itemIcons.note, text: "Notes for every thought" },
+    { icon: itemIcons.task, text: "Tasks with a due date" },
+    { icon: itemIcons.bookmark, text: "Bookmarks for good pages" },
+    { icon: itemIcons.file, text: "Files, up to 20 MB each" },
+    { icon: SearchIcon, text: "One search for all of it" },
 ];
 
-/** Next to the form for guests: what they cannot use without an account. */
+const moreSharing: Extra[] = [
+    { icon: CalendarClockIcon, text: "Your own end date, or none" },
+    { icon: KeyRoundIcon, text: "A password on your link" },
+    { icon: SignatureIcon, text: "Names such as /s/raj/my-trip" },
+    { icon: PencilIcon, text: "Changes, and the link stays" },
+    { icon: ChartColumnIcon, text: "How often it was opened" },
+    { icon: QrCodeIcon, text: "QR codes" },
+    { icon: itemIcons.secret, text: "Secrets that open only once" },
+];
+
+/** Next to the form for guests, because they see only one small part of VeryPlace. */
 export function AccountExtras() {
     return (
         <aside
             data-field="brand"
             aria-labelledby="account-extras"
-            className="rounded-xl p-6 sm:p-8"
+            className="group rounded-xl p-6 sm:p-8"
         >
             <h2
                 id="account-extras"
-                className="flex items-center gap-3 font-display text-2xl font-bold tracking-tight"
+                className="font-display text-3xl font-bold tracking-tight text-balance"
             >
-                <LockOpenIcon aria-hidden="true" className="size-6 text-mark" />
-                An account unlocks
+                Sharing is only the start.
             </h2>
 
-            <ul className="mt-6 grid gap-x-10 gap-y-5 sm:max-lg:grid-cols-2">
-                {extras.map(({ icon: Icon, title, text }) => (
-                    <li key={title} className="flex gap-4">
+            <WaitingLeaves />
+
+            <ButtonLink
+                href="/signup"
+                size="lg"
+                data-opens-all
+                className="mt-6 w-full"
+            >
+                Create a free account
+            </ButtonLink>
+
+            <div className="mt-8 grid gap-x-10 gap-y-7 sm:max-lg:grid-cols-2">
+                <Extras title="Your account also has" extras={wholePlace} />
+                <Extras
+                    title="And your links can do more"
+                    extras={moreSharing}
+                />
+            </div>
+
+            <Link
+                href="/#overview"
+                className="mt-5 flex min-h-11 w-fit items-center rounded-sm font-medium text-link underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-ring"
+            >
+                See the whole place first
+            </Link>
+        </aside>
+    );
+}
+
+function Extras({ title, extras }: { title: string; extras: Extra[] }) {
+    return (
+        <div>
+            <h3 className="font-semibold">{title}</h3>
+
+            <ul className="mt-3 grid gap-2.5">
+                {extras.map(({ icon: Icon, text }) => (
+                    <li key={text} className="flex gap-3">
                         <Icon
                             aria-hidden="true"
-                            className="mt-0.5 size-5 shrink-0 text-muted-foreground"
+                            className="mt-0.5 size-5 shrink-0 text-mark"
                         />
-                        <div>
-                            <h3 className="font-semibold">{title}</h3>
-                            <p className="text-pretty text-muted-foreground">
-                                {text}
-                            </p>
-                        </div>
+                        <span className="text-muted-foreground">{text}</span>
                     </li>
                 ))}
             </ul>
-
-            <ButtonLink href="/signup" size="lg" className="mt-8 w-full">
-                Create a free account
-            </ButtonLink>
-        </aside>
+        </div>
     );
 }

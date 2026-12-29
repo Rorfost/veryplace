@@ -26,12 +26,12 @@ final class UsernameSuggestions {
         String start = lettersAndNumbers(name);
 
         // For example a name in Hindi, or "Admin".
-        if (start.isEmpty() || ReservedUsernames.contains(start)) {
+        if (start.isEmpty() || ReservedUsernames.looksLikeVeryPlace(start)) {
             return withNumbers(GENERAL_NAME, 4, 5, 6, 8).toList();
         }
 
-        Stream<String> withoutNumber =
-                start.length() < MIN_LENGTH ? Stream.empty() : Stream.of(shorten(start, MAX_LENGTH));
+        boolean needsNumber = start.length() < MIN_LENGTH || ReservedUsernames.contains(start);
+        Stream<String> withoutNumber = needsNumber ? Stream.empty() : Stream.of(shorten(start, MAX_LENGTH));
 
         return Stream.concat(withoutNumber, withNumbers(start, 2, 2, 3, 4, 6, 8))
                 .toList();

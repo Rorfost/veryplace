@@ -42,6 +42,7 @@ test("makes a short link from an address with Enter, and remembers it", async ()
     expect(screen.getByRole("button", { name: "Copy link" })).toHaveFocus();
     expect(screen.getByText("goa-hotels.example/rooms")).toBeVisible();
     expect(screen.getByText(/works until 23 January 2099/)).toBeVisible();
+    expect(screen.getByText(/A free account gives it a name/)).toBeVisible();
     expect(
         screen.getByRole("link", { name: "Keep it with an account" }),
     ).toHaveAttribute("href", "/signup");

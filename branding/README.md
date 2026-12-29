@@ -128,13 +128,14 @@ The leaves of the logo have a meaning everywhere:
 | One item in a navy menu is as light as the front leaf | You are here | `bg-leaf-4` |
 
 - **The large fan** is for the first and the last part of the home page and for the account pages. One screen never has two of them. It is never narrower than the logo. On a phone, it looks out from behind the form.
+- **The large logo** is at the end of the home page, as wide as the page. Its leaves open once, when the visitor gets there.
 - **The large sheet** comes up after a login and becomes the next page. Use it only when a new part of the product opens.
 - **On a phone,** a small Ice mark at the edge of the bar shows the open page. The menu of the home page has the same mark.
 - **Icons:** Lucide outlines with one stroke width. In a list, use `IconBox`. The icons for notes, tasks and the other things are in `components/item-kinds.ts`.
 - **Shape:** corners are 10 px for buttons and inputs, and 14 px for areas, menus and dialogs. Only switches and progress bars are fully round.
 - **Space before boxes:** separate parts with space and one thin line. Use a box with a border only for something that is one unit, such as a form or a preview.
 - **Shadow:** only for things that float above the page, and for the product preview. No blur or glass effects.
-- **Motion:** 150 to 300 ms for the answer to a click. The fan opens once, and leans a little to the mouse. A leaf comes up when its thing is saved. Nothing moves without a reason, and nothing moves for users who want less motion.
+- **Motion:** 150 to 300 ms for the answer to a click. The fan opens once, and leans a little to the mouse. A leaf comes up when its thing is saved. In the row of leaves on the home page, the one under the mouse stands up and the others make way. Nothing moves without a reason, and nothing moves for users who want less motion.
 
 ## QR Codes
 

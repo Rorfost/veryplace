@@ -51,7 +51,7 @@ describe("an email address", () => {
         "a b@c.de",
     ])("%s is not complete", (email) => {
         expect(messageOf(emailSchema.safeParse(email))).toBe(
-            "Enter the full email address, such as asha@example.com.",
+            "Enter the full email address, such as raj@example.com.",
         );
     });
 

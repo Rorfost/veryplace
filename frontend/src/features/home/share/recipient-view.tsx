@@ -30,9 +30,7 @@ export function RecipientView({ name, ...props }: RecipientViewProps) {
                     strokeWidth={2.2}
                     className="size-3.5 shrink-0"
                 />
-                <span className="truncate">
-                    veryplace.example/s/asha/{name}
-                </span>
+                <span className="truncate">veryplace.example/s/raj/{name}</span>
             </p>
 
             <div

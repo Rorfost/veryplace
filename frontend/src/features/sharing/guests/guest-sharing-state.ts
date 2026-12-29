@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import type { ApiAnswer } from "@/lib/api-contract";
 import { askBackend } from "@/lib/ask-backend";
 
-const LONGEST_WAIT_IN_MILLISECONDS = 1000;
+const LONGEST_WAIT_IN_MILLISECONDS = 3000;
 
 /**
  * For the server. We can turn sharing without an account off in the settings of the backend. Without

@@ -244,8 +244,9 @@ function PasswordField({ kind, hasPassword }: PasswordFieldProps) {
                     {hasPassword ? "New password" : "Password"}
                 </FieldLabel>
                 <PasswordInput
-                    // Not the password of the account, so the browser should not fill it in or save it.
-                    autoComplete="off"
+                    // Not the password of the account. With "off", browsers still fill it in, and the
+                    // email into the field before it.
+                    autoComplete="new-password"
                     disabled={removesPassword}
                     {...register("password")}
                 />

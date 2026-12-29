@@ -2,10 +2,16 @@ package com.veryplace.account.internal.username;
 
 import java.util.Set;
 
-/** Usernames that nobody can take, because other people could believe that VeryPlace itself is writing. */
+/**
+ * Usernames that only {@link OurAccounts} can take. With another account, people could believe that VeryPlace itself is
+ * writing.
+ */
 public final class ReservedUsernames {
 
     private static final String OUR_NAME = "veryplace";
+
+    /** The website shows links such as /s/raj/goa-trip as an example. They must not belong to a stranger. */
+    private static final String NAME_IN_EXAMPLES = "raj";
 
     /** Without "_", because "ad_min" looks like "admin". */
     private static final Set<String> NAMES = Set.of(
@@ -110,8 +116,17 @@ public final class ReservedUsernames {
     private ReservedUsernames() {}
 
     public static boolean contains(String username) {
-        String onlyLettersAndNumbers = username.replaceAll("[_-]", "");
+        return looksLikeVeryPlace(username) || onlyLettersAndNumbers(username).equals(NAME_IN_EXAMPLES);
+    }
 
-        return onlyLettersAndNumbers.contains(OUR_NAME) || NAMES.contains(onlyLettersAndNumbers);
+    /** With a number behind it, such a name still looks like us. */
+    static boolean looksLikeVeryPlace(String username) {
+        String name = onlyLettersAndNumbers(username);
+
+        return name.contains(OUR_NAME) || NAMES.contains(name);
+    }
+
+    private static String onlyLettersAndNumbers(String username) {
+        return username.replaceAll("[_-]", "");
     }
 }
