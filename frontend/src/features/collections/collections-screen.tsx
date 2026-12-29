@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { PlusIcon } from "lucide-react";
+import { GlobeIcon, PlusIcon } from "lucide-react";
 import { IconBox } from "@/components/icon-box";
 import { itemIcons } from "@/components/item-kinds";
 import { LoadingProblem } from "@/components/loading-problem";
@@ -92,7 +92,7 @@ type CollectionRowProps = {
 };
 
 function CollectionRow({ collection, now }: CollectionRowProps) {
-    const { id, name, description, changedAt, things } = collection;
+    const { id, name, description, changedAt, things, isShared } = collection;
 
     return (
         <li className="relative -mx-3 flex items-start gap-4 rounded-lg px-3 py-4 transition-colors duration-150 not-last:after:absolute not-last:after:inset-x-3 not-last:after:bottom-0 not-last:after:border-b not-last:after:border-border hover:bg-muted/60 motion-reduce:transition-none">
@@ -116,6 +116,15 @@ function CollectionRow({ collection, now }: CollectionRowProps) {
 
                 <p className="mt-0.5 flex flex-wrap gap-x-4 text-sm text-muted-foreground tabular-nums">
                     <span>{describeContent(things)}</span>
+                    {isShared && (
+                        <span className="flex items-center gap-1.5">
+                            <GlobeIcon
+                                aria-hidden="true"
+                                className="size-3.5"
+                            />
+                            Shared
+                        </span>
+                    )}
                     <time dateTime={changedAt}>
                         {toDayName(changedAt, now)}
                     </time>

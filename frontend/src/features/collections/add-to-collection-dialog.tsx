@@ -19,6 +19,7 @@ import { countOf } from "@/lib/count-of";
 import { MAX_NAME } from "./collection-schema";
 import { useAddThings, useCreateCollection, useRemoveThing } from "./mutations";
 import { type ThingReference, useCollections, usePlaces } from "./queries";
+import { SeenByOthers } from "./share/seen-by-others";
 
 const CollectionIcon = itemIcons.collection;
 
@@ -98,6 +99,9 @@ function CollectionsOfOne({ thing }: { thing: ThingReference }) {
             chosen={places.data?.map(({ collectionId }) => collectionId) ?? []}
             isWorking={isWorking || places.isPending}
             onChoose={change}
+            renderBelow={(collectionId) => (
+                <SeenByOthers thing={thing} collectionId={collectionId} />
+            )}
         />
     );
 }
@@ -135,6 +139,8 @@ type CollectionChoiceProps = {
     chosen?: string[];
     isWorking: boolean;
     onChoose: (collectionId: string, name: string) => void;
+    /** More about a chosen collection. */
+    renderBelow?: (collectionId: string) => React.ReactNode;
 };
 
 /** Finds a collection by its name, or makes a new one with that name. */
@@ -142,6 +148,7 @@ function CollectionChoice({
     chosen,
     isWorking,
     onChoose,
+    renderBelow,
 }: CollectionChoiceProps) {
     const collections = useCollections();
     const create = useCreateCollection();
@@ -218,6 +225,9 @@ function CollectionChoice({
                                     {name}
                                 </span>
                             </label>
+                            {chosen.includes(id) && (
+                                <div className="pl-11">{renderBelow?.(id)}</div>
+                            )}
                         </li>
                     ) : (
                         <li key={id}>

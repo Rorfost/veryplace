@@ -4,6 +4,7 @@ import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -122,6 +123,9 @@ public interface SharingService {
 
     /** Says if VeryPlace blocked one of these items. For content that must not come back in a new item. */
     boolean isAnyBlocked(Collection<UUID> itemIds);
+
+    /** The ones of these items that VeryPlace blocked. */
+    Set<UUID> findBlockedAmong(Collection<UUID> itemIds);
 
     /** Everything of this user that VeryPlace blocked. Call it before the account is removed for good. */
     List<UUID> findBlocked(UUID accountId);

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.SqlArrayValue;
 
@@ -35,7 +36,11 @@ public abstract class TableThings implements Things {
 
     @Override
     public List<Thing> find(UUID ownerId, Collection<UUID> thingIds) {
-        return start("*", ownerId, thingIds).query((row, _) -> toThing(row)).list();
+        return find(ownerId, thingIds, (row, _) -> toThing(row));
+    }
+
+    protected final List<Thing> find(UUID ownerId, Collection<UUID> thingIds, RowMapper<Thing> toThing) {
+        return start("*", ownerId, thingIds).query(toThing).list();
     }
 
     @Override

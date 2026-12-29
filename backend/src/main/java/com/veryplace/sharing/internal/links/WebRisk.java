@@ -79,7 +79,7 @@ class WebRisk {
     }
 
     /** The parts after "?" and "#" often hold private codes, and Google does not need them to know the page. */
-    private static String withoutPrivateParts(String targetUrl) {
+    static String withoutPrivateParts(String targetUrl) {
         return targetUrl.split("[?#]", 2)[0];
     }
 

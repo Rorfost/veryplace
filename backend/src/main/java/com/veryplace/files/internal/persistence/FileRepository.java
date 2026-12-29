@@ -136,6 +136,18 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
             """)
     List<UUID> findLinksWithContent(byte[] sha256);
 
+    /** The same for many files at once. A file without any such link is missing. */
+    @NativeQuery("""
+            SELECT f.id AS "fileId", other.shared_item_id AS "linkId", FALSE AS "isBlockedForever"
+            FROM files f JOIN files other ON other.sha256 = f.sha256 AND other.shared_item_id IS NOT NULL
+            WHERE f.id IN :fileIds
+            UNION
+            SELECT f.id, b.shared_item_id, b.is_forever
+            FROM files f JOIN blocked_files b ON b.sha256 = f.sha256
+            WHERE f.id IN :fileIds
+            """)
+    List<FileWithLink> findLinksWithContentOf(Collection<UUID> fileIds);
+
     /** Says if we blocked this content, and its link is gone together with the account of the owner. */
     @NativeQuery("SELECT EXISTS (SELECT 1 FROM blocked_files WHERE sha256 = :sha256 AND is_forever)")
     boolean isBlockedForever(byte[] sha256);

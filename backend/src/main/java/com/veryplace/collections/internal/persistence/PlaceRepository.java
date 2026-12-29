@@ -1,8 +1,10 @@
 package com.veryplace.collections.internal.persistence;
 
 import com.veryplace.collections.ThingKind;
+import java.sql.Types;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -18,14 +20,16 @@ import org.springframework.stereotype.Repository;
 @RequiredArgsConstructor
 public class PlaceRepository {
 
-    private static final String COLUMNS = "p.id, p.collection_id, p.kind, p.thing_id";
+    private static final String COLUMNS = "p.id, p.collection_id, p.kind, p.thing_id, p.section_id, p.is_private";
 
     private final JdbcClient jdbc;
 
-    /** In the order of the user. */
+    /** In the order of the user, with all sections. */
     public List<Place> findIn(UUID collectionId) {
         return jdbc.sql("""
-                        SELECT %s FROM collection_things p WHERE p.collection_id = ? ORDER BY p.position, p.id
+                        SELECT %s FROM collection_things p LEFT JOIN collection_sections s ON s.id = p.section_id
+                        WHERE p.collection_id = ?
+                        ORDER BY s.position NULLS FIRST, s.id, p.position, p.id
                         """.formatted(COLUMNS))
                 .param(collectionId)
                 .query(Place.class)
@@ -64,6 +68,31 @@ public class PlaceRepository {
                 .param("collectionId", collectionId)
                 .param("kind", kind.name())
                 .param("thingId", thingId)
+                .update();
+    }
+
+    /** Whose collection this is. Empty when the thing is not there, when it is private, and for a collection in the trash. */
+    public Optional<UUID> findOwnerOfPublic(UUID collectionId, ThingKind kind, UUID thingId) {
+        return jdbc.sql("""
+                        SELECT c.account_id FROM collection_things p JOIN collections c ON c.id = p.collection_id
+                        WHERE c.id = ? AND c.deleted_at IS NULL AND NOT p.is_private AND p.kind = ? AND p.thing_id = ?
+                        """)
+                .params(collectionId, kind.name(), thingId)
+                .query(UUID.class)
+                .optional();
+    }
+
+    public void changePrivacy(UUID placeId, boolean isPrivate) {
+        jdbc.sql("UPDATE collection_things SET is_private = ? WHERE id = ?")
+                .params(isPrivate, placeId)
+                .update();
+    }
+
+    /** @param sectionId {@code null} for the start of the collection. The order inside of a section is the one of {@link #sort} */
+    public void moveToSection(Collection<UUID> placeIds, UUID sectionId) {
+        jdbc.sql("UPDATE collection_things SET section_id = :sectionId WHERE id = ANY(:placeIds)")
+                .param("sectionId", sectionId, Types.OTHER)
+                .param("placeIds", new SqlArrayValue("uuid", placeIds.toArray()))
                 .update();
     }
 

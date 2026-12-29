@@ -13,9 +13,15 @@ import java.util.UUID;
  * What the list shows of one collection.
  *
  * @param things how many things of each kind are in it. A kind without a thing is missing
+ * @param isShared other people can open it now, with its link
  */
 record CollectionPreviewResponse(
-        UUID id, String name, @Schema(nullable = true) String description, Instant changedAt, List<KindCount> things) {
+        UUID id,
+        String name,
+        @Schema(nullable = true) String description,
+        Instant changedAt,
+        List<KindCount> things,
+        boolean isShared) {
 
     record KindCount(ThingKind kind, long count) {}
 
@@ -30,6 +36,7 @@ record CollectionPreviewResponse(
                 summary.things().entrySet().stream()
                         .sorted(Map.Entry.comparingByKey())
                         .map(entry -> new KindCount(entry.getKey(), entry.getValue()))
-                        .toList());
+                        .toList(),
+                summary.isShared());
     }
 }

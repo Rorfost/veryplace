@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 /** How much one user can share. Links, texts, secrets and files count together, so nobody gets each limit four times. */
 @Component
 @RequiredArgsConstructor
-class SharingLimits {
+public class SharingLimits {
 
     private static final RateLimit PER_HOUR = new RateLimit("share-hour", 100, Duration.ofHours(1));
     private static final RateLimit PER_DAY = new RateLimit("share-day", 500, Duration.ofDays(1));
@@ -66,6 +66,13 @@ class SharingLimits {
         if (items.countByAccountId(accountId) >= NEW_ACCOUNT_ITEMS) {
             throw new NewAccountLimitException();
         }
+    }
+
+    /** In something that shows many websites at once, such as a collection. */
+    public int findMaxWebsites(UUID accountId) {
+        return accounts.findById(accountId).filter(SharingLimits::isNew).isPresent()
+                ? NEW_ACCOUNT_ITEMS
+                : Integer.MAX_VALUE;
     }
 
     private static boolean isNew(Account account) {

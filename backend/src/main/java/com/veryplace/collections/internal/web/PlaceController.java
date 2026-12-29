@@ -6,6 +6,7 @@ import com.veryplace.collections.internal.service.CollectionLimits;
 import com.veryplace.collections.internal.service.CollectionNotFoundException;
 import com.veryplace.collections.internal.service.PlaceNotFoundException;
 import com.veryplace.collections.internal.service.PlaceService;
+import com.veryplace.collections.internal.service.SectionNotFoundException;
 import com.veryplace.collections.internal.service.ThingNotFoundException;
 import com.veryplace.collections.internal.service.TooManyPlacesException;
 import com.veryplace.common.ApiErrors;
@@ -39,9 +40,10 @@ class PlaceController {
     @Operation(
             summary = "Put things into a collection",
             description =
-                    "Up to 100 at once. They come to the end, and what is there already stays at its place. A collection can"
-                            + " have up to 500 things, and one thing can be in up to 20 collections. If one of them"
-                            + " cannot go in, none does.")
+                    "Up to 100 at once. They come to the end of the things without a section, and what is there already stays"
+                            + " at its place. In a shared collection, visitors see them at once. A collection can have up to"
+                            + " 500 things, and one thing can be in up to 20 collections. If one of them cannot go in,"
+                            + " none does.")
     @ApiErrors({
         CollectionNotFoundException.class,
         ThingNotFoundException.class,
@@ -61,9 +63,14 @@ class PlaceController {
     }
 
     @Operation(
-            summary = "Move a thing in a collection",
+            summary = "Move a thing in a collection, or keep it private",
             description = "A field that the request does not have stays the same.")
-    @ApiErrors({CollectionNotFoundException.class, PlaceNotFoundException.class, TooManyRequestsException.class})
+    @ApiErrors({
+        CollectionNotFoundException.class,
+        PlaceNotFoundException.class,
+        SectionNotFoundException.class,
+        TooManyRequestsException.class
+    })
     @PatchMapping("/collections/{collectionId}/things/{placeId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void updatePlace(
@@ -73,9 +80,7 @@ class PlaceController {
             @Valid @RequestBody UpdatePlaceRequest request) {
         limits.checkChange(accountId);
 
-        if (request.afterPlaceId() != null) {
-            places.move(accountId, collectionId, placeId, request.afterPlaceId().orElse(null));
-        }
+        places.change(accountId, collectionId, placeId, request.toChanges());
     }
 
     @Operation(summary = "Take a thing out of a collection", description = "The thing itself is not deleted.")

@@ -7,4 +7,9 @@ export const sharedItemLooks = {
     SECRET: { name: "Secret", names: "Secrets", icon: itemIcons.secret },
     NOTE: { name: "Note", names: "Notes", icon: itemIcons.note },
     FILE: { name: "File", names: "Files", icon: itemIcons.file },
+    COLLECTION: {
+        name: "Collection",
+        names: "Collections",
+        icon: itemIcons.collection,
+    },
 };

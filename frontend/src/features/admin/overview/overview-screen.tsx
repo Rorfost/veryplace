@@ -85,6 +85,7 @@ function Numbers({ overview }: { overview: Overview }) {
         accounts,
         sharing,
         files,
+        collections,
         notes,
         tasks,
         bookmarks,
@@ -188,10 +189,11 @@ function Numbers({ overview }: { overview: Overview }) {
 
             <PageSection
                 title="What the users save"
-                help="Users can share notes and files. Tasks and bookmarks are always private."
+                help="Users can share collections, notes and files. Tasks and bookmarks are private, except inside a shared collection."
             >
                 <Figures
                     figures={[
+                        { name: "Collections", value: collections },
                         { name: "Files", value: files.files },
                         {
                             name: "Files in the trash",

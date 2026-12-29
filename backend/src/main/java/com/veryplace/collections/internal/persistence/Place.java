@@ -3,5 +3,10 @@ package com.veryplace.collections.internal.persistence;
 import com.veryplace.collections.ThingKind;
 import java.util.UUID;
 
-/** One place in a collection. The thing can be in the trash. */
-public record Place(UUID id, UUID collectionId, ThingKind kind, UUID thingId) {}
+/**
+ * One place in a collection. The thing can be in the trash.
+ *
+ * @param sectionId empty for the things above the first heading
+ * @param isPrivate only the owner sees it, also when the collection has a link
+ */
+public record Place(UUID id, UUID collectionId, ThingKind kind, UUID thingId, UUID sectionId, boolean isPrivate) {}

@@ -1,5 +1,6 @@
 package com.veryplace.sharing.internal.visitors;
 
+import com.veryplace.sharing.OpenedNoteResponse;
 import com.veryplace.sharing.internal.texts.OpenedTextResponse;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -10,31 +11,37 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param encryptedText a secret. Only the browser can unlock it, with the key from the end of the link
  * @param file where the browser gets the file
  * @param note the title and the text of a note, as they are now
+ * @param collection the key to everything in a collection
  */
 record OpenedItemResponse(
         @Schema(nullable = true) String targetUrl,
         @Schema(nullable = true) OpenedTextResponse text,
         @Schema(nullable = true) String encryptedText,
         @Schema(nullable = true) OpenedFileResponse file,
-        @Schema(nullable = true) OpenedNoteResponse note) {
+        @Schema(nullable = true) OpenedNoteResponse note,
+        @Schema(nullable = true) OpenedCollectionResponse collection) {
 
     static OpenedItemResponse link(String targetUrl) {
-        return new OpenedItemResponse(targetUrl, null, null, null, null);
+        return new OpenedItemResponse(targetUrl, null, null, null, null, null);
     }
 
     static OpenedItemResponse text(OpenedTextResponse text) {
-        return new OpenedItemResponse(null, text, null, null, null);
+        return new OpenedItemResponse(null, text, null, null, null, null);
     }
 
     static OpenedItemResponse secret(String encryptedText) {
-        return new OpenedItemResponse(null, null, encryptedText, null, null);
+        return new OpenedItemResponse(null, null, encryptedText, null, null, null);
     }
 
     static OpenedItemResponse file(OpenedFileResponse file) {
-        return new OpenedItemResponse(null, null, null, file, null);
+        return new OpenedItemResponse(null, null, null, file, null, null);
     }
 
     static OpenedItemResponse note(OpenedNoteResponse note) {
-        return new OpenedItemResponse(null, null, null, null, note);
+        return new OpenedItemResponse(null, null, null, null, note, null);
+    }
+
+    static OpenedItemResponse collection(OpenedCollectionResponse collection) {
+        return new OpenedItemResponse(null, null, null, null, null, collection);
     }
 }

@@ -2,7 +2,7 @@ import { cn } from "cn";
 import {
     BellIcon,
     BookmarkIcon,
-    FileTextIcon,
+    LayersIcon,
     LockIcon,
     type LucideIcon,
     SearchIcon,
@@ -43,9 +43,9 @@ const moments: Moment[] = [
     },
     {
         time: "21:20",
-        icon: FileTextIcon,
-        title: "The plan for the trip",
-        text: "You write it on the laptop. Tomorrow you read it on your phone, at the airport.",
+        icon: LayersIcon,
+        title: "Everybody asks about the trip",
+        text: "The plan, the tickets and the ferry times are in one collection. You send one link, and the group has all of it.",
     },
 ];
 

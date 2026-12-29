@@ -135,17 +135,18 @@ Rules:
 
 ### 7. Dashboard
 
-- See tasks that are due soon, recent notes, recent bookmarks and active short links, with the number of opens.
+- See tasks that are due soon, recent collections, notes and bookmarks, and active short links with the number of opens.
 - Mark a task as done.
 - It is the same for everybody. A user cannot choose the parts yet.
 - Paste, type or drop anything into one box, and choose the collection where it goes.
+- Somebody new is asked first: "What do you want to put together?" The answer is the name of the first collection. One click skips it.
 
 ### 8. Search
 
-- Search notes, tasks, bookmarks, files, links, texts and secrets from one box. Every page leads to it.
+- Search collections, notes, tasks, bookmarks, files, links, texts and secrets from one box. Every page leads to it.
 - All words must be in the item, and the beginning of a word is enough. The result shows the place in the text.
-- Files are found by their name, and secrets by their label.
-- Filter results by kind, and by the last week, month or year.
+- Files are found by their name, and secrets by their label. Collections are found by their name and description, and come first.
+- Filter results by kind, by the last week, month or year, and by collection.
 - A user can only find their own items.
 
 ### 9. Feedback and Reports
@@ -198,17 +199,20 @@ This part works.
 
 ### 12. Collections
 
-A collection holds everything about one topic: notes, files, bookmarks, tasks, short links and texts.
+This part works. A collection holds everything about one topic: notes, files, bookmarks, tasks, short links and texts.
 
 - Give it a name and a short description, and choose the order of the things.
 - Make a new thing right inside, or add one from any list. One thing can be in several collections.
 - Share the whole collection with one link, with the same controls as every other link. The link always shows what is in it now.
-- A thing can stay private inside a shared collection. Then only the owner sees it.
+- A thing can stay private inside a shared collection. Then only the owner sees it, and nothing tells visitors that something is missing.
+- Visitors read notes, download files, open websites and see tasks with their text, due date and "done". They never see tags or priorities. The name of the owner is visible only when the owner switches it on.
+- One visit counts as one open, and asks for the password one time, for up to 24 hours. "Only me" ends all visits at once.
+- A program or a dangerous website is hidden from visitors, and the owner reads why.
 - Before something becomes visible to others, the page says so.
 - Taking a thing out never deletes it, and deleting a collection never deletes its things. A deleted collection can be restored for 30 days.
 - A secret cannot be in a collection, because it opens only one time.
 - One box takes everything: paste a website, type a text or drop a file, and VeryPlace saves it as the right kind of thing.
-- Put headings between the things, such as "Day 1". Visitors can tick off what they have done, and each one has an own progress.
+- Put headings between the things, such as "Day 1". The owner can turn a collection into steps. Then each person ticks off what is done, and nobody else sees it. Without an account, the browser remembers it.
 - The search and the dashboard show collections too.
 
 ### 13. People and Access

@@ -4,16 +4,25 @@ import {
     useInfiniteQuery,
 } from "@tanstack/react-query";
 import { api, type ApiError } from "@/lib/api-client";
+import type { ThingKind } from "@/features/collections/queries";
 import type { ApiAnswer } from "@/lib/api-contract";
 
 export type SearchResults = ApiAnswer<"post", "/search">;
 
 export type FoundItem = SearchResults["items"][number];
 
+/** A secret opens only once, and a collection cannot be in another one. */
+export const canBeInCollection = (
+    item: FoundItem,
+): item is FoundItem & { kind: ThingKind } =>
+    item.kind !== "SECRET" && item.kind !== "COLLECTION";
+
 /** Which results the user wants. Empty for all of them. */
 export type SearchFilter = {
     kind?: FoundItem["kind"];
     period?: "WEEK" | "MONTH" | "YEAR";
+    /** Only what is in this collection. */
+    collectionId?: string;
 };
 
 /**

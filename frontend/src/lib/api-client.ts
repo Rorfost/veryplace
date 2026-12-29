@@ -48,7 +48,7 @@ export class ApiError extends Error {
     }
 }
 
-type Method = "GET" | "POST" | "PATCH" | "DELETE";
+type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 type RequestOptions = {
     /** Cancels the request. TanStack Query gives one to every "queryFn". */
@@ -87,6 +87,11 @@ export const api = {
         path: Path,
         ...[body, options]: BodyAndOptions<"post", Path, RequestOptions>
     ) => send<ApiAnswer<"post", Path>>("POST", path, body, options),
+
+    put: <Path extends ApiPath<"put">>(
+        path: Path,
+        ...[body, options]: BodyAndOptions<"put", Path, RequestOptions>
+    ) => send<ApiAnswer<"put", Path>>("PUT", path, body, options),
 
     patch: <Path extends ApiPath<"patch">>(
         path: Path,

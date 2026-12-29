@@ -111,6 +111,8 @@ class BackgroundJobsTests {
                         "delete-old-security-history",
                         "delete-old-tasks",
                         "delete-old-tries",
+                        "delete-old-visits",
+                        "delete-old-website-checks",
                         "delete-unused-photos",
                         "empty-expired-secrets",
                         "handle-failed-events",

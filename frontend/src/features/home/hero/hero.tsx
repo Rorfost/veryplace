@@ -35,14 +35,14 @@ export function Hero({ isLoggedIn, isGuestSharingOn }: HeroProps) {
                 >
                     <div className="lg:pb-40">
                         <h1 className="font-display text-6xl font-bold tracking-tight text-balance">
-                            The very place for your notes, tasks, links and
-                            files.
+                            Put anything together. Share it with one link.
                         </h1>
 
                         <p className="mt-6 max-w-[34em] text-lg text-pretty text-muted-foreground">
-                            Save a thing in seconds, find it with one search,
-                            and share it on your own terms. All in one calm
-                            place.
+                            A trip, a course, a move to a new home. Notes,
+                            files, websites and tasks about it stand in one
+                            collection. Keep it to yourself, or send one link to
+                            the people who need it.
                         </p>
 
                         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">

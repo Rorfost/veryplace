@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, notes, tasks, bookmarks, the trash, the download of all data, feedback, reports, and the admin area. Everything below is built, except the parts marked **Planned**.
+**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, notes, tasks, bookmarks, collections with their links, the trash, the download of all data, feedback, reports, and the admin area. Everything below is built, except the parts marked **Planned**.
 
 ## Big Picture
 
@@ -55,7 +55,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `collections`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `admin`, `health` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user and their folders. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user and their folders. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. `health` has the two addresses that show where a problem is. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `collections`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `admin`, `health` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user. `collections` puts things of all kinds together, and shares them with one link. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. `health` has the two addresses that show where a problem is. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -254,9 +254,12 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `POST /api/v1/tasks/{taskId}/restore` | takes a task out of the trash, for 30 days |
 | `/api/v1/bookmarks` and `/api/v1/bookmarks/{bookmarkId}` | the bookmarks of that user, 50 on each page. `collectionId` and `tagId` choose which ones, and `collectionIds` in the answer says where each one is. `POST` also answers when the user has this website already: `isNew` is then false. `DELETE` puts a bookmark into the trash. See [Bookmarks](#bookmarks) |
 | `POST /api/v1/bookmarks/{bookmarkId}/restore` | takes a bookmark out of the trash, for 30 days |
-| `/api/v1/collections` and `/api/v1/collections/{collectionId}` | the collections of that user. The list says how many things of each kind are in each one, the last changed first. One collection has all its things in their order. `DELETE` moves it to the trash, and its things stay |
+| `/api/v1/collections` and `/api/v1/collections/{collectionId}` | the collections of that user. The list says how many things of each kind are in each one, the last changed first. One collection has all its things in their order. `DELETE` moves it to the trash, and its things stay. `PATCH` also switches on steps and the name of the owner |
 | `POST /api/v1/collections/{collectionId}/restore` | takes a collection out of the trash, for 30 days, with its things and their order |
-| `/api/v1/collections/{collectionId}/things` and `/{placeId}` | `POST` adds up to 100 things. `PATCH` moves one behind another place, or to the start, and `DELETE` takes it out |
+| `/api/v1/collections/{collectionId}/things` and `/{placeId}` | `POST` adds up to 100 things. `PATCH` moves one behind another place, or to the start of a section, or keeps it private. `DELETE` takes it out |
+| `/api/v1/collections/{collectionId}/sections` and `/{sectionId}` | the headings between the things. `DELETE` keeps the things |
+| `PUT /api/v1/collections/{collectionId}/ticks` | the own progress in a collection with steps |
+| `/api/v1/collections/{collectionId}/share`, `/analytics` and `/qr-code` | the link of the collection, as for a file or a note |
 | `GET /api/v1/collection-places?kind=NOTE&thingId=` | in which collections one thing is |
 | `POST /api/v1/files/{fileId}/restore` | takes a file out of the trash, for 30 days. Its link works again |
 | `GET /api/v1/trash` | the deleted notes, tasks, bookmarks, files and collections of that user, 20 on each page, the last deleted first. Only their names. `DELETE` empties the trash. See [Trash](#trash) |
@@ -276,13 +279,14 @@ People without an account can share links and texts too. Only the last address h
 | `DELETE /api/v1/guest-items/{itemId}` | deletes it, with the key in the header `X-Item-Key` |
 | `POST /api/v1/accounts/me/guest-items` | moves such items into the account of the user who is logged in, with their keys |
 
-Four things are open to everyone who has a link, without a login. They are only for visitors, and never show anything about the owner:
+These are open to everyone who has a link, without a login. They are only for visitors, and show nothing about the owner, except the name in a collection when the owner wants it:
 
 | Address | What it is |
 |---|---|
 | `GET /api/v1/shared-items/{code}` or `/{username}/{name}` | the kind of the item, and what the visitor needs: a password, a click or nothing. If it is nothing, a link opens with this request. Our page then opens every other kind by itself |
 | `POST /api/v1/shared-items/{code}/opens` or `/{username}/{name}/opens` | opens the item, with the password if it needs one. The answer has the address of the website, the text, the locked secret or the address of a download |
 | `GET /api/v1/shared-files/{downloadKey}` | the file that this visitor just opened |
+| `GET /api/v1/shared-collection`, `/notes/{noteId}`, `POST /files/{fileId}/downloads` and `PUT /ticks` | the collection that this visitor opened, one note in it, the address of a download, and the own progress with a login. Each one needs the header `X-Visit-Key` |
 | `POST /api/v1/content-reports` | tells us that something is spam or harmful. See [Reports About Shared Content](#reports-about-shared-content) |
 
 The addresses for the admin all start with `/api/v1/admin/`. See [The Admin Area](#the-admin-area) for their lock:
@@ -323,14 +327,14 @@ It works only with `GUEST_SHARING_ENABLED=true`. Without it, the error is 403 `G
 
 ### Collections and Access (Planned)
 
-The modules `access` and `votes` are not built yet, and `collections` does not know other people yet. See [Collections](#collections) for the part that works. This part shows where the new code belongs. The reasons are in No. 99 to 105 in [DECISIONS.md](DECISIONS.md).
+The modules `access` and `votes` are not built yet, and only the link of a collection opens it for others. See [Collections](#collections) for the part that works. This part shows where the new code belongs. The reasons are in No. 99 to 105 in [DECISIONS.md](DECISIONS.md).
 
 | Module | What it will do | What it does not do |
 |---|---|---|
 | `collections` | the collections of a user, which things are in them, the order, and who takes which thing | read the content of a thing. Each module answers for its own kind |
 | `access` | which person can view or edit which thing, and the invitations | rules for links |
 | `votes` | questions, votes and their results | decide who may take part. It asks `access` and `sharing`. Every vote needs a login |
-| `sharing` | links with their rules, as today. New kind: a collection | know people, notes or collections |
+| `sharing` | links with their rules, as today | know people, notes or collections |
 
 ```mermaid
 flowchart TD
@@ -775,15 +779,30 @@ A collection holds things of all kinds that belong together (No. 99 in [DECISION
 - **A thing in the trash keeps its place.** The collection does not show it, and after "Restore" it is back where it was. Only `ItemsDeleted` removes the place for good.
 - **Taking out and deleting never delete a thing.** A deleted collection keeps its places for 30 days, so it comes back as it was.
 - **Limits:** 200 collections for each user, 500 things in one, and one thing in up to 20 of them.
+- **A section is only a heading.** A thing belongs to the heading above it, and deleting the heading keeps the things.
+- **Ticks are not "done".** `collection_ticks` has the progress of one person, and nobody else gets it. A task is done for everybody who sees it.
 - **Adding is all or nothing.** What is already there stays at its place, and a new thing goes to the end.
 - **A new kind joins in two steps:** a value in `ThingKind`, and a class with `Things`.
 - **Other modules ask `ThingsInCollections`** which things are in a collection, or in which collections a thing is. `notes`, `bookmarks` and `export` need it.
 - **Folders became collections** in the migration `V62`. Folders of notes and bookmarks with the same name are one collection now. The table `collections_from_folders` remembers which folder became which collection, so `GET /collections/{id}` also understands the ID of an old folder. The old tables and columns stay for one more release, so we can go back. No code uses them.
 
+#### A shared collection
+
+A collection has its link in `shared_items`, with all the usual rules. But it has many parts, and a visitor must not send the password again for each one:
+
+1. The visitor opens the link. `sharing` checks all rules and counts one open. The answer is only a key for this visit.
+2. The browser sends the key in the header `X-Visit-Key`, so it is never in an address or in a log. The table `shared_visits` has only its hash.
+3. For every part, `SharedVisits` checks the link again: turned off, blocked, too old or deleted ends the visit at once, with the same errors as always. A new password also ends it. After 24 hours, the answer is 410 `VISIT_ENDED`.
+4. `SharedCollectionService` finds the collection with the visit, never with an ID from the visitor. A thing that is not in it, is private or is hidden gets the same 404.
+
+- **Each module says what a visitor may get.** `Things.findForVisitors` leaves out what is only for the owner, such as the priority of a task. `Things.findHidden` says which things nobody gets, and why. Only the owner reads the reason.
+- **Hidden things:** programs, what the admin blocked, links that are closed, and websites that Google warns about. `website_checks` remembers the answer for a website, and has only the hash of the address. A new account shows up to 20 websites, so nobody uses a collection for spam.
+- **A short link in a collection keeps its own rules.** With a password, visitors see only "Protected link".
+
 On the website, the code is in `features/collections`. Two rules hold everywhere:
 
 - **"Add to collection" is always the same window**, `AddToCollectionDialog`: on the page of a thing, in the search, in the menu of a bookmark and above every list.
-- **`?collection=` in an address** says where the user comes from. So "Back" leads to the collection, and a new note or text goes into it. On `/notes` and `/bookmarks`, it is also the filter of the list.
+- **`?collection=` in an address** says where the user comes from. So "Back" leads to the collection, and a new note or text goes into it. On `/notes`, `/bookmarks` and `/search`, it is also the filter of the list.
 
 ### Messages to Users
 
@@ -974,12 +993,13 @@ The code is in `features/one-box`. The box is on the dashboard and on every coll
 
 ### The dashboard
 
-The code is in `features/dashboard`. It is the first page after the login, and one request loads all of it.
+The code is in `features/dashboard`. It is the first page after the login, and its name in the menu is "Home".
 
-- **Four lists:** what is due soon, and the newest notes, bookmarks and links. Each one has a link to all items of its kind, and says what will stand there when it is empty.
+- **Five lists:** what is due soon, and the newest collections, notes, bookmarks and links. The collections come from their own request, which many pages share. Each one has a link to all items of its kind, and says what will stand there when it is empty.
 - **It has no own rules.** The texts come from the features, such as `describeNote`, `describeBookmark` and `describeOpens`.
 - **A task can be done here.** It stays in its place until the next load, so a wrong click does no harm.
 - **The one box is on top**, with a choice of the collection. See [The one box](#the-one-box).
+- **Somebody new sees one question first**, `FirstCollection`. It goes away as soon as the user has anything, or skips it.
 - **Each visit loads it again.** A change that the user can make on the page itself has to do this too, with `DASHBOARD_KEY`.
 
 ### The page for the search
@@ -988,7 +1008,8 @@ The code is in `features/search`. There is one page, `/search`, and every page a
 
 - **It searches while the user types**, after a short break. The words are not in the address, because they can be private.
 - **A row shows the kind, the name and the place in the text**, with the found words in our color. `FoundText` in `components/` marks them, also on the notes page.
-- **Two filters:** only one kind, or only the last 7 days, 30 days or year. When a filter hides everything, one click takes it away.
+- **Collections come first**, up to 5 of them, and only on the first page of the results.
+- **Three filters:** only one kind, only the last 7 days, 30 days or year, or only one collection. When a filter hides everything, one click takes it away.
 - **A click opens the item.** `addressOf` in `components/item-kinds.ts` knows its page. A bookmark opens its website in a new tab.
 - **The results stay when the user comes back** from an item, because Next.js keeps the page in memory.
 - **`useSearchShortcut` does nothing in a dialog**, and lets the editor of a note use the same keys for a link.

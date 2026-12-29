@@ -67,7 +67,9 @@ export function EditCollectionDialog({
                 name: collection.name,
                 description: collection.description ?? "",
             }}
-            save={change.mutateAsync}
+            save={({ name, description }) =>
+                change.mutateAsync({ name, description: description || null })
+            }
         />
     );
 }

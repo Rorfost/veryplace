@@ -4,7 +4,7 @@ import type { ShareKind } from "../options/share-options-values";
 /** A secret has a page of its own, because it opens only one time and nobody can change it. */
 export type BoxKind = Exclude<ShareKind, "secret">;
 
-/** Where a file or a note gets its link. */
+/** Where a file, a note or a collection gets its link. */
 export type SharePath = Extract<ApiPath<"post">, `${string}/share`>;
 
 /** A link with its rules, the way its owner sees it. */
@@ -24,6 +24,11 @@ export type ShareActions = {
 };
 
 const uses: Record<BoxKind, { can: string; alone: string; more?: string }> = {
+    collection: {
+        can: "see everything in this collection",
+        alone: "Nobody else can see this collection.",
+        more: "They see new things at once, but never the things that you keep private.",
+    },
     note: {
         can: "read the note",
         alone: "Nobody else can read this note.",

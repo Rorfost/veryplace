@@ -3,53 +3,76 @@ import { Reorder } from "motion/react";
 import { useTimeZone } from "@/features/account/time-zone/use-time-zone";
 import { NoItemsYet } from "@/features/sharing/owner/no-items-yet";
 import { momentIn } from "@/lib/calendar-day";
-import { useMoveThing } from "../mutations";
+import { useMoveThing, useTickSteps } from "../mutations";
 import type { Collection } from "../queries";
+import { StepMark } from "../steps/step-mark";
+import { type Row, toRows } from "./rows";
+import { SectionRow } from "./section-row";
 import { ThingRow } from "./thing-row";
 
 /** Everything in a collection, in the order of the user. */
 export function ThingList({ collection }: { collection: Collection }) {
-    const { id, things } = collection;
+    const { id, hasSteps, tickedPlaceIds } = collection;
     const move = useMoveThing(id);
+    const tick = useTickSteps(id);
     const [now] = useState(Date.now);
     const today = momentIn(useTimeZone(), now).date;
 
+    /** The sections that show only their heading. */
+    const [closed, setClosed] = useState<string[]>([]);
     // Only while the user drags something. After that, the collection has the new order.
     const [dragged, setDragged] = useState<string[]>();
     const [announcement, setAnnouncement] = useState("");
 
-    const saved = things.map(({ placeId }) => placeId);
+    const allRows = toRows(collection);
+    const rows = allRows.filter(
+        ({ thing }) => !thing?.sectionId || !closed.includes(thing.sectionId),
+    );
+    const saved = rows.map(({ id }) => id);
     const order = dragged ?? saved;
+    const steps = allRows.flatMap(({ thing }) =>
+        thing ? [thing.placeId] : [],
+    );
 
-    if (things.length === 0) {
+    if (allRows.length === 0) {
         return (
             <NoItemsYet text="Nothing is in this collection yet. Paste a website, write a note or drop files in the box above. “Add” also has everything that you already have." />
         );
     }
 
+    const findRow = (rowId: string | undefined) =>
+        rows.find(({ id }) => id === rowId);
+
     function drop(placeId: string) {
-        if (dragged && dragged.indexOf(placeId) !== saved.indexOf(placeId)) {
-            move.mutate({ placeId, order: dragged });
+        const index = dragged?.indexOf(placeId) ?? -1;
+
+        if (dragged && index !== saved.indexOf(placeId)) {
+            move.mutate({ placeId, after: findRow(dragged[index - 1]) });
         }
 
         setDragged(undefined);
     }
 
-    /** @param steps -1 for one place up, and 1 for one place down */
+    /** @param steps -1 for one row up, and 1 for one row down */
     function moveBy(placeId: string, steps: number) {
-        const from = saved.indexOf(placeId);
-        const to = from + steps;
+        const others = rows.filter(({ id }) => id !== placeId);
+        const to = saved.indexOf(placeId) + steps;
 
-        if (to < 0 || to >= saved.length) {
+        if (to < 0 || to > others.length) {
             return;
         }
 
-        move.mutate({
-            placeId,
-            order: saved.toSpliced(from, 1).toSpliced(to, 0, placeId),
-        });
-        setAnnouncement(`Moved to place ${to + 1} of ${saved.length}`);
+        const after = others[to - 1];
+        move.mutate({ placeId, after });
+        setAnnouncement(describePlace(after));
     }
+
+    const toggle = (sectionId: string) =>
+        setClosed((closed) =>
+            closed.includes(sectionId)
+                ? closed.filter((id) => id !== sectionId)
+                : [...closed, sectionId],
+        );
 
     return (
         <>
@@ -59,23 +82,56 @@ export function ThingList({ collection }: { collection: Collection }) {
                 onReorder={setDragged}
                 className="-mx-3 flex flex-col"
             >
-                {order.map((placeId) => {
-                    const index = saved.indexOf(placeId);
-                    const thing = things[index];
-
+                {order.map((rowId) => {
+                    const index = saved.indexOf(rowId);
                     // It can be gone while the user drags another one.
+                    const { section, thing } = rows[index] ?? {};
+
+                    if (section) {
+                        return (
+                            <SectionRow
+                                key={rowId}
+                                collection={collection}
+                                section={section}
+                                isOpen={!closed.includes(rowId)}
+                                onToggle={() => toggle(rowId)}
+                            />
+                        );
+                    }
+
                     return (
                         thing && (
                             <ThingRow
-                                key={placeId}
+                                key={rowId}
                                 thing={thing}
-                                previous={things[index - 1]}
-                                collectionId={id}
+                                rowAbove={rows[index - 1]}
+                                collection={collection}
                                 today={today}
                                 isFirst={index === 0}
-                                isLast={index === things.length - 1}
+                                isLast={index === rows.length - 1}
                                 onMove={moveBy}
                                 onDrop={drop}
+                                renderStep={
+                                    hasSteps
+                                        ? (name) => (
+                                              <StepMark
+                                                  number={
+                                                      steps.indexOf(rowId) + 1
+                                                  }
+                                                  name={name}
+                                                  isTicked={tickedPlaceIds.includes(
+                                                      rowId,
+                                                  )}
+                                                  onChange={(isTicked) =>
+                                                      tick.mutate({
+                                                          placeId: rowId,
+                                                          isTicked,
+                                                      })
+                                                  }
+                                              />
+                                          )
+                                        : undefined
+                                }
                             />
                         )
                     );
@@ -87,4 +143,15 @@ export function ThingList({ collection }: { collection: Collection }) {
             </p>
         </>
     );
+}
+
+/** For somebody who cannot see where the thing went. */
+function describePlace(after: Row | undefined) {
+    if (!after) {
+        return "Moved to the start";
+    }
+
+    return after.section
+        ? `Moved to the start of ${after.section.title}`
+        : `Moved below ${after.thing?.name ?? "the next thing"}`;
 }

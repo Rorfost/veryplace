@@ -89,7 +89,7 @@ test("moves a thing with the menu", async () => {
     await waitFor(() =>
         expect(namesIn("goa")).toEqual(["Plan", "Trains", "Ticket.pdf"]),
     );
-    expect(screen.getByText("Moved to place 2 of 3")).toBeInTheDocument();
+    expect(screen.getByText("Moved below Plan")).toBeInTheDocument();
 });
 
 test("moves a thing with the arrow keys, also to the start", async () => {
@@ -184,6 +184,155 @@ test("adds several things that the user already has", async () => {
             "Trains",
             "Pack",
         ]),
+    );
+});
+
+// Sections
+
+/** "Plan" stands above "Day 1", which has the ticket and the website. "Day 2" is empty. */
+function addSections() {
+    const [goa] = backend.collections;
+    goa.sections = [
+        { id: "d1", title: "Day 1" },
+        { id: "d2", title: "Day 2" },
+    ];
+    goa.things = goa.things.map((thing, index) => ({
+        ...thing,
+        sectionId: index === 0 ? null : "d1",
+    }));
+}
+
+const moves = () =>
+    backend.requests
+        .filter(({ method, path }) => method === "PATCH" && /place-/.test(path))
+        .map(({ path, body }) => [path.split("/").at(-1), body]);
+
+test("a section has a name, and hides its things with one click", async () => {
+    const user = open();
+    await choose(user, "Add", "New section");
+    await user.type(
+        await screen.findByRole("textbox", { name: "Name" }),
+        "Day 1{Enter}",
+    );
+    expect(
+        await screen.findByRole("heading", { level: 2, name: "Day 1" }),
+    ).toBeVisible();
+
+    await choose(user, "More for Trains", "Move to section");
+    await user.click(await screen.findByRole("button", { name: "Day 1" }));
+    await waitFor(() =>
+        expect(backend.collections[0].things.at(-1)).toMatchObject({
+            name: "Trains",
+            sectionId: "section-Day 1",
+        }),
+    );
+
+    await user.click(screen.getByRole("button", { name: "Day 1" }));
+    expect(screen.queryByRole("link", { name: /^Trains/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Plan" })).toBeVisible();
+});
+
+test("a thing belongs to the heading above it", async () => {
+    addSections();
+    const user = open();
+
+    await choose(user, "More for Trains", "Move down");
+    await waitFor(() =>
+        expect(moves()).toEqual([
+            ["place-b1", { afterPlaceId: null, sectionId: "d2" }],
+        ]),
+    );
+    expect(screen.getByText("Moved to the start of Day 2")).toBeInTheDocument();
+
+    await choose(user, "More for Ticket.pdf", "Move up");
+    await waitFor(() =>
+        expect(moves().at(-1)).toEqual([
+            "place-f1",
+            { afterPlaceId: "place-n1" },
+        ]),
+    );
+});
+
+test("deleting a heading keeps its things", async () => {
+    addSections();
+    const user = open();
+
+    await choose(
+        user,
+        "More for the section Day 1",
+        "Delete only this heading",
+    );
+
+    await waitFor(() =>
+        expect(screen.queryByRole("heading", { name: "Day 1" })).toBeNull(),
+    );
+    expect(await row("Trains")).toBeVisible();
+});
+
+// Steps
+
+test("a collection with steps counts what the user ticked", async () => {
+    const user = open();
+
+    await choose(user, "More", "Turn into steps");
+    await user.click(
+        await screen.findByRole("checkbox", { name: "Step 2: Ticket.pdf" }),
+    );
+
+    expect(screen.getByText("1 of 3 steps ticked")).toBeVisible();
+    await waitFor(() =>
+        expect(backend.requests.at(-1)).toMatchObject({
+            method: "PUT",
+            path: "/collections/goa/ticks",
+            body: { placeIds: ["place-f1"], isTicked: true },
+        }),
+    );
+});
+
+// Sharing
+
+test("shares the collection, and shows the name only when the owner wants it", async () => {
+    const user = open();
+    await user.click(await screen.findByRole("button", { name: "Share" }));
+    const box = within(
+        await screen.findByRole("dialog", { name: "Share “Goa”" }),
+    );
+    expect(
+        box.getByText(/never the things that you keep private/),
+    ).toBeVisible();
+    await user.click(box.getByRole("button", { name: "Create link" }));
+
+    const showsName = await box.findByRole("switch", { name: "Show my name" });
+    expect(showsName).not.toBeChecked();
+    await user.click(showsName);
+
+    await waitFor(() => expect(backend.collections[0].showsOwner).toBe(true));
+    await user.click(box.getByRole("button", { name: "Close" }));
+    expect(
+        await screen.findByText(/^People with the link see what you add/),
+    ).toBeVisible();
+});
+
+test("keeps one thing private", async () => {
+    const user = open();
+
+    await choose(user, "More for Plan", "Keep private");
+
+    expect(
+        await within(await row("Plan")).findByText("Only you can see this"),
+    ).toBeVisible();
+    await choose(user, "More for Plan", "Show to visitors");
+    await waitFor(() =>
+        expect(screen.queryByText("Only you can see this")).toBeNull(),
+    );
+});
+
+test("says why visitors do not get something", async () => {
+    backend.collections[0].things[1].hiddenBecause = "PROGRAM";
+    open();
+
+    expect(await row("Ticket.pdf")).toHaveTextContent(
+        "a program can harm a device",
     );
 });
 

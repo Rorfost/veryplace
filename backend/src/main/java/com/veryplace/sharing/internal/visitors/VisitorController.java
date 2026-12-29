@@ -44,8 +44,9 @@ class VisitorController {
 
     private static final String OPEN_DESCRIPTION =
             "Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link,"
-                    + " text for a text, encryptedText for a secret, file for a file, and note for a note as it is now. A secret is deleted with this. A"
-                    + " wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait."
+                    + " text for a text, encryptedText for a secret, file for a file, note for a note as it is now, and"
+                    + " collection for a collection, with the key to everything in it. A secret is deleted with this."
+                    + " A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait."
                     + " A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.";
 
     private final SharedItemFinder items;

@@ -5,10 +5,14 @@ import com.veryplace.collections.internal.persistence.CollectionEntity;
 import com.veryplace.collections.internal.persistence.CollectionRepository;
 import com.veryplace.collections.internal.persistence.Place;
 import com.veryplace.collections.internal.persistence.PlaceRepository;
+import com.veryplace.collections.internal.persistence.SectionRepository;
+import com.veryplace.collections.internal.persistence.TickRepository;
 import com.veryplace.common.BrokenRule;
+import com.veryplace.sharing.ShareLink;
 import com.veryplace.trash.TrashTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +32,11 @@ public class CollectionService {
 
     private final CollectionRepository collections;
     private final PlaceRepository places;
+    private final SectionRepository sections;
+    private final TickRepository ticks;
     private final AllThings things;
+    private final HiddenThings hiddenThings;
+    private final CollectionShareService shares;
 
     /** The one that changed last comes first. */
     @Transactional(readOnly = true)
@@ -37,8 +45,15 @@ public class CollectionService {
                 .collect(Collectors.groupingBy(
                         Place::collectionId, Collectors.groupingBy(Place::kind, Collectors.counting())));
 
-        return collections.findAllOf(accountId).stream()
-                .map(collection -> new CollectionSummary(collection, counts.getOrDefault(collection.getId(), Map.of())))
+        List<CollectionEntity> all = collections.findAllOf(accountId);
+        Set<UUID> shared = shares.findShared(
+                accountId, all.stream().map(CollectionEntity::getId).toList());
+
+        return all.stream()
+                .map(collection -> new CollectionSummary(
+                        collection,
+                        counts.getOrDefault(collection.getId(), Map.of()),
+                        shared.contains(collection.getId())))
                 .toList();
     }
 
@@ -63,7 +78,7 @@ public class CollectionService {
         CollectionEntity collection = new CollectionEntity(accountId, name, description);
         refuseTheSameNameTwice(() -> collections.saveAndFlush(collection));
 
-        return new CollectionDetails(collection, List.of());
+        return new CollectionDetails(collection, List.of(), List.of(), Set.of(), null, Map.of());
     }
 
     @Transactional
@@ -76,6 +91,14 @@ public class CollectionService {
 
         if (changes.description() != null) {
             collection.describe(changes.description().orElse(null));
+        }
+
+        if (changes.showsOwner() != null) {
+            collection.showOwner(changes.showsOwner());
+        }
+
+        if (changes.hasSteps() != null) {
+            collection.useSteps(changes.hasSteps());
         }
 
         refuseTheSameNameTwice(collections::flush);
@@ -98,9 +121,24 @@ public class CollectionService {
     }
 
     private CollectionDetails describe(CollectionEntity collection) {
-        List<Place> all = places.findIn(collection.getId());
+        UUID ownerId = collection.getAccountId();
+        List<PlacedThing> found = things.find(ownerId, places.findIn(collection.getId()));
+        ShareLink share = shares.findLink(ownerId, collection.getId()).orElse(null);
 
-        return new CollectionDetails(collection, things.find(collection.getAccountId(), all));
+        return new CollectionDetails(
+                collection,
+                sections.findIn(collection.getId()),
+                found,
+                collection.isHasSteps() ? ticks.findIn(collection.getId(), ownerId) : Set.of(),
+                share,
+                share == null ? Map.of() : hiddenThings.find(ownerId, publicPlaces(found)));
+    }
+
+    private static List<Place> publicPlaces(List<PlacedThing> things) {
+        return things.stream()
+                .map(PlacedThing::place)
+                .filter(place -> !place.isPrivate())
+                .toList();
     }
 
     private static void refuseTheSameNameTwice(Runnable change) {

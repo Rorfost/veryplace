@@ -15,7 +15,7 @@ type Listeners = {
     onError: (error: ApiError) => void;
 };
 
-/** For something that also exists without a link: a file or a note. */
+/** For something that also exists without a link, such as a note. */
 export function useShareActions(
     path: SharePath,
     { onShare, onError }: Listeners,

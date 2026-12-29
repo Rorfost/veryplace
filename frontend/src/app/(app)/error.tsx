@@ -8,7 +8,7 @@ export default function PrivatePageError({ retry }: { retry: () => void }) {
     return (
         <PageError
             retry={retry}
-            otherPage={{ address: "/dashboard", name: "dashboard" }}
+            otherPage={{ address: "/dashboard", name: "start page" }}
         >
             <FeedbackButton />
         </PageError>

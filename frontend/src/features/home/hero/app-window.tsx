@@ -6,7 +6,7 @@ import { allViews, appViews, type AppView } from "./app-views";
 import { useTaskList } from "./use-task-list";
 
 /** A phone has space for four with their names. */
-const phoneViews: AppView[] = ["today", "notes", "tasks", "shared"];
+const phoneViews: AppView[] = ["today", "collections", "notes", "tasks"];
 
 type MenuProps = {
     view: AppView;
@@ -15,7 +15,7 @@ type MenuProps = {
 
 /** A small working copy of the app, with example data. */
 export function AppWindow() {
-    const [view, setView] = useState<AppView>("today");
+    const [view, setView] = useState<AppView>("collections");
     const taskList = useTaskList();
     const { View } = appViews[view];
 

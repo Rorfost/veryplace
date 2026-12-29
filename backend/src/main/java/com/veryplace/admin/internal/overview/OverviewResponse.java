@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * Only numbers about all users together, and nothing about one of them.
  *
+ * @param collections the collections of all users, without the trash
  * @param notes the private notes of all users, without the trash
  * @param tasks the private tasks of all users, open and done, without the trash
  * @param bookmarks the private bookmarks of all users, without the trash
@@ -19,6 +20,7 @@ record OverviewResponse(
         AccountNumbers accounts,
         SharingNumbers sharing,
         FileNumbers files,
+        long collections,
         long notes,
         long tasks,
         long bookmarks,

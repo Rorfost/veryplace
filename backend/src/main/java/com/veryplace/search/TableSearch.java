@@ -5,9 +5,11 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.support.SqlArrayValue;
 
 /**
  * The search of a module that keeps its items in the database. So the rules about the owner, the words and the order are
@@ -51,6 +53,7 @@ public abstract class TableSearch implements Search {
                     ) AS items
                     WHERE (CAST(:query AS TEXT) IS NULL OR words @@ to_tsquery('simple', :query))
                         AND (CAST(:savedAfter AS TIMESTAMPTZ) IS NULL OR saved_at > :savedAfter)
+                        AND (CAST(:itemIds AS UUID[]) IS NULL OR id = ANY(:itemIds))
                         AND (CAST(:afterId AS UUID) IS NULL OR (in_name, saved_at, id) < (
                             CAST(:afterInName AS BOOLEAN),
                             CAST(:afterTime AS TIMESTAMPTZ),
@@ -65,6 +68,7 @@ public abstract class TableSearch implements Search {
         return jdbc.sql(sql)
                 .param("accountId", filter.accountId())
                 .param("savedAfter", toTimestamp(filter.savedAfter()))
+                .param("itemIds", toArray(filter.itemIds()))
                 .param("query", words == null ? null : words.toQuery())
                 .param("nameQuery", words == null ? null : words.toNameQuery())
                 .param("pattern", words == null ? null : words.toPattern())
@@ -76,6 +80,11 @@ public abstract class TableSearch implements Search {
                 .param("max", max)
                 .query(this::toItem)
                 .list();
+    }
+
+    /** One parameter with all IDs, because many parameters have a limit. */
+    private static SqlArrayValue toArray(Set<UUID> ids) {
+        return ids == null ? null : new SqlArrayValue("uuid", ids.toArray());
     }
 
     private static Timestamp toTimestamp(Instant time) {

@@ -82,13 +82,14 @@ class SearchTests {
 
         // The words can have any order, and the beginning of a word is enough.
         String answer = find("tri GOA");
+        String first = kind == SearchKind.COLLECTION ? "$.collections[0]" : "$.items[0]";
 
         assertThat(idsIn(answer)).containsExactly(id);
-        assertThat(JsonPath.<String>read(answer, "$.items[0].kind")).isEqualTo(kind.name());
-        assertThat(JsonPath.<String>read(answer, "$.items[0].name"))
+        assertThat(JsonPath.<String>read(answer, first + ".kind")).isEqualTo(kind.name());
+        assertThat(JsonPath.<String>read(answer, first + ".name"))
                 .isEqualTo(kind == SearchKind.LINK ? "a.example/goa-trip" : "Trip to Goa");
-        assertThat(JsonPath.<String>read(answer, "$.items[0].savedAt")).isNotEmpty();
-        assertThat(JsonPath.<String>read(answer, "$.items[0].url"))
+        assertThat(JsonPath.<String>read(answer, first + ".savedAt")).isNotEmpty();
+        assertThat(JsonPath.<String>read(answer, first + ".url"))
                 .isEqualTo(kind == SearchKind.BOOKMARK ? "https://a.example/hotel" : null);
 
         assertThat(idsIn(find("goa delhi"))).isEmpty();
@@ -116,7 +117,7 @@ class SearchTests {
     }
 
     @ParameterizedTest
-    @EnumSource(names = {"NOTE", "TASK", "BOOKMARK", "FILE"})
+    @EnumSource(names = {"COLLECTION", "NOTE", "TASK", "BOOKMARK", "FILE"})
     void findsARestoredItemAgain(SearchKind kind) throws Exception {
         String id = create(kind);
         mvc.perform(delete(addressOf(kind) + "/" + id).with(asha)).andExpect(status().isNoContent());
@@ -393,8 +394,9 @@ class SearchTests {
                 .single();
     }
 
+    /** The collections first, and then the single items. */
     private static List<String> idsIn(String page) {
-        return JsonPath.read(page, "$.items[*].id");
+        return JsonPath.read(page, "$..id");
     }
 
     private static String textOf(ResultActions answer) throws Exception {
@@ -412,6 +414,7 @@ class SearchTests {
 
     private static String addressOf(SearchKind kind) {
         return switch (kind) {
+            case COLLECTION -> "/api/v1/collections";
             case NOTE -> "/api/v1/notes";
             case TASK -> "/api/v1/tasks";
             case BOOKMARK -> "/api/v1/bookmarks";
@@ -428,6 +431,7 @@ class SearchTests {
         String address = addressOf(kind);
 
         return switch (kind) {
+            case COLLECTION -> create(address, Map.of("name", name, "description", text), "$.id");
             case NOTE -> createNote(name, text);
             case TASK -> create(address, Map.of("title", name, "description", text), "$.id");
             case BOOKMARK -> createBookmark(name, text);

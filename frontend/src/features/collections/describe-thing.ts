@@ -43,7 +43,14 @@ export function describeThing(
     };
 }
 
-function detailsOf(thing: PlacedThing, today: string) {
+/** What visitors get of a thing. The owner gets more. */
+type AnyThing = Pick<
+    PlacedThing,
+    "kind" | "name" | "text" | "url" | "file" | "task"
+>;
+
+/** One line about a thing. It can be empty. */
+export function detailsOf(thing: AnyThing, today: string) {
     const { url, text, file, task } = thing;
 
     if (file) {
@@ -62,8 +69,11 @@ function detailsOf(thing: PlacedThing, today: string) {
         return describeBookmark({ title: thing.name, url: url! }).site;
     }
 
-    // The address of a short link says more than its name. A text shows how it starts.
-    return thing.kind === "LINK" ? withoutScheme(url!) : (text ?? "");
+    // The address of a short link says more than its name. A text shows how it starts, and with a
+    // password only its address.
+    return url && (thing.kind === "LINK" || !text)
+        ? withoutScheme(url)
+        : (text ?? "");
 }
 
 /** Such as "3 notes, 1 file". */

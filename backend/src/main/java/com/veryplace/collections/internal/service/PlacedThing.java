@@ -1,7 +1,7 @@
 package com.veryplace.collections.internal.service;
 
 import com.veryplace.collections.Thing;
-import java.util.UUID;
+import com.veryplace.collections.internal.persistence.Place;
 
-/** @param placeId the place in the collection. The same thing has another one in every collection */
-public record PlacedThing(UUID placeId, Thing thing) {}
+/** @param place the place in the collection. The same thing has another one in every collection */
+public record PlacedThing(Place place, Thing thing) {}

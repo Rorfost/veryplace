@@ -26,6 +26,9 @@ public class SearchService {
     /** The website searches while the user types. */
     private static final RateLimit SEARCHES = new RateLimit("search", 1800, Duration.ofHours(1));
 
+    /** A collection holds what belongs together, so it comes before single items. More are in the search for this kind. */
+    private static final int MAX_COLLECTIONS = 5;
+
     private final List<Search> searches;
     private final RateLimiter rateLimiter;
 
@@ -39,11 +42,11 @@ public class SearchService {
         rateLimiter.check(SEARCHES, filter.accountId().toString());
 
         if (filter.words() != null && filter.words().isEmpty()) {
-            return new SearchPage(List.of(), null);
+            return new SearchPage(List.of(), List.of(), null);
         }
 
         List<FoundItem> found = searches.stream()
-                .filter(search -> kind == null || search.kind() == kind)
+                .filter(search -> kind == null ? search.kind() != SearchKind.COLLECTION : search.kind() == kind)
                 .flatMap(search -> search.find(filter, after, ONE_MORE).stream())
                 .sorted(FoundItem.BEST_FIRST)
                 .limit(ONE_MORE)
@@ -51,6 +54,21 @@ public class SearchService {
 
         List<FoundItem> page = found.stream().limit(PAGE_SIZE).toList();
 
-        return new SearchPage(page, found.size() == ONE_MORE ? page.getLast().position() : null);
+        return new SearchPage(
+                kind == null && after == null ? findCollections(filter) : List.of(),
+                page,
+                found.size() == ONE_MORE ? page.getLast().position() : null);
+    }
+
+    /** Without words, the search shows single items to choose from. In a collection, there is no other one. */
+    private List<FoundItem> findCollections(SearchFilter filter) {
+        if (filter.words() == null || filter.itemIds() != null) {
+            return List.of();
+        }
+
+        return searches.stream()
+                .filter(search -> search.kind() == SearchKind.COLLECTION)
+                .flatMap(search -> search.find(filter, null, MAX_COLLECTIONS).stream())
+                .toList();
     }
 }

@@ -1,0 +1,74 @@
+package com.veryplace.sharing.internal.visitors;
+
+import com.veryplace.common.BackgroundJob;
+import com.veryplace.common.RateLimit;
+import com.veryplace.common.RateLimiter;
+import com.veryplace.common.Sha256;
+import com.veryplace.sharing.SharedVisits;
+import com.veryplace.sharing.SharingService;
+import com.veryplace.sharing.Visit;
+import com.veryplace.sharing.errors.VisitEndedException;
+import com.veryplace.sharing.internal.persistence.SharedItemRepository;
+import com.veryplace.sharing.internal.persistence.VisitRepository;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.HexFormat;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.keygen.Base64StringKeyGenerator;
+import org.springframework.security.crypto.keygen.StringKeyGenerator;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+class DefaultSharedVisits implements SharedVisits {
+
+    /** Long enough to read everything on one day. */
+    private static final Duration LONGEST_VISIT = Duration.ofHours(24);
+
+    /** Each part that the visitor opens is one request. Stops a program that loads the same thing all the time. */
+    private static final RateLimit PARTS_PER_VISIT = new RateLimit("shared-visit", 600, Duration.ofMinutes(10));
+
+    private static final int KEY_BYTES = 32;
+    private static final StringKeyGenerator KEYS =
+            new Base64StringKeyGenerator(Base64.getUrlEncoder().withoutPadding(), KEY_BYTES);
+
+    private final VisitRepository visits;
+    private final SharedItemRepository items;
+    private final SharingService sharing;
+    private final RateLimiter rateLimiter;
+
+    /**
+     * Only {@link SharingService#open} may run this, because it checks if the visitor may see the item.
+     *
+     * @return the key of the visit
+     */
+    String start(UUID itemId) {
+        String key = KEYS.generateKey();
+        visits.save(Sha256.hash(key), itemId, Instant.now().plus(LONGEST_VISIT));
+
+        return key;
+    }
+
+    @Override
+    public Visit check(String key) {
+        byte[] keyHash = Sha256.hash(key);
+
+        UUID itemId = visits.findItemId(keyHash, Instant.now()).orElseThrow(VisitEndedException::new);
+
+        rateLimiter.check(PARTS_PER_VISIT, HexFormat.of().formatHex(keyHash));
+        sharing.checkStillOpen(itemId);
+
+        return items.findById(itemId)
+                .map(item -> new Visit(item.getId(), item.getAccountId(), item.getContentId()))
+                .orElseThrow(VisitEndedException::new);
+    }
+
+    @BackgroundJob("delete-old-visits")
+    @Transactional
+    public void deleteOldVisits() {
+        visits.deleteExpired(Instant.now());
+    }
+}

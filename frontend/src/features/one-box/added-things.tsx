@@ -2,6 +2,8 @@ import Link from "next/link";
 import { addressOf, itemIcons, nameOfKind } from "@/components/item-kinds";
 import { Button } from "@/components/ui/button";
 import { inCollection } from "@/features/collections/describe-thing";
+import type { ThingKind } from "@/features/collections/queries";
+import { SeenByOthers } from "@/features/collections/share/seen-by-others";
 import { countOf } from "@/lib/count-of";
 import { withoutScheme } from "@/lib/short-address";
 import type { AddedThing, NewKind } from "./things";
@@ -89,6 +91,19 @@ export function AddedThings({
                             </Button>
                         )}
                     </div>
+
+                    {isOne && thing.collectionId && (
+                        <div className="basis-full pl-6.5">
+                            <SeenByOthers
+                                key={thing.id}
+                                thing={{
+                                    kind: thing.kind.toUpperCase() as ThingKind,
+                                    id: thing.id,
+                                }}
+                                collectionId={thing.collectionId}
+                            />
+                        </div>
+                    )}
                 </div>
             )}
         </div>

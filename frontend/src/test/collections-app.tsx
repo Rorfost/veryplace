@@ -12,6 +12,7 @@ import type {
 import { UploadsProvider } from "@/features/files/upload/uploads-provider";
 import type { FoundItem } from "@/features/search/queries";
 import { asha } from "./asha";
+import { someShare } from "./some-file";
 
 type Request = {
     method: string;
@@ -26,6 +27,13 @@ type Request = {
         url?: string;
         title?: string;
         done?: boolean;
+        showsOwner?: boolean;
+        hasSteps?: boolean;
+        sectionId?: string | null;
+        afterSectionId?: string | null;
+        isPrivate?: boolean;
+        placeIds?: string[];
+        isTicked?: boolean;
     };
 };
 
@@ -42,6 +50,9 @@ export const thingOf = (
     url: null,
     file: null,
     task: null,
+    sectionId: null,
+    isPrivate: false,
+    hiddenBecause: null,
     ...details,
 });
 
@@ -55,7 +66,12 @@ const collectionOf = (
     description: null,
     createdAt: "2027-01-01T10:00:00Z",
     changedAt: "2027-01-01T10:00:00Z",
+    showsOwner: false,
+    hasSteps: false,
+    share: null,
+    sections: [],
     things,
+    tickedPlaceIds: [],
 });
 
 /** A small backend for collections. */
@@ -134,13 +150,21 @@ function answer(request: Request) {
             items: backend.collections.flatMap(({ id, things }) =>
                 things
                     .filter((thing) => thing.id === query.get("thingId"))
-                    .map(({ placeId }) => ({ placeId, collectionId: id })),
+                    .map(({ placeId, isPrivate }) => ({
+                        placeId,
+                        collectionId: id,
+                        isPrivate,
+                    })),
             ),
         });
     }
 
     if (path === "/search") {
-        return Response.json({ items: search(body!.words!), nextCursor: null });
+        return Response.json({
+            collections: [],
+            items: search(body!.words!),
+            nextCursor: null,
+        });
     }
 
     if (backend.isBroken && method !== "GET") {
@@ -208,6 +232,29 @@ function answerCollections({ method, path, body }: Request) {
         return problem(404, "COLLECTION_NOT_FOUND");
     }
 
+    if (part === "share") {
+        collection.share = method === "DELETE" ? null : { ...someShare };
+
+        return method === "DELETE"
+            ? noContent()
+            : Response.json(collection.share);
+    }
+
+    if (part === "sections") {
+        return changeSections(collection, method, placeId, body);
+    }
+
+    if (part === "ticks") {
+        collection.tickedPlaceIds = [
+            ...collection.tickedPlaceIds.filter(
+                (id) => !body!.placeIds!.includes(id),
+            ),
+            ...(body!.isTicked ? body!.placeIds! : []),
+        ];
+
+        return noContent();
+    }
+
     if (part === "things") {
         changeThings(collection, method, placeId, body);
 
@@ -252,18 +299,67 @@ function changeThings(
     const thing = collection.things.find((thing) => thing.placeId === placeId)!;
     const others = collection.things.filter((other) => other !== thing);
 
+    if (method === "PATCH" && body!.isPrivate !== undefined) {
+        thing.isPrivate = body!.isPrivate;
+
+        return;
+    }
+
     if (method === "PATCH") {
-        const after = others.findIndex(
+        const after = others.find(
             (other) => other.placeId === body!.afterPlaceId,
         );
-        others.splice(after + 1, 0, thing);
+        const sectionId = after ? after.sectionId : (body!.sectionId ?? null);
+        const start = after
+            ? others.indexOf(after) + 1
+            : others.findIndex((other) => other.sectionId === sectionId);
+        others.splice(start < 0 ? others.length : start, 0, {
+            ...thing,
+            sectionId,
+        });
     }
 
     collection.things = others;
 }
 
-const toPreview = ({ things, ...collection }: Collection) => ({
+function changeSections(
+    collection: Collection,
+    method: string,
+    sectionId: string,
+    body: Request["body"],
+) {
+    const { sections } = collection;
+
+    if (method === "POST") {
+        const section = { id: `section-${body!.title}`, title: body!.title! };
+        sections.push(section);
+
+        return Response.json(section, { status: 201 });
+    }
+
+    const section = sections.find(({ id }) => id === sectionId)!;
+    const others = sections.filter((other) => other !== section);
+
+    if (method === "DELETE") {
+        collection.sections = others;
+        collection.things = collection.things.map((thing) =>
+            thing.sectionId === sectionId
+                ? { ...thing, sectionId: null }
+                : thing,
+        );
+    } else if (body!.title) {
+        section.title = body!.title;
+    } else {
+        const after = others.findIndex(({ id }) => id === body!.afterSectionId);
+        collection.sections = others.toSpliced(after + 1, 0, section);
+    }
+
+    return noContent();
+}
+
+const toPreview = ({ things, share, ...collection }: Collection) => ({
     ...collection,
+    isShared: share?.status === "ACTIVE",
     things: [...new Set(things.map(({ kind }) => kind))].map((kind) => ({
         kind,
         count: things.filter((thing) => thing.kind === kind).length,

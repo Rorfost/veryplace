@@ -1,10 +1,20 @@
 import { CalendarIcon, ShapesIcon } from "lucide-react";
 import { FilterMenu } from "@/components/filter-menu";
 import { itemIcons, nameOfKind, toItemKind } from "@/components/item-kinds";
+import { FilterPicker } from "@/features/groups/filter-picker";
 import type { SearchFilter } from "./queries";
 
 const kinds = (
-    ["NOTE", "TASK", "BOOKMARK", "FILE", "LINK", "TEXT", "SECRET"] as const
+    [
+        "COLLECTION",
+        "NOTE",
+        "TASK",
+        "BOOKMARK",
+        "FILE",
+        "LINK",
+        "TEXT",
+        "SECRET",
+    ] as const
 ).map((value) => {
     const kind = toItemKind(value);
 
@@ -40,6 +50,13 @@ export function SearchFilters({ filter, onChange }: SearchFiltersProps) {
                 options={periods}
                 chosen={filter.period}
                 onChoose={(period) => onChange({ ...filter, period })}
+            />
+            <FilterPicker
+                kind="collection"
+                chosenId={filter.collectionId}
+                onChoose={(collectionId) =>
+                    onChange({ ...filter, collectionId })
+                }
             />
         </div>
     );

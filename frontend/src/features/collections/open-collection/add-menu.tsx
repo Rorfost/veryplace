@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PlusIcon, SearchIcon } from "lucide-react";
+import { HeadingIcon, PlusIcon, SearchIcon } from "lucide-react";
 import { FreshVisit } from "@/components/fresh-visit";
 import { itemIcons } from "@/components/item-kinds";
 import { showProblem } from "@/components/show-problem";
@@ -28,6 +28,7 @@ import { ExistingThingsDialog } from "../existing-things-dialog";
 import { inCollection } from "../describe-thing";
 import { useAddThings } from "../mutations";
 import type { Collection, ThingReference } from "../queries";
+import { SectionDialog } from "./section-dialogs";
 
 /** The things with a form that is short enough for a window. */
 type Form = "task" | "bookmark" | "link";
@@ -49,6 +50,7 @@ export function AddMenu({ collection }: { collection: Collection }) {
     const [form, setForm] = useState<Form>();
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [isChoosing, setIsChoosing] = useState(false);
+    const [isNamingSection, setIsNamingSection] = useState(false);
     const add = useAddThings();
 
     function open(form: Form) {
@@ -105,6 +107,10 @@ export function AddMenu({ collection }: { collection: Collection }) {
                         <SearchIcon aria-hidden="true" />
                         Something that I have
                     </MenuItem>
+                    <MenuItem onClick={() => setIsNamingSection(true)}>
+                        <HeadingIcon aria-hidden="true" />
+                        New section
+                    </MenuItem>
                 </MenuContent>
             </Menu>
 
@@ -148,6 +154,11 @@ export function AddMenu({ collection }: { collection: Collection }) {
                 collection={collection}
                 isOpen={isChoosing}
                 onOpenChange={setIsChoosing}
+            />
+            <SectionDialog
+                collectionId={collection.id}
+                isOpen={isNamingSection}
+                onClose={() => setIsNamingSection(false)}
             />
         </>
     );

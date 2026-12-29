@@ -126,7 +126,7 @@ class OverviewControllerTests {
     @Test
     void showsEveryKindAlsoWithoutItems() {
         assertThat(before.<List<String>>read("$.sharing.kinds[*].kind"))
-                .containsExactly("LINK", "TEXT", "SECRET", "FILE", "NOTE");
+                .containsExactly("LINK", "TEXT", "SECRET", "FILE", "NOTE", "COLLECTION");
     }
 
     @Test
@@ -150,6 +150,14 @@ class OverviewControllerTests {
         assertThat(numberIn(after, "$.files.storage.maxBytes")).isEqualTo(1024L * 1024 * MB);
         assertThat(numberIn(after, "$.files.database.usedBytes")).isPositive();
         assertThat(numberIn(after, "$.files.database.maxBytes")).isEqualTo(950L * MB);
+    }
+
+    @Test
+    void countsCollectionsWithoutTheTrash() throws Exception {
+        insertCollection("Trips", null);
+        insertCollection("Old trips", "now");
+
+        assertGrown(readOverview(), "$.collections", 1);
     }
 
     @Test
@@ -283,6 +291,14 @@ class OverviewControllerTests {
                         INSERT INTO feedback (id, account_id, kind, message, status, created_at)
                         VALUES (uuidv7(), uuidv4(), 'IDEA', 'Hello', ?, now())
                         """).param(status).update();
+    }
+
+    /** @param deletedAt {@code null} for a collection that is not in the trash */
+    private void insertCollection(String name, String deletedAt) {
+        jdbc.sql("""
+                        INSERT INTO collections (account_id, name, deleted_at)
+                        VALUES (uuidv4(), ?, CAST(? AS TIMESTAMPTZ))
+                        """).params(name, deletedAt).update();
     }
 
     /** @param deletedAt {@code null} for a note that is not in the trash */

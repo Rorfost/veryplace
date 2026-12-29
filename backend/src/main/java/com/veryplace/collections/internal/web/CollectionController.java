@@ -43,8 +43,8 @@ class CollectionController {
     @Operation(
             summary = "Create a collection",
             description =
-                    "Each name exists only once. A user can have up to 200 collections. A collection is private: only its"
-                            + " owner can see it.")
+                    "Each name exists only once. A user can have up to 200 collections. A new collection is private, until"
+                            + " its owner makes a link to it.")
     @ApiErrors({CollectionNameTakenException.class, TooManyCollectionsException.class, TooManyRequestsException.class})
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -63,7 +63,7 @@ class CollectionController {
     }
 
     @Operation(
-            summary = "Change the name or the description of a collection",
+            summary = "Change the name, the description or a switch of a collection",
             description = "A field that the request does not have stays the same.")
     @ApiErrors({CollectionNotFoundException.class, CollectionNameTakenException.class, TooManyRequestsException.class})
     @PatchMapping("/{collectionId}")

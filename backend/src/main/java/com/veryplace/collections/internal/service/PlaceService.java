@@ -5,6 +5,7 @@ import com.veryplace.collections.internal.persistence.CollectionEntity;
 import com.veryplace.collections.internal.persistence.CollectionRepository;
 import com.veryplace.collections.internal.persistence.Place;
 import com.veryplace.collections.internal.persistence.PlaceRepository;
+import com.veryplace.collections.internal.persistence.SectionRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -24,9 +25,10 @@ public class PlaceService {
 
     private final CollectionRepository collections;
     private final PlaceRepository places;
+    private final SectionRepository sections;
     private final AllThings things;
 
-    /** At the end, in this order. What is there already stays at its place. */
+    /** At the end of the things without a section, in this order. What is there already stays at its place. */
     @Transactional
     public void add(UUID accountId, UUID collectionId, List<ThingReference> added) {
         CollectionEntity collection = findAndLock(accountId, collectionId);
@@ -60,26 +62,74 @@ public class PlaceService {
         collection.markAsChanged();
     }
 
-    /** @param afterPlaceId the place right before the new one. {@code null} moves the thing to the start */
     @Transactional
-    public void move(UUID accountId, UUID collectionId, UUID placeId, UUID afterPlaceId) {
+    public void change(UUID accountId, UUID collectionId, UUID placeId, PlaceChanges changes) {
         CollectionEntity collection = findAndLock(accountId, collectionId);
-        List<UUID> order = new ArrayList<>(
-                places.findIn(collectionId).stream().map(Place::id).toList());
+        List<Place> all = places.findIn(collectionId);
+        Place changed = findPlace(all, placeId);
 
-        if (!order.contains(placeId) || afterPlaceId != null && !order.contains(afterPlaceId)) {
-            throw new PlaceNotFoundException();
+        if (changes.isPrivate() != null) {
+            places.changePrivacy(placeId, changes.isPrivate());
         }
 
-        if (placeId.equals(afterPlaceId)) {
+        if (changes.afterPlaceId() != null || changes.sectionId() != null) {
+            move(collectionId, all, changed, changes);
+        }
+
+        collection.markAsChanged();
+    }
+
+    /** The order inside of each section counts, so the place needs to be right only between the ones of its section. */
+    private void move(UUID collectionId, List<Place> all, Place moved, PlaceChanges changes) {
+        UUID afterPlaceId =
+                changes.afterPlaceId() == null ? null : changes.afterPlaceId().orElse(null);
+
+        if (moved.id().equals(afterPlaceId)) {
             return;
         }
 
-        order.remove(placeId);
-        order.add(order.indexOf(afterPlaceId) + 1, placeId);
+        UUID sectionId = findNewSection(collectionId, all, moved, changes);
+        List<Place> order = new ArrayList<>(all);
+        order.remove(moved);
 
-        places.sort(order);
-        collection.markAsChanged();
+        if (afterPlaceId != null) {
+            order.add(order.indexOf(findPlace(all, afterPlaceId)) + 1, moved);
+        } else if (changes.afterPlaceId() != null) {
+            order.addFirst(moved);
+        } else {
+            order.addLast(moved);
+        }
+
+        places.moveToSection(List.of(moved.id()), sectionId);
+        places.sort(order.stream().map(Place::id).toList());
+    }
+
+    /** @return {@code null} for the things above the first heading */
+    private UUID findNewSection(UUID collectionId, List<Place> all, Place moved, PlaceChanges changes) {
+        if (changes.afterPlaceId() != null && changes.afterPlaceId().isPresent()) {
+            return findPlace(all, changes.afterPlaceId().get()).sectionId();
+        }
+
+        if (changes.sectionId() == null) {
+            return moved.sectionId();
+        }
+
+        UUID sectionId = changes.sectionId().orElse(null);
+
+        if (sectionId != null
+                && sections.findIn(collectionId).stream()
+                        .noneMatch(section -> section.id().equals(sectionId))) {
+            throw new SectionNotFoundException();
+        }
+
+        return sectionId;
+    }
+
+    private static Place findPlace(List<Place> places, UUID placeId) {
+        return places.stream()
+                .filter(place -> place.id().equals(placeId))
+                .findFirst()
+                .orElseThrow(PlaceNotFoundException::new);
     }
 
     /** The thing itself stays. */

@@ -12,6 +12,7 @@ import { ReportButton } from "../report/report-button";
 import { useSecretKey } from "../secret-lock";
 import type { SharedLink } from "../shared-link";
 import { ClosedItem, isClosed } from "./closed-item";
+import { CollectionVisit } from "./collection/collection-visit";
 import { FileFacts } from "./file-facts";
 import type { FoundItem } from "./find-shared-item";
 import { type OpenedItem, useOpenSharedItem } from "./open-shared-item";
@@ -76,6 +77,15 @@ const kinds = {
         whatAClickDoes: ONE_FOR_EACH_CLICK,
         withoutLimit: TRUST_THE_SENDER,
     },
+    COLLECTION: {
+        name: "collection",
+        icon: itemIcons.collection,
+        button: "Open collection",
+        ready: "This collection is ready to open",
+        limit: LIMITED_OPENS,
+        whatAClickDoes: ONE_FOR_EACH_CLICK,
+        withoutLimit: NO_LIMIT,
+    },
 } satisfies Record<ClosedOrOpenItem["kind"], unknown>;
 
 type SharedItemScreenProps = {
@@ -103,7 +113,13 @@ export function SharedItemScreen({ link, item }: SharedItemScreenProps) {
         <>
             {/* It takes all free space, so the button is always at the bottom of the page. */}
             <div className="flex w-full flex-1 flex-col items-center">
-                <WorkingItem item={item} opening={opening} />
+                {item.kind === "COLLECTION" ? (
+                    <CollectionVisit link={link} onOpenAgain={opening.reset}>
+                        <ReadyItem item={item} opening={opening} />
+                    </CollectionVisit>
+                ) : (
+                    <WorkingItem item={item} opening={opening} />
+                )}
             </div>
             <ReportButton />
         </>

@@ -43,11 +43,17 @@ export function OpenedSheet({
 
             {children}
 
-            <p className="max-w-prose text-pretty text-muted-foreground">
-                Someone shared this with VeryPlace. We did not write or check
-                it.
-            </p>
+            <WrittenBySomeone />
         </article>
+    );
+}
+
+/** Below everything from a stranger, so nobody thinks that it comes from us. */
+export function WrittenBySomeone() {
+    return (
+        <p className="max-w-prose text-pretty text-muted-foreground">
+            Someone shared this with VeryPlace. We did not write or check it.
+        </p>
     );
 }
 

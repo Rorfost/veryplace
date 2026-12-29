@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { SearchInput } from "@/components/ui/search-input";
 import { LoadingIndicator } from "@/components/ui/spinner";
-import { type FoundItem, useSearch } from "@/features/search/queries";
+import { canBeInCollection, useSearch } from "@/features/search/queries";
 import { countOf } from "@/lib/count-of";
 import { useSettled } from "@/lib/use-settled";
 import { useAddThings } from "./mutations";
@@ -249,8 +249,3 @@ function ThingChoice({
         </>
     );
 }
-
-/** A secret opens only once, and a collection cannot be in another one. */
-const canBeInCollection = (
-    item: FoundItem,
-): item is FoundItem & { kind: ThingKind } => item.kind !== "SECRET";

@@ -15,6 +15,7 @@ import com.veryplace.account.internal.sessions.SessionItem;
 import com.veryplace.bookmarks.internal.web.BookmarkItem;
 import com.veryplace.collections.internal.web.CollectionItem;
 import com.veryplace.collections.internal.web.PlaceItem;
+import com.veryplace.collections.internal.web.SectionItem;
 import com.veryplace.feedback.internal.messages.FeedbackItem;
 import com.veryplace.files.internal.web.FileItem;
 import com.veryplace.notes.internal.web.NoteItem;
@@ -56,6 +57,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     FileItem.class,
     CollectionItem.class,
     PlaceItem.class,
+    SectionItem.class,
     NoteItem.class,
     PhotoItem.class,
     TagItem.class,
@@ -92,6 +94,9 @@ class OwnershipTests {
             "POST /api/v1/shared-items/{code}/opens",
             "POST /api/v1/shared-items/{username}/{name}/opens",
             "GET /api/v1/shared-files/{downloadKey}",
+            "GET /api/v1/shared-collection",
+            "GET /api/v1/shared-collection/notes/{noteId}",
+            "POST /api/v1/shared-collection/files/{fileId}/downloads",
             // Everybody can tell us about something harmful.
             "POST /api/v1/content-reports",
             // Guests share something without an account.

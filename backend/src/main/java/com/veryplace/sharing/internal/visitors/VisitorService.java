@@ -3,6 +3,8 @@ package com.veryplace.sharing.internal.visitors;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.sharing.OpenRules;
+import com.veryplace.sharing.OpenedNoteResponse;
+import com.veryplace.sharing.SharedCollections;
 import com.veryplace.sharing.SharedFile;
 import com.veryplace.sharing.SharedFiles;
 import com.veryplace.sharing.SharedItemKind;
@@ -35,6 +37,8 @@ class VisitorService {
     private final SecretService secrets;
     private final SharedFiles files;
     private final SharedNotes notes;
+    private final SharedCollections collections;
+    private final DefaultSharedVisits visits;
     private final RateLimiter rateLimiter;
 
     /**
@@ -59,6 +63,10 @@ class VisitorService {
         if (item.getKind() == SharedItemKind.NOTE) {
             // Only to say now that the link is closed, and not after the click.
             findNote(item);
+        }
+
+        if (item.getKind() == SharedItemKind.COLLECTION) {
+            checkCollection(item);
         }
 
         return new SharedItemResponse(
@@ -99,7 +107,21 @@ class VisitorService {
             case FILE ->
                 OpenedItemResponse.file(OpenedFileResponse.from(findFile(item), files.allowDownload(item.getId())));
             case NOTE -> OpenedItemResponse.note(OpenedNoteResponse.from(findNote(item)));
+            case COLLECTION -> OpenedItemResponse.collection(startVisit(item));
         };
+    }
+
+    private OpenedCollectionResponse startVisit(SharedItemEntity item) {
+        checkCollection(item);
+
+        return new OpenedCollectionResponse(visits.start(item.getId()));
+    }
+
+    /** It can be in the trash too. */
+    private void checkCollection(SharedItemEntity item) {
+        if (!collections.exists(item.getAccountId(), item.getContentId())) {
+            throw new SharedItemTurnedOffException();
+        }
     }
 
     /** The file can be in the trash. For a visitor, this is the same as a link that is turned off. */

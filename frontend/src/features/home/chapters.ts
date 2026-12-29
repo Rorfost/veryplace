@@ -1,5 +1,6 @@
 /** The parts of the home page. The menus and the footer link to them. */
 export const chapters = [
+    { id: "together", label: "Collections" },
     { id: "save", label: "Save" },
     { id: "find", label: "Find" },
     { id: "share", label: "Share" },

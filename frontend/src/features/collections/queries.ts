@@ -15,6 +15,9 @@ export type CollectionPreview = ApiAnswer<
 /** Something in a collection, and its place there. */
 export type PlacedThing = Collection["things"][number];
 
+/** A heading between the things. */
+export type Section = Collection["sections"][number];
+
 export type ThingKind = PlacedThing["kind"];
 
 /** Something that can go into a collection. */

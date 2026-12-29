@@ -1,18 +1,36 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import {
+    EllipsisIcon,
+    ListChecksIcon,
+    PencilIcon,
+    SearchIcon,
+    Trash2Icon,
+} from "lucide-react";
 import { showProblem } from "@/components/show-problem";
 import { Button } from "@/components/ui/button";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
+import {
+    Menu,
+    MenuContent,
+    MenuItem,
+    MenuLinkItem,
+    MenuTrigger,
+} from "@/components/ui/menu";
 import { toast } from "@/components/ui/toast";
 import { EditCollectionDialog } from "../collection-dialog";
-import { useDeleteCollection, useRestoreCollection } from "../mutations";
+import { inCollection } from "../describe-thing";
+import {
+    useChangeCollection,
+    useDeleteCollection,
+    useRestoreCollection,
+} from "../mutations";
 import type { Collection } from "../queries";
 
 /** What the user can do with a whole collection. */
 export function CollectionActions({ collection }: { collection: Collection }) {
     const router = useRouter();
     const [isEditing, setIsEditing] = useState(false);
+    const change = useChangeCollection(collection.id);
     const remove = useDeleteCollection(collection.id);
     const restore = useRestoreCollection(collection.id);
 
@@ -58,6 +76,23 @@ export function CollectionActions({ collection }: { collection: Collection }) {
                         <PencilIcon aria-hidden="true" />
                         Edit name and description
                     </MenuItem>
+                    <MenuItem
+                        onClick={() =>
+                            change.mutate(
+                                { hasSteps: !collection.hasSteps },
+                                { onError: showProblem },
+                            )
+                        }
+                    >
+                        <ListChecksIcon aria-hidden="true" />
+                        {collection.hasSteps
+                            ? "Turn off steps"
+                            : "Turn into steps"}
+                    </MenuItem>
+                    <MenuLinkItem href={inCollection("/search", collection.id)}>
+                        <SearchIcon aria-hidden="true" />
+                        Search in this collection
+                    </MenuLinkItem>
                     <MenuItem
                         onClick={deleteCollection}
                         disabled={remove.isPending}

@@ -7,15 +7,23 @@ import { showProblem } from "@/components/show-problem";
 import { BOOKMARKS_KEY } from "@/features/bookmarks/queries";
 import { NOTE_LISTS_KEY, type NoteListFilter } from "@/features/notes/queries";
 import { api, type ApiError } from "@/lib/api-client";
+import type { BodyAndOptions } from "@/lib/api-contract";
 import { withIds } from "@/lib/api-path";
 import {
     type Collection,
     collectionKey,
     COLLECTIONS_KEY,
     loadCollection,
-    type PlacedThing,
+    type Section,
     type ThingReference,
 } from "./queries";
+import {
+    moveBehind,
+    type Row,
+    toPlaceChange,
+    toRows,
+} from "./open-collection/rows";
+import { withTick } from "./steps/with-tick";
 
 export type CollectionValues = { name: string; description: string };
 
@@ -48,17 +56,21 @@ export function useCreateCollection() {
     });
 }
 
+type CollectionChanges = BodyAndOptions<
+    "patch",
+    "/collections/{collectionId}",
+    never
+>[0];
+
+/** What is not in the changes stays the same. */
 export function useChangeCollection(collectionId: string) {
     const queryClient = useQueryClient();
 
-    return useMutation<Collection, ApiError, CollectionValues>({
-        mutationFn: ({ name, description }) =>
+    return useMutation<Collection, ApiError, CollectionChanges>({
+        mutationFn: (changes) =>
             api.patch(
                 withIds("/collections/{collectionId}", { collectionId }),
-                {
-                    name,
-                    description: description || null,
-                },
+                changes,
             ),
         onSuccess: (collection) => {
             queryClient.setQueryData(collectionKey(collectionId), collection);
@@ -128,16 +140,20 @@ export function useRemoveThing() {
                 withIds("/collections/{collectionId}/things/{placeId}", place),
             ),
         onSuccess: (_answer, { collectionId, placeId }) => {
-            showThings(queryClient, collectionId, (things) =>
-                things.filter((thing) => thing.placeId !== placeId),
-            );
+            showCollection(queryClient, collectionId, ({ things }) => ({
+                things: things.filter((thing) => thing.placeId !== placeId),
+            }));
 
             return reloadCollections(queryClient);
         },
     });
 }
 
-type PutBack = { thing: ThingReference; after: ThingReference | undefined };
+type PutBack = {
+    thing: ThingReference;
+    /** The row right above it. */
+    after: Row | undefined;
+};
 
 /** After "Take out". The thing comes back to where it was. */
 export function usePutBack(collectionId: string) {
@@ -147,34 +163,35 @@ export function usePutBack(collectionId: string) {
         mutationFn: async ({ thing, after }) => {
             await putInto(collectionId, [thing]);
 
-            const { things } = await loadCollection(collectionId);
-            const placeOf = (wanted: ThingReference | undefined) =>
-                things.find(
-                    ({ kind, id }) =>
-                        kind === wanted?.kind && id === wanted?.id,
-                )?.placeId;
+            // Something that comes back has a new place, also the one above it.
+            const rows = toRows(await loadCollection(collectionId));
+            const placeOf = ({ kind, id }: ThingReference) =>
+                rows.find(
+                    ({ thing }) => thing?.kind === kind && thing.id === id,
+                );
+            const rowAbove = after?.thing ? placeOf(after.thing) : after;
 
-            await sendMove(collectionId, placeOf(thing)!, placeOf(after));
+            await sendMove(collectionId, placeOf(thing)!.id, rowAbove);
         },
         onSettled: () => reloadCollections(queryClient),
     });
 }
 
-/** @param after the place right before the new one. Without it, the thing moves to the start */
-const sendMove = (collectionId: string, placeId: string, after?: string) =>
+/** @param after the row right before the new place. Without it, the thing moves to the start */
+const sendMove = (
+    collectionId: string,
+    placeId: string,
+    after: Row | undefined,
+) =>
     api.patch(
         withIds("/collections/{collectionId}/things/{placeId}", {
             collectionId,
             placeId,
         }),
-        { afterPlaceId: after ?? null },
+        toPlaceChange(after),
     );
 
-type Move = {
-    placeId: string;
-    /** All places in the new order. */
-    order: string[];
-};
+type Move = { placeId: string; after: Row | undefined };
 
 /** The user sees the new order at once. */
 export function useMoveThing(collectionId: string) {
@@ -183,20 +200,16 @@ export function useMoveThing(collectionId: string) {
     return useMutation<void, ApiError, Move>({
         // One after the other, so the last one always wins.
         scope: { id: `collection ${collectionId}` },
-        mutationFn: ({ placeId, order }) =>
-            sendMove(collectionId, placeId, order[order.indexOf(placeId) - 1]),
-        onMutate: async ({ order }) => {
+        mutationFn: ({ placeId, after }) =>
+            sendMove(collectionId, placeId, after),
+        onMutate: async ({ placeId, after }) => {
             // An answer that is still on its way may have the old order.
             await queryClient.cancelQueries({
                 queryKey: collectionKey(collectionId),
             });
-            showThings(queryClient, collectionId, (things) =>
-                things.toSorted(
-                    (one, other) =>
-                        order.indexOf(one.placeId) -
-                        order.indexOf(other.placeId),
-                ),
-            );
+            showCollection(queryClient, collectionId, (collection) => ({
+                things: moveBehind(collection, placeId, after),
+            }));
         },
         onError: (error) => {
             showProblem(error);
@@ -205,14 +218,99 @@ export function useMoveThing(collectionId: string) {
     });
 }
 
-function showThings(
+type Privacy = { collectionId: string; placeId: string; isPrivate: boolean };
+
+/** Hides something from the visitors of one collection, or shows it to them again. */
+export function useChangePrivacy() {
+    const queryClient = useQueryClient();
+
+    return useMutation<void, ApiError, Privacy>({
+        mutationFn: ({ isPrivate, ...place }) =>
+            api.patch(
+                withIds("/collections/{collectionId}/things/{placeId}", place),
+                { isPrivate },
+            ),
+        onSuccess: () => reloadCollections(queryClient),
+    });
+}
+
+/** The own progress in a collection with steps. The user sees the click at once. */
+export function useTickSteps(collectionId: string) {
+    const queryClient = useQueryClient();
+
+    return useMutation<void, ApiError, { placeId: string; isTicked: boolean }>({
+        scope: { id: `steps ${collectionId}` },
+        mutationFn: ({ placeId, isTicked }) =>
+            api.put(
+                withIds("/collections/{collectionId}/ticks", { collectionId }),
+                { placeIds: [placeId], isTicked },
+            ),
+        onMutate: ({ placeId, isTicked }) =>
+            showCollection(queryClient, collectionId, (collection) => ({
+                tickedPlaceIds: withTick(
+                    collection.tickedPlaceIds,
+                    placeId,
+                    isTicked,
+                ),
+            })),
+        onError: (error) => {
+            showProblem(error);
+            void reloadCollections(queryClient);
+        },
+    });
+}
+
+const sectionPath = (collectionId: string, sectionId: string) =>
+    withIds("/collections/{collectionId}/sections/{sectionId}", {
+        collectionId,
+        sectionId,
+    });
+
+/** All changes of the headings in one collection. */
+export function useSections(collectionId: string) {
+    const queryClient = useQueryClient();
+    const onSuccess = () => reloadCollections(queryClient);
+
+    const create = useMutation<Section, ApiError, { title: string }>({
+        mutationFn: ({ title }) =>
+            api.post(
+                withIds("/collections/{collectionId}/sections", {
+                    collectionId,
+                }),
+                { title },
+            ),
+        onSuccess,
+    });
+
+    const change = useMutation<void, ApiError, SectionChange>({
+        mutationFn: ({ sectionId, ...changes }) =>
+            api.patch(sectionPath(collectionId, sectionId), changes),
+        onSuccess,
+    });
+
+    const remove = useMutation<void, ApiError, string>({
+        mutationFn: (sectionId) =>
+            api.delete(sectionPath(collectionId, sectionId)),
+        onSuccess,
+    });
+
+    return { create, change, remove };
+}
+
+type SectionChange = {
+    sectionId: string;
+    title?: string;
+    /** The section right before the new place, or null for the start. */
+    afterSectionId?: string | null;
+};
+
+function showCollection(
     queryClient: QueryClient,
     collectionId: string,
-    change: (things: PlacedThing[]) => PlacedThing[],
+    change: (collection: Collection) => Partial<Collection>,
 ) {
     queryClient.setQueryData<Collection>(
         collectionKey(collectionId),
-        (collection) =>
-            collection && { ...collection, things: change(collection.things) },
+        (collection) => collection && { ...collection, ...change(collection) },
     );
 }

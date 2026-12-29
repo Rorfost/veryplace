@@ -16,7 +16,7 @@ export const metadata: Metadata = {
         template: "%s | VeryPlace",
     },
     description:
-        "The very place for everything. Save your things, find them quickly and share them safely.",
+        "Put anything together. Share it with one link. Notes, files, websites and tasks about one topic stand in one collection.",
     // For the preview in a chat. The picture is "opengraph-image.png".
     openGraph: { siteName: "VeryPlace", type: "website" },
 };

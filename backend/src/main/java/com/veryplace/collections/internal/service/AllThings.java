@@ -1,14 +1,17 @@
 package com.veryplace.collections.internal.service;
 
+import com.veryplace.collections.HiddenReason;
 import com.veryplace.collections.Thing;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.Things;
 import com.veryplace.collections.internal.persistence.Place;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
@@ -25,20 +28,41 @@ class AllThings {
 
     /** In the order of the places. Leaves out things in the trash. */
     List<PlacedThing> find(UUID ownerId, List<Place> places) {
-        Map<ThingReference, Thing> found = idsOfEachKind(places).entrySet().stream()
-                .flatMap(ids -> modules.get(ids.getKey()).find(ownerId, ids.getValue()).stream())
+        return find(places, (module, ids) -> module.find(ownerId, ids));
+    }
+
+    /** The same, but only what a visitor of a shared collection may see of them. */
+    List<PlacedThing> findForVisitors(UUID ownerId, List<Place> places) {
+        return find(places, (module, ids) -> module.findForVisitors(ownerId, ids));
+    }
+
+    private List<PlacedThing> find(List<Place> places, BiFunction<Things, Collection<UUID>, List<Thing>> findInModule) {
+
+        Map<ThingReference, Thing> found = idsOfEachKind(referencesOf(places)).entrySet().stream()
+                .flatMap(ids -> findInModule.apply(modules.get(ids.getKey()), ids.getValue()).stream())
                 .collect(Collectors.toMap(thing -> new ThingReference(thing.kind(), thing.id()), Function.identity()));
 
         return places.stream()
                 .filter(place -> found.containsKey(referenceOf(place)))
-                .map(place -> new PlacedThing(place.id(), found.get(referenceOf(place))))
+                .map(place -> new PlacedThing(place, found.get(referenceOf(place))))
                 .toList();
+    }
+
+    /** Why visitors do not get a thing. Things that they get are missing. */
+    Map<ThingReference, HiddenReason> findHidden(UUID ownerId, Collection<ThingReference> things) {
+        Map<ThingReference, HiddenReason> hidden = new HashMap<>();
+
+        idsOfEachKind(things)
+                .forEach((kind, ids) -> modules.get(kind)
+                        .findHidden(ownerId, ids)
+                        .forEach((id, reason) -> hidden.put(new ThingReference(kind, id), reason)));
+
+        return hidden;
     }
 
     /** The places whose thing exists and is not in the trash. */
     List<Place> findUsed(UUID ownerId, List<Place> places) {
-        Set<ThingReference> existing = findExisting(
-                ownerId, places.stream().map(AllThings::referenceOf).toList());
+        Set<ThingReference> existing = findExisting(ownerId, referencesOf(places));
 
         return places.stream()
                 .filter(place -> existing.contains(referenceOf(place)))
@@ -46,22 +70,23 @@ class AllThings {
     }
 
     Set<ThingReference> findExisting(UUID ownerId, Collection<ThingReference> things) {
-        Map<ThingKind, List<UUID>> ids = things.stream()
-                .collect(Collectors.groupingBy(
-                        ThingReference::kind, Collectors.mapping(ThingReference::id, Collectors.toList())));
-
-        return ids.entrySet().stream()
+        return idsOfEachKind(things).entrySet().stream()
                 .flatMap(entry -> modules.get(entry.getKey()).findExisting(ownerId, entry.getValue()).stream()
                         .map(id -> new ThingReference(entry.getKey(), id)))
                 .collect(Collectors.toSet());
     }
 
-    private static Map<ThingKind, List<UUID>> idsOfEachKind(List<Place> places) {
-        return places.stream()
-                .collect(Collectors.groupingBy(Place::kind, Collectors.mapping(Place::thingId, Collectors.toList())));
+    private static Map<ThingKind, List<UUID>> idsOfEachKind(Collection<ThingReference> things) {
+        return things.stream()
+                .collect(Collectors.groupingBy(
+                        ThingReference::kind, Collectors.mapping(ThingReference::id, Collectors.toList())));
     }
 
-    private static ThingReference referenceOf(Place place) {
+    static List<ThingReference> referencesOf(List<Place> places) {
+        return places.stream().map(AllThings::referenceOf).toList();
+    }
+
+    static ThingReference referenceOf(Place place) {
         return new ThingReference(place.kind(), place.thingId());
     }
 }

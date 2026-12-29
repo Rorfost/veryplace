@@ -32,6 +32,8 @@ class SecurityConfiguration {
         "/api/v1/shared-items/{code}",
         "/api/v1/shared-items/{username}/{name}",
         "/api/v1/shared-files/{downloadKey}",
+        "/api/v1/shared-collection",
+        "/api/v1/shared-collection/notes/{noteId}",
         "/api/v1/guest-sharing",
         "/api/v1/status",
         "/api/v1/health",
@@ -56,6 +58,7 @@ class SecurityConfiguration {
         "/api/v1/auth/restore-account",
         "/api/v1/shared-items/{code}/opens",
         "/api/v1/shared-items/{username}/{name}/opens",
+        "/api/v1/shared-collection/files/{fileId}/downloads",
         "/api/v1/guest-links",
         "/api/v1/guest-texts",
         "/api/v1/content-reports"

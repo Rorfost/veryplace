@@ -223,6 +223,7 @@ const passwordHelp: Record<ShareKind, string> = {
     secret: "People need it together with the link. Do not send both in the same message.",
     file: "Without it, people cannot download the file or see its name.",
     note: "People need it to read the note.",
+    collection: "People need it to see what is in the collection.",
 };
 
 function PasswordField({ kind, hasPassword }: PasswordFieldProps) {

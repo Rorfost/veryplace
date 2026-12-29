@@ -21,6 +21,7 @@ export type SampleTask = {
 
 /** What the search of the home page looks through. */
 const searchableItems: SampleItem[] = [
+    { kind: "collection", title: "Trip to Goa", detail: "5 things" },
     { kind: "note", title: "Goa trip plan", detail: "Edited today" },
     { kind: "task", title: "Pack for Goa", detail: "Due Friday" },
     { kind: "link", title: "/goa-photos", detail: "38 opens" },
@@ -88,6 +89,33 @@ export function findItems(text: string): SampleItem[] {
 }
 
 /* ---- What the app preview shows ---- */
+
+/** The things in it are the same as in the other lists. */
+export const sampleCollection = {
+    name: "Trip to Goa",
+    link: "veryplace.example/s/raj/goa",
+    sections: [
+        {
+            title: "Before we go",
+            items: [
+                { kind: "note", title: "Goa trip plan", detail: "Today" },
+                { kind: "file", title: "goa-tickets.pdf", detail: "1.2 MB" },
+                { kind: "task", title: "Pack for Goa", detail: "Friday" },
+            ],
+        },
+        {
+            title: "When we are there",
+            items: [
+                {
+                    kind: "bookmark",
+                    title: "Ferry times, Panaji to Divar",
+                    detail: "ferry.example",
+                },
+                { kind: "file", title: "beach-map.png", detail: "1.8 MB" },
+            ],
+        },
+    ] as { title: string; items: SampleItem[] }[],
+};
 
 export const tasks: SampleTask[] = [
     { title: "Pay the rent", when: "Today", isToday: true, isUrgent: true },

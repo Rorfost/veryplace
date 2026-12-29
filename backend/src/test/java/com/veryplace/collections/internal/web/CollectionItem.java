@@ -1,8 +1,9 @@
 package com.veryplace.collections.internal.web;
 
-import com.veryplace.collections.internal.service.CollectionDetails;
 import com.veryplace.collections.internal.service.CollectionService;
+import com.veryplace.collections.internal.service.CollectionShareService;
 import com.veryplace.ownership.PrivateItem;
+import com.veryplace.sharing.AccessRules;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.boot.test.context.TestComponent;
@@ -12,13 +13,15 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 public class CollectionItem implements PrivateItem {
 
     private final CollectionService collections;
+    private final CollectionShareService shares;
     private final JdbcClient jdbc;
 
     /** A thing of the last owner that is in no collection yet. */
     private UUID noteId;
 
-    CollectionItem(CollectionService collections, JdbcClient jdbc) {
+    CollectionItem(CollectionService collections, CollectionShareService shares, JdbcClient jdbc) {
         this.collections = collections;
+        this.shares = shares;
         this.jdbc = jdbc;
     }
 
@@ -27,14 +30,30 @@ public class CollectionItem implements PrivateItem {
         return "/api/v1/collections/{collectionId}";
     }
 
-    /** Each one has another name, because a user can have a name only once. */
     @Override
     public String create(UUID ownerId) {
+        UUID collectionId = createWithoutALink(ownerId);
+        shares.share(ownerId, collectionId, null, new AccessRules(null, null, null));
+
+        return "/api/v1/collections/" + collectionId;
+    }
+
+    /** Only a collection without a link can get one. */
+    @Override
+    public String createFor(String address, UUID ownerId) {
+        return address.endsWith("/share") && address.startsWith("POST ")
+                ? "/api/v1/collections/" + createWithoutALink(ownerId)
+                : create(ownerId);
+    }
+
+    /** Each one has another name, because a user can have a name only once. */
+    private UUID createWithoutALink(UUID ownerId) {
         noteId = insertNote(jdbc, ownerId);
 
-        CollectionDetails created = collections.create(ownerId, "Trips " + UUID.randomUUID(), null);
-
-        return "/api/v1/collections/" + created.collection().getId();
+        return collections
+                .create(ownerId, "Trips " + UUID.randomUUID(), null)
+                .collection()
+                .getId();
     }
 
     @Override
@@ -43,7 +62,15 @@ public class CollectionItem implements PrivateItem {
                 "PATCH /api/v1/collections/{collectionId}",
                 "{\"name\": \"Work\"}",
                 "POST /api/v1/collections/{collectionId}/things",
-                "{\"things\": [{\"kind\": \"NOTE\", \"id\": \"%s\"}]}".formatted(noteId));
+                "{\"things\": [{\"kind\": \"NOTE\", \"id\": \"%s\"}]}".formatted(noteId),
+                "POST /api/v1/collections/{collectionId}/sections",
+                "{\"title\": \"Day 1\"}",
+                "PUT /api/v1/collections/{collectionId}/ticks",
+                "{\"placeIds\": [\"%s\"], \"isTicked\": true}".formatted(UUID.randomUUID()),
+                "POST /api/v1/collections/{collectionId}/share",
+                "{}",
+                "PATCH /api/v1/collections/{collectionId}/share",
+                "{\"maxOpens\": 5}");
     }
 
     static UUID insertNote(JdbcClient jdbc, UUID ownerId) {

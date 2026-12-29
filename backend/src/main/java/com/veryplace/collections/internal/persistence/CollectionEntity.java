@@ -49,6 +49,14 @@ public class CollectionEntity {
     /** Empty when the collection is not in the trash. */
     private Instant deletedAt;
 
+    /** Visitors see the name of the owner. */
+    @Column(nullable = false)
+    private boolean showsOwner;
+
+    /** Everything in the collection is a step that each person can tick off alone. */
+    @Column(nullable = false)
+    private boolean hasSteps;
+
     public CollectionEntity(UUID accountId, String name, String description) {
         this.accountId = accountId;
         this.name = name;
@@ -65,6 +73,16 @@ public class CollectionEntity {
     /** @param newDescription {@code null} removes it */
     public void describe(String newDescription) {
         description = newDescription;
+        markAsChanged();
+    }
+
+    public void showOwner(boolean isShown) {
+        showsOwner = isShown;
+        markAsChanged();
+    }
+
+    public void useSteps(boolean isOn) {
+        hasSteps = isOn;
         markAsChanged();
     }
 

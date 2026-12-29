@@ -15,7 +15,8 @@ export function FindSection() {
             >
                 <ChapterHeading title="One word is enough">
                     You remember a part of it. One search looks through your
-                    notes, tasks, bookmarks, files and links together.
+                    collections, notes, tasks, bookmarks, files and links
+                    together.
                 </ChapterHeading>
 
                 <SearchExample />

@@ -1,6 +1,6 @@
 import { usePathname } from "next/navigation";
 import {
-    LayoutDashboardIcon,
+    HouseIcon,
     type LucideIcon,
     SearchIcon,
     SettingsIcon,
@@ -24,7 +24,7 @@ export type MenuPage = {
 
 /** The pages in the menu, the most important ones first. Add a page only when it works. */
 export const menuPages: MenuPage[] = [
-    { address: "/dashboard", name: "Dashboard", icon: LayoutDashboardIcon },
+    { address: "/dashboard", name: "Home", icon: HouseIcon },
     {
         address: "/collections",
         name: "Collections",

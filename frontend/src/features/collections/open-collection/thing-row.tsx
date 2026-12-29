@@ -4,10 +4,14 @@ import { Reorder, useDragControls } from "motion/react";
 import { cn } from "cn";
 import {
     ArrowDownIcon,
+    ArrowUpDownIcon,
     ArrowUpIcon,
     CircleMinusIcon,
     EllipsisIcon,
+    EyeIcon,
+    EyeOffIcon,
     GripVerticalIcon,
+    LockIcon,
 } from "lucide-react";
 import { IconBox } from "@/components/icon-box";
 import { itemIcons } from "@/components/item-kinds";
@@ -26,40 +30,61 @@ import { useChangeTask } from "@/features/tasks/mutations";
 import { DoneBox } from "@/features/tasks/task-checkbox";
 import { AddToCollectionDialog } from "../add-to-collection-dialog";
 import { describeThing } from "../describe-thing";
-import { reloadCollections, usePutBack, useRemoveThing } from "../mutations";
-import type { PlacedThing } from "../queries";
+import {
+    reloadCollections,
+    useChangePrivacy,
+    usePutBack,
+    useRemoveThing,
+} from "../mutations";
+import type { Collection, PlacedThing } from "../queries";
+import type { Row } from "./rows";
+import { MoveToSectionDialog } from "./section-dialogs";
 
 const CollectionIcon = itemIcons.collection;
 
 type ThingRowProps = {
     thing: PlacedThing;
-    /** The thing above it, so "Undo" finds the old place. */
-    previous?: PlacedThing;
-    collectionId: string;
+    /** So "Undo" finds the old place. */
+    rowAbove?: Row;
+    collection: Collection;
     /** The day where the user is. */
     today: string;
     isFirst: boolean;
     isLast: boolean;
     onMove: (placeId: string, steps: number) => void;
     onDrop: (placeId: string) => void;
+    /** Only in a collection with steps. */
+    renderStep?: (name: string) => React.ReactNode;
+};
+
+/** Why visitors do not get something that the owner wants to show. */
+const reasons: Record<NonNullable<PlacedThing["hiddenBecause"]>, string> = {
+    PROGRAM: "Hidden from visitors, because a program can harm a device.",
+    BLOCKED: "Hidden from visitors, because VeryPlace blocked it.",
+    DANGEROUS_WEBSITE:
+        "Hidden from visitors, because Google warns about this website.",
+    LINK_CLOSED: "Hidden from visitors, because its link does not work now.",
+    NEW_ACCOUNT:
+        "Hidden from visitors for now. A new account can show only 20 websites in a collection.",
 };
 
 /** One thing in a collection. A click on any place of the row opens it. */
 export function ThingRow({
     thing,
-    previous,
-    collectionId,
+    rowAbove,
+    collection,
     today,
     isFirst,
     isLast,
     onMove,
     onDrop,
+    renderStep,
 }: ThingRowProps) {
-    const { placeId } = thing;
+    const { placeId, isPrivate, hiddenBecause } = thing;
     const drag = useDragControls();
     const { kind, name, details, href, isWebsite } = describeThing(
         thing,
-        collectionId,
+        collection.id,
         today,
     );
     const isDone = thing.task?.isDone ?? false;
@@ -83,10 +108,15 @@ export function ThingRow({
             whileDrag={{ zIndex: 10 }}
             className="group relative flex items-start gap-3 rounded-lg bg-background px-3 py-3 transition-colors duration-150 hover:bg-muted motion-reduce:transition-none"
         >
+            {renderStep?.(name)}
             {thing.kind === "TASK" ? (
                 <TaskBox taskId={thing.id} name={name} isDone={isDone} />
             ) : (
-                <IconBox icon={itemIcons[kind]} />
+                <IconBox
+                    icon={itemIcons[kind]}
+                    // The number of the step needs the space on a phone.
+                    className={cn(renderStep && "max-sm:hidden")}
+                />
             )}
 
             <div className="min-w-0 flex-1 self-center">
@@ -110,6 +140,23 @@ export function ThingRow({
                         {details}
                     </p>
                 )}
+
+                {isPrivate && (
+                    <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                        <LockIcon aria-hidden="true" className="size-3.5" />
+                        Only you can see this
+                    </p>
+                )}
+
+                {hiddenBecause && !isPrivate && (
+                    <p className="flex items-start gap-1.5 text-sm text-pretty text-muted-foreground">
+                        <EyeOffIcon
+                            aria-hidden="true"
+                            className="mt-0.75 size-3.5 shrink-0"
+                        />
+                        {reasons[hiddenBecause]}
+                    </p>
+                )}
             </div>
 
             <button
@@ -125,9 +172,9 @@ export function ThingRow({
 
             <ThingActions
                 thing={thing}
-                previous={previous}
+                rowAbove={rowAbove}
                 name={name}
-                collectionId={collectionId}
+                collection={collection}
                 isFirst={isFirst}
                 isLast={isLast}
                 onMove={onMove}
@@ -165,20 +212,23 @@ function TaskBox({ taskId, name, isDone }: TaskBoxProps) {
 
 type ThingActionsProps = Pick<
     ThingRowProps,
-    "thing" | "previous" | "collectionId" | "isFirst" | "isLast" | "onMove"
+    "thing" | "rowAbove" | "collection" | "isFirst" | "isLast" | "onMove"
 > & { name: string };
 
 function ThingActions({
     thing,
-    previous,
+    rowAbove,
     name,
-    collectionId,
+    collection,
     isFirst,
     isLast,
     onMove,
 }: ThingActionsProps) {
-    const { placeId } = thing;
+    const { placeId, isPrivate } = thing;
+    const { id: collectionId, sections } = collection;
     const [isAdding, setIsAdding] = useState(false);
+    const [isMoving, setIsMoving] = useState(false);
+    const privacy = useChangePrivacy();
     const remove = useRemoveThing();
     const putBack = usePutBack(collectionId);
 
@@ -198,7 +248,7 @@ function ThingActions({
                 children: "Undo",
                 onClick: () =>
                     putBack
-                        .mutateAsync({ thing, after: previous })
+                        .mutateAsync({ thing, after: rowAbove })
                         .catch(showProblem),
             },
         });
@@ -236,8 +286,34 @@ function ThingActions({
                         <ArrowDownIcon aria-hidden="true" />
                         Move down
                     </MenuItem>
+                    {sections.length > 0 && (
+                        <MenuItem onClick={() => setIsMoving(true)}>
+                            <ArrowUpDownIcon aria-hidden="true" />
+                            Move to section
+                        </MenuItem>
+                    )}
 
                     <MenuSeparator />
+
+                    <MenuItem
+                        onClick={() =>
+                            privacy.mutate(
+                                {
+                                    collectionId,
+                                    placeId,
+                                    isPrivate: !isPrivate,
+                                },
+                                { onError: showProblem },
+                            )
+                        }
+                    >
+                        {isPrivate ? (
+                            <EyeIcon aria-hidden="true" />
+                        ) : (
+                            <LockIcon aria-hidden="true" />
+                        )}
+                        {isPrivate ? "Show to visitors" : "Keep private"}
+                    </MenuItem>
 
                     <MenuItem onClick={() => setIsAdding(true)}>
                         <CollectionIcon aria-hidden="true" />
@@ -254,6 +330,12 @@ function ThingActions({
                 things={[thing]}
                 isOpen={isAdding}
                 onOpenChange={setIsAdding}
+            />
+            <MoveToSectionDialog
+                collection={collection}
+                thing={thing}
+                isOpen={isMoving}
+                onClose={() => setIsMoving(false)}
             />
         </div>
     );

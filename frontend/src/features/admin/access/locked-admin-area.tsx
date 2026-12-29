@@ -111,7 +111,7 @@ function OpenAdminAreaForm() {
                     Open
                 </Button>
                 <ButtonLink href="/dashboard" variant="outline" size="lg">
-                    Go to the dashboard
+                    Go to the start page
                 </ButtonLink>
             </div>
         </Form>

@@ -149,6 +149,11 @@ function Shared() {
                 for each day.
             </p>
             <p>
+                <strong>When a shared collection has steps,</strong> only you
+                see what you tick off. With an account, we save it. Without one,
+                only your browser remembers it.
+            </p>
+            <p>
                 <strong>When you share something without an account,</strong> we
                 save the link or the text, and no name. Your browser keeps a
                 list of what you shared, with a key for each thing. With this
@@ -171,7 +176,8 @@ function WhoSees() {
                 <li>
                     <strong>Other people</strong> see only what you share. Your
                     username is public: it is a part of a link when you give the
-                    link a name.
+                    link a name. A shared collection shows your name only when
+                    you switch it on.
                 </li>
                 <li>
                     <strong>We</strong> see your account, how much you use and
@@ -310,8 +316,9 @@ function Browser() {
             </p>
             <p>
                 Your browser also remembers your theme, a text that is not saved
-                yet, and what you shared without an account. This stays on your
-                device. A text that is not saved goes away when you log out.
+                yet, what you shared without an account, and what you ticked off
+                in a shared collection. This stays on your device. A text that
+                is not saved goes away when you log out.
             </p>
             <p>
                 There is no tracking, and our pages load nothing from other

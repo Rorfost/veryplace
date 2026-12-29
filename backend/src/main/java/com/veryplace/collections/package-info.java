@@ -4,7 +4,17 @@
  * <p>This module knows which things are in a collection, and their order. It does not know what is in a thing. Every module
  * with things answers for its own kind, with a {@link com.veryplace.collections.Things}.
  */
-@ApplicationModule(allowedDependencies = {"account", "common", "export", "sharing", "trash"})
+@ApplicationModule(
+        allowedDependencies = {
+            "account",
+            "common",
+            "export",
+            "search",
+            "sharing",
+            "sharing :: errors",
+            "sharing :: qr-codes",
+            "trash"
+        })
 package com.veryplace.collections;
 
 import org.springframework.modulith.ApplicationModule;

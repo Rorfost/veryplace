@@ -117,6 +117,9 @@ This file lists our important choices, in short form.
 | 103 | Voting and sharing the work in a collection | Accepted |
 | 104 | The owner is the admin of a collection | Accepted |
 | 105 | Sharing notes and bookmarks | Accepted |
+| 106 | One visit to a shared collection | Accepted |
+| 107 | What visitors of a collection see | Accepted |
+| 108 | Steps, and the words of the website | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 98 were made on 2026-12-28.
 
@@ -1209,6 +1212,31 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **A bookmark does not know its link.** "Share" looks for a link of the user to the same address, and makes one if there is none. The link works on its own, so it stays when the bookmark is deleted.
 - **How:** `shared_items.content_id` is the ID of the note. `sharing` reads the note through the interface `SharedNotes`, as it does for files.
 - **Other options:** A copy of the note at the time of sharing (people would see an old text and not know it). The link in a column of the note, as for files (then a note could never have two links without a big change).
+- **Date:** 2026-12-29
+
+### 106. One visit to a shared collection
+
+- **What:** Somebody who opens a shared collection can look at everything in it for up to 24 hours. This counts as one open, and the password is asked one time.
+- **Why:** A collection has many parts. Without this, one person who reads five notes would count five times, use up the open limit, and type the password again and again.
+- **How:** The browser gets a random key for this visit, and we save only its hash. The key says nothing about the person. For each part, the server checks again that the link is still open.
+- **It ends at once** with "Only me", when the link or the collection is deleted, when VeryPlace blocks it, and when the owner changes the password.
+- **Other options:** A cookie (visitors would need a new entry in the cookie list, and two collections would get in each other's way). Everything in one answer (slow for 500 things, and a file cannot be in it).
+- **Date:** 2026-12-29
+
+### 107. What visitors of a collection see
+
+- **What:** Everything that is not private, with only what they need: the text of a note, the name and size of a file, the address of a website, and the title, text, due date and "done" of a task. Never tags, priorities, or in which other collections a thing is.
+- **New things are visible at once** in a shared collection. The page says this before the owner adds something, and "Keep private" is one click away. The other way, new things would be missing for the visitors, and the owner would not know it.
+- **The name of the owner is hidden** until the owner switches it on for this collection. So nobody shows a name by accident.
+- **A short link inside keeps its own password and end date.** Otherwise a collection would be a way around them.
+- **Bad things stay hidden:** programs, blocked links, and websites that Google warns about. The owner reads why, and visitors do not learn that something is missing.
+- **Date:** 2026-12-29
+
+### 108. Steps, and the words of the website
+
+- **Steps:** The owner can turn a collection into steps. Each person ticks off the own ones, and nobody else sees it, also not the owner. Without an account, only the browser remembers it. This is not the same as "done" of a task, which everybody sees.
+- **The main sentence** of the website is "Put anything together. Share it with one link.", because it says in a few words what people can do here. The tagline "The very place for everything." stays.
+- **"Home" in the menu:** The first page after the login was called "Dashboard". "Home" is easier to understand, and this page has the one box now.
 - **Date:** 2026-12-29
 
 ## Add a New Decision

@@ -9,6 +9,7 @@
             "account",
             "account :: errors",
             "bookmarks",
+            "collections",
             "common",
             "feedback",
             "feedback :: errors",

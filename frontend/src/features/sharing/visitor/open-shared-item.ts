@@ -6,6 +6,7 @@ import { leaveTo } from "@/lib/fresh-page";
 import { FORGET_AT_ONCE } from "@/lib/query-client";
 import { startDownload } from "@/lib/start-download";
 import type { SharedLink } from "../shared-link";
+import { saveVisit } from "./collection/visit";
 
 export type OpenedItem = ApiAnswer<"post", "/shared-items/{code}/opens">;
 
@@ -27,13 +28,17 @@ export function useOpenSharedItem(link: SharedLink) {
                       body,
                   );
         },
-        onSuccess: ({ targetUrl, file }) => {
+        onSuccess: ({ targetUrl, file, collection }) => {
             if (targetUrl) {
                 leaveTo(targetUrl);
             }
 
             if (file) {
                 startDownload(file.downloadUrl);
+            }
+
+            if (collection) {
+                saveVisit(link, collection.visitKey);
             }
         },
     });

@@ -24,14 +24,21 @@ export function SearchResults({
     onClear,
 }: SearchResultsProps) {
     const results = useSearch(words, filter);
-    const isFiltered = Boolean(filter.kind || filter.period);
-    const items = results.data?.pages.flatMap((page) => page.items) ?? [];
+    const isFiltered = Boolean(
+        filter.kind || filter.period || filter.collectionId,
+    );
+    const pages = results.data?.pages ?? [];
+    // Collections first, because each of them leads to many things.
+    const items = [
+        ...(pages[0]?.collections ?? []),
+        ...pages.flatMap((page) => page.items),
+    ];
 
     if (!words) {
         return (
             <p className="max-w-prose text-lg text-pretty text-muted-foreground">
-                Find your notes, tasks, bookmarks, links and texts by any word
-                in them, and your files and secrets by their name.
+                Find your collections, notes, tasks, bookmarks, links and texts
+                by any word in them, and your files and secrets by their name.
             </p>
         );
     }

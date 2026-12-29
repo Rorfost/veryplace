@@ -1,8 +1,10 @@
 package com.veryplace.export;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
@@ -89,6 +91,7 @@ public class FullAccount {
                 """.formatted(
                         note, file, bookmark));
         create(user, post("/api/v1/files/{fileId}/share", file), "{}");
+        fillSections(user, collection);
 
         String feedback = create(
                 user, post("/api/v1/feedback"), "{\"kind\": \"IDEA\", \"message\": \"%s idea\"}".formatted(word));
@@ -96,6 +99,22 @@ public class FullAccount {
                 user,
                 "/api/v1/feedback/" + feedback + "/screenshot",
                 new MockMultipartFile("file", TestPictures.draw("png", 300, 200, Color.BLUE)));
+    }
+
+    private void fillSections(TestUser user, String collection) throws Exception {
+        create(user, post("/api/v1/collections/{collectionId}/sections", collection), "{\"title\": \"Day 1\"}");
+        create(user, patch("/api/v1/collections/{collectionId}", collection), "{\"hasSteps\": true}");
+
+        String opened = mvc.perform(
+                        get("/api/v1/collections/{collectionId}", collection).with(user))
+                .andReturn()
+                .getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
+        create(
+                user,
+                put("/api/v1/collections/{collectionId}/ticks", collection),
+                "{\"placeIds\": [\"%s\"], \"isTicked\": true}"
+                        .formatted(JsonPath.<String>read(opened, "$.things[0].placeId")));
     }
 
     /** From before the collections. Nothing makes them anymore, but their tables still exist. */

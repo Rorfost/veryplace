@@ -28,12 +28,14 @@ import com.veryplace.sharing.errors.WrongSharePasswordException;
 import com.veryplace.sharing.internal.analytics.OpenCounts;
 import com.veryplace.sharing.internal.persistence.SharedItemEntity;
 import com.veryplace.sharing.internal.persistence.SharedItemRepository;
+import com.veryplace.sharing.internal.persistence.VisitRepository;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -54,6 +56,7 @@ class DefaultSharingService implements SharingService {
     private static final String UNIQUE_NAME = "shared_items_name_unique";
 
     private final SharedItemRepository items;
+    private final VisitRepository visits;
     private final ShareCodes codes;
     private final AccountService accounts;
     private final SharePasswords passwords;
@@ -181,6 +184,12 @@ class DefaultSharingService implements SharingService {
 
     @Override
     @Transactional(readOnly = true)
+    public Set<UUID> findBlockedAmong(Collection<UUID> itemIds) {
+        return items.findBlockedAmong(itemIds);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<UUID> findBlocked(UUID accountId) {
         return items.findBlocked(accountId);
     }
@@ -226,6 +235,7 @@ class DefaultSharingService implements SharingService {
 
         if (changes.password() != null) {
             item.changePassword(changes.password().map(passwords::hash).orElse(null));
+            visits.deleteVisitsOf(itemId);
         }
 
         if (changes.maxOpens() != null) {

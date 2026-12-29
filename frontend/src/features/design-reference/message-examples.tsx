@@ -53,7 +53,7 @@ export function PageMessageExamples() {
                 title="There is nothing in this place"
                 text="The link may be old, or the address has a small mistake."
             >
-                <Button size="lg">Go to the dashboard</Button>
+                <Button size="lg">Go to the start page</Button>
             </Message>
         </div>
     );

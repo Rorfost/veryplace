@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -103,6 +104,9 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
     void deleteLinksTo(UUID accountId, Collection<UUID> contentIds);
 
     boolean existsByIdInAndBlockedAtIsNotNull(Collection<UUID> ids);
+
+    @Query("SELECT i.id FROM SharedItemEntity i WHERE i.id IN :ids AND i.blockedAt IS NOT NULL")
+    Set<UUID> findBlockedAmong(Collection<UUID> ids);
 
     @Query("SELECT i.id FROM SharedItemEntity i WHERE i.accountId = :accountId AND i.blockedAt IS NOT NULL")
     List<UUID> findBlocked(UUID accountId);

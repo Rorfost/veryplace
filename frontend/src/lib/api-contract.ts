@@ -5,7 +5,7 @@ import type { components, paths } from "./api-types";
  * here is only for TypeScript. Nothing of it reaches the browser.
  */
 
-type Method = "get" | "post" | "patch" | "delete";
+type Method = "get" | "post" | "put" | "patch" | "delete";
 
 /** The browser opens these with a normal link, so they are not for the API client. */
 type Page = "/auth/google";

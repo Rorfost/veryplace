@@ -2,6 +2,8 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { Spinner } from "@/components/ui/spinner";
 import { useTimeZone } from "@/features/account/time-zone/use-time-zone";
 import { describeBookmark } from "@/features/bookmarks/describe-bookmark";
+import { describeContent } from "@/features/collections/describe-thing";
+import { useCollections } from "@/features/collections/queries";
 import {
     describeNote,
     toShortMoment,
@@ -41,6 +43,8 @@ export function DashboardLists({ dashboard, now }: DashboardListsProps) {
                     />
                 ))}
             </DashboardPart>
+
+            <RecentCollections now={now} />
 
             <DashboardPart
                 kind="note"
@@ -114,6 +118,32 @@ export function DashboardLists({ dashboard, now }: DashboardListsProps) {
                 })}
             </DashboardPart>
         </div>
+    );
+}
+
+const MAX_COLLECTIONS = 5;
+
+function RecentCollections({ now }: Pick<DashboardListsProps, "now">) {
+    const collections = useCollections().data ?? [];
+
+    return (
+        <DashboardPart
+            kind="collection"
+            title="Recent collections"
+            emptyText="Everything about one topic can stand together here."
+        >
+            {collections
+                .slice(0, MAX_COLLECTIONS)
+                .map(({ id, name, things, changedAt }) => (
+                    <DashboardRow
+                        key={id}
+                        href={`/collections/${id}`}
+                        title={name}
+                        details={describeContent(things)}
+                        side={toShortMoment(changedAt, now)}
+                    />
+                ))}
+        </DashboardPart>
     );
 }
 

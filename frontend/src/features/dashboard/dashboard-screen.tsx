@@ -6,6 +6,7 @@ import { useAccount } from "@/features/account/session/login-watcher";
 import { KeepGuestItems } from "@/features/sharing/guests/keep-guest-items";
 import { DashboardBox } from "./dashboard-box";
 import { DashboardLists } from "./dashboard-lists";
+import { FirstCollection } from "./first-collection";
 import { useDashboard } from "./queries";
 
 /** The first page after the login: what to do next, and the newest things of the user. */
@@ -18,6 +19,10 @@ export function DashboardScreen() {
             <h1 className="font-display text-4xl font-bold tracking-tight wrap-anywhere md:text-5xl">
                 {`Hello, ${firstName}`}
             </h1>
+
+            {dashboard.data && (
+                <FirstCollection dashboard={dashboard.data} className="mt-6" />
+            )}
 
             <div className="mt-6 max-w-3xl">
                 <DashboardBox />
@@ -32,13 +37,13 @@ export function DashboardScreen() {
                     />
                 ) : dashboard.isError ? (
                     <LoadingProblem
-                        title="We could not load your dashboard"
+                        title="We could not load your things"
                         message={dashboard.error.message}
                         loading={dashboard.isFetching}
                         onTryAgain={() => dashboard.refetch()}
                     />
                 ) : (
-                    <LoadingIndicator>Loading your dashboard…</LoadingIndicator>
+                    <LoadingIndicator>Loading your things…</LoadingIndicator>
                 )}
             </div>
         </>

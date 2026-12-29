@@ -3805,7 +3805,7 @@
                 "summary": "Show my collections"
             },
             "post": {
-                "description": "Each name exists only once. A user can have up to 200 collections. A collection is private: only its owner can see it.",
+                "description": "Each name exists only once. A user can have up to 200 collections. A new collection is private, until its owner makes a link to it.",
                 "operationId": "createCollection",
                 "requestBody": {
                     "content": {
@@ -4058,7 +4058,180 @@
                         "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
                     }
                 },
-                "summary": "Change the name or the description of a collection"
+                "summary": "Change the name, the description or a switch of a collection"
+            }
+        },
+        "/api/v1/collections/{collectionId}/analytics": {
+            "get": {
+                "description": "The same numbers as for a short link. We save nothing about the visitors.",
+                "operationId": "showCollectionAnalytics",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "description": "How many days, together with today.",
+                        "in": "query",
+                        "name": "days",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 30,
+                            "maximum": 365,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "description": "Decides when a day starts, such as Asia/Kolkata.",
+                        "in": "query",
+                        "name": "timeZone",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "UTC"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AnalyticsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "COLLECTION_NOT_FOUND",
+                                                        "COLLECTION_NOT_SHARED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "COLLECTION_NOT_FOUND: This collection does not exist.\nCOLLECTION_NOT_SHARED: This collection has no link. Share it first."
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show how often people opened my shared collection"
+            }
+        },
+        "/api/v1/collections/{collectionId}/qr-code": {
+            "get": {
+                "description": "A picture in the look of VeryPlace that opens the link with the code, so a printed one still works after a new name. SVG is best for printing, and PNG has 1024 x 1024 pixels.",
+                "operationId": "showCollectionQrCode",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "format",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "SVG",
+                            "enum": [
+                                "SVG",
+                                "PNG"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "image/png": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "image/svg+xml": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "COLLECTION_NOT_FOUND",
+                                                        "COLLECTION_NOT_SHARED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "COLLECTION_NOT_FOUND: This collection does not exist.\nCOLLECTION_NOT_SHARED: This collection has no link. Share it first."
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Get a QR code for my shared collection"
             }
         },
         "/api/v1/collections/{collectionId}/restore": {
@@ -4112,9 +4285,656 @@
                 "summary": "Restore a deleted collection"
             }
         },
+        "/api/v1/collections/{collectionId}/sections": {
+            "post": {
+                "description": "At the end, and without things. A collection can have up to 50 sections.",
+                "operationId": "createSection",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateSectionRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SectionResponse"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/TOO_MANY_SECTIONS"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Add a section to a collection"
+            }
+        },
+        "/api/v1/collections/{collectionId}/sections/{sectionId}": {
+            "delete": {
+                "description": "Only the heading goes. Its things come to the end of the section before it. Without one, they come above the first heading.",
+                "operationId": "deleteSection",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "sectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "COLLECTION_NOT_FOUND",
+                                                        "SECTION_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "COLLECTION_NOT_FOUND: This collection does not exist.\nSECTION_NOT_FOUND: This section does not exist anymore."
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Delete a section"
+            },
+            "patch": {
+                "description": "A field that the request does not have stays the same. The things move with their section.",
+                "operationId": "updateSection",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "sectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateSectionRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "COLLECTION_NOT_FOUND",
+                                                        "SECTION_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "COLLECTION_NOT_FOUND: This collection does not exist.\nSECTION_NOT_FOUND: This section does not exist anymore."
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Rename or move a section"
+            }
+        },
+        "/api/v1/collections/{collectionId}/share": {
+            "delete": {
+                "description": "Deletes the link and its numbers, and nobody can undo this. The collection stays and is private again. A link that VeryPlace blocked cannot be deleted.",
+                "operationId": "stopSharingCollection",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "SHARED_ITEM_LOCKED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nSHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it."
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "COLLECTION_NOT_FOUND",
+                                                        "COLLECTION_NOT_SHARED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "COLLECTION_NOT_FOUND: This collection does not exist.\nCOLLECTION_NOT_SHARED: This collection has no link. Share it first."
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Delete the link to a collection"
+            },
+            "patch": {
+                "description": "Changes only the fields that the request has. null removes the name, the end date, the password or the limit. turnedOff closes the link, and the same link works again later. A link that VeryPlace blocked cannot be changed.",
+                "operationId": "changeCollectionShare",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateShareRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShareResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "INVALID_END_DATE",
+                                                        "INVALID_OPEN_LIMIT",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.\nINVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "SHARED_ITEM_LOCKED",
+                                                        "USERNAME_NEEDED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nSHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it.\nUSERNAME_NEEDED: Choose a username first. It is a part of the link."
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "COLLECTION_NOT_FOUND",
+                                                        "COLLECTION_NOT_SHARED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "COLLECTION_NOT_FOUND: This collection does not exist.\nCOLLECTION_NOT_SHARED: This collection has no link. Share it first."
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/SHARE_NAME_TAKEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Change the link to a collection"
+            },
+            "post": {
+                "description": "Makes a link that everyone can use without a login. Visitors see everything in the collection as it is now, also after a change, only not the private things. One visit counts as one open. The links of single things stay as they are. All rules are optional, and they are the same as for a short link. Without a name, the link ends with a long code that nobody can guess. The answer never contains the password.",
+                "operationId": "shareCollection",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ShareRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShareResponse"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "INVALID_END_DATE",
+                                                        "INVALID_OPEN_LIMIT",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.\nINVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "USERNAME_NEEDED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nUSERNAME_NEEDED: Choose a username first. It is a part of the link."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
+                    },
+                    "409": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "COLLECTION_ALREADY_SHARED",
+                                                        "SHARE_NAME_TAKEN"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "COLLECTION_ALREADY_SHARED: This collection already has a link. Change that link instead.\nSHARE_NAME_TAKEN: You already use this name. Choose another one."
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "NEW_ACCOUNT_LIMIT",
+                                                        "TOO_MANY_REQUESTS"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "NEW_ACCOUNT_LIMIT: New accounts can share 20 things in the first 24 hours. After that, you can share more.\nTOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.",
+                        "headers": {
+                            "Retry-After": {
+                                "description": "How many seconds to wait.",
+                                "schema": {
+                                    "type": "integer",
+                                    "format": "int32"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Share a collection"
+            }
+        },
         "/api/v1/collections/{collectionId}/things": {
             "post": {
-                "description": "Up to 100 at once. They come to the end, and what is there already stays at its place. A collection can have up to 500 things, and one thing can be in up to 20 collections. If one of them cannot go in, none does.",
+                "description": "Up to 100 at once. They come to the end of the things without a section, and what is there already stays at its place. In a shared collection, visitors see them at once. A collection can have up to 500 things, and one thing can be in up to 20 collections. If one of them cannot go in, none does.",
                 "operationId": "addThings",
                 "parameters": [
                     {
@@ -4391,7 +5211,8 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "COLLECTION_NOT_FOUND",
-                                                        "PLACE_NOT_FOUND"
+                                                        "PLACE_NOT_FOUND",
+                                                        "SECTION_NOT_FOUND"
                                                     ]
                                                 }
                                             }
@@ -4400,7 +5221,7 @@
                                 }
                             }
                         },
-                        "description": "COLLECTION_NOT_FOUND: This collection does not exist.\nPLACE_NOT_FOUND: This is not in the collection anymore."
+                        "description": "COLLECTION_NOT_FOUND: This collection does not exist.\nPLACE_NOT_FOUND: This is not in the collection anymore.\nSECTION_NOT_FOUND: This section does not exist anymore."
                     },
                     "413": {
                         "$ref": "#/components/responses/REQUEST_TOO_LARGE"
@@ -4412,7 +5233,84 @@
                         "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
                     }
                 },
-                "summary": "Move a thing in a collection"
+                "summary": "Move a thing in a collection, or keep it private"
+            }
+        },
+        "/api/v1/collections/{collectionId}/ticks": {
+            "put": {
+                "description": "The ticks are only for me. They are not the same as a task that is done.",
+                "operationId": "tickMySteps",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TickRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Tick off things in my collection"
             }
         },
         "/api/v1/content-reports": {
@@ -7719,7 +8617,7 @@
         },
         "/api/v1/search": {
             "post": {
-                "description": "Finds notes, tasks, bookmarks, files, links, texts and secrets. Items with all words in their name come first, then the newest. Files are found only by their name, and secrets only by their label. Items in the trash are never found. Without words, it shows the newest items.",
+                "description": "Finds notes, tasks, bookmarks, files, links, texts and secrets. Items with all words in their name come first, then the newest. Files are found only by their name, and secrets only by their label. Collections are found by their name and their description, and have a list of their own. Items in the trash are never found. Without words, it shows the newest items.",
                 "operationId": "search",
                 "requestBody": {
                     "content": {
@@ -8116,6 +9014,332 @@
                 "summary": "Log out one device"
             }
         },
+        "/api/v1/shared-collection": {
+            "get": {
+                "description": "Needs no login, but the key that came from opening the link. It shows what is in the collection now. It counts nothing, so a visitor can load it again. It stops at once when the owner closes the link, and after 24 hours.",
+                "operationId": "showSharedCollection",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Visit-Key",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SharedCollectionResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "410": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_EXPIRED",
+                                                        "SHARED_ITEM_TURNED_OFF",
+                                                        "VISIT_ENDED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nVISIT_ENDED: Too much time has passed. Open the link again."
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show the shared collection that I opened"
+            }
+        },
+        "/api/v1/shared-collection/files/{fileId}/downloads": {
+            "post": {
+                "description": "Gives the address of the content for the next 10 minutes. The download counts for the traffic of the owner. It can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.",
+                "operationId": "startSharedDownload",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "fileId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "X-Visit-Key",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SharedDownloadResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/THING_NOT_FOUND"
+                    },
+                    "410": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_EXPIRED",
+                                                        "SHARED_ITEM_TURNED_OFF",
+                                                        "VISIT_ENDED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nVISIT_ENDED: Too much time has passed. Open the link again."
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Start the download of a file in the shared collection that I opened"
+            }
+        },
+        "/api/v1/shared-collection/notes/{noteId}": {
+            "get": {
+                "operationId": "showSharedNote",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "noteId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "X-Visit-Key",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OpenedNoteResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/THING_NOT_FOUND"
+                    },
+                    "410": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_EXPIRED",
+                                                        "SHARED_ITEM_TURNED_OFF",
+                                                        "VISIT_ENDED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nVISIT_ENDED: Too much time has passed. Open the link again."
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Read a note in the shared collection that I opened"
+            }
+        },
+        "/api/v1/shared-collection/ticks": {
+            "put": {
+                "description": "Needs a login, so the progress is the same on all devices. Its owner never sees it.",
+                "operationId": "tickSharedSteps",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Visit-Key",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TickRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "410": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "SHARED_ITEM_TURNED_OFF",
+                                                        "VISIT_ENDED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nVISIT_ENDED: Too much time has passed. Open the link again."
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Tick off things in a collection that somebody shared with me"
+            }
+        },
         "/api/v1/shared-files/{downloadKey}": {
             "get": {
                 "description": "Needs no login. The key comes from opening the shared link, and works for 10 minutes. It stops at once when the owner turns the link off or deletes the file. A broken download can start again with the same key, up to 10 times.",
@@ -8294,7 +9518,7 @@
         },
         "/api/v1/shared-items/{code}/opens": {
             "post": {
-                "description": "Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, file for a file, and note for a note as it is now. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait. A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.",
+                "description": "Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, file for a file, note for a note as it is now, and collection for a collection, with the key to everything in it. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait. A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.",
                 "operationId": "openWithCode",
                 "parameters": [
                     {
@@ -8507,7 +9731,7 @@
         },
         "/api/v1/shared-items/{username}/{name}/opens": {
             "post": {
-                "description": "Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, file for a file, and note for a note as it is now. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait. A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.",
+                "description": "Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, file for a file, note for a note as it is now, and collection for a collection, with the key to everything in it. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait. A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.",
                 "operationId": "openWithName",
                 "parameters": [
                     {
@@ -10798,6 +12022,31 @@
                 },
                 "description": "TASK_NOT_FOUND: This task does not exist. Maybe it was deleted."
             },
+            "THING_NOT_FOUND": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "THING_NOT_FOUND"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "THING_NOT_FOUND: This does not exist anymore."
+            },
             "TOO_MANY_REQUESTS": {
                 "content": {
                     "application/problem+json": {
@@ -10831,6 +12080,31 @@
                         }
                     }
                 }
+            },
+            "TOO_MANY_SECTIONS": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "TOO_MANY_SECTIONS"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "TOO_MANY_SECTIONS: A collection can have up to 50 sections."
             },
             "TRASHED_ITEM_NOT_FOUND": {
                 "content": {
@@ -11410,6 +12684,9 @@
                         "type": "string",
                         "format": "uuid"
                     },
+                    "isShared": {
+                        "type": "boolean"
+                    },
                     "name": {
                         "type": "string"
                     },
@@ -11424,6 +12701,7 @@
                     "changedAt",
                     "description",
                     "id",
+                    "isShared",
                     "name",
                     "things"
                 ]
@@ -11445,6 +12723,9 @@
                             "null"
                         ]
                     },
+                    "hasSteps": {
+                        "type": "boolean"
+                    },
                     "id": {
                         "type": "string",
                         "format": "uuid"
@@ -11452,10 +12733,36 @@
                     "name": {
                         "type": "string"
                     },
+                    "sections": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SectionResponse"
+                        }
+                    },
+                    "share": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ShareResponse"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "showsOwner": {
+                        "type": "boolean"
+                    },
                     "things": {
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/ThingResponse"
+                        }
+                    },
+                    "tickedPlaceIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 },
@@ -11463,9 +12770,14 @@
                     "changedAt",
                     "createdAt",
                     "description",
+                    "hasSteps",
                     "id",
                     "name",
-                    "things"
+                    "sections",
+                    "share",
+                    "showsOwner",
+                    "things",
+                    "tickedPlaceIds"
                 ]
             },
             "CollectionsResponse": {
@@ -11764,6 +13076,19 @@
                 },
                 "required": [
                     "encryptedText"
+                ]
+            },
+            "CreateSectionRequest": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "title"
                 ]
             },
             "CreateTaskRequest": {
@@ -12715,6 +14040,7 @@
                     "kind": {
                         "type": "string",
                         "enum": [
+                            "COLLECTION",
                             "NOTE",
                             "TASK",
                             "BOOKMARK",
@@ -13245,6 +14571,17 @@
                     }
                 }
             },
+            "OpenedCollectionResponse": {
+                "type": "object",
+                "properties": {
+                    "visitKey": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "visitKey"
+                ]
+            },
             "OpenedFileResponse": {
                 "type": "object",
                 "properties": {
@@ -13272,6 +14609,16 @@
             "OpenedItemResponse": {
                 "type": "object",
                 "properties": {
+                    "collection": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/OpenedCollectionResponse"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
                     "encryptedText": {
                         "type": [
                             "string",
@@ -13316,6 +14663,7 @@
                     }
                 },
                 "required": [
+                    "collection",
                     "encryptedText",
                     "file",
                     "note",
@@ -13384,6 +14732,10 @@
                         "type": "integer",
                         "format": "int64"
                     },
+                    "collections": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
                     "feedback": {
                         "$ref": "#/components/schemas/FeedbackNumbers"
                     },
@@ -13415,6 +14767,7 @@
                 "required": [
                     "accounts",
                     "bookmarks",
+                    "collections",
                     "feedback",
                     "files",
                     "jobsWithProblems",
@@ -13422,6 +14775,24 @@
                     "notes",
                     "sharing",
                     "tasks"
+                ]
+            },
+            "OwnerResponse": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "username": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "name",
+                    "username"
                 ]
             },
             "PastDecision": {
@@ -13478,6 +14849,9 @@
                         "type": "string",
                         "format": "uuid"
                     },
+                    "isPrivate": {
+                        "type": "boolean"
+                    },
                     "placeId": {
                         "type": "string",
                         "format": "uuid"
@@ -13485,6 +14859,7 @@
                 },
                 "required": [
                     "collectionId",
+                    "isPrivate",
                     "placeId"
                 ]
             },
@@ -13518,9 +14893,11 @@
                             "BOOKMARK_ADDRESS_TOO_LONG",
                             "BOOKMARK_EXISTS",
                             "BOOKMARK_NOT_FOUND",
+                            "COLLECTION_ALREADY_SHARED",
                             "COLLECTION_FULL",
                             "COLLECTION_NAME_TAKEN",
                             "COLLECTION_NOT_FOUND",
+                            "COLLECTION_NOT_SHARED",
                             "DOWNLOAD_ENDED",
                             "DOWNLOAD_LIMIT_REACHED",
                             "EMAIL_CHANGED_RECENTLY",
@@ -13586,6 +14963,7 @@
                             "SCREENSHOTS_OFF",
                             "SCREENSHOT_NOT_FOUND",
                             "SECRET_ALREADY_OPENED",
+                            "SECTION_NOT_FOUND",
                             "SESSION_NOT_FOUND",
                             "SHARED_ITEM_BLOCKED",
                             "SHARED_ITEM_DANGEROUS",
@@ -13604,6 +14982,7 @@
                             "TOO_MANY_COLLECTIONS",
                             "TOO_MANY_PLACES",
                             "TOO_MANY_REQUESTS",
+                            "TOO_MANY_SECTIONS",
                             "TOO_MANY_TAGS",
                             "TRASHED_ITEM_NOT_FOUND",
                             "UNAUTHORIZED",
@@ -13614,6 +14993,7 @@
                             "USER_CHANGED",
                             "USER_NOT_FOUND",
                             "VALIDATION_FAILED",
+                            "VISIT_ENDED",
                             "WEB_PAGE_NOT_ALLOWED",
                             "WRONG_ADMIN_LOGIN",
                             "WRONG_CURRENT_PASSWORD",
@@ -13778,7 +15158,8 @@
                             "TEXT",
                             "SECRET",
                             "FILE",
-                            "NOTE"
+                            "NOTE",
+                            "COLLECTION"
                         ]
                     },
                     "lastReportAt": {
@@ -14023,12 +15404,17 @@
             "SearchRequest": {
                 "type": "object",
                 "properties": {
+                    "collectionId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
                     "cursor": {
                         "type": "string"
                     },
                     "kind": {
                         "type": "string",
                         "enum": [
+                            "COLLECTION",
                             "NOTE",
                             "TASK",
                             "BOOKMARK",
@@ -14058,6 +15444,12 @@
             "SearchResponse": {
                 "type": "object",
                 "properties": {
+                    "collections": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FoundItemResponse"
+                        }
+                    },
                     "items": {
                         "type": "array",
                         "items": {
@@ -14072,6 +15464,7 @@
                     }
                 },
                 "required": [
+                    "collections",
                     "items",
                     "nextCursor"
                 ]
@@ -14166,6 +15559,22 @@
                 "required": [
                     "items",
                     "nextCursor"
+                ]
+            },
+            "SectionResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "title"
                 ]
             },
             "SecurityEventResponse": {
@@ -14527,6 +15936,80 @@
                     "url"
                 ]
             },
+            "SharedCollectionResponse": {
+                "type": "object",
+                "properties": {
+                    "changedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "hasSteps": {
+                        "type": "boolean"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "owner": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/OwnerResponse"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "sections": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SectionResponse"
+                        }
+                    },
+                    "things": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SharedThingResponse"
+                        }
+                    },
+                    "tickedPlaceIds": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                },
+                "required": [
+                    "changedAt",
+                    "description",
+                    "hasSteps",
+                    "name",
+                    "owner",
+                    "sections",
+                    "things",
+                    "tickedPlaceIds"
+                ]
+            },
+            "SharedDownloadResponse": {
+                "type": "object",
+                "properties": {
+                    "downloadUrl": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "downloadUrl"
+                ]
+            },
             "SharedFileResponse": {
                 "type": "object",
                 "properties": {
@@ -14570,7 +16053,8 @@
                             "TEXT",
                             "SECRET",
                             "FILE",
-                            "NOTE"
+                            "NOTE",
+                            "COLLECTION"
                         ]
                     },
                     "needsPassword": {
@@ -14616,7 +16100,8 @@
                             "TEXT",
                             "SECRET",
                             "FILE",
-                            "NOTE"
+                            "NOTE",
+                            "COLLECTION"
                         ]
                     },
                     "newItems": {
@@ -14634,6 +16119,86 @@
                     "kind",
                     "newItems",
                     "opens"
+                ]
+            },
+            "SharedThingResponse": {
+                "type": "object",
+                "properties": {
+                    "file": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/FileInfoResponse"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "NOTE",
+                            "FILE",
+                            "BOOKMARK",
+                            "TASK",
+                            "LINK",
+                            "TEXT"
+                        ]
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "placeId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "sectionId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "task": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/TaskInfoResponse"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "text": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "file",
+                    "id",
+                    "kind",
+                    "name",
+                    "placeId",
+                    "sectionId",
+                    "task",
+                    "text",
+                    "url"
                 ]
             },
             "SharingNumbers": {
@@ -15122,9 +16687,26 @@
                             }
                         ]
                     },
+                    "hiddenBecause": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "PROGRAM",
+                            "BLOCKED",
+                            "DANGEROUS_WEBSITE",
+                            "LINK_CLOSED",
+                            "NEW_ACCOUNT",
+                            null
+                        ]
+                    },
                     "id": {
                         "type": "string",
                         "format": "uuid"
+                    },
+                    "isPrivate": {
+                        "type": "boolean"
                     },
                     "kind": {
                         "type": "string",
@@ -15145,6 +16727,13 @@
                     },
                     "placeId": {
                         "type": "string",
+                        "format": "uuid"
+                    },
+                    "sectionId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
                         "format": "uuid"
                     },
                     "task": {
@@ -15172,13 +16761,37 @@
                 },
                 "required": [
                     "file",
+                    "hiddenBecause",
                     "id",
+                    "isPrivate",
                     "kind",
                     "name",
                     "placeId",
+                    "sectionId",
                     "task",
                     "text",
                     "url"
+                ]
+            },
+            "TickRequest": {
+                "type": "object",
+                "properties": {
+                    "isTicked": {
+                        "type": "boolean"
+                    },
+                    "placeIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "maxItems": 500,
+                        "minItems": 0
+                    }
+                },
+                "required": [
+                    "isTicked",
+                    "placeIds"
                 ]
             },
             "TrashResponse": {
@@ -15316,8 +16929,14 @@
                             "null"
                         ]
                     },
+                    "hasSteps": {
+                        "type": "boolean"
+                    },
                     "name": {
                         "type": "string"
+                    },
+                    "showsOwner": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -15400,6 +17019,16 @@
                             "null"
                         ],
                         "format": "uuid"
+                    },
+                    "isPrivate": {
+                        "type": "boolean"
+                    },
+                    "sectionId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
                     }
                 }
             },
@@ -15413,6 +17042,21 @@
                 "required": [
                     "inProgress"
                 ]
+            },
+            "UpdateSectionRequest": {
+                "type": "object",
+                "properties": {
+                    "afterSectionId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                }
             },
             "UpdateSettingsRequest": {
                 "type": "object",

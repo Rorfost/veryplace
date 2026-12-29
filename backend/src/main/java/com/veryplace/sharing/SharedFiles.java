@@ -19,4 +19,10 @@ public interface SharedFiles {
      * @return the address of the content, such as "/api/v1/shared-files/…"
      */
     String allowDownload(UUID itemId);
+
+    /**
+     * The same for a file in a shared collection. Only the module {@code collections} may run this, because it checks if
+     * visitors may see the file.
+     */
+    String allowDownload(Visit visit, UUID fileId);
 }

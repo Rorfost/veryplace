@@ -2,6 +2,7 @@ package com.veryplace.collections;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -19,4 +20,14 @@ public interface Things {
 
     /** The same, but only the IDs. So it is fast for the things of many collections. */
     Set<UUID> findExisting(UUID ownerId, Collection<UUID> thingIds);
+
+    /** What a visitor of a shared collection sees of them. */
+    default List<Thing> findForVisitors(UUID ownerId, Collection<UUID> thingIds) {
+        return find(ownerId, thingIds);
+    }
+
+    /** The ones that visitors must not get, also when the owner shares the collection. */
+    default Map<UUID, HiddenReason> findHidden(UUID ownerId, Collection<UUID> thingIds) {
+        return Map.of();
+    }
 }
