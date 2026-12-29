@@ -8,13 +8,14 @@ import type { Group } from "@/features/groups/group-kinds";
 import { NotesScreen } from "@/features/notes/notes-screen";
 import type { Note } from "@/features/notes/queries";
 import { asha } from "./asha";
+import { someShare } from "./some-file";
 import { installTextLayout } from "./text-layout";
 
 type Request = {
     method: string;
     path: string;
     query: URLSearchParams;
-    body?: Partial<Note> & { name?: string };
+    body?: Partial<Note> & { name?: string | null; turnedOff?: boolean };
 };
 
 /** A small backend for notes, folders and tags, with the same rules for the version. */
@@ -43,6 +44,7 @@ export const noteOf = (
     folderId: null,
     tagIds: [],
     pinned: false,
+    share: null,
     version: 1,
     createdAt: "2027-01-01T10:00:00Z",
     changedAt: "2027-01-01T10:00:00Z",
@@ -149,8 +151,9 @@ function answerNotes({ method, path, query, body }: Request) {
         const items = [...notes.values()]
             .filter(({ folderId }) => !folder || folder === folderId)
             .filter(({ tagIds }) => !tag || tagIds.includes(tag))
-            .map(({ content, ...note }) => ({
+            .map(({ content, share, ...note }) => ({
                 ...note,
+                isShared: share?.status === "ACTIVE",
                 preview: content.content![0].content![0].text!,
                 found: null,
             }))
@@ -184,6 +187,14 @@ function answerNotes({ method, path, query, body }: Request) {
         return problem(404, "NOTE_NOT_FOUND");
     }
 
+    if (action === "analytics") {
+        return Response.json({ opens: 0, days: [], websites: [], devices: [] });
+    }
+
+    if (action === "share") {
+        return answerShare(note, method, body);
+    }
+
     if (method === "DELETE") {
         notes.delete(id);
         trash.set(id, note);
@@ -201,6 +212,28 @@ function answerNotes({ method, path, query, body }: Request) {
     }
 
     return Response.json(notes.get(id));
+}
+
+/** The link to a note. The real backend also has the limits and the end. */
+function answerShare(note: Note, method: string, body: Request["body"]) {
+    if (method === "POST" && note.share) {
+        return problem(409, "NOTE_ALREADY_SHARED");
+    }
+
+    const share: Note["share"] =
+        method === "DELETE"
+            ? null
+            : {
+                  ...someShare,
+                  ...note.share,
+                  name: body?.name ?? null,
+                  status: body?.turnedOff ? "TURNED_OFF" : "ACTIVE",
+              };
+    backend.notes.set(note.id, { ...note, share });
+
+    return share
+        ? Response.json(share, { status: method === "POST" ? 201 : 200 })
+        : new Response(null, { status: 204 });
 }
 
 const problem = (status: number, code: string) =>

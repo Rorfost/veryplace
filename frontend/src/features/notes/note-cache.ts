@@ -39,9 +39,10 @@ export function forgetNote(queryClient: QueryClient, noteId: string) {
     void queryClient.invalidateQueries({ queryKey: NOTE_LISTS_KEY });
 }
 
-function toPreview({ content, ...note }: Note): NotePreview {
+function toPreview({ content, share, ...note }: Note): NotePreview {
     return {
         ...note,
+        isShared: share?.status === "ACTIVE",
         preview: plainTextOf(content).slice(0, PREVIEW_LENGTH),
         found: null,
     };

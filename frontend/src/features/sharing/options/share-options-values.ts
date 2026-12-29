@@ -3,7 +3,7 @@ import { newPasswordSchema } from "@/features/account/schemas";
 import { toLocalInput } from "@/lib/local-input";
 
 /** What people share. Each kind supports other options. */
-export type ShareKind = "link" | "text" | "secret" | "file";
+export type ShareKind = "link" | "text" | "secret" | "file" | "note";
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -76,7 +76,10 @@ export const shareOptionsShape = {
         ),
 };
 
-export type ShareOptionsValues = z.infer<z.ZodObject<typeof shareOptionsShape>>;
+/** For a form that has only the options. */
+export const shareOptionsSchema = z.object(shareOptionsShape);
+
+export type ShareOptionsValues = z.infer<typeof shareOptionsSchema>;
 
 /** The codes of the backend that belong to an option, for "showServerError". */
 export const shareOptionErrors = {

@@ -87,13 +87,13 @@ test("keeps what the user typed when saving does not work", async () => {
     );
 });
 
-test("turns the text off", async () => {
+test("stops sharing the text", async () => {
     const requests = fakeBackend(answer(), answer({ status: "TURNED_OFF" }));
     const user = await openText();
 
-    await user.click(press("Turn off"));
+    await user.click(press("Only me"));
 
-    expect(await screen.findByText("This text is turned off")).toBeVisible();
+    expect(await screen.findByText("Only you")).toBeVisible();
     expect(requests[1].body).toEqual({ turnedOff: true });
 });
 
@@ -116,7 +116,7 @@ test("a blocked text cannot be changed", async () => {
     fakeBackend(answer({ status: "BLOCKED", blockReason: "HARMFUL" }));
     await openText();
 
-    expect(screen.getByText("VeryPlace blocked this text")).toBeVisible();
+    expect(screen.getByText("VeryPlace blocked this link")).toBeVisible();
     expect(screen.queryByRole("button")).toBeNull();
 });
 

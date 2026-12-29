@@ -8,6 +8,7 @@ import {
     installBookmarksApp,
     openBookmarks,
 } from "@/test/bookmarks-app";
+import { someLink } from "@/test/some-link";
 
 vi.mock("next/navigation", () => import("@/test/next-address"));
 
@@ -275,4 +276,62 @@ test("copies the address", async () => {
     expect(await navigator.clipboard.readText()).toBe(
         "https://www.trains.example/goa",
     );
+});
+
+// Share
+
+const linkRequests = () =>
+    backend.requests
+        .filter(({ path }) => path.startsWith("/links"))
+        .map(({ method, body }) => [method, body]);
+
+test("shares a bookmark with a normal short link", async () => {
+    const user = openBookmarks();
+
+    await choose(user, "Share");
+    const box = within(
+        await screen.findByRole("dialog", { name: "Share “Trains to Goa”" }),
+    );
+    await user.click(await box.findByRole("button", { name: "Create link" }));
+
+    expect(await box.findByText("veryplace.example/s/k7m2xq9r")).toBeVisible();
+    expect(box.getByRole("button", { name: "Copy link" })).toHaveFocus();
+    expect(box.getByRole("link", { name: "in your links" })).toHaveAttribute(
+        "href",
+        `/links/${backend.links[0].id}`,
+    );
+    expect(linkRequests()).toEqual([
+        ["GET", undefined],
+        ["POST", { targetUrl: "https://www.trains.example/goa" }],
+    ]);
+
+    await user.click(box.getByRole("button", { name: "Only me" }));
+    expect(await box.findByText("Only you")).toBeVisible();
+});
+
+test("shows the link that the user already has", async () => {
+    backend.links = [
+        { ...someLink, targetUrl: "https://www.trains.example/goa" },
+    ];
+    const user = openBookmarks();
+
+    await choose(user, "Share");
+
+    expect(
+        await screen.findByText("veryplace.example/s/k7m2xq9r"),
+    ).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Create link" })).toBeNull();
+    expect(linkRequests()).toEqual([["GET", undefined]]);
+});
+
+test("says why a website cannot be shared", async () => {
+    const user = openBookmarks();
+    await choose(user, "Share");
+    const create = await screen.findByRole("button", { name: "Create link" });
+
+    backend.isBroken = true;
+    await user.click(create);
+
+    expect(await screen.findByText("Problem: INTERNAL_ERROR")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Create link" })).toBeEnabled();
 });

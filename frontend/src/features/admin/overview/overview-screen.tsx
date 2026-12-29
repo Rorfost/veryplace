@@ -188,7 +188,7 @@ function Numbers({ overview }: { overview: Overview }) {
 
             <PageSection
                 title="What the users save"
-                help="Files can be shared. Notes, tasks and bookmarks are always private."
+                help="Users can share notes and files. Tasks and bookmarks are always private."
             >
                 <Figures
                     figures={[

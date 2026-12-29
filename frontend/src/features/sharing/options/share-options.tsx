@@ -71,14 +71,11 @@ export function ShareOptions({ kind, username, saved }: ShareOptionsProps) {
 type HiddenShareOptionsProps = ShareOptionsProps & {
     /** The button that sends the form. It stands next to "Options", and below them when they are open. */
     children: React.ReactNode;
-    /** For a page where all buttons are on the left. The button then always stands below "Options". */
-    isStacked?: boolean;
 };
 
 /** The options behind a button, because most people need none of them. */
 export function HiddenShareOptions({
     children,
-    isStacked = false,
     ...options
 }: HiddenShareOptionsProps) {
     const { errors } = useFormContext<ShareOptionsValues>().formState;
@@ -118,9 +115,7 @@ export function HiddenShareOptions({
                 <ShareOptions {...options} />
             </div>
 
-            <div className={isStacked ? "col-span-full" : "col-start-2"}>
-                {children}
-            </div>
+            <div className="col-start-2">{children}</div>
         </div>
     );
 }
@@ -227,6 +222,7 @@ const passwordHelp: Record<ShareKind, string> = {
     text: "People need it to see the text.",
     secret: "People need it together with the link. Do not send both in the same message.",
     file: "Without it, people cannot download the file or see its name.",
+    note: "People need it to read the note.",
 };
 
 function PasswordField({ kind, hasPassword }: PasswordFieldProps) {

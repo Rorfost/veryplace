@@ -16,24 +16,25 @@ import { LoadingIndicator } from "@/components/ui/spinner";
 import type { ApiPath } from "@/lib/api-contract";
 import { withoutScheme } from "@/lib/short-address";
 
+/** The address of the picture for one link. */
+export type QrCodePath = Extract<ApiPath<"get">, `${string}/qr-code`>;
+
 type QrCodeButtonProps = {
-    /** Such as "link". */
-    kind: string;
-    /** The address of the picture. */
-    path: Extract<ApiPath<"get">, `${string}/qr-code`>;
+    path: QrCodePath;
     /** What people open with it. */
     url: string;
+    size?: "default" | "lg";
 };
 
-/** Shows the QR code of a link or a text, and lets the user save it for a poster or a card. */
-export function QrCodeButton({ kind, path, url }: QrCodeButtonProps) {
+/** Shows the QR code of a link, and lets the user save it for a poster or a card. */
+export function QrCodeButton({ path, url, size }: QrCodeButtonProps) {
     const address = `/api/v1${path}`;
     // The last part of the link, so the user finds the right file later.
     const fileName = `veryplace-${url.split("/").at(-1)}`;
 
     return (
         <Dialog>
-            <DialogTrigger render={<Button variant="outline" />}>
+            <DialogTrigger render={<Button variant="outline" size={size} />}>
                 <QrCodeIcon aria-hidden="true" />
                 QR code
             </DialogTrigger>
@@ -42,7 +43,7 @@ export function QrCodeButton({ kind, path, url }: QrCodeButtonProps) {
                 <DialogHeader>
                     <DialogTitle>QR code</DialogTitle>
                     <DialogDescription>
-                        Point the camera of a phone at it to open this {kind}.
+                        Point the camera of a phone at it to open this link.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -52,8 +53,8 @@ export function QrCodeButton({ kind, path, url }: QrCodeButtonProps) {
                 />
 
                 <p className="text-pretty text-muted-foreground">
-                    A printed code still works when you change this {kind} or
-                    its name. It stops when you delete the {kind}.
+                    A printed code still works when you change this link or its
+                    name. It stops when you delete the link.
                 </p>
 
                 <div className="grid gap-3 sm:grid-cols-2">

@@ -26,7 +26,7 @@ const periods = [
 
 type Period = (typeof periods)[number]["value"];
 
-type OpensSectionProps = {
+type OpensProps = {
     /** Such as "link". */
     kind: string;
     item: SharedItem;
@@ -37,34 +37,50 @@ type OpensSectionProps = {
 };
 
 /** How often, from where and with which devices people opened an item. */
-export function OpensSection({
-    kind,
-    counted = "open",
-    ...opens
-}: OpensSectionProps) {
+export function OpensSection({ kind, counted = "open", ...opens }: OpensProps) {
     return (
         <PageSection
             title={countedTitles[counted]}
             help={`How often people ${counted}ed this ${kind}. We count ${counted}s, and save nothing about who the people are.`}
         >
-            {opens.item.openCount === 0 ? (
-                <p className="max-w-prose text-lg text-pretty text-muted-foreground">
-                    Nobody {counted}ed this {kind} yet. When people do, you will
-                    see here when they came and from where.
-                </p>
-            ) : (
-                <Opens {...opens} counted={counted} />
-            )}
+            <Opens {...opens} kind={kind} counted={counted} />
         </PageSection>
     );
 }
 
-function Opens({
+/** The numbers in the share box, for something without a page of its own. They load when the user opens them. */
+export function OpensDetails({ counted = "open", ...opens }: OpensProps) {
+    const [wasOpened, setWasOpened] = useState(false);
+
+    return (
+        <MoreDetails
+            title={describeOpens(opens.item, counted)}
+            onOpen={() => setWasOpened(true)}
+        >
+            <div className="pt-3">
+                {wasOpened && <Opens {...opens} counted={counted} />}
+            </div>
+        </MoreDetails>
+    );
+}
+
+function Opens({ kind, counted, ...opens }: Required<OpensProps>) {
+    return opens.item.openCount === 0 ? (
+        <p className="max-w-prose text-lg text-pretty text-muted-foreground">
+            Nobody {counted}ed this {kind} yet. When people do, you will see
+            here when they came and from where.
+        </p>
+    ) : (
+        <OpensInTime {...opens} counted={counted} />
+    );
+}
+
+function OpensInTime({
     item,
     itemKey,
     path,
     counted,
-}: Omit<Required<OpensSectionProps>, "kind">) {
+}: Omit<Required<OpensProps>, "kind">) {
     const [period, setPeriod] = useState<Period>("30");
     const { data, error, isFetching, isPlaceholderData, refetch } =
         useAnalytics(path, itemKey, period);

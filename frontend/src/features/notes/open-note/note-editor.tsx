@@ -118,7 +118,7 @@ export function NoteEditor({
             onBlur={() => void saver.saveNow()}
             className="@container flex flex-1 flex-col"
         >
-            <div className="sticky top-0 z-20 flex flex-wrap items-center border-b bg-card px-2 @2xl:flex-nowrap @2xl:px-3 @2xl:py-1.5">
+            <div className="sticky top-0 z-20 flex flex-wrap items-center border-b bg-card px-2 @min-[50rem]:flex-nowrap @min-[50rem]:px-3 @min-[50rem]:py-1.5">
                 <PlaceLink
                     place={undefined}
                     className="flex min-h-11 items-center gap-2 rounded-lg px-2 font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring lg:hidden"
@@ -130,7 +130,7 @@ export function NoteEditor({
                 <EditorTools
                     editor={editor}
                     onEditLink={editLink}
-                    className="order-last min-w-0 basis-full pb-1.5 @2xl:order-none @2xl:flex-1 @2xl:basis-0 @2xl:pb-0"
+                    className="order-last min-w-0 basis-full pb-1.5 @min-[50rem]:order-none @min-[50rem]:flex-1 @min-[50rem]:basis-0 @min-[50rem]:pb-0"
                 />
 
                 <div className="ml-auto flex min-h-11 min-w-px items-center">

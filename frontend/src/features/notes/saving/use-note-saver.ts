@@ -155,6 +155,7 @@ function showSaved(
         pinned: false,
         folderId: null,
         tagIds: [],
+        share: null,
         createdAt: changedAt,
         ...groups,
         ...old,

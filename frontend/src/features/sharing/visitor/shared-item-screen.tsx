@@ -16,6 +16,7 @@ import { FileFacts } from "./file-facts";
 import type { FoundItem } from "./find-shared-item";
 import { type OpenedItem, useOpenSharedItem } from "./open-shared-item";
 import { OpenedFile } from "./opened-file";
+import { OpenedNote } from "./opened-note";
 import { MissingKey, OpenedSecret } from "./opened-secret";
 import { OpenedText } from "./opened-text";
 import { SharePasswordForm } from "./share-password-form";
@@ -44,6 +45,15 @@ const kinds = {
         icon: itemIcons.text,
         button: "Open text",
         ready: "This text is ready to open",
+        limit: LIMITED_OPENS,
+        whatAClickDoes: ONE_FOR_EACH_CLICK,
+        withoutLimit: NO_LIMIT,
+    },
+    NOTE: {
+        name: "note",
+        icon: itemIcons.note,
+        button: "Open note",
+        ready: "This note is ready to open",
         limit: LIMITED_OPENS,
         whatAClickDoes: ONE_FOR_EACH_CLICK,
         withoutLimit: NO_LIMIT,
@@ -227,9 +237,13 @@ function ReadyItem({ item, opening }: WorkingItemProps) {
 }
 
 /** Only the field of its kind has a value. */
-function Opened({ targetUrl, text, encryptedText, file }: OpenedItem) {
+function Opened({ targetUrl, text, note, encryptedText, file }: OpenedItem) {
     if (text) {
         return <OpenedText text={text} />;
+    }
+
+    if (note) {
+        return <OpenedNote note={note} />;
     }
 
     if (encryptedText) {

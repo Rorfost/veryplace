@@ -105,7 +105,7 @@ function CaseFacts({ details, now }: { details: CaseDetails; now: number }) {
 }
 
 /**
- * The admin sees a text or a file like every other visitor. A short link would open a website that
+ * The admin sees a text, a note or a file like every other visitor. A short link would open a website that
  * may be dangerous, and a secret would be gone for the person who should read it.
  */
 function OpenButton({
@@ -115,7 +115,7 @@ function OpenButton({
     kind: CaseDetails["reportCase"]["kind"];
     item: NonNullable<CaseDetails["item"]>;
 }) {
-    const canLook = kind === "TEXT" || kind === "FILE";
+    const canLook = kind === "TEXT" || kind === "NOTE" || kind === "FILE";
 
     if (!canLook || item.hasPassword || item.status !== "ACTIVE") {
         return null;
@@ -129,7 +129,7 @@ function OpenButton({
             className={buttonVariants({ variant: "outline" })}
         >
             <ExternalLinkIcon aria-hidden="true" />
-            Open the {kind === "TEXT" ? "text" : "file"}
+            Open the {kind.toLowerCase()}
             <span className="sr-only">(new tab)</span>
         </a>
     );

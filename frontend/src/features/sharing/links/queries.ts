@@ -13,6 +13,9 @@ export type Link = ApiAnswer<"get", "/links/{linkId}">;
 
 type Links = ApiAnswer<"get", "/links">;
 
+/** For the share box, which knows the link of everything as "url". */
+export const toShare = (link: Link) => ({ ...link, url: link.shortUrl });
+
 export type LinkFilter = {
     /** A part of the address, the name or the code. */
     search: string;

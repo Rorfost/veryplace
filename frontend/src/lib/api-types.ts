@@ -1565,7 +1565,7 @@ export interface paths {
         put?: never;
         /**
          * Create a note
-         * @description Everything is optional. A note is private: only its owner can read it. It can have up to 100,000 characters.
+         * @description Everything is optional. A new note is private: only its owner can read it. It can have up to 100,000 characters.
          */
         post: operations["createNote"];
         delete?: never;
@@ -1599,6 +1599,46 @@ export interface paths {
         patch: operations["updateNote"];
         trace?: never;
     };
+    "/api/v1/notes/{noteId}/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show how often people opened my shared note
+         * @description The same numbers as for a short link. We save nothing about the visitors.
+         */
+        get: operations["showNoteAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{noteId}/qr-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a QR code for my shared note
+         * @description A picture in the look of VeryPlace that opens the link with the code, so a printed one still works after a new name. SVG is best for printing, and PNG has 1024 x 1024 pixels.
+         */
+        get: operations["showNoteQrCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notes/{noteId}/restore": {
         parameters: {
             query?: never;
@@ -1617,6 +1657,34 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{noteId}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Share a note
+         * @description Makes a link that everyone can use without a login. Visitors see the title and the text as they are now, also after a change, and never the folder, the tags or the pin. All rules are optional, and they are the same as for a short link. Without a name, the link ends with a long code that nobody can guess. The answer never contains the password.
+         */
+        post: operations["shareNote"];
+        /**
+         * Delete the link to a note
+         * @description Deletes the link and its numbers, and nobody can undo this. The note stays and is private again. A link that VeryPlace blocked cannot be deleted.
+         */
+        delete: operations["stopSharingNote"];
+        options?: never;
+        head?: never;
+        /**
+         * Change the link to a note
+         * @description Changes only the fields that the request has. null removes the name, the end date, the password or the limit. turnedOff closes the link, and the same link works again later. A link that VeryPlace blocked cannot be changed.
+         */
+        patch: operations["changeNoteShare"];
         trace?: never;
     };
     "/api/v1/notes/{noteId}/text": {
@@ -1835,7 +1903,7 @@ export interface paths {
         put?: never;
         /**
          * Open a shared item, with its code or the name of a guest
-         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, and file for a file. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait. A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.
+         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, file for a file, and note for a note as it is now. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait. A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.
          */
         post: operations["openWithCode"];
         delete?: never;
@@ -1875,7 +1943,7 @@ export interface paths {
         put?: never;
         /**
          * Open a shared item, with its own name
-         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, and file for a file. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait. A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.
+         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, file for a file, and note for a note as it is now. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait. A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.
          */
         post: operations["openWithName"];
         delete?: never;
@@ -2621,26 +2689,9 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
-            share: components["schemas"]["FileShareResponse"] | null;
+            share: components["schemas"]["ShareResponse"] | null;
             /** Format: int64 */
             sizeBytes: number;
-        };
-        FileShareResponse: {
-            /** @enum {string|null} */
-            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            expiresAt: string | null;
-            hasPassword: boolean;
-            /** Format: int32 */
-            maxOpens: number | null;
-            name: string | null;
-            /** Format: int64 */
-            openCount: number;
-            /** @enum {string} */
-            status: "ACTIVE" | "TURNED_OFF" | "EXPIRED" | "USED_UP" | "BLOCKED";
-            url: string;
         };
         FileStorageResponse: {
             enabled: boolean;
@@ -2786,6 +2837,7 @@ export interface components {
             found: string | null;
             /** Format: uuid */
             id: string;
+            isShared: boolean;
             pinned: boolean;
             preview: string;
             tagIds: string[];
@@ -2805,6 +2857,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             pinned: boolean;
+            share: components["schemas"]["ShareResponse"] | null;
             tagIds: string[];
             title: string | null;
             /** Format: int32 */
@@ -2835,8 +2888,18 @@ export interface components {
         OpenedItemResponse: {
             encryptedText: string | null;
             file: components["schemas"]["OpenedFileResponse"] | null;
+            note: components["schemas"]["OpenedNoteResponse"] | null;
             targetUrl: string | null;
             text: components["schemas"]["OpenedTextResponse"] | null;
+        };
+        OpenedNoteResponse: {
+            /** Format: date-time */
+            changedAt: string;
+            /** @description The text with its format, in the same form as for the owner of the note. */
+            content: {
+                [key: string]: unknown;
+            };
+            title: string | null;
         };
         OpenedTextResponse: {
             content: string;
@@ -2875,7 +2938,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_FOLDER_NAME_TAKEN" | "BOOKMARK_FOLDER_NOT_FOUND" | "BOOKMARK_NOT_FOUND" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_FOLDER_NAME_TAKEN" | "NOTE_FOLDER_NOT_FOUND" | "NOTE_NOT_FOUND" | "NOTE_TOO_LONG" | "NOT_FOUND" | "NO_ACCOUNT" | "NO_PASSWORD" | "OWN_ACCOUNT" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TASK_NOT_FOUND" | "TOO_MANY_BOOKMARK_FOLDERS" | "TOO_MANY_NOTE_FOLDERS" | "TOO_MANY_REQUESTS" | "TOO_MANY_TAGS" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
+            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_FOLDER_NAME_TAKEN" | "BOOKMARK_FOLDER_NOT_FOUND" | "BOOKMARK_NOT_FOUND" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_FOLDER_NAME_TAKEN" | "NOTE_FOLDER_NOT_FOUND" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOT_FOUND" | "NO_ACCOUNT" | "NO_PASSWORD" | "OWN_ACCOUNT" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TASK_NOT_FOUND" | "TOO_MANY_BOOKMARK_FOLDERS" | "TOO_MANY_NOTE_FOLDERS" | "TOO_MANY_REQUESTS" | "TOO_MANY_TAGS" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -2922,7 +2985,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "LINK" | "TEXT" | "SECRET" | "FILE";
+            kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE";
             /** Format: date-time */
             lastReportAt: string;
             /** @example /s/raj/my-trip */
@@ -3094,7 +3157,7 @@ export interface components {
             /** @example Asia/Kolkata */
             timeZone: string | null;
         };
-        ShareFileRequest: {
+        ShareRequest: {
             /** Format: date-time */
             expiresAt?: string;
             /** Format: int32 */
@@ -3102,6 +3165,23 @@ export interface components {
             name?: string;
             /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
             password?: string;
+        };
+        ShareResponse: {
+            /** @enum {string|null} */
+            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string | null;
+            hasPassword: boolean;
+            /** Format: int32 */
+            maxOpens: number | null;
+            name: string | null;
+            /** Format: int64 */
+            openCount: number;
+            /** @enum {string} */
+            status: "ACTIVE" | "TURNED_OFF" | "EXPIRED" | "USED_UP" | "BLOCKED";
+            url: string;
         };
         SharedFileResponse: {
             contentType: string;
@@ -3113,7 +3193,7 @@ export interface components {
             file: components["schemas"]["SharedFileResponse"] | null;
             hasOpenLimit: boolean;
             /** @enum {string} */
-            kind: "LINK" | "TEXT" | "SECRET" | "FILE";
+            kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE";
             needsPassword: boolean;
             targetUrl: string | null;
             website: string | null;
@@ -3124,7 +3204,7 @@ export interface components {
             /** Format: int64 */
             items: number;
             /** @enum {string} */
-            kind: "LINK" | "TEXT" | "SECRET" | "FILE";
+            kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE";
             /** Format: int64 */
             newItems: number;
             /** Format: int64 */
@@ -3277,15 +3357,6 @@ export interface components {
             /** @enum {string} */
             status: "NEW" | "IN_PROGRESS" | "RESOLVED";
         };
-        UpdateFileShareRequest: {
-            /** Format: date-time */
-            expiresAt?: string | null;
-            /** Format: int32 */
-            maxOpens?: number | null;
-            name?: string | null;
-            password?: string | null;
-            turnedOff?: boolean;
-        };
         UpdateLinkRequest: {
             /** Format: date-time */
             expiresAt?: string | null;
@@ -3310,6 +3381,15 @@ export interface components {
             theme?: "light" | "dark";
             /** @example Asia/Kolkata */
             timeZone?: string;
+        };
+        UpdateShareRequest: {
+            /** Format: date-time */
+            expiresAt?: string | null;
+            /** Format: int32 */
+            maxOpens?: number | null;
+            name?: string | null;
+            password?: string | null;
+            turnedOff?: boolean;
         };
         UpdateTaskRequest: {
             description?: string | null;
@@ -7095,7 +7175,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ShareFileRequest"];
+                "application/json": components["schemas"]["ShareRequest"];
             };
         };
         responses: {
@@ -7105,7 +7185,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FileShareResponse"];
+                    "application/json": components["schemas"]["ShareResponse"];
                 };
             };
             /**
@@ -7244,7 +7324,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateFileShareRequest"];
+                "application/json": components["schemas"]["UpdateShareRequest"];
             };
         };
         responses: {
@@ -7254,7 +7334,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FileShareResponse"];
+                    "application/json": components["schemas"]["ShareResponse"];
                 };
             };
             /**
@@ -7549,6 +7629,8 @@ export interface operations {
             query?: {
                 /** @description A part of the long address, the name or the code. A whole short link works too. */
                 search?: string;
+                /** @description Only the links that open exactly this address. A website that cannot have a short link gives the same error as for a new link. */
+                targetUrl?: string;
                 /** @description true shows only the links that people can open now, and false only the others, such as a link that is turned off. */
                 working?: boolean;
                 /** @description The "nextCursor" of the page before. Leave it out for the first page. */
@@ -7569,7 +7651,23 @@ export interface operations {
                     "application/json": components["schemas"]["LinksResponse"];
                 };
             };
-            400: components["responses"]["VALIDATION_FAILED"];
+            /**
+             * @description INVALID_LINK_TARGET: Enter the address of a public website, such as https://example.com.
+             *     LINK_TARGET_ON_VERYPLACE: This address is already on VeryPlace. Enter the address of another website.
+             *     LINK_TARGET_TOO_LONG: This address is too long. It can have at most 2,048 characters.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_LINK_TARGET" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "VALIDATION_FAILED";
+                    };
+                };
+            };
             401: components["responses"]["UNAUTHORIZED"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
@@ -8195,6 +8293,94 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    showNoteAnalytics: {
+        parameters: {
+            query?: {
+                /** @description How many days, together with today. */
+                days?: number;
+                /** @description Decides when a day starts, such as Asia/Kolkata. */
+                timeZone?: string;
+            };
+            header?: never;
+            path: {
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
+             *     NOTE_NOT_SHARED: This note has no link. Share it first.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showNoteQrCode: {
+        parameters: {
+            query?: {
+                format?: "SVG" | "PNG";
+            };
+            header?: never;
+            path: {
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/svg+xml": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
+             *     NOTE_NOT_SHARED: This note has no link. Share it first.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     restoreNote: {
         parameters: {
             query?: never;
@@ -8219,6 +8405,232 @@ export interface operations {
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["FORBIDDEN"];
             404: components["responses"]["NOTE_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    shareNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     USERNAME_NEEDED: Choose a username first. It is a part of the link.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "USERNAME_NEEDED";
+                    };
+                };
+            };
+            404: components["responses"]["NOTE_NOT_FOUND"];
+            /**
+             * @description NOTE_ALREADY_SHARED: This note already has a link. Change that link instead.
+             *     SHARE_NAME_TAKEN: You already use this name. Choose another one.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOTE_ALREADY_SHARED" | "SHARE_NAME_TAKEN";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            /**
+             * @description NEW_ACCOUNT_LIMIT: New accounts can share 20 things in the first 24 hours. After that, you can share more.
+             *     TOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.
+             */
+            429: {
+                headers: {
+                    /** @description How many seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NEW_ACCOUNT_LIMIT" | "TOO_MANY_REQUESTS";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    stopSharingNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_LOCKED";
+                    };
+                };
+            };
+            /**
+             * @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
+             *     NOTE_NOT_SHARED: This note has no link. Share it first.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeNoteShare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateShareRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it.
+             *     USERNAME_NEEDED: Choose a username first. It is a part of the link.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_LOCKED" | "USERNAME_NEEDED";
+                    };
+                };
+            };
+            /**
+             * @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
+             *     NOTE_NOT_SHARED: This note has no link. Share it first.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED";
+                    };
+                };
+            };
+            409: components["responses"]["SHARE_NAME_TAKEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };

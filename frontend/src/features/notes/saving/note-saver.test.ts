@@ -24,6 +24,7 @@ const noteOf = (text: NoteText, version: number): Note => ({
     folderId: null,
     tagIds: [],
     pinned: false,
+    share: null,
     version,
     createdAt: "2027-01-01T10:00:00Z",
     changedAt: "2027-01-01T10:00:00Z",

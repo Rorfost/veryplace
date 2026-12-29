@@ -1,10 +1,18 @@
-import { CopyIcon, EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { useState } from "react";
+import {
+    CopyIcon,
+    EllipsisIcon,
+    PencilIcon,
+    Share2Icon,
+    Trash2Icon,
+} from "lucide-react";
 import { showProblem } from "@/components/show-problem";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { toast } from "@/components/ui/toast";
 import { useDeleteBookmark, useRestoreBookmark } from "./mutations";
 import type { Bookmark } from "./queries";
+import { ShareBookmark } from "./share/share-bookmark";
 
 type BookmarkActionsProps = {
     bookmark: Bookmark;
@@ -19,6 +27,7 @@ export function BookmarkActions({
     name,
     onEdit,
 }: BookmarkActionsProps) {
+    const [isSharing, setIsSharing] = useState(false);
     const remove = useDeleteBookmark(id);
     const restore = useRestoreBookmark(id);
 
@@ -51,35 +60,51 @@ export function BookmarkActions({
     }
 
     return (
-        <Menu>
-            <MenuTrigger
-                aria-label={`More for ${name}`}
-                title="More"
-                render={
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="text-muted-foreground"
-                    />
-                }
-            >
-                <EllipsisIcon aria-hidden="true" />
-            </MenuTrigger>
+        <>
+            <Menu>
+                <MenuTrigger
+                    aria-label={`More for ${name}`}
+                    title="More"
+                    render={
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="text-muted-foreground"
+                        />
+                    }
+                >
+                    <EllipsisIcon aria-hidden="true" />
+                </MenuTrigger>
 
-            <MenuContent align="end">
-                <MenuItem onClick={onEdit}>
-                    <PencilIcon aria-hidden="true" />
-                    Edit
-                </MenuItem>
-                <MenuItem onClick={copyAddress}>
-                    <CopyIcon aria-hidden="true" />
-                    Copy address
-                </MenuItem>
-                <MenuItem onClick={deleteBookmark} disabled={remove.isPending}>
-                    <Trash2Icon aria-hidden="true" />
-                    Delete
-                </MenuItem>
-            </MenuContent>
-        </Menu>
+                <MenuContent align="end">
+                    <MenuItem onClick={onEdit}>
+                        <PencilIcon aria-hidden="true" />
+                        Edit
+                    </MenuItem>
+                    <MenuItem onClick={() => setIsSharing(true)}>
+                        <Share2Icon aria-hidden="true" />
+                        Share
+                    </MenuItem>
+                    <MenuItem onClick={copyAddress}>
+                        <CopyIcon aria-hidden="true" />
+                        Copy address
+                    </MenuItem>
+                    <MenuItem
+                        onClick={deleteBookmark}
+                        disabled={remove.isPending}
+                    >
+                        <Trash2Icon aria-hidden="true" />
+                        Delete
+                    </MenuItem>
+                </MenuContent>
+            </Menu>
+
+            <ShareBookmark
+                url={url}
+                name={name}
+                isOpen={isSharing}
+                onOpenChange={setIsSharing}
+            />
+        </>
     );
 }

@@ -3,15 +3,23 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui/toast";
+import { LoginWatcher } from "@/features/account/session/login-watcher";
 import { BookmarksScreen } from "@/features/bookmarks/bookmarks-screen";
 import type { Bookmark } from "@/features/bookmarks/queries";
 import type { Group } from "@/features/groups/group-kinds";
+import type { Link } from "@/features/sharing/links/queries";
+import { asha } from "./asha";
+import { someLink } from "./some-link";
 
 type Request = {
     method: string;
     path: string;
     query: URLSearchParams;
-    body?: Partial<Bookmark> & { name?: string };
+    body?: Partial<Bookmark> & {
+        name?: string;
+        targetUrl?: string;
+        turnedOff?: boolean;
+    };
 };
 
 /** A small backend for bookmarks, their folders and tags. */
@@ -20,6 +28,7 @@ export const backend = {
     trash: [] as Bookmark[],
     folders: [] as (Group & { bookmarks: number })[],
     tags: [] as Group[],
+    links: [] as Link[],
     requests: [] as Request[],
     /** Every change fails, such as during a problem on our side. */
     isBroken: false,
@@ -57,6 +66,7 @@ export function installBookmarksApp() {
             trash: [],
             folders: [{ id: "trips", name: "Trips", bookmarks: 1 }],
             tags: [{ id: "sea", name: "sea" }],
+            links: [],
             requests: [],
             isBroken: false,
         });
@@ -105,6 +115,10 @@ function answer(request: Request) {
         return problem(500, "INTERNAL_ERROR");
     }
 
+    if (path.startsWith("/links")) {
+        return answerLinks(request);
+    }
+
     if (path === "/bookmarks" && method === "GET") {
         const folder = query.get("folderId");
         const tag = query.get("tagId");
@@ -149,6 +163,29 @@ function answer(request: Request) {
     return Response.json(Object.assign(bookmark, body));
 }
 
+function answerLinks({ method, query, body }: Request) {
+    if (method === "GET") {
+        const target = query.get("targetUrl");
+
+        return Response.json({
+            items: backend.links.filter(
+                ({ targetUrl }) => targetUrl === target,
+            ),
+            nextCursor: null,
+        });
+    }
+
+    // The tests change only one link.
+    const link: Link = {
+        ...(backend.links[0] ?? someLink),
+        ...(body?.targetUrl && { targetUrl: body.targetUrl }),
+        status: body?.turnedOff ? "TURNED_OFF" : "ACTIVE",
+    };
+    backend.links = [link];
+
+    return Response.json(link, { status: method === "POST" ? 201 : 200 });
+}
+
 function save({ url, folderId = null, tagIds = [] }: Partial<Bookmark>) {
     if (!url!.includes(".")) {
         return problem(400, "INVALID_BOOKMARK_ADDRESS");
@@ -179,10 +216,10 @@ export function openBookmarks(address = "/bookmarks") {
     window.history.replaceState(null, "", address);
 
     render(
-        <>
+        <LoginWatcher account={asha}>
             <BookmarksScreen />
             <Toaster />
-        </>,
+        </LoginWatcher>,
         { wrapper: QueryProvider },
     );
 

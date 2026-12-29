@@ -5,19 +5,17 @@ import { ExternalLinkIcon } from "lucide-react";
 import { BackLink } from "@/components/back-link";
 import { MainHeading } from "@/components/main-heading";
 import { PageSection } from "@/components/page-section";
-import { CopyButton } from "@/components/ui/copy-button";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { withIds } from "@/lib/api-path";
 import { withoutScheme } from "@/lib/short-address";
 import { OpensSection } from "../analytics/opens-section";
-import { ItemNotice } from "../owner/item-notice";
+import { ShareBox } from "../box/share-box";
+import { DeleteSection } from "../owner/delete-section";
 import { ItemProblem } from "../owner/item-problem";
-import { StopSection } from "../owner/stop-section";
 import { EditLinkForm } from "./edit-link-form";
-import { LinkQrCode } from "./link-qr-code";
 import { useDeleteLink, useUpdateLink } from "./mutations";
-import { type Link, linkKey, useLink } from "./queries";
+import { type Link, linkKey, toShare, useLink } from "./queries";
 
 /** Everything about one short link. */
 export function LinkScreen({ linkId }: { linkId: string }) {
@@ -61,24 +59,28 @@ function LinkDetails({ link }: { link: Link }) {
 
     return (
         <div className="flex flex-col gap-10">
-            <div className="flex max-w-3xl flex-col gap-5">
-                <div className="flex flex-col gap-2">
-                    <MainHeading className="text-2xl wrap-anywhere md:text-3xl">
-                        {withoutScheme(link.shortUrl)}
-                    </MainHeading>
+            <div className="flex max-w-3xl flex-col gap-2">
+                <MainHeading className="text-2xl wrap-anywhere md:text-3xl">
+                    {withoutScheme(link.shortUrl)}
+                </MainHeading>
 
-                    <TargetAddress link={link} isBlocked={isBlocked} />
-                </div>
-
-                <ItemNotice item={link} kind="link" />
-
-                {!isBlocked && (
-                    <div className="flex flex-wrap gap-3">
-                        <CopyButton text={link.shortUrl} label="Copy link" />
-                        <LinkQrCode link={link} />
-                    </div>
-                )}
+                <TargetAddress link={link} isBlocked={isBlocked} />
             </div>
+
+            <PageSection title="Share" help="Who can open this link, and how.">
+                <ShareBox
+                    kind="link"
+                    share={toShare(link)}
+                    actions={{
+                        change: async (changes) =>
+                            toShare(await update.mutateAsync(changes)),
+                    }}
+                    qrCodePath={withIds("/links/{linkId}/qr-code", {
+                        linkId: link.id,
+                    })}
+                    hidesAddress
+                />
+            </PageSection>
 
             <OpensSection
                 kind="link"
@@ -90,20 +92,13 @@ function LinkDetails({ link }: { link: Link }) {
             {!isBlocked && (
                 <>
                     <PageSection
-                        title="Address and options"
-                        help="Change where the link goes and who can open it."
+                        title="Where it goes"
+                        help="Change the website that the link opens."
                     >
                         <EditLinkForm link={link} />
                     </PageSection>
 
-                    <StopSection
-                        kind="link"
-                        isTurnedOff={link.status === "TURNED_OFF"}
-                        turnOff={(turnedOff) =>
-                            update.mutateAsync({ turnedOff })
-                        }
-                        deleteItem={deleteLink}
-                    />
+                    <DeleteSection kind="link" deleteItem={deleteLink} />
                 </>
             )}
         </div>

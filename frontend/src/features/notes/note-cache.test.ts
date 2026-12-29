@@ -25,17 +25,19 @@ const note = (id: string, day: number, pinned = false): Note => ({
     folderId: null,
     tagIds: [],
     pinned,
+    share: null,
     version: 1,
     createdAt: "2027-01-01T10:00:00Z",
     changedAt: `2027-01-${String(day).padStart(2, "0")}T10:00:00Z`,
 });
 
 const item = (id: string, day: number, pinned = false) => {
-    const { content, version, ...preview } = note(id, day, pinned);
+    const { content, version, share, ...preview } = note(id, day, pinned);
     void content;
     void version;
+    void share;
 
-    return { ...preview, preview: "Old text", found: null };
+    return { ...preview, preview: "Old text", found: null, isShared: false };
 };
 
 const keyOf = (filter: NoteListFilter) => [...NOTE_LISTS_KEY, filter];

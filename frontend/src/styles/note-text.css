@@ -1,4 +1,4 @@
-/* The text of a note, while the user writes it. */
+/* The text of a note, while the user writes it or somebody else reads it. */
 
 @layer components {
     .note-text {
@@ -180,6 +180,20 @@
         margin-block: 1.5em;
         border: 0;
         border-top: 1px solid var(--vp-line);
+    }
+
+    /* On the page of a visitor, nobody can change it. */
+    .note-text:not([contenteditable]) {
+        min-height: 0;
+    }
+
+    .note-text:not([contenteditable]) a {
+        cursor: pointer;
+    }
+
+    .note-text li[data-checked] > label:has(:disabled),
+    .note-text li[data-checked] input:disabled {
+        cursor: default;
     }
 
     .note-text .ProseMirror-selectednode {

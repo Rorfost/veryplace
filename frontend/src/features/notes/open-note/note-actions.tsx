@@ -7,6 +7,7 @@ import { useChangeNote, useDeleteNote, useRestoreNote } from "../mutations";
 import { openPlace } from "../notes-address";
 import type { Note } from "../queries";
 import type { NoteSaver } from "../saving/note-saver";
+import { ShareNote } from "../share/share-note";
 import { showProblem } from "@/components/show-problem";
 
 type NoteActionsProps = { note: Note; saver: NoteSaver };
@@ -47,6 +48,8 @@ export function NoteActions({ note, saver }: NoteActionsProps) {
 
     return (
         <>
+            <ShareNote note={note} />
+
             <Button
                 variant="ghost"
                 size="icon"
