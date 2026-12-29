@@ -7,17 +7,24 @@
 
 **The very place for everything.**
 
-VeryPlace is a web app that keeps your digital life in one place. You can save your things, find them quickly, and share them safely.
+Put anything together. Share it with one link.
+
+VeryPlace is a web app for your notes, files, websites, tasks and links. You save them in one place, find them quickly, and share them safely.
 
 > **Status:** early development. You can already sign up with email or Google, choose a username, change your profile and settings, see the security activity of your account, write notes, plan your tasks with reminders, save bookmarks, keep your files, bring back what you deleted, share short links, texts, secrets and files, find everything again with one search, and download all your data.
 
-## Planned Features
+## What You Can Do Today
 
-- **Share:** short links, text, secrets and files, with expiry dates, passwords and open limits
-- **Organize:** notes, tasks and bookmarks
+- **Save:** notes, tasks, bookmarks and files
+- **Share:** short links, texts, secrets and files, with end dates, passwords, open limits and QR codes
 - **Find:** one search for everything you save
-- **Connect:** calendar and notifications from other apps (later)
-- **Identity:** your own public profile page (later)
+
+## What Comes Next
+
+- **Collections:** put notes, files, websites, tasks and links together, and share all of it with one link
+- **Access:** choose who can open something: only you, people you add, or anyone with the link. Choose if they can view or edit
+- **Save a copy:** keep a collection that somebody shared with you
+- **Public profile:** your own page, with the collections that you want to show
 
 The full plan is in the [product requirements](docs/PRD.md).
 

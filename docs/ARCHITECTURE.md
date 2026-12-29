@@ -313,6 +313,36 @@ The addresses for the admin all start with `/api/v1/admin/`. See [The Admin Area
 
 It works only with `GUEST_SHARING_ENABLED=true`. Without it, the error is 403 `GUEST_SHARING_OFF`. Links from before still open.
 
+### Collections and Access (Planned)
+
+Nothing in this part is built yet. It shows where the new code belongs. The reasons are in No. 99 to 101 in [DECISIONS.md](DECISIONS.md).
+
+| Module | What it will do | What it does not do |
+|---|---|---|
+| `collections` | the collections of a user, which things are in them, and the order | read the content of a thing. Each module answers for its own kind |
+| `access` | which person can view or edit which thing, and the invitations | rules for links |
+| `sharing` | links with their rules, as today. New kinds: a note and a collection | know people, notes or collections |
+
+```mermaid
+flowchart TD
+    CONTENT[notes, tasks, bookmarks, files] --> COL[collections]
+    COL --> ACC[access]
+    COL --> SH[sharing]
+    CONTENT --> SH
+    CONTENT --> ACC
+    ACC --> A[account]
+    SH --> A
+```
+
+The arrows go only down, so no two modules need each other.
+
+- **One question for access:** Every module asks the same question, "What may this account do with this thing?", and gets one answer: nothing, view, add, edit or owner. No module has its own rule.
+- **One interface for the things in a collection.** `notes`, `tasks`, `bookmarks` and `files` implement it, as they do for the search and the trash. Links and texts come from `SharingService`.
+- **A visitor gets a thing only through the server.** For each note and each download, the server checks again that the link is open and that the thing is in this collection, not private and not in the trash.
+- **No access looks like "does not exist".** The answer is 404, so nobody learns which things exist.
+- **Still open:** Somebody can have access to a thing directly, or through one of its collections. We decide in the design which module puts both answers together.
+- **`OwnershipTests` needs all roles.** Today it tries every address as another user. Then it also tries them as somebody who can view, who can edit, and who lost the access.
+
 ### Checking Websites
 
 `WebRisk` in `sharing/internal/links` asks Google Web Risk if a website is known as dangerous. It is the only class that talks to Google about links, and it is off without a key. `WebsiteChecks` decides when to ask:

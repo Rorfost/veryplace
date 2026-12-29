@@ -2,24 +2,29 @@
 
 A PRD (Product Requirements Document) explains what we are building, for whom, and why.
 
-**Status:** the feature list for the first release is accepted. We design and build one feature at a time, so small details may still change.
+**Status:** the first release is built. The next release is planned, and the reasons are in No. 99 to 102 in [DECISIONS.md](DECISIONS.md). We design and build one feature at a time, so small details may still change.
 
 ## The Problem
 
 People keep their digital life in too many places. Notes are in one app, tasks in another, links in a chat, and files in an email. It is hard to remember where something is, and hard to share it safely.
 
+Things that belong together are also in different places. For one trip, there is a plan, two tickets, three websites and a list of what to pack. To share them, people send ten messages, and a week later nobody finds them.
+
 ## Our Solution
 
-VeryPlace is one web app where people can **save** their things, **find** them quickly and **share** them safely.
+**Put anything together. Share it with one link.**
+
+VeryPlace is one web app where people can **save** their things, **find** them quickly and **share** them safely: one single thing, or everything about a topic at once.
 
 ## Who It Is For
 
-This is our first guess. We need to check it with real people.
+VeryPlace is for everybody. A trip, a course or a project for a client are only examples. This is our first guess, and we need to check it with real people.
 
 | User | What they need |
 |---|---|
-| Students and professionals | Keep notes, tasks and links together |
+| Everybody who plans, learns or collects something | Keep the notes, files, websites and tasks for it together |
 | People who share often | Send a link, file or secret, and control who can open it |
+| People who do something together | Look at the same things, and change them if they may |
 | People who open a shared link | See the content fast, without creating an account |
 | Admin (our team) | See how the whole app is doing, read reports and stop bad content |
 
@@ -27,12 +32,14 @@ This is our first guess. We need to check it with real people.
 
 - Saving something takes only a few seconds.
 - People can find anything they saved from one search box.
-- Sharing is safe and easy to control.
+- Things that belong together can be shared with one link.
+- Sharing is safe and easy to control. People always know who can see something.
 - The app feels fast and simple on mobile and desktop.
 
 ## What We Will Not Do
 
-- We will not copy big services such as Google Drive or Google Calendar. We will connect to them later.
+- We will not copy big services such as Google Drive or Google Docs. We only want giving access to be as easy as there. Two people cannot write in the same note at the same moment.
+- We will not add a feature that has nothing to do with putting things together, finding them or sharing them. The list is in [Not Now](#not-now).
 - We will not sell user data.
 - We will not add many features at once. A few good features come first.
 
@@ -177,29 +184,104 @@ Rules:
 | Devices | Mobile, tablet and desktop |
 | Safety | Limits, reports and a way to turn off bad links are ready before public sharing opens |
 
-## Later Releases
+## Next Release
 
-The order is not fixed. We will choose based on what users ask for.
+Everything in this part is **Planned**. We build it in this order.
 
-| Feature | Note |
+### 11. One Way to Share
+
+- Share a note or a bookmark too, not only files, links and texts. A shared bookmark is a short link to its website.
+- One share box for everything. It always answers the question: who can see this?
+- A shared note always shows the latest text.
+
+### 12. Collections
+
+A collection holds everything about one topic: notes, files, bookmarks, tasks, short links and texts.
+
+- Give it a name and a short description, and choose the order of the things.
+- Make a new thing right inside, or add one from any list. One thing can be in several collections.
+- Share the whole collection with one link, with the same controls as every other link. The link always shows what is in it now.
+- A thing can stay private inside a shared collection. Then only the owner sees it.
+- Before something becomes visible to others, the page says so.
+- Taking a thing out never deletes it, and deleting a collection never deletes its things. A deleted collection can be restored for 30 days.
+- A secret cannot be in a collection, because it opens only one time.
+- Collections take the place of the folders for notes and bookmarks. Tags stay.
+- The search and the dashboard show collections too.
+
+### 13. People and Access
+
+The owner chooses who can open a thing:
+
+| Choice | Who | Login |
+|---|---|---|
+| Only me | nobody else. Everything new starts like this | |
+| People I add | people by username or email | needed |
+| Anyone with the link | everybody who has the link | needed only to edit |
+
+And what they can do:
+
+| | Can view | Can edit | Owner |
+|---|---|---|---|
+| Open, read, download | yes | yes | yes |
+| Add, change and take out things | | yes | yes |
+| Delete for good, give access to others | | | yes |
+
+- It works for a collection and for a single note. A single file can only be viewed and downloaded.
+- "Shared with me" shows what other people share with me. "Shared by me" shows everything that others can see, and I can stop each one there.
+- Everything in a collection belongs to its owner, also what other people add. So nothing disappears when somebody leaves.
+- The owner can bring back an older version of a note.
+- When two people change the same note, nobody loses a text.
+- Other people see my name, my username and my photo, never my email.
+- I can remove a thing that somebody shared with me, and block this person.
+
+### 14. Save a Copy
+
+- Save an own copy of a shared collection, note, file or website. The copy is private, and later changes do not come over.
+- Start with a ready example, such as a trip or a course.
+
+### 15. Public Profile
+
+- One page at `/u/username` with a name, a photo, a short text and links.
+- Show chosen collections on it.
+- It is off until the user turns it on.
+
+### 16. Collect from Others
+
+- A link where other people can add files, websites and notes to a collection, also without an account. The owner accepts each thing first.
+- More than one link for the same thing, such as one for friends and one with a password for a client.
+
+### 17. Fill It Faster
+
+- Pictures in notes.
+- Save the open website into a collection with one click.
+- Bring in bookmarks and notes from other apps.
+
+## Later
+
+These are small, and fit to the rest. They come when users ask for them: a link that opens only after a set date, repeating tasks, read later, and comments.
+
+## Not Now
+
+Each of these is a large product of its own, and none of them makes collections or sharing better. We look again when many people use VeryPlace.
+
+| Feature | Why not now |
 |---|---|
-| Calendar and Google Calendar | See events and tasks together |
-| Public profile page | One page with your important links |
-| Scheduled links | A link that opens only after a set date |
-| Repeating tasks, read later | More help for daily work |
-| Connected apps and notifications | Gmail, Slack and Discord first |
-| Password vault | Needs very strong security, so it comes later |
-| Smart assistant | Helps you find things and get tasks done |
-| Browser extension and mobile app | Save things from anywhere |
-| Import from other apps | Bring in bookmarks and notes |
+| Calendar and Google Calendar | People already have a calendar |
+| Connected apps, and notifications from other apps | Much work for each app, and some of them do not allow it |
+| Password vault | Needs very strong security, and most browsers have one |
+| Smart assistant | Costs money for each question |
+| Browser extension, mobile and desktop app | The website works on every device |
+| Automation, and tools for developers | Too early without many users |
 
 ## Risks
 
 | Risk | What we do |
 |---|---|
 | People use our links for spam or phishing | Rate limits, reports and fast removal from day one |
-| Too many features make the app confusing | Release in small steps |
-| Other apps limit what we can connect to | Check their current rules before we plan a connection |
+| Too many features make the app confusing | A new feature must make collections or sharing better. We release in small steps |
+| People share more than they want | Everything starts private. The page says who can see something, before it is visible |
+| Somebody with access destroys a text | Older versions of a note, and only the owner can delete for good |
+| People use invitations for spam | Limits, no own text in the email, and a way to block a person |
 | Free storage has limits | 20 MB for each file, and an easy move to Cloudflare R2 |
 
 ## How We Will Know It Works
@@ -212,6 +294,12 @@ We will measure these after launch, and set target numbers when we have real dat
 - How fast we handle reports
 
 The admin panel shows all four under "Over time", without a tracking tool.
+
+With the next release, we also measure (**Planned**):
+
+- How many users make a collection with three or more things
+- How many collections are shared, and how many of these are opened
+- How many visitors save a copy and stay
 
 ## Open Questions
 

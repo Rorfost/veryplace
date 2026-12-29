@@ -110,6 +110,10 @@ This file lists our important choices, in short form.
 | 96 | Our own backup every night | Accepted |
 | 97 | Fast pages that work for everybody | Accepted |
 | 98 | Two addresses that show where a problem is | Accepted |
+| 99 | Collections connect everything | Accepted |
+| 100 | Who can open a thing, and what they can do | Accepted |
+| 101 | Everything in a collection belongs to its owner | Accepted |
+| 102 | What we do not build now | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 98 were made on 2026-12-28.
 
@@ -1118,6 +1122,52 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Not too many questions:** The answer of the services is kept for 30 seconds. So nobody can use the address to make the database or ImageKit slow.
 - **Other options:** Only in the admin area (away together with the database). The health page of Spring with all details (it shows more than strangers should see).
 - **Date:** 2026-12-28
+
+### 99. Collections connect everything
+
+- **What:** A collection holds everything about one topic: notes, files, bookmarks, tasks, short links and texts. People share the whole collection with one link, or one single thing.
+- **Why:** Short links, notes, bookmarks and files are good tools, but they stand next to each other. For each one alone, people already have another website. Together in one place with one link, they are something new.
+- **For everybody:** We do not build for one group, such as students. A trip, a course or a project are only examples.
+- **One level:** No collection inside a collection, for the same reason as No. 79.
+- **One thing can be in several collections.** Then a file can be in "Documents" and in "Trip to Goa" without a second copy. Taking it out never deletes it.
+- **In place of folders:** Two ways to group things would confuse people. The folders of notes and bookmarks become collections, and folders with the same name become one. Tags stay. Until this is built, the folders in No. 79 and No. 85 stay as they are.
+- **Private things:** One thing can stay private in a shared collection. Otherwise people would need a second collection only for their passport number.
+- **No secrets:** Only the browser has the key of a secret (No. 54), so nobody could open it from a collection.
+- **Other options:** Keep folders and add collections next to them (nobody knows which one to use). Sharing a tag (a tag is easy to add by mistake, and then something private is public). One place for each thing (easier to explain, but people would need copies).
+- **Date:** 2026-12-29
+
+### 100. Who can open a thing, and what they can do
+
+- **What:** The owner chooses who can open a thing: only me, people I add, or anyone with the link. For people and for the link, the owner chooses "Can view" or "Can edit". Later, "Can add" follows.
+- **Why:** Many people know this from Google Drive, so there is nothing new to learn.
+- **To edit, people need a login, also with a link.** So we always know who changed something, and we can stop somebody who destroys things.
+- **To add, no login is needed.** But the owner accepts each thing first, so nobody can put something bad into a shared collection.
+- **A shared note is always up to date.** People see the latest text, not a copy from the day when it was shared.
+- **Only the owner gives access.** An editor cannot share further, delete for good or change the link. So the owner always knows who can see a thing.
+- **The highest right counts** when somebody has access in two ways, such as directly and through a collection.
+- **Rules of a link** (password, end date, open limit) stay as they are (No. 45). They are only for the link, not for the people in the list.
+- **Invitations:** By username or email. The email holds no text of the owner, because strangers could use our emails for advertising. The owner does not learn if an email has an account.
+- **Before others can edit:** A note needs older versions first, so the owner can always bring a text back.
+- **No live writing together:** Two people are like two devices today (No. 78). Nobody overwrites the other one, and the second one chooses. Writing at the same moment needs much more code, and a server that stays connected to every browser.
+- **Other options:** Editing without a login (nobody knows who did it). Editors who can invite others (the owner loses the overview). A role for comments (a good idea for later).
+- **Date:** 2026-12-29
+
+### 101. Everything in a collection belongs to its owner
+
+- **What:** When other people make something in a collection, it belongs to the owner of the collection and uses the space of the owner. When they add a thing that they already have, a copy goes in, and their own stays private.
+- **Why:** Nothing disappears when somebody leaves or deletes the account. Every thing has exactly one owner, so the rules for access, the trash, the download of all data (No. 88) and the end of an account (No. 89) stay simple.
+- **The page says it before** somebody adds the first thing, and shows "added by" next to it.
+- **Limits:** Other people can use up the space of the owner. So the owner sees who added what, and can stop it at any time.
+- **Other options:** Each thing stays with the person who made it, as in Google Drive (a collection gets holes when somebody leaves). Two owners (nobody knows who can delete it).
+- **Date:** 2026-12-29
+
+### 102. What we do not build now
+
+- **What:** No calendar, no connected apps, no notifications from other apps, no password vault, no assistant, no extension and no apps for phones or computers for now. The list with the reasons is in [PRD.md](PRD.md#not-now).
+- **Why:** Each one is a large product of its own, and none of them makes collections or sharing better. With a small team, we do one thing well.
+- **How:** A new feature must make it better to put things together, to find them or to share them. If it does not, it waits.
+- **When we look again:** When many people use VeryPlace and ask for it.
+- **Date:** 2026-12-29
 
 ## Add a New Decision
 
