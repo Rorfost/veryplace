@@ -22,7 +22,8 @@ export function EmailLinkForm({ form, sendLink, onSent }: EmailLinkFormProps) {
     const submit = form.handleSubmit(({ email }) =>
         sendLink.mutate(email, {
             onSuccess: () => onSent(email),
-            onError: (error) => showServerError(form, error),
+            onError: (error) =>
+                showServerError(form, error, { NO_ACCOUNT: "email" }),
         }),
     );
 

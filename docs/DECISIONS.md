@@ -320,9 +320,10 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 - **What:** A user who forgot the password gets a link by email and chooses a new one. This logs them out on all devices, and then they log in with the new password. We also send an email that the password was changed.
 - **Why:** Someone who knew the old password loses access at once. The second email warns the owner if it was not them.
-- **How:** A link works once, for 1 hour. The database holds only a hash of its code. A new link stops the old one. Each account gets at most 1 link per minute and 10 per day. Each network (IP) address can ask 30 times and try 60 links per hour. The answer is the same when there is no account.
-- **Who gets the link:** Only the email that is saved in the account. For an address without an account, we send nothing. The page says this clearly, but it does not say if there is an account.
+- **How:** A link works once, for 1 hour. The database holds only a hash of its code. A new link stops the old one. Each account gets at most 1 link per minute and 10 per day. Each network (IP) address can ask 30 times and try 60 links per hour.
+- **Who gets the link:** Only the email that is saved in the account, and the link works only for this account. For an address without an account, we send nothing, and the page says that there is no account (since 2026-12-29).
 - **In the settings (since 2026-12-29):** Someone who is logged in never types an address. "Forgot password?" sends the link to the own email, and `/forgot-password` opens the settings.
+- **Limits:** This page shows if an address has an account. Before, it gave the same answer for every address, but then people waited for an email that never came. One network can ask only 30 times per hour, so nobody can check a long list. The login (No. 28) and the sign-up still do not show it. For a blocked account the page says that we sent a link, because the block is private.
 - **Also:** The link proves that the email belongs to the user, so it confirms an email that was not confirmed yet. Someone who only uses Google can choose a first password this way.
 - **Other options:** Log the user in right after the reset (one step less, but then a login starts in one more place, which is easier to get wrong). A 6-digit code (easier to guess). Security questions (the answers are often easy to find).
 

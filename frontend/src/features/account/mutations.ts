@@ -64,7 +64,7 @@ export function useConfirmEmail() {
     });
 }
 
-/** Sends a link to choose a new password. The answer is the same when there is no account. */
+/** Sends a link to choose a new password. It fails with "NO_ACCOUNT" when nobody uses this email. */
 export function useForgotPassword() {
     return useMutation<void, ApiError, string>({
         mutationFn: (email) => api.post("/auth/forgot-password", { email }),

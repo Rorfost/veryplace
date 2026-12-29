@@ -55,18 +55,22 @@ export function ForgotPasswordScreen() {
                         <Link href="/login" className={textLink}>
                             Log in
                         </Link>
+                        <br />
+                        No account yet?{" "}
+                        <Link href="/signup" className={textLink}>
+                            Create one
+                        </Link>
                     </p>
                 </>
             ) : (
                 <CheckEmail
                     email={sentTo}
                     sendLink={sendLink}
-                    sentAgain="If there is an account with this email, we sent a new link."
+                    sentAgain="We sent a new link."
                     onUseOtherEmail={() => setSentTo(undefined)}
                 >
-                    If <EmailAddress>{sentTo}</EmailAddress> has a VeryPlace
-                    account, a link is on its way. Without an account, we send
-                    nothing. The link works for 1 hour.
+                    We sent a link to <EmailAddress>{sentTo}</EmailAddress>. It
+                    works for 1 hour, and only for this account.
                 </CheckEmail>
             )}
         </AuthFrame>

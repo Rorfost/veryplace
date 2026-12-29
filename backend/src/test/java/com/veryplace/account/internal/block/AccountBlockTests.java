@@ -135,7 +135,7 @@ class AccountBlockTests {
                 .andExpect(status().isBadRequest());
     }
 
-    /** The page looks the same as for every other email. */
+    /** The page does not mention the block, because everybody can type this email. The owner got an email about it. */
     @Test
     void forgotPasswordSendsNothing() throws Exception {
         actions.block(asha.id(), AccountBlockReason.SPAM);

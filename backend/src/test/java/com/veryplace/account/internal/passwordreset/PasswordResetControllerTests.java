@@ -162,14 +162,33 @@ class PasswordResetControllerTests {
     }
 
     @Test
-    void givesTheSameAnswerWhenThereIsNoAccount() throws Exception {
+    void saysClearlyWhenThereIsNoAccount() throws Exception {
         var unknown = "unknown-" + email;
 
-        askForLink(unknown).andExpect(status().isAccepted()).andExpect(content().string(""));
-        askForLink(email).andExpect(status().isAccepted()).andExpect(content().string(""));
+        askForLink(unknown)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("NO_ACCOUNT"))
+                .andExpect(jsonPath("$.detail").value("There is no VeryPlace account with this email."));
 
+        // An email to the owner of the other account shows that we would have seen one to the unknown address.
+        askForLink(email).andExpect(status().isAccepted());
         emailNumber(1);
         assertThat(emails.sentTo(unknown)).isEmpty();
+    }
+
+    /** Someone who types the wrong address must never get into the account of another person. */
+    @Test
+    void theLinkOpensOnlyTheAccountWithThisEmail() throws Exception {
+        String other = UUID.randomUUID() + "@example.com";
+        jdbc.sql("""
+                        INSERT INTO accounts (email, name, password_hash, email_verified_at)
+                        VALUES (?, 'Asha', ?, now())
+                        """).params(other, passwordEncoder.encode(OLD_PASSWORD)).update();
+
+        resetPassword(newToken(), NEW_PASSWORD).andExpect(status().isNoContent());
+
+        logIn(NEW_PASSWORD).andExpect(status().isNoContent());
+        send(LOG_IN, Map.of("email", other, "password", OLD_PASSWORD)).andExpect(status().isNoContent());
     }
 
     @Test

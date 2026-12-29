@@ -236,7 +236,8 @@ class AccountRestoreTests {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("WRONG_LOGIN"));
         steps.send(post("/api/v1/auth/forgot-password"), Map.of("email", user.email()))
-                .andExpect(status().isAccepted());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("NO_ACCOUNT"));
 
         steps.emailsStayAt(user, 1);
     }

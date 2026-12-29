@@ -145,10 +145,11 @@ class AccountRateLimitTests {
         emailsStayAt(3);
     }
 
+    /** The answer shows if there is an account, so nobody may try many emails. */
     @Test
     void limitsPasswordResetLinksFromOneAddress() throws Exception {
         for (int i = 0; i < 30; i++) {
-            send(address, FORGOT, Map.of("email", email)).andExpect(status().isAccepted());
+            send(address, FORGOT, Map.of("email", email)).andExpect(status().isNotFound());
         }
 
         assertRefused(send(address, FORGOT, Map.of("email", email)));

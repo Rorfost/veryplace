@@ -2815,7 +2815,7 @@
         },
         "/api/v1/auth/forgot-password": {
             "post": {
-                "description": "Sends at most one link per minute. The answer is the same when there is no account.",
+                "description": "Sends the link only to the email of the account, and at most one per minute.",
                 "operationId": "forgotPassword",
                 "requestBody": {
                     "content": {
@@ -2859,6 +2859,9 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NO_ACCOUNT"
                     },
                     "413": {
                         "$ref": "#/components/responses/REQUEST_TOO_LARGE"
@@ -9768,6 +9771,31 @@
                 },
                 "description": "NOT_FOUND: This address does not exist."
             },
+            "NO_ACCOUNT": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "NO_ACCOUNT"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "NO_ACCOUNT: There is no VeryPlace account with this email."
+            },
             "NO_PASSWORD": {
                 "content": {
                     "application/problem+json": {
@@ -12792,6 +12820,7 @@
                             "NOTE_NOT_FOUND",
                             "NOTE_TOO_LONG",
                             "NOT_FOUND",
+                            "NO_ACCOUNT",
                             "NO_PASSWORD",
                             "OWN_ACCOUNT",
                             "PHOTOS_OFF",

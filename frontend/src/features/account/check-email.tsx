@@ -16,7 +16,7 @@ import {
 
 type CheckEmailProps = {
     email: string;
-    /** Says what we sent. Never says more than the backend, which gives the same answer for every address. */
+    /** Says what we sent. After a sign-up, it must not show if the address had an account already. */
     children: React.ReactNode;
     /** Sends the link again. */
     sendLink: UseMutationResult<void, ApiError, string>;
