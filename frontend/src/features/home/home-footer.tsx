@@ -6,11 +6,13 @@ import { chapters } from "./chapters";
 import { pageWidth } from "./page-width";
 import { Reveal } from "./reveal";
 
-const RORFOST = "https://github.com/Rorfost";
-const SOURCE_CODE = `${RORFOST}/veryplace`;
+const SOURCE_CODE = "https://github.com/Rorfost/veryplace";
 
 const linkClasses =
     "flex min-h-9 items-center rounded-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11";
+
+const makerClasses =
+    "rounded-sm font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring";
 
 export function HomeFooter({
     isGuestSharingOn,
@@ -87,13 +89,16 @@ export function HomeFooter({
                     <p>Copyright © 2026 VeryPlace</p>
                     <p>
                         Made by{" "}
-                        <span className="font-semibold text-foreground">
+                        <a
+                            href="https://rajpatel7807.netlify.app"
+                            className={makerClasses}
+                        >
                             Raj Patel
-                        </span>{" "}
+                        </a>{" "}
                         |{" "}
                         <a
-                            href={RORFOST}
-                            className="rounded-sm font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                            href="https://rorfost.pages.dev"
+                            className={makerClasses}
                         >
                             Rorfost
                         </a>
