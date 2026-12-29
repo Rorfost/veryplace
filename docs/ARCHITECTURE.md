@@ -126,12 +126,13 @@ Spring Modulith is a tool that checks the borders between modules. `ModuleBorder
 
 ### Shared Items
 
-A shared item is something that a user shares: a link, a text, a secret or a file. Its rules are in the table `shared_items`, and its content is in a table of its own. `SharingService` is the only way to the rules, also for other modules such as `files`.
+A shared item is something that a user shares: a link, a text, a secret, a file or a note. Its rules are in the table `shared_items`, and its content is in a table of its own. `SharingService` is the only way to the rules, also for other modules such as `files` and `notes`.
 
 | Method | What it does |
 |---|---|
 | `checkLimits` | stops a user who shares too much. Call it before every `share`, and before a transaction starts |
-| `share` | saves the rules and the name, and gives back an ID and the link. The content keeps the ID |
+| `share` | saves the rules and the name, and gives back an ID and the link. The content keeps the ID. For something that also exists without a link, such as a note, the item keeps the ID of the content instead. Then each thing has at most one link |
+| `findLinksTo`, `deleteLinksTo` | the links to the things of another module, and deletes them when a thing is gone for good. A blocked link stays |
 | `look` | says if a visitor needs a password or a click. Refuses a closed item, and counts nothing |
 | `checkStillOpen` | for content that a visitor loads a moment after `open`, such as a file. Refuses a closed item, but not one without an open left |
 | `open` | checks all rules, counts one open and gives back the content. Give it the code that reads the content, and never show any part without it. A `Visitor` says who opens it |
@@ -180,8 +181,11 @@ Each item has a random code for its link, such as `/s/k7m2xq9r`. The code never 
 | `TEXT` | a title and up to 100,000 characters, as normal text or code | `shared_texts` | 22 characters |
 | `SECRET` | a text with up to 10,000 characters that opens only one time | `shared_secrets` | 22 characters |
 | `FILE` | a file of the user | `files` | 22 characters |
+| `NOTE` | the title and the text of a note, always the latest ones | `notes` | 22 characters |
 
-The module `files` uses `sharing`, so `sharing` must not use `files` back. It has the interface `SharedFiles` for what a visitor needs from a file, and `files` answers it.
+The module `files` uses `sharing`, so `sharing` must not use `files` back. It has the interface `SharedFiles` for what a visitor needs from a file, and `files` answers it. `SharedNotes` is the same for `notes`. It gives only the title, the text and the time of the last change, never the folder, the tags or the pin.
+
+A bookmark has no kind of its own (No. 105 in [DECISIONS.md](DECISIONS.md)). "Share" makes a normal short link to its website, or shows the one that the user already has. The website finds it with `GET /api/v1/links?targetUrl=…`.
 
 A secret is locked in the browser (`secret-lock.ts`), and the key is only in the link, after `#`. So the backend saves something that it cannot read. The first open deletes the content, and a job deletes the content of expired secrets every hour. The row stays with its label and the time of the open, so the owner can see what happened. 30 days after the secret was opened or expired, a job deletes the row too.
 
@@ -231,7 +235,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `DELETE /api/v1/sessions/others` | logs out all other devices |
 | `GET /api/v1/username-availability?username=raj` | says if a username is free |
 | `POST /api/v1/links` | creates a short link for that user. The answer has the address to share, such as `https://veryplace.example/s/k7m2xq9r`, or `/s/raj/my-trip` with a name |
-| `GET /api/v1/links?search=goa&working=true` | the short links of that user, 20 at a time. `search` looks in the long address, the code and the name. `working` shows only links that people can open, or only the others |
+| `GET /api/v1/links?search=goa&working=true` | the short links of that user, 20 at a time. `search` looks in the long address, the code and the name. `working` shows only links that people can open, or only the others. `targetUrl` shows only the links to exactly this address |
 | `/api/v1/links/{linkId}` | one of these links. `GET` reads it, `PATCH` changes only the fields that you send or turns it off and on, and `DELETE` deletes it for good |
 | `GET /api/v1/links/{linkId}/analytics?days=30&timeZone=Asia/Kolkata` | how often people opened this link in the last days: each day, the websites they came from, and their kinds of devices |
 | `/api/v1/texts`, `/api/v1/texts/{textId}` and `/api/v1/texts/{textId}/analytics` | the same for shared texts. The list has only the first 200 characters of each text |
@@ -243,7 +247,8 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `/api/v1/secrets` and `/api/v1/secrets/{secretId}` | the secrets of that user. `POST` saves a locked secret, `GET` says if and when somebody opened it, and `DELETE` deletes it for good. No answer has the content |
 | `/api/v1/notes` and `/api/v1/notes/{noteId}` | the notes of that user. The list has only the first 200 characters of each note. `folderId`, `tagId` and `search` choose which ones. `DELETE` puts a note into the trash. See [Notes](#notes) |
 | `PATCH /api/v1/notes/{noteId}/text` | saves a new title or text, with the version that the user saw |
-| `POST /api/v1/notes/{noteId}/restore` | takes a note out of the trash, for 30 days |
+| `/api/v1/notes/{noteId}/share`, `/analytics` and `/qr-code` | the link to a note, the same as for files. The note shows it in `share`, and the list has `isShared` |
+| `POST /api/v1/notes/{noteId}/restore` | takes a note out of the trash, for 30 days. Its link works again |
 | `/api/v1/note-folders` and `/api/v1/note-folders/{folderId}` | the folders for notes. `DELETE` deletes only the folder, and its notes stay |
 | `/api/v1/tasks` and `/api/v1/tasks/{taskId}` | the tasks of that user, 50 on each page. `view`, `priority` and `tagId` choose which ones, and `sort` the order. `PATCH` changes only the fields that it has, and `DELETE` puts a task into the trash. See [Tasks](#tasks) |
 | `POST /api/v1/tasks/{taskId}/restore` | takes a task out of the trash, for 30 days |
@@ -315,14 +320,14 @@ It works only with `GUEST_SHARING_ENABLED=true`. Without it, the error is 403 `G
 
 ### Collections and Access (Planned)
 
-Nothing in this part is built yet. It shows where the new code belongs. The reasons are in No. 99 to 104 in [DECISIONS.md](DECISIONS.md).
+The modules `collections`, `access` and `votes` are not built yet. This part shows where the new code belongs. The reasons are in No. 99 to 105 in [DECISIONS.md](DECISIONS.md).
 
 | Module | What it will do | What it does not do |
 |---|---|---|
 | `collections` | the collections of a user, which things are in them, the order, and who takes which thing | read the content of a thing. Each module answers for its own kind |
 | `access` | which person can view or edit which thing, and the invitations | rules for links |
 | `votes` | questions, votes and their results | decide who may take part. It asks `access` and `sharing`. Every vote needs a login |
-| `sharing` | links with their rules, as today. New kinds: a note and a collection | know people, notes or collections |
+| `sharing` | links with their rules, as today. New kind: a collection | know people, notes or collections |
 
 ```mermaid
 flowchart TD
@@ -346,8 +351,38 @@ The arrows go only down, so no two modules need each other.
 - **Taking a thing belongs to its place in the collection**, not to `tasks`, because every kind of thing can be taken. A task keeps its own due date and "done" in `tasks`, so nothing is saved two times.
 - **When the access of somebody ends, others must know.** `access` publishes an event, and `votes` and `collections` clean up: open votes go away, and open work is open again. In a vote without names, the vote stays, or the owner could read it from the numbers.
 - **No access looks like "does not exist".** The answer is 404, so nobody learns which things exist.
-- **Still open:** Somebody can have access to a thing directly, or through one of its collections. We decide in the design which module puts both answers together.
+- **`access` puts the answers together.** Somebody can have access to a thing directly, or through one of its collections. `access` asks the interface `ThingsInCollections`, "In which collections is this thing?", and `collections` answers it. So the highest right is worked out in one place, and `access` still needs no other module.
 - **`OwnershipTests` needs all roles.** Today it tries every address as another user. Then it also tries them as somebody who can view, who can edit, and who lost the access.
+
+#### Who Can Do What
+
+The rights go from low to high, and each one includes the ones before it.
+
+| | View | Add | Edit | Owner |
+|---|---|---|---|---|
+| Open the thing and download its files | yes | yes | yes | yes |
+| Put new things into a collection, and change or take back the own ones | | yes | yes | yes |
+| Change and sort everything | | | yes | yes |
+| Give access, change links, delete for good, hand over | | | | yes |
+
+- **Without an account,** a link gives at most "view" and, when the owner allows it, "add" with a yes of the owner for each new thing. "Edit", voting and taking a thing always need a login.
+- **Voting and taking a thing are not rights.** `votes` and `collections` ask two questions: can this account open the thing, and did the owner allow it here?
+- **A private thing in a shared collection** is only for the owner. No other right opens it, not even "edit".
+
+#### The Planned Tables
+
+| Table | Module | What a row says |
+|---|---|---|
+| `collections` | `collections` | one collection: owner, name, text, look, closed for all, in the trash |
+| `collection_things` | `collections` | one place in a collection: the kind and the ID of the thing, the order, private or not, who added it, who takes it |
+| `access_people` | `access` | one person can view, add or edit one thing. A thing is a kind and an ID |
+| `access_invitations` | `access` | an email without an account yet. Its right starts after the sign-up |
+| `shared_items` | `sharing` | one link, as today. `content_id` is the thing that it opens, such as a note or a collection |
+
+- **A link knows its thing, and the thing does not know its links.** So one thing can have several links later, for example one to view and one to add. Until then, the index `shared_items_content_unique` allows only one.
+- **Files keep `files.shared_item_id` for now.** They move to `content_id` together with several links for one thing.
+- **From today to the new tables:** Each folder becomes a collection, and what is in it becomes a row in `collection_things`. Folders of notes and bookmarks with the same name become one collection. The old columns go away one release later, so the old version still works during the change.
+- **No foreign key between modules,** as everywhere. When a thing is deleted for good, its module publishes an event, and `collections`, `access` and `sharing` clean up.
 
 ### Checking Websites
 
@@ -590,7 +625,7 @@ Notes, tasks, files and bookmarks have a trash (No. 59 in [DECISIONS.md](DECISIO
 - **Thirty days** are only in `TrashTime`. The list, "Restore" and the jobs all ask there.
 - **After 30 days:** Every module has a job that runs once an hour and gives its old items to `DueWork`. Notes have it in `NoteTrash`, tasks in `TaskTrash`, bookmarks in `BookmarkTrash`, and files in their own job, see [Deleting Files for Good](#deleting-files-for-good). It locks the item and checks the time again, because the user may restore it at the same moment. "Restore" must refuse an item that is in the trash for more than 30 days.
 - **Files:** The file leaves the storage first, and then the row goes. Otherwise a file could stay there and nobody would know about it. So "Delete forever" sets `deleted_at` to the year 1970. The file is too old for the trash at once, and the next run of the job deletes its content, its link and its row.
-- **Shared links:** The rows in `shared_items` stay. A visitor gets the content only from the module, and a deleted item gives none. So nobody has to turn a link off and on. "Delete forever" also calls `SharingService.delete`.
+- **Shared links:** The rows in `shared_items` stay. A visitor gets the content only from the module, and a deleted item gives none. So nobody has to turn a link off and on. "Delete forever" and the job also delete the link in the same transaction. For this, `TableTrash` has the method `afterDelete`, and notes call `SharingService.deleteLinksTo` there.
 - **Restore:** An item goes back to its folder. When the folder is gone, it goes to the top.
 - **Unique names:** A rule such as "each folder name only once" must count only items that are not in the trash.
 
@@ -792,18 +827,23 @@ Today `app/` has `(public)` with the home page, `/share`, `/report` and shared l
 
 ### Pages for links, texts and secrets
 
-The code is in `features/sharing`. Links, texts and secrets each have their own folder, and they share these parts. The page of a file uses them too:
+The code is in `features/sharing`. Links, texts and secrets each have their own folder, and they share these parts. Files, notes and bookmarks use them too:
 
 | Folder | What is inside |
 |---|---|
+| `box/` | the share box, see below |
 | `options/` | the form fields for name, end date, password and limit |
-| `owner/` | what all of them need: a row in a list, the message why something does not work, and the part to turn off or delete |
-| `analytics/` | the chart and the numbers of a link, a text or a file |
+| `owner/` | what all of them need: a row in a list, the message why something does not work, and the part to delete it |
+| `analytics/` | the chart and the numbers of a link, a text, a file or a note |
 | `qr-code/` | the dialog with the QR code |
 | `visitor/` | what other people see when they open something |
 | `guests/` | sharing without an account, see [below](#pages-for-sharing-without-an-account) |
 | `report/` | the form to report something, see [below](#reporting-a-link) |
 
+- **One share box for everything** (`ShareBox`). It first answers the question "Who can see this?", and then has the link, "Copy link", the QR code, "Only me" and the options. It stands on the page of a link, a text and a file, and in a window (`ShareWindow`) for a note and a bookmark. A secret has none, because nobody can change it.
+- **The box knows no address of the API.** It gets `ShareActions`: what "Create link", a change and "Delete link" do. For something with the address `/share`, `useShareActions` makes them.
+- **"Only me" turns the link off and keeps it.** So the same link works again later, also from a printed QR code. "Delete link" is for good.
+- **The focus moves on** when the pressed button goes away: after "Create link" it is on "Copy link", and after "Delete link" on "Create link".
 - **After a change, the screen shows the answer of the backend.** `useItemCache` puts it into the page at once, and loads the list again in the background.
 - **A form keeps what the user is typing** when newer data arrives. After saving, `rememberSent` makes the saved values the new start.
 - **The browser locks a secret** before it sends it. The key is only in the link that we show one time. The page forgets it when the user leaves.
@@ -826,11 +866,10 @@ The code is in `features/files`. `/files` shows the list, and `/files/{id}` is t
 - **The browser asks before the user closes the tab** during an upload.
 - **A download is a normal link** to the backend, so the browser shows its own progress. `DownloadLink` is the shared part for it.
 
-The folder `share/` has everything about the link to a file. `FileSharing` shows a form for a private file, and the link, its numbers and its options for a shared one.
+The folder `share/` connects a file with the share box, see [above](#pages-for-links-texts-and-secrets).
 
-- **The backend answers only with the link** after a change, and `share/mutations.ts` puts it into the saved file. So the page never loses the name or the size.
+- **The backend answers only with the link** after a change, and `use-file-sharing.ts` puts it into the saved file. So the page never loses the name or the size.
 - **Files count downloads, not opens.** The shared parts get `counted="download"` and then use this word everywhere.
-- **The focus moves on.** After "Create link" it is on "Copy link". After "Delete link" it is on the title "Share".
 
 ### Pages for notes
 
@@ -844,11 +883,13 @@ The code is in `features/notes`. `/notes` is the list, `/notes/new` a new note, 
 - **The search looks only in the chosen folder and tag.** Without a result, one click searches in all notes. The words are not in the address, because they can be private.
 - **`FoundText` marks the found words**, with the same rules as the backend. The found notes stay in their order while the user changes one of them.
 
+- **An open note always says if it is shared.** The button is "Share" or "Shared" (`share/share-note.tsx`), and the list has a small globe.
+
 ### The text editor
 
 The code is in `features/notes/editor`, and `styles/note-text.css` has the look of a text (No. 77 in [DECISIONS.md](DECISIONS.md)).
 
-- **`note-extensions.ts` has every part that a note can have.** `NoteReader` in the backend has the same list, so change both together.
+- **`note-extensions.ts` has every part that a note can have.** `NoteReader` in the backend has the same list, and `note-reader.tsx` in `features/sharing/visitor` shows a shared note without the editor. Change all three together.
 - **`useTextEditor` makes the editor.** `EditorTools` shows its buttons, and `EditorText` the text. `tools.ts` has the list of all buttons.
 - **The editor works only in the browser**, so a page must load it with `dynamic` and without the server.
 - **The keys of other editors work too**, such as `Ctrl+B` for bold, or `#` and a space for a heading.

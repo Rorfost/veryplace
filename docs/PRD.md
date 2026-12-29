@@ -186,9 +186,11 @@ Rules:
 
 ## Next Release
 
-Everything in this part is **Planned**. We build it in this order.
+Everything in this part is **Planned**, except where it says "This part works". We build it in this order.
 
 ### 11. One Way to Share
+
+This part works.
 
 - Share a note or a bookmark too, not only files, links and texts. A shared bookmark is a short link to its website.
 - One share box for everything. It always answers the question: who can see this?

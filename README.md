@@ -11,7 +11,7 @@ Put anything together. Share it with one link.
 
 VeryPlace is a web app for your notes, files, websites, tasks and links. You save them in one place, find them quickly, and share them safely.
 
-> **Status:** early development. You can already sign up with email or Google, choose a username, change your profile and settings, see the security activity of your account, write notes, plan your tasks with reminders, save bookmarks, keep your files, bring back what you deleted, share short links, texts, secrets and files, find everything again with one search, and download all your data.
+> **Status:** early development. You can already sign up with email or Google, choose a username, change your profile and settings, see the security activity of your account, write notes, plan your tasks with reminders, save bookmarks, keep your files, bring back what you deleted, share short links, texts, secrets, files and notes, find everything again with one search, and download all your data.
 
 ## What You Can Do Today
 

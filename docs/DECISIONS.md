@@ -116,6 +116,7 @@ This file lists our important choices, in short form.
 | 102 | What we do not build now | Accepted |
 | 103 | Voting and sharing the work in a collection | Accepted |
 | 104 | The owner is the admin of a collection | Accepted |
+| 105 | Sharing notes and bookmarks | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 98 were made on 2026-12-28.
 
@@ -1193,6 +1194,17 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Handing over:** Everything in a collection belongs to its owner (No. 101). So a group would lose it when the owner deletes the account. The owner can give the collection to another person, who has to accept it. Private things stay with the old owner. A wish list cannot be handed over, because the old owner would learn its secret.
 - **Up to 50 people** in one collection.
 - **Other options:** Several admins (we look again when groups ask for it). The oldest member becomes the owner by itself (somebody would get things and use space without a yes).
+- **Date:** 2026-12-29
+
+### 105. Sharing notes and bookmarks
+
+- **What:** A note can have a link, with the same rules as a text. A bookmark gets a normal short link to its website.
+- **A shared note always shows the latest text.** People share a plan or a list and then go on writing. The page of the note says clearly that it is shared. A fixed copy would need a new link after each change.
+- **A visitor sees only the title, the text and the time of the last change.** The folder, the tags and the pin stay private. In the trash, the link is closed. After a restore, it works again.
+- **"Only me" turns the link off and does not delete it.** When the user shares again, the old link works again, also a printed QR code. "Delete link" is separate.
+- **A bookmark does not know its link.** "Share" looks for a link of the user to the same address, and makes one if there is none. The link works on its own, so it stays when the bookmark is deleted.
+- **How:** `shared_items.content_id` is the ID of the note. `sharing` reads the note through the interface `SharedNotes`, as it does for files.
+- **Other options:** A copy of the note at the time of sharing (people would see an old text and not know it). The link in a column of the note, as for files (then a note could never have two links without a big change).
 - **Date:** 2026-12-29
 
 ## Add a New Decision
