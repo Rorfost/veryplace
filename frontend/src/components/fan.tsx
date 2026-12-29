@@ -7,12 +7,13 @@ import { itemIcons } from "@/components/item-kinds";
 export type FanLeaf = {
     name: string;
     /** An icon or a letter on the leaf. It is pale until the leaf is filled. */
-    thing?: React.ReactNode;
+    thing: React.ReactNode;
     /** The fan opens a little more with every leaf that is filled. */
     isFilled: boolean;
-    /** The leaf stands out of the fan, because it is the one that matters now. */
-    isUp?: boolean;
 };
+
+/** From the leaf at the back to the one at the front. Always four, so no leaf is empty. */
+export type FanLeaves = [FanLeaf, FanLeaf, FanLeaf, FanLeaf];
 
 /** The angles of the logo, from the leaf at the back to the one at the front. */
 const ANGLES = [-31, -10.4, 10.4, 31];
@@ -34,21 +35,19 @@ const FOLD =
 const LINES = "M8.63 41L21.37 41M9.06 53L15.6 53";
 
 /** With every leaf filled, the fan is this much wider than the logo. */
-const EXTRA_OPENING = 0.35;
+const EXTRA_OPENING = 0.2;
 
-/** The four kinds of things, in the order of the first words on the home page. */
-const fanKinds = ["note", "task", "link", "file"] as const;
-
-export type FanKind = (typeof fanKinds)[number];
+/** The kinds of things that have their own leaf. */
+export type FanKind = "note" | "task" | "link" | "file";
 
 type FanProps = {
     /**
-     * The parts of a form, up to four. With fewer, the leaves at the back stay empty. Without them,
-     * the fan shows the four kinds of things and is as wide as the logo.
+     * The steps of a form. Without them, the fan shows the four kinds of things and is as wide as
+     * the logo.
      */
-    leaves?: FanLeaf[];
-    /** Without "leaves": the kind of thing that the visitor has in hand now. Its leaf stands out. */
-    raised?: FanKind;
+    leaves?: FanLeaves;
+    /** The name of the leaf that stands out of the fan, because it is the one that matters now. */
+    raised?: string;
     /** A new value lets the fan say "no" once, after something in a form was wrong. */
     problem?: React.Key;
     /** The width of one leaf, such as "[--leaf:6rem]". The fan is about 3.5 leaves wide. */
@@ -63,8 +62,7 @@ export function Fan({ leaves, raised, problem, className }: FanProps) {
     const fan = useRef<HTMLDivElement>(null);
     useLeanToPointer(fan);
 
-    const shown: FanLeaf[] = leaves ?? toLeaves(raised);
-    const emptyLeaves = ANGLES.length - shown.length;
+    const shown = leaves ?? thingLeaves(true);
 
     return (
         <div
@@ -87,31 +85,30 @@ export function Fan({ leaves, raised, problem, className }: FanProps) {
                 )}
             >
                 <div className="fan-leaves">
-                    {ANGLES.map((angle, index) => {
-                        const leaf = shown[index - emptyLeaves];
+                    {shown.map((leaf, index) => {
+                        const isFront = index === shown.length - 1;
 
                         return (
                             <span
-                                key={angle}
-                                data-up={leaf?.isUp}
+                                key={leaf.name}
+                                data-up={leaf.name === raised}
                                 className={cn("fan-leaf", leafColors[index])}
                                 style={
                                     {
-                                        "--angle": `${angle}deg`,
+                                        "--angle": `${ANGLES[index]}deg`,
                                         "--layer": index,
                                     } as React.CSSProperties
                                 }
                             >
-                                <Sheet isFront={index === ANGLES.length - 1} />
+                                <Sheet isFront={isFront} />
 
                                 <span
                                     className={cn(
                                         "relative transition-[opacity,scale] duration-500 ease-settle motion-reduce:transition-none",
-                                        !leaf?.isFilled &&
-                                            "scale-85 opacity-35",
+                                        !leaf.isFilled && "scale-85 opacity-35",
                                     )}
                                 >
-                                    {leaf?.thing}
+                                    {leaf.thing}
                                 </span>
                             </span>
                         );
@@ -122,20 +119,18 @@ export function Fan({ leaves, raised, problem, className }: FanProps) {
     );
 }
 
-function toLeaves(raised?: FanKind): FanLeaf[] {
-    return fanKinds.map((kind) => {
+/** The four kinds of things, in the order of the first words on the home page. */
+export function thingLeaves(isFilled: boolean): FanLeaves {
+    function leafOf(kind: FanKind): FanLeaf {
         const Icon = itemIcons[kind];
 
-        return {
-            name: kind,
-            thing: <Icon />,
-            isFilled: true,
-            isUp: kind === raised,
-        };
-    });
+        return { name: kind, thing: <Icon />, isFilled };
+    }
+
+    return [leafOf("note"), leafOf("task"), leafOf("link"), leafOf("file")];
 }
 
-function opening(leaves: FanLeaf[]) {
+function opening(leaves: FanLeaves) {
     const filled = leaves.filter(({ isFilled }) => isFilled).length;
 
     return 1 + EXTRA_OPENING * (filled / leaves.length);

@@ -6,6 +6,9 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* A phone with the bars of its browser, or a small laptop. */
+@custom-variant short (@media (max-height: 42rem));
+
 /* Without this, "aria-current:" knows only the value "true", but a menu uses "page". */
 @custom-variant aria-current (&[aria-current]:not([aria-current="false"]));
 

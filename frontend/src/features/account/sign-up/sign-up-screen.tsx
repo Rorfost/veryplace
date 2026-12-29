@@ -11,7 +11,7 @@ import { FormHeading } from "../form-heading";
 import { EmailAddress, textLink } from "../form-parts";
 import { useResendVerification, useSignUp } from "../mutations";
 import { signUpSchema, type SignUpValues } from "../schemas";
-import { newAccountLeaves } from "../new-account-leaves";
+import { newAccountLeaves } from "../auth-leaves";
 import { SignUpForm } from "./sign-up-form";
 
 const { email, password } = signUpSchema.shape;
@@ -39,16 +39,16 @@ export function SignUpScreen() {
     return (
         <AuthFrame
             side="right"
-            words={
-                sentTo === undefined ? "A place for all of it" : "Almost there"
-            }
+            words={sentTo === undefined ? "Get your VeryPlace" : "Almost there"}
             text="Notes, tasks, bookmarks, files and the links you share. One account, one search."
             leaves={newAccountLeaves({
                 name: values.name,
+                hasName: Boolean(values.name?.trim()),
                 hasEmail: email.safeParse(values.email).success,
                 hasPassword: password.safeParse(values.password).success,
+                isConfirmed: false,
             })}
-            leafUp={sentTo && "email"}
+            leafUp={sentTo && "confirmation"}
         >
             {sentTo === undefined ? (
                 <>

@@ -8,8 +8,6 @@ import { AuthSide, type AuthSideProps } from "./auth-side";
 type AuthFrameProps = AuthSideProps & {
     /** Where the navy side is on large screens. On small ones it is above the form. */
     side: "left" | "right";
-    /** The name of the leaf that stands out while no field is in use. */
-    leafUp?: string;
     children: React.ReactNode;
 };
 
@@ -17,11 +15,10 @@ type AuthFrameProps = AuthSideProps & {
  * The page around every form of an account: a navy side with a few words and the fan, and the form.
  * When the next page has a navy side too, it moves to its new place.
  *
- * A leaf stands out of the fan while the user is in the field with the same name.
+ * While the user is in a field, the leaf with the same name stands out, and not "leafUp".
  */
 export function AuthFrame({
     side,
-    leaves,
     leafUp,
     children,
     ...sideProps
@@ -49,13 +46,7 @@ export function AuthFrame({
                     data-field="brand"
                     className={cn("min-w-0", !isLeft && "lg:order-last")}
                 >
-                    <AuthSide
-                        {...sideProps}
-                        leaves={leaves.map((leaf) => ({
-                            ...leaf,
-                            isUp: leaf.name === (fieldInUse ?? leafUp),
-                        }))}
-                    />
+                    <AuthSide {...sideProps} leafUp={fieldInUse ?? leafUp} />
                 </div>
             </ViewTransition>
 
@@ -66,8 +57,9 @@ export function AuthFrame({
                 exit="page"
                 default="none"
             >
-                <div className="flex min-w-0 flex-col px-5 pb-10 sm:px-8 lg:px-12 lg:pt-3 lg:pb-8">
-                    <header className="hidden min-h-14 items-center justify-end lg:flex">
+                <div className="relative flex min-w-0 flex-col px-5 pb-10 sm:px-8 lg:px-12 lg:pb-0 max-lg:short:pb-3">
+                    {/* Next to the heading, so it takes no space from the form. */}
+                    <header className="absolute top-3 right-12 hidden min-h-14 items-center lg:flex">
                         <ThemeToggle />
                     </header>
 
@@ -76,7 +68,7 @@ export function AuthFrame({
                             setFieldInUse(target.getAttribute("name"))
                         }
                         onBlur={() => setFieldInUse(null)}
-                        className="mx-auto w-full max-w-104 pt-8 lg:my-auto lg:py-4"
+                        className="mx-auto w-full max-w-104 pt-8 lg:my-auto lg:py-6 max-lg:short:pt-4"
                     >
                         {children}
                     </main>

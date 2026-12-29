@@ -1,6 +1,6 @@
 "use client";
 
-import { MailIcon } from "lucide-react";
+import { thingLeaves } from "@/components/fan";
 import { ButtonLink } from "@/components/ui/button-link";
 import { AuthFrame } from "../auth-frame";
 import { FormHeading } from "../form-heading";
@@ -12,7 +12,7 @@ export function AccountDeletedScreen() {
             side="left"
             words="Goodbye"
             text="And welcome back, if you change your mind."
-            leaves={[{ name: "email", thing: <MailIcon />, isFilled: true }]}
+            leaves={thingLeaves(false)}
         >
             <FormHeading title="Your account is deleted" takesFocus>
                 We sent you an email with a link. For 30 days, it brings back

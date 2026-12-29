@@ -1,15 +1,20 @@
 import Link from "next/link";
-import { Fan, type FanLeaf } from "@/components/fan";
+import { Fan, type FanLeaves } from "@/components/fan";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export type AuthSideProps = {
-    /** Large words, only on large screens. The heading of the page is above the form. */
+    /**
+     * Up to 18 letters, so they fit on one line. Only on large screens, and not the heading of the
+     * page, which is above the form.
+     */
     words: string;
     /** One sentence below the words. */
     text: string;
-    /** The parts of the form. The fan opens a little more with each one that is right. */
-    leaves: FanLeaf[];
+    /** The steps of the form. The fan opens a little more with each one that is done. */
+    leaves: FanLeaves;
+    /** The name of the leaf that stands out of the fan. */
+    leafUp?: string;
     /** A new value lets the fan say "no" once, after something in the form was wrong. */
     problem?: React.Key;
 };
@@ -18,7 +23,13 @@ export type AuthSideProps = {
  * The navy side of an account page. On small screens it has only the logo and the top of the fan, so
  * there is one heading and the form is easy to reach.
  */
-export function AuthSide({ words, text, leaves, problem }: AuthSideProps) {
+export function AuthSide({
+    words,
+    text,
+    leaves,
+    leafUp,
+    problem,
+}: AuthSideProps) {
     return (
         <aside
             aria-label="About VeryPlace"
@@ -35,11 +46,13 @@ export function AuthSide({ words, text, leaves, problem }: AuthSideProps) {
                 <ThemeToggle className="lg:hidden" />
             </header>
 
-            <div className="px-12 pt-[7vh] max-lg:hidden">
-                <p className="max-w-[9em] font-display text-[clamp(2.5rem,1.4rem+4.2vw,5.25rem)] leading-[0.96] font-bold tracking-tight text-balance">
-                    {words}
-                </p>
-                <p className="mt-5 max-w-md text-lg text-pretty text-muted-foreground">
+            <div className="px-12 pt-[4vh] max-lg:hidden">
+                <div className="@container">
+                    <p className="font-display text-[min(11.5cqw,5.25rem)] leading-none font-bold tracking-tight whitespace-nowrap">
+                        {words}
+                    </p>
+                </div>
+                <p className="mt-4 max-w-md text-lg text-pretty text-muted-foreground short:text-base">
                     {text}
                 </p>
             </div>
@@ -48,9 +61,10 @@ export function AuthSide({ words, text, leaves, problem }: AuthSideProps) {
              * On large screens the fan is as large as the free space. On small ones it looks out from
              * behind the form, but only when the screen is high enough for both.
              */}
-            <div className="flex h-24 justify-center max-lg:[@media(max-height:42rem)]:hidden sm:h-34 lg:@container-size lg:mx-6 lg:mt-8 lg:mb-12 lg:h-auto lg:min-h-0 lg:flex-1 lg:items-end">
+            <div className="flex h-24 justify-center max-lg:short:hidden sm:h-34 lg:@container-size lg:mx-6 lg:mt-6 lg:mb-8 lg:h-auto lg:min-h-0 lg:flex-1 lg:items-end">
                 <Fan
                     leaves={leaves}
+                    raised={leafUp}
                     problem={problem}
                     className="[--leaf:3.5rem] max-lg:mt-1 sm:[--leaf:5.5rem] lg:[--leaf:min(21cqw,28cqh)]"
                 />

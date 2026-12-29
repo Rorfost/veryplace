@@ -3,9 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MailIcon } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { AuthFrame } from "../auth-frame";
+import { newPasswordLeaves } from "../auth-leaves";
 import { CheckEmail } from "../check-email";
 import { EmailLinkForm } from "../email-link-form";
 import { FormHeading } from "../form-heading";
@@ -29,14 +29,13 @@ export function ForgotPasswordScreen() {
             side="left"
             words={sentTo === undefined ? "No problem" : "Almost there"}
             text="It happens to everyone. Your things stay where they are."
-            leaves={[
-                {
-                    name: "email",
-                    thing: <MailIcon />,
-                    isFilled: emailSchema.safeParse(email).success,
-                },
-            ]}
-            leafUp={sentTo && "email"}
+            leaves={newPasswordLeaves({
+                hasEmail: emailSchema.safeParse(email).success,
+                hasLink: sentTo !== undefined,
+                hasPassword: false,
+                isSaved: false,
+            })}
+            leafUp={sentTo && "link"}
         >
             {sentTo === undefined ? (
                 <>

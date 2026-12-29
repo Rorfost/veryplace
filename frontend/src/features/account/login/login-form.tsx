@@ -45,7 +45,7 @@ export function LoginForm({
     });
 
     return (
-        <Form form={form} onSubmit={onSubmit}>
+        <Form form={form} onSubmit={onSubmit} className="gap-4 short:gap-3">
             {googleError}
 
             {serverError?.type === "EMAIL_NOT_CONFIRMED" ? (

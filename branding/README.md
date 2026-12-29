@@ -127,7 +127,8 @@ The leaves of the logo have a meaning everywhere:
 | A leaf lies on its side | Something is broken | `Leaf` with `position="fallen"`, `Message` with `isBroken` |
 | One item in a navy menu is as light as the front leaf | You are here | `bg-leaf-4` |
 
-- **The large fan** is for the first and the last part of the home page and for the account pages. One screen never has two of them. It is never narrower than the logo. On a phone, it looks out from behind the form.
+- **The large fan** is for the first and the last part of the home page and for the account pages. One screen never has two of them. It has an icon or a letter on every leaf. It is never narrower than the logo, and only a little wider when everything in the form is right. On a phone, it looks out from behind the form.
+- **The account pages** have a few large words next to the form, up to 18 letters, so they stay on one line. The forms to log in and to sign up fit on a small laptop and on a phone without scrolling.
 - **The large logo** is at the end of the home page, as wide as the page. Its leaves open once, when the visitor gets there.
 - **The large sheet** comes up after a login and becomes the next page. Use it only when a new part of the product opens.
 - **On a phone,** a small Ice mark at the edge of the bar shows the open page. The menu of the home page has the same mark.
