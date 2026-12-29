@@ -16,6 +16,8 @@ type GuestComposerProps = {
     label: string;
     /** For a page that does not show the list of all things by itself. */
     linksToList?: boolean;
+    /** Stands below the form as long as nothing is shared. */
+    belowForm?: React.ReactNode;
     onKindChange?: (kind: GuestKind | null) => void;
 };
 
@@ -23,6 +25,7 @@ type GuestComposerProps = {
 export function GuestComposer({
     label,
     linksToList = false,
+    belowForm,
     onKindChange,
 }: GuestComposerProps) {
     const [shared, setShared] = useState<GuestItem | null>(null);
@@ -46,6 +49,7 @@ export function GuestComposer({
                         }}
                     />
                     <AgreementNote action="When you share" className="mt-3" />
+                    {belowForm}
                 </>
             )}
 
@@ -94,12 +98,15 @@ function SharedNow({ item, onAgain }: SharedNowProps) {
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t pt-5">
                 <div className="min-w-60 flex-1">
                     <p className="font-display text-xl font-bold tracking-tight">
-                        That was just 1% of VeryPlace.
+                        Keep it, and make it yours
                     </p>
                     <p className="mt-1 text-pretty text-muted-foreground">
-                        With a free account you keep it for as long as you like
-                        and see how often it was opened. You also get a place
-                        for your notes, tasks, bookmarks and files.
+                        A free account gives it a name such as{" "}
+                        <span className="font-medium whitespace-nowrap text-foreground">
+                            /s/asha/goa-trip
+                        </span>
+                        , a password, a QR code and no end date. It also has
+                        room for your notes, tasks, bookmarks and files.
                     </p>
                 </div>
                 <ButtonLink href="/signup" variant="secondary">

@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { itemIcons } from "@/components/item-kinds";
 import { ButtonLink } from "@/components/ui/button-link";
-import { HundredLeaves } from "./hundred-leaves";
+import { WaitingLeaves } from "./waiting-leaves";
 
 type Extra = { icon: LucideIcon; text: string };
 
@@ -35,7 +35,7 @@ const moreSharing: Extra[] = [
     { icon: itemIcons.secret, text: "Secrets that open only once" },
 ];
 
-/** Next to the form for guests, because they see only a very small part of VeryPlace. */
+/** Next to the form for guests, because they see only one small part of VeryPlace. */
 export function AccountExtras() {
     return (
         <aside
@@ -47,10 +47,10 @@ export function AccountExtras() {
                 id="account-extras"
                 className="font-display text-3xl font-bold tracking-tight text-balance"
             >
-                This is just 1% of VeryPlace.
+                Sharing is only the start.
             </h2>
 
-            <HundredLeaves className="mt-6 max-w-md" />
+            <WaitingLeaves />
 
             <ButtonLink
                 href="/signup"

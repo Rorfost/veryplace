@@ -61,7 +61,7 @@ export function Hero({ isLoggedIn, isGuestSharingOn }: HeroProps) {
                         </div>
 
                         {/* Keeps the space, so the page does not jump for a moment. */}
-                        <Suspense fallback={<div className="h-38" />}>
+                        <Suspense fallback={<div className="h-71" />}>
                             <ShareFromHome
                                 isLoggedIn={isLoggedIn}
                                 isGuestSharingOn={isGuestSharingOn}
@@ -92,7 +92,7 @@ function NoAccountNeeded({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
 
     return (
         <p className="text-muted-foreground">
-            Or try 1% of it below. You need no account.
+            Or try it below first. You need no account.
         </p>
     );
 }
