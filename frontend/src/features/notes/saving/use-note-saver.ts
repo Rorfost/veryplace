@@ -5,6 +5,8 @@ import {
     useQueryClient,
 } from "@tanstack/react-query";
 import { useAccount } from "@/features/account/session/login-watcher";
+import { showProblem } from "@/components/show-problem";
+import { putInto, reloadCollections } from "@/features/collections/mutations";
 import { api } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
 import { saveBeforeLogout } from "@/lib/private-storage";
@@ -168,5 +170,11 @@ function showSaved(
 
     if (!old) {
         void reloadFolders(queryClient, "noteFolder");
+
+        if (groups?.collectionId) {
+            putInto(groups.collectionId, [{ kind: "NOTE", id: noteId }])
+                .then(() => reloadCollections(queryClient))
+                .catch(showProblem);
+        }
     }
 }

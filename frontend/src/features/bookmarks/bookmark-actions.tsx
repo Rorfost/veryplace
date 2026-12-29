@@ -6,13 +6,17 @@ import {
     Share2Icon,
     Trash2Icon,
 } from "lucide-react";
+import { itemIcons } from "@/components/item-kinds";
 import { showProblem } from "@/components/show-problem";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { toast } from "@/components/ui/toast";
+import { AddToCollectionDialog } from "@/features/collections/add-to-collection-dialog";
 import { useDeleteBookmark, useRestoreBookmark } from "./mutations";
 import type { Bookmark } from "./queries";
 import { ShareBookmark } from "./share/share-bookmark";
+
+const CollectionIcon = itemIcons.collection;
 
 type BookmarkActionsProps = {
     bookmark: Bookmark;
@@ -28,6 +32,7 @@ export function BookmarkActions({
     onEdit,
 }: BookmarkActionsProps) {
     const [isSharing, setIsSharing] = useState(false);
+    const [isAdding, setIsAdding] = useState(false);
     const remove = useDeleteBookmark(id);
     const restore = useRestoreBookmark(id);
 
@@ -81,6 +86,10 @@ export function BookmarkActions({
                         <PencilIcon aria-hidden="true" />
                         Edit
                     </MenuItem>
+                    <MenuItem onClick={() => setIsAdding(true)}>
+                        <CollectionIcon aria-hidden="true" />
+                        Add to collection
+                    </MenuItem>
                     <MenuItem onClick={() => setIsSharing(true)}>
                         <Share2Icon aria-hidden="true" />
                         Share
@@ -98,6 +107,12 @@ export function BookmarkActions({
                     </MenuItem>
                 </MenuContent>
             </Menu>
+
+            <AddToCollectionDialog
+                things={[{ kind: "BOOKMARK", id }]}
+                isOpen={isAdding}
+                onOpenChange={setIsAdding}
+            />
 
             <ShareBookmark
                 url={url}

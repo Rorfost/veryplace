@@ -19,7 +19,10 @@ export type Notes = ApiAnswer<"get", "/notes">;
 export type NotePreview = Notes["items"][number];
 
 /** The folder and the tags of a note. */
-export type NoteGroups = Pick<Note, "folderId" | "tagIds">;
+export type NoteGroups = Pick<Note, "folderId" | "tagIds"> & {
+    /** Where a new note goes too. Only the start of a note needs it. */
+    collectionId?: string;
+};
 
 /** Which notes a list shows. An empty part does not matter. */
 export type NoteFilter = { folderId?: string; tagId?: string };

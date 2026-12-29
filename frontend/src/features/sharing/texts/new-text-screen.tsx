@@ -1,10 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { BackLink } from "@/components/back-link";
 import { PageHeading } from "@/components/page-heading";
 import { Button } from "@/components/ui/button";
+import { showProblem } from "@/components/show-problem";
 import { useAccount } from "@/features/account/session/login-watcher";
+import {
+    BackToList,
+    useCollectionInAddress,
+} from "@/features/collections/back-to-collection";
+import { useAddThings } from "@/features/collections/mutations";
 import { ReadyLink } from "../owner/ready-link";
 import { CreateTextForm } from "./create-text-form";
 import type { SharedText } from "./queries";
@@ -15,10 +20,27 @@ export function NewTextScreen() {
     const username = useAccount().username ?? undefined;
     const [created, setCreated] = useState<SharedText | null>(null);
     const [madeOne, setMadeOne] = useState(false);
+    const collection = useCollectionInAddress();
+    const addToCollection = useAddThings();
+
+    function showCreated(text: SharedText) {
+        setCreated(text);
+        setMadeOne(true);
+
+        if (collection) {
+            addToCollection.mutate(
+                {
+                    collectionId: collection.id,
+                    things: [{ kind: "TEXT", id: text.id }],
+                },
+                { onError: showProblem },
+            );
+        }
+    }
 
     return (
         <>
-            <BackLink href="/texts">Texts</BackLink>
+            <BackToList href="/texts">Texts</BackToList>
             <PageHeading>New text</PageHeading>
 
             <div className="mt-6 max-w-3xl rounded-xl border bg-card p-5 sm:p-6">
@@ -41,10 +63,7 @@ export function NewTextScreen() {
                         username={username}
                         // The button "Create another" is gone, so the focus needs a new place.
                         autoFocus={madeOne}
-                        onCreated={(text) => {
-                            setCreated(text);
-                            setMadeOne(true);
-                        }}
+                        onCreated={showCreated}
                     />
                 )}
             </div>

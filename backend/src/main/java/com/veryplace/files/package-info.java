@@ -5,6 +5,7 @@
 @ApplicationModule(
         allowedDependencies = {
             "account",
+            "collections",
             "common",
             "email",
             "export",

@@ -11,6 +11,7 @@ type NormalAnswer = {
 
 /**
  * Answers the requests of the page in place of the real backend, one answer after the other.
+ * Many pages ask for the collections of a thing. That has its own answer: there are none.
  * Returns the requests that the page sent.
  */
 export function fakeBackend(...answers: Answer[]) {
@@ -19,6 +20,10 @@ export function fakeBackend(...answers: Answer[]) {
     vi.stubGlobal(
         "fetch",
         vi.fn(async (address: string, options?: RequestInit) => {
+            if (/\/(collections|collection-places)\b/.test(address)) {
+                return Response.json({ items: [] });
+            }
+
             const answer = answers.shift();
 
             if (!answer) {

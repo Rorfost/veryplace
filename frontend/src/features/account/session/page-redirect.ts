@@ -6,6 +6,7 @@ import { findLogin, LOGIN_COOKIE } from "./login-state";
 /** All folders in "app/(app)". This list does not protect them. "PrivatePages" does that. */
 export const PRIVATE_PAGES = [
     "/bookmarks",
+    "/collections",
     "/confirm-new-email",
     "/dashboard",
     "/files",

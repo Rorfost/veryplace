@@ -6,6 +6,7 @@ import { LoadingProblem } from "@/components/loading-problem";
 import { DownloadLink } from "@/components/ui/download-link";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { textLink } from "@/features/account/form-parts";
+import { SeveralToCollection } from "@/features/collections/existing-things-dialog";
 import { NoItemsYet } from "@/features/sharing/owner/no-items-yet";
 import { countOf } from "@/lib/count-of";
 import { toDayName } from "@/lib/day-name";
@@ -48,6 +49,7 @@ export function FileList({ canDownload, storage }: FileListProps) {
 
     return (
         <>
+            <SeveralToCollection kind="FILE" />
             <ul>
                 {items.map(({ id, name, sizeBytes, createdAt, share }) => (
                     <ItemRow

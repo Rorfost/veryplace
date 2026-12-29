@@ -10,7 +10,10 @@ import { someFile, someShare } from "@/test/some-file";
 import { FileScreen } from "../file-screen";
 import type { FileShare } from "../queries";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
+vi.mock("next/navigation", async () => ({
+    ...(await import("@/test/next-address")),
+    useRouter: () => ({}),
+}));
 
 const file = (share: Partial<FileShare> | null) => ({
     status: 200,

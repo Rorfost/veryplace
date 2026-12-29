@@ -2,6 +2,7 @@ package com.veryplace.sharing.internal.access;
 
 import com.veryplace.account.AccountService;
 import com.veryplace.common.BrokenRule;
+import com.veryplace.common.ItemsDeleted;
 import com.veryplace.sharing.AccessRules;
 import com.veryplace.sharing.AnalyticsResponse;
 import com.veryplace.sharing.BlockReason;
@@ -38,6 +39,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
@@ -58,6 +60,7 @@ class DefaultSharingService implements SharingService {
     private final SharingLimits limits;
     private final OpenCounts openCounts;
     private final TransactionTemplate transaction;
+    private final ApplicationEventPublisher events;
 
     @Override
     public void checkLimits(UUID accountId) {
@@ -247,6 +250,7 @@ class DefaultSharingService implements SharingService {
     @Transactional
     public void delete(UUID accountId, UUID itemId) {
         items.delete(findOwnAndLock(accountId, itemId));
+        events.publishEvent(new ItemsDeleted(accountId, List.of(itemId)));
     }
 
     @Override

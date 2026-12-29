@@ -12,7 +12,10 @@ import { FileScreen } from "./file-screen";
 import type { SavedFile } from "./queries";
 
 const replace = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
+vi.mock("next/navigation", async () => ({
+    ...(await import("@/test/next-address")),
+    useRouter: () => ({ replace }),
+}));
 
 beforeEach(() => void replace.mockReset());
 

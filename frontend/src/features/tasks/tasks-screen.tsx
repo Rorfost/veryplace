@@ -3,6 +3,8 @@
 import { cn } from "cn";
 import { FreshVisit } from "@/components/fresh-visit";
 import { PageHeading } from "@/components/page-heading";
+import { BackLink } from "@/components/back-link";
+import { useCollectionInAddress } from "@/features/collections/back-to-collection";
 import { useScrollPlace } from "@/lib/use-scroll-place";
 import { canAddTo, NewTask } from "./list/new-task";
 import { TaskFilters } from "./list/task-filters";
@@ -17,6 +19,7 @@ import { usePlace, useTaskFilter } from "./tasks-address";
 export function TasksScreen() {
     const filter = useTaskFilter();
     const openId = usePlace();
+    const collection = useCollectionInAddress();
     const isListOpen = openId === undefined;
 
     useScrollPlace(isListOpen, openId);
@@ -38,6 +41,11 @@ export function TasksScreen() {
                 )}
             >
                 <div className="@container max-w-3xl">
+                    {collection && (
+                        <BackLink href={collection.href}>
+                            {collection.name}
+                        </BackLink>
+                    )}
                     <PageHeading>Tasks</PageHeading>
 
                     {canAddTo(filter.view) && <NewTask filter={filter} />}

@@ -11,7 +11,6 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Finds only bookmarks that are not in the trash. See {@link BookmarkEntity}.
@@ -67,12 +66,6 @@ public interface BookmarkRepository extends JpaRepository<BookmarkEntity, UUID> 
     /** The bookmarks that are in the trash for the longest time. */
     @NativeQuery("SELECT id FROM bookmarks WHERE deleted_at < :deletedBefore ORDER BY deleted_at LIMIT :max")
     List<UUID> findOldInTheTrash(Instant deletedBefore, int max);
-
-    /** Looks at the time again, because the owner may take the bookmark out of the trash at the same moment. */
-    @Modifying
-    @Transactional
-    @NativeQuery("DELETE FROM bookmarks WHERE id = :id AND deleted_at < :deletedBefore")
-    void deleteOldInTheTrash(UUID id, Instant deletedBefore);
 
     /**
      * For the export. In the order of the IDs, so an item that changes meanwhile never comes two times.

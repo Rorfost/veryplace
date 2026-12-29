@@ -30,7 +30,7 @@ public class SearchService {
     private final RateLimiter rateLimiter;
 
     /**
-     * @param filter without a word, for example when the user typed only signs, it finds nothing
+     * @param filter when the user typed only signs, it finds nothing
      * @param kind only items of this kind. {@code null} for all kinds
      * @param after the last item of the page before. {@code null} for the first page
      */
@@ -38,7 +38,7 @@ public class SearchService {
     public SearchPage find(SearchFilter filter, SearchKind kind, SearchPosition after) {
         rateLimiter.check(SEARCHES, filter.accountId().toString());
 
-        if (filter.words().isEmpty()) {
+        if (filter.words() != null && filter.words().isEmpty()) {
             return new SearchPage(List.of(), null);
         }
 

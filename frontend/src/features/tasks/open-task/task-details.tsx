@@ -1,10 +1,12 @@
 import { useRef } from "react";
-import { ArrowLeftIcon, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
 import { SaveStatus } from "@/components/save-status";
 import { TitleInput } from "@/components/title-input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useTimeZone } from "@/features/account/time-zone/use-time-zone";
+import { ThingCollections } from "@/features/collections/add-to-collection-button";
+import { BackInToolbar } from "@/features/collections/back-to-collection";
 import { TagPicker } from "@/features/groups/tag-picker";
 import { momentIn } from "@/lib/calendar-day";
 import { toDayAndTime } from "@/lib/day-name";
@@ -35,13 +37,7 @@ export function TaskDetails({ task, now }: TaskDetailsProps) {
     return (
         <>
             <div className="sticky top-0 z-20 flex items-center border-b bg-card px-2 lg:px-3 lg:py-1.5">
-                <PlaceLink
-                    place={undefined}
-                    className="flex min-h-11 items-center gap-2 rounded-lg px-2 font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring lg:hidden"
-                >
-                    <ArrowLeftIcon aria-hidden="true" className="size-5" />
-                    Tasks
-                </PlaceLink>
+                <BackInToolbar PlaceLink={PlaceLink}>Tasks</BackInToolbar>
 
                 <div className="ml-auto flex min-h-11 items-center lg:ml-0 lg:w-full">
                     <SaveStatus status={text.status} />
@@ -84,6 +80,7 @@ export function TaskDetails({ task, now }: TaskDetailsProps) {
 
                 <div className="mt-4 -ml-2.5 flex flex-col items-start">
                     <TaskFields task={task} today={today} />
+                    <ThingCollections thing={{ kind: "TASK", id: task.id }} />
                     <TagPicker
                         tagIds={task.tagIds}
                         onChoose={(tagIds) => change.mutate({ tagIds })}

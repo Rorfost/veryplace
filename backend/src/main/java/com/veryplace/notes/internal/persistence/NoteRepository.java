@@ -60,14 +60,6 @@ public interface NoteRepository extends JpaRepository<NoteEntity, UUID> {
     @NativeQuery("SELECT id FROM notes WHERE deleted_at < :deletedBefore ORDER BY deleted_at LIMIT :max")
     List<UUID> findOldInTheTrash(Instant deletedBefore, int max);
 
-    /**
-     * Looks at the time again, because the owner may take the note out of the trash at the same moment.
-     *
-     * @return the owner of the deleted note. Empty when it stays
-     */
-    @NativeQuery("DELETE FROM notes WHERE id = :id AND deleted_at < :deletedBefore RETURNING account_id")
-    Optional<UUID> deleteOldInTheTrash(UUID id, Instant deletedBefore);
-
     /** For the export. In the order of the IDs, so an item that changes meanwhile never comes two times. */
     @Query("SELECT x FROM NoteEntity x WHERE x.accountId = :accountId AND x.id > :after ORDER BY x.id")
     List<NoteEntity> findAfter(UUID accountId, UUID after, Limit limit);

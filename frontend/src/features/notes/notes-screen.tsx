@@ -7,6 +7,8 @@ import { PlusIcon } from "lucide-react";
 import { FreshVisit } from "@/components/fresh-visit";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { SearchInput } from "@/components/ui/search-input";
+import { BackLink } from "@/components/back-link";
+import { useCollectionInAddress } from "@/features/collections/back-to-collection";
 import { useGroupFilter } from "@/features/groups/group-filter";
 import { GroupFilters } from "@/features/groups/group-filters";
 import { useScrollPlace } from "@/lib/use-scroll-place";
@@ -31,7 +33,11 @@ const WAIT_AFTER_LAST_LETTER = 250;
  */
 export function NotesScreen() {
     const filter = useGroupFilter("noteFolder");
-    const { place, noteId, isNew, groups } = useOpenNote(filter);
+    const collection = useCollectionInAddress();
+    const { place, noteId, isNew, groups } = useOpenNote(
+        filter,
+        collection?.id,
+    );
     const isListOpen = place === undefined;
     const unsentNotes = useUnsentNotes(noteId);
 
@@ -51,6 +57,14 @@ export function NotesScreen() {
                     !isListOpen && "max-lg:hidden",
                 )}
             >
+                {collection && (
+                    <div className="lg:pl-3">
+                        <BackLink href={collection.href}>
+                            {collection.name}
+                        </BackLink>
+                    </div>
+                )}
+
                 <div className="mb-5 flex items-center justify-between gap-4 lg:pl-3">
                     <h1 className="font-display text-3xl font-bold tracking-tight md:max-lg:text-4xl">
                         Notes

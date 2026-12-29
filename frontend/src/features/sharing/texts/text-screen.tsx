@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { BackLink } from "@/components/back-link";
 import { MainHeading } from "@/components/main-heading";
 import { PageSection } from "@/components/page-section";
 import { LoadingIndicator } from "@/components/ui/spinner";
+import { ThingCollections } from "@/features/collections/add-to-collection-button";
+import { BackToList } from "@/features/collections/back-to-collection";
 import { toast } from "@/components/ui/toast";
 import { withIds } from "@/lib/api-path";
 import { OpensSection } from "../analytics/opens-section";
@@ -21,7 +22,7 @@ export function TextScreen({ textId }: { textId: string }) {
 
     return (
         <>
-            <BackLink href="/texts">Texts</BackLink>
+            <BackToList href="/texts">Texts</BackToList>
 
             {text.isPending && (
                 <LoadingIndicator>Loading your text…</LoadingIndicator>
@@ -57,9 +58,17 @@ function TextDetails({ text }: { text: SharedText }) {
 
     return (
         <div className="flex flex-col gap-10">
-            <MainHeading className="max-w-3xl text-2xl wrap-anywhere md:text-3xl">
-                {text.title ?? "Text without a title"}
-            </MainHeading>
+            <div className="flex max-w-3xl flex-col gap-2">
+                <MainHeading className="text-2xl wrap-anywhere md:text-3xl">
+                    {text.title ?? "Text without a title"}
+                </MainHeading>
+                {!isBlocked && (
+                    <ThingCollections
+                        thing={{ kind: "TEXT", id: text.id }}
+                        className="-ml-2.5 self-start"
+                    />
+                )}
+            </div>
 
             <PageSection title="Share" help="Who can read this text, and how.">
                 <ShareBox

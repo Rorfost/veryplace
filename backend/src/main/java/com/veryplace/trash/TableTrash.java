@@ -1,10 +1,13 @@
 package com.veryplace.trash;
 
+import com.veryplace.common.ItemsDeleted;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.transaction.support.TransactionOperations;
 
 /**
  * The trash of a module that keeps its items in one table with the columns {@code id}, {@code account_id} and
@@ -16,6 +19,8 @@ public abstract class TableTrash implements Trash {
     private static final String IS_IN_THE_TRASH = "account_id = :accountId AND deleted_at >= :oldestDeletion";
 
     private final JdbcClient jdbc;
+    private final ApplicationEventPublisher events;
+    private final TransactionOperations transactions;
     private final TrashKind kind;
     private final String table;
 
@@ -58,7 +63,7 @@ public abstract class TableTrash implements Trash {
         boolean isDeleted = start(sql, accountId).param("id", itemId).update() == 1;
 
         if (isDeleted) {
-            afterDelete(accountId, List.of(itemId));
+            finish(accountId, List.of(itemId));
         }
 
         return isDeleted;
@@ -70,8 +75,26 @@ public abstract class TableTrash implements Trash {
         List<UUID> deleted = start(sql, accountId).query(UUID.class).list();
 
         if (!deleted.isEmpty()) {
-            afterDelete(accountId, deleted);
+            finish(accountId, deleted);
         }
+    }
+
+    /**
+     * For the job that deletes old items. Looks at the time again, because the owner may take the item out of the trash at
+     * the same moment.
+     */
+    protected final void deleteAfterItsTime(UUID itemId) {
+        transactions.executeWithoutResult(
+                _ -> jdbc.sql("DELETE FROM %s WHERE id = ? AND deleted_at < ? RETURNING account_id".formatted(table))
+                        .params(itemId, Timestamp.from(TrashTime.oldestDeletion()))
+                        .query(UUID.class)
+                        .optional()
+                        .ifPresent(accountId -> finish(accountId, List.of(itemId))));
+    }
+
+    private void finish(UUID accountId, List<UUID> itemIds) {
+        afterDelete(accountId, itemIds);
+        events.publishEvent(new ItemsDeleted(accountId, itemIds));
     }
 
     /** Only for a kind that has something in another module, such as a link. It runs in the same transaction. */

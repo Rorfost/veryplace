@@ -10,6 +10,7 @@ import { LoadingIndicator } from "@/components/ui/spinner";
 import { countOf } from "@/lib/count-of";
 import { withoutScheme } from "@/lib/short-address";
 import { useSettled } from "@/lib/use-settled";
+import { SeveralToCollection } from "@/features/collections/existing-things-dialog";
 import { NoItemsYet } from "../owner/no-items-yet";
 import { SharedItemRow } from "../owner/shared-item-row";
 import { type LinkFilter, useLinks } from "./queries";
@@ -84,6 +85,7 @@ export function LinkList() {
                 </div>
             ) : (
                 <>
+                    <SeveralToCollection kind="LINK" />
                     <ul
                         aria-busy={links.isPlaceholderData}
                         className={cn(

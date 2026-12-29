@@ -2,10 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { ExternalLinkIcon } from "lucide-react";
-import { BackLink } from "@/components/back-link";
 import { MainHeading } from "@/components/main-heading";
 import { PageSection } from "@/components/page-section";
 import { LoadingIndicator } from "@/components/ui/spinner";
+import { ThingCollections } from "@/features/collections/add-to-collection-button";
+import { BackToList } from "@/features/collections/back-to-collection";
 import { toast } from "@/components/ui/toast";
 import { withIds } from "@/lib/api-path";
 import { withoutScheme } from "@/lib/short-address";
@@ -23,7 +24,7 @@ export function LinkScreen({ linkId }: { linkId: string }) {
 
     return (
         <>
-            <BackLink href="/links">Links</BackLink>
+            <BackToList href="/links">Links</BackToList>
 
             {link.isPending && (
                 <LoadingIndicator>Loading your link…</LoadingIndicator>
@@ -65,6 +66,12 @@ function LinkDetails({ link }: { link: Link }) {
                 </MainHeading>
 
                 <TargetAddress link={link} isBlocked={isBlocked} />
+                {!isBlocked && (
+                    <ThingCollections
+                        thing={{ kind: "LINK", id: link.id }}
+                        className="-ml-2.5 self-start"
+                    />
+                )}
             </div>
 
             <PageSection title="Share" help="Who can open this link, and how.">

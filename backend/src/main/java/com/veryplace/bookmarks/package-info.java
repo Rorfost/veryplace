@@ -5,7 +5,7 @@
  * <p>Other modules get only numbers, from {@link com.veryplace.bookmarks.BookmarkStatistics}. The dashboard of the owner is
  * the only exception, with {@code bookmarks.dashboard}.
  */
-@ApplicationModule(allowedDependencies = {"account", "common", "export", "search", "tags", "trash"})
+@ApplicationModule(allowedDependencies = {"account", "collections", "common", "export", "search", "tags", "trash"})
 package com.veryplace.bookmarks;
 
 import org.springframework.modulith.ApplicationModule;

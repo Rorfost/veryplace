@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { BOOKMARKS_KEY } from "@/features/bookmarks/queries";
+import { reloadCollections } from "@/features/collections/mutations";
 import { FILES_KEY } from "@/features/files/queries";
 import { reloadFolders } from "@/features/groups/group-queries";
 import { NOTES_KEY } from "@/features/notes/queries";
@@ -46,5 +47,14 @@ export const trashKinds: Record<TrashedItem["kind"], TrashKind> = {
         // Also the space, because files in the trash still use it.
         reload: (queryClient) =>
             void queryClient.invalidateQueries({ queryKey: FILES_KEY }),
+    },
+    COLLECTION: {
+        restore: (collectionId) =>
+            api.post(
+                withIds("/collections/{collectionId}/restore", {
+                    collectionId,
+                }),
+            ),
+        reload: (queryClient) => void reloadCollections(queryClient),
     },
 };

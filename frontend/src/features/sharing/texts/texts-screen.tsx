@@ -6,6 +6,7 @@ import { LoadingProblem } from "@/components/loading-problem";
 import { PageHeading } from "@/components/page-heading";
 import { ButtonLink } from "@/components/ui/button-link";
 import { LoadingIndicator } from "@/components/ui/spinner";
+import { SeveralToCollection } from "@/features/collections/existing-things-dialog";
 import { countOf } from "@/lib/count-of";
 import { withoutScheme } from "@/lib/short-address";
 import { NoItemsYet } from "../owner/no-items-yet";
@@ -41,6 +42,7 @@ export function TextsScreen() {
                     />
                 ) : (
                     <>
+                        <SeveralToCollection kind="TEXT" />
                         <ul>
                             {items.map((text) => (
                                 <SharedItemRow

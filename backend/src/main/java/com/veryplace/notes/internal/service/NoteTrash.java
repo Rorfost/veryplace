@@ -9,6 +9,7 @@ import com.veryplace.trash.TrashKind;
 import com.veryplace.trash.TrashTime;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionOperations;
@@ -28,30 +29,24 @@ class NoteTrash extends TableTrash {
     private final NoteRepository notes;
     private final SharingService sharing;
     private final DueWork dueWork;
-    private final TransactionOperations transactions;
 
     NoteTrash(
             JdbcClient jdbc,
+            ApplicationEventPublisher events,
+            TransactionOperations transactions,
             NoteRepository notes,
             SharingService sharing,
-            DueWork dueWork,
-            TransactionOperations transactions) {
+            DueWork dueWork) {
 
-        super(jdbc, TrashKind.NOTE, "notes", NAME);
+        super(jdbc, events, transactions, TrashKind.NOTE, "notes", NAME);
         this.notes = notes;
         this.sharing = sharing;
         this.dueWork = dueWork;
-        this.transactions = transactions;
     }
 
     @BackgroundJob(OLD_NOTES)
     public void deleteOldNotes() {
-        dueWork.run(OLD_NOTES, notes.findOldInTheTrash(TrashTime.oldestDeletion(), AT_ONCE), this::deleteOldNote);
-    }
-
-    private void deleteOldNote(UUID noteId) {
-        transactions.executeWithoutResult(_ -> notes.deleteOldInTheTrash(noteId, TrashTime.oldestDeletion())
-                .ifPresent(accountId -> afterDelete(accountId, List.of(noteId))));
+        dueWork.run(OLD_NOTES, notes.findOldInTheTrash(TrashTime.oldestDeletion(), AT_ONCE), this::deleteAfterItsTime);
     }
 
     @Override

@@ -41,6 +41,7 @@ backend/src/main/java/com/veryplace/
 ├── tags/            the tags of a user, for every kind of item
 ├── tasks/           the tasks of a user
 ├── bookmarks/       websites that a user wants to find again
+├── collections/     things of all kinds that belong together, and their order
 ├── trash/           deleted items of all modules, to restore or delete forever
 ├── search/          one search for the items of all modules
 ├── dashboard/       a few items of each kind for the first page
@@ -54,7 +55,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `admin`, `health` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user and their folders. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user and their folders. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. `health` has the two addresses that show where a problem is. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `collections`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `admin`, `health` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user and their folders. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user and their folders. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. `health` has the two addresses that show where a problem is. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -255,10 +256,14 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `/api/v1/bookmarks` and `/api/v1/bookmarks/{bookmarkId}` | the bookmarks of that user, 50 on each page. `folderId` and `tagId` choose which ones. `POST` also answers when the user has this website already: `isNew` is then false. `DELETE` puts a bookmark into the trash. See [Bookmarks](#bookmarks) |
 | `POST /api/v1/bookmarks/{bookmarkId}/restore` | takes a bookmark out of the trash, for 30 days |
 | `/api/v1/bookmark-folders` and `/api/v1/bookmark-folders/{folderId}` | the folders for bookmarks. `DELETE` deletes only the folder, and its bookmarks stay |
+| `/api/v1/collections` and `/api/v1/collections/{collectionId}` | the collections of that user. The list says how many things of each kind are in each one, the last changed first. One collection has all its things in their order. `DELETE` moves it to the trash, and its things stay |
+| `POST /api/v1/collections/{collectionId}/restore` | takes a collection out of the trash, for 30 days, with its things and their order |
+| `/api/v1/collections/{collectionId}/things` and `/{placeId}` | `POST` adds up to 100 things. `PATCH` moves one behind another place, or to the start, and `DELETE` takes it out |
+| `GET /api/v1/collection-places?kind=NOTE&thingId=` | in which collections one thing is |
 | `POST /api/v1/files/{fileId}/restore` | takes a file out of the trash, for 30 days. Its link works again |
-| `GET /api/v1/trash` | the deleted notes, tasks, bookmarks and files of that user, 20 on each page, the last deleted first. Only their names. `DELETE` empties the trash. See [Trash](#trash) |
+| `GET /api/v1/trash` | the deleted notes, tasks, bookmarks, files and collections of that user, 20 on each page, the last deleted first. Only their names. `DELETE` empties the trash. See [Trash](#trash) |
 | `DELETE /api/v1/trash/{kind}/{itemId}` | deletes one item in the trash forever |
-| `POST /api/v1/search` | finds everything of that user that has all `words`, 20 on each page. `kind` and `period` choose which ones. It is a `POST` that changes nothing, so the words are not in an address. See [Search](#search) |
+| `POST /api/v1/search` | finds everything of that user that has all `words`, 20 on each page. Empty `words` show the newest things. `kind` and `period` choose which ones. It is a `POST` that changes nothing, so the words are not in an address. See [Search](#search) |
 | `GET /api/v1/dashboard` | at most 5 items of each kind: tasks that are due soon, the last notes and bookmarks, and links that work. See [Dashboard](#dashboard) |
 | `/api/v1/tags` and `/api/v1/tags/{tagId}` | the tags of that user. `DELETE` takes the tag off everything |
 | `POST /api/v1/feedback` | tells us about a problem or an idea. See [Feedback](#feedback) |
@@ -320,7 +325,7 @@ It works only with `GUEST_SHARING_ENABLED=true`. Without it, the error is 403 `G
 
 ### Collections and Access (Planned)
 
-The modules `collections`, `access` and `votes` are not built yet. This part shows where the new code belongs. The reasons are in No. 99 to 105 in [DECISIONS.md](DECISIONS.md).
+The modules `access` and `votes` are not built yet, and `collections` does not know other people yet. See [Collections](#collections) for the part that works. This part shows where the new code belongs. The reasons are in No. 99 to 105 in [DECISIONS.md](DECISIONS.md).
 
 | Module | What it will do | What it does not do |
 |---|---|---|
@@ -615,7 +620,7 @@ Two addresses show where a problem is. Everybody can open them, because the logi
 
 ### Trash
 
-Notes, tasks, files and bookmarks have a trash (No. 59 in [DECISIONS.md](DECISIONS.md)). The user sees all of them on one page, see [The page for the trash](#the-page-for-the-trash). Each module with a trash follows the same rules:
+Notes, tasks, files, bookmarks and collections have a trash (No. 59 in [DECISIONS.md](DECISIONS.md)). The user sees all of them on one page, see [The page for the trash](#the-page-for-the-trash). Each module with a trash follows the same rules:
 
 - **`deleted_at`:** It is empty for a normal item. "Delete" fills it in, and "Restore" makes it empty again. "Delete forever" deletes the row. A file is different, see below.
 - **Normal queries never return a deleted item.** Its normal address answers 404, also for the owner. Only the trash reads deleted items. One shared test tries this for every kind of item, like `OwnershipTests`.
@@ -623,7 +628,8 @@ Notes, tasks, files and bookmarks have a trash (No. 59 in [DECISIONS.md](DECISIO
 - **Only the names:** The list has no text, no address and no file. To read or change an item, the user restores it first. A note without a title shows its first words.
 - **A new kind joins in three steps:** a value in `TrashKind`, a class that extends `TableTrash` with the table and the name of an item, and the index for the list as in `V56__show_the_trash.sql`. `TrashTests` tries the same rules for every kind.
 - **Thirty days** are only in `TrashTime`. The list, "Restore" and the jobs all ask there.
-- **After 30 days:** Every module has a job that runs once an hour and gives its old items to `DueWork`. Notes have it in `NoteTrash`, tasks in `TaskTrash`, bookmarks in `BookmarkTrash`, and files in their own job, see [Deleting Files for Good](#deleting-files-for-good). It locks the item and checks the time again, because the user may restore it at the same moment. "Restore" must refuse an item that is in the trash for more than 30 days.
+- **When something is gone for good,** `TableTrash` publishes `ItemsDeleted` with its ID. `collections` listens and forgets its places.
+- **After 30 days:** Every module has a job that runs once an hour and gives its old items to `DueWork`. Notes have it in `NoteTrash`, tasks in `TaskTrash`, bookmarks in `BookmarkTrash`, collections in `CollectionTrash`, and files in their own job, see [Deleting Files for Good](#deleting-files-for-good). It locks the item and checks the time again, because the user may restore it at the same moment. "Restore" must refuse an item that is in the trash for more than 30 days.
 - **Files:** The file leaves the storage first, and then the row goes. Otherwise a file could stay there and nobody would know about it. So "Delete forever" sets `deleted_at` to the year 1970. The file is too old for the trash at once, and the next run of the job deletes its content, its link and its row.
 - **Shared links:** The rows in `shared_items` stay. A visitor gets the content only from the module, and a deleted item gives none. So nobody has to turn a link off and on. "Delete forever" and the job also delete the link in the same transaction. For this, `TableTrash` has the method `afterDelete`, and notes call `SharingService.deleteLinksTo` there.
 - **Restore:** An item goes back to its folder. When the folder is gone, it goes to the top.
@@ -649,7 +655,7 @@ The privacy policy on `/privacy` tells our users the same. When you change a tim
 |---|---|
 | Account, settings, usernames, profile photo, the last active day | as long as the account, and 30 days after the user deletes it |
 | A sign-up that nobody confirmed | 7 days |
-| Notes, tasks, bookmarks, files, links and texts | until the user deletes them. Notes, tasks, bookmarks and files stay 30 days in the trash |
+| Notes, tasks, bookmarks, files, collections, links and texts | until the user deletes them. Notes, tasks, bookmarks, files and collections stay 30 days in the trash |
 | A secret | its text until it was opened or its time is over. Its label and its rules 30 days longer |
 | Things shared without an account | 30 days after they end |
 | An old email address after a change | 7 days, so the owner can undo it |
@@ -677,6 +683,7 @@ One search finds everything that a user has (No. 87 in [DECISIONS.md](DECISIONS.
 - **Each module searches its own items**, and gives them to the module `search` through the interface `Search`. `search` knows no other module, so there is no circle.
 - **`TableSearch` has the rules for every kind:** only the items of this user, all words, the order, and the part of the text around the found word. A module only says in SQL which items it has.
 - **`SearchWords` makes the query out of what the user typed.** It leaves out all signs, so nobody can change the query. The notes page uses it too.
+- **Without words, the newest items come first.** The window for "Something that I have" starts this way. When the user typed only signs, the search finds nothing.
 - **The order is the same everywhere:** first the items with all words in their name, then the newest. For a note, the time is its last change.
 - **`to_search_words` in the database makes the words of an item.** Tasks, bookmarks and shared texts keep them in the column `search_words`, because their text can be long. A name is short, so files, links and secrets make them during the search.
 - **There is no index for it**, because the search looks only through the items of one user.
@@ -764,6 +771,23 @@ A bookmark is a website that a user wants to find again: an address, and maybe a
 - **We read only the text of the page.** Its scripts never run, and we load no pictures. We send no cookies and nothing about the user.
 - **A redirect to a login gives no title**, because "Sign in" says nothing about a private document.
 
+### Collections
+
+A collection holds things of all kinds that belong together (No. 99 in [DECISIONS.md](DECISIONS.md)): notes, files, bookmarks, tasks, short links and texts. A secret cannot be in one.
+
+- **`collections` never reads the content of a thing.** It saves only the kind and the ID in `collection_things`. Each kind has a class with the interface `Things`, which gives the name and a short text. Most of them extend `TableThings` and only name their table. Links and texts come from `SharedContents` in `sharing`.
+- **One question for each kind**, never one for each thing. So a large collection is as fast as a small one.
+- **A thing in the trash keeps its place.** The collection does not show it, and after "Restore" it is back where it was. Only `ItemsDeleted` removes the place for good.
+- **Taking out and deleting never delete a thing.** A deleted collection keeps its places for 30 days, so it comes back as it was.
+- **Limits:** 200 collections for each user, 500 things in one, and one thing in up to 20 of them.
+- **Adding is all or nothing.** What is already there stays at its place, and a new thing goes to the end.
+- **A new kind joins in two steps:** a value in `ThingKind`, and a class with `Things`.
+
+On the website, the code is in `features/collections`. Two rules hold everywhere:
+
+- **"Add to collection" is always the same window**, `AddToCollectionDialog`: on the page of a thing, in the search, in the menu of a bookmark and above every list.
+- **`?collection=` in an address** says where the user comes from. So "Back" leads to the collection, and a new note or text goes into it.
+
 ### Messages to Users
 
 The module `notification` sends every message about the things of a user (No. 83 in [DECISIONS.md](DECISIONS.md)). A module gives it a `Notification` with the things, and `Notifications` does the rest. Emails about the account itself, such as a new password, do not go through it.
@@ -815,7 +839,7 @@ frontend/src/
 └── proxy.ts          runs before every page: sets the rule for scripts, opens the login page and shared links
 ```
 
-Today `app/` has `(public)` with the home page, `/share`, `/report` and shared links, `(auth)` with the pages of an account, `(app)` with notes, tasks, bookmarks, links, files, texts, secrets, the trash, the search, the profile, the settings and the dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has its lock, its start page, the reports, the feedback, the users and the history. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page, `/share`, `/report` and shared links, `(auth)` with the pages of an account, `(app)` with collections, notes, tasks, bookmarks, links, files, texts, secrets, the trash, the search, the profile, the settings and the dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has its lock, its start page, the reports, the feedback, the users and the history. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
 
 ### Data from the API
 

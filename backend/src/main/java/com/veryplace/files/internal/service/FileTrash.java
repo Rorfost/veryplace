@@ -2,15 +2,17 @@ package com.veryplace.files.internal.service;
 
 import com.veryplace.trash.TableTrash;
 import com.veryplace.trash.TrashKind;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionOperations;
 
 /** The deleted files. {@link FileCleanup} deletes them for good. */
 @Component
 class FileTrash extends TableTrash {
 
-    FileTrash(JdbcClient jdbc) {
-        super(jdbc, TrashKind.FILE, "files", "name");
+    FileTrash(JdbcClient jdbc, ApplicationEventPublisher events, TransactionOperations transactions) {
+        super(jdbc, events, transactions, TrashKind.FILE, "files", "name");
     }
 
     /**

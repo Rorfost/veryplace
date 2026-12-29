@@ -12,6 +12,7 @@ import { toast } from "@/components/ui/toast";
 import { api } from "@/lib/api-client";
 import { countOf } from "@/lib/count-of";
 import { ACCOUNT_KEY } from "@/lib/query-client";
+import { putInto, reloadCollections } from "@/features/collections/mutations";
 import { FILES_KEY } from "../queries";
 import { createUploadQueue, type UploadQueue } from "./upload-queue";
 
@@ -23,10 +24,18 @@ export function UploadsProvider({ children }: { children: React.ReactNode }) {
 
     const [queue] = useState(() =>
         createUploadQueue({
-            send: (file, options) => api.upload("/files", file, options),
+            send: async (file, options, collectionId) => {
+                const { id } = await api.upload("/files", file, options);
 
-            onSaved: () =>
-                void queryClient.invalidateQueries({ queryKey: FILES_KEY }),
+                if (collectionId) {
+                    await putIntoCollection(collectionId, id);
+                }
+            },
+
+            onSaved: () => {
+                void queryClient.invalidateQueries({ queryKey: FILES_KEY });
+                void reloadCollections(queryClient);
+            },
 
             onError: ({ status }) => {
                 // When the login has ended, the server can also close the connection before it has
@@ -82,11 +91,24 @@ export function useUploads() {
     return { ...state, queue };
 }
 
+/** The file is already saved. So this problem must not look like a failed upload, or the user saves it twice. */
+async function putIntoCollection(collectionId: string, fileId: string) {
+    try {
+        await putInto(collectionId, [{ kind: "FILE", id: fileId }]);
+    } catch (error) {
+        toast.add({
+            type: "error",
+            title: "The file is saved, but not in the collection",
+            description: (error as Error).message,
+        });
+    }
+}
+
 /** The user can be on another page when it ends. */
 function showResult({ saved, failed }: { saved: number; failed: number }) {
     if (failed > 0) {
-        // The page "Files" already shows which ones, and why.
-        if (window.location.pathname === "/files") {
+        // These pages already show which ones, and why.
+        if (/^\/(files$|collections\/)/.test(window.location.pathname)) {
             return;
         }
 

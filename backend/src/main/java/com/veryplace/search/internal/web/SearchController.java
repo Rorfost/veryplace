@@ -26,7 +26,7 @@ class SearchController {
             description =
                     "Finds notes, tasks, bookmarks, files, links, texts and secrets. Items with all words in their name"
                             + " come first, then the newest. Files are found only by their name, and secrets only by their"
-                            + " label. Items in the trash are never found.")
+                            + " label. Items in the trash are never found. Without words, it shows the newest items.")
     @ApiErrors(TooManyRequestsException.class)
     @PostMapping
     SearchResponse search(@AuthenticationPrincipal UUID accountId, @Valid @RequestBody SearchRequest request) {

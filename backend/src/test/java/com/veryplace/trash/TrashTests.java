@@ -196,8 +196,9 @@ class TrashTests {
         String file = createAndDelete(TrashKind.FILE);
         String task = createAndDelete(TrashKind.TASK);
         String bookmark = createAndDelete(TrashKind.BOOKMARK);
+        String collection = createAndDelete(TrashKind.COLLECTION);
 
-        assertThat(idsIn(showTrash(asha, null))).containsExactly(bookmark, task, file, note);
+        assertThat(idsIn(showTrash(asha, null))).containsExactly(collection, bookmark, task, file, note);
     }
 
     /** Many items can have the same time, because one request can delete them together. */
@@ -287,8 +288,9 @@ class TrashTests {
         var safe = new ArrayList<String>();
 
         for (TrashKind kind : TrashKind.values()) {
-            safe.add(create(kind));
+            // In this order, because a user can have the name of a collection only once.
             createAndDelete(kind);
+            safe.add(create(kind));
         }
 
         emptyTrash(asha);
@@ -442,6 +444,7 @@ class TrashTests {
             case TASK -> "tasks";
             case BOOKMARK -> "bookmarks";
             case FILE -> "files";
+            case COLLECTION -> "collections";
         };
     }
 
@@ -450,6 +453,7 @@ class TrashTests {
             case NOTE, TASK -> create(addressOf(kind), "{\"title\": \"Trip to Goa\"}");
             case BOOKMARK -> createBookmark("\"tagIds\": []");
             case FILE -> uploadFile();
+            case COLLECTION -> create(addressOf(kind), "{\"name\": \"Trip to Goa\"}");
         };
     }
 

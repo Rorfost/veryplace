@@ -17,7 +17,7 @@ import { DuePicker } from "../fields/due-picker";
 import { PriorityMenu } from "../fields/priority-menu";
 import { useAddTask } from "../mutations";
 import { findPriority } from "../priorities";
-import type { Due, Priority, TaskFilter, View } from "../queries";
+import type { Due, Priority, Task, TaskFilter, View } from "../queries";
 
 /** The same limit as in the backend. */
 const MAX_LENGTH = 200;
@@ -28,10 +28,14 @@ export const canAddTo = (view: View) => view !== "DONE" && view !== "OVERDUE";
 /** The list below the form. SOON is the one on the dashboard. */
 type ListView = View | "SOON";
 
-type NewTaskProps = { filter: Omit<TaskFilter, "view"> & { view: ListView } };
+type NewTaskProps = {
+    filter: Omit<TaskFilter, "view"> & { view: ListView };
+    /** For a place that is not a list of tasks. */
+    onAdded?: (task: Task) => void;
+};
 
 /** Adds one task after the other. A new task fits to the list, so it does not disappear. */
-export function NewTask({ filter }: NewTaskProps) {
+export function NewTask({ filter, onAdded }: NewTaskProps) {
     const add = useAddTask();
     const timeZone = useTimeZone();
 
@@ -61,12 +65,13 @@ export function NewTask({ filter }: NewTaskProps) {
         setChosenPriority(undefined);
 
         try {
-            await add.mutateAsync({
+            const task = await add.mutateAsync({
                 title,
                 due,
                 priority,
                 tagIds: filter.tagId ? [filter.tagId] : [],
             });
+            onAdded?.(task);
         } catch (error) {
             setTyped((next) => next || title);
             setChosenDue(due);

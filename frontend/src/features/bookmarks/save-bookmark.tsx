@@ -16,10 +16,12 @@ type SaveBookmarkProps = {
     /** A new bookmark goes into the chosen folder and gets the chosen tag, so it is in the list. */
     filter: GroupFilter;
     onEdit: (bookmark: Bookmark) => void;
+    /** For a place that is not the list of bookmarks. Also for a website that the user already had. */
+    onSaved?: (bookmark: Bookmark) => void;
 };
 
 /** The user only pastes an address. The title comes from the website, a moment later. */
-export function SaveBookmark({ filter, onEdit }: SaveBookmarkProps) {
+export function SaveBookmark({ filter, onEdit, onSaved }: SaveBookmarkProps) {
     const save = useSaveBookmark();
     const [url, setUrl] = useState("");
     const [error, setError] = useState<string>();
@@ -40,7 +42,9 @@ export function SaveBookmark({ filter, onEdit }: SaveBookmarkProps) {
 
             setUrl("");
 
-            if (!isNew) {
+            if (onSaved) {
+                onSaved(bookmark);
+            } else if (!isNew) {
                 showOldOne(bookmark);
             }
         } catch (problem) {

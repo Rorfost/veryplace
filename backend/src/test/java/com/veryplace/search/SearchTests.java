@@ -1,6 +1,7 @@
 package com.veryplace.search;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -291,13 +292,27 @@ class SearchTests {
         assertThat(idsIn(find("delhi' | 'goa"))).isEmpty();
     }
 
+    /** For a list where the user chooses something. */
     @Test
-    void refusesEmptyAndLongWords() throws Exception {
-        for (String typed : List.of("", "  ", "a".repeat(101))) {
-            search(typed, null)
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.errors[0].field").value("words"));
-        }
+    void showsTheNewestItemsWithoutWords() throws Exception {
+        jdbc.sql("""
+                        INSERT INTO tasks (account_id, title, created_at)
+                        SELECT ?, 'Task ' || n, now() - n * interval '1 hour' FROM generate_series(1, 21) n
+                        """).param(asha.id()).update();
+
+        search(" ", null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.length()").value(20))
+                .andExpect(jsonPath("$.items[0].name").value("Task 1"))
+                .andExpect(jsonPath("$.items[0].found").value(nullValue()))
+                .andExpect(jsonPath("$.nextCursor").isNotEmpty());
+    }
+
+    @Test
+    void refusesLongWords() throws Exception {
+        search("a".repeat(101), null)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("words"));
 
         search("म".repeat(100), null).andExpect(status().isOk());
     }

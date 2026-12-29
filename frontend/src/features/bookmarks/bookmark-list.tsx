@@ -8,6 +8,7 @@ import {
     openGroupFilter,
 } from "@/features/groups/group-filter";
 import { useGroups } from "@/features/groups/group-queries";
+import { SeveralToCollection } from "@/features/collections/existing-things-dialog";
 import { NoItemsYet } from "@/features/sharing/owner/no-items-yet";
 import { countOf } from "@/lib/count-of";
 import { BookmarkRow } from "./bookmark-row";
@@ -68,6 +69,7 @@ export function BookmarkList({ filter, onEdit }: BookmarkListProps) {
                 bookmarks.isPlaceholderData && "opacity-60",
             )}
         >
+            <SeveralToCollection kind="BOOKMARK" />
             <ul className="-mx-3 flex flex-col gap-0.5">
                 {items.map((bookmark) => (
                     <BookmarkRow

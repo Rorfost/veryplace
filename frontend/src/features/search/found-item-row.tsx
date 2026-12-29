@@ -6,6 +6,7 @@ import {
     nameOfKind,
     toItemKind,
 } from "@/components/item-kinds";
+import { AddToCollectionButton } from "@/features/collections/add-to-collection-button";
 import { RowLink } from "@/components/row-link";
 import { toDayInSentence } from "@/lib/day-name";
 import type { FoundItem } from "./queries";
@@ -56,6 +57,15 @@ export function FoundItemRow({ item, words, now }: FoundItemRowProps) {
                     </time>
                 </p>
             </div>
+
+            {item.kind !== "SECRET" && (
+                <div className="relative z-10 -my-0.5 -mr-2">
+                    <AddToCollectionButton
+                        thing={{ kind: item.kind, id }}
+                        name={name ?? `empty ${kind}`}
+                    />
+                </div>
+            )}
         </li>
     );
 }

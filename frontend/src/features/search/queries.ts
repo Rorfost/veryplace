@@ -16,8 +16,16 @@ export type SearchFilter = {
     period?: "WEEK" | "MONTH" | "YEAR";
 };
 
-/** Everything of the user that has these words, the best results first. They come in pages. */
-export function useSearch(words: string, filter: SearchFilter) {
+/**
+ * Everything of the user that has these words, the best results first. They come in pages.
+ *
+ * @param options.showsNewest without words, it finds the newest things
+ */
+export function useSearch(
+    words: string,
+    filter: SearchFilter,
+    { showsNewest = false } = {},
+) {
     return useInfiniteQuery<
         SearchResults,
         ApiError,
@@ -32,7 +40,7 @@ export function useSearch(words: string, filter: SearchFilter) {
                 { words, ...filter, ...(cursor && { cursor }) },
                 { signal },
             ),
-        enabled: words !== "",
+        enabled: showsNewest || words !== "",
         initialPageParam: null,
         getNextPageParam: (page) => page.nextCursor,
         // The old results stay for the short time until the new ones arrive.

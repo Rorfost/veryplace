@@ -117,6 +117,7 @@ class ExportTests {
                         "security-history.json",
                         "photo.jpg",
                         "notes/goa trips/goa plan.md",
+                        "collections.json",
                         "tasks.json",
                         "bookmarks.html",
                         "links.json",
@@ -140,6 +141,10 @@ class ExportTests {
                         "---\ntitle: \"goa plan\"\nfolder: \"goa trips\"\ntags: [\"goa tag\"]\nlink: \"http://localhost:3000/s/")
                 .containsPattern("\ncreated: 20")
                 .endsWith("Z\n---\n\nPack the **tent**\n");
+        assertThat(JsonPath.<String>read(text(files, "collections.json"), "$[0].name"))
+                .isEqualTo("goa collection");
+        assertThat(JsonPath.<List<String>>read(text(files, "collections.json"), "$[0].things[*].name"))
+                .containsExactly("goa plan", "goa tickets.txt");
         assertThat(JsonPath.<Map<String, Object>>read(text(files, "tasks.json"), "$[0]"))
                 .containsEntry("title", "goa task")
                 .containsEntry("description", "Ask Ravi")
@@ -180,6 +185,7 @@ class ExportTests {
                         "README.txt",
                         "account.json",
                         "security-history.json",
+                        "collections.json",
                         "tasks.json",
                         "bookmarks.html",
                         "links.json",

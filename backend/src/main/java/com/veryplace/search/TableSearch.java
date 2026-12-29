@@ -45,11 +45,11 @@ public abstract class TableSearch implements Search {
                 FROM (
                     SELECT *
                     FROM (
-                        SELECT *, words @@ to_tsquery('simple', :nameQuery) AS in_name
+                        SELECT *, COALESCE(words @@ to_tsquery('simple', :nameQuery), false) AS in_name
                         FROM (%s) AS items
                         WHERE account_id = :accountId
                     ) AS items
-                    WHERE words @@ to_tsquery('simple', :query)
+                    WHERE (CAST(:query AS TEXT) IS NULL OR words @@ to_tsquery('simple', :query))
                         AND (CAST(:savedAfter AS TIMESTAMPTZ) IS NULL OR saved_at > :savedAfter)
                         AND (CAST(:afterId AS UUID) IS NULL OR (in_name, saved_at, id) < (
                             CAST(:afterInName AS BOOLEAN),
@@ -65,9 +65,9 @@ public abstract class TableSearch implements Search {
         return jdbc.sql(sql)
                 .param("accountId", filter.accountId())
                 .param("savedAfter", toTimestamp(filter.savedAfter()))
-                .param("query", words.toQuery())
-                .param("nameQuery", words.toNameQuery())
-                .param("pattern", words.toPattern())
+                .param("query", words == null ? null : words.toQuery())
+                .param("nameQuery", words == null ? null : words.toNameQuery())
+                .param("pattern", words == null ? null : words.toPattern())
                 .param("beforeTheWord", FoundText.BEFORE_THE_WORD)
                 .param("foundLength", FOUND_LENGTH)
                 .param("afterInName", after == null ? null : after.inName())

@@ -79,6 +79,15 @@ public class FullAccount {
                 "{\"label\": \"%s wifi\", \"encryptedText\": \"%s\"}".formatted(word, LOCKED));
 
         String file = uploadFile(user, word + " tickets.txt");
+        String collection = create(
+                user,
+                post("/api/v1/collections"),
+                "{\"name\": \"%s collection\", \"description\": \"All about it\"}".formatted(word));
+        create(
+                user,
+                post("/api/v1/collections/{collectionId}/things", collection),
+                "{\"things\": [{\"kind\": \"NOTE\", \"id\": \"%s\"}, {\"kind\": \"FILE\", \"id\": \"%s\"}]}"
+                        .formatted(note, file));
         create(user, post("/api/v1/files/{fileId}/share", file), "{}");
 
         String feedback = create(

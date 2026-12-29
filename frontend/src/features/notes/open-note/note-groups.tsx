@@ -1,3 +1,4 @@
+import { ThingCollections } from "@/features/collections/add-to-collection-button";
 import { FolderPicker } from "@/features/groups/folder-picker";
 import { TagPicker } from "@/features/groups/tag-picker";
 import { useChangeNote } from "../mutations";
@@ -14,6 +15,8 @@ export function NoteGroups({ note }: { note: Note }) {
                 folderId={note.folderId}
                 onChoose={(folderId) => change.mutate({ folderId })}
             />
+
+            <ThingCollections thing={{ kind: "NOTE", id: note.id }} />
 
             <TagPicker
                 tagIds={note.tagIds}

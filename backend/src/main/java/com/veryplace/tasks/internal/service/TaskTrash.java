@@ -6,8 +6,10 @@ import com.veryplace.tasks.internal.persistence.TaskRepository;
 import com.veryplace.trash.TableTrash;
 import com.veryplace.trash.TrashKind;
 import com.veryplace.trash.TrashTime;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionOperations;
 
 /** The deleted tasks. Deletes them for good after their time in the trash. */
 @Service
@@ -20,17 +22,20 @@ class TaskTrash extends TableTrash {
     private final TaskRepository tasks;
     private final DueWork dueWork;
 
-    TaskTrash(JdbcClient jdbc, TaskRepository tasks, DueWork dueWork) {
-        super(jdbc, TrashKind.TASK, "tasks", "title");
+    TaskTrash(
+            JdbcClient jdbc,
+            ApplicationEventPublisher events,
+            TransactionOperations transactions,
+            TaskRepository tasks,
+            DueWork dueWork) {
+
+        super(jdbc, events, transactions, TrashKind.TASK, "tasks", "title");
         this.tasks = tasks;
         this.dueWork = dueWork;
     }
 
     @BackgroundJob(OLD_TASKS)
     public void deleteOldTasks() {
-        dueWork.run(
-                OLD_TASKS,
-                tasks.findOldInTheTrash(TrashTime.oldestDeletion(), AT_ONCE),
-                taskId -> tasks.deleteOldInTheTrash(taskId, TrashTime.oldestDeletion()));
+        dueWork.run(OLD_TASKS, tasks.findOldInTheTrash(TrashTime.oldestDeletion(), AT_ONCE), this::deleteAfterItsTime);
     }
 }

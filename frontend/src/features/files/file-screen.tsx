@@ -1,13 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { BackLink } from "@/components/back-link";
 import { MainHeading } from "@/components/main-heading";
 import { PageSection } from "@/components/page-section";
 import { showProblem } from "@/components/show-problem";
 import { Button } from "@/components/ui/button";
 import { DownloadLink } from "@/components/ui/download-link";
 import { LoadingIndicator } from "@/components/ui/spinner";
+import { ThingCollections } from "@/features/collections/add-to-collection-button";
+import { BackToList } from "@/features/collections/back-to-collection";
 import { toast } from "@/components/ui/toast";
 import { ItemProblem } from "@/features/sharing/owner/item-problem";
 import { toDayInSentence } from "@/lib/day-name";
@@ -25,7 +26,7 @@ export function FileScreen({ fileId }: { fileId: string }) {
 
     return (
         <>
-            <BackLink href="/files">Files</BackLink>
+            <BackToList href="/files">Files</BackToList>
 
             {file.isPending && (
                 <LoadingIndicator>Loading your file…</LoadingIndicator>
@@ -71,6 +72,10 @@ function FileDetails({ file, now }: FileDetailsProps) {
                     </p>
                 </div>
 
+                <ThingCollections
+                    thing={{ kind: "FILE", id: file.id }}
+                    className="-ml-2.5 self-start"
+                />
                 {areFilesOff ? (
                     <FilesOff />
                 ) : (

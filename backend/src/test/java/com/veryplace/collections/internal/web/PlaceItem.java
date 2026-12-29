@@ -1,0 +1,64 @@
+package com.veryplace.collections.internal.web;
+
+import com.veryplace.collections.ThingKind;
+import com.veryplace.collections.internal.service.CollectionService;
+import com.veryplace.collections.internal.service.PlaceService;
+import com.veryplace.collections.internal.service.ThingReference;
+import com.veryplace.ownership.PrivateItem;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.boot.test.context.TestComponent;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+/** A thing in a collection. */
+@TestComponent
+public class PlaceItem implements PrivateItem {
+
+    private final CollectionService collections;
+    private final PlaceService places;
+    private final JdbcClient jdbc;
+
+    PlaceItem(CollectionService collections, PlaceService places, JdbcClient jdbc) {
+        this.collections = collections;
+        this.places = places;
+        this.jdbc = jdbc;
+    }
+
+    @Override
+    public String address() {
+        return "/api/v1/collections/{collectionId}/things/{placeId}";
+    }
+
+    @Override
+    public String create(UUID ownerId) {
+        UUID noteId = CollectionItem.insertNote(jdbc, ownerId);
+        UUID collectionId = collections
+                .create(ownerId, "Trips " + UUID.randomUUID(), null)
+                .collection()
+                .getId();
+
+        places.add(ownerId, collectionId, List.of(new ThingReference(ThingKind.NOTE, noteId)));
+
+        UUID placeId =
+                places.findPlacesOf(ownerId, ThingKind.NOTE, noteId).getFirst().id();
+
+        return "/api/v1/collections/%s/things/%s".formatted(collectionId, placeId);
+    }
+
+    @Override
+    public Map<String, String> bodies() {
+        return Map.of("PATCH /api/v1/collections/{collectionId}/things/{placeId}", "{\"afterPlaceId\": null}");
+    }
+
+    @Override
+    public Optional<String> findSaved(String address) {
+        UUID placeId = UUID.fromString(address.substring(address.lastIndexOf('/') + 1));
+
+        return jdbc.sql("SELECT CAST(p AS TEXT) FROM collection_things p WHERE id = ?")
+                .param(placeId)
+                .query(String.class)
+                .optional();
+    }
+}

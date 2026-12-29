@@ -8,6 +8,7 @@
 @ApplicationModule(
         allowedDependencies = {
             "account",
+            "collections",
             "common",
             "export",
             "search",

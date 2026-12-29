@@ -2,6 +2,7 @@ package com.veryplace.files.internal.service;
 
 import com.veryplace.common.BackgroundJob;
 import com.veryplace.common.DueWork;
+import com.veryplace.common.ItemsDeleted;
 import com.veryplace.files.internal.persistence.FileEntity;
 import com.veryplace.files.internal.persistence.FileRepository;
 import com.veryplace.sharing.SharingService;
@@ -9,9 +10,11 @@ import com.veryplace.storage.FileStorage;
 import com.veryplace.trash.TrashTime;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionOperations;
 
@@ -36,6 +39,7 @@ public class FileCleanup {
     private final SharingService sharing;
     private final DueWork dueWork;
     private final TransactionOperations transactions;
+    private final ApplicationEventPublisher events;
 
     /** An upload that broke off leaves a row, and sometimes also its content. */
     @BackgroundJob(FAILED_UPLOADS)
@@ -91,5 +95,6 @@ public class FileCleanup {
 
         files.rememberUpload(file.getId(), UploadService.oneDayAgo());
         files.deleteForGood(file.getId());
+        events.publishEvent(new ItemsDeleted(file.getAccountId(), List.of(file.getId())));
     }
 }

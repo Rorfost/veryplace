@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { ArrowLeftIcon } from "lucide-react";
 import { SaveStatus } from "@/components/save-status";
 import { TitleInput } from "@/components/title-input";
 import { toast } from "@/components/ui/toast";
 import { useAccount } from "@/features/account/session/login-watcher";
+import { BackInToolbar } from "@/features/collections/back-to-collection";
 import { EditorText } from "../editor/editor-text";
 import { EditorTools } from "../editor/editor-tools";
 import { LinkBar } from "../editor/link-bar";
@@ -119,13 +119,7 @@ export function NoteEditor({
             className="@container flex flex-1 flex-col"
         >
             <div className="sticky top-0 z-20 flex flex-wrap items-center border-b bg-card px-2 @min-[50rem]:flex-nowrap @min-[50rem]:px-3 @min-[50rem]:py-1.5">
-                <PlaceLink
-                    place={undefined}
-                    className="flex min-h-11 items-center gap-2 rounded-lg px-2 font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring lg:hidden"
-                >
-                    <ArrowLeftIcon aria-hidden="true" className="size-5" />
-                    Notes
-                </PlaceLink>
+                <BackInToolbar PlaceLink={PlaceLink}>Notes</BackInToolbar>
 
                 <EditorTools
                     editor={editor}

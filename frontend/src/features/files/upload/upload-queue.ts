@@ -24,7 +24,11 @@ export type UploadState = {
 };
 
 type UploadQueueOptions = {
-    send: (file: File, options: UploadOptions) => Promise<unknown>;
+    send: (
+        file: File,
+        options: UploadOptions,
+        collectionId?: string,
+    ) => Promise<unknown>;
     onSaved: () => void;
     onError: (error: ApiError) => void;
     /** When no file waits anymore. It does not count files that the user cancelled. */
@@ -60,6 +64,8 @@ export function createUploadQueue({
 }: UploadQueueOptions) {
     let state = NOTHING;
     let cancelCurrent = () => {};
+    /** Where a file goes. It stays there for a second try too. */
+    const collectionOf = new WeakMap<File, string>();
     const listeners = new Set<() => void>();
 
     function change(changes: Partial<UploadState>) {
@@ -120,11 +126,15 @@ export function createUploadQueue({
         cancelCurrent = () => controller.abort();
 
         try {
-            await send(file, {
-                signal: controller.signal,
-                onProgress: (sent) =>
-                    change({ current: { file, percent: sent * 100 } }),
-            });
+            await send(
+                file,
+                {
+                    signal: controller.signal,
+                    onProgress: (sent) =>
+                        change({ current: { file, percent: sent * 100 } }),
+                },
+                collectionOf.get(file),
+            );
 
             return "saved";
         } catch (error) {
@@ -153,7 +163,14 @@ export function createUploadQueue({
             return () => void listeners.delete(listener);
         },
 
-        add(chosen: ChosenFile[]) {
+        /** @param collectionId puts the files into this collection too */
+        add(chosen: ChosenFile[], collectionId?: string) {
+            if (collectionId) {
+                chosen.forEach(({ file }) =>
+                    collectionOf.set(file, collectionId),
+                );
+            }
+
             const refused = chosen.flatMap(({ file, problem }) =>
                 problem ? [{ file, problem, canTryAgain: false }] : [],
             );
