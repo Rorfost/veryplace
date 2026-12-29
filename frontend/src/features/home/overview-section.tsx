@@ -22,13 +22,13 @@ export function OverviewSection() {
     return (
         <Chapter id="overview" className="lg:pb-16">
             <div className={pageWidth}>
-                <ChapterHeading title="One place instead of seven">
+                <ChapterHeading title="One VeryPlace instead of every place">
                     One login and one search for all of it. It is free, and
                     there is no advertising.
                 </ChapterHeading>
 
-                <Reveal className="mt-10 md:mt-16">
-                    <ul className="grid md:grid-cols-7">
+                <Reveal className="mt-10 md:mt-8">
+                    <ul className="leaf-row grid md:grid-cols-7">
                         {things.map((thing, index) => (
                             <Thing key={thing.kind} index={index} {...thing} />
                         ))}
@@ -49,18 +49,19 @@ function Thing({ kind, name, before, index }: ThingProps) {
         <li className="flex items-end gap-5 border-b-2 md:flex-col md:items-stretch md:gap-0 md:border-0">
             <div
                 aria-hidden="true"
-                className="h-18 shrink-0 overflow-hidden pr-2 md:h-36 md:pr-0 md:border-b-3 md:border-foreground lg:h-44"
+                className="h-18 shrink-0 overflow-y-clip pr-2 md:h-44 md:pr-0 md:border-b-3 md:border-foreground lg:h-52"
             >
-                <span
-                    style={revealDelay(index)}
-                    className={cn(
-                        "reveal-leaf folded mt-3 flex h-full w-14 origin-bottom-left justify-center rounded-t-[0.875rem] pt-5 [--fold:0.875rem] md:w-[72%] md:pt-9 md:[--fold:1.25rem]",
-                        leafColors[index % leafColors.length],
-                        leafLeans[index % leafLeans.length],
-                    )}
-                >
-                    <Icon className="size-6 md:size-8 lg:size-10" />
-                </span>
+                <div style={revealDelay(index)} className="reveal-leaf h-full">
+                    <span
+                        className={cn(
+                            "row-leaf folded mt-3 flex h-full w-14 origin-bottom-left justify-center rounded-t-[0.875rem] pt-5 [--fold:0.875rem] md:mt-11 md:w-[72%] md:pt-9 md:[--fold:1.25rem]",
+                            leafColors[index % leafColors.length],
+                            leafLeans[index % leafLeans.length],
+                        )}
+                    >
+                        <Icon className="size-6 md:size-8 lg:size-10" />
+                    </span>
+                </div>
             </div>
 
             <div className="pb-2.5 md:pt-4 md:pr-3 md:pb-0">

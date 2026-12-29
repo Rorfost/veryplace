@@ -66,6 +66,31 @@
         }
     }
 
+    /* ---- A row of leaves. The one under the mouse stands up, and the others make way. ---- */
+
+    .row-leaf {
+        transition:
+            translate 0.45s var(--ease-settle),
+            rotate 0.45s var(--ease-settle);
+    }
+
+    @media (hover: hover) {
+        .leaf-row > :hover .row-leaf {
+            translate: 0 -2rem;
+            rotate: 0deg;
+        }
+
+        .leaf-row > :has(+ :hover) .row-leaf {
+            translate: 0 -0.75rem;
+            rotate: -4deg;
+        }
+
+        .leaf-row > :hover + * .row-leaf {
+            translate: 0 -0.75rem;
+            rotate: 10deg;
+        }
+    }
+
     /* ---- From one page to the next ---- */
 
     /* The navy area slides to its new side, above the form. */

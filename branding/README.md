@@ -135,7 +135,7 @@ The leaves of the logo have a meaning everywhere:
 - **Shape:** corners are 10 px for buttons and inputs, and 14 px for areas, menus and dialogs. Only switches and progress bars are fully round.
 - **Space before boxes:** separate parts with space and one thin line. Use a box with a border only for something that is one unit, such as a form or a preview.
 - **Shadow:** only for things that float above the page, and for the product preview. No blur or glass effects.
-- **Motion:** 150 to 300 ms for the answer to a click. The fan opens once, and leans a little to the mouse. A leaf comes up when its thing is saved. Nothing moves without a reason, and nothing moves for users who want less motion.
+- **Motion:** 150 to 300 ms for the answer to a click. The fan opens once, and leans a little to the mouse. A leaf comes up when its thing is saved. In the row of leaves on the home page, the one under the mouse stands up and the others make way. Nothing moves without a reason, and nothing moves for users who want less motion.
 
 ## QR Codes
 
