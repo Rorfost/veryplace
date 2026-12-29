@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, use, useState } from "react";
 import { cn } from "cn";
 import { Fan, type FanKind } from "@/components/fan";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -11,7 +11,7 @@ import { ShareFromHome } from "./share-from-home";
 
 type HeroProps = {
     isLoggedIn: Promise<boolean>;
-    isGuestSharingOn: boolean;
+    isGuestSharingOn: Promise<boolean>;
 };
 
 /** What the visitor writes is a thing for VeryPlace too, so its leaf comes out of the fan. */
@@ -53,20 +53,21 @@ export function Hero({ isLoggedIn, isGuestSharingOn }: HeroProps) {
                             >
                                 Get started
                             </ButtonLink>
-                            <p className="text-muted-foreground">
-                                Or try it below first. You need no account.
-                            </p>
+                            <Suspense
+                                fallback={<div className="h-6 max-sm:w-full" />}
+                            >
+                                <NoAccountNeeded isLoggedIn={isLoggedIn} />
+                            </Suspense>
                         </div>
 
-                        {isGuestSharingOn && (
-                            // Keeps the space, so the page does not jump for a moment.
-                            <Suspense fallback={<div className="h-38" />}>
-                                <ShareFromHome
-                                    isLoggedIn={isLoggedIn}
-                                    onKindChange={setKind}
-                                />
-                            </Suspense>
-                        )}
+                        {/* Keeps the space, so the page does not jump for a moment. */}
+                        <Suspense fallback={<div className="h-38" />}>
+                            <ShareFromHome
+                                isLoggedIn={isLoggedIn}
+                                isGuestSharingOn={isGuestSharingOn}
+                                onKindChange={setKind}
+                            />
+                        </Suspense>
                     </div>
 
                     {/* The preview covers the point that holds the leaves, so they come out of it. */}
@@ -81,5 +82,17 @@ export function Hero({ isLoggedIn, isGuestSharingOn }: HeroProps) {
                 <AppWindow />
             </div>
         </section>
+    );
+}
+
+function NoAccountNeeded({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
+    if (use(isLoggedIn)) {
+        return null;
+    }
+
+    return (
+        <p className="text-muted-foreground">
+            Or try it below first. You need no account.
+        </p>
     );
 }

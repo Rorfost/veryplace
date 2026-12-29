@@ -1,3 +1,4 @@
+import { Suspense, use } from "react";
 import Link from "next/link";
 import { cn } from "cn";
 import { Logo } from "@/components/logo";
@@ -12,7 +13,7 @@ const linkClasses =
 export function HomeFooter({
     isGuestSharingOn,
 }: {
-    isGuestSharingOn: boolean;
+    isGuestSharingOn: Promise<boolean>;
 }) {
     return (
         <footer data-field="brand">
@@ -34,13 +35,11 @@ export function HomeFooter({
                             </li>
                         ))}
 
-                        {isGuestSharingOn && (
-                            <li>
-                                <Link href="/share" className={linkClasses}>
-                                    Share without an account
-                                </Link>
-                            </li>
-                        )}
+                        <Suspense>
+                            <GuestSharingLink
+                                isGuestSharingOn={isGuestSharingOn}
+                            />
+                        </Suspense>
                     </FooterLinks>
 
                     <FooterLinks title="Account">
@@ -86,6 +85,24 @@ export function HomeFooter({
                 </div>
             </div>
         </footer>
+    );
+}
+
+function GuestSharingLink({
+    isGuestSharingOn,
+}: {
+    isGuestSharingOn: Promise<boolean>;
+}) {
+    if (!use(isGuestSharingOn)) {
+        return null;
+    }
+
+    return (
+        <li>
+            <Link href="/share" className={linkClasses}>
+                Share without an account
+            </Link>
+        </li>
     );
 }
 

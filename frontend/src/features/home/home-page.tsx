@@ -10,10 +10,10 @@ import { SaveSection } from "./save/save-section";
 import { ShareSection } from "./share/share-section";
 
 type HomePageProps = {
-    /** Not awaited here, because only a few small parts of the page need the answer. */
+    // Not awaited here, because only a few small parts of the page need the answers.
     isLoggedIn: Promise<boolean>;
     /** If a visitor can share something without an account. */
-    isGuestSharingOn: boolean;
+    isGuestSharingOn: Promise<boolean>;
 };
 
 /** The first page for everyone who has no account yet. */
