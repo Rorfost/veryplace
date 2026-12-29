@@ -164,3 +164,13 @@ test("hidden options open when one of them has an error", async () => {
     expect(await screen.findByText("Use at least 6 characters.")).toBeVisible();
     expect(button).toHaveAttribute("aria-expanded", "true");
 });
+
+test("the browser does not fill in the login of the user", () => {
+    show(<ShareOptions kind="link" username="asha" />);
+
+    // Browsers do not listen to "off" here. They put the email into the name, too.
+    expect(screen.getByLabelText("Password")).toHaveAttribute(
+        "autocomplete",
+        "new-password",
+    );
+});
