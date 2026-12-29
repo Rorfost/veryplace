@@ -13,14 +13,11 @@ import tools.jackson.databind.JsonNode;
 /**
  * @param id a new random ID from the browser. When the answer gets lost, the browser can send the same note again, and
  *     we never save it two times. Without it, we choose one
- * @param folderId when this folder is gone, the note is in no folder
  * @param tagIds tags that are gone are left out
  * @param content without it, the note is empty
  */
 record CreateNoteRequest(
         UUID id,
-
-        UUID folderId,
 
         @Size(max = NoteRules.MAX_TAGS, message = NoteRules.TAGS_MESSAGE)
         List<@NotNull UUID> tagIds,
@@ -41,8 +38,7 @@ record CreateNoteRequest(
     }
 
     NewNote toNewNote() {
-        return new NewNote(
-                id, folderId, tagIds, title, content == null ? NoteContent.EMPTY : NoteContent.read(content));
+        return new NewNote(id, tagIds, title, content == null ? NoteContent.EMPTY : NoteContent.read(content));
     }
 
     /** Leaves out the title and the text, because this could appear in the logs. */

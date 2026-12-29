@@ -4,6 +4,8 @@ import {
     useQueryClient,
 } from "@tanstack/react-query";
 import { showProblem } from "@/components/show-problem";
+import { BOOKMARKS_KEY } from "@/features/bookmarks/queries";
+import { NOTE_LISTS_KEY, type NoteListFilter } from "@/features/notes/queries";
 import { api, type ApiError } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
 import {
@@ -17,8 +19,17 @@ import {
 
 export type CollectionValues = { name: string; description: string };
 
-export const reloadCollections = (queryClient: QueryClient) =>
-    queryClient.invalidateQueries({ queryKey: COLLECTIONS_KEY });
+/** Also the lists that show only the things of one collection. */
+export function reloadCollections(queryClient: QueryClient) {
+    void queryClient.invalidateQueries({ queryKey: BOOKMARKS_KEY });
+    void queryClient.invalidateQueries({
+        queryKey: NOTE_LISTS_KEY,
+        predicate: ({ queryKey }) =>
+            (queryKey.at(-1) as NoteListFilter).collectionId !== undefined,
+    });
+
+    return queryClient.invalidateQueries({ queryKey: COLLECTIONS_KEY });
+}
 
 export function useCreateCollection() {
     const queryClient = useQueryClient();

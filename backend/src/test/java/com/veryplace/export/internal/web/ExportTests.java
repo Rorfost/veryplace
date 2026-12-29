@@ -116,7 +116,7 @@ class ExportTests {
                         "account.json",
                         "security-history.json",
                         "photo.jpg",
-                        "notes/goa trips/goa plan.md",
+                        "notes/goa plan.md",
                         "collections.json",
                         "tasks.json",
                         "bookmarks.html",
@@ -136,15 +136,15 @@ class ExportTests {
         assertThat(JsonPath.<List<String>>read(text(files, "security-history.json"), "$[*].kind"))
                 .containsExactly("DATA_DOWNLOADED", "LOGGED_IN_WITH_PASSWORD");
 
-        assertThat(text(files, "notes/goa trips/goa plan.md"))
+        assertThat(text(files, "notes/goa plan.md"))
                 .startsWith(
-                        "---\ntitle: \"goa plan\"\nfolder: \"goa trips\"\ntags: [\"goa tag\"]\nlink: \"http://localhost:3000/s/")
+                        "---\ntitle: \"goa plan\"\ncollections: [\"goa collection\"]\ntags: [\"goa tag\"]\nlink: \"http://localhost:3000/s/")
                 .containsPattern("\ncreated: 20")
                 .endsWith("Z\n---\n\nPack the **tent**\n");
         assertThat(JsonPath.<String>read(text(files, "collections.json"), "$[0].name"))
                 .isEqualTo("goa collection");
         assertThat(JsonPath.<List<String>>read(text(files, "collections.json"), "$[0].things[*].name"))
-                .containsExactly("goa plan", "goa tickets.txt");
+                .containsExactly("goa plan", "goa tickets.txt", "goa hotel");
         assertThat(JsonPath.<Map<String, Object>>read(text(files, "tasks.json"), "$[0]"))
                 .containsEntry("title", "goa task")
                 .containsEntry("description", "Ask Ravi")
@@ -154,7 +154,7 @@ class ExportTests {
                 .containsEntry("reminder", Map.of("kind", "HOUR_BEFORE"))
                 .doesNotContainKey("doneAt");
         assertThat(text(files, "bookmarks.html"))
-                .contains("<DT><H3>goa sites</H3>")
+                .contains("<DT><H3>goa collection</H3>")
                 .containsPattern(
                         "<DT><A HREF=\"https://a.example/goa\" ADD_DATE=\"\\d+\" TAGS=\"goa tag\">goa hotel</A>")
                 .contains("<DD>Near the &lt;beach&gt;");

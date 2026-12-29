@@ -42,4 +42,10 @@ public interface CollectionRepository extends JpaRepository<CollectionEntity, UU
     /** The collections that are in the trash for the longest time. */
     @NativeQuery("SELECT id FROM collections WHERE deleted_at < :deletedBefore ORDER BY deleted_at LIMIT :max")
     List<UUID> findOldInTheTrash(Instant deletedBefore, int max);
+
+    @NativeQuery("""
+            SELECT c.* FROM collections c JOIN collections_from_folders f ON f.collection_id = c.id
+            WHERE f.folder_id = :folderId AND c.account_id = :accountId AND c.deleted_at IS NULL
+            """)
+    Optional<CollectionEntity> findByOldFolder(UUID folderId, UUID accountId);
 }

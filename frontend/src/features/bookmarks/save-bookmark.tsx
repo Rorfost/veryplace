@@ -13,7 +13,7 @@ import type { Bookmark } from "./queries";
 import { urlErrors } from "./schemas";
 
 type SaveBookmarkProps = {
-    /** A new bookmark goes into the chosen folder and gets the chosen tag, so it is in the list. */
+    /** A new bookmark goes into the chosen collection and gets the chosen tag, so it is in the list. */
     filter: GroupFilter;
     onEdit: (bookmark: Bookmark) => void;
     /** For a place that is not the list of bookmarks. Also for a website that the user already had. */
@@ -36,7 +36,7 @@ export function SaveBookmark({ filter, onEdit, onSaved }: SaveBookmarkProps) {
         try {
             const { bookmark, isNew } = await save.mutateAsync({
                 url,
-                folderId: filter.folderId,
+                collectionId: filter.collectionId,
                 tagIds: filter.tagId ? [filter.tagId] : [],
             });
 

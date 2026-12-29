@@ -4,9 +4,9 @@ import { LoadingProblem } from "@/components/loading-problem";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { KeepGuestItems } from "@/features/sharing/guests/keep-guest-items";
+import { DashboardBox } from "./dashboard-box";
 import { DashboardLists } from "./dashboard-lists";
 import { useDashboard } from "./queries";
-import { QuickAdd } from "./quick-add";
 
 /** The first page after the login: what to do next, and the newest things of the user. */
 export function DashboardScreen() {
@@ -19,7 +19,9 @@ export function DashboardScreen() {
                 {`Hello, ${firstName}`}
             </h1>
 
-            <QuickAdd className="mt-6" />
+            <div className="mt-6 max-w-3xl">
+                <DashboardBox />
+            </div>
             <KeepGuestItems className="mt-8" />
 
             <div className="mt-10">

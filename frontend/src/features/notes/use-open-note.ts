@@ -6,7 +6,7 @@ import type { NoteFilter, NoteGroups } from "./queries";
  * Which note is open. Without one, a new note is ready. It already has an ID, so nothing changes on
  * the screen when the first letter gives it an address.
  */
-export function useOpenNote(filter: NoteFilter, collectionId?: string) {
+export function useOpenNote(filter: NoteFilter) {
     const place = usePlace();
     const [visit, setVisit] = useState(() => startVisit(place, filter));
 
@@ -23,7 +23,7 @@ export function useOpenNote(filter: NoteFilter, collectionId?: string) {
         place,
         noteId: visit.newId ?? place!,
         isNew: visit.newId !== undefined,
-        groups: { ...toGroups(visit.filter), collectionId },
+        groups: toGroups(visit.filter),
     };
 }
 
@@ -38,10 +38,10 @@ function startVisit(place: Place, filter: NoteFilter) {
 }
 
 const isSameFilter = (one: NoteFilter, other: NoteFilter) =>
-    one.folderId === other.folderId && one.tagId === other.tagId;
+    one.collectionId === other.collectionId && one.tagId === other.tagId;
 
 /** A new note goes where the user looks now. */
-const toGroups = ({ folderId, tagId }: NoteFilter): NoteGroups => ({
-    folderId: folderId ?? null,
+const toGroups = ({ collectionId, tagId }: NoteFilter): NoteGroups => ({
+    collectionId,
     tagIds: tagId ? [tagId] : [],
 });

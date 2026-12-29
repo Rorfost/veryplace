@@ -26,11 +26,11 @@ public interface NoteRepository extends JpaRepository<NoteEntity, UUID> {
      */
     @Modifying
     @NativeQuery("""
-            INSERT INTO notes (id, account_id, folder_id, title, content, text)
-            VALUES (:id, :accountId, CAST(:folderId AS UUID), CAST(:title AS TEXT), CAST(:content AS JSONB), :text)
+            INSERT INTO notes (id, account_id, title, content, text)
+            VALUES (:id, :accountId, CAST(:title AS TEXT), CAST(:content AS JSONB), :text)
             ON CONFLICT (id) DO NOTHING
             """)
-    int insert(UUID id, UUID accountId, UUID folderId, String title, String content, String text);
+    int insert(UUID id, UUID accountId, String title, String content, String text);
 
     Optional<NoteEntity> findByIdAndAccountId(UUID id, UUID accountId);
 

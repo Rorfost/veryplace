@@ -9,6 +9,11 @@ import type { Bookmark } from "@/features/bookmarks/queries";
 import type { Group } from "@/features/groups/group-kinds";
 import type { Link } from "@/features/sharing/links/queries";
 import { asha } from "./asha";
+import {
+    answerCollections,
+    collections,
+    isInCollection,
+} from "./some-collections";
 import { someLink } from "./some-link";
 
 type Request = {
@@ -22,11 +27,10 @@ type Request = {
     };
 };
 
-/** A small backend for bookmarks, their folders and tags. */
+/** A small backend for bookmarks and tags. */
 export const backend = {
     bookmarks: [] as Bookmark[],
     trash: [] as Bookmark[],
-    folders: [] as (Group & { bookmarks: number })[],
     tags: [] as Group[],
     links: [] as Link[],
     requests: [] as Request[],
@@ -44,7 +48,7 @@ export const bookmarkOf = (
     title: null,
     description: null,
     lookingUp: false,
-    folderId: null,
+    collectionIds: [],
     tagIds: [],
     createdAt: "2027-01-01T10:00:00Z",
     ...details,
@@ -58,18 +62,24 @@ export function installBookmarksApp() {
                 bookmarkOf("b1", "https://www.trains.example/goa", {
                     title: "Trains to Goa",
                     description: "Every train, every day",
-                    folderId: "trips",
+                    collectionIds: ["trips"],
                     tagIds: ["sea"],
                 }),
                 bookmarkOf("b2", "https://news.example/"),
             ],
             trash: [],
-            folders: [{ id: "trips", name: "Trips", bookmarks: 1 }],
             tags: [{ id: "sea", name: "sea" }],
             links: [],
             requests: [],
             isBroken: false,
         });
+        collections.items = [
+            {
+                id: "trips",
+                name: "Trips",
+                things: [{ kind: "BOOKMARK", id: "b1" }],
+            },
+        ];
         document.cookie = "XSRF-TOKEN=token; path=/";
 
         vi.stubGlobal(
@@ -100,19 +110,14 @@ function answer(request: Request) {
         return Response.json({ items: backend.tags });
     }
 
-    if (path === "/bookmark-folders" && method === "GET") {
-        return Response.json({ items: backend.folders });
-    }
-
-    if (path === "/bookmark-folders") {
-        const folder = { id: body!.name!, name: body!.name!, bookmarks: 0 };
-        backend.folders.push(folder);
-
-        return Response.json(folder, { status: 201 });
-    }
-
     if (backend.isBroken && method !== "GET") {
         return problem(500, "INTERNAL_ERROR");
+    }
+
+    const aboutCollections = answerCollections(request);
+
+    if (aboutCollections) {
+        return aboutCollections;
     }
 
     if (path.startsWith("/links")) {
@@ -120,12 +125,11 @@ function answer(request: Request) {
     }
 
     if (path === "/bookmarks" && method === "GET") {
-        const folder = query.get("folderId");
         const tag = query.get("tagId");
 
         return Response.json({
             items: backend.bookmarks
-                .filter(({ folderId }) => !folder || folder === folderId)
+                .filter(({ id }) => isInCollection(id, query))
                 .filter(({ tagIds }) => !tag || tagIds.includes(tag)),
             nextCursor: null,
         });
@@ -186,7 +190,7 @@ function answerLinks({ method, query, body }: Request) {
     return Response.json(link, { status: method === "POST" ? 201 : 200 });
 }
 
-function save({ url, folderId = null, tagIds = [] }: Partial<Bookmark>) {
+function save({ url, tagIds = [] }: Partial<Bookmark>) {
     if (!url!.includes(".")) {
         return problem(400, "INVALID_BOOKMARK_ADDRESS");
     }
@@ -199,7 +203,6 @@ function save({ url, folderId = null, tagIds = [] }: Partial<Bookmark>) {
     }
 
     const bookmark = bookmarkOf(`new-${url}`, address, {
-        folderId,
         tagIds,
         lookingUp: true,
     });

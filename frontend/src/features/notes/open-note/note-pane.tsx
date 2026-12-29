@@ -14,7 +14,7 @@ type NotePaneProps = {
     noteId: string;
     /** True for a note that starts now. */
     isNew: boolean;
-    /** The folder and the tags of a new note. */
+    /** The collection and the tag of a new note. */
     groups: NoteGroups;
     autoFocus: boolean;
     onWrite: () => void;

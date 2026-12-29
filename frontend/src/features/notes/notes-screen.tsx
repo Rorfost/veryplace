@@ -32,12 +32,9 @@ const WAIT_AFTER_LAST_LETTER = 250;
  * for the first letter. On a phone, the note takes the place of the list.
  */
 export function NotesScreen() {
-    const filter = useGroupFilter("noteFolder");
+    const filter = useGroupFilter();
     const collection = useCollectionInAddress();
-    const { place, noteId, isNew, groups } = useOpenNote(
-        filter,
-        collection?.id,
-    );
+    const { place, noteId, isNew, groups } = useOpenNote(filter);
     const isListOpen = place === undefined;
     const unsentNotes = useUnsentNotes(noteId);
 
@@ -90,7 +87,7 @@ export function NotesScreen() {
                         value={typed}
                         onChange={({ target }) => setTyped(target.value)}
                     />
-                    <GroupFilters folders="noteFolder" filter={filter} />
+                    <GroupFilters filter={filter} />
                 </div>
 
                 <div className="max-lg:-mx-3">

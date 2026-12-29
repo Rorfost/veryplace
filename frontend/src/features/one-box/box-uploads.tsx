@@ -6,7 +6,7 @@ import { useUploads } from "@/features/files/upload/uploads-provider";
 import { useFileDrop } from "@/lib/use-file-drop";
 
 /** Takes files that the user drops on the page, and shows what happens with them. */
-export function CollectionUploads({ collectionId }: { collectionId: string }) {
+export function BoxUploads({ collectionId }: { collectionId?: string }) {
     const { current, waiting, finished, failed, queue } = useUploads();
     const isOver = useFileDrop((data) =>
         queue.add(readDropped(data), collectionId),
@@ -16,12 +16,14 @@ export function CollectionUploads({ collectionId }: { collectionId: string }) {
         <div
             className={cn(
                 "flex flex-col gap-4",
-                (isOver || current || failed.length > 0) && "mt-6",
+                (isOver || current || failed.length > 0) && "mt-4",
             )}
         >
             {isOver && (
                 <p className="rounded-xl border border-primary bg-soft p-5 text-lg font-medium text-soft-foreground">
-                    Drop them to put them into this collection
+                    {collectionId
+                        ? "Drop them to put them into this collection"
+                        : "Drop them to save them"}
                 </p>
             )}
 

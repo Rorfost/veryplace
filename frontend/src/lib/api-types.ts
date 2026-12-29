@@ -902,51 +902,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/bookmark-folders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Show my folders for bookmarks
-         * @description All of them, from A to Z.
-         */
-        get: operations["showMyFolders_1"];
-        put?: never;
-        /**
-         * Create a folder for bookmarks
-         * @description Each name exists only once. A folder is never inside another one. A user can have up to 200.
-         */
-        post: operations["createFolder_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/bookmark-folders/{folderId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Delete a folder for bookmarks
-         * @description The bookmarks in it are not deleted. They are in no folder after that.
-         */
-        delete: operations["deleteFolder_1"];
-        options?: never;
-        head?: never;
-        /** Rename a folder for bookmarks */
-        patch: operations["renameFolder_1"];
-        trace?: never;
-    };
     "/api/v1/bookmarks": {
         parameters: {
             query?: never;
@@ -1635,51 +1590,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/note-folders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Show my folders for notes
-         * @description All of them, from A to Z.
-         */
-        get: operations["showMyFolders"];
-        put?: never;
-        /**
-         * Create a folder for notes
-         * @description Each name exists only once. A folder is never inside another one. A user can have up to 200.
-         */
-        post: operations["createFolder"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/note-folders/{folderId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Delete a folder for notes
-         * @description The notes in it are not deleted. They are in no folder after that.
-         */
-        delete: operations["deleteFolder"];
-        options?: never;
-        head?: never;
-        /** Rename a folder for notes */
-        patch: operations["renameFolder"];
-        trace?: never;
-    };
     "/api/v1/notes": {
         parameters: {
             query?: never;
@@ -1723,8 +1633,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Pin a note, move it to a folder or change its tags
-         * @description A pinned note stays at the top of the list. A field that the request does not have stays the same. null as the folder takes the note out of its folder. The tags replace all tags of the note, and tags that are gone are left out.
+         * Pin a note or change its tags
+         * @description A pinned note stays at the top of the list. A field that the request does not have stays the same. The tags replace all tags of the note, and tags that are gone are left out.
          */
         patch: operations["updateNote"];
         trace?: never;
@@ -2458,30 +2368,11 @@ export interface components {
             /** @enum {string} */
             status: "NEW" | "RUNNING" | "WORKED" | "FAILED" | "LATE";
         };
-        BookmarkFolderPreviewResponse: {
-            /** Format: int64 */
-            bookmarks: number;
-            /** Format: uuid */
-            id: string;
-            name: string;
-        };
-        BookmarkFolderRequest: {
-            name: string;
-        };
-        BookmarkFolderResponse: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-        };
-        BookmarkFoldersResponse: {
-            items: components["schemas"]["BookmarkFolderPreviewResponse"][];
-        };
         BookmarkResponse: {
+            collectionIds: string[];
             /** Format: date-time */
             createdAt: string;
             description: string | null;
-            /** Format: uuid */
-            folderId: string | null;
             /** Format: uuid */
             id: string;
             lookingUp: boolean;
@@ -2600,8 +2491,6 @@ export interface components {
         CreateNoteRequest: {
             /** @description The text with its format, as JSON of the Tiptap editor. It can have paragraphs, headings (level 1 to 3), lists, checklists, quotes, code, lines and links. */
             content?: components["schemas"]["JsonNode"];
-            /** Format: uuid */
-            folderId?: string;
             /** Format: uuid */
             id?: string;
             tagIds?: string[];
@@ -2986,31 +2875,11 @@ export interface components {
             keepLoggedIn?: boolean;
             password: string;
         };
-        NoteFolderPreviewResponse: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            /** Format: int64 */
-            notes: number;
-        };
-        NoteFolderRequest: {
-            name: string;
-        };
-        NoteFolderResponse: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-        };
-        NoteFoldersResponse: {
-            items: components["schemas"]["NoteFolderPreviewResponse"][];
-        };
         NotePreviewResponse: {
             /** Format: date-time */
             changedAt: string;
             /** Format: date-time */
             createdAt: string;
-            /** Format: uuid */
-            folderId: string | null;
             found: string | null;
             /** Format: uuid */
             id: string;
@@ -3029,8 +2898,6 @@ export interface components {
             };
             /** Format: date-time */
             createdAt: string;
-            /** Format: uuid */
-            folderId: string | null;
             /** Format: uuid */
             id: string;
             pinned: boolean;
@@ -3124,7 +2991,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_FOLDER_NAME_TAKEN" | "BOOKMARK_FOLDER_NOT_FOUND" | "BOOKMARK_NOT_FOUND" | "COLLECTION_FULL" | "COLLECTION_NAME_TAKEN" | "COLLECTION_NOT_FOUND" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_FOLDER_NAME_TAKEN" | "NOTE_FOLDER_NOT_FOUND" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOT_FOUND" | "NO_ACCOUNT" | "NO_PASSWORD" | "OWN_ACCOUNT" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PLACE_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TASK_NOT_FOUND" | "THING_NOT_FOUND" | "TOO_MANY_BOOKMARK_FOLDERS" | "TOO_MANY_COLLECTIONS" | "TOO_MANY_NOTE_FOLDERS" | "TOO_MANY_PLACES" | "TOO_MANY_REQUESTS" | "TOO_MANY_TAGS" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
+            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_NOT_FOUND" | "COLLECTION_FULL" | "COLLECTION_NAME_TAKEN" | "COLLECTION_NOT_FOUND" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOT_FOUND" | "NO_ACCOUNT" | "NO_PASSWORD" | "OWN_ACCOUNT" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PLACE_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TASK_NOT_FOUND" | "THING_NOT_FOUND" | "TOO_MANY_COLLECTIONS" | "TOO_MANY_PLACES" | "TOO_MANY_REQUESTS" | "TOO_MANY_TAGS" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -3225,8 +3092,6 @@ export interface components {
         };
         SaveBookmarkRequest: {
             description?: string;
-            /** Format: uuid */
-            folderId?: string;
             tagIds?: string[];
             title?: string;
             url: string;
@@ -3552,8 +3417,6 @@ export interface components {
         };
         UpdateBookmarkRequest: {
             description?: string | null;
-            /** Format: uuid */
-            folderId?: string | null;
             tagIds?: string[];
             title?: string | null;
             url?: string;
@@ -3577,8 +3440,6 @@ export interface components {
             turnedOff?: boolean;
         };
         UpdateNoteRequest: {
-            /** Format: uuid */
-            folderId?: string | null;
             pinned?: boolean;
             tagIds?: string[];
         };
@@ -3796,30 +3657,6 @@ export interface components {
                 };
             };
         };
-        /** @description BOOKMARK_FOLDER_NAME_TAKEN: You already have a folder with this name. Choose another one. */
-        BOOKMARK_FOLDER_NAME_TAKEN: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/problem+json": components["schemas"]["Problem"] & {
-                    /** @enum {string} */
-                    code?: "BOOKMARK_FOLDER_NAME_TAKEN";
-                };
-            };
-        };
-        /** @description BOOKMARK_FOLDER_NOT_FOUND: This folder does not exist. Maybe it was deleted. */
-        BOOKMARK_FOLDER_NOT_FOUND: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/problem+json": components["schemas"]["Problem"] & {
-                    /** @enum {string} */
-                    code?: "BOOKMARK_FOLDER_NOT_FOUND";
-                };
-            };
-        };
         /** @description BOOKMARK_NOT_FOUND: This bookmark does not exist. Maybe it was deleted. */
         BOOKMARK_NOT_FOUND: {
             headers: {
@@ -4011,30 +3848,6 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "NOTE_EXISTS";
-                };
-            };
-        };
-        /** @description NOTE_FOLDER_NAME_TAKEN: You already have a folder with this name. Choose another one. */
-        NOTE_FOLDER_NAME_TAKEN: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/problem+json": components["schemas"]["Problem"] & {
-                    /** @enum {string} */
-                    code?: "NOTE_FOLDER_NAME_TAKEN";
-                };
-            };
-        };
-        /** @description NOTE_FOLDER_NOT_FOUND: This folder does not exist. Maybe it was deleted. */
-        NOTE_FOLDER_NOT_FOUND: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/problem+json": components["schemas"]["Problem"] & {
-                    /** @enum {string} */
-                    code?: "NOTE_FOLDER_NOT_FOUND";
                 };
             };
         };
@@ -6436,165 +6249,11 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
-    showMyFolders_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookmarkFoldersResponse"];
-                };
-            };
-            401: components["responses"]["UNAUTHORIZED"];
-            500: components["responses"]["INTERNAL_SERVER_ERROR"];
-        };
-    };
-    createFolder_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BookmarkFolderRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookmarkFolderResponse"];
-                };
-            };
-            /**
-             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
-             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"] & {
-                        /** @enum {string} */
-                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
-                    };
-                };
-            };
-            401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
-            /**
-             * @description BOOKMARK_FOLDER_NAME_TAKEN: You already have a folder with this name. Choose another one.
-             *     TOO_MANY_BOOKMARK_FOLDERS: You can have up to 200 folders. Delete one that you do not need.
-             */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"] & {
-                        /** @enum {string} */
-                        code?: "BOOKMARK_FOLDER_NAME_TAKEN" | "TOO_MANY_BOOKMARK_FOLDERS";
-                    };
-                };
-            };
-            413: components["responses"]["REQUEST_TOO_LARGE"];
-            429: components["responses"]["TOO_MANY_REQUESTS"];
-            500: components["responses"]["INTERNAL_SERVER_ERROR"];
-        };
-    };
-    deleteFolder_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                folderId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            400: components["responses"]["VALIDATION_FAILED"];
-            401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
-            404: components["responses"]["BOOKMARK_FOLDER_NOT_FOUND"];
-            500: components["responses"]["INTERNAL_SERVER_ERROR"];
-        };
-    };
-    renameFolder_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                folderId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BookmarkFolderRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookmarkFolderResponse"];
-                };
-            };
-            /**
-             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
-             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"] & {
-                        /** @enum {string} */
-                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
-                    };
-                };
-            };
-            401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
-            404: components["responses"]["BOOKMARK_FOLDER_NOT_FOUND"];
-            409: components["responses"]["BOOKMARK_FOLDER_NAME_TAKEN"];
-            413: components["responses"]["REQUEST_TOO_LARGE"];
-            429: components["responses"]["TOO_MANY_REQUESTS"];
-            500: components["responses"]["INTERNAL_SERVER_ERROR"];
-        };
-    };
     showMyBookmarks: {
         parameters: {
             query?: {
-                /** @description Only the bookmarks in this folder. */
-                folderId?: string;
+                /** @description Only the bookmarks in this collection. */
+                collectionId?: string;
                 /** @description Only the bookmarks with this tag. */
                 tagId?: string;
                 /** @description The "nextCursor" of the page before. Leave it out for the first page. */
@@ -6760,21 +6419,7 @@ export interface operations {
             };
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["FORBIDDEN"];
-            /**
-             * @description BOOKMARK_FOLDER_NOT_FOUND: This folder does not exist. Maybe it was deleted.
-             *     BOOKMARK_NOT_FOUND: This bookmark does not exist. Maybe it was deleted.
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"] & {
-                        /** @enum {string} */
-                        code?: "BOOKMARK_FOLDER_NOT_FOUND" | "BOOKMARK_NOT_FOUND";
-                    };
-                };
-            };
+            404: components["responses"]["BOOKMARK_NOT_FOUND"];
             409: components["responses"]["BOOKMARK_EXISTS"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
@@ -8593,165 +8238,11 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
-    showMyFolders: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NoteFoldersResponse"];
-                };
-            };
-            401: components["responses"]["UNAUTHORIZED"];
-            500: components["responses"]["INTERNAL_SERVER_ERROR"];
-        };
-    };
-    createFolder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NoteFolderRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NoteFolderResponse"];
-                };
-            };
-            /**
-             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
-             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"] & {
-                        /** @enum {string} */
-                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
-                    };
-                };
-            };
-            401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
-            /**
-             * @description NOTE_FOLDER_NAME_TAKEN: You already have a folder with this name. Choose another one.
-             *     TOO_MANY_NOTE_FOLDERS: You can have up to 200 folders. Delete one that you do not need.
-             */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"] & {
-                        /** @enum {string} */
-                        code?: "NOTE_FOLDER_NAME_TAKEN" | "TOO_MANY_NOTE_FOLDERS";
-                    };
-                };
-            };
-            413: components["responses"]["REQUEST_TOO_LARGE"];
-            429: components["responses"]["TOO_MANY_REQUESTS"];
-            500: components["responses"]["INTERNAL_SERVER_ERROR"];
-        };
-    };
-    deleteFolder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                folderId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            400: components["responses"]["VALIDATION_FAILED"];
-            401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
-            404: components["responses"]["NOTE_FOLDER_NOT_FOUND"];
-            500: components["responses"]["INTERNAL_SERVER_ERROR"];
-        };
-    };
-    renameFolder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                folderId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NoteFolderRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NoteFolderResponse"];
-                };
-            };
-            /**
-             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
-             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"] & {
-                        /** @enum {string} */
-                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
-                    };
-                };
-            };
-            401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
-            404: components["responses"]["NOTE_FOLDER_NOT_FOUND"];
-            409: components["responses"]["NOTE_FOLDER_NAME_TAKEN"];
-            413: components["responses"]["REQUEST_TOO_LARGE"];
-            429: components["responses"]["TOO_MANY_REQUESTS"];
-            500: components["responses"]["INTERNAL_SERVER_ERROR"];
-        };
-    };
     showMyNotes: {
         parameters: {
             query?: {
-                /** @description Only the notes in this folder. */
-                folderId?: string;
+                /** @description Only the notes in this collection. */
+                collectionId?: string;
                 /** @description Only the notes with this tag. */
                 tagId?: string;
                 /** @description Words to look for in the title and the text. */
@@ -8919,21 +8410,7 @@ export interface operations {
             };
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["FORBIDDEN"];
-            /**
-             * @description NOTE_FOLDER_NOT_FOUND: This folder does not exist. Maybe it was deleted.
-             *     NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"] & {
-                        /** @enum {string} */
-                        code?: "NOTE_FOLDER_NOT_FOUND" | "NOTE_NOT_FOUND";
-                    };
-                };
-            };
+            404: components["responses"]["NOTE_NOT_FOUND"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];

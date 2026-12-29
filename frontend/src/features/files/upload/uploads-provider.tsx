@@ -8,8 +8,10 @@ import {
     useSyncExternalStore,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { showProblem } from "@/components/show-problem";
 import { toast } from "@/components/ui/toast";
 import { api } from "@/lib/api-client";
+import { withIds } from "@/lib/api-path";
 import { countOf } from "@/lib/count-of";
 import { ACCOUNT_KEY } from "@/lib/query-client";
 import { putInto, reloadCollections } from "@/features/collections/mutations";
@@ -22,10 +24,29 @@ const UploadsContext = createContext<UploadQueue | null>(null);
 export function UploadsProvider({ children }: { children: React.ReactNode }) {
     const queryClient = useQueryClient();
 
-    const [queue] = useState(() =>
-        createUploadQueue({
+    const [queue] = useState(() => {
+        /** The files since the last message, for "Undo". */
+        let savedIds: string[] = [];
+
+        async function undo(fileIds: string[]) {
+            try {
+                await Promise.all(
+                    fileIds.map((fileId) =>
+                        api.delete(withIds("/files/{fileId}", { fileId })),
+                    ),
+                );
+            } catch (error) {
+                showProblem(error as Error);
+            }
+
+            void queryClient.invalidateQueries({ queryKey: FILES_KEY });
+            void reloadCollections(queryClient);
+        }
+
+        return createUploadQueue({
             send: async (file, options, collectionId) => {
                 const { id } = await api.upload("/files", file, options);
+                savedIds.push(id);
 
                 if (collectionId) {
                     await putIntoCollection(collectionId, id);
@@ -48,9 +69,13 @@ export function UploadsProvider({ children }: { children: React.ReactNode }) {
                 }
             },
 
-            onEnd: showResult,
-        }),
-    );
+            onEnd: (result) => {
+                const fileIds = savedIds;
+                savedIds = [];
+                showResult(result, () => void undo(fileIds));
+            },
+        });
+    });
 
     const isUploading = useSyncExternalStore(
         queue.subscribe,
@@ -105,10 +130,17 @@ async function putIntoCollection(collectionId: string, fileId: string) {
 }
 
 /** The user can be on another page when it ends. */
-function showResult({ saved, failed }: { saved: number; failed: number }) {
+function showResult(
+    { saved, failed }: { saved: number; failed: number },
+    onUndo: () => void,
+) {
     if (failed > 0) {
         // These pages already show which ones, and why.
-        if (/^\/(files$|collections\/)/.test(window.location.pathname)) {
+        if (
+            /^\/(files$|dashboard$|collections\/)/.test(
+                window.location.pathname,
+            )
+        ) {
             return;
         }
 
@@ -121,5 +153,9 @@ function showResult({ saved, failed }: { saved: number; failed: number }) {
         return;
     }
 
-    toast.add({ type: "success", title: `${countOf(saved, "file")} uploaded` });
+    toast.add({
+        type: "success",
+        title: `${countOf(saved, "file")} uploaded`,
+        actionProps: { children: "Undo", onClick: onUndo },
+    });
 }

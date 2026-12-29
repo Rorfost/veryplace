@@ -1,4 +1,4 @@
-import { FolderIcon } from "lucide-react";
+import { itemIcons } from "@/components/item-kinds";
 import { Spinner } from "@/components/ui/spinner";
 import type { Group } from "@/features/groups/group-kinds";
 import { SmallTags } from "@/features/groups/small-tags";
@@ -7,9 +7,12 @@ import { BookmarkActions } from "./bookmark-actions";
 import { describeBookmark } from "./describe-bookmark";
 import type { Bookmark } from "./queries";
 
+const CollectionIcon = itemIcons.collection;
+
 type BookmarkRowProps = {
     bookmark: Bookmark;
-    folder?: Group;
+    /** The collections with this bookmark. */
+    collections?: Group[];
     tags?: Group[];
     /** When the list arrived, in milliseconds. */
     now: number;
@@ -19,7 +22,7 @@ type BookmarkRowProps = {
 /** One bookmark in the list. A click on any place of the row opens the website. */
 export function BookmarkRow({
     bookmark,
-    folder,
+    collections = [],
     tags = [],
     now,
     onEdit,
@@ -61,15 +64,15 @@ export function BookmarkRow({
                         {toDayName(createdAt, now)}
                     </time>
 
-                    {folder && (
+                    {collections.length > 0 && (
                         <span className="flex min-w-0 items-center gap-1">
-                            <FolderIcon
+                            <CollectionIcon
                                 aria-hidden="true"
                                 className="size-3.5 shrink-0"
                             />
-                            <span className="sr-only">Folder:</span>
+                            <span className="sr-only">Collections:</span>
                             <span dir="auto" className="min-w-0 truncate">
-                                {folder.name}
+                                {collections.map(({ name }) => name).join(", ")}
                             </span>
                         </span>
                     )}

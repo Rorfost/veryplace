@@ -106,7 +106,7 @@ Rules:
 - Format the text: headings, lists, checklists, quotes, code and links.
 - Pin important notes to the top.
 - Delete a note, and bring it back with "Undo".
-- Group notes with folders and tags. Deleting a folder or a tag never deletes a note.
+- Group notes with collections and tags. Deleting a collection or a tag never deletes a note.
 - Find a note with the search. It looks in the title and the text, and shows the place of the found words.
 - Notes save automatically, and the user can see that they are saved.
 - Two devices never overwrite each other. The user chooses which text to keep.
@@ -122,7 +122,7 @@ Rules:
 ### 5. Bookmarks
 
 - Save a website link. The app fills in the title.
-- Group bookmarks with folders or tags.
+- Group bookmarks with collections or tags.
 
 ### 6. Trash and Restore
 
@@ -138,7 +138,7 @@ Rules:
 - See tasks that are due soon, recent notes, recent bookmarks and active short links, with the number of opens.
 - Mark a task as done.
 - It is the same for everybody. A user cannot choose the parts yet.
-- Quickly add a task, a note, a bookmark or a short link from here.
+- Paste, type or drop anything into one box, and choose the collection where it goes.
 
 ### 8. Search
 
@@ -207,7 +207,6 @@ A collection holds everything about one topic: notes, files, bookmarks, tasks, s
 - Before something becomes visible to others, the page says so.
 - Taking a thing out never deletes it, and deleting a collection never deletes its things. A deleted collection can be restored for 30 days.
 - A secret cannot be in a collection, because it opens only one time.
-- Collections take the place of the folders for notes and bookmarks. Tags stay.
 - One box takes everything: paste a website, type a text or drop a file, and VeryPlace saves it as the right kind of thing.
 - Put headings between the things, such as "Day 1". Visitors can tick off what they have done, and each one has an own progress.
 - The search and the dashboard show collections too.

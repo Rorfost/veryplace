@@ -25,7 +25,7 @@ public class BookmarkItem implements PrivateItem {
     /** With a title, so nobody opens the website. */
     @Override
     public String create(UUID ownerId) {
-        var bookmark = new NewBookmark("https://a.example/" + UUID.randomUUID(), "Trains", null, null, List.of());
+        var bookmark = new NewBookmark("https://a.example/" + UUID.randomUUID(), "Trains", null, List.of());
 
         return "/api/v1/bookmarks/"
                 + bookmarks.save(ownerId, bookmark).bookmark().getId();

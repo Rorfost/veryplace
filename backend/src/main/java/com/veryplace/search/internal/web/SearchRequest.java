@@ -23,7 +23,8 @@ record SearchRequest(
         @Schema(type = "string") SearchPosition cursor) {
 
     SearchFilter filterFor(UUID accountId) {
-        return new SearchFilter(accountId, words.isBlank() ? null : SearchWords.of(words), period == null ? null : period.start());
+        return new SearchFilter(
+                accountId, words.isBlank() ? null : SearchWords.of(words), period == null ? null : period.start());
     }
 
     /** Leaves out the words, because this could appear in the logs. */

@@ -1,18 +1,25 @@
 package com.veryplace.bookmarks.internal.web;
 
+import com.veryplace.bookmarks.internal.persistence.BookmarkEntity;
 import com.veryplace.bookmarks.internal.persistence.BookmarkFilter;
 import com.veryplace.bookmarks.internal.service.BookmarkAddressTooLongException;
 import com.veryplace.bookmarks.internal.service.BookmarkExistsException;
-import com.veryplace.bookmarks.internal.service.BookmarkFolderNotFoundException;
 import com.veryplace.bookmarks.internal.service.BookmarkLimits;
 import com.veryplace.bookmarks.internal.service.BookmarkNotFoundException;
+import com.veryplace.bookmarks.internal.service.BookmarkPage;
 import com.veryplace.bookmarks.internal.service.BookmarkService;
 import com.veryplace.bookmarks.internal.service.InvalidBookmarkAddressException;
+import com.veryplace.bookmarks.internal.service.SavedBookmark;
+import com.veryplace.collections.CollectionName;
+import com.veryplace.collections.ThingKind;
+import com.veryplace.collections.ThingsInCollections;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.TooManyRequestsException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -35,6 +42,7 @@ class BookmarkController {
 
     private final BookmarkService bookmarks;
     private final BookmarkLimits limits;
+    private final ThingsInCollections collections;
 
     @Operation(
             summary = "Save a website as a bookmark",
@@ -52,7 +60,9 @@ class BookmarkController {
             @AuthenticationPrincipal UUID accountId, @Valid @RequestBody SaveBookmarkRequest request) {
         limits.checkNew(accountId);
 
-        return SavedBookmarkResponse.from(bookmarks.save(accountId, request.toNewBookmark()));
+        SavedBookmark saved = bookmarks.save(accountId, request.toNewBookmark());
+
+        return new SavedBookmarkResponse(describe(saved.bookmark()), saved.isNew());
     }
 
     @Operation(
@@ -61,20 +71,22 @@ class BookmarkController {
     @GetMapping
     BookmarksResponse showMyBookmarks(
             @AuthenticationPrincipal UUID accountId,
-            @Parameter(description = "Only the bookmarks in this folder.") @RequestParam(required = false)
-                    UUID folderId,
+            @Parameter(description = "Only the bookmarks in this collection.") @RequestParam(required = false)
+                    UUID collectionId,
             @Parameter(description = "Only the bookmarks with this tag.") @RequestParam(required = false) UUID tagId,
             @Parameter(description = "The \"nextCursor\" of the page before. Leave it out for the first page.")
                     @RequestParam(required = false)
                     UUID cursor) {
-        return BookmarksResponse.from(bookmarks.findPage(accountId, new BookmarkFilter(folderId, tagId), cursor));
+        BookmarkPage page = bookmarks.findPage(accountId, new BookmarkFilter(collectionId, tagId), cursor);
+
+        return BookmarksResponse.from(page, findCollections(accountId, page.bookmarks()));
     }
 
     @Operation(summary = "Show one of my bookmarks")
     @ApiErrors(BookmarkNotFoundException.class)
     @GetMapping("/{bookmarkId}")
     BookmarkResponse showBookmark(@AuthenticationPrincipal UUID accountId, @PathVariable UUID bookmarkId) {
-        return BookmarkResponse.from(bookmarks.find(accountId, bookmarkId));
+        return describe(bookmarks.find(accountId, bookmarkId));
     }
 
     @Operation(
@@ -84,7 +96,6 @@ class BookmarkController {
                             + " address or the title, we ask the website for it.")
     @ApiErrors({
         BookmarkNotFoundException.class,
-        BookmarkFolderNotFoundException.class,
         InvalidBookmarkAddressException.class,
         BookmarkAddressTooLongException.class,
         BookmarkExistsException.class,
@@ -97,7 +108,7 @@ class BookmarkController {
             @Valid @RequestBody UpdateBookmarkRequest request) {
         limits.checkChange(accountId);
 
-        return BookmarkResponse.from(bookmarks.update(accountId, bookmarkId, request.toChanges()));
+        return describe(bookmarks.update(accountId, bookmarkId, request.toChanges()));
     }
 
     @Operation(
@@ -120,6 +131,17 @@ class BookmarkController {
     BookmarkResponse restoreBookmark(@AuthenticationPrincipal UUID accountId, @PathVariable UUID bookmarkId) {
         limits.checkChange(accountId);
 
-        return BookmarkResponse.from(bookmarks.restore(accountId, bookmarkId));
+        return describe(bookmarks.restore(accountId, bookmarkId));
+    }
+
+    private BookmarkResponse describe(BookmarkEntity bookmark) {
+        return BookmarkResponse.from(bookmark, findCollections(bookmark.getAccountId(), List.of(bookmark)));
+    }
+
+    private Map<UUID, List<CollectionName>> findCollections(UUID accountId, List<BookmarkEntity> page) {
+        return collections.findCollections(
+                accountId,
+                ThingKind.BOOKMARK,
+                page.stream().map(BookmarkEntity::getId).toList());
     }
 }

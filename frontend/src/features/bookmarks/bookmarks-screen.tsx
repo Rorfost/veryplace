@@ -9,7 +9,7 @@ import { useEditBookmark } from "./use-edit-bookmark";
 
 /** All bookmarks of the user. A click opens the website, and everything else is in a menu. */
 export function BookmarksScreen() {
-    const filter = useGroupFilter("bookmarkFolder");
+    const filter = useGroupFilter();
     const { edit, dialog } = useEditBookmark();
 
     return (
@@ -17,11 +17,7 @@ export function BookmarksScreen() {
             <PageHeading>Bookmarks</PageHeading>
 
             <SaveBookmark filter={filter} onEdit={edit} />
-            <GroupFilters
-                folders="bookmarkFolder"
-                filter={filter}
-                className="mt-6 mb-4 @lg:flex"
-            />
+            <GroupFilters filter={filter} className="mt-6 mb-4 @lg:flex" />
             <BookmarkList filter={filter} onEdit={edit} />
 
             {dialog}

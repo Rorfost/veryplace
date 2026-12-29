@@ -320,27 +320,20 @@ class TrashTests {
     // Restore
 
     @Test
-    void anItemGoesBackToItsFolderWithItsTags() throws Exception {
-        String folder = create("/api/v1/bookmark-folders", "{\"name\": \"Trips\"}");
+    void anItemGoesBackToItsCollectionWithItsTags() throws Exception {
+        String collection = create("/api/v1/collections", "{\"name\": \"Trips\"}");
         String tag = create("/api/v1/tags", "{\"name\": \"goa\"}");
-        String id = createBookmark("\"folderId\": \"%s\", \"tagIds\": [\"%s\"]".formatted(folder, tag));
+        String id = createBookmark("\"tagIds\": [\"%s\"]".formatted(tag));
+        mvc.perform(post("/api/v1/collections/{collectionId}/things", collection)
+                        .with(asha)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"things\": [{\"kind\": \"BOOKMARK\", \"id\": \"%s\"}]}".formatted(id)))
+                .andExpect(status().isNoContent());
         deleteNormally(TrashKind.BOOKMARK, id);
 
         restore(TrashKind.BOOKMARK, id)
-                .andExpect(jsonPath("$.folderId").value(folder))
+                .andExpect(jsonPath("$.collectionIds[0]").value(collection))
                 .andExpect(jsonPath("$.tagIds[0]").value(tag));
-    }
-
-    @Test
-    void anItemWithoutItsFolderComesBackToo() throws Exception {
-        String folder = create("/api/v1/bookmark-folders", "{\"name\": \"Trips\"}");
-        String id = createBookmark("\"folderId\": \"%s\"".formatted(folder));
-        deleteNormally(TrashKind.BOOKMARK, id);
-        mvc.perform(delete("/api/v1/bookmark-folders/" + folder).with(asha)).andExpect(status().isNoContent());
-
-        restore(TrashKind.BOOKMARK, id)
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.folderId").isEmpty());
     }
 
     // Requests

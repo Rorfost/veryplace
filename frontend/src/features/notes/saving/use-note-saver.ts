@@ -11,7 +11,6 @@ import { api } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
 import { saveBeforeLogout } from "@/lib/private-storage";
 import { FORGET_AT_ONCE } from "@/lib/query-client";
-import { reloadFolders } from "@/features/groups/group-queries";
 import { showNote } from "../note-cache";
 import { loadNote, type Note, type NoteGroups, noteKey } from "../queries";
 import { deleteDraft, saveDraft } from "./drafts";
@@ -106,7 +105,6 @@ function toHelpers(
                         id: noteId,
                         title: toSavedTitle(title) ?? undefined,
                         content,
-                        folderId: groups?.folderId ?? undefined,
                         tagIds: groups?.tagIds,
                     },
                     { keepalive: isLeaving && isSmall(content) },
@@ -155,11 +153,9 @@ function showSaved(
     showNote(queryClient, {
         // For a new note.
         pinned: false,
-        folderId: null,
-        tagIds: [],
+        tagIds: groups?.tagIds ?? [],
         share: null,
         createdAt: changedAt,
-        ...groups,
         ...old,
         id: noteId,
         title: toSavedTitle(title),
@@ -168,13 +164,9 @@ function showSaved(
         changedAt,
     });
 
-    if (!old) {
-        void reloadFolders(queryClient, "noteFolder");
-
-        if (groups?.collectionId) {
-            putInto(groups.collectionId, [{ kind: "NOTE", id: noteId }])
-                .then(() => reloadCollections(queryClient))
-                .catch(showProblem);
-        }
+    if (!old && groups?.collectionId) {
+        putInto(groups.collectionId, [{ kind: "NOTE", id: noteId }])
+            .then(() => reloadCollections(queryClient))
+            .catch(showProblem);
     }
 }

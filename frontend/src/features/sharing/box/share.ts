@@ -27,7 +27,7 @@ const uses: Record<BoxKind, { can: string; alone: string; more?: string }> = {
     note: {
         can: "read the note",
         alone: "Nobody else can read this note.",
-        more: "They always see your latest text, but never its folder or tags.",
+        more: "They always see your latest text, but never its collections or tags.",
     },
     text: { can: "read the text", alone: "Nobody else can read this text." },
     file: {

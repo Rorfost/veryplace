@@ -12,13 +12,11 @@ import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.account.internal.photo.PhotoItem;
 import com.veryplace.account.internal.sessions.SessionItem;
-import com.veryplace.bookmarks.internal.web.BookmarkFolderItem;
 import com.veryplace.bookmarks.internal.web.BookmarkItem;
 import com.veryplace.collections.internal.web.CollectionItem;
 import com.veryplace.collections.internal.web.PlaceItem;
 import com.veryplace.feedback.internal.messages.FeedbackItem;
 import com.veryplace.files.internal.web.FileItem;
-import com.veryplace.notes.internal.web.NoteFolderItem;
 import com.veryplace.notes.internal.web.NoteItem;
 import com.veryplace.sharing.internal.links.LinkItem;
 import com.veryplace.sharing.internal.secrets.SecretItem;
@@ -58,12 +56,10 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     FileItem.class,
     CollectionItem.class,
     PlaceItem.class,
-    NoteFolderItem.class,
     NoteItem.class,
     PhotoItem.class,
     TagItem.class,
     TaskItem.class,
-    BookmarkFolderItem.class,
     BookmarkItem.class,
     TrashedNoteItem.class,
     FeedbackItem.class,

@@ -42,10 +42,13 @@ public class CollectionService {
                 .toList();
     }
 
+    /** @param collectionId also the ID of an old folder that became a collection, because people saved such addresses */
     @Transactional(readOnly = true)
     public CollectionDetails find(UUID accountId, UUID collectionId) {
-        CollectionEntity collection =
-                collections.findByIdAndAccountId(collectionId, accountId).orElseThrow(CollectionNotFoundException::new);
+        CollectionEntity collection = collections
+                .findByIdAndAccountId(collectionId, accountId)
+                .or(() -> collections.findByOldFolder(collectionId, accountId))
+                .orElseThrow(CollectionNotFoundException::new);
 
         return describe(collection);
     }

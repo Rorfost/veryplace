@@ -2,7 +2,6 @@ import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 import { plainTextOf } from "./editor/note-content";
 import {
     type Note,
-    type NoteFilter,
     type NoteListFilter,
     NOTE_LISTS_KEY,
     type NotePreview,
@@ -18,12 +17,17 @@ export function showNote(queryClient: QueryClient, note: Note) {
     queryClient.setQueryData(noteKey(note.id), note);
 
     changeLists(queryClient, (list, filter) => {
-        if (!isIn(note, filter)) {
+        if (filter.tagId && !note.tagIds.includes(filter.tagId)) {
             return takeOutOfList(list, note.id);
         }
 
-        return filter.search
-            ? changeInList(list, toPreview(note))
+        if (filter.search) {
+            return changeInList(list, toPreview(note));
+        }
+
+        // Only the backend knows if another note is in this collection too.
+        return filter.collectionId && !hasNote(list, note.id)
+            ? list
             : putIntoList(list, toPreview(note));
     });
 }
@@ -48,13 +52,8 @@ function toPreview({ content, share, ...note }: Note): NotePreview {
     };
 }
 
-/** The same rules as in the backend. */
-function isIn({ folderId, tagIds }: Note, filter: NoteFilter) {
-    return (
-        (!filter.folderId || filter.folderId === folderId) &&
-        (!filter.tagId || tagIds.includes(filter.tagId))
-    );
-}
+const hasNote = ({ pages }: InfiniteData<Notes>, noteId: string) =>
+    pages.some(({ items }) => items.some(({ id }) => id === noteId));
 
 function changeLists(
     queryClient: QueryClient,

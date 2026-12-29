@@ -1,5 +1,8 @@
 package com.veryplace.notes.internal.service;
 
+import com.veryplace.collections.CollectionName;
+import com.veryplace.collections.ThingKind;
+import com.veryplace.collections.ThingsInCollections;
 import com.veryplace.common.UserInput;
 import com.veryplace.export.ExportFiles;
 import com.veryplace.export.ExportName;
@@ -7,8 +10,6 @@ import com.veryplace.export.ExportPages;
 import com.veryplace.export.ExportPart;
 import com.veryplace.notes.internal.format.NoteMarkdown;
 import com.veryplace.notes.internal.persistence.NoteEntity;
-import com.veryplace.notes.internal.persistence.NoteFolderEntity;
-import com.veryplace.notes.internal.persistence.NoteFolderRepository;
 import com.veryplace.notes.internal.persistence.NoteRepository;
 import com.veryplace.sharing.ShareLink;
 import com.veryplace.tags.TagNames;
@@ -17,7 +18,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Component;
@@ -32,48 +32,49 @@ class NoteExport implements ExportPart {
     private static final Limit AT_ONCE = Limit.of(50);
 
     private final NoteRepository notes;
-    private final NoteFolderRepository folders;
+    private final ThingsInCollections collections;
     private final UserTags tags;
     private final NoteShareService shares;
 
     @Override
     public void write(UUID accountId, ExportFiles files) {
         TagNames tagNames = tags.findNames(accountId);
-        Map<UUID, String> folderNames = folders.findAllOf(accountId).stream()
-                .collect(Collectors.toMap(NoteFolderEntity::getId, NoteFolderEntity::getName));
+        Map<UUID, List<CollectionName>> inCollections = collections.findCollections(accountId, ThingKind.NOTE);
 
         ExportPages.read(after -> notes.findAfter(accountId, after, AT_ONCE), NoteEntity::getId)
                 .forEach(note -> write(
                         note,
-                        note.getFolderId() == null ? null : folderNames.get(note.getFolderId()),
+                        inCollections.getOrDefault(note.getId(), List.of()).stream()
+                                .map(CollectionName::name)
+                                .toList(),
                         tagNames.of(note.getTagIds()),
                         shares.findLink(accountId, note.getId()).orElse(null),
                         files));
     }
 
-    private static void write(NoteEntity note, String folder, List<String> tags, ShareLink link, ExportFiles files) {
-        List<String> path = folder == null ? List.of("notes") : List.of("notes", folder);
+    private static void write(
+            NoteEntity note, List<String> collections, List<String> tags, ShareLink link, ExportFiles files) {
         String name = note.getTitle() == null ? firstLineOf(note.getText()) : note.getTitle();
 
-        files.addText(new ExportName(path, name, ".md"), """
+        files.addText(ExportName.in("notes", name, ".md"), """
                 ---
                 %s
                 ---
 
                 %s
                 """.formatted(
-                        String.join("\n", describe(note, folder, tags, link)), NoteMarkdown.from(note.getContent())));
+                String.join("\n", describe(note, collections, tags, link)), NoteMarkdown.from(note.getContent())));
     }
 
-    private static List<String> describe(NoteEntity note, String folder, List<String> tags, ShareLink link) {
+    private static List<String> describe(NoteEntity note, List<String> collections, List<String> tags, ShareLink link) {
         List<String> lines = new ArrayList<>();
 
         if (note.getTitle() != null) {
             lines.add("title: " + quoted(note.getTitle()));
         }
 
-        if (folder != null) {
-            lines.add("folder: " + quoted(folder));
+        if (!collections.isEmpty()) {
+            lines.add("collections: " + quoted(collections));
         }
 
         if (!tags.isEmpty()) {

@@ -23,6 +23,7 @@ type Request = {
         things?: ThingReference[];
         afterPlaceId?: string | null;
         words?: string;
+        url?: string;
         title?: string;
         done?: boolean;
     };
@@ -66,6 +67,8 @@ export const backend = {
     requests: [] as Request[],
     /** Every change fails, such as during a problem on our side. */
     isBroken: false,
+    /** Every website is a bookmark already. */
+    hasAllBookmarks: false,
 };
 
 /** "Goa" has a note, a file and a website, and "Home" is empty. Call it at the top of a test file. */
@@ -94,6 +97,7 @@ export function installCollectionsApp() {
             things: [note, file, website, task],
             requests: [],
             isBroken: false,
+            hasAllBookmarks: false,
         });
         document.cookie = "XSRF-TOKEN=token; path=/";
 
@@ -151,6 +155,17 @@ function answer(request: Request) {
         backend.things.push(task);
 
         return Response.json({ id: task.id, title: task.name });
+    }
+
+    if (path === "/bookmarks" && method === "POST") {
+        return Response.json({
+            bookmark: { id: body!.url },
+            isNew: !backend.hasAllBookmarks,
+        });
+    }
+
+    if (method === "DELETE" && !path.startsWith("/collections")) {
+        return noContent();
     }
 
     if (path.startsWith("/collections")) {

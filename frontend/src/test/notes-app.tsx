@@ -8,6 +8,11 @@ import type { Group } from "@/features/groups/group-kinds";
 import { NotesScreen } from "@/features/notes/notes-screen";
 import type { Note } from "@/features/notes/queries";
 import { asha } from "./asha";
+import {
+    answerCollections,
+    collections,
+    isInCollection,
+} from "./some-collections";
 import { someShare } from "./some-file";
 import { installTextLayout } from "./text-layout";
 
@@ -18,11 +23,10 @@ type Request = {
     body?: Partial<Note> & { name?: string | null; turnedOff?: boolean };
 };
 
-/** A small backend for notes, folders and tags, with the same rules for the version. */
+/** A small backend for notes and tags, with the same rules for the version. */
 export const backend = {
     notes: new Map<string, Note>(),
     trash: new Map<string, Note>(),
-    folders: [] as (Group & { notes?: number })[],
     tags: [] as Group[],
     requests: [] as Request[],
     isOffline: false,
@@ -41,7 +45,6 @@ export const noteOf = (
     id,
     title,
     content: words(text),
-    folderId: null,
     tagIds: [],
     pinned: false,
     share: null,
@@ -50,7 +53,7 @@ export const noteOf = (
     changedAt: "2027-01-01T10:00:00Z",
 });
 
-/** Two notes are there, and no folder and no tag. Call it at the top of a test file. */
+/** Two notes are there, and no collection and no tag. Call it at the top of a test file. */
 export function installNotesApp() {
     installTextLayout();
 
@@ -63,7 +66,7 @@ export function installNotesApp() {
             ["n2", noteOf("n2", null, "Call the electrician")],
         ]);
         backend.trash = new Map();
-        backend.folders = [];
+        collections.items = [];
         backend.tags = [];
         backend.requests = [];
         backend.isOffline = false;
@@ -95,47 +98,36 @@ export function installNotesApp() {
 }
 
 function answer(request: Request) {
-    switch (request.path.split("/")[1]) {
-        case "note-folders":
-            return answerGroups("folders", request);
-        case "tags":
-            return answerGroups("tags", request);
-        default:
-            return answerNotes(request);
-    }
+    return (
+        answerCollections(request) ??
+        (request.path.startsWith("/tags")
+            ? answerTags(request)
+            : answerNotes(request))
+    );
 }
 
-function answerGroups(
-    kind: "folders" | "tags",
-    { method, path, body }: Request,
-) {
+function answerTags({ method, path, body }: Request) {
     const id = path.split("/")[2];
     const name = body?.name ?? "";
 
     if (method === "GET") {
-        return Response.json({ items: backend[kind] });
+        return Response.json({ items: backend.tags });
     }
 
     if (method === "DELETE") {
-        backend[kind] = backend[kind].filter((group) => group.id !== id);
+        backend.tags = backend.tags.filter((tag) => tag.id !== id);
 
         return new Response(null, { status: 204 });
     }
 
-    if (backend[kind].some((group) => group.name === name)) {
-        return problem(
-            409,
-            kind === "folders" ? "NOTE_FOLDER_NAME_TAKEN" : "TAG_NAME_TAKEN",
-        );
+    if (backend.tags.some((tag) => tag.name === name)) {
+        return problem(409, "TAG_NAME_TAKEN");
     }
 
-    const group = { id: id ?? `${kind}-${name}`, name };
-    backend[kind] = [
-        ...backend[kind].filter((group) => group.id !== id),
-        group,
-    ];
+    const tag = { id: id ?? `tag-${name}`, name };
+    backend.tags = [...backend.tags.filter((tag) => tag.id !== id), tag];
 
-    return Response.json(group);
+    return Response.json(tag);
 }
 
 function answerNotes({ method, path, query, body }: Request) {
@@ -144,17 +136,16 @@ function answerNotes({ method, path, query, body }: Request) {
     const note = notes.get(id);
 
     if (path === "/notes" && method === "GET") {
-        const folder = query.get("folderId");
         const tag = query.get("tagId");
         const search = query.get("search")?.toLowerCase() ?? "";
 
         const items = [...notes.values()]
-            .filter(({ folderId }) => !folder || folder === folderId)
+            .filter(({ id }) => isInCollection(id, query))
             .filter(({ tagIds }) => !tag || tagIds.includes(tag))
             .map(({ content, share, ...note }) => ({
                 ...note,
                 isShared: share?.status === "ACTIVE",
-                preview: content.content![0].content![0].text!,
+                preview: content.content?.[0].content?.[0].text ?? "",
                 found: null,
             }))
             .filter(({ title, preview }) =>

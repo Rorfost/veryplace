@@ -4,11 +4,11 @@ import { BackLink } from "@/components/back-link";
 import { MainHeading } from "@/components/main-heading";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { ItemProblem } from "@/features/sharing/owner/item-problem";
+import { OneBox } from "@/features/one-box/one-box";
 import { countOf } from "@/lib/count-of";
 import { type Collection, useCollection } from "../queries";
 import { AddMenu } from "./add-menu";
 import { CollectionActions } from "./collection-actions";
-import { CollectionUploads } from "./collection-uploads";
 import { ThingList } from "./thing-list";
 
 /** One collection, with everything in it. */
@@ -59,18 +59,18 @@ function OpenCollection({ collection }: { collection: Collection }) {
                 </p>
             )}
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
-                <AddMenu collection={collection} />
+            <div className="mt-6">
+                <OneBox collectionId={id}>
+                    <AddMenu collection={collection} />
+                </OneBox>
+            </div>
+
+            <div className="mt-6">
                 {things.length > 0 && (
-                    <p className="text-muted-foreground tabular-nums">
+                    <p className="mb-2 text-muted-foreground tabular-nums">
                         {countOf(things.length, "thing")}
                     </p>
                 )}
-            </div>
-
-            <CollectionUploads collectionId={id} />
-
-            <div className="mt-6">
                 <ThingList collection={collection} />
             </div>
         </>

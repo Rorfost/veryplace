@@ -1,14 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
-import { reloadFolders } from "@/features/groups/group-queries";
+import { reloadCollections } from "@/features/collections/mutations";
 import { forgetNote, showNote } from "./note-cache";
 import { type Note, noteKey } from "./queries";
 import { showProblem } from "@/components/show-problem";
 
-type NoteChange = Partial<Pick<Note, "pinned" | "folderId" | "tagIds">>;
+type NoteChange = Partial<Pick<Note, "pinned" | "tagIds">>;
 
-/** Changes where a note is, and not its text. The user sees the change at once. */
+/** Changes how the user finds a note, and not its text. The user sees the change at once. */
 export function useChangeNote(noteId: string) {
     const queryClient = useQueryClient();
 
@@ -37,11 +37,6 @@ export function useChangeNote(noteId: string) {
             show(before);
             showProblem(error);
         },
-        onSettled: (_answer, _error, { folderId }) => {
-            if (folderId !== undefined) {
-                void reloadFolders(queryClient, "noteFolder");
-            }
-        },
     });
 }
 
@@ -53,7 +48,7 @@ export function useDeleteNote(noteId: string) {
         mutationFn: () => api.delete(withIds("/notes/{noteId}", { noteId })),
         onSuccess: () => {
             forgetNote(queryClient, noteId);
-            void reloadFolders(queryClient, "noteFolder");
+            void reloadCollections(queryClient);
         },
     });
 }
@@ -68,7 +63,7 @@ export function useRestoreNote(noteId: string) {
             ) as Promise<Note>,
         onSuccess: (note) => {
             showNote(queryClient, note);
-            void reloadFolders(queryClient, "noteFolder");
+            void reloadCollections(queryClient);
         },
     });
 }

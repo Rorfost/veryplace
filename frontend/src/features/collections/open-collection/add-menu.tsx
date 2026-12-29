@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { PlusIcon, SearchIcon } from "lucide-react";
 import { FreshVisit } from "@/components/fresh-visit";
 import { itemIcons } from "@/components/item-kinds";
@@ -21,8 +21,7 @@ import {
 import { useAccount } from "@/features/account/session/login-watcher";
 import { SaveBookmark } from "@/features/bookmarks/save-bookmark";
 import { useEditBookmark } from "@/features/bookmarks/use-edit-bookmark";
-import { findProblem } from "@/features/files/upload/check-file";
-import { useUploads } from "@/features/files/upload/uploads-provider";
+import { quietButton } from "@/features/groups/tag-picker";
 import { NewLink } from "@/features/sharing/links/new-link";
 import { NewTask } from "@/features/tasks/list/new-task";
 import { ExistingThingsDialog } from "../existing-things-dialog";
@@ -44,15 +43,12 @@ const TaskIcon = itemIcons.task;
 const BookmarkIcon = itemIcons.bookmark;
 const LinkIcon = itemIcons.link;
 const TextIcon = itemIcons.text;
-const FileIcon = itemIcons.file;
 
-/** Makes something new in a collection, or puts something into it that is already there. */
+/** For everything that needs more than the box: a form, the editor, or something that is already there. */
 export function AddMenu({ collection }: { collection: Collection }) {
     const [form, setForm] = useState<Form>();
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [isChoosing, setIsChoosing] = useState(false);
-    const fileInput = useRef<HTMLInputElement>(null);
-    const { queue } = useUploads();
     const add = useAddThings();
 
     function open(form: Form) {
@@ -67,24 +63,13 @@ export function AddMenu({ collection }: { collection: Collection }) {
         );
     }
 
-    function addFiles({ target }: React.ChangeEvent<HTMLInputElement>) {
-        queue.add(
-            [...(target.files ?? [])].map((file) => ({
-                file,
-                problem: findProblem(file),
-            })),
-            collection.id,
-        );
-
-        // Otherwise the browser says nothing when the user chooses the same file again.
-        target.value = "";
-    }
-
     return (
         <>
             <Menu>
-                <MenuTrigger render={<Button />}>
-                    <PlusIcon aria-hidden="true" />
+                <MenuTrigger
+                    render={<Button variant="ghost" className={quietButton} />}
+                >
+                    <PlusIcon aria-hidden="true" className="size-4" />
                     Add
                 </MenuTrigger>
 
@@ -95,10 +80,6 @@ export function AddMenu({ collection }: { collection: Collection }) {
                         <NoteIcon aria-hidden="true" />
                         New note
                     </MenuLinkItem>
-                    <MenuItem onClick={() => fileInput.current?.click()}>
-                        <FileIcon aria-hidden="true" />
-                        Files from this device
-                    </MenuItem>
                     <MenuItem onClick={() => open("bookmark")}>
                         <BookmarkIcon aria-hidden="true" />
                         New bookmark
@@ -126,15 +107,6 @@ export function AddMenu({ collection }: { collection: Collection }) {
                     </MenuItem>
                 </MenuContent>
             </Menu>
-
-            <input
-                ref={fileInput}
-                type="file"
-                multiple
-                hidden
-                aria-label="Files for this collection"
-                onChange={addFiles}
-            />
 
             <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
                 <DialogContent className="max-w-lg">

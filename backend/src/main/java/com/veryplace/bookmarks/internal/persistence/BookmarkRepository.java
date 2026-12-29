@@ -2,6 +2,7 @@ package com.veryplace.bookmarks.internal.persistence;
 
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -26,11 +27,11 @@ public interface BookmarkRepository extends JpaRepository<BookmarkEntity, UUID> 
      */
     @Modifying
     @NativeQuery("""
-            INSERT INTO bookmarks (account_id, url, title, description, folder_id)
-            VALUES (:accountId, :url, CAST(:title AS TEXT), CAST(:description AS TEXT), CAST(:folderId AS UUID))
+            INSERT INTO bookmarks (account_id, url, title, description)
+            VALUES (:accountId, :url, CAST(:title AS TEXT), CAST(:description AS TEXT))
             ON CONFLICT (account_id, url) WHERE deleted_at IS NULL DO NOTHING
             """)
-    int insert(UUID accountId, String url, String title, String description, UUID folderId);
+    int insert(UUID accountId, String url, String title, String description);
 
     Optional<BookmarkEntity> findByAccountIdAndUrl(UUID accountId, String url);
 
@@ -67,15 +68,9 @@ public interface BookmarkRepository extends JpaRepository<BookmarkEntity, UUID> 
     @NativeQuery("SELECT id FROM bookmarks WHERE deleted_at < :deletedBefore ORDER BY deleted_at LIMIT :max")
     List<UUID> findOldInTheTrash(Instant deletedBefore, int max);
 
-    /**
-     * For the export. In the order of the IDs, so an item that changes meanwhile never comes two times.
-     *
-     * @param folderId {@code null} for the bookmarks without a folder
-     */
-    @Query("""
-            SELECT b FROM BookmarkEntity b
-            WHERE b.accountId = :accountId AND b.folderId IS NOT DISTINCT FROM :folderId AND b.id > :after
-            ORDER BY b.id
-            """)
-    List<BookmarkEntity> findInFolderAfter(UUID accountId, UUID folderId, UUID after, Limit limit);
+    /** For the export. In the order of the IDs, so an item that changes meanwhile never comes two times. */
+    @Query("SELECT b FROM BookmarkEntity b WHERE b.accountId = :accountId AND b.id > :after ORDER BY b.id")
+    List<BookmarkEntity> findAfter(UUID accountId, UUID after, Limit limit);
+
+    List<BookmarkEntity> findByAccountIdAndIdInOrderById(UUID accountId, Collection<UUID> ids);
 }

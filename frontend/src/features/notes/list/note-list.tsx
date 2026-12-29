@@ -51,7 +51,7 @@ export function NoteList({
         );
     }
 
-    const isFiltered = Boolean(filter.folderId || filter.tagId);
+    const isFiltered = Boolean(filter.collectionId || filter.tagId);
 
     if (items.length === 0 && search) {
         return (

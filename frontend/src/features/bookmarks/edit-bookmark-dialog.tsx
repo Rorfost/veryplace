@@ -17,7 +17,6 @@ import {
 import { Form, FormError } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FolderPicker } from "@/features/groups/folder-picker";
 import { TagPicker } from "@/features/groups/tag-picker";
 import { showServerError } from "@/lib/form-errors";
 import { useChangeBookmark } from "./mutations";
@@ -123,17 +122,6 @@ function EditForm({ bookmark, onClose }: EditFormProps) {
             </Field>
 
             <div className="-mt-1 -ml-2.5 flex flex-col items-start">
-                <Controller
-                    control={form.control}
-                    name="folderId"
-                    render={({ field }) => (
-                        <FolderPicker
-                            kind="bookmarkFolder"
-                            folderId={field.value}
-                            onChoose={field.onChange}
-                        />
-                    )}
-                />
                 <Controller
                     control={form.control}
                     name="tagIds"

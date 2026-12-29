@@ -1,5 +1,7 @@
 package com.veryplace.bookmarks.internal.persistence;
 
+import com.veryplace.collections.ThingKind;
+import com.veryplace.collections.ThingsInCollections;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.UUID;
@@ -14,6 +16,7 @@ public class BookmarkList {
     public static final int PAGE_SIZE = 50;
 
     private final EntityManager entities;
+    private final ThingsInCollections collections;
 
     /**
      * The newest ones first.
@@ -25,7 +28,7 @@ public class BookmarkList {
         String sql = """
                 SELECT * FROM bookmarks
                 WHERE account_id = :accountId AND deleted_at IS NULL
-                    AND (CAST(:folderId AS UUID) IS NULL OR folder_id = :folderId)
+                    AND (CAST(:onlyIds AS UUID[]) IS NULL OR id = ANY(CAST(:onlyIds AS UUID[])))
                     AND (CAST(:tagId AS UUID) IS NULL OR EXISTS (
                         SELECT 1 FROM bookmark_tags WHERE bookmark_id = bookmarks.id AND tag_id = :tagId))
                     AND (CAST(:cursor AS UUID) IS NULL OR (created_at, id) < (
@@ -36,10 +39,19 @@ public class BookmarkList {
 
         return entities.createNativeQuery(sql, BookmarkEntity.class)
                 .setParameter("accountId", accountId)
-                .setParameter("folderId", filter.folderId())
+                .setParameter("onlyIds", idsIn(accountId, filter.collectionId()))
                 .setParameter("tagId", filter.tagId())
                 .setParameter("cursor", cursor)
                 .setParameter("max", max)
                 .getResultList();
+    }
+
+    /** @return {@code null} when the collection does not matter */
+    private UUID[] idsIn(UUID accountId, UUID collectionId) {
+        return collectionId == null
+                ? null
+                : collections
+                        .findThings(accountId, collectionId, ThingKind.BOOKMARK)
+                        .toArray(UUID[]::new);
     }
 }

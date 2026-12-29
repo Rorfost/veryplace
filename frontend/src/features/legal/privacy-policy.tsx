@@ -97,7 +97,7 @@ function What() {
                 </li>
                 <li>
                     <strong>What you put in:</strong> notes, tasks, bookmarks,
-                    files, links, texts, tags and folders.
+                    files, links, texts, tags and collections.
                 </li>
                 <li>
                     <strong>The security of your account:</strong> logins and

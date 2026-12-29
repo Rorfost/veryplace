@@ -45,7 +45,7 @@ public class NoteItem implements PrivateItem {
 
     private UUID write(UUID ownerId) {
         UUID noteId = UUID.randomUUID();
-        notes.create(ownerId, new NewNote(noteId, null, List.of(), "Trip", NoteContent.EMPTY));
+        notes.create(ownerId, new NewNote(noteId, List.of(), "Trip", NoteContent.EMPTY));
 
         return noteId;
     }

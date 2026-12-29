@@ -23,7 +23,7 @@ export function ThingList({ collection }: { collection: Collection }) {
 
     if (things.length === 0) {
         return (
-            <NoItemsYet text="Nothing is in this collection yet. Drop files here, or choose “Add” for notes, websites, tasks and everything that you already have." />
+            <NoItemsYet text="Nothing is in this collection yet. Paste a website, write a note or drop files in the box above. “Add” also has everything that you already have." />
         );
     }
 

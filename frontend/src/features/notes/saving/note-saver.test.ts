@@ -21,7 +21,6 @@ const words = (text: string): NoteText => ({
 const noteOf = (text: NoteText, version: number): Note => ({
     ...text,
     id: "note-1",
-    folderId: null,
     tagIds: [],
     pinned: false,
     share: null,

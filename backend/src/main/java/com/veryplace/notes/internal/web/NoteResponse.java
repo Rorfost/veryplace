@@ -13,7 +13,6 @@ import java.util.UUID;
  * A note of the user who is logged in.
  *
  * @param title empty when the note has no title
- * @param folderId empty when the note is in no folder
  * @param version send it back with a new text. So a text from another device is never lost
  * @param changedAt the last new title or text
  * @param share the link to the note. Empty when the note is private
@@ -29,7 +28,6 @@ record NoteResponse(
                 description = NoteRules.CONTENT)
         String content,
 
-        @Schema(nullable = true) UUID folderId,
         List<UUID> tagIds,
         boolean pinned,
         int version,
@@ -43,7 +41,6 @@ record NoteResponse(
                 note.getId(),
                 note.getTitle(),
                 note.getContent(),
-                note.getFolderId(),
                 List.copyOf(note.getTagIds()),
                 note.isPinned(),
                 note.getVersion(),

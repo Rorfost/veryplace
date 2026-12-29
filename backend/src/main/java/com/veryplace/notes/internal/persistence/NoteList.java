@@ -1,5 +1,7 @@
 package com.veryplace.notes.internal.persistence;
 
+import com.veryplace.collections.ThingKind;
+import com.veryplace.collections.ThingsInCollections;
 import com.veryplace.search.FoundText;
 import com.veryplace.search.SearchWords;
 import java.sql.ResultSet;
@@ -8,6 +10,7 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.support.SqlArrayValue;
 import org.springframework.stereotype.Repository;
 
 /** The notes of one user in a list. The database sends only a part of each text, because 20 long ones are slow. */
@@ -19,18 +22,19 @@ public class NoteList {
 
     /** What both lists need from a note, and which notes they show. */
     private static final String COLUMNS = """
-            id, title, left(text, :previewLength) AS preview, folder_id, pinned, created_at, changed_at,
+            id, title, left(text, :previewLength) AS preview, pinned, created_at, changed_at,
             ARRAY(SELECT tag_id FROM note_tags WHERE note_id = notes.id) AS tag_ids
             """;
 
     private static final String IS_WANTED = """
             account_id = :accountId AND deleted_at IS NULL
-            AND (CAST(:folderId AS UUID) IS NULL OR folder_id = :folderId)
+            AND (CAST(:onlyIds AS UUID[]) IS NULL OR id = ANY(:onlyIds))
             AND (CAST(:tagId AS UUID) IS NULL OR EXISTS (
                 SELECT 1 FROM note_tags WHERE note_id = notes.id AND tag_id = :tagId))
             """;
 
     private final JdbcClient jdbc;
+    private final ThingsInCollections collections;
 
     /**
      * First the pinned notes, then the ones that changed last.
@@ -90,10 +94,21 @@ public class NoteList {
         return jdbc.sql(sql)
                 .param("previewLength", PREVIEW_LENGTH)
                 .param("accountId", accountId)
-                .param("folderId", filter.folderId())
+                .param("onlyIds", idsIn(accountId, filter.collectionId()))
                 .param("tagId", filter.tagId())
                 .param("cursor", cursor)
                 .param("max", max);
+    }
+
+    /** @return {@code null} when the collection does not matter */
+    private SqlArrayValue idsIn(UUID accountId, UUID collectionId) {
+        return collectionId == null
+                ? null
+                : new SqlArrayValue(
+                        "uuid",
+                        collections
+                                .findThings(accountId, collectionId, ThingKind.NOTE)
+                                .toArray());
     }
 
     private static NotePreview toPreview(ResultSet row, int number) throws SQLException {
@@ -102,7 +117,6 @@ public class NoteList {
                 row.getString("title"),
                 row.getString("preview"),
                 FoundText.of(row.getString("found"), row.getInt("found_at")),
-                row.getObject("folder_id", UUID.class),
                 List.of((UUID[]) row.getArray("tag_ids").getArray()),
                 row.getBoolean("pinned"),
                 row.getTimestamp("created_at").toInstant(),

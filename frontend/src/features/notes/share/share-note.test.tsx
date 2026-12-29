@@ -33,7 +33,7 @@ test("shares a private note, and says what others see before the click", async (
         await screen.findByRole("dialog", { name: "Share “Trip”" }),
     );
     expect(box.getByText("Only you")).toBeVisible();
-    expect(box.getByText(/never its folder or tags/)).toBeVisible();
+    expect(box.getByText(/never its collections or tags/)).toBeVisible();
     expect(shareRequests()).toEqual([]);
 
     await user.click(box.getByRole("button", { name: "Create link" }));

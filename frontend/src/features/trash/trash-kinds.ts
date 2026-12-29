@@ -2,7 +2,6 @@ import type { QueryClient } from "@tanstack/react-query";
 import { BOOKMARKS_KEY } from "@/features/bookmarks/queries";
 import { reloadCollections } from "@/features/collections/mutations";
 import { FILES_KEY } from "@/features/files/queries";
-import { reloadFolders } from "@/features/groups/group-queries";
 import { NOTES_KEY } from "@/features/notes/queries";
 import { TASKS_KEY } from "@/features/tasks/queries";
 import { api } from "@/lib/api-client";
@@ -22,14 +21,16 @@ export const trashKinds: Record<TrashedItem["kind"], TrashKind> = {
             api.post(withIds("/notes/{noteId}/restore", { noteId })),
         reload: (queryClient) => {
             void queryClient.invalidateQueries({ queryKey: NOTES_KEY });
-            void reloadFolders(queryClient, "noteFolder");
+            void reloadCollections(queryClient);
         },
     },
     TASK: {
         restore: (taskId) =>
             api.post(withIds("/tasks/{taskId}/restore", { taskId })),
-        reload: (queryClient) =>
-            void queryClient.invalidateQueries({ queryKey: TASKS_KEY }),
+        reload: (queryClient) => {
+            void queryClient.invalidateQueries({ queryKey: TASKS_KEY });
+            void reloadCollections(queryClient);
+        },
     },
     BOOKMARK: {
         restore: (bookmarkId) =>
@@ -38,7 +39,7 @@ export const trashKinds: Record<TrashedItem["kind"], TrashKind> = {
             ),
         reload: (queryClient) => {
             void queryClient.invalidateQueries({ queryKey: BOOKMARKS_KEY });
-            void reloadFolders(queryClient, "bookmarkFolder");
+            void reloadCollections(queryClient);
         },
     },
     FILE: {

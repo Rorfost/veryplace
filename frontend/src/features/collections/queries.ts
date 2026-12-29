@@ -23,6 +23,8 @@ export type ThingReference = Pick<PlacedThing, "kind" | "id">;
 /** Every request about the collections of the user starts with it. */
 export const COLLECTIONS_KEY = ["collections"];
 
+export const COLLECTION_LIST_KEY = [...COLLECTIONS_KEY, "list"];
+
 export const collectionKey = (collectionId: string) => [
     ...COLLECTIONS_KEY,
     "one",
@@ -32,7 +34,7 @@ export const collectionKey = (collectionId: string) => [
 /** All of them. The one that the user changed last comes first. */
 export function useCollections() {
     return useQuery<CollectionPreview[], ApiError>({
-        queryKey: [...COLLECTIONS_KEY, "list"],
+        queryKey: COLLECTION_LIST_KEY,
         queryFn: async ({ signal }) =>
             (await api.get("/collections", { signal })).items,
     });

@@ -18,14 +18,11 @@ export type Notes = ApiAnswer<"get", "/notes">;
 /** A note in the list, with only the beginning of its text. */
 export type NotePreview = Notes["items"][number];
 
-/** The folder and the tags of a note. */
-export type NoteGroups = Pick<Note, "folderId" | "tagIds"> & {
-    /** Where a new note goes too. Only the start of a note needs it. */
-    collectionId?: string;
-};
+/** Where a new note goes. */
+export type NoteGroups = Pick<Note, "tagIds"> & { collectionId?: string };
 
 /** Which notes a list shows. An empty part does not matter. */
-export type NoteFilter = { folderId?: string; tagId?: string };
+export type NoteFilter = { collectionId?: string; tagId?: string };
 
 /** The notes of a filter that have all words of a search. */
 export type NoteListFilter = NoteFilter & { search?: string };

@@ -4,7 +4,7 @@ import {
     useMutation,
     useQueryClient,
 } from "@tanstack/react-query";
-import { reloadFolders } from "@/features/groups/group-queries";
+import { putInto, reloadCollections } from "@/features/collections/mutations";
 import { api, type ApiError } from "@/lib/api-client";
 import type { ApiAnswer } from "@/lib/api-contract";
 import { withIds } from "@/lib/api-path";
@@ -12,19 +12,20 @@ import { DASHBOARD_KEY } from "@/lib/query-client";
 import { type Bookmark, type Bookmarks, BOOKMARKS_KEY } from "./queries";
 
 export type NewBookmark = Pick<Bookmark, "url" | "tagIds"> & {
-    folderId?: string;
+    /** Where it goes too. */
+    collectionId?: string;
 };
 
 export type BookmarkChange = Pick<
     Bookmark,
-    "url" | "title" | "description" | "folderId" | "tagIds"
+    "url" | "title" | "description" | "tagIds"
 >;
 
 /** Only the backend knows which lists have the bookmark now. */
 function reload(queryClient: QueryClient) {
-    void queryClient.invalidateQueries({ queryKey: BOOKMARKS_KEY });
     void queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY });
-    void reloadFolders(queryClient, "bookmarkFolder");
+    // Also the lists of bookmarks.
+    void reloadCollections(queryClient);
 }
 
 /** "isNew" is false when the user has this website already. */
@@ -32,8 +33,19 @@ export function useSaveBookmark() {
     const queryClient = useQueryClient();
 
     return useMutation<ApiAnswer<"post", "/bookmarks">, ApiError, NewBookmark>({
-        mutationFn: (bookmark) => api.post("/bookmarks", bookmark),
-        onSuccess: () => reload(queryClient),
+        mutationFn: async ({ collectionId, ...bookmark }) => {
+            const answer = await api.post("/bookmarks", bookmark);
+
+            if (collectionId) {
+                await putInto(collectionId, [
+                    { kind: "BOOKMARK", id: answer.bookmark.id },
+                ]);
+            }
+
+            return answer;
+        },
+        // Also after a problem with the collection, because the bookmark is saved then.
+        onSettled: () => reload(queryClient),
     });
 }
 

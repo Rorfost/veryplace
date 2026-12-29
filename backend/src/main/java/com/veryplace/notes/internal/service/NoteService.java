@@ -3,8 +3,6 @@ package com.veryplace.notes.internal.service;
 import com.veryplace.notes.internal.format.NoteContent;
 import com.veryplace.notes.internal.persistence.NoteEntity;
 import com.veryplace.notes.internal.persistence.NoteFilter;
-import com.veryplace.notes.internal.persistence.NoteFolderEntity;
-import com.veryplace.notes.internal.persistence.NoteFolderRepository;
 import com.veryplace.notes.internal.persistence.NoteList;
 import com.veryplace.notes.internal.persistence.NotePreview;
 import com.veryplace.notes.internal.persistence.NoteRepository;
@@ -29,17 +27,15 @@ public class NoteService {
     private static final int ONE_MORE = PAGE_SIZE + 1;
 
     private final NoteRepository notes;
-    private final NoteFolderRepository folders;
     private final UserTags tags;
     private final NoteList list;
 
     @Transactional
     public NoteEntity create(UUID accountId, NewNote newNote) {
-        UUID folderId = findAndLockFolder(accountId, newNote.folderId()).orElse(null);
         Set<UUID> tagIds = tags.findAndLock(accountId, newNote.tagIds());
         NoteContent content = newNote.content();
 
-        if (notes.insert(newNote.id(), accountId, folderId, newNote.title(), content.json(), content.text()) == 0) {
+        if (notes.insert(newNote.id(), accountId, newNote.title(), content.json(), content.text()) == 0) {
             throw new NoteExistsException();
         }
 
@@ -105,22 +101,14 @@ public class NoteService {
 
     @Transactional
     public NoteEntity update(UUID accountId, UUID noteId, NoteChanges changes) {
-        // The folder and the tags come before the note, like when somebody deletes one of them.
+        // The tags come before the note, like when somebody deletes one of them.
         // The other way round, two changes could wait for each other forever.
-        Optional<UUID> folderId = changes.folderId() == null
-                ? null
-                : changes.folderId()
-                        .map(id -> findAndLockFolder(accountId, id).orElseThrow(NoteFolderNotFoundException::new));
         Set<UUID> tagIds = changes.tagIds() == null ? null : tags.findAndLock(accountId, changes.tagIds());
 
         NoteEntity note = findAndLock(accountId, noteId);
 
         if (changes.pinned() != null) {
             note.pin(changes.pinned());
-        }
-
-        if (folderId != null) {
-            note.moveTo(folderId.orElse(null));
         }
 
         if (tagIds != null) {
@@ -141,10 +129,6 @@ public class NoteService {
         notes.takeOutOfTrash(noteId, accountId, TrashTime.oldestDeletion());
 
         return find(accountId, noteId);
-    }
-
-    private Optional<UUID> findAndLockFolder(UUID accountId, UUID folderId) {
-        return folders.findAndLockByIdAndAccountId(folderId, accountId).map(NoteFolderEntity::getId);
     }
 
     /** Two changes at the same moment must wait for each other. Otherwise a new text could undo the deletion. */

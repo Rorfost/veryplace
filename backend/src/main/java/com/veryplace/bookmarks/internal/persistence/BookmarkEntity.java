@@ -57,9 +57,6 @@ public class BookmarkEntity {
     @Getter(AccessLevel.NONE)
     private Instant lookingUpSince;
 
-    /** Empty when the bookmark is in no folder. */
-    private UUID folderId;
-
     /** The tags belong to the module {@code tags}. Read for a whole page of bookmarks at once. */
     @ElementCollection(fetch = FetchType.EAGER)
     @BatchSize(size = BookmarkList.PAGE_SIZE)
@@ -85,11 +82,6 @@ public class BookmarkEntity {
     /** @param newDescription {@code null} removes it */
     public void describe(String newDescription) {
         description = newDescription;
-    }
-
-    /** @param newFolderId a folder of the same user. {@code null} takes the bookmark out of its folder */
-    public void moveTo(UUID newFolderId) {
-        folderId = newFolderId;
     }
 
     /** @param newTagIds tags of the same user */

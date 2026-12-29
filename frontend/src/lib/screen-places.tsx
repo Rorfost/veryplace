@@ -59,18 +59,27 @@ export function placesOf(list: `/${string}`) {
     return { usePlace, openPlace, PlaceLink };
 }
 
-/** Changes what the list shows. The open thing stays open. */
-export function openChoices(choices: Record<string, string | undefined>) {
+/**
+ * Changes what the list shows. The open thing stays open.
+ *
+ * @param options.replace true when the old choices make no sense anymore
+ */
+export function openChoices(
+    choices: Record<string, string | undefined>,
+    options?: { replace: boolean },
+) {
     const chosen = Object.entries(choices).filter(
         (choice): choice is [string, string] => Boolean(choice[1]),
     );
     const { pathname } = window.location;
-
-    window.history.pushState(
-        null,
-        "",
+    const address =
         chosen.length > 0
             ? `${pathname}?${new URLSearchParams(chosen)}`
-            : pathname,
-    );
+            : pathname;
+
+    if (options?.replace) {
+        window.history.replaceState(null, "", address);
+    } else {
+        window.history.pushState(null, "", address);
+    }
 }

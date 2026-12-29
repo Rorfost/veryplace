@@ -2,15 +2,12 @@ package com.veryplace.bookmarks.internal.service;
 
 import com.veryplace.bookmarks.internal.persistence.BookmarkEntity;
 import com.veryplace.bookmarks.internal.persistence.BookmarkFilter;
-import com.veryplace.bookmarks.internal.persistence.BookmarkFolderEntity;
-import com.veryplace.bookmarks.internal.persistence.BookmarkFolderRepository;
 import com.veryplace.bookmarks.internal.persistence.BookmarkList;
 import com.veryplace.bookmarks.internal.persistence.BookmarkRepository;
 import com.veryplace.common.BrokenRule;
 import com.veryplace.tags.UserTags;
 import com.veryplace.trash.TrashTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +25,6 @@ public class BookmarkService {
     private static final String UNIQUE_URL = "bookmarks_url_unique";
 
     private final BookmarkRepository bookmarks;
-    private final BookmarkFolderRepository folders;
     private final BookmarkList list;
     private final UserTags tags;
     private final WebsiteLookup lookup;
@@ -38,13 +34,9 @@ public class BookmarkService {
     public SavedBookmark save(UUID accountId, NewBookmark newBookmark) {
         String url = BookmarkUrls.clean(newBookmark.url());
 
-        // The bookmark is more important than its place. So it is saved, even when the folder is gone.
-        UUID folderId = newBookmark.folderId() == null
-                ? null
-                : findAndLockFolder(accountId, newBookmark.folderId()).orElse(null);
         Set<UUID> tagIds = tags.findAndLock(accountId, newBookmark.tagIds());
 
-        boolean isNew = bookmarks.insert(accountId, url, newBookmark.title(), newBookmark.description(), folderId) == 1;
+        boolean isNew = bookmarks.insert(accountId, url, newBookmark.title(), newBookmark.description()) == 1;
         BookmarkEntity bookmark =
                 bookmarks.findByAccountIdAndUrl(accountId, url).orElseThrow(BookmarkNotFoundException::new);
 
@@ -76,12 +68,8 @@ public class BookmarkService {
 
     @Transactional
     public BookmarkEntity update(UUID accountId, UUID bookmarkId, BookmarkChanges changes) {
-        // The folder and the tags come before the bookmark, like when somebody deletes one of them.
+        // The tags come before the bookmark, like when somebody deletes one of them.
         // The other way round, two changes could wait for each other forever.
-        Optional<UUID> folderId = changes.folderId() == null
-                ? null
-                : changes.folderId()
-                        .map(id -> findAndLockFolder(accountId, id).orElseThrow(BookmarkFolderNotFoundException::new));
         Set<UUID> tagIds = changes.tagIds() == null ? null : tags.findAndLock(accountId, changes.tagIds());
 
         BookmarkEntity bookmark = findAndLock(accountId, bookmarkId);
@@ -96,10 +84,6 @@ public class BookmarkService {
 
         if (changes.description() != null) {
             bookmark.describe(changes.description().orElse(null));
-        }
-
-        if (folderId != null) {
-            bookmark.moveTo(folderId.orElse(null));
         }
 
         if (tagIds != null) {
@@ -126,10 +110,6 @@ public class BookmarkService {
         refuseTheSameWebsiteTwice(() -> bookmarks.takeOutOfTrash(bookmarkId, accountId, TrashTime.oldestDeletion()));
 
         return find(accountId, bookmarkId);
-    }
-
-    private Optional<UUID> findAndLockFolder(UUID accountId, UUID folderId) {
-        return folders.findAndLockByIdAndAccountId(folderId, accountId).map(BookmarkFolderEntity::getId);
     }
 
     private static void refuseTheSameWebsiteTwice(Runnable change) {

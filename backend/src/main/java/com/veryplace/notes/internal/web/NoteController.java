@@ -9,7 +9,6 @@ import com.veryplace.notes.internal.persistence.NoteFilter;
 import com.veryplace.notes.internal.persistence.NotePreview;
 import com.veryplace.notes.internal.service.NoteChangedException;
 import com.veryplace.notes.internal.service.NoteExistsException;
-import com.veryplace.notes.internal.service.NoteFolderNotFoundException;
 import com.veryplace.notes.internal.service.NoteLimits;
 import com.veryplace.notes.internal.service.NoteNotFoundException;
 import com.veryplace.notes.internal.service.NotePage;
@@ -74,7 +73,8 @@ class NoteController {
     @GetMapping
     NotesResponse showMyNotes(
             @AuthenticationPrincipal UUID accountId,
-            @Parameter(description = "Only the notes in this folder.") @RequestParam(required = false) UUID folderId,
+            @Parameter(description = "Only the notes in this collection.") @RequestParam(required = false)
+                    UUID collectionId,
             @Parameter(description = "Only the notes with this tag.") @RequestParam(required = false) UUID tagId,
             @Parameter(description = "Words to look for in the title and the text.")
                     @RequestParam(required = false)
@@ -83,7 +83,7 @@ class NoteController {
             @Parameter(description = "The \"nextCursor\" of the page before. Leave it out for the first page.")
                     @RequestParam(required = false)
                     UUID cursor) {
-        NoteFilter filter = new NoteFilter(folderId, tagId);
+        NoteFilter filter = new NoteFilter(collectionId, tagId);
 
         if (search == null || search.isBlank()) {
             return describe(accountId, notes.findPage(accountId, filter, cursor));
@@ -126,12 +126,12 @@ class NoteController {
     }
 
     @Operation(
-            summary = "Pin a note, move it to a folder or change its tags",
+            summary = "Pin a note or change its tags",
             description =
                     "A pinned note stays at the top of the list. A field that the request does not have stays the same."
-                            + " null as the folder takes the note out of its folder. The tags replace all tags of the note, and tags"
+                            + " The tags replace all tags of the note, and tags"
                             + " that are gone are left out.")
-    @ApiErrors({NoteNotFoundException.class, NoteFolderNotFoundException.class, TooManyRequestsException.class})
+    @ApiErrors({NoteNotFoundException.class, TooManyRequestsException.class})
     @PatchMapping("/{noteId}")
     NoteResponse updateNote(
             @AuthenticationPrincipal UUID accountId,

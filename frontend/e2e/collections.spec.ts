@@ -58,6 +58,31 @@ test("puts different things into one collection, and orders them", async ({
     await page.reload();
     await expect.poll(() => names(page)).toEqual(["Book the hotel", "Plan"]);
 
+    // The box makes a bookmark from an address, and a note from words
+    const box = page.getByRole("textbox", {
+        name: "Paste, type or drop anything",
+    });
+    await box.fill("example.com");
+    await box.press("Enter");
+    await expect(page.getByText("Bookmark saved:")).toBeVisible();
+    await box.fill("Call Ravi");
+    await box.press("Enter");
+    await page.getByRole("button", { name: "Make it a task" }).click();
+    await expect(page.getByText("Task saved:")).toBeVisible();
+    await expect.poll(async () => (await names(page)).length).toBe(4);
+
+    // The list of notes shows only the ones in this collection
+    await page.goto("/notes");
+    await page
+        .getByRole("combobox", { name: "Show collection: All collections" })
+        .click();
+    await page.getByRole("option", { name: "Trip to Goa" }).click();
+    await expect(page.getByRole("link", { name: /^Plan/ })).toBeVisible();
+    await page
+        .getByRole("link", { name: "Trip to Goa", exact: true })
+        .first()
+        .click();
+
     // Deleting it keeps the things
     await page.getByRole("button", { name: "More", exact: true }).click();
     await page.getByRole("menuitem", { name: "Delete collection" }).click();

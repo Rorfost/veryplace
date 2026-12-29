@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.boot.test.context.TestComponent;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -28,9 +29,11 @@ public class FullAccount {
     private static final String LOCKED = "bG9ja2VkLXdpdGgtYS1rZXktdGhhdC1vbmx5LXRoZS1saW5rLWhhcw_-";
 
     private final MockMvc mvc;
+    private final JdbcClient jdbc;
 
-    FullAccount(MockMvc mvc) {
+    FullAccount(MockMvc mvc, JdbcClient jdbc) {
         this.mvc = mvc;
+        this.jdbc = jdbc;
     }
 
     /** @param word is in every title and name, so a test finds it again. Only small letters */
@@ -43,27 +46,25 @@ public class FullAccount {
                 new MockMultipartFile("file", TestPictures.draw("png", 300, 200, Color.BLUE)));
 
         String tag = create(user, post("/api/v1/tags"), "{\"name\": \"%s tag\"}".formatted(word));
-        String noteFolder = create(user, post("/api/v1/note-folders"), "{\"name\": \"%s trips\"}".formatted(word));
-        String bookmarkFolder =
-                create(user, post("/api/v1/bookmark-folders"), "{\"name\": \"%s sites\"}".formatted(word));
+        fillOldFolders(user, word);
 
         String note = create(user, post("/api/v1/notes"), """
-                {"title": "%s plan", "folderId": "%s", "tagIds": ["%s"], "content": {"type": "doc", "content": [
+                {"title": "%s plan", "tagIds": ["%s"], "content": {"type": "doc", "content": [
                     {"type": "paragraph", "content": [
                         {"type": "text", "text": "Pack the "},
                         {"type": "text", "text": "tent", "marks": [{"type": "bold"}]}
                     ]}
                 ]}}
-                """.formatted(word, noteFolder, tag));
+                """.formatted(word, tag));
         create(user, post("/api/v1/notes/{noteId}/share", note), "{}");
         create(user, post("/api/v1/tasks"), """
                 {"title": "%s task", "description": "Ask Ravi", "priority": "HIGH", "tagIds": ["%s"],
                     "due": {"date": "2030-01-05", "time": "09:30"}, "reminder": {"kind": "HOUR_BEFORE"}}
                 """.formatted(word, tag));
-        create(user, post("/api/v1/bookmarks"), """
+        String bookmark = create(user, post("/api/v1/bookmarks"), """
                 {"url": "https://a.example/%s", "title": "%s hotel", "description": "Near the <beach>",
-                    "folderId": "%s", "tagIds": ["%s"]}
-                """.formatted(word, word, bookmarkFolder, tag));
+                    "tagIds": ["%s"]}
+                """.formatted(word, word, tag));
 
         create(
                 user,
@@ -83,11 +84,10 @@ public class FullAccount {
                 user,
                 post("/api/v1/collections"),
                 "{\"name\": \"%s collection\", \"description\": \"All about it\"}".formatted(word));
-        create(
-                user,
-                post("/api/v1/collections/{collectionId}/things", collection),
-                "{\"things\": [{\"kind\": \"NOTE\", \"id\": \"%s\"}, {\"kind\": \"FILE\", \"id\": \"%s\"}]}"
-                        .formatted(note, file));
+        create(user, post("/api/v1/collections/{collectionId}/things", collection), """
+                {"things": [{"kind": "NOTE", "id": "%s"}, {"kind": "FILE", "id": "%s"}, {"kind": "BOOKMARK", "id": "%s"}]}
+                """.formatted(
+                        note, file, bookmark));
         create(user, post("/api/v1/files/{fileId}/share", file), "{}");
 
         String feedback = create(
@@ -96,6 +96,15 @@ public class FullAccount {
                 user,
                 "/api/v1/feedback/" + feedback + "/screenshot",
                 new MockMultipartFile("file", TestPictures.draw("png", 300, 200, Color.BLUE)));
+    }
+
+    /** From before the collections. Nothing makes them anymore, but their tables still exist. */
+    private void fillOldFolders(TestUser user, String word) {
+        for (String table : List.of("note_folders", "bookmark_folders")) {
+            jdbc.sql("INSERT INTO %s (account_id, name) VALUES (?, ?)".formatted(table))
+                    .params(user.id(), word)
+                    .update();
+        }
     }
 
     /** @param start only small letters */

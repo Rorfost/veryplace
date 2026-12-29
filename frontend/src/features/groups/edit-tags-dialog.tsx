@@ -15,65 +15,51 @@ import {
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Form, FormError } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { countOf } from "@/lib/count-of";
 import { showServerError } from "@/lib/form-errors";
-import { type Group, type GroupKind, groupKinds } from "./group-kinds";
-import { useDeleteGroup, useGroups, useRenameGroup } from "./group-queries";
-import { groupSchema, type GroupValues } from "./group-schema";
+import { type Group, groupKinds } from "./group-kinds";
+import { useDeleteTag, useGroups, useRenameTag } from "./group-queries";
+import { tagSchema, type TagValues } from "./tag-schema";
 
-type EditGroupsDialogProps = {
-    kind: GroupKind;
-    isOpen: boolean;
-    onClose: () => void;
-};
+type EditTagsDialogProps = { isOpen: boolean; onClose: () => void };
 
-/** Renames and deletes folders or tags. */
-export function EditGroupsDialog({
-    kind,
-    isOpen,
-    onClose,
-}: EditGroupsDialogProps) {
+/** Renames and deletes tags. */
+export function EditTagsDialog({ isOpen, onClose }: EditTagsDialogProps) {
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>{groupKinds[kind].edit}</DialogTitle>
+                    <DialogTitle>Edit tags</DialogTitle>
                 </DialogHeader>
 
-                <GroupList kind={kind} />
+                <TagList />
             </DialogContent>
         </Dialog>
     );
 }
 
-function GroupList({ kind }: { kind: GroupKind }) {
-    const { word } = groupKinds[kind];
-    const groups = useGroups(kind);
+function TagList() {
+    const tags = useGroups("tag");
     const [renamedId, setRenamedId] = useState<string>();
 
-    if (!groups.data?.length) {
+    if (!tags.data?.length) {
         return (
-            <p className="text-muted-foreground">
-                You have no {word}s anymore.
-            </p>
+            <p className="text-muted-foreground">You have no tags anymore.</p>
         );
     }
 
     return (
         <ul className="-mx-2 flex flex-col">
-            {groups.data.map((group) => (
-                <li key={group.id} className="not-last:border-b">
-                    {group.id === renamedId ? (
+            {tags.data.map((tag) => (
+                <li key={tag.id} className="not-last:border-b">
+                    {tag.id === renamedId ? (
                         <RenameForm
-                            kind={kind}
-                            group={group}
+                            tag={tag}
                             onClose={() => setRenamedId(undefined)}
                         />
                     ) : (
-                        <GroupLine
-                            kind={kind}
-                            group={group}
-                            onRename={() => setRenamedId(group.id)}
+                        <TagLine
+                            tag={tag}
+                            onRename={() => setRenamedId(tag.id)}
                         />
                     )}
                 </li>
@@ -82,33 +68,21 @@ function GroupList({ kind }: { kind: GroupKind }) {
     );
 }
 
-type GroupLineProps = {
-    kind: GroupKind;
-    group: Group;
-    onRename: () => void;
-};
+type TagLineProps = { tag: Group; onRename: () => void };
 
-function GroupLine({ kind, group, onRename }: GroupLineProps) {
-    const { word, thing, afterDelete } = groupKinds[kind];
-    const remove = useDeleteGroup(kind, group.id);
+function TagLine({ tag, onRename }: TagLineProps) {
+    const remove = useDeleteTag(tag.id);
 
     return (
         <div className="flex min-h-14 items-center gap-1 pl-2">
-            <p className="min-w-0 flex-1 pr-2">
-                <span dir="auto" className="block truncate font-medium">
-                    {group.name}
-                </span>
-                {group.count !== undefined && (
-                    <span className="block text-sm text-muted-foreground tabular-nums">
-                        {countOf(group.count, thing)}
-                    </span>
-                )}
+            <p dir="auto" className="min-w-0 flex-1 truncate pr-2 font-medium">
+                {tag.name}
             </p>
 
             <Button
                 variant="ghost"
                 size="icon"
-                aria-label={`Rename ${group.name}`}
+                aria-label={`Rename ${tag.name}`}
                 title="Rename"
                 className="text-muted-foreground"
                 onClick={onRename}
@@ -121,16 +95,16 @@ function GroupLine({ kind, group, onRename }: GroupLineProps) {
                     <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Delete ${group.name}`}
+                        aria-label={`Delete ${tag.name}`}
                         title="Delete"
                         className="text-muted-foreground"
                     >
                         <Trash2Icon aria-hidden="true" />
                     </Button>
                 }
-                title={`Delete the ${word} “${group.name}”?`}
-                description={afterDelete}
-                confirmLabel={`Delete ${word}`}
+                title={`Delete the tag “${tag.name}”?`}
+                description="The notes, tasks and bookmarks with it are not deleted. They only lose this tag."
+                confirmLabel="Delete tag"
                 destructive
                 onConfirm={() => remove.mutateAsync()}
             />
@@ -138,19 +112,14 @@ function GroupLine({ kind, group, onRename }: GroupLineProps) {
     );
 }
 
-type RenameFormProps = {
-    kind: GroupKind;
-    group: Group;
-    onClose: () => void;
-};
+type RenameFormProps = { tag: Group; onClose: () => void };
 
-function RenameForm({ kind, group, onClose }: RenameFormProps) {
-    const { word, maxLength, nameTaken } = groupKinds[kind];
-    const rename = useRenameGroup(kind, group.id);
+function RenameForm({ tag, onClose }: RenameFormProps) {
+    const rename = useRenameTag(tag.id);
 
-    const form = useForm<GroupValues>({
-        resolver: zodResolver(groupSchema(kind)),
-        defaultValues: { name: group.name },
+    const form = useForm<TagValues>({
+        resolver: zodResolver(tagSchema),
+        defaultValues: { name: tag.name },
     });
     const { errors } = form.formState;
 
@@ -158,7 +127,7 @@ function RenameForm({ kind, group, onClose }: RenameFormProps) {
         rename.mutate(name, {
             onSuccess: onClose,
             onError: (error) =>
-                showServerError(form, error, { [nameTaken]: "name" }),
+                showServerError(form, error, { TAG_NAME_TAKEN: "name" }),
         }),
     );
 
@@ -180,12 +149,12 @@ function RenameForm({ kind, group, onClose }: RenameFormProps) {
             <FormError>{errors.root?.server?.message}</FormError>
 
             <Field invalid={errors.name !== undefined}>
-                <FieldLabel className="sr-only">Name of the {word}</FieldLabel>
+                <FieldLabel className="sr-only">Name of the tag</FieldLabel>
                 <Input
                     autoFocus
                     dir="auto"
                     autoComplete="off"
-                    maxLength={maxLength}
+                    maxLength={groupKinds.tag.maxLength}
                     onFocus={(event) => event.target.select()}
                     {...form.register("name")}
                 />

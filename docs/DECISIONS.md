@@ -90,13 +90,13 @@ This file lists our important choices, in short form.
 | 76 | What the admin can do with an account | Accepted |
 | 77 | The text editor for notes, and a safe format | Accepted |
 | 78 | Notes save by themselves, and never overwrite another text | Accepted |
-| 79 | Folders and tags for notes | Accepted |
+| 79 | Folders and tags for notes | Folders replaced by No. 99 |
 | 80 | How the search in notes works | Accepted |
 | 81 | One list of tasks with views | Accepted |
 | 82 | Due dates, reminders and time zones | Accepted |
 | 83 | Reminders come by email | Accepted |
 | 84 | The title of a bookmark comes from the website | Accepted |
-| 85 | Folders and tags for bookmarks | Accepted |
+| 85 | Folders and tags for bookmarks | Folders replaced by No. 99 |
 | 86 | What the trash shows, and "Delete forever" | Accepted |
 | 87 | One search for everything | Accepted |
 | 88 | Download all my data as one ZIP file | Accepted |
@@ -901,6 +901,8 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 ### 79. Folders and tags for notes
 
+**The folders became collections (No. 99). What this says about tags is still true.**
+
 - **What:** A note is in one folder or in none, and can have up to 20 tags. There are no folders inside folders.
 - **Why:** With folders in folders, people forget where they put something. One level is easy on a phone too.
 - **Deleting a folder never deletes a note.** Its notes stay, without a folder. A note from the trash goes back to its folder when it still exists.
@@ -963,6 +965,8 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 ### 85. Folders and tags for bookmarks
 
+**The folders became collections (No. 99). What this says about tags is still true.**
+
 - **What:** Both work exactly like for notes (No. 79): one folder or none, up to 20 tags, and no folders inside folders. Deleting a folder never deletes a bookmark.
 - **Why:** Who knows it from the notes has nothing new to learn.
 - **Bookmarks have their own folders.** "Recipes" with 40 websites and "Recipes" with 3 notes are different lists, and each page shows only the folders that it can use.
@@ -973,7 +977,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 - **What:** One list has the deleted notes, tasks, bookmarks and files together, the last deleted first. It shows only the name of each item, and how long the user can still restore it.
 - **Why only the name:** The trash is for getting something back. To read or change an item, the user restores it first. So there is no second way to the content that we must protect.
-- **Restore:** An item comes back with its folder and its tags. When the folder is gone, it comes back without one. A bookmark does not come back when the user saved the same website again, because every website is there only once (No. 84). The page says so.
+- **Restore:** An item comes back with its tags, and to its place in every collection that still exists. A bookmark does not come back when the user saved the same website again, because every website is there only once (No. 84). The page says so.
 - **"Delete forever" is final.** Nobody can undo it, also not our team. The website asks before.
 - **Space for files:** A file in the trash still uses space. "Delete forever" gives the space back to the user at once. The content leaves the storage within about one hour, and until then nobody can open it.
 - **The 200 MB of one day (No. 61) do not come back.** Otherwise somebody could upload and delete all day long, and use up our storage service.
@@ -995,7 +999,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 - **What:** A user can download everything in one ZIP file: the account, the photo, the security history, notes, tasks, bookmarks, files, links, texts, the labels of secrets, and the messages to us with their pictures.
 - **Why:** The data belongs to the user. People trust an app more when they can leave it, and the law asks for it in many countries. It also makes a good backup before somebody deletes the account.
-- **Formats that other apps can open:** Notes are Markdown, in the same folders. Bookmarks are one HTML page that every browser can import. Texts and files are normal files. The rest is JSON. A README in the ZIP explains all of it.
+- **Formats that other apps can open:** Notes are Markdown. A note can be in several collections, but it is in the ZIP only once: a line on top names its collections. Bookmarks are one HTML page that every browser can import, and each one is in the folder of its first collection. `collections.json` says what is in each collection, and in which order. Texts and files are normal files. The rest is JSON. A README in the ZIP explains all of it.
 - **The trash is not in it.** A user can restore an item first. Secrets are only there with their label, because we cannot read them (No. 54).
 - **We never save the ZIP.** We make it while the user downloads it. So there is no second copy that somebody could steal, and nothing to delete later. The price: the browser does not know the size, and a download that breaks starts again from the beginning.
 - **The proof:** The user types the current password first, or the username when there is no password, like before a deletion (No. 43). So nobody can take everything from an open laptop. It counts for 10 minutes, only on this device, and the security history shows it.
@@ -1133,7 +1137,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **For everybody:** We do not build for one group, such as students. A trip, a course or a project are only examples.
 - **One level:** No collection inside a collection, for the same reason as No. 79.
 - **One thing can be in several collections.** Then a file can be in "Documents" and in "Trip to Goa" without a second copy. Taking it out never deletes it.
-- **In place of folders:** Two ways to group things would confuse people. The folders of notes and bookmarks become collections, and folders with the same name become one. Tags stay. Until this is built, the folders in No. 79 and No. 85 stay as they are.
+- **In place of folders:** Two ways to group things would confuse people. The folders of notes and bookmarks became collections, and folders with the same name became one. Tags stay. Nobody lost a folder, also not somebody with more than 200 of them.
 - **Private things:** One thing can stay private in a shared collection. Otherwise people would need a second collection only for their passport number.
 - **No secrets:** Only the browser has the key of a secret (No. 54), so nobody could open it from a collection.
 - **Other options:** Keep folders and add collections next to them (nobody knows which one to use). Sharing a tag (a tag is easy to add by mistake, and then something private is public). One place for each thing (easier to explain, but people would need copies).

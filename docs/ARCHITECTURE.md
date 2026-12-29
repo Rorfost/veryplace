@@ -37,7 +37,7 @@ backend/src/main/java/com/veryplace/
 ├── account/         sign-up, login, profile, settings
 ├── sharing/         short links, text, secrets, access rules
 ├── files/           uploads, and the list of files of a user
-├── notes/           the notes of a user, and their folders
+├── notes/           the notes of a user
 ├── tags/            the tags of a user, for every kind of item
 ├── tasks/           the tasks of a user
 ├── bookmarks/       websites that a user wants to find again
@@ -246,16 +246,14 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `/api/v1/files/{fileId}/share` | the link to a file. `POST` makes it, `PATCH` changes its rules, and `DELETE` deletes it, so the file is private again. The file itself shows the link in `share` |
 | `/api/v1/files/{fileId}/analytics` and `/qr-code` | the same as for links |
 | `/api/v1/secrets` and `/api/v1/secrets/{secretId}` | the secrets of that user. `POST` saves a locked secret, `GET` says if and when somebody opened it, and `DELETE` deletes it for good. No answer has the content |
-| `/api/v1/notes` and `/api/v1/notes/{noteId}` | the notes of that user. The list has only the first 200 characters of each note. `folderId`, `tagId` and `search` choose which ones. `DELETE` puts a note into the trash. See [Notes](#notes) |
+| `/api/v1/notes` and `/api/v1/notes/{noteId}` | the notes of that user. The list has only the first 200 characters of each note. `collectionId`, `tagId` and `search` choose which ones. `DELETE` puts a note into the trash. See [Notes](#notes) |
 | `PATCH /api/v1/notes/{noteId}/text` | saves a new title or text, with the version that the user saw |
 | `/api/v1/notes/{noteId}/share`, `/analytics` and `/qr-code` | the link to a note, the same as for files. The note shows it in `share`, and the list has `isShared` |
 | `POST /api/v1/notes/{noteId}/restore` | takes a note out of the trash, for 30 days. Its link works again |
-| `/api/v1/note-folders` and `/api/v1/note-folders/{folderId}` | the folders for notes. `DELETE` deletes only the folder, and its notes stay |
 | `/api/v1/tasks` and `/api/v1/tasks/{taskId}` | the tasks of that user, 50 on each page. `view`, `priority` and `tagId` choose which ones, and `sort` the order. `PATCH` changes only the fields that it has, and `DELETE` puts a task into the trash. See [Tasks](#tasks) |
 | `POST /api/v1/tasks/{taskId}/restore` | takes a task out of the trash, for 30 days |
-| `/api/v1/bookmarks` and `/api/v1/bookmarks/{bookmarkId}` | the bookmarks of that user, 50 on each page. `folderId` and `tagId` choose which ones. `POST` also answers when the user has this website already: `isNew` is then false. `DELETE` puts a bookmark into the trash. See [Bookmarks](#bookmarks) |
+| `/api/v1/bookmarks` and `/api/v1/bookmarks/{bookmarkId}` | the bookmarks of that user, 50 on each page. `collectionId` and `tagId` choose which ones, and `collectionIds` in the answer says where each one is. `POST` also answers when the user has this website already: `isNew` is then false. `DELETE` puts a bookmark into the trash. See [Bookmarks](#bookmarks) |
 | `POST /api/v1/bookmarks/{bookmarkId}/restore` | takes a bookmark out of the trash, for 30 days |
-| `/api/v1/bookmark-folders` and `/api/v1/bookmark-folders/{folderId}` | the folders for bookmarks. `DELETE` deletes only the folder, and its bookmarks stay |
 | `/api/v1/collections` and `/api/v1/collections/{collectionId}` | the collections of that user. The list says how many things of each kind are in each one, the last changed first. One collection has all its things in their order. `DELETE` moves it to the trash, and its things stay |
 | `POST /api/v1/collections/{collectionId}/restore` | takes a collection out of the trash, for 30 days, with its things and their order |
 | `/api/v1/collections/{collectionId}/things` and `/{placeId}` | `POST` adds up to 100 things. `PATCH` moves one behind another place, or to the start, and `DELETE` takes it out |
@@ -386,7 +384,6 @@ The rights go from low to high, and each one includes the ones before it.
 
 - **A link knows its thing, and the thing does not know its links.** So one thing can have several links later, for example one to view and one to add. Until then, the index `shared_items_content_unique` allows only one.
 - **Files keep `files.shared_item_id` for now.** They move to `content_id` together with several links for one thing.
-- **From today to the new tables:** Each folder becomes a collection, and what is in it becomes a row in `collection_things`. Folders of notes and bookmarks with the same name become one collection. The old columns go away one release later, so the old version still works during the change.
 - **No foreign key between modules,** as everywhere. When a thing is deleted for good, its module publishes an event, and `collections`, `access` and `sharing` clean up.
 
 ### Checking Websites
@@ -632,8 +629,7 @@ Notes, tasks, files, bookmarks and collections have a trash (No. 59 in [DECISION
 - **After 30 days:** Every module has a job that runs once an hour and gives its old items to `DueWork`. Notes have it in `NoteTrash`, tasks in `TaskTrash`, bookmarks in `BookmarkTrash`, collections in `CollectionTrash`, and files in their own job, see [Deleting Files for Good](#deleting-files-for-good). It locks the item and checks the time again, because the user may restore it at the same moment. "Restore" must refuse an item that is in the trash for more than 30 days.
 - **Files:** The file leaves the storage first, and then the row goes. Otherwise a file could stay there and nobody would know about it. So "Delete forever" sets `deleted_at` to the year 1970. The file is too old for the trash at once, and the next run of the job deletes its content, its link and its row.
 - **Shared links:** The rows in `shared_items` stay. A visitor gets the content only from the module, and a deleted item gives none. So nobody has to turn a link off and on. "Delete forever" and the job also delete the link in the same transaction. For this, `TableTrash` has the method `afterDelete`, and notes call `SharingService.deleteLinksTo` there.
-- **Restore:** An item goes back to its folder. When the folder is gone, it goes to the top.
-- **Unique names:** A rule such as "each folder name only once" must count only items that are not in the trash.
+- **Unique names:** A rule such as "each name of a collection only once" must count only items that are not in the trash.
 
 ### Removing an Account for Good
 
@@ -722,8 +718,8 @@ The module `notes` keeps a note two times: `content` has the text with its forma
 - **The browser can choose the ID of a new note.** When it sends the same note two times, there is still only one. The ID of a note of another user gives 409 `NOTE_EXISTS`, and shows nothing about it.
 - **A note has up to 100,000 characters.** The number of notes has no limit.
 - **An empty title is no title.** Then the list shows the first line of the text.
-- **A note is in one folder or in none.** Deleting a folder empties `folder_id` of its notes, also in the trash.
-- **Lock the folder and the tags first, and then the note.** Every change follows this order, so two requests never wait for each other.
+- **A note does not know its collections.** For the filter, `NoteService` asks `ThingsInCollections`, see [Collections](#collections).
+- **Lock the tags first, and then the note.** Every change follows this order, so two requests never wait for each other.
 - **The module `tags` knows nothing about notes.** `notes` has the table `note_tags`, and asks `UserTags` which tags belong to the user. When a tag is deleted, the event `TagDeleted` takes it off the notes in the same transaction. `tasks` and `bookmarks` do the same.
 
 **The search** is a part of the list (No. 80 in [DECISIONS.md](DECISIONS.md)):
@@ -759,8 +755,7 @@ A bookmark is a website that a user wants to find again: an address, and maybe a
 - **The words of the user always win.** The answer of the website fills only empty fields. When the address changed in the meantime, the answer is forgotten.
 - **With a title from the user, nobody opens the website.** We open it only when the title is empty after a new address or title.
 - **After a crash, the title stays empty.** `looking_up_since` counts for one minute only, so the page does not wait forever. Removing the title asks the website again.
-- **Folders and tags work like in notes**, with the tables `bookmark_folders` and `bookmark_tags`. The folders are not the ones of the notes. Lock the folder and the tags first, and then the bookmark.
-- **A new bookmark is more important than its place.** When its folder is gone, we save it without a folder. Moving a bookmark into a folder that is gone is an error.
+- **Tags and the filter for a collection work like in notes**, with the table `bookmark_tags`.
 
 `WebsiteVisitor` opens websites that users typed. Without care, our server could be used to reach computers that only the server can reach. So these rules must stay (No. 84 in [DECISIONS.md](DECISIONS.md)):
 
@@ -782,11 +777,13 @@ A collection holds things of all kinds that belong together (No. 99 in [DECISION
 - **Limits:** 200 collections for each user, 500 things in one, and one thing in up to 20 of them.
 - **Adding is all or nothing.** What is already there stays at its place, and a new thing goes to the end.
 - **A new kind joins in two steps:** a value in `ThingKind`, and a class with `Things`.
+- **Other modules ask `ThingsInCollections`** which things are in a collection, or in which collections a thing is. `notes`, `bookmarks` and `export` need it.
+- **Folders became collections** in the migration `V62`. Folders of notes and bookmarks with the same name are one collection now. The table `collections_from_folders` remembers which folder became which collection, so `GET /collections/{id}` also understands the ID of an old folder. The old tables and columns stay for one more release, so we can go back. No code uses them.
 
 On the website, the code is in `features/collections`. Two rules hold everywhere:
 
 - **"Add to collection" is always the same window**, `AddToCollectionDialog`: on the page of a thing, in the search, in the menu of a bookmark and above every list.
-- **`?collection=` in an address** says where the user comes from. So "Back" leads to the collection, and a new note or text goes into it.
+- **`?collection=` in an address** says where the user comes from. So "Back" leads to the collection, and a new note or text goes into it. On `/notes` and `/bookmarks`, it is also the filter of the list.
 
 ### Messages to Users
 
@@ -902,9 +899,9 @@ The code is in `features/notes`. `/notes` is the list, `/notes/new` a new note, 
 - **All three are one screen**, `NotesScreen` in the layout of `app/(app)/notes`. On a large screen, the list and the note are next to each other. On a phone, the note takes the place of the list.
 - **Opening a note does not ask the server for a page.** `openPlace` and `PlaceLink` in `notes-address.tsx` change only the address. Use them for every link inside the notes. `lib/screen-places.tsx` makes them, for the tasks too.
 - **A new note is ready before the user clicks.** It gets its address with the first letter, and an empty one is never saved.
-- **The chosen folder and tag are in the address**, such as `/notes?folder=…&tag=…`. So they are still there after a reload, and Back works. A new note goes into both.
-- **Folders and tags share their code**, in `features/groups`. `group-kinds.ts` has the few things that are different. The tasks and the bookmarks use the same parts.
-- **The search looks only in the chosen folder and tag.** Without a result, one click searches in all notes. The words are not in the address, because they can be private.
+- **The chosen collection and tag are in the address**, such as `/notes?collection=…&tag=…`. So they are still there after a reload, and Back works. A new note goes into both. An old address with `?folder=…` changes to the collection by itself.
+- **The filters for collections and tags share their code**, in `features/groups`. `group-kinds.ts` has the few things that are different. The tasks and the bookmarks use the same parts.
+- **The search looks only in the chosen collection and tag.** Without a result, one click searches in all notes. The words are not in the address, because they can be private.
 - **`FoundText` marks the found words**, with the same rules as the backend. The found notes stay in their order while the user changes one of them.
 
 - **An open note always says if it is shared.** The button is "Share" or "Shared" (`share/share-note.tsx`), and the list has a small globe.
@@ -954,11 +951,26 @@ The code is in `features/tasks`. `/tasks` is the list, and `/tasks/{id}` is the 
 
 The code is in `features/bookmarks`. There is only one page, `/bookmarks`, because a click on a bookmark opens the website in a new tab.
 
-- **Saving needs only an address.** `SaveBookmark` sends it, and the new bookmark is in the list at once. It goes into the chosen folder and gets the chosen tag.
+- **Saving needs only an address.** `SaveBookmark` sends it, and the new bookmark is in the list at once. It goes into the chosen collection and gets the chosen tag.
 - **The title comes a moment later.** While `lookingUp` is true for one bookmark in the list, `useBookmarks` asks again every 1.5 seconds.
 - **For the same website again, a message shows the old bookmark**, with a button to edit it.
 - **Everything else is in the menu of a row**: edit, copy the address and delete. The page has one `EditBookmarkDialog` for all rows.
 - **A row shows the first letter of the website**, and not its icon. Loading icons would tell others what our users save (No. 84 in [DECISIONS.md](DECISIONS.md)).
+
+### The one box
+
+The code is in `features/one-box`. The box is on the dashboard and on every collection. The user pastes, types or drops anything, and `readInput` finds out what it is:
+
+| What | Becomes |
+|---|---|
+| one address, or several on their own lines | one bookmark each |
+| a file | a file |
+| something that looks like a password or a card number | nothing yet. The box offers a secret link |
+| everything else | a note |
+
+- **It never asks before saving**, but it says what it saved, with "Undo" and a button for another kind. The new thing is saved first, and only then the old one goes to the trash.
+- **Only the browser looks for passwords.** The text goes nowhere before the user chooses, so the check must stay in `read-input.ts`.
+- **Pasting works on the whole page** (`use-page-paste.ts`), but not while a text field is in use or a window is open.
 
 ### The dashboard
 
@@ -967,7 +979,7 @@ The code is in `features/dashboard`. It is the first page after the login, and o
 - **Four lists:** what is due soon, and the newest notes, bookmarks and links. Each one has a link to all items of its kind, and says what will stand there when it is empty.
 - **It has no own rules.** The texts come from the features, such as `describeNote`, `describeBookmark` and `describeOpens`.
 - **A task can be done here.** It stays in its place until the next load, so a wrong click does no harm.
-- **Quick add has no own forms.** `quick-add.tsx` opens `NewTask`, `SaveBookmark` or `NewLink`, the same parts as on their pages. A new note opens in the editor.
+- **The one box is on top**, with a choice of the collection. See [The one box](#the-one-box).
 - **Each visit loads it again.** A change that the user can make on the page itself has to do this too, with `DASHBOARD_KEY`.
 
 ### The page for the search

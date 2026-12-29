@@ -23,7 +23,8 @@ final class ExportText {
             account.json            Your name, email, usernames and settings, and the last day you used VeryPlace
             photo.jpg               Your profile photo
             security-history.json   What happened with the security of your account in the last 90 days
-            notes                   Your notes, in the same folders. Each one is a Markdown file
+            collections.json        Your collections, and what is in each one, in your order
+            notes                   Your notes. Each one is a Markdown file, and says in which collections it is
             tasks.json              Your tasks, open and done
             bookmarks.html          Your bookmarks. Every browser can import this file
             files                   Your files, exactly as you uploaded them

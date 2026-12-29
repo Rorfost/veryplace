@@ -22,7 +22,6 @@ const note = (id: string, day: number, pinned = false): Note => ({
     id,
     title: `Note ${id}`,
     content,
-    folderId: null,
     tagIds: [],
     pinned,
     share: null,
@@ -107,41 +106,52 @@ test("a deleted note disappears", () => {
     expect(queryClient.getQueryData(noteKey("b"))).toBeUndefined();
 });
 
-test("a note is only in the lists of its folder and its tags", () => {
+/** One list for each filter, all with the same notes. */
+function listsWith(filters: NoteFilter[], items: Notes["items"] = []) {
     const queryClient = new QueryClient();
+
+    for (const filter of filters) {
+        queryClient.setQueryData<InfiniteData<Notes>>(keyOf(filter), {
+            pages: [{ items, nextCursor: null }],
+            pageParams: [null],
+        });
+    }
+
     const idsIn = (filter: NoteFilter) =>
         queryClient
             .getQueryData<InfiniteData<Notes>>(keyOf(filter))!
             .pages[0].items.map(({ id }) => id);
 
-    const filters: NoteFilter[] = [
+    return { queryClient, idsInAll: () => filters.map(idsIn) };
+}
+
+test("a note is only in the lists of its tags", () => {
+    const { queryClient, idsInAll } = listsWith([
         {},
-        { folderId: "trips" },
         { tagId: "sea" },
-        { folderId: "trips", tagId: "sea" },
-        { folderId: "work" },
-    ];
-
-    for (const filter of filters) {
-        queryClient.setQueryData<InfiniteData<Notes>>(keyOf(filter), {
-            pages: [{ items: [], nextCursor: null }],
-            pageParams: [null],
-        });
-    }
-
-    const goa = {
-        ...note("goa", 1),
-        folderId: "trips",
-        tagIds: ["sea", "sun"],
-    };
-    showNote(queryClient, goa);
-    expect(filters.map((filter) => idsIn(filter).length)).toEqual([
-        1, 1, 1, 1, 0,
+        { tagId: "work" },
     ]);
 
-    showNote(queryClient, { ...goa, folderId: "work", tagIds: [] });
-    expect(filters.map((filter) => idsIn(filter).length)).toEqual([
-        1, 0, 0, 0, 1,
+    const goa = { ...note("goa", 1), tagIds: ["sea", "sun"] };
+    showNote(queryClient, goa);
+    expect(idsInAll()).toEqual([["goa"], ["goa"], []]);
+
+    showNote(queryClient, { ...goa, tagIds: ["work"] });
+    expect(idsInAll()).toEqual([["goa"], [], ["goa"]]);
+});
+
+test("a changed note never appears in a collection where it was not", () => {
+    const { queryClient, idsInAll } = listsWith(
+        [{}, { collectionId: "trips" }],
+        [item("a", 9), item("b", 8)],
+    );
+
+    showNote(queryClient, note("b", 10));
+    showNote(queryClient, note("other", 11));
+
+    expect(idsInAll()).toEqual([
+        ["other", "b", "a"],
+        ["b", "a"],
     ]);
 });
 

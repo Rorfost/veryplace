@@ -184,10 +184,10 @@ class NoteSearchTests {
     }
 
     @Test
-    void searchesInAFolderAndWithATag() throws Exception {
+    void searchesInACollectionAndWithATag() throws Exception {
         createNote("Goa trip", "Packing");
 
-        for (String filter : List.of("folderId", "tagId")) {
+        for (String filter : List.of("collectionId", "tagId")) {
             mvc.perform(get(ADDRESS)
                             .param("search", "goa")
                             .param(filter, UUID.randomUUID().toString())

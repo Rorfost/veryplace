@@ -11,7 +11,6 @@ export const bookmarkSchema = z.object({
     url: z.string().trim().min(1, "Enter a web address."),
     title: z.string().trim().max(MAX_TITLE),
     description: z.string().trim().max(MAX_DESCRIPTION),
-    folderId: z.string().nullable(),
     tagIds: z.array(z.string()),
 });
 
@@ -28,7 +27,6 @@ export const toBookmarkValues = (bookmark: Bookmark): BookmarkValues => ({
     url: bookmark.url,
     title: bookmark.title ?? "",
     description: bookmark.description ?? "",
-    folderId: bookmark.folderId,
     tagIds: bookmark.tagIds,
 });
 
