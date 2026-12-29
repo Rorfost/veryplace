@@ -4,8 +4,10 @@ import { cn } from "cn";
 import { Logo } from "@/components/logo";
 import { chapters } from "./chapters";
 import { pageWidth } from "./page-width";
+import { Reveal } from "./reveal";
 
-const SOURCE_CODE = "https://github.com/Rorfost/veryplace";
+const RORFOST = "https://github.com/Rorfost";
+const SOURCE_CODE = `${RORFOST}/veryplace`;
 
 const linkClasses =
     "flex min-h-9 items-center rounded-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11";
@@ -19,12 +21,9 @@ export function HomeFooter({
         <footer data-field="brand">
             <div className={cn(pageWidth, "pb-10")}>
                 <div className="flex flex-wrap gap-x-16 gap-y-10 border-t pt-10 sm:gap-x-24">
-                    <div className="mr-auto max-sm:w-full">
-                        <Logo className="h-9 w-auto" />
-                        <p className="mt-4 text-muted-foreground">
-                            The very place for everything.
-                        </p>
-                    </div>
+                    <p className="mr-auto max-w-[9em] font-display text-3xl font-bold tracking-tight text-balance max-sm:w-full">
+                        The very place for everything.
+                    </p>
 
                     <FooterLinks title="Product">
                         {chapters.map(({ id, label }) => (
@@ -79,8 +78,26 @@ export function HomeFooter({
                     </FooterLinks>
                 </div>
 
-                <div className="mt-14 flex flex-wrap justify-between gap-x-8 gap-y-2 text-sm text-muted-foreground">
-                    <p>© 2026 VeryPlace</p>
+                {/* As wide as the page. Its leaves open when the visitor arrives here. */}
+                <Reveal className="mt-16 lg:mt-20">
+                    <Logo className="w-full" />
+                </Reveal>
+
+                <div className="mt-10 flex flex-wrap justify-between gap-x-8 gap-y-2 text-muted-foreground lg:mt-14">
+                    <p>Copyright © 2026 VeryPlace</p>
+                    <p>
+                        Made by{" "}
+                        <span className="font-semibold text-foreground">
+                            Raj Patel
+                        </span>{" "}
+                        |{" "}
+                        <a
+                            href={RORFOST}
+                            className="rounded-sm font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                        >
+                            Rorfost
+                        </a>
+                    </p>
                     <p>Open source, under the AGPL-3.0 license</p>
                 </div>
             </div>

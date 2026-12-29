@@ -9,7 +9,7 @@ export const leafColors = [
 ];
 
 /** Each leaf leans a little, and never exactly like the one next to it. */
-const leans = ["rotate-5", "rotate-2", "rotate-7", "rotate-3"];
+export const leafLeans = ["rotate-5", "rotate-2", "rotate-7", "rotate-3"];
 
 /**
  * A line with leaves that stand on it, as wide as its container. It is a picture only, so say the
@@ -57,7 +57,7 @@ export function Leaf({ layer = 3, position = "up", children }: LeafProps) {
             className={cn(
                 "folded flex h-23 w-14 origin-bottom-left justify-center rounded-t-[0.875rem] pt-3.5 transition-[translate,rotate,background-color,color] duration-700 ease-settle motion-reduce:transition-none [&_svg]:size-6",
                 position === "up"
-                    ? cn(leafColors[layer], leans[layer])
+                    ? cn(leafColors[layer], leafLeans[layer])
                     : "translate-y-11 bg-secondary-hover text-muted-foreground after:bg-input/50",
             )}
         >

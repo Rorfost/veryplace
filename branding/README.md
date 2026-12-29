@@ -128,6 +128,7 @@ The leaves of the logo have a meaning everywhere:
 | One item in a navy menu is as light as the front leaf | You are here | `bg-leaf-4` |
 
 - **The large fan** is for the first and the last part of the home page and for the account pages. One screen never has two of them. It is never narrower than the logo. On a phone, it looks out from behind the form.
+- **The large logo** is at the end of the home page, as wide as the page. Its leaves open once, when the visitor gets there.
 - **The large sheet** comes up after a login and becomes the next page. Use it only when a new part of the product opens.
 - **On a phone,** a small Ice mark at the edge of the bar shows the open page. The menu of the home page has the same mark.
 - **Icons:** Lucide outlines with one stroke width. In a list, use `IconBox`. The icons for notes, tasks and the other things are in `components/item-kinds.ts`.

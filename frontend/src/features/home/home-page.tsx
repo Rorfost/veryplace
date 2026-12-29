@@ -5,6 +5,7 @@ import { FindSection } from "./find/find-section";
 import { Hero } from "./hero/hero";
 import { HomeFooter } from "./home-footer";
 import { HomeHeader } from "./home-header";
+import { OverviewSection } from "./overview-section";
 import { PrivacySection } from "./privacy-section";
 import { SaveSection } from "./save/save-section";
 import { ShareSection } from "./share/share-section";
@@ -30,6 +31,7 @@ export function HomePage({ isLoggedIn, isGuestSharingOn }: HomePageProps) {
                     isLoggedIn={isLoggedIn}
                     isGuestSharingOn={isGuestSharingOn}
                 />
+                <OverviewSection />
                 <SaveSection />
                 <FindSection />
                 <ShareSection />

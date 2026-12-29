@@ -20,6 +20,27 @@
             translate: -100% 0;
         }
 
+        .reveal-leaf {
+            translate: 0 105%;
+        }
+
+        /* All leaves of the logo wait behind the one at the front, and open from their point. */
+        .logo-leaf {
+            rotate: 62deg;
+
+            &:nth-child(2) {
+                rotate: 41.4deg;
+            }
+
+            &:nth-child(3) {
+                rotate: 20.6deg;
+            }
+
+            &:nth-child(4) {
+                rotate: 0deg;
+            }
+        }
+
         .fan-leaf {
             transform: rotate(0deg)
                 translateZ(calc(var(--leaf) * 0.2 * var(--layer)));
@@ -34,9 +55,14 @@
             transition-delay: var(--reveal-delay, 0s);
         }
 
-        .reveal-tab {
+        .reveal-tab,
+        .reveal-leaf {
             transition: translate 0.7s var(--ease-settle);
             transition-delay: var(--reveal-delay, 0s);
+        }
+
+        .logo-leaf {
+            transition: rotate 1.1s var(--ease-settle);
         }
     }
 
