@@ -40,8 +40,8 @@ export function ForgotPasswordScreen() {
             {sentTo === undefined ? (
                 <>
                     <FormHeading title="Forgot your password?">
-                        Enter your email. We send you a link to choose a new
-                        password.
+                        Enter the email of your account. Only this address gets
+                        the link to choose a new password.
                     </FormHeading>
 
                     <EmailLinkForm
@@ -64,9 +64,9 @@ export function ForgotPasswordScreen() {
                     sentAgain="If there is an account with this email, we sent a new link."
                     onUseOtherEmail={() => setSentTo(undefined)}
                 >
-                    If you have an account with{" "}
-                    <EmailAddress>{sentTo}</EmailAddress>, we sent you a link.
-                    It works for 1 hour.
+                    If <EmailAddress>{sentTo}</EmailAddress> has a VeryPlace
+                    account, a link is on its way. Without an account, we send
+                    nothing. The link works for 1 hour.
                 </CheckEmail>
             )}
         </AuthFrame>

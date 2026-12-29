@@ -26,8 +26,8 @@ test("the user gets a link, and the page never says who has an account", async (
     expect(
         await screen.findByRole("heading", { name: "Check your email" }),
     ).toHaveFocus();
-    expect(screen.getByText(/^If you have an account/)).toHaveTextContent(
-        "If you have an account with asha@example.com, we sent you a link.",
+    expect(screen.getByRole("main")).toHaveTextContent(
+        "If asha@example.com has a VeryPlace account, a link is on its way. Without an account, we send nothing.",
     );
     expect(requests).toEqual([
         {

@@ -1,19 +1,16 @@
 import { useState } from "react";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { FormError } from "@/components/ui/form";
 import { toast } from "@/components/ui/toast";
 import { EmailAddress } from "../form-parts";
 import { FreshVisit } from "@/components/fresh-visit";
 import { PageSection } from "@/components/page-section";
-import { useForgotPassword } from "../mutations";
 import { useAccount } from "../session/login-watcher";
-import {
-    SECONDS_BETWEEN_LINKS,
-    toShortTime,
-    useCountdown,
-} from "../use-countdown";
 import { ChangePasswordForm } from "./change-password-form";
+import {
+    ForgotPasswordButton,
+    PasswordLinkResult,
+    usePasswordLink,
+} from "./password-link";
 
 export function PasswordSection() {
     const { hasPassword } = useAccount();
@@ -33,6 +30,7 @@ function ChangePassword() {
     const [form, setForm] = useState<"not opened" | "open" | "closed">(
         "not opened",
     );
+    const link = usePasswordLink();
 
     function closeAfterChange() {
         setForm("closed");
@@ -55,14 +53,21 @@ function ChangePassword() {
                     onCancel={() => setForm("closed")}
                 />
             ) : (
-                <Button
-                    variant="outline"
-                    // The form had the focus, so the button gets it back.
-                    autoFocus={form === "closed"}
-                    onClick={() => setForm("open")}
-                >
-                    Change password
-                </Button>
+                <div className="flex max-w-md flex-col gap-5">
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                        <Button
+                            variant="outline"
+                            // The form had the focus, so the button gets it back.
+                            autoFocus={form === "closed"}
+                            onClick={() => setForm("open")}
+                        >
+                            Change password
+                        </Button>
+                        <ForgotPasswordButton link={link} />
+                    </div>
+
+                    <PasswordLinkResult link={link} />
+                </div>
             )}
         </PageSection>
     );
@@ -73,51 +78,33 @@ function ChangePassword() {
  * anyone at an open laptop could add a password and come back later.
  */
 function FirstPassword() {
-    const { email } = useAccount();
-    const sendLink = useForgotPassword();
-    const [secondsLeft, startCountdown] = useCountdown(0);
-
-    function send() {
-        sendLink.mutate(email, {
-            onSuccess: () => startCountdown(SECONDS_BETWEEN_LINKS),
-            onError: (error) => startCountdown(error.retryAfterSeconds ?? 0),
-        });
-    }
+    const link = usePasswordLink();
 
     return (
         <PageSection
+            id="password"
             title="Password"
             help={
                 <>
                     You log in with Google and have no password yet. To choose
-                    one, get a link at <EmailAddress>{email}</EmailAddress>.
-                    Then you can log in both ways.
+                    one, get a link at <EmailAddress>{link.email}</EmailAddress>
+                    . Then you can log in both ways.
                 </>
             }
         >
             <div className="flex max-w-md flex-col items-start gap-5">
-                <FormError>{sendLink.error?.message}</FormError>
-
-                {sendLink.isSuccess && (
-                    <Alert variant="success">
-                        We sent you a link. It works for 1 hour. After you save
-                        the password, log in again on all your devices.
-                    </Alert>
-                )}
+                <PasswordLinkResult link={link} />
 
                 <Button
                     variant="outline"
-                    loading={sendLink.isPending}
-                    disabled={secondsLeft > 0}
+                    loading={link.isSending}
+                    disabled={link.waitText !== undefined}
                     focusableWhenDisabled
-                    onClick={send}
+                    onClick={link.send}
                     className="tabular-nums"
                 >
-                    {secondsLeft > 0
-                        ? `Send again in ${toShortTime(secondsLeft)}`
-                        : sendLink.isSuccess
-                          ? "Send again"
-                          : "Send link"}
+                    {link.waitText ??
+                        (link.isSent ? "Send again" : "Send link")}
                 </Button>
             </div>
         </PageSection>

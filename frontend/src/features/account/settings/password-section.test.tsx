@@ -152,6 +152,38 @@ test("too many tries show above the form", async () => {
     expect(newPassword()).toHaveValue("new secret");
 });
 
+test("the link for a forgotten password only goes to the own email", async () => {
+    const requests = fakeBackend({ status: 202 });
+    const user = openPasswordSection();
+
+    await user.click(button("Forgot password?"));
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+        "We sent a link to asha@example.com.",
+    );
+    expect(requests).toEqual([
+        { path: "/auth/forgot-password", body: { email: "asha@example.com" } },
+    ]);
+    // Nobody can type another address here.
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(button("Send again in 60 s")).toHaveFocus();
+});
+
+test("someone who forgot the current password in the form gets the same link", async () => {
+    const requests = fakeBackend({ status: 202 });
+    const user = openPasswordSection();
+    await user.click(button("Change password"));
+
+    await user.click(button("Forgot password?"));
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+        "We sent a link to asha@example.com.",
+    );
+    expect(requests).toEqual([
+        { path: "/auth/forgot-password", body: { email: "asha@example.com" } },
+    ]);
+});
+
 test("a user who only logs in with Google gets a link by email", async () => {
     const requests = fakeBackend({ status: 202 });
     const user = openPasswordSection(false);
@@ -163,7 +195,7 @@ test("a user who only logs in with Google gets a link by email", async () => {
     await user.click(button("Send link"));
 
     expect(await screen.findByRole("status")).toHaveTextContent(
-        "We sent you a link",
+        "We sent a link to asha@example.com.",
     );
     expect(requests).toEqual([
         { path: "/auth/forgot-password", body: { email: "asha@example.com" } },

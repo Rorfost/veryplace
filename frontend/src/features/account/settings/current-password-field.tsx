@@ -1,11 +1,14 @@
-import Link from "next/link";
 import type {
     FieldError as FormFieldError,
     UseFormRegisterReturn,
 } from "react-hook-form";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
-import { textLink } from "../form-parts";
+import {
+    ForgotPasswordButton,
+    PasswordLinkResult,
+    usePasswordLink,
+} from "./password-link";
 
 type CurrentPasswordFieldProps = UseFormRegisterReturn & {
     autoFocus?: boolean;
@@ -17,16 +20,17 @@ export function CurrentPasswordField({
     error,
     ...input
 }: CurrentPasswordFieldProps) {
+    const link = usePasswordLink();
+
     return (
         <Field invalid={error !== undefined}>
             <div className="flex items-baseline justify-between gap-4">
                 <FieldLabel>Current password</FieldLabel>
-                <Link href="/forgot-password" className={textLink}>
-                    Forgot password?
-                </Link>
+                <ForgotPasswordButton link={link} />
             </div>
             <PasswordInput autoComplete="current-password" {...input} />
             <FieldError>{error?.message}</FieldError>
+            <PasswordLinkResult link={link} />
         </Field>
     );
 }
