@@ -184,6 +184,14 @@ class UsernameControllerTests {
         assertThat(suggestionFor(asha)).matches("user[1-9][0-9]{3,}");
     }
 
+    /** Many people are called Raj. Only the name without a number is ours. */
+    @Test
+    void addsANumberWhenTheNameIsInOurExampleLinks() throws Exception {
+        rename(asha, "Raj");
+
+        assertThat(suggestionFor(asha)).matches("raj[1-9][0-9]+");
+    }
+
     @Test
     void makesAShortSuggestionLonger() throws Exception {
         rename(asha, "Al");
@@ -258,6 +266,16 @@ class UsernameControllerTests {
                 .andExpect(jsonPath("$.code").value("USERNAME_TAKEN"));
         assertAvailable(asha, "administer_" + id, true);
         assertAvailable(asha, "helping_" + id, true);
+    }
+
+    /** The website shows links such as /s/raj/goa-trip as an example. */
+    @Test
+    void keepsTheNameInOurExampleLinks() throws Exception {
+        assertAvailable(asha, "raj", false);
+        assertAvailable(asha, "ra_j", false);
+        choose(asha, "raj").andExpect(jsonPath("$.code").value("USERNAME_TAKEN"));
+
+        assertAvailable(asha, "raj_" + id, true);
     }
 
     @ParameterizedTest
