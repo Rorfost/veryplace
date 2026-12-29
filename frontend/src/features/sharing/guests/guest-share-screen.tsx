@@ -64,16 +64,6 @@ export function GuestShareScreen({ isOn }: { isOn: boolean }) {
 
                 <div>
                     <AccountExtras />
-
-                    <p className="mt-6 text-pretty text-muted-foreground">
-                        Links and texts are only one part of VeryPlace.{" "}
-                        <Link
-                            href="/"
-                            className="rounded-sm font-medium text-link underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-ring"
-                        >
-                            See the whole place
-                        </Link>
-                    </p>
                 </div>
             </main>
         </>

@@ -92,7 +92,7 @@ function NoAccountNeeded({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
 
     return (
         <p className="text-muted-foreground">
-            Or try it below first. You need no account.
+            Or try 1% of it below. You need no account.
         </p>
     );
 }

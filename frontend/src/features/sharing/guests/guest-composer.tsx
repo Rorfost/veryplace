@@ -92,10 +92,16 @@ function SharedNow({ item, onAgain }: SharedNowProps) {
             </ReadyLink>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t pt-5">
-                <p className="min-w-60 flex-1 text-pretty text-muted-foreground">
-                    With a free account you can keep it for as long as you like,
-                    change it, and see how often it was opened.
-                </p>
+                <div className="min-w-60 flex-1">
+                    <p className="font-display text-xl font-bold tracking-tight">
+                        That was just 1% of VeryPlace.
+                    </p>
+                    <p className="mt-1 text-pretty text-muted-foreground">
+                        With a free account you keep it for as long as you like
+                        and see how often it was opened. You also get a place
+                        for your notes, tasks, bookmarks and files.
+                    </p>
+                </div>
                 <ButtonLink href="/signup" variant="secondary">
                     Keep it with an account
                 </ButtonLink>
