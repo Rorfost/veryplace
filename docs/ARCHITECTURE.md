@@ -315,19 +315,23 @@ It works only with `GUEST_SHARING_ENABLED=true`. Without it, the error is 403 `G
 
 ### Collections and Access (Planned)
 
-Nothing in this part is built yet. It shows where the new code belongs. The reasons are in No. 99 to 101 in [DECISIONS.md](DECISIONS.md).
+Nothing in this part is built yet. It shows where the new code belongs. The reasons are in No. 99 to 104 in [DECISIONS.md](DECISIONS.md).
 
 | Module | What it will do | What it does not do |
 |---|---|---|
-| `collections` | the collections of a user, which things are in them, and the order | read the content of a thing. Each module answers for its own kind |
+| `collections` | the collections of a user, which things are in them, the order, and who takes which thing | read the content of a thing. Each module answers for its own kind |
 | `access` | which person can view or edit which thing, and the invitations | rules for links |
+| `votes` | questions, votes and their results | decide who may take part. It asks `access` and `sharing`. Every vote needs a login |
 | `sharing` | links with their rules, as today. New kinds: a note and a collection | know people, notes or collections |
 
 ```mermaid
 flowchart TD
     CONTENT[notes, tasks, bookmarks, files] --> COL[collections]
+    COL --> VO[votes]
     COL --> ACC[access]
     COL --> SH[sharing]
+    VO --> ACC
+    VO --> SH
     CONTENT --> SH
     CONTENT --> ACC
     ACC --> A[account]
@@ -339,6 +343,8 @@ The arrows go only down, so no two modules need each other.
 - **One question for access:** Every module asks the same question, "What may this account do with this thing?", and gets one answer: nothing, view, add, edit or owner. No module has its own rule.
 - **One interface for the things in a collection.** `notes`, `tasks`, `bookmarks` and `files` implement it, as they do for the search and the trash. Links and texts come from `SharingService`.
 - **A visitor gets a thing only through the server.** For each note and each download, the server checks again that the link is open and that the thing is in this collection, not private and not in the trash.
+- **Taking a thing belongs to its place in the collection**, not to `tasks`, because every kind of thing can be taken. A task keeps its own due date and "done" in `tasks`, so nothing is saved two times.
+- **When the access of somebody ends, others must know.** `access` publishes an event, and `votes` and `collections` clean up: open votes go away, and open work is open again. In a vote without names, the vote stays, or the owner could read it from the numbers.
 - **No access looks like "does not exist".** The answer is 404, so nobody learns which things exist.
 - **Still open:** Somebody can have access to a thing directly, or through one of its collections. We decide in the design which module puts both answers together.
 - **`OwnershipTests` needs all roles.** Today it tries every address as another user. Then it also tries them as somebody who can view, who can edit, and who lost the access.

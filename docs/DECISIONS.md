@@ -114,6 +114,8 @@ This file lists our important choices, in short form.
 | 100 | Who can open a thing, and what they can do | Accepted |
 | 101 | Everything in a collection belongs to its owner | Accepted |
 | 102 | What we do not build now | Accepted |
+| 103 | Voting and sharing the work in a collection | Accepted |
+| 104 | The owner is the admin of a collection | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 98 were made on 2026-12-28.
 
@@ -1141,7 +1143,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **What:** The owner chooses who can open a thing: only me, people I add, or anyone with the link. For people and for the link, the owner chooses "Can view" or "Can edit". Later, "Can add" follows.
 - **Why:** Many people know this from Google Drive, so there is nothing new to learn.
 - **To edit, people need a login, also with a link.** So we always know who changed something, and we can stop somebody who destroys things.
-- **To add, no login is needed.** But the owner accepts each thing first, so nobody can put something bad into a shared collection.
+- **Without an account, people can only look and add a few things.** The owner has to switch it on and accepts each thing first, so nobody can put something bad into a shared collection. There are limits for one day and for the size of files.
 - **A shared note is always up to date.** People see the latest text, not a copy from the day when it was shared.
 - **Only the owner gives access.** An editor cannot share further, delete for good or change the link. So the owner always knows who can see a thing.
 - **The highest right counts** when somebody has access in two ways, such as directly and through a collection.
@@ -1167,6 +1169,30 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Why:** Each one is a large product of its own, and none of them makes collections or sharing better. With a small team, we do one thing well.
 - **How:** A new feature must make it better to put things together, to find them or to share them. If it does not, it waits.
 - **When we look again:** When many people use VeryPlace and ask for it.
+- **Date:** 2026-12-29
+
+### 103. Voting and sharing the work in a collection
+
+- **What:** People can vote on the things of a shared collection, answer a question, take a thing ("I'll take this"), and get work from the owner. A thing is open, taken or done, and the owner can check finished work first.
+- **Why:** A group decides in a chat today, and 50 messages later nobody knows the result. The things are already in the collection, so the decision and the work belong there too. A short link or a file folder cannot do this.
+- **No new right:** Who can open a thing and has a login can also take part, or only the people in the list. The owner chooses it. A fourth right next to view, add and edit (No. 100) would make every share box harder to understand.
+- **Voting and work need an account.** So one person has one vote, and we can remind people of their work. Somebody without an account can look, and a tap on "Vote" leads through the sign-up to the vote.
+- **Votes without names,** when the owner allows it: Nobody sees who chose what, also not the owner. The result appears only when 3 people have voted, because with 2 votes everybody knows it. We must know who voted, so nobody votes twice. When the vote ends, we delete this and keep only the numbers.
+- **Wish lists keep their secret:** The server never tells the owner who takes a present: not on the page, not in the numbers, not in an email and not in the download of all data.
+- **It stays small:** For friends, families and group projects, not for companies. No hours, no reports, no points and no comparison of people.
+- **Other options:** Only hearts (not enough to find a day). A vote with only a name (easier for friends, but one person can vote again in every browser). Work only for tasks (a wish list has websites, and a trip has files to bring).
+- **Date:** 2026-12-29
+
+### 104. The owner is the admin of a collection
+
+- **What:** The owner decides everything about a collection: the people and what they can do, the links, what others may add, votes, work, and what is deleted. One page has all of it.
+- **Why:** In a small group, one person has to be able to say how it works. With several admins, people must learn who may do what.
+- **Closed for the owner too:** Votes without names, who takes a present from a wish list, the email of a person who was added by username, and private things of other people.
+- **Removing somebody:** The access ends at once. Open work is open again, and the things that this person added stay. The owner can delete them together. When a link is open, the page says that this person can still use it.
+- **Close for all:** One switch stops all access, and nothing is lost. This is better than deleting everything and starting again.
+- **Handing over:** Everything in a collection belongs to its owner (No. 101). So a group would lose it when the owner deletes the account. The owner can give the collection to another person, who has to accept it. Private things stay with the old owner. A wish list cannot be handed over, because the old owner would learn its secret.
+- **Up to 50 people** in one collection.
+- **Other options:** Several admins (we look again when groups ask for it). The oldest member becomes the owner by itself (somebody would get things and use space without a yes).
 - **Date:** 2026-12-29
 
 ## Add a New Decision

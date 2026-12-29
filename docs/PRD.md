@@ -24,7 +24,7 @@ VeryPlace is for everybody. A trip, a course or a project for a client are only 
 |---|---|
 | Everybody who plans, learns or collects something | Keep the notes, files, websites and tasks for it together |
 | People who share often | Send a link, file or secret, and control who can open it |
-| People who do something together | Look at the same things, and change them if they may |
+| People who do something together | Look at the same things, decide together, and share the work |
 | People who open a shared link | See the content fast, without creating an account |
 | Admin (our team) | See how the whole app is doing, read reports and stop bad content |
 
@@ -206,6 +206,8 @@ A collection holds everything about one topic: notes, files, bookmarks, tasks, s
 - Taking a thing out never deletes it, and deleting a collection never deletes its things. A deleted collection can be restored for 30 days.
 - A secret cannot be in a collection, because it opens only one time.
 - Collections take the place of the folders for notes and bookmarks. Tags stay.
+- One box takes everything: paste a website, type a text or drop a file, and VeryPlace saves it as the right kind of thing.
+- Put headings between the things, such as "Day 1". Visitors can tick off what they have done, and each one has an own progress.
 - The search and the dashboard show collections too.
 
 ### 13. People and Access
@@ -234,6 +236,17 @@ And what they can do:
 - Other people see my name, my username and my photo, never my email.
 - I can remove a thing that somebody shared with me, and block this person.
 
+**The owner is the admin of a collection.** One page has everything:
+
+- Add and remove people, and change what they can do.
+- Turn the link on and off, and choose if people can vote, take work or add things without an account.
+- Accept or refuse things that others want to add.
+- Close the collection for all others with one switch, and open it again later.
+- See a short history of who added, changed or took out what.
+- Hand over the collection to another person. So the group keeps it when the owner leaves.
+
+VeryPlace is for friends, families and group projects with up to 50 people in one collection, not for companies.
+
 ### 14. Save a Copy
 
 - Save an own copy of a shared collection, note, file or website. The copy is private, and later changes do not come over.
@@ -247,18 +260,53 @@ And what they can do:
 
 ### 16. Collect from Others
 
-- A link where other people can add files, websites and notes to a collection, also without an account. The owner accepts each thing first.
+- A link where other people can add files, websites and notes to a collection.
+- When the owner switches it on, this also works without an account: a few things in one day, and smaller files. The owner accepts each thing first.
+- Looking and adding are the only things that work without an account. To vote, to take work or to change something, people log in.
 - More than one link for the same thing, such as one for friends and one with a password for a client.
 
-### 17. Fill It Faster
+### 17. Decide and Work Together
+
+**Votes and questions**
+
+- Vote on the things of a collection, such as three hotels, or ask a question with own answers, such as "Which weekend?".
+- Three ways: hearts, choose one or more, or yes, maybe and no.
+- The owner decides until when, and when people see the result. One vote for each account, and everybody can change it until the end.
+- The owner can allow votes without names. Then nobody sees who chose what, also not the owner. When the vote ends, we keep only the numbers.
+- The owner marks one answer as chosen, and can make a task out of it.
+
+**Sharing the work**
+
+- "I'll take this": take an open thing from a shared collection, and give it back when it does not work.
+- The owner or an editor can also give a thing to a person, with a day and a short sentence. This person can say "I can't".
+- A thing is open, taken or done. The owner can look at finished work first.
+- One view shows who does what, what is open and what is late. My own task list shows everything that others gave me, with reminders.
+- More than one person can take the same thing, such as "3 drivers, 1 is missing".
+
+**Lists and surprises**
+
+- Sign-up lists, such as "Who brings what".
+- Wish lists: a present that somebody takes is gone for the others, and the owner does not learn who takes what.
+- A link that opens only on a date. Friends can fill a collection in secret, and it opens on the birthday.
+
+All of this needs an account. Somebody without one who taps on "Vote" can sign up, and then the vote is made at once. This is no tool for large projects: no hours, no reports and no comparison of people.
+
+### 18. Fill It Faster
 
 - Pictures in notes.
 - Save the open website into a collection with one click.
+- Save from other apps on the phone with the "Share" button, where the phone allows it for websites.
 - Bring in bookmarks and notes from other apps.
+
+### 19. Links That People Come Back To
+
+- See what is new since my last visit. Follow a collection, and get at most one short email each day.
+- A cover picture, and a choice between list and gallery.
+- The whole collection as one page to print or to save as a PDF.
 
 ## Later
 
-These are small, and fit to the rest. They come when users ask for them: a link that opens only after a set date, repeating tasks, read later, and comments.
+These are small, and fit to the rest. They come when users ask for them: repeating tasks, read later, and comments.
 
 ## Not Now
 
@@ -300,6 +348,7 @@ With the next release, we also measure (**Planned**):
 - How many users make a collection with three or more things
 - How many collections are shared, and how many of these are opened
 - How many visitors save a copy and stay
+- How many people sign up because they want to vote or take something
 
 ## Open Questions
 

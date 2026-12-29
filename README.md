@@ -23,6 +23,7 @@ VeryPlace is a web app for your notes, files, websites, tasks and links. You sav
 
 - **Collections:** put notes, files, websites, tasks and links together, and share all of it with one link
 - **Access:** choose who can open something: only you, people you add, or anyone with the link. Choose if they can view or edit
+- **Together:** vote on things, take a task from a shared list, or give one to somebody. For friends, families and group projects
 - **Save a copy:** keep a collection that somebody shared with you
 - **Public profile:** your own page, with the collections that you want to show
 
