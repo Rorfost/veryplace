@@ -6,7 +6,7 @@ import type { TaskList } from "./use-task-list";
 export function TodayView({ taskList }: { taskList: TaskList }) {
     return (
         <View>
-            <ViewTitle>Good morning, Asha</ViewTitle>
+            <ViewTitle>Good morning, Raj</ViewTitle>
 
             <div className="grid grid-cols-1 gap-x-12 gap-y-7 lg:grid-cols-2">
                 <ViewGroup title="Due soon">

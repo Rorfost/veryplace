@@ -103,7 +103,7 @@ function SharedNow({ item, onAgain }: SharedNowProps) {
                     <p className="mt-1 text-pretty text-muted-foreground">
                         A free account gives it a name such as{" "}
                         <span className="font-medium whitespace-nowrap text-foreground">
-                            /s/asha/goa-trip
+                            /s/raj/goa-trip
                         </span>
                         , a password, a QR code and no end date. It also has
                         room for your notes, tasks, bookmarks and files.

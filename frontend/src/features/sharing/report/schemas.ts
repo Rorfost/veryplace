@@ -27,7 +27,7 @@ export const reportSchema = z
             .trim()
             .refine(
                 (typed) => !typed || emailSchema.safeParse(typed).success,
-                "Enter the full email address, such as asha@example.com.",
+                "Enter the full email address, such as raj@example.com.",
             ),
     })
     .refine(({ reason, details }) => reason !== "OTHER" || details, {

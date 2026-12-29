@@ -45,7 +45,7 @@ test("a wrong email shows a message, without a request", async () => {
 
     expect(
         await screen.findByText(
-            "Enter the full email address, such as asha@example.com.",
+            "Enter the full email address, such as raj@example.com.",
         ),
     ).toBeVisible();
     expect(screen.getByLabelText("Email")).toHaveFocus();

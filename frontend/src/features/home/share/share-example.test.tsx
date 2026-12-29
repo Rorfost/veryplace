@@ -24,9 +24,7 @@ test("the name of the link only keeps letters, numbers and hyphens", async () =>
     await user.type(input, "My Wi-Fi!");
 
     expect(input).toHaveValue("my-wi-fi-");
-    expect(
-        screen.getByText("veryplace.example/s/asha/my-wi-fi-"),
-    ).toBeVisible();
+    expect(screen.getByText("veryplace.example/s/raj/my-wi-fi-")).toBeVisible();
 });
 
 test("the other person sees what each rule does", async () => {

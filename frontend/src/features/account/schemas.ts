@@ -32,7 +32,7 @@ export const emailSchema = z
     .max(254, "This email address is too long.")
     .regex(
         /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-        "Enter the full email address, such as asha@example.com.",
+        "Enter the full email address, such as raj@example.com.",
     );
 
 export const newPasswordSchema = z

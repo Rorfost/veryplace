@@ -20,12 +20,12 @@ function openPage() {
 
 test("the menu of the app opens another part", async () => {
     const { app, openView } = openPage();
-    expect(app.getByText("Good morning, Asha")).toBeInTheDocument();
+    expect(app.getByText("Good morning, Raj")).toBeInTheDocument();
 
     await openView("Files");
 
     expect(app.getByText("passport-scan.jpg")).toBeInTheDocument();
-    expect(app.queryByText("Good morning, Asha")).not.toBeInTheDocument();
+    expect(app.queryByText("Good morning, Raj")).not.toBeInTheDocument();
 
     await openView("Notes");
 

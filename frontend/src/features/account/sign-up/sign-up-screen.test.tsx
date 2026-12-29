@@ -53,7 +53,7 @@ test("mistakes show at once, without a request", async () => {
     expect(await screen.findByText("Enter your name.")).toBeVisible();
     expect(
         screen.getByText(
-            "Enter the full email address, such as asha@example.com.",
+            "Enter the full email address, such as raj@example.com.",
         ),
     ).toBeVisible();
     expect(screen.getByText("Use at least 6 characters.")).toBeVisible();

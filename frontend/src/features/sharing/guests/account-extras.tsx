@@ -28,7 +28,7 @@ const wholePlace: Extra[] = [
 const moreSharing: Extra[] = [
     { icon: CalendarClockIcon, text: "Your own end date, or none" },
     { icon: KeyRoundIcon, text: "A password on your link" },
-    { icon: SignatureIcon, text: "Names such as /s/asha/my-trip" },
+    { icon: SignatureIcon, text: "Names such as /s/raj/my-trip" },
     { icon: PencilIcon, text: "Changes, and the link stays" },
     { icon: ChartColumnIcon, text: "How often it was opened" },
     { icon: QrCodeIcon, text: "QR codes" },

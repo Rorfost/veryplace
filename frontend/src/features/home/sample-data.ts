@@ -1,5 +1,5 @@
 /*
- * Example content for the previews on the home page. Everything belongs to one person, Asha, so
+ * Example content for the previews on the home page. Everything belongs to one person, Raj, so
  * the whole page tells one story. Nothing here is a real person, link or file.
  */
 
