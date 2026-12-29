@@ -126,7 +126,7 @@ class OverviewControllerTests {
     @Test
     void showsEveryKindAlsoWithoutItems() {
         assertThat(before.<List<String>>read("$.sharing.kinds[*].kind"))
-                .containsExactly("LINK", "TEXT", "SECRET", "FILE");
+                .containsExactly("LINK", "TEXT", "SECRET", "FILE", "NOTE");
     }
 
     @Test

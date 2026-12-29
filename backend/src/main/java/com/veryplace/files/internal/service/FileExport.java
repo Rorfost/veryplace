@@ -5,6 +5,7 @@ import com.veryplace.export.ExportName;
 import com.veryplace.export.ExportPages;
 import com.veryplace.export.ExportPart;
 import com.veryplace.files.internal.persistence.FileEntity;
+import com.veryplace.sharing.ShareLink;
 import com.veryplace.sharing.SharedItem;
 import com.veryplace.sharing.SharedItemStatus;
 import java.time.Instant;
@@ -65,7 +66,7 @@ class FileExport implements ExportPart {
             long openCount,
             Instant createdAt) {
 
-        static ExportedLink from(FileShare share) {
+        static ExportedLink from(ShareLink share) {
             SharedItem item = share.item();
 
             return new ExportedLink(

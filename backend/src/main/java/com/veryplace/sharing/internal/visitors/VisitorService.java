@@ -6,6 +6,8 @@ import com.veryplace.sharing.OpenRules;
 import com.veryplace.sharing.SharedFile;
 import com.veryplace.sharing.SharedFiles;
 import com.veryplace.sharing.SharedItemKind;
+import com.veryplace.sharing.SharedNote;
+import com.veryplace.sharing.SharedNotes;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.Visitor;
 import com.veryplace.sharing.errors.SharedItemTurnedOffException;
@@ -32,6 +34,7 @@ class VisitorService {
     private final TextService texts;
     private final SecretService secrets;
     private final SharedFiles files;
+    private final SharedNotes notes;
     private final RateLimiter rateLimiter;
 
     /**
@@ -52,6 +55,11 @@ class VisitorService {
 
         String targetUrl = opensAtOnce ? count(item, null, visitor).targetUrl() : null;
         SharedFile file = item.getKind() == SharedItemKind.FILE ? findFile(item) : null;
+
+        if (item.getKind() == SharedItemKind.NOTE) {
+            // Only to say now that the link is closed, and not after the click.
+            findNote(item);
+        }
 
         return new SharedItemResponse(
                 item.getKind(),
@@ -90,11 +98,17 @@ class VisitorService {
             case SECRET -> OpenedItemResponse.secret(secrets.takeEncryptedText(item.getId()));
             case FILE ->
                 OpenedItemResponse.file(OpenedFileResponse.from(findFile(item), files.allowDownload(item.getId())));
+            case NOTE -> OpenedItemResponse.note(OpenedNoteResponse.from(findNote(item)));
         };
     }
 
     /** The file can be in the trash. For a visitor, this is the same as a link that is turned off. */
     private SharedFile findFile(SharedItemEntity item) {
         return files.find(item.getId()).orElseThrow(SharedItemTurnedOffException::new);
+    }
+
+    /** The same for a note. */
+    private SharedNote findNote(SharedItemEntity item) {
+        return notes.find(item.getAccountId(), item.getContentId()).orElseThrow(SharedItemTurnedOffException::new);
     }
 }

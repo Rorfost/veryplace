@@ -4,6 +4,7 @@ import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.files.internal.persistence.FileEntity;
 import com.veryplace.files.internal.persistence.FileRepository;
+import com.veryplace.sharing.ShareLink;
 import com.veryplace.storage.FileStorage;
 import com.veryplace.trash.TrashTime;
 import java.time.Duration;
@@ -108,7 +109,7 @@ public class FileService {
     }
 
     private List<FileDetails> describeAll(UUID accountId, List<FileEntity> found) {
-        Map<UUID, FileShare> links = shares.findLinks(accountId, found);
+        Map<UUID, ShareLink> links = shares.findLinks(accountId, found);
 
         return found.stream()
                 .map(file -> new FileDetails(

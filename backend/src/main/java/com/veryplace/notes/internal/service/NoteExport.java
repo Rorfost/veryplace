@@ -10,6 +10,7 @@ import com.veryplace.notes.internal.persistence.NoteEntity;
 import com.veryplace.notes.internal.persistence.NoteFolderEntity;
 import com.veryplace.notes.internal.persistence.NoteFolderRepository;
 import com.veryplace.notes.internal.persistence.NoteRepository;
+import com.veryplace.sharing.ShareLink;
 import com.veryplace.tags.TagNames;
 import com.veryplace.tags.UserTags;
 import java.util.ArrayList;
@@ -33,6 +34,7 @@ class NoteExport implements ExportPart {
     private final NoteRepository notes;
     private final NoteFolderRepository folders;
     private final UserTags tags;
+    private final NoteShareService shares;
 
     @Override
     public void write(UUID accountId, ExportFiles files) {
@@ -45,10 +47,11 @@ class NoteExport implements ExportPart {
                         note,
                         note.getFolderId() == null ? null : folderNames.get(note.getFolderId()),
                         tagNames.of(note.getTagIds()),
+                        shares.findLink(accountId, note.getId()).orElse(null),
                         files));
     }
 
-    private static void write(NoteEntity note, String folder, List<String> tags, ExportFiles files) {
+    private static void write(NoteEntity note, String folder, List<String> tags, ShareLink link, ExportFiles files) {
         List<String> path = folder == null ? List.of("notes") : List.of("notes", folder);
         String name = note.getTitle() == null ? firstLineOf(note.getText()) : note.getTitle();
 
@@ -59,10 +62,10 @@ class NoteExport implements ExportPart {
 
                 %s
                 """.formatted(
-                        String.join("\n", describe(note, folder, tags)), NoteMarkdown.from(note.getContent())));
+                        String.join("\n", describe(note, folder, tags, link)), NoteMarkdown.from(note.getContent())));
     }
 
-    private static List<String> describe(NoteEntity note, String folder, List<String> tags) {
+    private static List<String> describe(NoteEntity note, String folder, List<String> tags, ShareLink link) {
         List<String> lines = new ArrayList<>();
 
         if (note.getTitle() != null) {
@@ -79,6 +82,10 @@ class NoteExport implements ExportPart {
 
         if (note.isPinned()) {
             lines.add("pinned: true");
+        }
+
+        if (link != null) {
+            lines.add("link: " + quoted(link.url()));
         }
 
         lines.add("created: " + note.getCreatedAt());

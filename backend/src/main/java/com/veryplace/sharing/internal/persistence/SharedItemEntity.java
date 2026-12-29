@@ -42,6 +42,10 @@ public class SharedItemEntity {
     @Column(nullable = false, updatable = false)
     private SharedItemKind kind;
 
+    /** What the link opens, such as a note. Empty for a kind whose own table holds the ID of this item. */
+    @Column(updatable = false)
+    private UUID contentId;
+
     /** The last part of the public link. It never changes, because people keep old links. */
     @Column(nullable = false, updatable = false)
     private String code;
@@ -84,6 +88,7 @@ public class SharedItemEntity {
     public SharedItemEntity(
             UUID accountId,
             SharedItemKind kind,
+            UUID contentId,
             String code,
             String name,
             Instant expiresAt,
@@ -92,6 +97,7 @@ public class SharedItemEntity {
 
         this.accountId = accountId;
         this.kind = kind;
+        this.contentId = contentId;
         this.code = code;
         this.name = name;
         this.expiresAt = expiresAt;
@@ -104,7 +110,7 @@ public class SharedItemEntity {
     public static SharedItemEntity ofGuest(
             SharedItemKind kind, String code, String guestName, byte[] guestKeyHash, Instant expiresAt) {
 
-        SharedItemEntity item = new SharedItemEntity(null, kind, code, null, expiresAt, null, null);
+        SharedItemEntity item = new SharedItemEntity(null, kind, null, code, null, expiresAt, null, null);
 
         item.guestName = guestName;
         item.guestKeyHash = guestKeyHash;

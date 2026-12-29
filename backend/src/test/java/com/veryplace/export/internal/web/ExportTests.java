@@ -136,7 +136,9 @@ class ExportTests {
                 .containsExactly("DATA_DOWNLOADED", "LOGGED_IN_WITH_PASSWORD");
 
         assertThat(text(files, "notes/goa trips/goa plan.md"))
-                .startsWith("---\ntitle: \"goa plan\"\nfolder: \"goa trips\"\ntags: [\"goa tag\"]\ncreated: 20")
+                .startsWith(
+                        "---\ntitle: \"goa plan\"\nfolder: \"goa trips\"\ntags: [\"goa tag\"]\nlink: \"http://localhost:3000/s/")
+                .containsPattern("\ncreated: 20")
                 .endsWith("Z\n---\n\nPack the **tent**\n");
         assertThat(JsonPath.<Map<String, Object>>read(text(files, "tasks.json"), "$[0]"))
                 .containsEntry("title", "goa task")

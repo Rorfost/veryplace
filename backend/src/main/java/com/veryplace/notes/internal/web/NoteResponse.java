@@ -2,6 +2,8 @@ package com.veryplace.notes.internal.web;
 
 import com.fasterxml.jackson.annotation.JsonRawValue;
 import com.veryplace.notes.internal.persistence.NoteEntity;
+import com.veryplace.sharing.ShareLink;
+import com.veryplace.sharing.ShareResponse;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.List;
@@ -14,6 +16,7 @@ import java.util.UUID;
  * @param folderId empty when the note is in no folder
  * @param version send it back with a new text. So a text from another device is never lost
  * @param changedAt the last new title or text
+ * @param share the link to the note. Empty when the note is private
  */
 record NoteResponse(
         UUID id,
@@ -31,9 +34,11 @@ record NoteResponse(
         boolean pinned,
         int version,
         Instant createdAt,
-        Instant changedAt) {
+        Instant changedAt,
+        @Schema(nullable = true) ShareResponse share) {
 
-    static NoteResponse from(NoteEntity note) {
+    /** @param share {@code null} for a private note */
+    static NoteResponse from(NoteEntity note, ShareLink share) {
         return new NoteResponse(
                 note.getId(),
                 note.getTitle(),
@@ -43,6 +48,7 @@ record NoteResponse(
                 note.isPinned(),
                 note.getVersion(),
                 note.getCreatedAt(),
-                note.getChangedAt());
+                note.getChangedAt(),
+                ShareResponse.from(share));
     }
 }

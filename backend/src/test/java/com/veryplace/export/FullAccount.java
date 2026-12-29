@@ -47,7 +47,7 @@ public class FullAccount {
         String bookmarkFolder =
                 create(user, post("/api/v1/bookmark-folders"), "{\"name\": \"%s sites\"}".formatted(word));
 
-        create(user, post("/api/v1/notes"), """
+        String note = create(user, post("/api/v1/notes"), """
                 {"title": "%s plan", "folderId": "%s", "tagIds": ["%s"], "content": {"type": "doc", "content": [
                     {"type": "paragraph", "content": [
                         {"type": "text", "text": "Pack the "},
@@ -55,6 +55,7 @@ public class FullAccount {
                     ]}
                 ]}}
                 """.formatted(word, noteFolder, tag));
+        create(user, post("/api/v1/notes/{noteId}/share", note), "{}");
         create(user, post("/api/v1/tasks"), """
                 {"title": "%s task", "description": "Ask Ravi", "priority": "HIGH", "tagIds": ["%s"],
                     "due": {"date": "2030-01-05", "time": "09:30"}, "reminder": {"kind": "HOUR_BEFORE"}}

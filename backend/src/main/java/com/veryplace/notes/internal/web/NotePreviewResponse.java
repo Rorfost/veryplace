@@ -13,6 +13,7 @@ import java.util.UUID;
  * @param preview at most the first 200 characters, without a format
  * @param found only for a search: the text around the first found word. Empty when only the title has the words
  * @param folderId empty when the note is in no folder
+ * @param isShared true when other people can open the note now
  * @param changedAt the last new title or text
  */
 record NotePreviewResponse(
@@ -23,10 +24,11 @@ record NotePreviewResponse(
         @Schema(nullable = true) UUID folderId,
         List<UUID> tagIds,
         boolean pinned,
+        boolean isShared,
         Instant createdAt,
         Instant changedAt) {
 
-    static NotePreviewResponse from(NotePreview note) {
+    static NotePreviewResponse from(NotePreview note, boolean isShared) {
         return new NotePreviewResponse(
                 note.id(),
                 note.title(),
@@ -35,6 +37,7 @@ record NotePreviewResponse(
                 note.folderId(),
                 note.tagIds(),
                 note.pinned(),
+                isShared,
                 note.createdAt(),
                 note.changedAt());
     }

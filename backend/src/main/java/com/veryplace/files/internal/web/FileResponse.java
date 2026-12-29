@@ -2,6 +2,7 @@ package com.veryplace.files.internal.web;
 
 import com.veryplace.files.internal.persistence.FileEntity;
 import com.veryplace.files.internal.service.FileDetails;
+import com.veryplace.sharing.ShareResponse;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.UUID;
@@ -18,7 +19,7 @@ record FileResponse(
         String contentType,
         long sizeBytes,
         Instant createdAt,
-        @Schema(nullable = true) FileShareResponse share) {
+        @Schema(nullable = true) ShareResponse share) {
 
     static FileResponse from(FileDetails details) {
         FileEntity file = details.file();
@@ -29,6 +30,6 @@ record FileResponse(
                 file.getContentType(),
                 file.getSizeBytes(),
                 file.getCreatedAt(),
-                details.share() == null ? null : FileShareResponse.from(details.share()));
+                ShareResponse.from(details.share()));
     }
 }

@@ -4,17 +4,22 @@ import com.veryplace.common.ApiErrors;
 import com.veryplace.common.TooManyRequestsException;
 import com.veryplace.notes.internal.format.InvalidNoteException;
 import com.veryplace.notes.internal.format.NoteTooLongException;
+import com.veryplace.notes.internal.persistence.NoteEntity;
 import com.veryplace.notes.internal.persistence.NoteFilter;
+import com.veryplace.notes.internal.persistence.NotePreview;
 import com.veryplace.notes.internal.service.NoteChangedException;
 import com.veryplace.notes.internal.service.NoteExistsException;
 import com.veryplace.notes.internal.service.NoteFolderNotFoundException;
 import com.veryplace.notes.internal.service.NoteLimits;
 import com.veryplace.notes.internal.service.NoteNotFoundException;
+import com.veryplace.notes.internal.service.NotePage;
 import com.veryplace.notes.internal.service.NoteService;
+import com.veryplace.notes.internal.service.NoteShareService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -36,12 +41,13 @@ import org.springframework.web.bind.annotation.RestController;
 class NoteController {
 
     private final NoteService notes;
+    private final NoteShareService shares;
     private final NoteLimits limits;
 
     @Operation(
             summary = "Create a note",
             description =
-                    "Everything is optional. A note is private: only its owner can read it. It can have up to 100,000"
+                    "Everything is optional. A new note is private: only its owner can read it. It can have up to 100,000"
                             + " characters.")
     @ApiErrors({
         InvalidNoteException.class,
@@ -54,7 +60,7 @@ class NoteController {
     NoteResponse createNote(@AuthenticationPrincipal UUID accountId, @Valid @RequestBody CreateNoteRequest request) {
         limits.checkNew(accountId);
 
-        return NoteResponse.from(notes.create(accountId, request.toNewNote()));
+        return describe(notes.create(accountId, request.toNewNote()));
     }
 
     @Operation(
@@ -80,19 +86,19 @@ class NoteController {
         NoteFilter filter = new NoteFilter(folderId, tagId);
 
         if (search == null || search.isBlank()) {
-            return NotesResponse.from(notes.findPage(accountId, filter, cursor));
+            return describe(accountId, notes.findPage(accountId, filter, cursor));
         }
 
         limits.checkSearch(accountId);
 
-        return NotesResponse.from(notes.search(accountId, filter, search, cursor));
+        return describe(accountId, notes.search(accountId, filter, search, cursor));
     }
 
     @Operation(summary = "Show one of my notes")
     @ApiErrors(NoteNotFoundException.class)
     @GetMapping("/{noteId}")
     NoteResponse showNote(@AuthenticationPrincipal UUID accountId, @PathVariable UUID noteId) {
-        return NoteResponse.from(notes.find(accountId, noteId));
+        return describe(notes.find(accountId, noteId));
     }
 
     @Operation(
@@ -133,7 +139,7 @@ class NoteController {
             @Valid @RequestBody UpdateNoteRequest request) {
         limits.checkChange(accountId);
 
-        return NoteResponse.from(notes.update(accountId, noteId, request.toChanges()));
+        return describe(notes.update(accountId, noteId, request.toChanges()));
     }
 
     @Operation(
@@ -155,6 +161,17 @@ class NoteController {
     NoteResponse restoreNote(@AuthenticationPrincipal UUID accountId, @PathVariable UUID noteId) {
         limits.checkChange(accountId);
 
-        return NoteResponse.from(notes.restore(accountId, noteId));
+        return describe(notes.restore(accountId, noteId));
+    }
+
+    private NoteResponse describe(NoteEntity note) {
+        return NoteResponse.from(
+                note, shares.findLink(note.getAccountId(), note.getId()).orElse(null));
+    }
+
+    private NotesResponse describe(UUID accountId, NotePage page) {
+        List<UUID> noteIds = page.notes().stream().map(NotePreview::id).toList();
+
+        return NotesResponse.from(page, shares.findShared(accountId, noteIds));
     }
 }

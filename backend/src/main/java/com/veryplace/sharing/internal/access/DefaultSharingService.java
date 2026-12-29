@@ -31,9 +31,11 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -65,6 +67,12 @@ class DefaultSharingService implements SharingService {
     @Override
     @Transactional
     public SharedItem share(UUID accountId, SharedItemKind kind, String name, AccessRules rules) {
+        return share(accountId, kind, null, name, rules);
+    }
+
+    @Override
+    @Transactional
+    public SharedItem share(UUID accountId, SharedItemKind kind, UUID contentId, String name, AccessRules rules) {
         RuleLimits.checkEndDate(rules.expiresAt());
         RuleLimits.checkOpenLimit(rules.maxOpens());
         limits.checkNewAccount(accountId);
@@ -76,8 +84,8 @@ class DefaultSharingService implements SharingService {
         String code = codes.findFree(kind);
         String passwordHash = rules.password() == null ? null : passwords.hash(rules.password());
 
-        SharedItemEntity item = save(
-                new SharedItemEntity(accountId, kind, code, name, rules.expiresAt(), passwordHash, rules.maxOpens()));
+        SharedItemEntity item = save(new SharedItemEntity(
+                accountId, kind, contentId, code, name, rules.expiresAt(), passwordHash, rules.maxOpens()));
 
         return describe(item);
     }
@@ -139,6 +147,27 @@ class DefaultSharingService implements SharingService {
     @Transactional(readOnly = true)
     public List<SharedItem> findAll(UUID accountId, Collection<UUID> itemIds) {
         return describeAll(accountId, items.findAllByAccountIdAndIdIn(accountId, itemIds).stream());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, SharedItem> findLinksTo(UUID accountId, Collection<UUID> contentIds) {
+        List<SharedItemEntity> found = items.findAllByAccountIdAndContentIdIn(accountId, contentIds);
+
+        if (found.isEmpty()) {
+            return Map.of();
+        }
+
+        String username = accounts.findUsername(accountId).orElse(null);
+
+        return found.stream()
+                .collect(Collectors.toMap(SharedItemEntity::getContentId, item -> describe(item, username)));
+    }
+
+    @Override
+    @Transactional
+    public void deleteLinksTo(UUID accountId, Collection<UUID> contentIds) {
+        items.deleteLinksTo(accountId, contentIds);
     }
 
     @Override

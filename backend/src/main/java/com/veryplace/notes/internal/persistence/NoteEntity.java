@@ -24,7 +24,7 @@ import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.type.SqlTypes;
 
 /**
- * A private note. {@link NoteRepository#insert} makes a new one.
+ * A note. {@link NoteRepository#insert} makes a new one.
  *
  * <p>Searches find only notes that are not in the trash, so nobody can forget this condition. To reach the others,
  * write the SQL yourself, with {@code nativeQuery = true}.

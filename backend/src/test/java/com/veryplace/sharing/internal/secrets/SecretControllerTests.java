@@ -193,7 +193,7 @@ class SecretControllerTests {
         open(secret, null)
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", containsString("no-store")))
-                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$.length()").value(5))
                 .andExpect(jsonPath("$.encryptedText").value(LOCKED))
                 .andExpect(content().string(not(containsString("Wi-Fi"))));
         assertThat(savedTextOf(secret)).isNull();

@@ -79,13 +79,15 @@ public class LinkService {
      * Both queries see the same moment, so an item that the user deletes in between cannot break the list.
      *
      * @param search {@code null} finds everything
+     * @param targetUrl only links to this address. {@code null} finds all
      * @param working {@code null} finds links that people can open now, and the others
      */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    LinksResponse findPage(UUID accountId, String search, Boolean working, UUID cursor) {
+    LinksResponse findPage(UUID accountId, String search, String targetUrl, Boolean working, UUID cursor) {
         List<ShortLinkEntity> found = links.search(
                 accountId,
                 cleanSearch(search),
+                targetUrl == null ? null : targetUrls.clean(targetUrl),
                 working == null ? List.of(true, false) : List.of(working),
                 cursor == null ? BEFORE_THE_NEWEST : cursor,
                 Instant.now(),

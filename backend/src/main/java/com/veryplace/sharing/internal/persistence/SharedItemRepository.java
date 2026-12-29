@@ -92,6 +92,16 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
 
     List<SharedItemEntity> findAllByAccountIdAndIdIn(UUID accountId, Collection<UUID> ids);
 
+    List<SharedItemEntity> findAllByAccountIdAndContentIdIn(UUID accountId, Collection<UUID> contentIds);
+
+    /** Blocked ones stay. */
+    @Modifying
+    @Query("""
+            DELETE FROM SharedItemEntity i
+            WHERE i.accountId = :accountId AND i.contentId IN :contentIds AND i.blockedAt IS NULL
+            """)
+    void deleteLinksTo(UUID accountId, Collection<UUID> contentIds);
+
     boolean existsByIdInAndBlockedAtIsNotNull(Collection<UUID> ids);
 
     @Query("SELECT i.id FROM SharedItemEntity i WHERE i.accountId = :accountId AND i.blockedAt IS NOT NULL")

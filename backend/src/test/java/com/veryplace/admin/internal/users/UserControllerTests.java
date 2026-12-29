@@ -254,7 +254,7 @@ class UserControllerTests {
 
         show(asha)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.sharing.kinds[*].kind", contains("LINK", "TEXT", "SECRET", "FILE")))
+                .andExpect(jsonPath("$.sharing.kinds[*].kind", contains("LINK", "TEXT", "SECRET", "FILE", "NOTE")))
                 .andExpect(jsonPath("$.sharing.kinds[0].items").value(2))
                 .andExpect(jsonPath("$.sharing.kinds[0].newItems").value(1))
                 .andExpect(jsonPath("$.sharing.kinds[0].blockedItems").value(1))
@@ -410,7 +410,8 @@ class UserControllerTests {
                 .single();
 
         String details = textOf(show(asha.id())
-                .andExpect(jsonPath("$.sharing.kinds[?(@.kind != 'FILE')].items", contains(1, 1, 1)))
+                // The note is not shared.
+                .andExpect(jsonPath("$.sharing.kinds[?(@.kind != 'FILE')].items", contains(1, 1, 1, 0)))
                 .andExpect(jsonPath("$.files.files").value(1))
                 .andExpect(jsonPath("$.notes.notes").value(1))
                 .andExpect(jsonPath("$.notes.notesInTheTrash").value(1))

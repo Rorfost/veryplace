@@ -55,14 +55,27 @@ public abstract class TableTrash implements Trash {
     public boolean deleteForever(UUID accountId, UUID itemId) {
         String sql = "%s WHERE %s AND id = :id".formatted(startOfDelete(table), IS_IN_THE_TRASH);
 
-        return start(sql, accountId).param("id", itemId).update() == 1;
+        boolean isDeleted = start(sql, accountId).param("id", itemId).update() == 1;
+
+        if (isDeleted) {
+            afterDelete(accountId, List.of(itemId));
+        }
+
+        return isDeleted;
     }
 
     @Override
     public void empty(UUID accountId) {
-        start("%s WHERE %s".formatted(startOfDelete(table), IS_IN_THE_TRASH), accountId)
-                .update();
+        String sql = "%s WHERE %s RETURNING id".formatted(startOfDelete(table), IS_IN_THE_TRASH);
+        List<UUID> deleted = start(sql, accountId).query(UUID.class).list();
+
+        if (!deleted.isEmpty()) {
+            afterDelete(accountId, deleted);
+        }
     }
+
+    /** Only for a kind that has something in another module, such as a link. It runs in the same transaction. */
+    protected void afterDelete(UUID accountId, List<UUID> itemIds) {}
 
     /** Only for a kind that has more than its row, so the row cannot go at once. */
     protected String startOfDelete(String table) {

@@ -185,6 +185,27 @@ class LinkManagementTests {
         assertThat(idsIn(bodyOf(search(asha, Map.of("search", search))))).containsExactly(wanted.toString());
     }
 
+    /** For a bookmark: does its website have a link already? The address may look a little different there. */
+    @ParameterizedTest
+    @ValueSource(strings = {"https://goa-hotels.example/Rooms?day=2", "HTTPS://Goa-Hotels.example/Rooms?day=2"})
+    void findsTheLinksToOneAddress(String address) throws Exception {
+        var older = createFor(asha, "https://goa-hotels.example/Rooms?day=2", "");
+        createFor(asha, "https://goa-hotels.example/Rooms", "");
+        createFor(asha, "https://goa-hotels.example/Rooms?day=20", "");
+        createFor(ravi, "https://goa-hotels.example/Rooms?day=2", "");
+        var newer = createFor(asha, "https://goa-hotels.example/Rooms?day=2", "\"maxOpens\": 5");
+
+        assertThat(idsIn(bodyOf(search(asha, Map.of("targetUrl", address)))))
+                .containsExactly(newer.toString(), older.toString());
+    }
+
+    @Test
+    void saysWhenAWebsiteCannotHaveALink() throws Exception {
+        search(asha, Map.of("targetUrl", "http://localhost:3000/s/x"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_LINK_TARGET"));
+    }
+
     @Test
     void findsALinkByItsCode() throws Exception {
         create(asha, "");

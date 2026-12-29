@@ -162,7 +162,7 @@ class VisitorControllerTests {
 
         open(link, null)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$.length()").value(5))
                 .andExpect(jsonPath("$.targetUrl").value(WEBSITE))
                 .andExpect(jsonPath("$.text").value(nullValue()))
                 .andExpect(jsonPath("$.file").value(nullValue()));

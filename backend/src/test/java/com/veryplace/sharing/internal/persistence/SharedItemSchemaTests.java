@@ -140,6 +140,24 @@ class SharedItemSchemaTests {
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
+    @Test
+    void oneThingHasOnlyOneLinkOfItsOwner() {
+        UUID note = UUID.randomUUID();
+        insertContent(OWNER, CODE, note);
+
+        // The ID of a note can come back at another user, when the first note is gone.
+        insertContent(UUID.randomUUID(), CODE.replace('2', '3') + "4", note);
+
+        assertThatThrownBy(() -> insertContent(OWNER, CODE + "5", note))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    private void insertContent(UUID accountId, String code, UUID contentId) {
+        jdbc.sql("INSERT INTO shared_items (account_id, kind, code, content_id) VALUES (?, 'NOTE', ?, ?)")
+                .params(accountId, code, contentId)
+                .update();
+    }
+
     private void insertGuest(String code, String name) {
         jdbc.sql("""
                         INSERT INTO shared_items (kind, code, guest_name, guest_key_hash, expires_at)

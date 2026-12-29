@@ -3,6 +3,7 @@ package com.veryplace.sharing;
 import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -28,6 +29,26 @@ public interface SharingService {
      * @param name the end of the link, such as "my-trip". Without a name, the link has only a code
      */
     SharedItem share(UUID accountId, SharedItemKind kind, String name, AccessRules rules);
+
+    /**
+     * The same for something that exists also without a link, such as a note. Its module does not save the ID of the
+     * link, because {@link #findLinksTo} finds it.
+     *
+     * @param contentId the thing that the link opens. It has no other link yet
+     */
+    SharedItem share(UUID accountId, SharedItemKind kind, UUID contentId, String name, AccessRules rules);
+
+    /**
+     * The links to things such as notes. The keys are the IDs of the things. A thing without a link is not in the
+     * result.
+     */
+    Map<UUID, SharedItem> findLinksTo(UUID accountId, Collection<UUID> contentIds);
+
+    /**
+     * For things that are gone for good. A link that VeryPlace blocked stays, so an admin can still see and undo the
+     * block.
+     */
+    void deleteLinksTo(UUID accountId, Collection<UUID> contentIds);
 
     /**
      * Checks all rules, counts one open and gives back the content. Never show any part of the content without it. The

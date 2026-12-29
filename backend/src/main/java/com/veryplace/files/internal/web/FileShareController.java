@@ -9,7 +9,10 @@ import com.veryplace.files.internal.service.FileNotSharedException;
 import com.veryplace.files.internal.service.FileShareService;
 import com.veryplace.files.internal.service.ProgramNotShareableException;
 import com.veryplace.sharing.AnalyticsResponse;
+import com.veryplace.sharing.ShareRequest;
+import com.veryplace.sharing.ShareResponse;
 import com.veryplace.sharing.SharingService;
+import com.veryplace.sharing.UpdateShareRequest;
 import com.veryplace.sharing.errors.InvalidEndDateException;
 import com.veryplace.sharing.errors.InvalidOpenLimitException;
 import com.veryplace.sharing.errors.NewAccountLimitException;
@@ -73,13 +76,13 @@ class FileShareController {
     })
     @PostMapping("/share")
     @ResponseStatus(HttpStatus.CREATED)
-    FileShareResponse shareFile(
+    ShareResponse shareFile(
             @AuthenticationPrincipal UUID accountId,
             @PathVariable UUID fileId,
-            @Valid @RequestBody ShareFileRequest request) {
+            @Valid @RequestBody ShareRequest request) {
         sharing.checkLimits(accountId);
 
-        return FileShareResponse.from(shares.share(accountId, fileId, request.name(), request.toRules()));
+        return ShareResponse.from(shares.share(accountId, fileId, request.name(), request.toRules()));
     }
 
     @Operation(
@@ -98,13 +101,13 @@ class FileShareController {
         TooManyRequestsException.class
     })
     @PatchMapping("/share")
-    FileShareResponse changeFileShare(
+    ShareResponse changeFileShare(
             @AuthenticationPrincipal UUID accountId,
             @PathVariable UUID fileId,
-            @Valid @RequestBody UpdateFileShareRequest request) {
+            @Valid @RequestBody UpdateShareRequest request) {
         sharing.checkChangeLimit(accountId);
 
-        return FileShareResponse.from(shares.change(accountId, fileId, request.toRuleChanges()));
+        return ShareResponse.from(shares.change(accountId, fileId, request.toRuleChanges()));
     }
 
     @Operation(
