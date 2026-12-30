@@ -13,6 +13,7 @@ import java.util.Optional;
  * @param maxOpens the opens from before still count
  * @param turnedOff true stops the item at once. The other rules still count after the owner turns it on again
  * @param visitorsCanEdit true lets everybody edit who has the link and a login. Only for notes and collections
+ * @param label what the owner calls this link, on one line
  */
 public record RuleChanges(
         Optional<String> name,
@@ -20,7 +21,13 @@ public record RuleChanges(
         Optional<String> password,
         Optional<Integer> maxOpens,
         Boolean turnedOff,
-        Boolean visitorsCanEdit) {
+        Boolean visitorsCanEdit,
+        Optional<String> label) {
+
+    /** Only turns the link off or on again. */
+    public static RuleChanges turnOff(boolean isOff) {
+        return new RuleChanges(null, null, null, null, isOff);
+    }
 
     /** For everything that visitors can only view. */
     public RuleChanges(
@@ -29,7 +36,7 @@ public record RuleChanges(
             Optional<String> password,
             Optional<Integer> maxOpens,
             Boolean turnedOff) {
-        this(name, expiresAt, password, maxOpens, turnedOff, null);
+        this(name, expiresAt, password, maxOpens, turnedOff, null, null);
     }
 
     /** Leaves the password out, so it can never appear in the logs. */

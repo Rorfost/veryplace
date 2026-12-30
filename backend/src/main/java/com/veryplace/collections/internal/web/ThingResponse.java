@@ -24,6 +24,7 @@ import java.util.UUID;
  * @param isPrivate only the owner sees it, also when the collection has a link
  * @param hiddenBecause why visitors do not get it, although it is not private. Empty when nobody else can open the collection
  * @param addedBy who put it into the collection. Empty for the owner
+ * @param addedByName the name of somebody without an account, who sent it with a link
  */
 record ThingResponse(
         UUID placeId,
@@ -37,7 +38,8 @@ record ThingResponse(
         @Schema(nullable = true) TaskInfoResponse task,
         boolean isPrivate,
         @Schema(nullable = true) HiddenReason hiddenBecause,
-        @Schema(nullable = true) PersonHereResponse addedBy) {
+        @Schema(nullable = true) PersonHereResponse addedBy,
+        @Schema(nullable = true) String addedByName) {
 
     /** @param hiddenBecause {@code null} when visitors get it */
     static ThingResponse from(PlacedThing placed, HiddenReason hiddenBecause, UUID myId, Map<UUID, Person> people) {
@@ -56,6 +58,7 @@ record ThingResponse(
                 TaskInfoResponse.from(thing.task()),
                 place.isPrivate(),
                 hiddenBecause,
-                place.addedBy() == null ? null : PersonHereResponse.from(place.addedBy(), myId, people));
+                place.addedBy() == null ? null : PersonHereResponse.from(place.addedBy(), myId, people),
+                place.addedByName());
     }
 }

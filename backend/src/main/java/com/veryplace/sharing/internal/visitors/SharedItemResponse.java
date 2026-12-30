@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  *     this and click first
  * @param targetUrl the page behind a link that needs neither a password nor a click. It is open now
  * @param file what a visitor can download. Empty while the visitor still needs a password, because the name can say a lot
+ * @param collects the link does not show a collection. People add something to it
  */
 record SharedItemResponse(
         SharedItemKind kind,
@@ -19,4 +20,5 @@ record SharedItemResponse(
         boolean hasOpenLimit,
         @Schema(nullable = true) String website,
         @Schema(nullable = true) String targetUrl,
-        @Schema(nullable = true) SharedFileResponse file) {}
+        @Schema(nullable = true) SharedFileResponse file,
+        boolean collects) {}

@@ -52,7 +52,7 @@ class DefaultAccessService implements AccessService {
             return Optional.empty();
         }
 
-        highestOf(rights, found.get().accessKind()).mustInclude(needed);
+        highestOf(accountId, rights, found.get()).mustInclude(needed);
         rememberFirstVisit(accountId, rights);
 
         if (needed == Right.EDIT) {
@@ -79,7 +79,7 @@ class DefaultAccessService implements AccessService {
 
         return new MyAccess(
                 // The access can end between two questions. Then the lowest right shows no button that does not work.
-                rights.isEmpty() ? Right.VIEW : highestOf(rights, thing.accessKind()),
+                rights.isEmpty() ? Right.VIEW : highestOf(accountId, rights, thing),
                 accounts.findPeople(List.of(ownerId)).get(ownerId),
                 copyRules.isAllowed(ownerId, thing.accessKind(), thing.getId()));
     }
@@ -161,9 +161,10 @@ class DefaultAccessService implements AccessService {
         return isClosed ? List.of() : rights;
     }
 
-    private static Right highestOf(List<AccessPerson> rights, AccessKind kind) {
+    private Right highestOf(UUID accountId, List<AccessPerson> rights, OwnedThing thing) {
+        AccessKind kind = thing.accessKind();
         Right highest = rights.stream()
-                .map(right -> right.kind() == kind ? right.right() : insideACollection(right.right()))
+                .map(right -> right.kind() == kind ? right.right() : insideACollection(accountId, right, thing))
                 .max(Comparator.naturalOrder())
                 .orElseThrow();
 
@@ -171,8 +172,15 @@ class DefaultAccessService implements AccessService {
     }
 
     /** Who may only add new things to a collection cannot change the ones of others. */
-    private static Right insideACollection(Right right) {
-        return right == Right.ADD ? Right.VIEW : right;
+    private Right insideACollection(UUID accountId, AccessPerson collection, OwnedThing thing) {
+        if (collection.right() != Right.ADD) {
+            return collection.right();
+        }
+
+        return things.findCollectionsWhereAdded(thing.getAccountId(), thing.accessKind(), thing.getId(), accountId)
+                        .contains(collection.itemId())
+                ? Right.EDIT
+                : Right.VIEW;
     }
 
     private void rememberFirstVisit(UUID accountId, List<AccessPerson> rights) {

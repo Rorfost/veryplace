@@ -22,6 +22,9 @@ public class CollectionItem implements SharedPrivateItem {
     /** A thing of the last owner that is in no collection yet. */
     private UUID noteId;
 
+    /** Somebody sent it for the last collection. */
+    private UUID waitingId;
+
     CollectionItem(CollectionService collections, CollectionShareService shares, JdbcClient jdbc) {
         this.collections = collections;
         this.shares = shares;
@@ -53,10 +56,13 @@ public class CollectionItem implements SharedPrivateItem {
     private UUID createWithoutALink(UUID ownerId) {
         noteId = insertNote(jdbc, ownerId);
 
-        return collections
+        UUID collectionId = collections
                 .create(ownerId, "Trips " + UUID.randomUUID(), null)
                 .collection()
                 .getId();
+        waitingId = insertWaitingNote(jdbc, collectionId);
+
+        return collectionId;
     }
 
     @Override
@@ -73,7 +79,20 @@ public class CollectionItem implements SharedPrivateItem {
                 "POST /api/v1/collections/{collectionId}/share",
                 "{}",
                 "PATCH /api/v1/collections/{collectionId}/share",
-                "{\"maxOpens\": 5}");
+                "{\"maxOpens\": 5}",
+                "PUT /api/v1/collections/{collectionId}/collecting",
+                "{\"needsLogin\": false, \"showsThings\": false, \"maxThings\": 5}",
+                "POST /api/v1/collections/{collectionId}/waiting-things/keep",
+                "{\"ids\": [\"%s\"]}".formatted(waitingId),
+                "POST /api/v1/collections/{collectionId}/waiting-things/delete",
+                "{\"ids\": [\"%s\"]}".formatted(waitingId));
+    }
+
+    private static UUID insertWaitingNote(JdbcClient jdbc, UUID collectionId) {
+        return jdbc.sql("""
+                        INSERT INTO collection_waiting_things (collection_id, kind, text, person_name, key_hash)
+                        VALUES (?, 'NOTE', 'Bring water', 'Ravi', '\\x01') RETURNING id
+                        """).param(collectionId).query(UUID.class).single();
     }
 
     static UUID insertNote(JdbcClient jdbc, UUID ownerId) {

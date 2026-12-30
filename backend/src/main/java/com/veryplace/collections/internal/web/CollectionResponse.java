@@ -25,6 +25,7 @@ import java.util.UUID;
  * @param things in the order of the user: first the ones without a section, then the ones of each section. Things in the
  *     trash are not here
  * @param tickedPlaceIds the things that the user ticked off. Empty without steps
+ * @param waiting how many things people sent that wait for me. Always 0 when I am not the owner
  */
 record CollectionResponse(
         UUID id,
@@ -38,11 +39,12 @@ record CollectionResponse(
         @Schema(nullable = true) ShareResponse share,
         List<SectionResponse> sections,
         List<ThingResponse> things,
-        List<UUID> tickedPlaceIds) {
+        List<UUID> tickedPlaceIds,
+        int waiting) {
 
     /** @param people who added something. Somebody who left is missing */
     static CollectionResponse from(
-            CollectionDetails details, MyAccess access, UUID accountId, Map<UUID, Person> people) {
+            CollectionDetails details, MyAccess access, UUID accountId, Map<UUID, Person> people, int waiting) {
 
         CollectionEntity collection = details.collection();
 
@@ -61,6 +63,7 @@ record CollectionResponse(
                         .map(placed -> ThingResponse.from(
                                 placed, details.hidden().get(placed.place().id()), accountId, people))
                         .toList(),
-                List.copyOf(details.tickedPlaces()));
+                List.copyOf(details.tickedPlaces()),
+                waiting);
     }
 }

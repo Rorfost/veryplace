@@ -2,6 +2,7 @@ package com.veryplace.sharing.internal.visitors;
 
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
+import com.veryplace.sharing.LinkRole;
 import com.veryplace.sharing.OpenRules;
 import com.veryplace.sharing.OpenedNoteResponse;
 import com.veryplace.sharing.SharedCollections;
@@ -75,7 +76,8 @@ class VisitorService {
                 rules.hasOpenLimit(),
                 website,
                 targetUrl,
-                file == null || rules.hasPassword() ? null : SharedFileResponse.from(file));
+                file == null || rules.hasPassword() ? null : SharedFileResponse.from(file),
+                collects(item));
     }
 
     OpenedItemResponse open(SharedItemEntity item, String password, Visitor visitor) {
@@ -131,7 +133,12 @@ class VisitorService {
         checkCollection(item);
         String key = visits.start(item.getId());
 
-        return OpenedItemResponse.collection(new OpenedCollectionResponse(key), item.isVisitorsCanEdit() ? key : null);
+        return OpenedItemResponse.collection(
+                new OpenedCollectionResponse(key, collects(item)), item.isVisitorsCanEdit() ? key : null);
+    }
+
+    private static boolean collects(SharedItemEntity item) {
+        return item.getRole() == LinkRole.COLLECT;
     }
 
     /** It can be in the trash too. */

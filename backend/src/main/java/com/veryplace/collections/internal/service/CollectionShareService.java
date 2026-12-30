@@ -11,16 +11,13 @@ import com.veryplace.sharing.ShareLink;
 import com.veryplace.sharing.SharedCollections;
 import com.veryplace.sharing.SharedItem;
 import com.veryplace.sharing.SharedItemKind;
-import com.veryplace.sharing.SharedItemStatus;
 import com.veryplace.sharing.SharingService;
 import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,7 +53,7 @@ public class CollectionShareService implements SharedCollections {
         return describe(sharing.change(accountId, findLinkId(accountId, collectionId), changes));
     }
 
-    /** Deletes the link and its numbers. The collection stays, and is private again. */
+    /** Deletes the link and its numbers. The collection stays, and is private again when it has no other link. */
     @Transactional
     public void stop(UUID accountId, UUID collectionId) {
         sharing.delete(accountId, findLinkId(accountId, collectionId));
@@ -77,10 +74,7 @@ public class CollectionShareService implements SharedCollections {
 
     /** Which of these collections other people can open now. */
     Set<UUID> findShared(UUID accountId, Collection<UUID> collectionIds) {
-        return sharing.findLinksTo(accountId, collectionIds).entrySet().stream()
-                .filter(link -> link.getValue().status() == SharedItemStatus.ACTIVE)
-                .map(Map.Entry::getKey)
-                .collect(Collectors.toSet());
+        return sharing.findOpenAmong(accountId, collectionIds);
     }
 
     Optional<ShareLink> findLink(UUID accountId, UUID collectionId) {

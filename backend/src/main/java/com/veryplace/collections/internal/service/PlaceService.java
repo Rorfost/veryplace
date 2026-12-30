@@ -14,6 +14,7 @@ import com.veryplace.collections.internal.persistence.PlaceRepository;
 import com.veryplace.collections.internal.persistence.SectionRepository;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -64,7 +65,7 @@ public class PlaceService {
                 throw new TooManyPlacesException();
             }
 
-            places.add(collectionId, thing.kind(), thing.id(), null);
+            places.add(collectionId, thing.kind(), thing.id(), null, null);
             history.rememberAdded(collection, accountId, thing);
         }
 
@@ -78,7 +79,7 @@ public class PlaceService {
      */
     @Transactional
     public void addNew(UUID accountId, UUID collectionId, ThingReference thing) {
-        CollectionEntity collection = findAndLock(accountId, collectionId, Right.EDIT);
+        CollectionEntity collection = findAndLock(accountId, collectionId, Right.ADD);
 
         List<Place> before = places.findIn(collectionId);
 
@@ -93,15 +94,38 @@ public class PlaceService {
 
         boolean isOwner = accountId.equals(collection.getAccountId());
 
-        places.add(collectionId, thing.kind(), thing.id(), isOwner ? null : accountId);
+        places.add(collectionId, thing.kind(), thing.id(), isOwner ? null : accountId, null);
         history.rememberAdded(collection, accountId, thing);
         collection.markAsChanged();
+    }
+
+    /**
+     * Something that waited for the owner, a moment after it became a thing of the owner. Call it in a transaction, with a
+     * locked collection.
+     *
+     * @param personId who sent it. {@code null} for somebody without an account
+     * @param personName only for somebody without an account
+     */
+    void addKept(CollectionEntity collection, ThingReference thing, UUID personId, String personName) {
+        List<Place> before = places.findIn(collection.getId());
+
+        if (before.stream().anyMatch(place -> isPlaceOf(place, thing))) {
+            return;
+        }
+
+        if (before.size() >= MAX_THINGS) {
+            throw new CollectionFullException();
+        }
+
+        boolean isFromOwner = collection.getAccountId().equals(personId);
+        places.add(collection.getId(), thing.kind(), thing.id(), isFromOwner ? null : personId, personName);
+        history.rememberAdded(collection, personId == null ? collection.getAccountId() : personId, thing);
     }
 
     /** For a click by mistake. The thing gets the same place as before. */
     @Transactional
     public void putBack(UUID accountId, UUID collectionId, UUID placeId) {
-        CollectionEntity collection = findAndLock(accountId, collectionId, Right.EDIT);
+        CollectionEntity collection = findAndLock(accountId, collectionId, Right.ADD);
         List<Place> before = places.findIn(collectionId);
 
         // The browser can safely ask two times.
@@ -216,11 +240,16 @@ public class PlaceService {
                 .orElseThrow(PlaceNotFoundException::new);
     }
 
-    /** The thing itself stays. */
+    /** The thing itself stays. Who may only add things can take out only the own ones. */
     @Transactional
     public void remove(UUID accountId, UUID collectionId, UUID placeId) {
-        CollectionEntity collection = findAndLock(accountId, collectionId, Right.EDIT);
-        checkVisible(accountId, collection, findPlace(places.findIn(collectionId), placeId));
+        CollectionEntity collection = findAndLock(accountId, collectionId, Right.ADD);
+        Place place = findPlace(places.findIn(collectionId), placeId);
+        checkVisible(accountId, collection, place);
+
+        if (!accountId.equals(place.addedBy())) {
+            access.open(accountId, Optional.of(collection), Right.EDIT);
+        }
 
         history.rememberTakenOut(collection, accountId, placeId);
         places.delete(collectionId, placeId);

@@ -9,6 +9,14 @@ import java.util.UUID;
  * @param sectionId empty for the things above the first heading
  * @param isPrivate only the owner sees it, also when the collection has a link
  * @param addedBy empty for the owner. See {@link com.veryplace.account.AccountDataRemover#SOMEBODY_WHO_LEFT}
+ * @param addedByName the name of somebody without an account, who sent it with a link. The owner kept it
  */
 public record Place(
-        UUID id, UUID collectionId, ThingKind kind, UUID thingId, UUID sectionId, boolean isPrivate, UUID addedBy) {}
+        UUID id,
+        UUID collectionId,
+        ThingKind kind,
+        UUID thingId,
+        UUID sectionId,
+        boolean isPrivate,
+        UUID addedBy,
+        String addedByName) {}

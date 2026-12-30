@@ -14,7 +14,6 @@ import com.veryplace.collections.internal.persistence.SectionRepository;
 import com.veryplace.collections.internal.service.FullCollections.Part;
 import com.veryplace.collections.internal.service.SavedCopy.LeftOut;
 import com.veryplace.collections.internal.service.SavedCopy.Reason;
-import com.veryplace.sharing.SharedFiles;
 import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharedVisits;
 import com.veryplace.sharing.Visit;
@@ -47,7 +46,6 @@ public class SaveCopyService {
     private final AllThings things;
     private final ThingsForOthers thingsForOthers;
     private final VisibleThings visibleThings;
-    private final SharedFiles files;
     private final FullCollections fullCollections;
     private final TransactionOperations transactions;
 
@@ -68,17 +66,9 @@ public class SaveCopyService {
             return save(accountId, new OwnedReference(accessKindOf(inside), inside.id(), visit.ownerId()));
         }
 
-        // A file knows its link, and all other links know their thing.
-        UUID thingId = visit.kind() == SharedItemKind.FILE
-                ? files.findFilesWithLink(visit.ownerId()).get(visit.itemId())
-                : visit.contentId();
-
-        if (thingId == null) {
-            throw new ThingNotFoundException();
-        }
-
         return save(
-                accountId, new OwnedReference(AccessKind.valueOf(visit.kind().name()), thingId, visit.ownerId()));
+                accountId,
+                new OwnedReference(AccessKind.valueOf(visit.kind().name()), visit.contentId(), visit.ownerId()));
     }
 
     /** For somebody in the list of people, also of a collection with this thing. */

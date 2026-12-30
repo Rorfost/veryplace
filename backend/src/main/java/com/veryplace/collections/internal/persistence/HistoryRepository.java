@@ -38,9 +38,9 @@ public class HistoryRepository {
         jdbc.sql("""
                         INSERT INTO collection_history
                             (collection_id, person_id, action, kind, thing_id,
-                                place_id, section_id, position, is_private, added_by)
+                                place_id, section_id, position, is_private, added_by, added_by_name)
                         SELECT collection_id, :personId, 'TAKEN_OUT', kind, thing_id,
-                            id, section_id, position, is_private, added_by
+                            id, section_id, position, is_private, added_by, added_by_name
                         FROM collection_things WHERE id = :placeId
                         """)
                 .param("placeId", placeId)
@@ -113,8 +113,8 @@ public class HistoryRepository {
     public void putBack(UUID entryId) {
         jdbc.sql("""
                         INSERT INTO collection_things
-                            (id, collection_id, kind, thing_id, section_id, position, is_private, added_by)
-                        SELECT place_id, collection_id, kind, thing_id, section_id, position, is_private, added_by
+                            (id, collection_id, kind, thing_id, section_id, position, is_private, added_by, added_by_name)
+                        SELECT place_id, collection_id, kind, thing_id, section_id, position, is_private, added_by, added_by_name
                         FROM collection_history WHERE id = ?
                         ON CONFLICT DO NOTHING
                         """).param(entryId).update();

@@ -34,12 +34,6 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     @Query("SELECT f FROM FileEntity f WHERE f.id = :id")
     Optional<FileEntity> findOfAnybody(UUID id);
 
-    /** For visitors. The sharing service checks if they may see the file. */
-    Optional<FileEntity> findBySharedItemId(UUID sharedItemId);
-
-    @Query("SELECT f FROM FileEntity f WHERE f.accountId = :accountId AND f.sharedItemId IS NOT NULL")
-    List<FileEntity> findWithLink(UUID accountId);
-
     @Query("SELECT f FROM FileEntity f WHERE f.accountId = :accountId ORDER BY f.id DESC")
     List<FileEntity> findNewest(UUID accountId, Limit limit);
 
@@ -125,7 +119,7 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
      */
     @NativeQuery("""
             SELECT account_id AS "accountId",
-                count(*) FILTER (WHERE uploaded_at IS NOT NULL AND deleted_at IS NULL) AS "files",
+                count(*) FILTER (WHERE uploaded_at IS NOT NULL AND deleted_at IS NULL AND NOT is_waiting) AS "files",
                 CAST(SUM(size_bytes) AS BIGINT) AS "usedBytes"
             FROM files
             WHERE account_id IN :accountIds AND (uploaded_at IS NOT NULL OR created_at > :failedBefore)
@@ -263,10 +257,36 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     @Modifying
     @NativeQuery("""
             UPDATE files
-            SET deleted_at = to_timestamp(0), uploaded_at = COALESCE(uploaded_at, created_at), shared_item_id = NULL
+            SET deleted_at = to_timestamp(0), is_waiting = FALSE, uploaded_at = COALESCE(uploaded_at, created_at), shared_item_id = NULL
             WHERE account_id = :accountId
             """)
     void deleteAllForever(UUID accountId);
+
+    /** Files that wait for their owner. In no order. */
+    @NativeQuery("SELECT * FROM files WHERE id IN :ids AND is_waiting AND uploaded_at IS NOT NULL")
+    List<FileEntity> findWaiting(Collection<UUID> ids);
+
+    /** From now on, it is a file like all others. Returns 0 when it does not wait any more. */
+    @Modifying
+    @NativeQuery("UPDATE files SET is_waiting = FALSE WHERE id = :id AND account_id = :accountId AND is_waiting")
+    int keepWaiting(UUID id, UUID accountId);
+
+    /** The next job deletes them. Nobody can bring them back. */
+    @Modifying
+    @NativeQuery("""
+            UPDATE files SET is_waiting = FALSE, deleted_at = to_timestamp(0)
+            WHERE id IN :ids AND account_id = :accountId AND is_waiting
+            """)
+    void refuseWaiting(Collection<UUID> ids, UUID accountId);
+
+    /** The same for everything that waited too long, or whose collection is gone. */
+    @Modifying
+    @Transactional
+    @NativeQuery("""
+            UPDATE files SET is_waiting = FALSE, deleted_at = to_timestamp(0)
+            WHERE is_waiting AND uploaded_at IS NOT NULL AND created_at < :sentBefore
+            """)
+    void refuseWaitingFrom(Instant sentBefore);
 
     /** The files stay with their owners, but nothing says anymore who uploaded them. */
     @Modifying

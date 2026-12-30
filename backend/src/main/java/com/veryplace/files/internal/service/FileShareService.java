@@ -50,7 +50,7 @@ public class FileShareService {
             throw new FileBlockedException();
         }
 
-        SharedItem item = sharing.share(accountId, SharedItemKind.FILE, name, rules);
+        SharedItem item = sharing.share(accountId, SharedItemKind.FILE, fileId, name, rules);
         file.share(item.id());
 
         return describe(item);
@@ -61,13 +61,15 @@ public class FileShareService {
         return describe(sharing.change(accountId, findLinkId(accountId, fileId), changes));
     }
 
-    /** Deletes the link and its numbers. The file stays, and is private again. */
+    /** Deletes the link and its numbers. The file stays, and is private again when it has no other link. */
     @Transactional
     public void stop(UUID accountId, UUID fileId) {
         FileEntity file = findAndLock(accountId, fileId);
 
         sharing.delete(accountId, linkIdOf(file));
-        file.stopSharing();
+
+        SharedItem next = sharing.findLinksTo(accountId, List.of(fileId)).get(fileId);
+        file.share(next == null ? null : next.id());
     }
 
     @Transactional(readOnly = true)

@@ -18,6 +18,9 @@ public interface ThingDirectory {
     /** The collections of this owner that show the thing to others. So not where it is private, and not in the trash. */
     Set<UUID> findCollectionsWith(UUID ownerId, AccessKind kind, UUID id);
 
+    /** The collections of this owner into which this person put the thing. */
+    Set<UUID> findCollectionsWhereAdded(UUID ownerId, AccessKind kind, UUID id, UUID personId);
+
     /** The same collections with their names, for the owner who asks why somebody can open the thing. */
     List<CollectionWithThing> describeCollectionsWith(UUID ownerId, AccessKind kind, UUID id);
 

@@ -11,18 +11,15 @@ import com.veryplace.sharing.RuleChanges;
 import com.veryplace.sharing.ShareLink;
 import com.veryplace.sharing.SharedItem;
 import com.veryplace.sharing.SharedItemKind;
-import com.veryplace.sharing.SharedItemStatus;
 import com.veryplace.sharing.SharedNote;
 import com.veryplace.sharing.SharedNotes;
 import com.veryplace.sharing.SharingService;
 import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -89,10 +86,7 @@ public class NoteShareService implements SharedNotes {
     /** Which of these notes other people can open now. */
     @Transactional(readOnly = true)
     public Set<UUID> findShared(UUID accountId, Collection<UUID> noteIds) {
-        return sharing.findLinksTo(accountId, noteIds).entrySet().stream()
-                .filter(link -> link.getValue().status() == SharedItemStatus.ACTIVE)
-                .map(Map.Entry::getKey)
-                .collect(Collectors.toSet());
+        return sharing.findOpenAmong(accountId, noteIds);
     }
 
     @Override

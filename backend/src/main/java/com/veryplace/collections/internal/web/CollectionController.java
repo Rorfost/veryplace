@@ -3,6 +3,7 @@ package com.veryplace.collections.internal.web;
 import com.veryplace.access.AccessService;
 import com.veryplace.account.AccountService;
 import com.veryplace.collections.CollectionNotFoundException;
+import com.veryplace.collections.internal.service.CollectingService;
 import com.veryplace.collections.internal.service.CollectionDetails;
 import com.veryplace.collections.internal.service.CollectionLimits;
 import com.veryplace.collections.internal.service.CollectionNameTakenException;
@@ -34,6 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
 class CollectionController {
 
     private final CollectionService collections;
+    private final CollectingService collecting;
     private final CollectionLimits limits;
     private final AccessService access;
     private final AccountService accounts;
@@ -116,6 +118,10 @@ class CollectionController {
                 .toList();
 
         return CollectionResponse.from(
-                details, access.describe(accountId, details.collection()), accountId, accounts.findPeople(addedBy));
+                details,
+                access.describe(accountId, details.collection()),
+                accountId,
+                accounts.findPeople(addedBy),
+                collecting.countWaiting(accountId, details.collection()));
     }
 }

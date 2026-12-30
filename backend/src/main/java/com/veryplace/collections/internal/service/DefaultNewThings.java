@@ -30,7 +30,7 @@ class DefaultNewThings implements NewThings {
             return accountId;
         }
 
-        UUID ownerId = access.open(accountId, collections.findOfAnybody(collectionId), Right.EDIT)
+        UUID ownerId = access.open(accountId, collections.findOfAnybody(collectionId), Right.ADD)
                 .map(CollectionEntity::getAccountId)
                 .orElseThrow(CollectionNotFoundException::new);
 

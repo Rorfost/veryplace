@@ -200,7 +200,11 @@ public class PeopleService {
     }
 
     private static void checkRight(AccessKind kind, Right right) {
-        if (right == Right.ADD || right == Right.OWNER || !kind.highest().includes(right)) {
+        boolean isPossible = right == Right.ADD
+                ? kind == AccessKind.COLLECTION
+                : right != Right.OWNER && kind.highest().includes(right);
+
+        if (!isPossible) {
             throw new RightNotPossibleException();
         }
     }

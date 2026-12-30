@@ -95,7 +95,15 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
 
     List<SharedItemEntity> findAllByAccountIdAndKindInOrderByIdDesc(UUID accountId, Collection<SharedItemKind> kinds);
 
-    List<SharedItemEntity> findAllByAccountIdAndContentIdIn(UUID accountId, Collection<UUID> contentIds);
+    /** Only the links in the share boxes. */
+    @Query("""
+            SELECT i FROM SharedItemEntity i
+            WHERE i.accountId = :accountId AND i.contentId IN :contentIds AND i.role = MAIN
+            """)
+    List<SharedItemEntity> findMainLinksTo(UUID accountId, Collection<UUID> contentIds);
+
+    /** Every link to these things. */
+    List<SharedItemEntity> findAllByAccountIdAndContentIdInOrderById(UUID accountId, Collection<UUID> contentIds);
 
     /** Blocked ones stay. */
     @Modifying

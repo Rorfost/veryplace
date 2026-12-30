@@ -5,21 +5,16 @@ import com.veryplace.access.AccessService;
 import com.veryplace.access.ClosedThings;
 import com.veryplace.access.SharedByOwner;
 import com.veryplace.access.ThingDirectory;
+import com.veryplace.sharing.LinkRole;
 import com.veryplace.sharing.OpenLink;
-import com.veryplace.sharing.RuleChanges;
-import com.veryplace.sharing.SharedFiles;
 import com.veryplace.sharing.SharedItem;
 import com.veryplace.sharing.SharedItemKind;
-import com.veryplace.sharing.SharedItemStatus;
 import com.veryplace.sharing.SharingService;
 import java.time.Instant;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -43,8 +38,6 @@ public class OpenDoorService {
     private final ClosedThings closedThings;
     private final ThingDirectory things;
     private final SharingService sharing;
-    private final SharedFiles files;
-    private final ThingLinks thingLinks;
 
     /** Only collections, notes and files have a list of people. Short links and texts are always for others. */
     @Transactional(readOnly = true)
@@ -67,7 +60,7 @@ public class OpenDoorService {
                 .flatMap(kind -> findDoors(
                         ownerId,
                         kind,
-                        findLinks(ownerId, links.getOrDefault(SharedItemKind.valueOf(kind.name()), List.of())),
+                        groupByThing(links.getOrDefault(SharedItemKind.valueOf(kind.name()), List.of())),
                         people.getOrDefault(kind, List.of())))
                 .sorted(Comparator.comparing(OpenDoor::sharedAt).reversed())
                 .toList();
@@ -94,11 +87,8 @@ public class OpenDoorService {
     @Transactional
     public void close(UUID ownerId, AccessKind kind, UUID itemId) {
         checkExists(ownerId, kind, itemId);
-        Optional<SharedItem> link =
-                thingLinks.find(ownerId, kind, itemId).filter(found -> found.status() == SharedItemStatus.ACTIVE);
-
-        link.ifPresent(open -> turnLink(ownerId, open, false));
-        closedThings.close(ownerId, kind, itemId, link.isPresent());
+        boolean hadLink = sharing.closeLinksTo(ownerId, itemId);
+        closedThings.close(ownerId, kind, itemId, hadLink);
     }
 
     /** The same people and the same link work again. */
@@ -107,15 +97,8 @@ public class OpenDoorService {
         checkExists(ownerId, kind, itemId);
 
         if (closedThings.open(ownerId, kind, itemId)) {
-            thingLinks
-                    .find(ownerId, kind, itemId)
-                    .filter(found -> found.status() == SharedItemStatus.TURNED_OFF)
-                    .ifPresent(link -> turnLink(ownerId, link, true));
+            sharing.openLinksTo(ownerId, itemId);
         }
-    }
-
-    private void turnLink(UUID ownerId, SharedItem link, boolean isOn) {
-        sharing.change(ownerId, link.id(), new RuleChanges(null, null, null, null, !isOn));
     }
 
     private void checkExists(UUID ownerId, AccessKind kind, UUID itemId) {
@@ -125,31 +108,15 @@ public class OpenDoorService {
         }
     }
 
-    /** The keys are the IDs of the things. A file knows its link, and all other links know their thing. */
-    private Map<UUID, SharedItem> findLinks(UUID ownerId, List<OpenLink> links) {
-        if (links.isEmpty()) {
-            return Map.of();
-        }
-
-        Map<UUID, UUID> filesWithLink =
-                links.getFirst().kind() == SharedItemKind.FILE ? files.findFilesWithLink(ownerId) : Map.of();
-        Map<UUID, SharedItem> found = new HashMap<>();
-
-        for (OpenLink link : links) {
-            UUID itemId =
-                    link.contentId() == null ? filesWithLink.get(link.item().id()) : link.contentId();
-
-            // The file can be in the trash.
-            if (itemId != null) {
-                found.put(itemId, link.item());
-            }
-        }
-
-        return found;
+    /** The keys are the IDs of the things. A thing can have many links. */
+    private static Map<UUID, List<SharedItem>> groupByThing(List<OpenLink> links) {
+        return links.stream()
+                .collect(Collectors.groupingBy(
+                        OpenLink::contentId, Collectors.mapping(OpenLink::item, Collectors.toList())));
     }
 
     private Stream<OpenDoor> findDoors(
-            UUID ownerId, AccessKind kind, Map<UUID, SharedItem> links, List<SharedByOwner> people) {
+            UUID ownerId, AccessKind kind, Map<UUID, List<SharedItem>> links, List<SharedByOwner> people) {
         Map<UUID, SharedByOwner> peopleOf =
                 people.stream().collect(Collectors.toMap(SharedByOwner::itemId, Function.identity()));
         Set<UUID> closed = closedThings.find(ownerId, kind);
@@ -167,15 +134,19 @@ public class OpenDoorService {
                         kind,
                         thing.getKey(),
                         thing.getValue(),
-                        links.get(thing.getKey()),
+                        links.getOrDefault(thing.getKey(), List.of()),
                         peopleOf.get(thing.getKey()),
                         closed.contains(thing.getKey())));
     }
 
     private static OpenDoor describe(
-            AccessKind kind, UUID itemId, String name, SharedItem link, SharedByOwner people, boolean isClosed) {
-        Instant sharedAt = Stream.of(link == null ? null : link.createdAt(), people == null ? null : people.sharedAt())
-                .filter(Objects::nonNull)
+            AccessKind kind, UUID itemId, String name, List<SharedItem> open, SharedByOwner people, boolean isClosed) {
+        List<SharedItem> links =
+                open.stream().filter(link -> link.role() != LinkRole.COLLECT).toList();
+
+        Instant sharedAt = Stream.concat(
+                        open.stream().map(SharedItem::createdAt),
+                        Stream.ofNullable(people).map(SharedByOwner::sharedAt))
                 .max(Comparator.naturalOrder())
                 // A closed thing without people, whose link is off.
                 .orElse(Instant.EPOCH);
@@ -184,8 +155,10 @@ public class OpenDoorService {
                 kind,
                 itemId,
                 name,
-                link != null,
-                link != null && link.visitorsCanEdit(),
+                !links.isEmpty(),
+                links.size(),
+                links.size() < open.size(),
+                links.stream().anyMatch(SharedItem::visitorsCanEdit),
                 people == null ? 0 : people.people(),
                 isClosed,
                 sharedAt);

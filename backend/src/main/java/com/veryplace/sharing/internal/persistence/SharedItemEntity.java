@@ -1,6 +1,7 @@
 package com.veryplace.sharing.internal.persistence;
 
 import com.veryplace.sharing.BlockReason;
+import com.veryplace.sharing.LinkRole;
 import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharedItemStatus;
 import jakarta.persistence.Column;
@@ -42,7 +43,7 @@ public class SharedItemEntity {
     @Column(nullable = false, updatable = false)
     private SharedItemKind kind;
 
-    /** What the link opens, such as a note. Empty for a kind whose own table holds the ID of this item. */
+    /** What the link opens, such as a note. Empty for a kind that exists only with its link. */
     @Column(updatable = false)
     private UUID contentId;
 
@@ -89,6 +90,17 @@ public class SharedItemEntity {
     @Column(nullable = false)
     private Instant createdAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private LinkRole role = LinkRole.MAIN;
+
+    /** What the owner calls this link. Empty for none. */
+    private String label;
+
+    /** The owner closed the whole thing, so the link opens again together with it. */
+    @Column(nullable = false)
+    private boolean closedWithThing;
+
     public SharedItemEntity(
             UUID accountId,
             SharedItemKind kind,
@@ -108,6 +120,14 @@ public class SharedItemEntity {
         this.passwordHash = passwordHash;
         this.maxOpens = maxOpens;
         this.createdAt = Instant.now();
+    }
+
+    /** One more link to a thing that has a link already, or a link that collects. */
+    public SharedItemEntity withRole(LinkRole newRole, String newLabel) {
+        role = newRole;
+        label = newLabel;
+
+        return this;
     }
 
     /** Something without an owner. It has only the basic rules, and always an end. */
@@ -199,9 +219,27 @@ public class SharedItemEntity {
 
     public void turnOff() {
         turnedOffAt = Instant.now();
+        closedWithThing = false;
+    }
+
+    /** Only until the thing opens again. */
+    public void closeWithThing() {
+        turnOff();
+        closedWithThing = true;
+    }
+
+    /** The main link of the thing is gone, and this one takes its place in the share box. */
+    public void becomeMain() {
+        role = LinkRole.MAIN;
+    }
+
+    /** @param newLabel {@code null} removes it */
+    public void changeLabel(String newLabel) {
+        label = newLabel;
     }
 
     public void turnOn() {
         turnedOffAt = null;
+        closedWithThing = false;
     }
 }

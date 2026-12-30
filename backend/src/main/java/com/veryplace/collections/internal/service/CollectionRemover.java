@@ -23,5 +23,6 @@ class CollectionRemover extends TableRemover {
         forgetPerson(accountId, "collection_things", "added_by");
         forgetPerson(accountId, "collection_history", "added_by");
         forgetPerson(accountId, "collection_history", "person_id");
+        forgetPerson(accountId, "collection_waiting_things", "person_id");
     }
 }

@@ -12,4 +12,10 @@ public interface SharedVisits {
      * @param key what the browser got when it opened the link
      */
     Visit check(String key);
+
+    /**
+     * The same for somebody who opened a link of the role {@link LinkRole#COLLECT}. Such a visit shows nothing that is in the
+     * collection, so {@link #check} refuses it.
+     */
+    Visit checkCollecting(String key);
 }

@@ -27,6 +27,8 @@ record SharedByMeResponse(List<OpenThing> items, int people, int openLinks, int 
     /**
      * @param name empty for a note without words
      * @param hasLink true when everybody with the link can open it
+     * @param links how many links to it work now
+     * @param collects true when people with a link can add things to this collection
      * @param canVisitorsEdit true when they can also edit it, with a login
      * @param people how many people are in the list
      * @param isClosed true when I closed it for all others. Then nobody of them can open it
@@ -36,6 +38,8 @@ record SharedByMeResponse(List<OpenThing> items, int people, int openLinks, int 
             UUID itemId,
             String name,
             boolean hasLink,
+            int links,
+            boolean collects,
             boolean canVisitorsEdit,
             int people,
             boolean isClosed) {
@@ -46,6 +50,8 @@ record SharedByMeResponse(List<OpenThing> items, int people, int openLinks, int 
                     door.itemId(),
                     door.name(),
                     door.hasLink(),
+                    door.links(),
+                    door.collects(),
                     door.canVisitorsEdit(),
                     door.people(),
                     door.isClosed());

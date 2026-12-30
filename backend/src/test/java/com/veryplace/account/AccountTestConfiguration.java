@@ -18,6 +18,7 @@ import org.springframework.security.authentication.password.CompromisedPasswordD
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /** Replaces the outside services, because the tests must not call the real ones. */
 @TestConfiguration(proxyBeanMethods = false)
@@ -46,6 +47,15 @@ public class AccountTestConfiguration {
 
             return request;
         }));
+    }
+
+    /** For several requests from the same network. */
+    public static RequestPostProcessor from(String network) {
+        return request -> {
+            request.setRemoteAddr(network);
+
+            return request;
+        };
     }
 
     public static String newAddress() {

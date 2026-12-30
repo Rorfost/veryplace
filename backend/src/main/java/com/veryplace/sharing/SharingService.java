@@ -4,6 +4,7 @@ import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -16,6 +17,8 @@ import java.util.function.Supplier;
  * shared item.
  */
 public interface SharingService {
+
+    int MAX_LINKS = 10;
 
     /**
      * Stops someone who shares too much. All kinds count together. Call it before every {@link #share}, and before a
@@ -40,6 +43,22 @@ public interface SharingService {
     SharedItem share(UUID accountId, SharedItemKind kind, UUID contentId, String name, AccessRules rules);
 
     /**
+     * One more link to a thing. It has its own rules and its own numbers.
+     *
+     * @param role not {@link LinkRole#MAIN}. A thing has at most one link of the role {@link LinkRole#COLLECT}
+     * @param label only for the owner. {@code null} for none
+     * @throws com.veryplace.sharing.errors.TooManyLinksException when the thing has {@value #MAX_LINKS} links already
+     */
+    SharedItem shareAgain(
+            UUID accountId,
+            SharedItemKind kind,
+            UUID contentId,
+            LinkRole role,
+            String label,
+            String name,
+            AccessRules rules);
+
+    /**
      * For a thing that VeryPlace stops and that has no link yet, because {@link #block} needs one. Nobody opens the thing
      * with it, also not when the block ends. The owner did not ask for it, so no limit counts.
      *
@@ -47,9 +66,28 @@ public interface SharingService {
      */
     SharedItem shareTurnedOff(UUID accountId, SharedItemKind kind, UUID contentId);
 
+    /** Every link to one thing: first the one in the share box, and then the others, the oldest first. */
+    List<SharedItem> findAllLinksTo(UUID accountId, UUID contentId);
+
+    /** The ones of these things that people can open now, with any link. A link that only collects does not count. */
+    Set<UUID> findOpenAmong(UUID accountId, Collection<UUID> contentIds);
+
+    /** What a link opens, such as a file. Empty for a kind that exists only with its link. */
+    Optional<UUID> findThingOf(UUID itemId);
+
     /**
-     * The links to things such as notes. The keys are the IDs of the things. A thing without a link is not in the
-     * result.
+     * Turns off every link to a thing that is on, until {@link #openLinksTo}.
+     *
+     * @return true when at least one was on
+     */
+    boolean closeLinksTo(UUID accountId, UUID contentId);
+
+    /** Turns on again what {@link #closeLinksTo} turned off. A link that was off before stays off. */
+    void openLinksTo(UUID accountId, UUID contentId);
+
+    /**
+     * The links in the share boxes of things such as notes. The keys are the IDs of the things. A thing without one is
+     * not in the result. For the other links, see {@link #findAllLinksTo}.
      */
     Map<UUID, SharedItem> findLinksTo(UUID accountId, Collection<UUID> contentIds);
 
@@ -114,6 +152,7 @@ public interface SharingService {
 
     /**
      * Deletes the item for good, and its content too when that table has "ON DELETE CASCADE". Its name is free again.
+     * When it was the main link of a thing with more links, the oldest one takes its place.
      * Refuses an item that VeryPlace blocked.
      */
     void delete(UUID accountId, UUID itemId);
@@ -127,7 +166,7 @@ public interface SharingService {
     boolean deleteUnlessBlocked(UUID itemId);
 
     /**
-     * VeryPlace stops the item at once, for example after a report. The owner cannot undo this. Only an admin may do it,
+     * VeryPlace stops the item and every other link to the same thing at once, for example after a report. The owner cannot undo this. Only an admin may do it,
      * so check that first.
      */
     void block(UUID itemId, BlockReason reason);

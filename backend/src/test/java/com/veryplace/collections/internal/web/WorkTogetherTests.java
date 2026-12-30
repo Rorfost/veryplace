@@ -150,6 +150,27 @@ class WorkTogetherTests {
         assertThat(collections.read(asha, trip, "id")).containsExactly(note, bookmark);
     }
 
+    /** "Can add": everything new, and changes only to the own things. */
+    @Test
+    void whoMayOnlyAddChangesOnlyTheOwnThings() throws Exception {
+        TestUser ravi = users.createAndLogIn();
+        give(ravi, Right.ADD);
+        String ofAsha = collections.addNew(asha, trip, NOTE, "Flights");
+        String own = idOf(create(ravi, "/api/v1/notes", "{\"title\": \"Hotels\"}"), "$.id");
+
+        mvc.perform(get("/api/v1/notes/" + own).with(ravi))
+                .andExpect(jsonPath("$.access.right").value("EDIT"));
+        mvc.perform(get("/api/v1/notes/" + ofAsha).with(ravi))
+                .andExpect(jsonPath("$.access.right").value("VIEW"));
+
+        String places = "/api/v1/collections/" + trip + "/things/";
+        mvc.perform(delete(places + collections.findPlace(asha, trip, ofAsha)).with(ravi))
+                .andExpect(status().isForbidden());
+        mvc.perform(delete(places + collections.findPlace(asha, trip, own)).with(ravi))
+                .andExpect(status().isNoContent());
+        assertThat(collections.read(asha, trip, "id")).containsExactly(ofAsha);
+    }
+
     @Test
     void tagsAndAReminderOfAnEditorAreLeftOut() throws Exception {
         String tag = idOf(send(mia, post("/api/v1/tags"), "{\"name\": \"travel\"}"), "$.id");

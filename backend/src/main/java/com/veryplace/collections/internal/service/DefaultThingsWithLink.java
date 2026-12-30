@@ -1,9 +1,9 @@
 package com.veryplace.collections.internal.service;
 
-import com.veryplace.access.AccessKind;
 import com.veryplace.collections.HiddenReason;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.ThingsWithLink;
+import com.veryplace.collections.ThingsWithLink.ThingWithLink;
 import com.veryplace.collections.internal.persistence.CollectionRepository;
 import com.veryplace.collections.internal.persistence.Place;
 import com.veryplace.collections.internal.persistence.PlaceRepository;
@@ -42,7 +42,7 @@ class DefaultThingsWithLink implements ThingsWithLink {
             // These things are their links.
             case LINK, TEXT ->
                 sharing.findAll(ownerId, List.of(thingId)).stream().findFirst();
-            default -> links.find(ownerId, AccessKind.valueOf(kind.name()), thingId);
+            default -> links.find(ownerId, thingId);
         };
     }
 

@@ -22,7 +22,7 @@ import org.springframework.stereotype.Repository;
 public class PlaceRepository {
 
     private static final String COLUMNS =
-            "p.id, p.collection_id, p.kind, p.thing_id, p.section_id, p.is_private, p.added_by";
+            "p.id, p.collection_id, p.kind, p.thing_id, p.section_id, p.is_private, p.added_by, p.added_by_name";
 
     private final JdbcClient jdbc;
 
@@ -75,17 +75,19 @@ public class PlaceRepository {
      * At the end of the collection.
      *
      * @param addedBy {@code null} for the owner
+     * @param addedByName {@code null} for everybody with an account
      */
-    public void add(UUID collectionId, ThingKind kind, UUID thingId, UUID addedBy) {
+    public void add(UUID collectionId, ThingKind kind, UUID thingId, UUID addedBy, String addedByName) {
         jdbc.sql("""
-                        INSERT INTO collection_things (collection_id, kind, thing_id, added_by, position)
-                        SELECT :collectionId, :kind, :thingId, :addedBy, COALESCE(max(position), 0) + 1
+                        INSERT INTO collection_things (collection_id, kind, thing_id, added_by, added_by_name, position)
+                        SELECT :collectionId, :kind, :thingId, :addedBy, :addedByName, COALESCE(max(position), 0) + 1
                         FROM collection_things WHERE collection_id = :collectionId
                         """)
                 .param("collectionId", collectionId)
                 .param("kind", kind.name())
                 .param("thingId", thingId)
                 .param("addedBy", addedBy, Types.OTHER)
+                .param("addedByName", addedByName, Types.VARCHAR)
                 .update();
     }
 

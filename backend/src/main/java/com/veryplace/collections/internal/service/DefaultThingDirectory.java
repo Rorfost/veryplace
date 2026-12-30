@@ -9,7 +9,6 @@ import com.veryplace.collections.internal.persistence.CollectionEntity;
 import com.veryplace.collections.internal.persistence.CollectionRepository;
 import com.veryplace.collections.internal.persistence.Place;
 import com.veryplace.collections.internal.persistence.PlaceRepository;
-import com.veryplace.sharing.SharedItem;
 import com.veryplace.sharing.SharedItemStatus;
 import com.veryplace.sharing.SharingService;
 import java.util.Collection;
@@ -57,6 +56,14 @@ class DefaultThingDirectory implements ThingDirectory {
         return collectionIds;
     }
 
+    @Override
+    public Set<UUID> findCollectionsWhereAdded(UUID ownerId, AccessKind kind, UUID id, UUID personId) {
+        return places.findPlacesOf(ownerId, thingKindOf(kind), id).stream()
+                .filter(place -> personId.equals(place.addedBy()))
+                .map(Place::collectionId)
+                .collect(Collectors.toSet());
+    }
+
     /** VeryPlace stopped the link of the collection, so nobody else gets anything through it. */
     private Set<UUID> findStopped(UUID ownerId, Set<UUID> collectionIds) {
         if (collectionIds.isEmpty()) {
@@ -72,16 +79,12 @@ class DefaultThingDirectory implements ThingDirectory {
     @Override
     public List<CollectionWithThing> describeCollectionsWith(UUID ownerId, AccessKind kind, UUID id) {
         Set<UUID> collectionIds = findCollectionsWith(ownerId, kind, id);
-        Map<UUID, SharedItem> links = sharing.findLinksTo(ownerId, collectionIds);
+        Set<UUID> open = sharing.findOpenAmong(ownerId, collectionIds);
 
         return collections.findAllByIds(ownerId, collectionIds).stream()
                 .map(collection -> new CollectionWithThing(
-                        collection.getId(), collection.getName(), isOpen(links.get(collection.getId()))))
+                        collection.getId(), collection.getName(), open.contains(collection.getId())))
                 .toList();
-    }
-
-    private static boolean isOpen(SharedItem link) {
-        return link != null && link.status() == SharedItemStatus.ACTIVE;
     }
 
     @Override

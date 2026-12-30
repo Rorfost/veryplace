@@ -63,7 +63,7 @@ class DefaultReportedThings implements ReportedThings {
     @Override
     @Transactional(readOnly = true)
     public Optional<UUID> findLink(UUID ownerId, SharedItemKind kind, UUID thingId) {
-        return links.find(ownerId, accessKindOf(kind), thingId).map(SharedItem::id);
+        return links.find(ownerId, thingId).map(SharedItem::id);
     }
 
     @Override

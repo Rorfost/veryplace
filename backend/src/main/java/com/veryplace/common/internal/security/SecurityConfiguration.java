@@ -34,6 +34,7 @@ class SecurityConfiguration {
         "/api/v1/shared-files/{downloadKey}",
         "/api/v1/shared-collection",
         "/api/v1/shared-collection/notes/{noteId}",
+        "/api/v1/collecting",
         "/api/v1/profiles/{username}",
         "/api/v1/profiles/{username}/photos/{photoId}",
         "/api/v1/guest-sharing",
@@ -61,13 +62,17 @@ class SecurityConfiguration {
         "/api/v1/shared-items/{code}/opens",
         "/api/v1/shared-items/{username}/{name}/opens",
         "/api/v1/shared-collection/files/{fileId}/downloads",
+        "/api/v1/collecting/things",
+        "/api/v1/collecting/files",
         "/api/v1/guest-links",
         "/api/v1/guest-texts",
         "/api/v1/content-reports"
     };
 
     /** Public only for DELETE. A guest proves with a secret key that the item belongs to them. */
-    static final String[] PUBLIC_DELETE_ADDRESSES = {"/api/v1/guest-items/{itemId}"};
+    static final String[] PUBLIC_DELETE_ADDRESSES = {
+        "/api/v1/guest-items/{itemId}", "/api/v1/collecting/things/{sentThingId}"
+    };
 
     /** The API sends only data, so a browser must not load or run anything from an answer. */
     private static final String CONTENT_POLICY = "default-src 'none'; frame-ancestors 'none'";

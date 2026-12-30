@@ -2,8 +2,10 @@ package com.veryplace.collections.internal.service;
 
 import com.veryplace.collections.Thing;
 import com.veryplace.collections.ThingKind;
+import com.veryplace.collections.internal.persistence.CollectingRepository;
 import com.veryplace.collections.internal.persistence.CollectionEntity;
 import com.veryplace.collections.internal.persistence.Section;
+import com.veryplace.collections.internal.persistence.WaitingThing;
 import com.veryplace.export.ExportFiles;
 import com.veryplace.export.ExportPart;
 import java.time.Instant;
@@ -20,6 +22,7 @@ import org.springframework.stereotype.Component;
 class CollectionExport implements ExportPart {
 
     private final CollectionService collections;
+    private final CollectingRepository collecting;
 
     @Override
     public void write(UUID accountId, ExportFiles files) {
@@ -29,6 +32,22 @@ class CollectionExport implements ExportPart {
                         .map(summary ->
                                 collections.find(accountId, summary.collection().getId()))
                         .map(ExportedCollection::from));
+
+        files.addJsonList(
+                "waiting-things",
+                collecting.findWaitingOf(accountId).stream()
+                        .flatMap(waiting -> collecting.findWaiting(waiting.collectionId()).stream())
+                        .map(ExportedWaitingThing::from));
+        files.addJsonList(
+                "sent-things", collecting.findAllFrom(accountId).stream().map(ExportedWaitingThing::from));
+    }
+
+    /** What people sent for my collections, or what I sent for the ones of others. Nobody kept it yet. */
+    private record ExportedWaitingThing(ThingKind kind, String title, String text, String url, Instant addedAt) {
+
+        static ExportedWaitingThing from(WaitingThing thing) {
+            return new ExportedWaitingThing(thing.kind(), thing.title(), thing.text(), thing.url(), thing.addedAt());
+        }
     }
 
     private record ExportedCollection(

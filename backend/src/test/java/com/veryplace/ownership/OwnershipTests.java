@@ -22,8 +22,11 @@ import com.veryplace.collections.internal.web.AddedThingsItem;
 import com.veryplace.collections.internal.web.CollectionItem;
 import com.veryplace.collections.internal.web.PlaceItem;
 import com.veryplace.collections.internal.web.SectionItem;
+import com.veryplace.collections.internal.web.ThingLinkItem;
+import com.veryplace.collections.internal.web.ThingLinksItem;
 import com.veryplace.feedback.internal.messages.FeedbackItem;
 import com.veryplace.files.internal.web.FileItem;
+import com.veryplace.files.internal.web.WaitingFileItem;
 import com.veryplace.notes.internal.web.NoteItem;
 import com.veryplace.notes.internal.web.NoteVersionItem;
 import com.veryplace.profiles.internal.web.ProfileThingItem;
@@ -68,6 +71,9 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     PlaceItem.class,
     AddedThingsItem.class,
     SectionItem.class,
+    ThingLinksItem.class,
+    ThingLinkItem.class,
+    WaitingFileItem.class,
     SharedThingItem.class,
     PersonItem.class,
     SharedWithMeItem.class,
@@ -114,6 +120,11 @@ class OwnershipTests {
             "GET /api/v1/shared-collection",
             "GET /api/v1/shared-collection/notes/{noteId}",
             "POST /api/v1/shared-collection/files/{fileId}/downloads",
+            // Everybody can add something to a collection whose owner wants it.
+            "GET /api/v1/collecting",
+            "POST /api/v1/collecting/things",
+            "POST /api/v1/collecting/files",
+            "DELETE /api/v1/collecting/things/{sentThingId}",
             // Everybody can see a profile that is on.
             "GET /api/v1/profiles/{username}",
             "GET /api/v1/profiles/{username}/photos/{photoId}",

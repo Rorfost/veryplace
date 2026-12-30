@@ -48,15 +48,30 @@ public class UploadService {
      * @param collectionId a collection that gets the file at once. {@code null} for none
      */
     public FileDetails upload(UUID accountId, MultipartFile content, UUID collectionId) {
-        if (!storage.isOn()) {
-            throw new FilesOffException();
-        }
-
+        checkStorage();
         rateLimiter.check(TRIES_PER_HOUR, accountId.toString());
 
         // Before the slow work, because a viewer of the collection cannot add anything.
         UUID ownerId = newThings.findOwner(accountId, collectionId);
 
+        FileEntity file = check(ownerId, accountId, content);
+        saver.save(file, content.getResource(), id -> newThings.add(accountId, collectionId, ThingKind.FILE, id));
+
+        return new FileDetails(file, null);
+    }
+
+    void checkStorage() {
+        if (!storage.isOn()) {
+            throw new FilesOffException();
+        }
+    }
+
+    /**
+     * Reads the whole content, and refuses a harmful one.
+     *
+     * @return not saved yet
+     */
+    FileEntity check(UUID ownerId, UUID uploaderId, MultipartFile content) {
         if (content.isEmpty()) {
             throw new EmptyFileException();
         }
@@ -65,18 +80,14 @@ public class UploadService {
             throw new HarmfulFileException();
         }
 
-        FileEntity file = new FileEntity(
+        return new FileEntity(
                 ownerId,
-                accountId,
+                uploaderId,
                 FileKey.create(),
                 FileNames.ofUpload(content.getOriginalFilename()),
                 contentTypeOf(content),
                 content.getSize(),
                 checksumOf(content));
-
-        saver.save(file, content.getResource(), id -> newThings.add(accountId, collectionId, ThingKind.FILE, id));
-
-        return new FileDetails(file, null);
     }
 
     /** An upload that started before this and is not complete has failed. */

@@ -4,6 +4,7 @@ import com.veryplace.common.BackgroundJob;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.common.Sha256;
+import com.veryplace.sharing.LinkRole;
 import com.veryplace.sharing.SharedVisits;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.Visit;
@@ -54,14 +55,24 @@ class DefaultSharedVisits implements SharedVisits {
 
     @Override
     public Visit check(String key) {
-        byte[] keyHash = Sha256.hash(key);
+        return check(key, false);
+    }
 
+    @Override
+    public Visit checkCollecting(String key) {
+        return check(key, true);
+    }
+
+    private Visit check(String key, boolean collects) {
+        byte[] keyHash = Sha256.hash(key);
         UUID itemId = visits.findItemId(keyHash, Instant.now()).orElseThrow(VisitEndedException::new);
 
         rateLimiter.check(PARTS_PER_VISIT, HexFormat.of().formatHex(keyHash));
         sharing.checkStillOpen(itemId);
 
         return items.findById(itemId)
+                // Who may only add things sees nothing else.
+                .filter(item -> collects == (item.getRole() == LinkRole.COLLECT))
                 .map(item -> new Visit(
                         item.getId(),
                         item.getKind(),

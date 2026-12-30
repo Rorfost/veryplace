@@ -15,6 +15,8 @@ import java.util.UUID;
  * @param expiresAt empty when it has no end
  * @param maxOpens empty when there is no limit
  * @param visitorsCanEdit true when everybody can edit who has the link and a login
+ * @param label how the owner calls this link, such as "For my class". Empty for none
+ * @param contentId what it opens, such as a note. Empty for a kind that exists only with its link
  */
 public record SharedItem(
         UUID id,
@@ -28,4 +30,7 @@ public record SharedItem(
         Integer maxOpens,
         long openCount,
         boolean visitorsCanEdit,
-        Instant createdAt) {}
+        Instant createdAt,
+        LinkRole role,
+        String label,
+        UUID contentId) {}

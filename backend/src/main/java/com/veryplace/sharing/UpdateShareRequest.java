@@ -30,7 +30,7 @@ public record UpdateShareRequest(
     }
 
     public RuleChanges toRuleChanges() {
-        return new RuleChanges(name, expiresAt, password, maxOpens, turnedOff, visitorsCanEdit);
+        return new RuleChanges(name, expiresAt, password, maxOpens, turnedOff, visitorsCanEdit, null);
     }
 
     /** Leaves out the password, because this could appear in the logs. */

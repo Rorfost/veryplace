@@ -6,6 +6,7 @@ import com.veryplace.common.ItemsDeleted;
 import com.veryplace.sharing.AccessRules;
 import com.veryplace.sharing.AnalyticsResponse;
 import com.veryplace.sharing.BlockReason;
+import com.veryplace.sharing.LinkRole;
 import com.veryplace.sharing.OpenLink;
 import com.veryplace.sharing.OpenRules;
 import com.veryplace.sharing.RuleChanges;
@@ -25,6 +26,7 @@ import com.veryplace.sharing.errors.SharedItemLockedException;
 import com.veryplace.sharing.errors.SharedItemNotFoundException;
 import com.veryplace.sharing.errors.SharedItemTurnedOffException;
 import com.veryplace.sharing.errors.SharedItemUsedUpException;
+import com.veryplace.sharing.errors.TooManyLinksException;
 import com.veryplace.sharing.errors.UsernameNeededException;
 import com.veryplace.sharing.errors.WrongSharePasswordException;
 import com.veryplace.sharing.internal.analytics.OpenCounts;
@@ -34,6 +36,7 @@ import com.veryplace.sharing.internal.persistence.VisitRepository;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -81,6 +84,39 @@ class DefaultSharingService implements SharingService {
     @Override
     @Transactional
     public SharedItem share(UUID accountId, SharedItemKind kind, UUID contentId, String name, AccessRules rules) {
+        return create(accountId, kind, contentId, LinkRole.MAIN, null, name, rules);
+    }
+
+    @Override
+    @Transactional
+    public SharedItem shareAgain(
+            UUID accountId,
+            SharedItemKind kind,
+            UUID contentId,
+            LinkRole role,
+            String label,
+            String name,
+            AccessRules rules) {
+        // Two clicks at the same moment must not make more links than allowed.
+        items.lockNewItemsOf(accountId);
+
+        if (items.findAllByAccountIdAndContentIdInOrderById(accountId, List.of(contentId))
+                        .size()
+                >= MAX_LINKS) {
+            throw new TooManyLinksException();
+        }
+
+        return create(accountId, kind, contentId, role, label, name, rules);
+    }
+
+    private SharedItem create(
+            UUID accountId,
+            SharedItemKind kind,
+            UUID contentId,
+            LinkRole role,
+            String label,
+            String name,
+            AccessRules rules) {
         RuleLimits.checkEndDate(rules.expiresAt());
         RuleLimits.checkOpenLimit(rules.maxOpens());
         limits.checkNewAccount(accountId);
@@ -93,7 +129,8 @@ class DefaultSharingService implements SharingService {
         String passwordHash = rules.password() == null ? null : passwords.hash(rules.password());
 
         SharedItemEntity item = save(new SharedItemEntity(
-                accountId, kind, contentId, code, name, rules.expiresAt(), passwordHash, rules.maxOpens()));
+                        accountId, kind, contentId, code, name, rules.expiresAt(), passwordHash, rules.maxOpens())
+                .withRole(role, label));
 
         return describe(item);
     }
@@ -180,7 +217,7 @@ class DefaultSharingService implements SharingService {
     @Override
     @Transactional(readOnly = true)
     public Map<UUID, SharedItem> findLinksTo(UUID accountId, Collection<UUID> contentIds) {
-        List<SharedItemEntity> found = items.findAllByAccountIdAndContentIdIn(accountId, contentIds);
+        List<SharedItemEntity> found = items.findMainLinksTo(accountId, contentIds);
 
         if (found.isEmpty()) {
             return Map.of();
@@ -190,6 +227,50 @@ class DefaultSharingService implements SharingService {
 
         return found.stream()
                 .collect(Collectors.toMap(SharedItemEntity::getContentId, item -> describe(item, username)));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SharedItem> findAllLinksTo(UUID accountId, UUID contentId) {
+        return describeAll(
+                accountId,
+                items.findAllByAccountIdAndContentIdInOrderById(accountId, List.of(contentId)).stream()
+                        .sorted(Comparator.comparing(SharedItemEntity::getRole)));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<UUID> findOpenAmong(UUID accountId, Collection<UUID> contentIds) {
+        return items.findAllByAccountIdAndContentIdInOrderById(accountId, contentIds).stream()
+                .filter(item -> item.getRole() != LinkRole.COLLECT && item.getStatus() == SharedItemStatus.ACTIVE)
+                .map(SharedItemEntity::getContentId)
+                .collect(Collectors.toSet());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<UUID> findThingOf(UUID itemId) {
+        return items.findById(itemId).map(SharedItemEntity::getContentId);
+    }
+
+    @Override
+    @Transactional
+    public boolean closeLinksTo(UUID accountId, UUID contentId) {
+        List<SharedItemEntity> open =
+                items.findAllByAccountIdAndContentIdInOrderById(accountId, List.of(contentId)).stream()
+                        .filter(item -> item.getStatus() == SharedItemStatus.ACTIVE)
+                        .toList();
+        open.forEach(SharedItemEntity::closeWithThing);
+
+        return !open.isEmpty();
+    }
+
+    @Override
+    @Transactional
+    public void openLinksTo(UUID accountId, UUID contentId) {
+        items.findAllByAccountIdAndContentIdInOrderById(accountId, List.of(contentId)).stream()
+                .filter(SharedItemEntity::isClosedWithThing)
+                .forEach(SharedItemEntity::turnOn);
     }
 
     @Override
@@ -271,6 +352,10 @@ class DefaultSharingService implements SharingService {
             changeVisitorsCanEdit(item, changes.visitorsCanEdit());
         }
 
+        if (changes.label() != null) {
+            item.changeLabel(changes.label().orElse(null));
+        }
+
         if (changes.turnedOff() != null) {
             if (changes.turnedOff()) {
                 item.turnOff();
@@ -285,7 +370,18 @@ class DefaultSharingService implements SharingService {
     @Override
     @Transactional
     public void delete(UUID accountId, UUID itemId) {
-        items.delete(findOwnAndLock(accountId, itemId));
+        SharedItemEntity item = findOwnAndLock(accountId, itemId);
+        items.delete(item);
+        // The database allows only one main link at the same time.
+        items.flush();
+
+        if (item.getContentId() != null && item.getRole() == LinkRole.MAIN) {
+            items.findAllByAccountIdAndContentIdInOrderById(accountId, List.of(item.getContentId())).stream()
+                    .filter(other -> other.getRole() == LinkRole.EXTRA)
+                    .findFirst()
+                    .ifPresent(SharedItemEntity::becomeMain);
+        }
+
         events.publishEvent(new ItemsDeleted(accountId, List.of(itemId)));
     }
 
@@ -298,13 +394,13 @@ class DefaultSharingService implements SharingService {
     @Override
     @Transactional
     public void block(UUID itemId, BlockReason reason) {
-        find(itemId).block(reason);
+        findSameThing(itemId).forEach(item -> item.block(reason));
     }
 
     @Override
     @Transactional
     public void unblock(UUID itemId) {
-        find(itemId).unblock();
+        findSameThing(itemId).forEach(SharedItemEntity::unblock);
     }
 
     @Override
@@ -321,8 +417,18 @@ class DefaultSharingService implements SharingService {
         }
     }
 
+    /** The link itself, and all others that open the same thing. */
+    private List<SharedItemEntity> findSameThing(UUID itemId) {
+        SharedItemEntity item = find(itemId);
+
+        return item.getContentId() == null
+                ? List.of(item)
+                : items.findAllByAccountIdAndContentIdInOrderById(item.getAccountId(), List.of(item.getContentId()));
+    }
+
     private static void changeVisitorsCanEdit(SharedItemEntity item, boolean canEdit) {
-        boolean isPossible = item.getKind() == SharedItemKind.NOTE || item.getKind() == SharedItemKind.COLLECTION;
+        boolean isPossible = item.getRole() != LinkRole.COLLECT
+                && (item.getKind() == SharedItemKind.NOTE || item.getKind() == SharedItemKind.COLLECTION);
 
         if (canEdit && !isPossible) {
             throw new EditingNotPossibleException();
@@ -375,7 +481,10 @@ class DefaultSharingService implements SharingService {
                 item.getMaxOpens(),
                 item.getOpenCount(),
                 item.isVisitorsCanEdit(),
-                item.getCreatedAt());
+                item.getCreatedAt(),
+                item.getRole(),
+                item.getLabel(),
+                item.getContentId());
     }
 
     private String usernameOf(UUID accountId) {

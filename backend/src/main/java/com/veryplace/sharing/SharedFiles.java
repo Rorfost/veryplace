@@ -1,6 +1,5 @@
 package com.veryplace.sharing;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -13,8 +12,12 @@ public interface SharedFiles {
     /** Empty when nobody can have the file now, for example because it is in the trash. Then its link is turned off. */
     Optional<SharedFile> find(UUID itemId);
 
-    /** The files of a user that have a link, not the ones in the trash. The keys are the IDs of the links. */
-    Map<UUID, UUID> findFilesWithLink(UUID ownerId);
+    /**
+     * The link in the share box of a file is gone, and another one took its place.
+     *
+     * @param itemId {@code null} when the file has no link any more
+     */
+    void changeMainLink(UUID ownerId, UUID fileId, UUID itemId);
 
     /** The same as {@link SharingService#shareTurnedOff}. The file has no link yet. Returns the ID of the link. */
     UUID makeTurnedOffLink(UUID ownerId, UUID fileId);

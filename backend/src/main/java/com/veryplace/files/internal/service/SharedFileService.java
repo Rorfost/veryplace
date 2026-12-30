@@ -22,10 +22,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.keygen.Base64StringKeyGenerator;
 import org.springframework.security.crypto.keygen.StringKeyGenerator;
@@ -63,7 +61,7 @@ public class SharedFileService implements SharedFiles {
     @Override
     @Transactional(readOnly = true)
     public Optional<SharedFile> find(UUID itemId) {
-        return files.findBySharedItemId(itemId)
+        return findByLink(itemId)
                 .map(file -> new SharedFile(
                         file.getName(),
                         file.getContentType(),
@@ -72,10 +70,9 @@ public class SharedFileService implements SharedFiles {
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public Map<UUID, UUID> findFilesWithLink(UUID ownerId) {
-        return files.findWithLink(ownerId).stream()
-                .collect(Collectors.toMap(FileEntity::getSharedItemId, FileEntity::getId));
+    @Transactional
+    public void changeMainLink(UUID ownerId, UUID fileId, UUID itemId) {
+        files.findAndLockByIdAndAccountId(fileId, ownerId).ifPresent(file -> file.share(itemId));
     }
 
     @Override
@@ -86,7 +83,7 @@ public class SharedFileService implements SharedFiles {
         // The owner made one a moment ago.
         if (file.getSharedItemId() == null) {
             file.share(
-                    sharing.shareTurnedOff(ownerId, SharedItemKind.FILE, null).id());
+                    sharing.shareTurnedOff(ownerId, SharedItemKind.FILE, fileId).id());
         }
 
         return file.getSharedItemId();
@@ -143,8 +140,13 @@ public class SharedFileService implements SharedFiles {
         return files.findById(download.fileId()).orElseThrow(DownloadEndedException::new);
     }
 
+    /** Not in the trash, and not one that still waits for its owner. */
+    private Optional<FileEntity> findByLink(UUID itemId) {
+        return sharing.findThingOf(itemId).flatMap(files::findById);
+    }
+
     private FileEntity findFile(UUID itemId) {
-        return files.findBySharedItemId(itemId).orElseThrow(SharedItemTurnedOffException::new);
+        return findByLink(itemId).orElseThrow(SharedItemTurnedOffException::new);
     }
 
     @BackgroundJob("delete-old-downloads")

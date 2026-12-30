@@ -90,10 +90,13 @@ class FileSaver {
         // Uploads at the same moment must wait for each other. Otherwise all of them would see the same numbers.
         files.lockUploads();
 
-        if (isTooMuch(
-                files.countUploadedBytes(file.getUploaderId(), UploadService.oneDayAgo(), UploadService.failedBefore()),
-                file,
-                MAX_PER_DAY)) {
+        // Everybody without an account is the same person here, and has other limits.
+        if (!file.isFromGuest()
+                && isTooMuch(
+                        files.countUploadedBytes(
+                                file.getUploaderId(), UploadService.oneDayAgo(), UploadService.failedBefore()),
+                        file,
+                        MAX_PER_DAY)) {
             throw new DailyUploadLimitException();
         }
 

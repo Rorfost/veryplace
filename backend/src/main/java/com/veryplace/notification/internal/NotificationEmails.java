@@ -20,6 +20,7 @@ class NotificationEmails {
     EmailMessage write(String address, Notification notification) {
         return switch (notification.kind()) {
             case TASK_REMINDER -> taskReminder(address, notification.items());
+            case WAITING_THINGS -> waitingThings(address, notification.items());
         };
     }
 
@@ -43,6 +44,25 @@ class NotificationEmails {
                 "Reminder: %d tasks".formatted(tasks.size()),
                 paragraphs,
                 new EmailButton("Open my tasks", frontend.addressOf("/tasks")));
+    }
+
+    private EmailMessage waitingThings(String address, List<Item> collections) {
+        var paragraphs = new ArrayList<String>();
+        collections.forEach(collection -> paragraphs.add(describe(collection)));
+        paragraphs.add(
+                "Only you can see them. Keep what you like, and delete the rest. After 30 days, they are deleted.");
+        paragraphs.add("You get this email because people can add things to a collection of yours. We send it at most"
+                + " once a day.");
+
+        String page = collections.size() == 1
+                ? "/collections/%s/waiting".formatted(collections.getFirst().sourceId())
+                : "/collections";
+
+        return new EmailMessage(
+                address,
+                "New things wait for you",
+                paragraphs,
+                new EmailButton("Look at them", frontend.addressOf(page)));
     }
 
     private static String describe(Item item) {

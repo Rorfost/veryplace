@@ -32,6 +32,9 @@ public class FileCleanup {
     /** Much longer than any upload takes. */
     private static final Duration TIME_FOR_AN_UPLOAD = Duration.ofHours(1);
 
+    /** One day longer than the list of waiting things, which knows who sent a file. */
+    private static final Duration LONGEST_WAIT = Duration.ofDays(31);
+
     private static final int AT_ONCE = 1000;
 
     private final FileRepository files;
@@ -59,6 +62,7 @@ public class FileCleanup {
             return;
         }
 
+        files.refuseWaitingFrom(Instant.now().minus(LONGEST_WAIT));
         dueWork.run(OLD_FILES, files.findOldInTheTrash(TrashTime.oldestDeletion(), AT_ONCE), this::deleteOldFile);
         files.forgetUploadsBefore(UploadService.oneDayAgo());
     }
@@ -106,6 +110,8 @@ public class FileCleanup {
             files.rememberBlocked(link, file.getSha256());
         }
 
+        // The file can have more links than the main one.
+        sharing.deleteLinksTo(file.getAccountId(), List.of(file.getId()));
         files.rememberUpload(file.getId(), UploadService.oneDayAgo());
         files.deleteForGood(file.getId());
         events.publishEvent(new ItemsDeleted(file.getAccountId(), List.of(file.getId())));

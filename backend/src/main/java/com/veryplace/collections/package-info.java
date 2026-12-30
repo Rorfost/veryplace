@@ -10,6 +10,7 @@
             "account",
             "common",
             "export",
+            "notification",
             "search",
             "sharing",
             "sharing :: errors",

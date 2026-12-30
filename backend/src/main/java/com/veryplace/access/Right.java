@@ -4,7 +4,7 @@ package com.veryplace.access;
 public enum Right {
     VIEW,
 
-    /** Put new things into a collection. Nobody can get it yet. */
+    /** Put new things into a collection, and change or take out only these. */
     ADD,
 
     EDIT,
