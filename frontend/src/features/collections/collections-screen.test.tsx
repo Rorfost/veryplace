@@ -75,3 +75,19 @@ test("says next to the name what is wrong with it", async () => {
     );
     expect(push).not.toHaveBeenCalled();
 });
+
+test("shows what is in an example before it makes a collection", async () => {
+    backend.collections = [];
+    const user = openPage(<CollectionsScreen />);
+
+    await user.click(await screen.findByRole("button", { name: /^Trip/ }));
+
+    expect(await screen.findByText("Book the tickets")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Before we go" })).toBeVisible();
+    expect(push).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Use this" }));
+    await waitFor(() =>
+        expect(push).toHaveBeenCalledWith("/collections/new-trip"),
+    );
+});

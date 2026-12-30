@@ -2221,6 +2221,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ready-starts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the ready collections
+         * @description With the names of everything in them.
+         */
+        get: operations["showReadyStarts"];
+        put?: never;
+        /**
+         * Start with a ready collection
+         * @description Makes a private collection with a few notes and tasks. After that, it is like every other one. The name gets a number when I have it already, such as "Trip (2)". At most 20 in one hour, together with saved copies.
+         */
+        post: operations["useReadyStart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/saved-copies": {
         parameters: {
             query?: never;
@@ -3887,6 +3911,25 @@ export interface components {
             status: number;
             title: string;
         };
+        ReadyPart: {
+            things: components["schemas"]["ReadyThing"][];
+            title: string | null;
+        };
+        ReadyStartResponse: {
+            description: string;
+            /** @enum {string} */
+            id: "TRIP" | "COURSE" | "GROUP_PROJECT" | "RECIPES" | "EVENT" | "MOVING_HOME";
+            name: string;
+            parts: components["schemas"]["ReadyPart"][];
+        };
+        ReadyStartsResponse: {
+            starts: components["schemas"]["ReadyStartResponse"][];
+        };
+        ReadyThing: {
+            /** @enum {string} */
+            kind: "NOTE" | "FILE" | "BOOKMARK" | "TASK" | "LINK" | "TEXT";
+            name: string;
+        };
         ReasonCount: {
             /** @enum {string} */
             reason: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER";
@@ -4237,6 +4280,10 @@ export interface components {
             /** Format: int64 */
             usedBytes: number;
         };
+        StartedCollectionResponse: {
+            /** Format: uuid */
+            id: string;
+        };
         TableSize: {
             /** Format: int64 */
             bytes: number;
@@ -4513,6 +4560,10 @@ export interface components {
             password?: string | null;
             title?: string | null;
             turnedOff?: boolean;
+        };
+        UseReadyStartRequest: {
+            /** @enum {string} */
+            start: "TRIP" | "COURSE" | "GROUP_PROJECT" | "RECIPES" | "EVENT" | "MOVING_HOME";
         };
         User: {
             email: string;
@@ -11310,6 +11361,87 @@ export interface operations {
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["PHOTOS_OFF"];
             404: components["responses"]["PHOTO_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showReadyStarts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadyStartsResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    useReadyStart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UseReadyStartRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartedCollectionResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description COLLECTION_NAME_TAKEN: You already have a collection with this name.
+             *     TOO_MANY_COLLECTIONS: You can have up to 200 collections. Delete one that you do not need.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NAME_TAKEN" | "TOO_MANY_COLLECTIONS";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };

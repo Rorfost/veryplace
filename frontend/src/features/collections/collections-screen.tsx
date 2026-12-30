@@ -15,28 +15,44 @@ import { toDayName } from "@/lib/day-name";
 import { NewCollectionDialog } from "./collection-dialog";
 import { describeContent } from "./describe-thing";
 import { type CollectionPreview, useCollections } from "./queries";
+import { ReadyStartDialog } from "./ready-starts/ready-start-dialog";
+import { ReadyStartList } from "./ready-starts/ready-start-list";
+import type { ReadyStart } from "./ready-starts/use-ready-starts";
 
 /** All collections of the user. */
 export function CollectionsScreen() {
     const router = useRouter();
+    const isEmpty = useCollections().data?.length === 0;
     const [isCreating, setIsCreating] = useState(false);
 
-    const newButton = (
-        <Button onClick={() => setIsCreating(true)}>
-            <PlusIcon aria-hidden="true" />
-            New collection
-        </Button>
-    );
+    const [isStarting, setIsStarting] = useState(false);
+    const [example, setExample] = useState<ReadyStart>();
+
+    function startFrom(example?: ReadyStart) {
+        setExample(example);
+        setIsStarting(true);
+    }
 
     return (
         <div className="@container max-w-3xl">
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <PageHeading>Collections</PageHeading>
-                {newButton}
+                <div className="flex flex-wrap gap-3">
+                    {/* An empty page has the examples itself. */}
+                    {!isEmpty && (
+                        <Button variant="outline" onClick={() => startFrom()}>
+                            Start from an example
+                        </Button>
+                    )}
+                    <Button onClick={() => setIsCreating(true)}>
+                        <PlusIcon aria-hidden="true" />
+                        New collection
+                    </Button>
+                </div>
             </div>
 
             <div className="mt-6">
-                <CollectionList />
+                <CollectionList onChooseExample={startFrom} />
             </div>
 
             <NewCollectionDialog
@@ -44,11 +60,19 @@ export function CollectionsScreen() {
                 onClose={() => setIsCreating(false)}
                 onCreated={({ id }) => router.push(`/collections/${id}`)}
             />
+            <ReadyStartDialog
+                isOpen={isStarting}
+                onClose={() => setIsStarting(false)}
+                chosen={example}
+                onChoose={setExample}
+            />
         </div>
     );
 }
 
-function CollectionList() {
+type CollectionListProps = { onChooseExample: (example: ReadyStart) => void };
+
+function CollectionList({ onChooseExample }: CollectionListProps) {
     const collections = useCollections();
 
     if (collections.isPending) {
@@ -68,7 +92,12 @@ function CollectionList() {
 
     if (collections.data?.length === 0) {
         return (
-            <NoItemsYet text="Put everything about one topic together: notes, files, websites and tasks. A trip, a course or your new home can be the first one." />
+            <div className="flex flex-col gap-8">
+                <NoItemsYet text="Put everything about one topic together: notes, files, websites and tasks. Start with an empty collection, or with one of these examples." />
+                <div className="max-w-xl">
+                    <ReadyStartList onChoose={onChooseExample} />
+                </div>
+            </div>
         );
     }
 

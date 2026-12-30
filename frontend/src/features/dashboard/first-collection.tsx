@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Form, FormError } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -111,6 +112,9 @@ function FirstCollectionForm({ onSkip }: { onSkip: () => void }) {
                     <Button type="submit" loading={isSubmitting}>
                         Create collection
                     </Button>
+                    <ButtonLink href="/collections" variant="outline">
+                        See examples
+                    </ButtonLink>
                     <Button type="button" variant="ghost" onClick={onSkip}>
                         Skip
                     </Button>

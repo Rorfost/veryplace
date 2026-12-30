@@ -262,7 +262,7 @@ VeryPlace is for friends, families and group projects with up to 50 people in on
 - The answer says which things did not come along, such as a file without enough space or a text with a password.
 - The owner can turn it off for each thing.
 - Without an account, the browser remembers the wish until the person is logged in.
-- Start with a ready example, such as a trip or a course.
+- Start with one of six examples: a trip, a course, a group project, recipes, an event or a new home. The user sees what is in it first, and can change or delete everything after.
 
 ### 15. Public Profile
 

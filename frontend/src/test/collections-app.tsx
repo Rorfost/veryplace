@@ -13,6 +13,7 @@ import type {
 } from "@/features/collections/queries";
 import { UploadsProvider } from "@/features/files/upload/uploads-provider";
 import type { FoundItem } from "@/features/search/queries";
+import type { ReadyStart } from "@/features/collections/ready-starts/use-ready-starts";
 import { answerWithoutAccess } from "./no-access";
 import { asha } from "./asha";
 import { someShare } from "./some-file";
@@ -88,6 +89,19 @@ const nobody: ThingAccess = {
     isClosed: false,
     canBeCopied: true,
     through: [],
+};
+
+const tripToStartWith: ReadyStart = {
+    id: "TRIP",
+    name: "Trip",
+    description: "Tickets and plans.",
+    parts: [
+        { title: null, things: [{ kind: "NOTE", name: "Day by day" }] },
+        {
+            title: "Before we go",
+            things: [{ kind: "TASK", name: "Book the tickets" }],
+        },
+    ],
 };
 
 /** A small backend for collections. */
@@ -217,6 +231,12 @@ function answer(request: Request) {
                     })),
             ),
         });
+    }
+
+    if (path === "/ready-starts") {
+        return method === "GET"
+            ? Response.json({ starts: [tripToStartWith] })
+            : Response.json({ id: "new-trip" }, { status: 201 });
     }
 
     if (path === "/search") {

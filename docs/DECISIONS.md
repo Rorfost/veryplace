@@ -130,6 +130,7 @@ This file lists our important choices, in short form.
 | 116 | One page for the owner of a collection | Accepted |
 | 117 | Reports about things that only some people can open | Accepted |
 | 118 | Save a copy: what comes along, and one content for all copies of a file | Accepted |
+| 119 | Six examples to start with | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 98 were made on 2026-12-28.
 
@@ -1353,6 +1354,16 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limit:** 20 copies in one hour for each person.
 - **Without an account,** the browser remembers what the visitor wanted to save. After the login it is there.
 - **Other options:** A copy that follows the original (then the owner can change what somebody else has). A second upload for each copy (fills the storage). Off for everything new (then almost nobody would find it).
+- **Date:** 2026-12-30
+
+### 119. Six examples to start with
+
+- **What:** Trip, course, group project, recipes, event and new home. Each one makes a normal, private collection with a few notes and tasks. The user can change or delete everything.
+- **Why:** An empty page is hard to begin with, and an example shows better than words what a collection is for.
+- **They live in the code** (`ReadyStart`), and the server makes the things. So a new example is one more entry, with a test for it by itself, and the admin needs no editor.
+- **A look before it starts:** The page first shows everything that is in an example. Without this, somebody who only looks would have notes and tasks to clean up.
+- **At most six,** and for everybody. A long list is again something that people have to read.
+- **Other options:** Collections of other users as examples (somebody has to check them). Examples in the database (an editor and more tables for six short texts).
 - **Date:** 2026-12-30
 
 ## Add a New Decision
