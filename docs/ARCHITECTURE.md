@@ -797,6 +797,19 @@ The module `notes` keeps a note two times: `content` has the text with its forma
 - **It has no index of its own.** The search looks only through the notes of one user: 10 ms for 500 notes, and 0.2 seconds for 10,000. An index would have to change with every autosave.
 - **`found` is the text around the first found word.** The list shows it, so the user sees why the note is there.
 
+#### Pictures in Notes
+
+- **A picture is a file of the kind "part".** `files` saves it, counts the space and has the content. Another module says who may see it. The door is `PartPictures`, and `PictureUsers` tells `files` which pictures are still needed.
+- **`note_pictures`** says which note may show which picture. So nobody can put the ID of a foreign picture into an own note.
+- **In the text,** a picture is a node with the ID, the size and a description. `NoteReader` in `format` accepts only these. The size keeps the place free, so the page does not jump.
+- **`StoredNotePictures`** asks nobody for rights, because the modules that decide about rights need it for copies. `NotePictures` is for people and checks the rights.
+- **A visitor** uses `/shared-pictures/{pictureKey}/...`. `SharedVisits.checkPictures` finds the visit with this key. It opens nothing else.
+- `delete-unused-pictures` deletes what no text has after one day.
+
+#### Import
+
+`features/import` reads the files in the browser: `read-bookmarks.ts`, `read-markdown.ts` and `read-notes.ts` turn them into groups. `run-import.ts` saves all bookmarks in parts of 200 with `POST /bookmarks/import`, then the notes one by one, and then it puts everything into collections. `POST /bookmarks/import/check` tells before which addresses the user has already.
+
 ### Tasks
 
 A task has a title, and maybe a description of up to 5,000 characters as plain text. The number of tasks has no limit.
@@ -1067,6 +1080,13 @@ The code is in `features/one-box`. The box is on the dashboard and on every coll
 - **It never asks before saving**, but it says what it saved, with "Undo" and a button for another kind. The new thing is saved first, and only then the old one goes to the trash.
 - **Only the browser looks for passwords.** The text goes nowhere before the user chooses, so the check must stay in `read-input.ts`.
 - **Pasting works on the whole page** (`use-page-paste.ts`), but not while a text field is in use or a window is open.
+
+### Saving from other websites and apps
+
+- **`/incoming` needs no login.** It takes what is behind the `#`, keeps it in `sessionStorage` for 30 minutes and goes to `/save`. So it also survives the login.
+- **`/incoming/shared`** gets the form of the Share menu (`share_target` in `manifest.ts`) and answers with a redirect to `/incoming#...`.
+- **The button for the bookmarks bar** is a short program in `browser-button-program.ts`. React does not allow such an address in JSX, so the component sets it after the start.
+- `/save` shows a website as a form and everything else in the one box. Without anything to save, it explains how it works.
 
 ### The dashboard
 

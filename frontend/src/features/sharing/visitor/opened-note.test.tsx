@@ -36,6 +36,8 @@ async function openNote(content: object[], title: string | null = "Goa trip") {
                 title,
                 content: { type: "doc", content },
                 changedAt: "2027-01-03T10:00:00Z",
+                picturesAddress:
+                    "/api/v1/shared-pictures/key/notes/n1/pictures/",
             },
         },
     });
@@ -139,4 +141,23 @@ test("an empty note without a title says so", async () => {
 
     expect(screen.getByRole("heading", { name: "Shared note" })).toBeVisible();
     expect(screen.getByText("This note is empty.")).toBeVisible();
+});
+
+test("shows a picture with the address of this visit", async () => {
+    await openNote([
+        {
+            type: "picture",
+            attrs: {
+                pictureId: "p1",
+                width: 800,
+                height: 600,
+                alt: "The beach",
+            },
+        },
+    ]);
+
+    expect(screen.getByRole("img", { name: "The beach" })).toHaveAttribute(
+        "src",
+        "/api/v1/shared-pictures/key/notes/n1/pictures/p1",
+    );
 });

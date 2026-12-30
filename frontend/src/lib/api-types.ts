@@ -1074,6 +1074,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookmarks/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import bookmarks
+         * @description For the bookmarks of a browser, at most 200 at once. The website reads the file, so we never get the file itself. We do not open the websites. The answer has the ID of each bookmark in the same order, also for one that the user had already. It has nothing for an address that is not a website. To put them into a collection, add them after that.
+         */
+        post: operations["importBookmarks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookmarks/import/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find out which websites I have
+         * @description Before an import, at most 1,000 at once. The answer says for each address if the user has a bookmark of it, in the same order. Bookmarks in the trash do not count.
+         */
+        post: operations["checkBookmarks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bookmarks/{bookmarkId}": {
         parameters: {
             query?: never;
@@ -2551,6 +2591,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notes/{noteId}/pictures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a picture to a note
+         * @description Send a form with one field "file": a JPEG or a PNG with at most 4 million pixels. We draw it again as a JPEG and do not keep the file. After that, put the ID into the text of the note. A picture that no text has after one day is deleted. It uses the space of the owner of the note, so it can also answer everything that an upload of a file answers.
+         */
+        post: operations["addPicture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{noteId}/pictures/{pictureId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show a picture of a note
+         * @description A JPEG. Everybody who can read the note can see it. The owner also sees the ones in old versions.
+         */
+        get: operations["showPicture"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notes/{noteId}/qr-code": {
         parameters: {
             query?: never;
@@ -3268,6 +3348,26 @@ export interface paths {
          * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, file for a file, note for a note as it is now, and collection for a collection, with the key to everything in it. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait. A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.
          */
         post: operations["openWithName"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-pictures/{pictureKey}/notes/{noteId}/pictures/{pictureId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show a picture of a shared note
+         * @description Needs no login. The key comes with the opened note, and opens only pictures. It works for 24 hours, and stops at once when the owner turns the link off.
+         */
+        get: operations["showSharedPicture"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4139,6 +4239,9 @@ export interface components {
             answer?: string;
             isDone: boolean;
         };
+        CheckBookmarksRequest: {
+            urls: string[];
+        };
         ChoiceRequest: {
             /** Format: uuid */
             answerId: string;
@@ -4659,6 +4762,12 @@ export interface components {
             /** Format: uuid */
             nextCursor: string | null;
         };
+        ImportBookmarksRequest: {
+            bookmarks: components["schemas"]["SaveBookmarkRequest"][];
+        };
+        ImportedBookmarksResponse: {
+            bookmarkIds: string[];
+        };
         Item: {
             /** Format: uuid */
             id: string;
@@ -4687,6 +4796,9 @@ export interface components {
             count: number;
             /** @enum {string} */
             kind: "NOTE" | "FILE" | "BOOKMARK" | "TASK" | "LINK" | "TEXT";
+        };
+        KnownBookmarksResponse: {
+            known: boolean[];
         };
         LinkRequest: {
             label?: string;
@@ -4832,6 +4944,14 @@ export interface components {
             /** @enum {string} */
             way: "HEARTS" | "CHOOSE" | "YES_MAYBE_NO";
         };
+        NotePictureResponse: {
+            /** Format: int32 */
+            height: number;
+            /** Format: uuid */
+            pictureId: string;
+            /** Format: int32 */
+            width: number;
+        };
         NotePreviewResponse: {
             /** Format: date-time */
             changedAt: string;
@@ -4950,6 +5070,7 @@ export interface components {
             content: {
                 [key: string]: unknown;
             };
+            picturesAddress: string;
             title: string | null;
         };
         OpenedTextResponse: {
@@ -5035,7 +5156,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADDING_NEEDS_LOGIN" | "ADMIN_LOCKED" | "ALREADY_TAKEN" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_NOT_FOUND" | "CANNOT_JOIN" | "COLLECTION_ALREADY_SHARED" | "COLLECTION_FULL" | "COLLECTION_NAME_TAKEN" | "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED" | "COPIES_OFF" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EDITING_NOT_POSSIBLE" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FILE_TOO_LARGE_WITHOUT_ACCOUNT" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_PROFILE_LINK" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "INVALID_VOTE" | "INVALID_VOTE_RULES" | "INVALID_WEBSITE" | "INVALID_WORK_REMINDER" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOTE_VERSION_NOT_FOUND" | "NOT_FOUND" | "NOT_MY_VOTE" | "NOT_SHARED_WITH_ME" | "NO_ACCOUNT" | "NO_LINK_YET" | "NO_PASSWORD" | "NO_SPACE_FOR_COPY" | "OWNER_STORAGE_FULL" | "OWN_ACCESS" | "OWN_ACCOUNT" | "PERSON_NOT_BLOCKED" | "PERSON_NOT_IN_LIST" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PLACE_NOT_FOUND" | "PROFILE_NOT_FOUND" | "PROFILE_THING_CLOSED" | "PROFILE_THING_NOT_FOUND" | "PROGRAM_NOT_ACCEPTED" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "RIGHT_NOT_POSSIBLE" | "RIGHT_TOO_LOW" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SECTION_NOT_FOUND" | "SENDER_LIMIT_REACHED" | "SENDER_NAME_NEEDED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_NOT_OPEN_YET" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARED_THING_NOT_FOUND" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TAKING_NOT_POSSIBLE" | "TASK_NOT_FOUND" | "THING_NOT_FOUND" | "THING_WITHOUT_COPY" | "TOO_MANY_COLLECTIONS" | "TOO_MANY_LINKS" | "TOO_MANY_PEOPLE" | "TOO_MANY_PLACES" | "TOO_MANY_PROFILE_THINGS" | "TOO_MANY_REQUESTS" | "TOO_MANY_SECTIONS" | "TOO_MANY_TAGS" | "TOO_MANY_VOTERS" | "TOO_MANY_VOTES" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_NOT_FOUND" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "VISIT_ENDED" | "VOTE_ANSWER_NOT_POSSIBLE" | "VOTE_ENDED" | "VOTE_NAMES_STAY_HIDDEN" | "VOTE_NOT_FOUND" | "VOTE_NOT_POSSIBLE" | "VOTE_REMINDER_NOT_POSSIBLE" | "WAITING_LIST_FULL" | "WAITING_THING_NOT_FOUND" | "WEB_PAGE_NOT_ALLOWED" | "WORK_IS_SECRET" | "WORK_NOT_FOUND" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
+            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADDING_NEEDS_LOGIN" | "ADMIN_LOCKED" | "ALREADY_TAKEN" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_NOT_FOUND" | "CANNOT_JOIN" | "COLLECTION_ALREADY_SHARED" | "COLLECTION_FULL" | "COLLECTION_NAME_TAKEN" | "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED" | "COPIES_OFF" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EDITING_NOT_POSSIBLE" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FILE_TOO_LARGE_WITHOUT_ACCOUNT" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_PICTURE" | "INVALID_PROFILE_LINK" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "INVALID_VOTE" | "INVALID_VOTE_RULES" | "INVALID_WEBSITE" | "INVALID_WORK_REMINDER" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOTE_VERSION_NOT_FOUND" | "NOT_FOUND" | "NOT_MY_VOTE" | "NOT_SHARED_WITH_ME" | "NO_ACCOUNT" | "NO_LINK_YET" | "NO_PASSWORD" | "NO_SPACE_FOR_COPY" | "OWNER_STORAGE_FULL" | "OWN_ACCESS" | "OWN_ACCOUNT" | "PERSON_NOT_BLOCKED" | "PERSON_NOT_IN_LIST" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PICTURE_NOT_FOUND" | "PLACE_NOT_FOUND" | "PROFILE_NOT_FOUND" | "PROFILE_THING_CLOSED" | "PROFILE_THING_NOT_FOUND" | "PROGRAM_NOT_ACCEPTED" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "RIGHT_NOT_POSSIBLE" | "RIGHT_TOO_LOW" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SECTION_NOT_FOUND" | "SENDER_LIMIT_REACHED" | "SENDER_NAME_NEEDED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_NOT_OPEN_YET" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARED_THING_NOT_FOUND" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TAKING_NOT_POSSIBLE" | "TASK_NOT_FOUND" | "THING_NOT_FOUND" | "THING_WITHOUT_COPY" | "TOO_MANY_COLLECTIONS" | "TOO_MANY_LINKS" | "TOO_MANY_PEOPLE" | "TOO_MANY_PLACES" | "TOO_MANY_PROFILE_THINGS" | "TOO_MANY_REQUESTS" | "TOO_MANY_SECTIONS" | "TOO_MANY_TAGS" | "TOO_MANY_VOTERS" | "TOO_MANY_VOTES" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_NOT_FOUND" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "VISIT_ENDED" | "VOTE_ANSWER_NOT_POSSIBLE" | "VOTE_ENDED" | "VOTE_NAMES_STAY_HIDDEN" | "VOTE_NOT_FOUND" | "VOTE_NOT_POSSIBLE" | "VOTE_REMINDER_NOT_POSSIBLE" | "WAITING_LIST_FULL" | "WAITING_THING_NOT_FOUND" | "WEB_PAGE_NOT_ALLOWED" | "WORK_IS_SECRET" | "WORK_NOT_FOUND" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -5089,7 +5210,7 @@ export interface components {
         ReadyStartResponse: {
             description: string;
             /** @enum {string} */
-            id: "TRIP" | "COURSE" | "GROUP_PROJECT" | "RECIPES" | "EVENT" | "MOVING_HOME";
+            id: "TRIP" | "COURSE" | "GROUP_PROJECT" | "RECIPES" | "EVENT" | "MOVING_HOME" | "SIGN_UP_LIST" | "WISH_LIST";
             name: string;
             parts: components["schemas"]["ReadyPart"][];
         };
@@ -5834,7 +5955,7 @@ export interface components {
         };
         UseReadyStartRequest: {
             /** @enum {string} */
-            start: "TRIP" | "COURSE" | "GROUP_PROJECT" | "RECIPES" | "EVENT" | "MOVING_HOME";
+            start: "TRIP" | "COURSE" | "GROUP_PROJECT" | "RECIPES" | "EVENT" | "MOVING_HOME" | "SIGN_UP_LIST" | "WISH_LIST";
         };
         User: {
             email: string;
@@ -9437,6 +9558,94 @@ export interface operations {
             };
             404: components["responses"]["COLLECTION_NOT_FOUND"];
             409: components["responses"]["COLLECTION_FULL"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    importBookmarks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportBookmarksRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportedBookmarksResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    checkBookmarks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckBookmarksRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnownBookmarksResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
@@ -14018,6 +14227,112 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    addPicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotePictureResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: The file is missing, or it did not arrive as a whole. Try again.
+             *     INVALID_PICTURE: This picture does not work. Choose another one.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_PICTURE" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
+            404: components["responses"]["NOTE_NOT_FOUND"];
+            413: components["responses"]["FILE_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showPicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+                pictureId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
+             *     PICTURE_NOT_FOUND: This picture does not exist.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOTE_NOT_FOUND" | "PICTURE_NOT_FOUND";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     showNoteQrCode: {
         parameters: {
             query?: {
@@ -16140,6 +16455,66 @@ export interface operations {
                 };
             };
             413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showSharedPicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pictureKey: string;
+                noteId: string;
+                pictureId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            403: components["responses"]["SHARED_ITEM_NOT_OPEN_YET"];
+            /**
+             * @description PICTURE_NOT_FOUND: This picture does not exist.
+             *     SHARED_ITEM_NOT_FOUND: This link does not exist. Check that you have the complete address.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "PICTURE_NOT_FOUND" | "SHARED_ITEM_NOT_FOUND";
+                    };
+                };
+            };
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };

@@ -20,9 +20,9 @@ import {
 } from "./things";
 
 /** Saves what the user typed or pasted, and remembers it for "Undo". */
-export function useOneBox({ collectionId, isOthers }: Target) {
+export function useOneBox({ collectionId, isOthers }: Target, start = "") {
     const queryClient = useQueryClient();
-    const [typed, setTyped] = useState("");
+    const [typed, setTyped] = useState(start);
     const [added, setAdded] = useState<AddedThing[]>([]);
     /** It waits here, because a note is not a good place for a password. */
     const [secret, setSecret] = useState<string>();

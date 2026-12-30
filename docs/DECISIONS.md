@@ -141,6 +141,9 @@ This file lists our important choices, in short form.
 | 127 | A tap before the login is not lost | Accepted |
 | 128 | Emails about groups, and one switch for each kind | Accepted |
 | 129 | A link that opens on a day, and surprises | Accepted |
+| 130 | Pictures in notes belong to the note | Accepted |
+| 131 | Save from any website and any app without an extension | Accepted |
+| 132 | The browser reads the files of an import | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 98 were made on 2026-12-28.
 
@@ -1484,6 +1487,37 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Two days before,** the owner gets one email to look at what still waits.
 - **The fan of our logo opens** when a surprise opens, one time and for less than two seconds. Somebody who does not want movement sees everything at once.
 - **Other options:** A clock that counts the seconds (nice for a minute, and noisy for a week). Hiding only the content and showing the name (the name is the surprise).
+- **Date:** 2026-12-30
+
+### 130. Pictures in notes belong to the note
+
+- **What:** A note can have pictures. The user chooses, drops or pastes them. A picture has no link and no rights of its own: who can read the note sees it, and who can edit the note can add one.
+- **Our own copy.** The browser makes a large photo smaller, and the server draws it again as a JPEG. So the place where a photo was taken is gone, and we never keep the file of the user.
+- **The space** of the owner of the note pays for it, like for a file. A picture is not in the list of files, because it is a part of the note.
+- **A visitor** sees pictures with a key that opens only the pictures of this visit. The key is in the address, because a browser sends no header for a picture. It works for 24 hours and ends when the link is turned off.
+- **A picture that no text has** goes away after one day. Old versions of a note keep theirs.
+- **Pictures of other websites stay out.** They would tell that website who reads the note.
+- **Other options:** A file with its own link for each picture (one more thing that the user has to manage). The picture as text inside of the note (every save would send it again).
+- **Date:** 2026-12-30
+
+### 131. Save from any website and any app without an extension
+
+- **What:** On a computer, a button in the bookmarks bar opens a small window with the address, the title and the marked words. On Android, VeryPlace is in the Share menu when somebody installs the website. One click saves it, and the window remembers the last collection.
+- **Why no extension:** Each browser wants its own extension with a review for each version, and it can read every page. Our button reads only the page where somebody clicks it.
+- **What comes goes behind the "#" of the address.** A browser does not send this part, so no title and no text is in a log. The Share menu sends it to our server, which only passes it on.
+- **Without a login,** the browser keeps it for 30 minutes and brings it back after the login.
+- **iPhone:** Apple does not let websites into its Share menu. The page says so, and shows the shortest way.
+- **Other options:** An app (later, when many people use VeryPlace). A key for other programs (one more secret that can get lost, and nobody asked for it).
+- **Date:** 2026-12-30
+
+### 132. The browser reads the files of an import
+
+- **What:** Bookmarks come from the file that every browser can export. Notes come from Markdown, text and HTML files, one by one or as a whole folder. Every folder becomes a collection, and the user can leave folders out.
+- **The file stays on the device.** We get only what the user chose. So a large export costs us no traffic and no memory.
+- **Nothing comes twice.** A bookmark that exists stays as it is. A note gets its ID from its content, so the same file cannot make a second note.
+- **Limits:** 60 requests with 200 bookmarks and 1000 new notes in one hour. After a stop, the same files go on where they stopped.
+- **What stays behind:** pictures, programs and the look of a page. The page says it before.
+- **Other options:** Reading a ZIP file on the server (a small ZIP can unpack to a very large one). A connection to each other app (much work for each one).
 - **Date:** 2026-12-30
 
 ## Add a New Decision

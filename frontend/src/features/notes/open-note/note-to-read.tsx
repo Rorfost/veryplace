@@ -3,6 +3,7 @@ import { SharedBy } from "@/features/access/shared-by";
 import { BackInToolbar } from "@/features/collections/back-to-collection";
 import { NoteReader } from "@/features/sharing/visitor/note-reader";
 import { plainTextOf } from "../editor/note-content";
+import { picturesAddressOf } from "../editor/pictures/note-picture";
 import { PlaceLink } from "../notes-address";
 import type { Note } from "../queries";
 
@@ -52,7 +53,10 @@ export function NoteToRead({ note }: { note: Note }) {
                 {text === "" ? (
                     <p className="text-muted-foreground">This note is empty.</p>
                 ) : (
-                    <NoteReader content={content} />
+                    <NoteReader
+                        content={content}
+                        picturesAddress={picturesAddressOf(note.id)}
+                    />
                 )}
             </article>
         </div>

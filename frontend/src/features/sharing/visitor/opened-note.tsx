@@ -48,7 +48,10 @@ export function OpenedNote({ note, editKey, saveKey }: OpenedNoteProps) {
                             This note is empty.
                         </p>
                     ) : (
-                        <NoteReader content={content} />
+                        <NoteReader
+                            content={content}
+                            picturesAddress={note.picturesAddress}
+                        />
                     )}
                 </div>
 

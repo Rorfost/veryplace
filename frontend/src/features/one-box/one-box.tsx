@@ -14,13 +14,20 @@ import { useOneBox } from "./use-one-box";
 import { readPastedFiles, usePagePaste } from "./use-page-paste";
 
 type OneBoxProps = Target & {
+    /** What is in the box at the beginning. */
+    start?: string;
     /** More buttons next to "Files". */
     children?: React.ReactNode;
 };
 
 /** The user pastes, types or drops anything, and it becomes the right kind of thing. */
-export function OneBox({ collectionId, isOthers, children }: OneBoxProps) {
-    const box = useOneBox({ collectionId, isOthers });
+export function OneBox({
+    start,
+    collectionId,
+    isOthers,
+    children,
+}: OneBoxProps) {
+    const box = useOneBox({ collectionId, isOthers }, start);
     const { queue } = useUploads();
     const formId = useId();
     const fileInput = useRef<HTMLInputElement>(null);

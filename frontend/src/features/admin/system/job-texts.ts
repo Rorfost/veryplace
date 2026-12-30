@@ -155,6 +155,10 @@ const jobTexts: Partial<Record<string, JobText>> = {
         description:
             "Forgets who took something in a collection when the thing is gone.",
     },
+    "delete-unused-pictures": {
+        title: "Delete unused pictures",
+        description: "Removes pictures of notes that no note has anymore.",
+    },
     "delete-unused-photos": {
         title: "Delete unused photos",
         description: "Removes profile photos that nobody uses anymore.",

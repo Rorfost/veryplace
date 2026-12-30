@@ -10,6 +10,8 @@ import { EditorText } from "../editor/editor-text";
 import { EditorTools } from "../editor/editor-tools";
 import { LinkBar } from "../editor/link-bar";
 import { LinkDialog } from "../editor/link-dialog";
+import { PictureBar } from "../editor/pictures/picture-bar";
+import { useNotePictures } from "../editor/pictures/use-note-pictures";
 import { replaceText, useTextEditor } from "../editor/use-text-editor";
 import { useRestoreNote } from "../mutations";
 import { openPlace, PlaceLink } from "../notes-address";
@@ -49,9 +51,12 @@ export function NoteEditor({
     const restore = useRestoreNote(noteId);
     const [isLinkOpen, setIsLinkOpen] = useState(false);
 
+    const pictures = useNotePictures(noteId, saver);
+
     const editor = useTextEditor({
         content: start.text.content,
         onChange: (content) => write({ content }),
+        pictures,
         autoFocus,
     });
 
@@ -130,6 +135,7 @@ export function NoteEditor({
                 <EditorTools
                     editor={editor}
                     onEditLink={editLink}
+                    pictures={pictures}
                     className="order-last min-w-0 basis-full pb-1.5 @min-[50rem]:order-none @min-[50rem]:flex-1 @min-[50rem]:basis-0 @min-[50rem]:pb-0"
                 />
 
@@ -197,6 +203,7 @@ export function NoteEditor({
                     className="mt-3 flex-1 pb-24"
                 >
                     <LinkBar editor={editor} onEditLink={editLink} />
+                    <PictureBar editor={editor} />
                 </EditorText>
             </div>
 

@@ -1,18 +1,37 @@
 import { isSafeAddress } from "@/features/notes/editor/link-address";
 import type { NoteContent } from "@/features/notes/editor/note-content";
+import { NotePicture } from "@/features/notes/editor/pictures/note-picture";
+
+type NoteReaderProps = {
+    content: NoteContent;
+    /** Where the pictures are. Their ID comes behind it. */
+    picturesAddress: string;
+};
 
 /**
  * Shows the text of a note without the editor, so the page of a visitor stays small. It knows only
  * the parts below. Everything else, such as HTML in the text, stays normal words.
  */
-export function NoteReader({ content }: { content: NoteContent }) {
-    return <div className="note-text">{toBlocks(content)}</div>;
+export function NoteReader({ content, picturesAddress }: NoteReaderProps) {
+    return (
+        <div className="note-text">
+            <Blocks of={content} picturesAddress={picturesAddress} />
+        </div>
+    );
 }
 
-const toBlocks = ({ content = [] }: NoteContent) =>
-    content.map((block, index) => <Block key={index} block={block} />);
+type BlocksProps = { of: NoteContent; picturesAddress: string };
 
-function Block({ block }: { block: NoteContent }) {
+const Blocks = ({ of, picturesAddress }: BlocksProps) =>
+    of.content?.map((block, index) => (
+        <Block key={index} block={block} picturesAddress={picturesAddress} />
+    ));
+
+type BlockProps = { block: NoteContent; picturesAddress: string };
+
+function Block({ block, picturesAddress }: BlockProps) {
+    const inside = <Blocks of={block} picturesAddress={picturesAddress} />;
+
     switch (block.type) {
         case "paragraph":
             // An empty line needs something inside, or it has no height.
@@ -26,22 +45,22 @@ function Block({ block }: { block: NoteContent }) {
             return <Heading block={block} />;
 
         case "bulletList":
-            return <ul>{toBlocks(block)}</ul>;
+            return <ul>{inside}</ul>;
 
         case "orderedList":
-            return <ol start={block.attrs?.start ?? 1}>{toBlocks(block)}</ol>;
+            return <ol start={block.attrs?.start ?? 1}>{inside}</ol>;
 
         case "listItem":
-            return <li>{toBlocks(block)}</li>;
+            return <li>{inside}</li>;
 
         case "taskList":
-            return <ul data-type="taskList">{toBlocks(block)}</ul>;
+            return <ul data-type="taskList">{inside}</ul>;
 
         case "taskItem":
-            return <TaskItem block={block} />;
+            return <TaskItem block={block}>{inside}</TaskItem>;
 
         case "blockquote":
-            return <blockquote>{toBlocks(block)}</blockquote>;
+            return <blockquote>{inside}</blockquote>;
 
         case "codeBlock":
             return (
@@ -61,6 +80,11 @@ function Block({ block }: { block: NoteContent }) {
         case "horizontalRule":
             return <hr />;
 
+        case "picture":
+            return (
+                <NotePicture block={block} picturesAddress={picturesAddress} />
+            );
+
         default:
             return null;
     }
@@ -78,7 +102,9 @@ function Heading({ block }: { block: NoteContent }) {
     );
 }
 
-function TaskItem({ block }: { block: NoteContent }) {
+type TaskItemProps = { block: NoteContent; children: React.ReactNode };
+
+function TaskItem({ block, children }: TaskItemProps) {
     const isDone = block.attrs?.checked === true;
 
     return (
@@ -92,7 +118,7 @@ function TaskItem({ block }: { block: NoteContent }) {
                     readOnly
                 />
             </label>
-            <div>{toBlocks(block)}</div>
+            <div>{children}</div>
         </li>
     );
 }

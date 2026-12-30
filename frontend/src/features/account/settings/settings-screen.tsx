@@ -5,6 +5,7 @@ import { DataSection } from "./data-section";
 import { DeletionSection } from "./deletion-section";
 import { DeviceSection } from "./device-section";
 import { EmailSection } from "./email-section";
+import { ImportSection } from "./import-section";
 import { NoticeSection } from "./notice-section";
 import { PasswordSection } from "./password-section";
 import { SecurityActivitySection } from "./security-activity-section";
@@ -25,6 +26,7 @@ export function SettingsScreen() {
                 <PasswordSection />
                 <DeviceSection />
                 <SecurityActivitySection />
+                <ImportSection />
                 <DataSection />
                 <DeletionSection />
             </div>

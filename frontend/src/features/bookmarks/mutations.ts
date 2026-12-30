@@ -12,6 +12,9 @@ import { DASHBOARD_KEY } from "@/lib/query-client";
 import { type Bookmark, type Bookmarks, BOOKMARKS_KEY } from "./queries";
 
 export type NewBookmark = Pick<Bookmark, "url" | "tagIds"> & {
+    /** Leave it out, and the website says it. */
+    title?: string;
+    description?: string;
     /** Where it goes too. */
     collectionId?: string;
 };

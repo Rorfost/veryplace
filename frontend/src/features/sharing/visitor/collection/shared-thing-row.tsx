@@ -206,7 +206,10 @@ function SharedNote({
 
         return (
             <div className="rounded-xl border bg-card p-5 sm:p-7">
-                <NoteReader content={content} />
+                <NoteReader
+                    content={content}
+                    picturesAddress={note.data.picturesAddress}
+                />
             </div>
         );
     }

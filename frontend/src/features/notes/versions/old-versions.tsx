@@ -15,6 +15,7 @@ import { LoadingIndicator } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { NoteReader } from "@/features/sharing/visitor/note-reader";
 import { toDayName } from "@/lib/day-name";
+import { picturesAddressOf } from "../editor/pictures/note-picture";
 import type { NoteSaver } from "../saving/note-saver";
 import {
     type OldVersion,
@@ -243,7 +244,10 @@ function OldText({
                                 {text.data.title}
                             </h3>
                         )}
-                        <NoteReader content={text.data.content} />
+                        <NoteReader
+                            content={text.data.content}
+                            picturesAddress={picturesAddressOf(noteId)}
+                        />
                     </article>
                 )}
             </div>
