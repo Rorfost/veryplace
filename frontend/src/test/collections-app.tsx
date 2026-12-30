@@ -83,7 +83,12 @@ const collectionOf = (
 
 type Others = NonNullable<ReturnType<typeof useOthers>["data"]>;
 
-const nobody: ThingAccess = { people: [], isClosed: false, through: [] };
+const nobody: ThingAccess = {
+    people: [],
+    isClosed: false,
+    canBeCopied: true,
+    through: [],
+};
 
 /** A small backend for collections. */
 export const backend = {

@@ -191,7 +191,8 @@ public class PeopleService {
                 .orElseThrow(PersonNotInListException::new);
     }
 
-    private void checkOwner(UUID ownerId, AccessKind kind, UUID itemId) {
+    /** Fails when the thing belongs to somebody else, does not exist, or cannot be shared with people. */
+    public void checkOwner(UUID ownerId, AccessKind kind, UUID itemId) {
         if (!kind.hasPeople()
                 || !things.findNames(ownerId, kind, List.of(itemId)).containsKey(itemId)) {
             throw new SharedThingNotFoundException();

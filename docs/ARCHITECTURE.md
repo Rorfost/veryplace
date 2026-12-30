@@ -359,6 +359,7 @@ NoteEntity note = access.open(accountId, notes.findOfAnybody(noteId), Right.EDIT
 **When several people change one collection** (No. 114 to 116 in [DECISIONS.md](DECISIONS.md)):
 
 - **A new thing goes directly into the collection.** `POST /notes`, `/tasks`, `/bookmarks` and `/files` take `?collectionId=`. The module asks `NewThings` of `collections` who the owner will be, saves the thing for this owner, and puts it in. All of it is one transaction.
+- **"Save to my VeryPlace" copies a whole collection.** `SaveCopyService` finds what the person can see, `AllThings.save` lets each module copy its own kind, and `FullCollections` puts the copies into a new collection. The switch of the owner is in `CopyRules`. Several rows in `files` can have the same `storage_key`, and `FileCleanup` deletes the content with the last one (No. 118 in [DECISIONS.md](DECISIONS.md)).
 - **An own thing goes in as a copy.** `ThingAdder` asks the interface `Things`, and each module copies its own kind. `ThingWithoutCopyException` means that this kind has no copy.
 - **`collection_things.added_by`** is the person who added a thing, and empty for the owner. `files.added_by` counts how much space of the owner this person uses.
 - **`collection_history`** has one row for each action. For something that was taken out, it also has the old place, so "Put back" needs nothing else. `access` publishes `ThingChanged` when somebody else gets a thing to change it, and `CollectionHistory` listens. The job `delete-old-collection-history` deletes rows after 90 days.

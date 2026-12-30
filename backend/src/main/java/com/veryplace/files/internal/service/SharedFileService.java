@@ -1,5 +1,7 @@
 package com.veryplace.files.internal.service;
 
+import com.veryplace.access.AccessKind;
+import com.veryplace.access.CopyRules;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.VisibleThings;
 import com.veryplace.common.BackgroundJob;
@@ -55,13 +57,18 @@ public class SharedFileService implements SharedFiles {
     private final FileDownloads downloads;
     private final SharingService sharing;
     private final VisibleThings things;
+    private final CopyRules copyRules;
     private final RateLimiter rateLimiter;
 
     @Override
     @Transactional(readOnly = true)
     public Optional<SharedFile> find(UUID itemId) {
         return files.findBySharedItemId(itemId)
-                .map(file -> new SharedFile(file.getName(), file.getContentType(), file.getSizeBytes()));
+                .map(file -> new SharedFile(
+                        file.getName(),
+                        file.getContentType(),
+                        file.getSizeBytes(),
+                        copyRules.isAllowed(file.getAccountId(), AccessKind.FILE, file.getId())));
     }
 
     @Override

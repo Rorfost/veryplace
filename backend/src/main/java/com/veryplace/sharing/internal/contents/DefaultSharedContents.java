@@ -6,6 +6,7 @@ import com.veryplace.sharing.SharedContents;
 import com.veryplace.sharing.SharedItem;
 import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharingService;
+import com.veryplace.sharing.WholeContent;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +40,15 @@ class DefaultSharedContents implements SharedContents {
             FROM shared_items JOIN shared_texts ON shared_item_id = id
             """.formatted(TEXT_LENGTH));
 
+    private static final Map<SharedItemKind, String> WHOLE_CONTENTS =
+            Map.of(SharedItemKind.LINK, """
+            SELECT id, account_id, NULL AS title, NULL AS text, FALSE AS is_code, target_url
+            FROM shared_items JOIN short_links ON shared_item_id = id
+            """, SharedItemKind.TEXT, """
+            SELECT id, account_id, title, content AS text, format = 'CODE' AS is_code, NULL AS target_url
+            FROM shared_items JOIN shared_texts ON shared_item_id = id
+            """);
+
     private final JdbcClient jdbc;
     private final SharingService sharing;
     private final FrontendProperties frontend;
@@ -49,7 +59,7 @@ class DefaultSharedContents implements SharedContents {
         Map<UUID, SharedItem> items = sharing.findAll(ownerId, itemIds).stream()
                 .collect(Collectors.toMap(SharedItem::id, Function.identity()));
 
-        return start("id, name, text", ownerId, kind, itemIds).query(NameAndText.class).stream()
+        return start("id, name, text", CONTENTS, ownerId, kind, itemIds).query(NameAndText.class).stream()
                 .filter(content -> items.containsKey(content.id()))
                 .map(content -> describe(items.get(content.id()), content))
                 .toList();
@@ -57,15 +67,27 @@ class DefaultSharedContents implements SharedContents {
 
     @Override
     @Transactional(readOnly = true)
+    public List<WholeContent> findWhole(UUID ownerId, SharedItemKind kind, Collection<UUID> itemIds) {
+        return start("id, title, text, is_code, target_url", WHOLE_CONTENTS, ownerId, kind, itemIds)
+                .query(WholeContent.class)
+                .list();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Set<UUID> findExisting(UUID ownerId, SharedItemKind kind, Collection<UUID> itemIds) {
-        return start("id", ownerId, kind, itemIds).query(UUID.class).set();
+        return start("id", CONTENTS, ownerId, kind, itemIds).query(UUID.class).set();
     }
 
     private JdbcClient.StatementSpec start(
-            String columns, UUID ownerId, SharedItemKind kind, Collection<UUID> itemIds) {
+            String columns,
+            Map<SharedItemKind, String> contents,
+            UUID ownerId,
+            SharedItemKind kind,
+            Collection<UUID> itemIds) {
 
         return jdbc.sql("SELECT %s FROM (%s) AS contents WHERE account_id = :ownerId AND id = ANY(:ids)"
-                        .formatted(columns, CONTENTS.get(kind)))
+                        .formatted(columns, contents.get(kind)))
                 .param("ownerId", ownerId)
                 .param("ids", new SqlArrayValue("uuid", itemIds.toArray()));
     }

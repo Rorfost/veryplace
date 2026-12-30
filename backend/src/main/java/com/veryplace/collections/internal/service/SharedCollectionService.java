@@ -1,5 +1,7 @@
 package com.veryplace.collections.internal.service;
 
+import com.veryplace.access.AccessKind;
+import com.veryplace.access.CopyRules;
 import com.veryplace.account.AccountService;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.VisibleThings;
@@ -45,6 +47,7 @@ public class SharedCollectionService {
     private final SharedNotes notes;
     private final SharedFiles files;
     private final AccountService accounts;
+    private final CopyRules copyRules;
     private final RateLimiter rateLimiter;
 
     /** @param accountId the visitor. {@code null} without an account */
@@ -68,6 +71,7 @@ public class SharedCollectionService {
                         .toList(),
                 visible,
                 visit.canEdit(),
+                copyRules.isAllowed(visit.ownerId(), AccessKind.COLLECTION, collection.getId()),
                 accountId == null ? null : ticks.findIn(collection.getId(), accountId));
     }
 

@@ -1,6 +1,7 @@
 package com.veryplace.collections.internal.service;
 
 import com.veryplace.collections.HiddenReason;
+import com.veryplace.collections.NewThing;
 import com.veryplace.collections.Thing;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.Things;
@@ -95,6 +96,33 @@ class AllThings {
     /** See {@link Things#copy}. */
     void copy(UUID accountId, ThingReference thing, UUID ownerId, Consumer<UUID> afterCopy) {
         modules.get(thing.kind()).copy(accountId, thing.id(), ownerId, afterCopy);
+    }
+
+    /**
+     * See {@link Things#save}. A short link becomes a bookmark, and a shared text becomes a note.
+     *
+     * @param things the order counts when there is not enough space for all files
+     * @return the copy of each thing. A thing without a copy is missing
+     */
+    Map<ThingReference, ThingReference> save(UUID ownerId, Collection<ThingReference> things, UUID accountId) {
+        Map<ThingReference, ThingReference> copies = new HashMap<>();
+
+        idsOfEachKind(things).forEach((kind, ids) -> {
+            modules.get(kind)
+                    .save(ownerId, ids, accountId)
+                    .forEach(
+                            (id, copyId) -> copies.put(new ThingReference(kind, id), new ThingReference(kind, copyId)));
+            modules.get(kind)
+                    .describeForSaving(ownerId, ids)
+                    .forEach((id, thing) -> copies.put(new ThingReference(kind, id), make(accountId, thing)));
+        });
+
+        return copies;
+    }
+
+    /** See {@link Things#make}. */
+    ThingReference make(UUID accountId, NewThing thing) {
+        return new ThingReference(thing.kind(), modules.get(thing.kind()).make(accountId, thing));
     }
 
     void moveToTrash(UUID ownerId, Collection<ThingReference> things) {

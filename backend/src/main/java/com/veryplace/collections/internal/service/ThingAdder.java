@@ -27,7 +27,7 @@ public class ThingAdder {
     private final PlaceService places;
     private final AllThings things;
 
-    /** Do not call it inside a transaction, because the copy of a file takes seconds. */
+    /** Do not call it inside a transaction. When one thing fails, the ones before it stay. */
     public void add(UUID accountId, UUID collectionId, List<ThingReference> added) {
         UUID ownerId = newThings.findOwner(accountId, collectionId);
 

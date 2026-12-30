@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.SqlArrayValue;
@@ -87,6 +88,30 @@ public class PlaceRepository {
                 .param("addedBy", addedBy, Types.OTHER)
                 .update();
     }
+
+    /** For a collection that has nothing yet, in this order. The same thing two times gets only the first place. */
+    public void addAll(UUID collectionId, List<NewPlace> newPlaces) {
+        jdbc.sql("""
+                        INSERT INTO collection_things (collection_id, kind, thing_id, section_id, position)
+                        SELECT :collectionId, kind, thing_id, section_id, position
+                        FROM unnest(:kinds, :thingIds, :sectionIds)
+                            WITH ORDINALITY AS added (kind, thing_id, section_id, position)
+                        ORDER BY position
+                        ON CONFLICT DO NOTHING
+                        """)
+                .param("collectionId", collectionId)
+                .param("kinds", arrayOf("text", newPlaces, place -> place.kind().name()))
+                .param("thingIds", arrayOf("uuid", newPlaces, NewPlace::thingId))
+                .param("sectionIds", arrayOf("uuid", newPlaces, NewPlace::sectionId))
+                .update();
+    }
+
+    private static SqlArrayValue arrayOf(String type, List<NewPlace> places, Function<NewPlace, Object> field) {
+        return new SqlArrayValue(type, places.stream().map(field).toArray());
+    }
+
+    /** @param sectionId {@code null} for a thing above the first heading */
+    public record NewPlace(ThingKind kind, UUID thingId, UUID sectionId) {}
 
     /** Whose collection this is. Empty when the thing is not there, when it is private, and for a collection in the trash. */
     public Optional<UUID> findOwnerOfPublic(UUID collectionId, ThingKind kind, UUID thingId) {

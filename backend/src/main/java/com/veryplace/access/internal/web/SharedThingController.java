@@ -2,6 +2,7 @@ package com.veryplace.access.internal.web;
 
 import com.veryplace.access.AccessKind;
 import com.veryplace.access.ClosedThings;
+import com.veryplace.access.CopyRules;
 import com.veryplace.access.RightTooLowException;
 import com.veryplace.access.ThingDirectory;
 import com.veryplace.access.internal.persistence.AccessPerson;
@@ -49,6 +50,7 @@ class SharedThingController {
     private final AccessLimits limits;
     private final InvitationLimits invitations;
     private final ClosedThings closedThings;
+    private final CopyRules copyRules;
     private final ThingDirectory things;
 
     @Operation(summary = "Show who has access to my thing", description = "Only its owner can see this.")
@@ -66,7 +68,27 @@ class SharedThingController {
                 found,
                 accounts.findPeople(accountIds),
                 closedThings.find(accountId, kind).contains(itemId),
+                copyRules.findOff(accountId, List.of(itemId)).isEmpty(),
                 findCollectionsWith(accountId, kind, itemId));
+    }
+
+    @Operation(
+            summary = "Decide what others can do with my thing",
+            description =
+                    "canBeCopied is the button \"Save to my VeryPlace\". In a collection, it also counts for the things in it."
+                            + " Copies that people saved before stay with them.")
+    @ApiErrors({SharedThingNotFoundException.class, TooManyRequestsException.class})
+    @PatchMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void changeThing(
+            @AuthenticationPrincipal UUID accountId,
+            @PathVariable AccessKind kind,
+            @PathVariable UUID itemId,
+            @Valid @RequestBody ChangeThingAccessRequest request) {
+
+        limits.checkChange(accountId);
+        people.checkOwner(accountId, kind, itemId);
+        copyRules.change(accountId, kind, itemId, request.canBeCopied());
     }
 
     @Operation(

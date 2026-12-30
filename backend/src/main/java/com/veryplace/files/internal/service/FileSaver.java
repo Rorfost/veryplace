@@ -53,6 +53,27 @@ class FileSaver {
         traffic.add(file.getAccountId(), UsedBy.OWNER, FileDownloads.today(), file.getSizeBytes());
     }
 
+    /**
+     * A copy needs no new space in the storage, so only the space of its owner counts. Call it in a transaction.
+     *
+     * @throws ApiException when the owner has not enough space
+     */
+    void saveCopy(FileEntity copy) {
+        files.lockUploads();
+        checkSpaceOfTheOwner(copy);
+        files.save(copy);
+    }
+
+    /** How much more this user can have, or {@code null} without a limit. Call {@link FileRepository#lockUploads} before. */
+    Long findFreeSpace(UUID accountId) {
+        DataSize max = limits.maxFilesPerUser();
+
+        return max == null
+                ? null
+                : max.toBytes()
+                        - files.countBytesOf(accountId, UploadService.failedBefore(), TrashTime.oldestDeletion());
+    }
+
     private void finish(FileEntity file, Consumer<UUID> afterSaving) {
         try {
             transactions.executeWithoutResult(_ -> {
@@ -69,16 +90,26 @@ class FileSaver {
         // Uploads at the same moment must wait for each other. Otherwise all of them would see the same numbers.
         files.lockUploads();
 
-        UUID owner = file.getAccountId();
-        Instant failedBefore = UploadService.failedBefore();
-        DataSize maxPerUser = limits.maxFilesPerUser();
-
         if (isTooMuch(
-                files.countUploadedBytes(file.getUploaderId(), UploadService.oneDayAgo(), failedBefore),
+                files.countUploadedBytes(file.getUploaderId(), UploadService.oneDayAgo(), UploadService.failedBefore()),
                 file,
                 MAX_PER_DAY)) {
             throw new DailyUploadLimitException();
         }
+
+        checkSpaceOfTheOwner(file);
+
+        if (isTooMuch(usedSpace.countBytes(), file, limits.maxFiles())) {
+            throw new StorageFullException();
+        }
+
+        files.save(file);
+    }
+
+    private void checkSpaceOfTheOwner(FileEntity file) {
+        UUID owner = file.getAccountId();
+        Instant failedBefore = UploadService.failedBefore();
+        DataSize maxPerUser = limits.maxFilesPerUser();
 
         if (maxPerUser != null
                 && isTooMuch(files.countBytesOf(owner, failedBefore, TrashTime.oldestDeletion()), file, maxPerUser)) {
@@ -93,12 +124,6 @@ class FileSaver {
                         DataSize.ofBytes(maxPerUser.toBytes() / PARTS_OF_THE_SPACE))) {
             throw new OwnerStorageFullException();
         }
-
-        if (isTooMuch(usedSpace.countBytes(), file, limits.maxFiles())) {
-            throw new StorageFullException();
-        }
-
-        files.save(file);
     }
 
     private static boolean isTooMuch(long usedBytes, FileEntity file, DataSize max) {

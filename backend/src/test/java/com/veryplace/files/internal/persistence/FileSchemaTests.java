@@ -36,14 +36,6 @@ class FileSchemaTests {
     // What the database accepts
 
     @Test
-    void refusesTheSameKeyTwice() {
-        String key = FileKey.create().value();
-        insert(Map.of("storage_key", key));
-
-        assertRefused(Map.of("storage_key", key));
-    }
-
-    @Test
     void oneLinkCannotBelongToTwoFiles() {
         UUID link = UUID.randomUUID();
         insert(Map.of("shared_item_id", link));

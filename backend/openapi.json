@@ -68,6 +68,98 @@
                     }
                 },
                 "summary": "Show who has access to my thing"
+            },
+            "patch": {
+                "description": "canBeCopied is the button \"Save to my VeryPlace\". In a collection, it also counts for the things in it. Copies that people saved before stay with them.",
+                "operationId": "changeThing",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "COLLECTION",
+                                "NOTE",
+                                "FILE",
+                                "TASK",
+                                "BOOKMARK",
+                                "LINK",
+                                "TEXT"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "itemId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangeThingAccessRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/SHARED_THING_NOT_FOUND"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Decide what others can do with my thing"
             }
         },
         "/api/v1/access/{kind}/{itemId}/others": {
@@ -10103,6 +10195,336 @@
                 "summary": "Show a profile photo"
             }
         },
+        "/api/v1/saved-copies": {
+            "post": {
+                "description": "For a collection, a note or a file, and for a thing in a shared collection. The copy is private and has no connection to the original. It has only what I can see: no tags, no dates and no people. A task is open again, a short link becomes a bookmark, and a shared text becomes a note. leftOut says which things of a collection have no copy, such as files that need too much space. At most 20 in one hour.",
+                "operationId": "saveShared",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveCopyRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SavedCopyResponse"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "COPIES_OFF",
+                                                        "FORBIDDEN"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "COPIES_OFF: The owner does not want that people save a copy of this.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this."
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "COLLECTION_NOT_FOUND",
+                                                        "THING_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "COLLECTION_NOT_FOUND: This collection does not exist.\nTHING_NOT_FOUND: This does not exist anymore."
+                    },
+                    "409": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "COLLECTION_NAME_TAKEN",
+                                                        "NO_SPACE_FOR_COPY",
+                                                        "TOO_MANY_COLLECTIONS"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "COLLECTION_NAME_TAKEN: You already have a collection with this name.\nNO_SPACE_FOR_COPY: You do not have enough space for this file. Delete files that you do not need, also from the trash.\nTOO_MANY_COLLECTIONS: You can have up to 200 collections. Delete one that you do not need."
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Save a copy of something that somebody shares with me"
+            }
+        },
+        "/api/v1/saved-copies/from-link": {
+            "post": {
+                "description": "Needs a login, and the key that came from opening the link: saveKey, or visitKey for a collection. With \"inside\", only this thing of the collection. The copy is private and has no connection to the original. It has only what I can see: no tags, no dates and no people. A task is open again, a short link becomes a bookmark, and a shared text becomes a note. leftOut says which things of a collection have no copy, such as files that need too much space. At most 20 in one hour.",
+                "operationId": "saveFromLink",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Visit-Key",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveFromLinkRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SavedCopyResponse"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "COPIES_OFF",
+                                                        "FORBIDDEN"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "COPIES_OFF: The owner does not want that people save a copy of this.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this."
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "COLLECTION_NOT_FOUND",
+                                                        "THING_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "COLLECTION_NOT_FOUND: This collection does not exist.\nTHING_NOT_FOUND: This does not exist anymore."
+                    },
+                    "409": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "COLLECTION_NAME_TAKEN",
+                                                        "NO_SPACE_FOR_COPY",
+                                                        "TOO_MANY_COLLECTIONS"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "COLLECTION_NAME_TAKEN: You already have a collection with this name.\nNO_SPACE_FOR_COPY: You do not have enough space for this file. Delete files that you do not need, also from the trash.\nTOO_MANY_COLLECTIONS: You can have up to 200 collections. Delete one that you do not need."
+                    },
+                    "410": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_EXPIRED",
+                                                        "SHARED_ITEM_TURNED_OFF",
+                                                        "VISIT_ENDED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nVISIT_ENDED: Too much time has passed. Open the link again."
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Save a copy of the link that I opened"
+            }
+        },
         "/api/v1/search": {
             "post": {
                 "description": "Finds notes, tasks, bookmarks, files, links, texts and secrets. Items with all words in their name come first, then the newest. Files are found only by their name, and secrets only by their label. Collections are found by their name and their description, and have a list of their own, and so do the things of other people. Items in the trash are never found. Without words, it shows the newest items.",
@@ -14753,6 +15175,17 @@
                     "right"
                 ]
             },
+            "ChangeThingAccessRequest": {
+                "type": "object",
+                "properties": {
+                    "canBeCopied": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "canBeCopied"
+                ]
+            },
             "CollectionPreviewResponse": {
                 "type": "object",
                 "properties": {
@@ -16627,6 +17060,9 @@
             "MyAccess": {
                 "type": "object",
                 "properties": {
+                    "canSaveCopy": {
+                        "type": "boolean"
+                    },
                     "owner": {
                         "anyOf": [
                             {
@@ -16648,6 +17084,7 @@
                     }
                 },
                 "required": [
+                    "canSaveCopy",
                     "owner",
                     "right"
                 ]
@@ -17069,6 +17506,12 @@
                             }
                         ]
                     },
+                    "saveKey": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "targetUrl": {
                         "type": [
                             "string",
@@ -17092,6 +17535,7 @@
                     "encryptedText",
                     "file",
                     "note",
+                    "saveKey",
                     "targetUrl",
                     "text"
                 ]
@@ -17463,6 +17907,7 @@
                             "COLLECTION_NAME_TAKEN",
                             "COLLECTION_NOT_FOUND",
                             "COLLECTION_NOT_SHARED",
+                            "COPIES_OFF",
                             "DOWNLOAD_ENDED",
                             "DOWNLOAD_LIMIT_REACHED",
                             "EDITING_NOT_POSSIBLE",
@@ -17517,6 +17962,7 @@
                             "NOT_SHARED_WITH_ME",
                             "NO_ACCOUNT",
                             "NO_PASSWORD",
+                            "NO_SPACE_FOR_COPY",
                             "OWNER_STORAGE_FULL",
                             "OWN_ACCESS",
                             "OWN_ACCOUNT",
@@ -17967,6 +18413,46 @@
                     "url"
                 ]
             },
+            "SaveCopyRequest": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "COLLECTION",
+                            "NOTE",
+                            "FILE",
+                            "TASK",
+                            "BOOKMARK",
+                            "LINK",
+                            "TEXT"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "kind"
+                ]
+            },
+            "SaveFromLinkRequest": {
+                "type": "object",
+                "properties": {
+                    "inside": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/SavedThing"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                }
+            },
             "SavedBookmarkResponse": {
                 "type": "object",
                 "properties": {
@@ -17980,6 +18466,62 @@
                 "required": [
                     "bookmark",
                     "isNew"
+                ]
+            },
+            "SavedCopyResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "COLLECTION",
+                            "NOTE",
+                            "FILE",
+                            "TASK",
+                            "BOOKMARK",
+                            "LINK",
+                            "TEXT"
+                        ]
+                    },
+                    "leftOut": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ThingWithoutCopy"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "kind",
+                    "leftOut"
+                ]
+            },
+            "SavedThing": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "NOTE",
+                            "FILE",
+                            "BOOKMARK",
+                            "TASK",
+                            "LINK",
+                            "TEXT"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "kind"
                 ]
             },
             "SearchRequest": {
@@ -18566,6 +19108,9 @@
                     "canEdit": {
                         "type": "boolean"
                     },
+                    "canSaveCopy": {
+                        "type": "boolean"
+                    },
                     "changedAt": {
                         "type": "string",
                         "format": "date-time"
@@ -18617,6 +19162,7 @@
                 },
                 "required": [
                     "canEdit",
+                    "canSaveCopy",
                     "changedAt",
                     "description",
                     "hasSteps",
@@ -19331,6 +19877,9 @@
             "ThingAccessResponse": {
                 "type": "object",
                 "properties": {
+                    "canBeCopied": {
+                        "type": "boolean"
+                    },
                     "isClosed": {
                         "type": "boolean"
                     },
@@ -19348,6 +19897,7 @@
                     }
                 },
                 "required": [
+                    "canBeCopied",
                     "isClosed",
                     "people",
                     "through"
@@ -19563,6 +20113,29 @@
                     "task",
                     "text",
                     "url"
+                ]
+            },
+            "ThingWithoutCopy": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "reason": {
+                        "type": "string",
+                        "enum": [
+                            "NO_SPACE",
+                            "PROTECTED",
+                            "COPIES_OFF"
+                        ]
+                    }
+                },
+                "required": [
+                    "name",
+                    "reason"
                 ]
             },
             "ThroughCollection": {

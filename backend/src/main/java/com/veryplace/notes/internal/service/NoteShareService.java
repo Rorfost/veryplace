@@ -1,5 +1,7 @@
 package com.veryplace.notes.internal.service;
 
+import com.veryplace.access.AccessKind;
+import com.veryplace.access.CopyRules;
 import com.veryplace.common.FrontendProperties;
 import com.veryplace.notes.internal.persistence.NoteEntity;
 import com.veryplace.notes.internal.persistence.NoteRepository;
@@ -37,6 +39,7 @@ public class NoteShareService implements SharedNotes {
 
     private final NoteRepository notes;
     private final SharingService sharing;
+    private final CopyRules copyRules;
     private final FrontendProperties frontend;
 
     /** @param name the end of the link. {@code null} gives a link with only a code */
@@ -96,7 +99,11 @@ public class NoteShareService implements SharedNotes {
     @Transactional(readOnly = true)
     public Optional<SharedNote> find(UUID ownerId, UUID noteId) {
         return notes.findByIdAndAccountId(noteId, ownerId)
-                .map(note -> new SharedNote(note.getTitle(), note.getContent(), note.getChangedAt()));
+                .map(note -> new SharedNote(
+                        note.getTitle(),
+                        note.getContent(),
+                        note.getChangedAt(),
+                        copyRules.isAllowed(ownerId, AccessKind.NOTE, noteId)));
     }
 
     private ShareLink describe(SharedItem item) {

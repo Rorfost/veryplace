@@ -259,6 +259,9 @@ VeryPlace is for friends, families and group projects with up to 50 people in on
 ### 14. Save a Copy
 
 - Save an own copy of a shared collection, note, file or website. The copy is private, and later changes do not come over.
+- The answer says which things did not come along, such as a file without enough space or a text with a password.
+- The owner can turn it off for each thing.
+- Without an account, the browser remembers the wish until the person is logged in.
 - Start with a ready example, such as a trip or a course.
 
 ### 15. Public Profile

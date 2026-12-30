@@ -9,5 +9,6 @@ import java.time.Instant;
  * @param title {@code null} when the note has no title
  * @param content the text with its format, as JSON
  * @param changedAt the last new title or text
+ * @param canSaveCopy the owner lets people save an own copy
  */
-public record SharedNote(String title, String content, Instant changedAt) {}
+public record SharedNote(String title, String content, Instant changedAt, boolean canSaveCopy) {}

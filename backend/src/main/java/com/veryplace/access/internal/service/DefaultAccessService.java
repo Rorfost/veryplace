@@ -3,6 +3,7 @@ package com.veryplace.access.internal.service;
 import com.veryplace.access.AccessKind;
 import com.veryplace.access.AccessService;
 import com.veryplace.access.CannotJoinException;
+import com.veryplace.access.CopyRules;
 import com.veryplace.access.MyAccess;
 import com.veryplace.access.OwnedThing;
 import com.veryplace.access.Right;
@@ -35,6 +36,7 @@ class DefaultAccessService implements AccessService {
     private final AccessBlockRepository blocks;
     private final ThingDirectory things;
     private final AccountService accounts;
+    private final CopyRules copyRules;
     private final ApplicationEventPublisher events;
 
     @Override
@@ -78,7 +80,8 @@ class DefaultAccessService implements AccessService {
         return new MyAccess(
                 // The access can end between two questions. Then the lowest right shows no button that does not work.
                 rights.isEmpty() ? Right.VIEW : highestOf(rights, thing.accessKind()),
-                accounts.findPeople(List.of(ownerId)).get(ownerId));
+                accounts.findPeople(List.of(ownerId)).get(ownerId),
+                copyRules.isAllowed(ownerId, thing.accessKind(), thing.getId()));
     }
 
     @Override

@@ -129,6 +129,7 @@ This file lists our important choices, in short form.
 | 115 | A short history of a collection | Accepted |
 | 116 | One page for the owner of a collection | Accepted |
 | 117 | Reports about things that only some people can open | Accepted |
+| 118 | Save a copy: what comes along, and one content for all copies of a file | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 98 were made on 2026-12-28.
 
@@ -1338,6 +1339,20 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **The security history** of the owner has a line when access is given, changed or taken away. It never says who got it, or to which thing.
 - **Before an account is deleted,** the page says how many other people lose something. Giving a collection to another owner comes later.
 - **Other options:** The admin may open the thing for a short time (breaks our promise). The reporter sends a copy of the content (then we would keep private words of other people).
+- **Date:** 2026-12-30
+
+### 118. Save a copy: what comes along, and one content for all copies of a file
+
+- **What:** Everybody who can open a collection, a note, a file or one thing in a collection can save an own copy: with a link, or because they are in the list of people. The copy is private and has no connection to the original. Later changes do not come over.
+- **Only what the person can see.** Private and blocked things stay out, and so do people, tags, links and "added by". A task starts as not done, without a person, a date or a reminder.
+- **A short link becomes a bookmark, and a text becomes a note.** So the copy still works when the owner closes the original. One with a password or a limit, or a closed one, has no copy.
+- **The answer names everything that did not come along,** with the reason. A copy with a hole that nobody mentions is worse than no copy.
+- **Files: many copies, one content.** A copy is a new row in `files` with the same `storage_key`. So 100 people can save a video, and our small storage has it once. For each person it counts in full, because they can keep it when the others delete theirs.
+- **The content goes with the last row.** `FileCleanup` and the copying take the same lock (`lockUploads`), so nobody can copy a file in the moment when its content is deleted.
+- **The owner can turn it off** ("People can save a copy", on for everything new). Off for a collection also counts for the things in it. The page says honestly that people can still copy a text by hand.
+- **Limit:** 20 copies in one hour for each person.
+- **Without an account,** the browser remembers what the visitor wanted to save. After the login it is there.
+- **Other options:** A copy that follows the original (then the owner can change what somebody else has). A second upload for each copy (fills the storage). Off for everything new (then almost nobody would find it).
 - **Date:** 2026-12-30
 
 ## Add a New Decision

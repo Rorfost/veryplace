@@ -6,7 +6,9 @@ import com.veryplace.collections.internal.service.ThingNotFoundException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -86,6 +88,35 @@ public abstract class TableThings implements Things {
                 .orElseThrow(ThingNotFoundException::new);
 
         afterCopy.accept(copyId);
+    }
+
+    /**
+     * For {@link #save} of a kind that is only a row.
+     *
+     * @param columns what the copy gets, such as "title, description". Everything else is as in a new thing
+     */
+    protected final Map<UUID, UUID> saveRows(String columns, UUID ownerId, Collection<UUID> thingIds, UUID accountId) {
+        Map<UUID, UUID> copies = new HashMap<>();
+
+        // One question for all of them, because a collection can have hundreds of things.
+        jdbc.sql("""
+                        WITH picked AS MATERIALIZED (
+                            SELECT id AS original_id, uuidv7() AS copy_id FROM %1$s
+                            WHERE account_id = :ownerId AND id = ANY(:ids) AND deleted_at IS NULL
+                        ), saved AS (
+                            INSERT INTO %1$s (id, account_id, %2$s)
+                            SELECT copy_id, :accountId, %2$s FROM %1$s JOIN picked ON original_id = id
+                        )
+                        SELECT original_id, copy_id FROM picked
+                        """.formatted(table, columns))
+                .param("ownerId", ownerId)
+                .param("ids", new SqlArrayValue("uuid", thingIds.toArray()))
+                .param("accountId", accountId)
+                .query(row -> {
+                    copies.put(row.getObject("original_id", UUID.class), row.getObject("copy_id", UUID.class));
+                });
+
+        return copies;
     }
 
     /** Only for a kind that has more to show, such as the size of a file. */

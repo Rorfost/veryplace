@@ -49,6 +49,30 @@ public interface Things {
         throw new UnsupportedOperationException("No copies of " + kind());
     }
 
+    /**
+     * Private copies for somebody who can see the things, with exactly what others see too. So no tags and no dates, and
+     * nothing says where they come from. Call it in a transaction.
+     *
+     * @param accountId who gets the copies. Check before that this person may have them
+     * @return the ID of the copy of each thing. A thing without a copy is missing, such as a file that needs too much space
+     */
+    default Map<UUID, UUID> save(UUID ownerId, Collection<UUID> thingIds, UUID accountId) {
+        return Map.of();
+    }
+
+    /**
+     * For a kind that is always its own link: what somebody gets who saves it. A link with a password or a limit is
+     * missing, because a copy would work without it.
+     */
+    default Map<UUID, NewThing> describeForSaving(UUID ownerId, Collection<UUID> thingIds) {
+        return Map.of();
+    }
+
+    /** Makes a new thing out of words. Returns its ID. Call it in a transaction. */
+    default UUID make(UUID accountId, NewThing thing) {
+        throw new UnsupportedOperationException("No words make " + kind());
+    }
+
     /** For the kinds that another person can add. Leaves out what it does not find. */
     default void moveToTrash(UUID ownerId, Collection<UUID> thingIds) {
         throw new UnsupportedOperationException("Nobody else adds " + kind());

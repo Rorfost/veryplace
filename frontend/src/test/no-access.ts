@@ -18,6 +18,11 @@ export function answerWithoutAccess(path: string) {
     }
 
     if (path.startsWith("/access/")) {
-        return Response.json({ people: [], isClosed: false, through: [] });
+        return Response.json({
+            people: [],
+            isClosed: false,
+            canBeCopied: true,
+            through: [],
+        });
     }
 }

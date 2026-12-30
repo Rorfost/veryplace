@@ -50,9 +50,16 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     @NativeQuery("SELECT 1 FROM pg_advisory_xact_lock(hashtextextended('files', 0))")
     int lockUploads();
 
+    /** The own ones among these files. Call {@link #lockUploads} before you copy them. */
+    List<FileEntity> findByAccountIdAndIdIn(UUID accountId, Collection<UUID> ids);
+
+    /** Says if a file of anybody uses the same content, also one in the trash. Call {@link #lockUploads} before. */
+    @NativeQuery("SELECT EXISTS (SELECT 1 FROM files WHERE storage_key = :storageKey AND id <> :id)")
+    boolean isContentUsedByOthers(String storageKey, UUID id);
+
     /**
      * Everything that this person uploaded, also into collections of others. Deleted files count too, or somebody could
-     * upload and delete the whole day. An upload that failed does not count.
+     * upload and delete the whole day. An upload that failed does not count, and a copy is not an upload.
      *
      * @param failedBefore an upload without its content that is older than this has failed
      */
@@ -61,6 +68,7 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
                 SELECT size_bytes FROM files
                 WHERE (added_by = :accountId OR (account_id = :accountId AND added_by IS NULL))
                     AND created_at > :since
+                    AND NOT is_copy
                     AND (uploaded_at IS NOT NULL OR created_at > :failedBefore)
                 UNION ALL
                 SELECT size_bytes FROM deleted_uploads WHERE account_id = :accountId AND created_at > :since
@@ -69,13 +77,15 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     long countUploadedBytes(UUID accountId, Instant since, Instant failedBefore);
 
     /**
-     * The space that the files of all users take, also in the trash.
+     * The space that the files of all users take, also in the trash. The content of a copy is there only once.
      *
      * @param failedBefore an upload without its content that is older than this has failed
      */
     @NativeQuery("""
-            SELECT COALESCE(SUM(size_bytes), 0) FROM files
-            WHERE uploaded_at IS NOT NULL OR created_at > :failedBefore
+            SELECT COALESCE(SUM(size_bytes), 0) FROM (
+                SELECT DISTINCT ON (storage_key) size_bytes FROM files
+                WHERE uploaded_at IS NOT NULL OR created_at > :failedBefore
+            ) AS contents
             """)
     long countBytes(Instant failedBefore);
 
@@ -208,16 +218,17 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     @NativeQuery("SELECT * FROM files WHERE id = :id AND deleted_at < :deletedBefore FOR UPDATE")
     Optional<FileEntity> findAndLockOldInTheTrash(UUID id, Instant deletedBefore);
 
-    /** Delete its content first, because only the row knows the key. */
+    /** Delete its content first when no other file uses it, because only the row knows the key. */
     @Modifying
     @NativeQuery("DELETE FROM files WHERE id = :id")
     void deleteForGood(UUID id);
 
-    /** Call it before {@link #deleteForGood}. Does nothing when the upload was before this time. */
+    /** Call it before {@link #deleteForGood}. Does nothing for a copy, or when the upload was before this time. */
     @Modifying
     @NativeQuery("""
             INSERT INTO deleted_uploads (account_id, size_bytes, created_at)
-            SELECT COALESCE(added_by, account_id), size_bytes, created_at FROM files WHERE id = :id AND created_at > :since
+            SELECT COALESCE(added_by, account_id), size_bytes, created_at FROM files
+            WHERE id = :id AND created_at > :since AND NOT is_copy
             """)
     void rememberUpload(UUID id, Instant since);
 

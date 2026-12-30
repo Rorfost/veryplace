@@ -2,7 +2,6 @@ package com.veryplace.collections.internal.service;
 
 import com.veryplace.access.AccessKind;
 import com.veryplace.access.AccessService;
-import com.veryplace.access.OwnedThing;
 import com.veryplace.access.Right;
 import com.veryplace.access.ThingDirectory;
 import com.veryplace.collections.ReportedThings;
@@ -40,11 +39,11 @@ class DefaultReportedThings implements ReportedThings {
             return Optional.empty();
         }
 
-        Optional<Reported> found = findOwnerOfAnybody(kind, thingId)
+        Optional<OwnedReference> found = findOwnerOfAnybody(kind, thingId)
                 .filter(ownerId -> !ownerId.equals(accountId))
-                .map(ownerId -> new Reported(accessKindOf(kind), thingId, ownerId));
+                .map(ownerId -> new OwnedReference(accessKindOf(kind), thingId, ownerId));
 
-        return access.open(accountId, found, Right.VIEW).map(Reported::getAccountId);
+        return access.open(accountId, found, Right.VIEW).map(OwnedReference::getAccountId);
     }
 
     private Optional<UUID> findOwnerOfAnybody(SharedItemKind kind, UUID thingId) {
@@ -84,6 +83,4 @@ class DefaultReportedThings implements ReportedThings {
     private static AccessKind accessKindOf(SharedItemKind kind) {
         return AccessKind.valueOf(kind.name());
     }
-
-    private record Reported(AccessKind accessKind, UUID getId, UUID getAccountId) implements OwnedThing {}
 }

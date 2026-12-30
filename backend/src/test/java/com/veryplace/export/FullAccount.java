@@ -143,6 +143,9 @@ public class FullAccount {
         jdbc.sql("INSERT INTO access_closed (owner_id, kind, item_id, had_link) VALUES (?, 'NOTE', uuidv7(), TRUE)")
                 .param(user.id())
                 .update();
+        jdbc.sql("INSERT INTO access_copies_off (owner_id, kind, item_id) VALUES (?, 'NOTE', uuidv7())")
+                .param(user.id())
+                .update();
     }
 
     /** @param start only small letters */

@@ -66,6 +66,10 @@ public class FileEntity implements OwnedThing {
     /** Who uploaded it into a collection of the owner. Empty for the owner. */
     private UUID addedBy;
 
+    /** Made out of another file, and both use the same content in the storage. */
+    @Column(nullable = false)
+    private boolean isCopy;
+
     /** @param uploaderId who sends the content. Somebody else than the owner only for a collection of the owner */
     public FileEntity(
             UUID accountId,
@@ -84,6 +88,22 @@ public class FileEntity implements OwnedThing {
         this.sizeBytes = sizeBytes;
         this.sha256 = sha256;
         this.createdAt = Instant.now();
+    }
+
+    /** It is complete at once, because the content is in the storage already. */
+    public static FileEntity copyOf(FileEntity original, UUID accountId, UUID addedBy) {
+        FileEntity copy = new FileEntity(
+                accountId,
+                addedBy,
+                original.getStorageKey(),
+                original.name,
+                original.contentType,
+                original.sizeBytes,
+                original.sha256);
+        copy.isCopy = true;
+        copy.uploadedAt = copy.createdAt;
+
+        return copy;
     }
 
     public boolean isFromOther() {

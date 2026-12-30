@@ -20,6 +20,7 @@ import java.util.UUID;
  * @param sections the headings, in their order. One without anything for visitors is not here
  * @param things first the ones without a section, then the ones of each section
  * @param canEdit true when the visitor can edit with an own account, with "/joined-things"
+ * @param canSaveCopy the visitor can save an own copy, with "/saved-copies/from-link"
  * @param tickedPlaceIds what the visitor ticked off. Empty without a login, because then the browser remembers it
  */
 record SharedCollectionResponse(
@@ -31,6 +32,7 @@ record SharedCollectionResponse(
         List<SectionResponse> sections,
         List<SharedThingResponse> things,
         boolean canEdit,
+        boolean canSaveCopy,
         @Schema(nullable = true) List<UUID> tickedPlaceIds) {
 
     static SharedCollectionResponse from(SharedCollection shared) {
@@ -45,6 +47,7 @@ record SharedCollectionResponse(
                 shared.sections().stream().map(SectionResponse::from).toList(),
                 shared.things().stream().map(SharedThingResponse::from).toList(),
                 shared.canEdit(),
+                shared.canSaveCopy(),
                 shared.tickedPlaces() == null ? null : List.copyOf(shared.tickedPlaces()));
     }
 

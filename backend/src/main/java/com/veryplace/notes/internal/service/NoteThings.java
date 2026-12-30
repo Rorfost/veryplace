@@ -1,8 +1,11 @@
 package com.veryplace.notes.internal.service;
 
 import com.veryplace.collections.HiddenReason;
+import com.veryplace.collections.NewThing;
 import com.veryplace.collections.TableThings;
 import com.veryplace.collections.ThingKind;
+import com.veryplace.notes.internal.format.NoteContent;
+import com.veryplace.notes.internal.format.NoteWords;
 import com.veryplace.sharing.SharedItemStatus;
 import com.veryplace.sharing.SharingService;
 import java.util.Collection;
@@ -32,10 +35,12 @@ class NoteThings extends TableThings {
             RETURNING id
             """;
 
+    private final JdbcClient jdbc;
     private final SharingService sharing;
 
     NoteThings(JdbcClient jdbc, SharingService sharing) {
         super(jdbc, ThingKind.NOTE, "notes", THINGS);
+        this.jdbc = jdbc;
 
         this.sharing = sharing;
     }
@@ -44,6 +49,27 @@ class NoteThings extends TableThings {
     @Transactional
     public void copy(UUID accountId, UUID noteId, UUID ownerId, Consumer<UUID> afterCopy) {
         copyRow(COPY, accountId, noteId, ownerId, afterCopy);
+    }
+
+    @Override
+    public Map<UUID, UUID> save(UUID ownerId, Collection<UUID> noteIds, UUID accountId) {
+        return saveRows("title, content, text", ownerId, noteIds, accountId);
+    }
+
+    @Override
+    public UUID make(UUID accountId, NewThing note) {
+        NoteContent content = NoteWords.toContent(note.text(), note.format());
+
+        return jdbc.sql("""
+                        INSERT INTO notes (account_id, title, content, text)
+                        VALUES (:accountId, :title, CAST(:content AS JSONB), :text) RETURNING id
+                        """)
+                .param("accountId", accountId)
+                .param("title", note.title())
+                .param("content", content.json())
+                .param("text", content.text())
+                .query(UUID.class)
+                .single();
     }
 
     /** VeryPlace stopped the own link of the note, so the same note must not come back in a collection. */

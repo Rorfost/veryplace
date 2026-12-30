@@ -48,6 +48,11 @@ class FileThings extends TableThings {
         copies.copy(accountId, fileId, ownerId, afterCopy);
     }
 
+    @Override
+    public Map<UUID, UUID> save(UUID ownerId, Collection<UUID> fileIds, UUID accountId) {
+        return copies.save(ownerId, fileIds, accountId);
+    }
+
     /** The same rules as for the link of a single file, see {@link FileShareService#share}. */
     @Override
     public Map<UUID, HiddenReason> findHidden(UUID ownerId, Collection<UUID> fileIds) {

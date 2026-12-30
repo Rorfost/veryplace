@@ -54,6 +54,7 @@ beforeEach(() => {
         owner: null,
         hasSteps: false,
         canEdit: false,
+        canSaveCopy: true,
         sections: [{ id: "d1", title: "Day 1" }],
         things: [
             thingOf("NOTE", "n1", { name: "Plan", text: "Beach first" }),

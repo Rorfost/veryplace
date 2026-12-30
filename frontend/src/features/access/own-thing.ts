@@ -4,7 +4,11 @@ import type { ApiAnswer } from "@/lib/api-contract";
 export type MyAccess = ApiAnswer<"get", "/notes/{noteId}">["access"];
 
 /** Right after the user made it, before the backend says it. */
-export const toAnOwnThing: MyAccess = { right: "OWNER", owner: null };
+export const toAnOwnThing: MyAccess = {
+    right: "OWNER",
+    owner: null,
+    canSaveCopy: true,
+};
 
 export const isMine = ({ right }: MyAccess) => right === "OWNER";
 

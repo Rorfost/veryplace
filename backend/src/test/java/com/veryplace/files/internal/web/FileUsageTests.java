@@ -118,6 +118,40 @@ class FileUsageTests {
                 .andExpect(jsonPath("$.maxBytes").value(60 * MB));
     }
 
+    /** Mia has 60 MB. The storage of 100 MB has the content only once. */
+    @Test
+    void savesTheFilesThatFitAndNamesTheOthers() throws Exception {
+        TestUser mia = users.createAndLogIn();
+        TestUser leo = users.createAndLogIn();
+        UUID collectionId = TestCollections.insert(jdbc, asha.id());
+        for (int size : List.of(20, 19, 18, 10)) {
+            jdbc.sql("INSERT INTO collection_things (collection_id, kind, thing_id, position) VALUES (?, 'FILE', ?, ?)")
+                    .params(collectionId, insertFile(asha.id(), size * MB, "1 day", true), 100 - size)
+                    .update();
+        }
+        jdbc.sql("""
+                        INSERT INTO access_people (kind, item_id, owner_id, account_id, access_right)
+                        VALUES ('COLLECTION', ?, ?, ?, 'VIEW')
+                        """).params(collectionId, asha.id(), mia.id()).update();
+
+        mvc.perform(post("/api/v1/saved-copies")
+                        .with(mia)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"kind\": \"COLLECTION\", \"id\": \"%s\"}".formatted(collectionId)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.leftOut.length()").value(1))
+                .andExpect(jsonPath("$.leftOut[0].reason").value("NO_SPACE"));
+
+        mvc.perform(get("/api/v1/file-storage").with(mia))
+                .andExpect(jsonPath("$.usedBytes").value(57 * MB));
+
+        // All files of Asha are 67 MB, and the ones of Mia need no more space.
+        fillFor(leo, 20 * MB);
+        fillFor(leo, 13 * MB - 5);
+        upload(leo, "hello").andExpect(status().isCreated());
+        upload(leo, "!").andExpect(jsonPath("$.code").value("STORAGE_FULL"));
+    }
+
     /** So one person cannot fill the space of somebody else. The owner has 60 MB here. */
     @Test
     void somebodyElseCanUseAQuarterOfMySpace() throws Exception {

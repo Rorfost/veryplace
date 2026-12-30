@@ -73,14 +73,27 @@ public class FileCleanup {
     private void deleteOldFile(UUID fileId) {
         // If the owner takes the file out of the trash right now, this waits and then finds nothing. After it, the time
         // is over and nobody can take the file out anymore.
-        Optional<FileEntity> file =
-                transactions.execute(_ -> files.findAndLockOldInTheTrash(fileId, TrashTime.oldestDeletion()));
+        Optional<FileEntity> lastWithItsContent = transactions.execute(_ -> {
+            // Somebody who saves a copy right now waits for this, or we wait and then see the copy.
+            files.lockUploads();
 
-        if (file.isEmpty()) {
+            Optional<FileEntity> file = files.findAndLockOldInTheTrash(fileId, TrashTime.oldestDeletion());
+
+            if (file.isPresent()
+                    && files.isContentUsedByOthers(file.get().getStorageKey().value(), fileId)) {
+                forget(file.get());
+                return Optional.empty();
+            }
+
+            return file;
+        });
+
+        if (lastWithItsContent.isEmpty()) {
             return;
         }
 
-        storage.delete(file.get().getStorageKey());
+        // Nobody can copy the file anymore, so the content cannot get a new user in this moment.
+        storage.delete(lastWithItsContent.get().getStorageKey());
 
         transactions.executeWithoutResult(_ -> files.findAndLockOldInTheTrash(fileId, TrashTime.oldestDeletion())
                 .ifPresent(this::forget));

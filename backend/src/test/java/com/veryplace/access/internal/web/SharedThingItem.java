@@ -56,7 +56,11 @@ public class SharedThingItem implements SharedPrivateItem {
 
     @Override
     public Map<String, String> bodies() {
-        return Map.of("POST /api/v1/access/{kind}/{itemId}/people", """
+        return Map.of(
+                "PATCH /api/v1/access/{kind}/{itemId}",
+                "{\"canBeCopied\": false}",
+                "POST /api/v1/access/{kind}/{itemId}/people",
+                """
                 {"username": "role_test", "right": "EDIT"}
                 """);
     }

@@ -1,5 +1,6 @@
 package com.veryplace.tasks.internal.service;
 
+import com.veryplace.collections.NewThing;
 import com.veryplace.collections.TableThings;
 import com.veryplace.collections.Thing;
 import com.veryplace.collections.Thing.TaskInfo;
@@ -10,6 +11,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -35,14 +37,31 @@ class TaskThings extends TableThings {
             RETURNING id
             """;
 
+    private final JdbcClient jdbc;
+
     TaskThings(JdbcClient jdbc) {
         super(jdbc, ThingKind.TASK, "tasks", THINGS);
+        this.jdbc = jdbc;
     }
 
     @Override
     @Transactional
     public void copy(UUID accountId, UUID taskId, UUID ownerId, Consumer<UUID> afterCopy) {
         copyRow(COPY, accountId, taskId, ownerId, afterCopy);
+    }
+
+    /** Open and without a date, because the plan of somebody else is not the plan of the person who saves it. */
+    @Override
+    public Map<UUID, UUID> save(UUID ownerId, Collection<UUID> taskIds, UUID accountId) {
+        return saveRows("title, description", ownerId, taskIds, accountId);
+    }
+
+    @Override
+    public UUID make(UUID accountId, NewThing task) {
+        return jdbc.sql("INSERT INTO tasks (account_id, title, description) VALUES (?, ?, ?) RETURNING id")
+                .params(accountId, task.title(), task.text())
+                .query(UUID.class)
+                .single();
     }
 
     /** With the whole text, because a visitor has no other page for it. Never the priority or the tags. */

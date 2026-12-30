@@ -43,6 +43,9 @@ class FileCleanupTests {
     FileTrash trash;
 
     @Autowired
+    FileCopies copies;
+
+    @Autowired
     FileRepository repository;
 
     @Autowired
@@ -67,10 +70,12 @@ class FileCleanupTests {
     private final String content = "photo " + UUID.randomUUID();
 
     private UUID asha;
+    private UUID mia;
 
     @BeforeEach
     void createAUser() throws Exception {
         asha = users.createAndLogIn().id();
+        mia = users.createAndLogIn().id();
     }
 
     @AfterEach
@@ -143,6 +148,52 @@ class FileCleanupTests {
 
         assertThat(exists(file)).isTrue();
         assertThat(storage.contentOf(keyOf(file))).isNotNull();
+    }
+
+    @Test
+    void theContentStaysUntilTheLastCopyIsGone() {
+        UUID original = upload(asha);
+        FileKey key = keyOf(original);
+        UUID copy = copies.save(asha, List.of(original), mia).get(original);
+        assertThat(keyOf(copy)).isEqualTo(key);
+
+        moveToTrash(original, "31 days");
+        cleanup.deleteOldFiles();
+
+        assertThat(exists(original)).isFalse();
+        assertThat(storage.contentOf(key)).isNotNull();
+
+        files.moveToTrash(mia, copy);
+        jdbc.sql("UPDATE files SET deleted_at = now() - INTERVAL '31 days' WHERE id = ?")
+                .param(copy)
+                .update();
+        cleanup.deleteOldFiles();
+
+        assertThat(exists(copy)).isFalse();
+        assertThat(storage.contentOf(key)).isNull();
+    }
+
+    /** Asha deletes her file forever in the same moment. */
+    @Test
+    void theContentStaysForACopyThatSomebodySavesRightNow() {
+        UUID original = upload(asha);
+
+        CompletableFuture<Void> job = transaction.execute(_ -> {
+            copies.save(asha, List.of(original), mia);
+
+            CompletableFuture<Void> started = CompletableFuture.runAsync(() -> {
+                moveToTrash(original, "31 days");
+                cleanup.deleteOldFiles();
+            });
+            await().until(this::someoneWaits);
+
+            return started;
+        });
+        FileKey key = keyOf(original);
+        job.join();
+
+        assertThat(exists(original)).isFalse();
+        assertThat(storage.contentOf(key)).isNotNull();
     }
 
     @Test

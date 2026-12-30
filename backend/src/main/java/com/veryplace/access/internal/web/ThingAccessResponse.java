@@ -15,12 +15,18 @@ import java.util.UUID;
  *
  * @param people in the order in which they came. Somebody whose account does not work now is missing
  * @param isClosed true when I closed the thing for all others. Then nobody of them can open it
+ * @param canBeCopied everybody who can open the thing can save an own copy of it
  * @param through other people can open the thing through these collections too
  */
-record ThingAccessResponse(List<PersonWithAccess> people, boolean isClosed, List<ThroughCollection> through) {
+record ThingAccessResponse(
+        List<PersonWithAccess> people, boolean isClosed, boolean canBeCopied, List<ThroughCollection> through) {
 
     static ThingAccessResponse from(
-            List<AccessPerson> people, Map<UUID, Person> profiles, boolean isClosed, List<ThroughCollection> through) {
+            List<AccessPerson> people,
+            Map<UUID, Person> profiles,
+            boolean isClosed,
+            boolean canBeCopied,
+            List<ThroughCollection> through) {
         return new ThingAccessResponse(
                 people.stream()
                         .filter(person -> person.email() != null || profiles.containsKey(person.accountId()))
@@ -33,6 +39,7 @@ record ThingAccessResponse(List<PersonWithAccess> people, boolean isClosed, List
                                 person.givenAt()))
                         .toList(),
                 isClosed,
+                canBeCopied,
                 through);
     }
 

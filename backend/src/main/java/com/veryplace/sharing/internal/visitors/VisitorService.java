@@ -104,18 +104,27 @@ class VisitorService {
             case LINK -> OpenedItemResponse.link(links.findTargetUrl(item.getId()));
             case TEXT -> OpenedItemResponse.text(texts.findOpened(item.getId()));
             case SECRET -> OpenedItemResponse.secret(secrets.takeEncryptedText(item.getId()));
-            case FILE ->
-                OpenedItemResponse.file(OpenedFileResponse.from(findFile(item), files.allowDownload(item.getId())));
+            case FILE -> openFile(item);
             case NOTE -> openNote(item);
             case COLLECTION -> openCollection(item);
         };
     }
 
-    private OpenedItemResponse openNote(SharedItemEntity item) {
-        OpenedNoteResponse note = OpenedNoteResponse.from(findNote(item));
+    private OpenedItemResponse openFile(SharedItemEntity item) {
+        SharedFile file = findFile(item);
+        OpenedFileResponse opened = OpenedFileResponse.from(file, files.allowDownload(item.getId()));
 
-        // A note has only one part, so a visitor needs the key only to edit it.
-        return OpenedItemResponse.note(note, item.isVisitorsCanEdit() ? visits.start(item.getId()) : null);
+        return OpenedItemResponse.file(opened, file.canSaveCopy() ? visits.start(item.getId()) : null);
+    }
+
+    private OpenedItemResponse openNote(SharedItemEntity item) {
+        SharedNote note = findNote(item);
+
+        // A note has only one part, so a visitor needs the key only to edit it or to save a copy.
+        String key = item.isVisitorsCanEdit() || note.canSaveCopy() ? visits.start(item.getId()) : null;
+
+        return OpenedItemResponse.note(
+                OpenedNoteResponse.from(note), item.isVisitorsCanEdit() ? key : null, note.canSaveCopy() ? key : null);
     }
 
     private OpenedItemResponse openCollection(SharedItemEntity item) {

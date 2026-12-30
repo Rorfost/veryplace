@@ -16,13 +16,22 @@ type Request = {
     method: string;
     path: string;
     headers: Headers;
-    body?: { username?: string; email?: string; right?: "VIEW" | "EDIT" };
+    body?: {
+        username?: string;
+        email?: string;
+        right?: "VIEW" | "EDIT";
+        canBeCopied?: boolean;
+    };
 };
 
 export const mia = { name: "Mia", username: "mia_k", photoUrl: null };
 
 /** What somebody can do with a thing of Mia. */
-export const fromMia = (right: "VIEW" | "EDIT") => ({ right, owner: mia });
+export const fromMia = (right: "VIEW" | "EDIT") => ({
+    right,
+    owner: mia,
+    canSaveCopy: true,
+});
 
 /** A small backend for people and access. */
 export const backend = {
@@ -70,7 +79,12 @@ export const sharedThingOf = (
 export function installAccessApp() {
     beforeEach(() => {
         Object.assign(backend, {
-            access: { people: [], isClosed: false, through: [] },
+            access: {
+                people: [],
+                isClosed: false,
+                canBeCopied: true,
+                through: [],
+            },
             removed: [],
             sharedWithMe: [],
             left: [],
@@ -137,6 +151,12 @@ function answer(request: Request) {
 function answerPeople({ method, path, body }: Request) {
     const [, , , , part, personId, action] = path.split("/");
     const { access } = backend;
+
+    if (method === "PATCH" && !part) {
+        access.canBeCopied = body!.canBeCopied!;
+
+        return noContent();
+    }
 
     if (part !== "people") {
         return Response.json(access);
