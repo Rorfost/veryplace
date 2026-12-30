@@ -27,12 +27,19 @@ public class AccountSettingsEntity {
 
     private ZoneId timeZone;
 
+    /** Shows the pages for developers. It gives no other right. */
+    private boolean developerMode;
+
     public AccountSettingsEntity(UUID accountId) {
         this.accountId = accountId;
     }
 
     public void chooseTheme(Theme theme) {
         this.theme = theme;
+    }
+
+    public void changeDeveloperMode(boolean isOn) {
+        this.developerMode = isOn;
     }
 
     public void chooseTimeZone(ZoneId timeZone) {

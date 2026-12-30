@@ -46,6 +46,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -54,9 +56,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 /** Checks every address of our API, also the ones that we add later. */
@@ -146,6 +151,9 @@ class OwnershipTests {
             // Everybody can see a profile that is on.
             "GET /api/v1/profiles/{username}",
             "GET /api/v1/profiles/{username}/photos/{photoId}",
+            // On every page, also before a login.
+            "GET /api/v1/announcement",
+            "POST /api/v1/visits",
             // Everybody can tell us about something harmful.
             "POST /api/v1/content-reports",
             // Guests share something without an account.
@@ -200,7 +208,8 @@ class OwnershipTests {
     @Test
     void everyChangeNeedsTheCsrfToken() throws Exception {
         for (ApiAddress address : addresses) {
-            if (!address.isRead()) {
+            // The counter changes nothing for anybody.
+            if (!address.isRead() && !address.path().equals("/api/v1/visits")) {
                 assertThat(statusOf(requestTo(address))).as(address.toString()).isEqualTo(403);
             }
         }
@@ -227,9 +236,7 @@ class OwnershipTests {
 
         assertThat(forgotten).as("Write a PrivateItem for these addresses").isEmpty();
 
-        for (PrivateItem item : privateItems) {
-            ownership.check(item);
-        }
+        checkEach(privateItems.stream(), ownership::check);
     }
 
     /** With one more right, a person reaches more addresses. When the access ends, all of them are closed at once. */
@@ -237,9 +244,7 @@ class OwnershipTests {
     void everyRightOpensOnlyItsOwnAddresses() throws Exception {
         assertThat(sharedItems.stream()).hasSize(15);
 
-        for (SharedPrivateItem item : sharedItems) {
-            roles.check(item);
-        }
+        checkEach(sharedItems.stream(), roles::check);
     }
 
     /** For all other users, the admin area looks like addresses that do not exist. */
@@ -259,6 +264,30 @@ class OwnershipTests {
                 assertThat(problemOf(requestTo(address).with(admin)))
                         .as(address.toString())
                         .containsEntry("code", "ADMIN_LOCKED");
+            }
+        }
+    }
+
+    private interface Check<T> {
+
+        void run(T item) throws Exception;
+    }
+
+    /** Several at once, because every check makes its own users and there are thousands of requests. */
+    private static <T> void checkEach(Stream<T> items, Check<T> check) throws Exception {
+        try (var threads = Executors.newFixedThreadPool(4)) {
+            List<Future<Void>> running = items.map(item -> threads.submit(() -> {
+                        // Some parts of the app ask for the request. Spring makes one only for the thread of the test.
+                        RequestContextHolder.setRequestAttributes(
+                                new ServletRequestAttributes(new MockHttpServletRequest()));
+                        check.run(item);
+
+                        return (Void) null;
+                    }))
+                    .toList();
+
+            for (Future<Void> each : running) {
+                each.get();
             }
         }
     }

@@ -14,6 +14,10 @@ public enum AdminActionKind {
     /** Nobody can choose this username again. */
     USERNAME_REMOVED,
     PHOTO_REMOVED,
+    CONFIRMATION_SENT,
+    PROFILE_STOPPED,
+    PROFILE_ALLOWED,
+    STORAGE_LIMIT_CHANGED,
     USER_DELETED,
     USER_RESTORED,
 
@@ -31,5 +35,19 @@ public enum AdminActionKind {
 
     JOB_STARTED,
     /** All emails that failed, and not only one. */
-    FAILED_EVENTS_TRIED
+    FAILED_EVENTS_TRIED,
+
+    // Changes for the whole app
+
+    /** The note says which part. */
+    SWITCHED_OFF,
+    SWITCHED_ON,
+
+    /** The note has the text of the message to everybody. */
+    ANNOUNCEMENT_SHOWN,
+    ANNOUNCEMENT_REMOVED,
+
+    /** A username of nobody. {@link #USERNAME_REMOVED} is for one that belonged to a user. */
+    USERNAME_BANNED,
+    USERNAME_ALLOWED
 }

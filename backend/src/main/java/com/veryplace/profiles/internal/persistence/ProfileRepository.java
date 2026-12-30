@@ -19,7 +19,7 @@ public class ProfileRepository {
 
     private static final String SELECT = """
             SELECT account_id, is_on, about, shows_photo, layout, things_first, block_reason
-            FROM profiles WHERE account_id = ?
+            FROM profiles WHERE account_id
             """;
 
     private final JdbcClient jdbc;
@@ -30,7 +30,15 @@ public class ProfileRepository {
 
     /** Empty when the user never changed anything. */
     public Optional<Profile> findSaved(UUID accountId) {
-        return jdbc.sql(SELECT).param(accountId).query(Profile.class).optional();
+        return jdbc.sql(SELECT + " = ?").param(accountId).query(Profile.class).optional();
+    }
+
+    /** Leaves out users who never changed anything. */
+    public List<Profile> findAll(Collection<UUID> accountIds) {
+        return jdbc.sql(SELECT + " = ANY(?)")
+                .param(new SqlArrayValue("uuid", accountIds.toArray()))
+                .query(Profile.class)
+                .list();
     }
 
     /** Also makes the row when it is missing. */
@@ -39,7 +47,7 @@ public class ProfileRepository {
                 .param(accountId)
                 .update();
 
-        return jdbc.sql(SELECT + " FOR UPDATE")
+        return jdbc.sql(SELECT + " = ? FOR UPDATE")
                 .param(accountId)
                 .query(Profile.class)
                 .single();

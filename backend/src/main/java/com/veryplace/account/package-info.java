@@ -7,7 +7,7 @@
  * <p>{@link com.veryplace.account.UserDirectory} and {@link com.veryplace.account.UserActions} are only for the admin.
  * Their errors are in {@code account.errors}.
  */
-@ApplicationModule(allowedDependencies = {"common", "email", "storage"})
+@ApplicationModule(allowedDependencies = {"common", "controls", "email", "storage"})
 package com.veryplace.account;
 
 import org.springframework.modulith.ApplicationModule;

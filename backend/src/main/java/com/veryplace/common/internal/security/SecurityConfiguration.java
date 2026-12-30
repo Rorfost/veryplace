@@ -29,6 +29,12 @@ class SecurityConfiguration {
     /** Anyone can open these without a login. Every other address stays locked, also when we forget to add it here. */
     private static final String[] PUBLIC_ADDRESSES = {"/actuator/health/**", "/api/v1/csrf-token"};
 
+    /**
+     * The only change without a CSRF token. It counts one visit of nobody in particular, so another website could do no
+     * harm with it. And a new visitor does not need an extra request for the token.
+     */
+    private static final String VISITS = "/api/v1/visits";
+
     /** Public only for GET. Visitors look at what other people shared. */
     static final String[] PUBLIC_GET_ADDRESSES = {
         "/api/v1/shared-items/{code}",
@@ -47,6 +53,7 @@ class SecurityConfiguration {
         "/api/v1/profiles/{username}",
         "/api/v1/profiles/{username}/photos/{photoId}",
         "/api/v1/guest-sharing",
+        "/api/v1/announcement",
         "/api/v1/status",
         "/api/v1/health",
         "/api/v1/health/services"
@@ -76,7 +83,8 @@ class SecurityConfiguration {
         "/api/v1/stopped-follows",
         "/api/v1/guest-links",
         "/api/v1/guest-texts",
-        "/api/v1/content-reports"
+        "/api/v1/content-reports",
+        VISITS
     };
 
     /** Public only for DELETE. A guest proves with a secret key that the item belongs to them. */
@@ -106,7 +114,9 @@ class SecurityConfiguration {
         });
         http.addFilterAfter(new AdminAreaFilter(admins, errorAnswers), AuthorizationFilter.class);
 
-        http.csrf(csrf -> csrf.csrfTokenRepository(csrfTokens).csrfTokenRequestHandler(new CsrfHeader()));
+        http.csrf(csrf -> csrf.csrfTokenRepository(csrfTokens)
+                .csrfTokenRequestHandler(new CsrfHeader())
+                .ignoringRequestMatchers(VISITS));
         http.securityContext(context -> context.securityContextRepository(new AccountIdSecurityContextRepository()));
         http.headers(headers -> {
             headers.contentSecurityPolicy(policy -> policy.policyDirectives(CONTENT_POLICY));

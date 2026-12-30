@@ -2,6 +2,7 @@ package com.veryplace.collections.internal.service;
 
 import com.veryplace.collections.CollectionStatistics;
 import com.veryplace.collections.internal.persistence.CollectionRepository;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,5 +17,11 @@ class DefaultCollectionStatistics implements CollectionStatistics {
     @Transactional(readOnly = true)
     public long count() {
         return collections.count();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long countNew(Instant from, Instant to) {
+        return collections.countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(from, to);
     }
 }

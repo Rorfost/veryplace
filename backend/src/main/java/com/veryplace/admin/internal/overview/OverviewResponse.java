@@ -4,6 +4,7 @@ import com.veryplace.account.AccountNumbers;
 import com.veryplace.feedback.FeedbackNumbers;
 import com.veryplace.files.FileNumbers;
 import com.veryplace.sharing.SharingNumbers;
+import com.veryplace.visits.VisitNumbers;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -17,6 +18,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param logsAddress the page with the logs. Empty when the setting for it is empty
  */
 record OverviewResponse(
+        VisitNumbers visits,
         AccountNumbers accounts,
         SharingNumbers sharing,
         FileNumbers files,

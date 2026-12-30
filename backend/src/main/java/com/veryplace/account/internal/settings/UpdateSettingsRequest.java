@@ -7,4 +7,5 @@ import java.time.ZoneId;
 /** A setting that the request does not have stays the same. */
 record UpdateSettingsRequest(
         Theme theme,
-        @Schema(type = "string", example = "Asia/Kolkata") ZoneId timeZone) {}
+        @Schema(type = "string", example = "Asia/Kolkata") ZoneId timeZone,
+        Boolean developerMode) {}

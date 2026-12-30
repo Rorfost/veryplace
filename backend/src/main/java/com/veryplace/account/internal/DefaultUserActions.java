@@ -10,6 +10,7 @@ import com.veryplace.account.internal.photo.PhotoService;
 import com.veryplace.account.internal.removal.AccountRemovalService;
 import com.veryplace.account.internal.sessions.SessionService;
 import com.veryplace.account.internal.username.UsernameService;
+import com.veryplace.account.internal.verification.EmailVerificationService;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,7 @@ class DefaultUserActions implements UserActions {
 
     private final SessionService sessions;
     private final PasswordResetService passwordResets;
+    private final EmailVerificationService verifications;
     private final AccountBlockService blocks;
     private final UsernameService usernames;
     private final PhotoService photos;
@@ -41,6 +43,11 @@ class DefaultUserActions implements UserActions {
     @Override
     public void sendPasswordReset(UUID accountId) {
         passwordResets.sendLinkByUs(accountId);
+    }
+
+    @Override
+    public void sendConfirmation(UUID accountId) {
+        verifications.sendLinkByUs(accountId);
     }
 
     @Override

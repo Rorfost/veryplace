@@ -13,6 +13,8 @@ import com.veryplace.common.LoginSessions;
 import com.veryplace.files.FileStatistics;
 import com.veryplace.files.FileTotals;
 import com.veryplace.notes.NoteStatistics;
+import com.veryplace.profiles.ProfileDirectory;
+import com.veryplace.profiles.ProfileState;
 import com.veryplace.sharing.SharingStatistics;
 import com.veryplace.sharing.SharingTotals;
 import com.veryplace.tasks.TaskStatistics;
@@ -42,6 +44,8 @@ class UserService {
     private final TaskStatistics tasks;
     private final BookmarkStatistics bookmarks;
     private final LoginSessions sessions;
+    private final ProfileDirectory profiles;
+    private final UserPhotos photos;
 
     UsersResponse findPage(UserStatus status, String search, UUID cursor) {
         UserPage page = users.findPage(status, search, cursor);
@@ -61,16 +65,18 @@ class UserService {
     /** @param adminId who looks at it. Nobody can use the actions for the own account */
     UserDetailsResponse find(UUID adminId, UUID accountId, HttpServletRequest request) {
         UserDetails account = users.find(accountId);
+        ProfileState profile = profiles.findAll(List.of(accountId)).get(accountId);
 
         List<UserDeviceResponse> devices = sessions.findAll(accountId, request).stream()
                 .map(UserDeviceResponse::from)
                 .toList();
 
         List<UserAction> possibleActions =
-                accountId.equals(adminId) ? List.of() : PossibleActions.find(account, !devices.isEmpty());
+                accountId.equals(adminId) ? List.of() : PossibleActions.find(account, profile, !devices.isEmpty());
 
         return new UserDetailsResponse(
                 account,
+                photos.findProfiles(List.of(accountId)).get(accountId),
                 devices,
                 sharing.countOf(accountId, Instant.now().minus(NEW)),
                 files.countOf(accountId),
@@ -86,18 +92,21 @@ class UserService {
 
         Map<UUID, SharingTotals> shared =
                 sharing.countTotals(accountIds).stream().collect(toMap(SharingTotals::accountId, identity()));
+        Map<UUID, UserProfileResponse> shown = photos.findProfiles(accountIds);
         Map<UUID, FileTotals> stored =
                 files.countTotals(accountIds).stream().collect(toMap(FileTotals::accountId, identity()));
 
         return found.stream()
-                .map(user -> toRow(user, shared.get(user.id()), stored.get(user.id())))
+                .map(user -> toRow(user, shown.get(user.id()), shared.get(user.id()), stored.get(user.id())))
                 .toList();
     }
 
     /** @param shared empty when the user shares nothing. The same is true for files */
-    private static UserRowResponse toRow(User user, SharingTotals shared, FileTotals stored) {
+    private static UserRowResponse toRow(
+            User user, UserProfileResponse profile, SharingTotals shared, FileTotals stored) {
         return new UserRowResponse(
                 user,
+                profile,
                 shared == null ? 0 : shared.items(),
                 shared == null ? 0 : shared.opens(),
                 stored == null ? 0 : stored.files(),

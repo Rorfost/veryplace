@@ -34,11 +34,15 @@ class DefaultAccountStatistics implements AccountStatistics {
     @Transactional(readOnly = true)
     public AccountNumbers count(Instant since) {
         AccountCounts counts = accounts.countByStatus(since);
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
 
         return new AccountNumbers(
                 counts.active(),
                 counts.newActive(),
                 sessions.countAccounts(),
+                accounts.countActiveSince(today),
+                accounts.countActiveSince(today.minusDays(6)),
+                accounts.countActiveSince(today.minusDays(29)),
                 counts.waiting(),
                 counts.blocked(),
                 counts.deleted());
@@ -48,6 +52,12 @@ class DefaultAccountStatistics implements AccountStatistics {
     @Transactional(readOnly = true)
     public long countNew(Instant from, Instant to) {
         return accounts.countConfirmed(from, to, from.minus(TIME_TO_CONFIRM));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Long countActiveOn(LocalDate day) {
+        return accounts.countActiveUsersOn(day);
     }
 
     @Override

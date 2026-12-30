@@ -1,6 +1,8 @@
 package com.veryplace.sharing.internal.guests;
 
 import com.veryplace.common.FrontendProperties;
+import com.veryplace.controls.AppSwitch;
+import com.veryplace.controls.AppSwitches;
 import com.veryplace.sharing.internal.access.GuestItem;
 import com.veryplace.sharing.internal.access.GuestItems;
 import com.veryplace.sharing.internal.links.LinkService;
@@ -23,9 +25,10 @@ class GuestService {
     private final LinkService links;
     private final TextService texts;
     private final FrontendProperties frontend;
+    private final AppSwitches switches;
 
     boolean isOn() {
-        return settings.enabled();
+        return settings.enabled() && switches.isOn(AppSwitch.GUEST_SHARING);
     }
 
     /** @param network where the guest is, for the limits */

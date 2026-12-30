@@ -68,4 +68,6 @@ public interface CollectionRepository extends JpaRepository<CollectionEntity, UU
     /** Also of collections in the trash. */
     @NativeQuery("SELECT cover_picture_id FROM collections WHERE cover_picture_id IN (:pictureIds)")
     Set<UUID> findUsedCovers(Collection<UUID> pictureIds);
+
+    long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(Instant from, Instant to);
 }

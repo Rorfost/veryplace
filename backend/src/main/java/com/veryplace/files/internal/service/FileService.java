@@ -34,7 +34,7 @@ public class FileService {
     private final FileShareService shares;
     private final FileDownloads downloads;
     private final FileStorage storage;
-    private final UsageProperties limits;
+    private final DefaultStorageLimits limits;
     private final RateLimiter rateLimiter;
     private final AccessService access;
 
@@ -69,7 +69,7 @@ public class FileService {
 
     @Transactional(readOnly = true)
     public FileUsage findUsage(UUID accountId) {
-        DataSize max = limits.maxFilesPerUser();
+        DataSize max = limits.findMaxOf(accountId);
         Instant oldestDeletion = TrashTime.oldestDeletion();
 
         return new FileUsage(

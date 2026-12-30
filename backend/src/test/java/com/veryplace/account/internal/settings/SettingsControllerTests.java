@@ -64,11 +64,25 @@ class SettingsControllerTests {
     void showsNothingBeforeTheFirstChoice() throws Exception {
         show(asha)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$.developerMode").value(false))
                 .andExpect(jsonPath("$.theme").value(nullValue()))
                 .andExpect(jsonPath("$.timeZone").value(nullValue()));
 
         assertThat(savedThemesOf(asha)).isEmpty();
+    }
+
+    @Test
+    void theDeveloperModeOpensThePagesForDevelopers() throws Exception {
+        mvc.perform(get("/api/v1/accounts/me").with(asha))
+                .andExpect(jsonPath("$.isDeveloper").value(false));
+
+        change(asha, "{\"developerMode\": true}")
+                .andExpect(jsonPath("$.developerMode").value(true));
+
+        mvc.perform(get("/api/v1/accounts/me").with(asha))
+                .andExpect(jsonPath("$.isDeveloper").value(true));
+        mvc.perform(get("/api/v1/accounts/me").with(users.createAdminAndLogIn()))
+                .andExpect(jsonPath("$.isDeveloper").value(true));
     }
 
     @Test

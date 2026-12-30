@@ -49,6 +49,7 @@ public class FullAccount {
 
         String tag = create(user, post("/api/v1/tags"), "{\"name\": \"%s tag\"}".formatted(word));
         fillOldFolders(user, word);
+        fillStorageLimit(user);
         fillAccess(user);
 
         String note = create(user, post("/api/v1/notes"), """
@@ -182,6 +183,13 @@ public class FullAccount {
                     .params(user.id(), word)
                     .update();
         }
+    }
+
+    /** Only the admin can give a user another limit. */
+    private void fillStorageLimit(TestUser user) {
+        jdbc.sql("INSERT INTO storage_limits (account_id, max_bytes) VALUES (?, 1000000000)")
+                .param(user.id())
+                .update();
     }
 
     /** Somebody else shared a note with this user, and this user shares one, blocked a person and closed a note. */

@@ -84,4 +84,6 @@ public interface BookmarkRepository extends JpaRepository<BookmarkEntity, UUID> 
     List<BookmarkEntity> findAfter(UUID accountId, UUID after, Limit limit);
 
     List<BookmarkEntity> findByAccountIdAndIdInOrderById(UUID accountId, Collection<UUID> ids);
+
+    long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(Instant from, Instant to);
 }

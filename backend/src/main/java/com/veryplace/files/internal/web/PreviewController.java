@@ -5,6 +5,7 @@ import com.veryplace.collections.CollectionNotFoundException;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.FileTooLargeException;
 import com.veryplace.common.TooManyRequestsException;
+import com.veryplace.controls.SwitchedOffException;
 import com.veryplace.files.InvalidPictureException;
 import com.veryplace.files.PictureNotFoundException;
 import com.veryplace.files.internal.service.CollectionCovers;
@@ -103,6 +104,7 @@ class PreviewController {
         CollectionNotFoundException.class,
         RightTooLowException.class,
         FileTooLargeException.class,
+        SwitchedOffException.class,
         TooManyRequestsException.class
     })
     @PostMapping(path = "/collections/{collectionId}/cover", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

@@ -96,4 +96,6 @@ public interface TaskRepository extends JpaRepository<TaskEntity, UUID> {
     /** For the export. In the order of the IDs, so an item that changes meanwhile never comes two times. */
     @Query("SELECT x FROM TaskEntity x WHERE x.accountId = :accountId AND x.id > :after ORDER BY x.id")
     List<TaskEntity> findAfter(UUID accountId, UUID after, Limit limit);
+
+    long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(Instant from, Instant to);
 }

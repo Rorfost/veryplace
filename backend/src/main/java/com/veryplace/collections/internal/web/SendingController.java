@@ -16,6 +16,7 @@ import com.veryplace.common.FileTooLargeException;
 import com.veryplace.common.Sha256;
 import com.veryplace.common.TooManyRequestsException;
 import com.veryplace.common.UserInput;
+import com.veryplace.controls.SwitchedOffException;
 import com.veryplace.sharing.errors.SharedItemBlockedException;
 import com.veryplace.sharing.errors.SharedItemExpiredException;
 import com.veryplace.sharing.errors.SharedItemNotOpenYetException;
@@ -139,6 +140,7 @@ class SendingController {
         SenderNameNeededException.class,
         GuestFileTooLargeException.class,
         FileTooLargeException.class,
+        SwitchedOffException.class,
         ProgramNotAcceptedException.class,
         SenderLimitException.class,
         WaitingListFullException.class,

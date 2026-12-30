@@ -1,5 +1,7 @@
 package com.veryplace.account.internal.photo;
 
+import static java.util.stream.Collectors.toMap;
+
 import com.veryplace.account.PhotoViewers;
 import com.veryplace.account.PublicPhotos;
 import com.veryplace.account.SecurityEventKind;
@@ -20,6 +22,8 @@ import jakarta.servlet.http.HttpSession;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.time.Duration;
+import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -122,6 +126,18 @@ public class PhotoService implements StorageUsage, PublicPhotos {
     @Transactional(readOnly = true)
     public Optional<UUID> findCurrent(UUID accountId) {
         return accounts.findUsableById(accountId).map(AccountEntity::getPhotoId).filter(_ -> isOn());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, UUID> findCurrent(Collection<UUID> accountIds) {
+        if (!isOn()) {
+            return Map.of();
+        }
+
+        return accounts.findAllById(accountIds).stream()
+                .filter(account -> account.isUsable() && account.getPhotoId() != null)
+                .collect(toMap(AccountEntity::getId, AccountEntity::getPhotoId));
     }
 
     @Override

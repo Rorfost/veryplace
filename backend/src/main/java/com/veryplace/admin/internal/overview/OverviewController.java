@@ -10,6 +10,7 @@ import com.veryplace.files.FileStatistics;
 import com.veryplace.notes.NoteStatistics;
 import com.veryplace.sharing.SharingStatistics;
 import com.veryplace.tasks.TaskStatistics;
+import com.veryplace.visits.VisitStatistics;
 import io.swagger.v3.oas.annotations.Operation;
 import java.time.Duration;
 import java.time.Instant;
@@ -27,6 +28,7 @@ class OverviewController {
 
     private static final Duration NEW = Duration.ofDays(7);
 
+    private final VisitStatistics visits;
     private final AccountStatistics accounts;
     private final SharingStatistics sharing;
     private final FileStatistics files;
@@ -47,6 +49,7 @@ class OverviewController {
         String logsAddress = logs.logsAddress().isEmpty() ? null : logs.logsAddress();
 
         return new OverviewResponse(
+                visits.count(),
                 accounts.count(since),
                 sharing.count(since),
                 files.count(),

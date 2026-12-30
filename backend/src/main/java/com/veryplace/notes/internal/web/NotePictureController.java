@@ -4,6 +4,7 @@ import com.veryplace.access.RightTooLowException;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.FileTooLargeException;
 import com.veryplace.common.TooManyRequestsException;
+import com.veryplace.controls.SwitchedOffException;
 import com.veryplace.files.InvalidPictureException;
 import com.veryplace.files.PictureNotFoundException;
 import com.veryplace.notes.internal.service.NoteNotFoundException;
@@ -58,6 +59,7 @@ class NotePictureController {
         NoteNotFoundException.class,
         RightTooLowException.class,
         FileTooLargeException.class,
+        SwitchedOffException.class,
         TooManyRequestsException.class
     })
     @PostMapping(path = "/notes/{noteId}/pictures", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

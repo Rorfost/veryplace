@@ -10,6 +10,7 @@ import java.util.UUID;
  * @param photosEnabled false when no storage service is connected, so the user cannot add a photo
  * @param hasGooglePhoto true after a login with Google, when the user can use the photo from there
  * @param isAdmin true only for our team. It shows the way to the admin area, but opens nothing
+ * @param isDeveloper the user turned the developer mode on. The admin always has it
  */
 record AccountResponse(
         UUID id,
@@ -20,4 +21,5 @@ record AccountResponse(
         @Schema(nullable = true) String photoUrl,
         boolean photosEnabled,
         boolean hasGooglePhoto,
-        boolean isAdmin) {}
+        boolean isAdmin,
+        boolean isDeveloper) {}

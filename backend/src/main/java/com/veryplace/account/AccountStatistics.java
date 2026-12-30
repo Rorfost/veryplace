@@ -13,6 +13,13 @@ public interface AccountStatistics {
     long countNew(Instant from, Instant to);
 
     /**
+     * How many users opened VeryPlace on this day.
+     *
+     * @param day in UTC. The answer is {@code null} for a day before we started to count
+     */
+    Long countActiveOn(LocalDate day);
+
+    /**
      * How many of the new users of one day started to use VeryPlace: they saved or shared something in their first 24
      * hours.
      *

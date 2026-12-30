@@ -44,7 +44,8 @@ class DailyNumbersTests {
     @BeforeEach
     void startFresh() {
         // Other tests leave rows from many days.
-        jdbc.sql("TRUNCATE daily_numbers, accounts, shared_items, file_traffic, notes, report_cases CASCADE")
+        jdbc.sql(
+                        "TRUNCATE daily_numbers, visits, active_users, accounts, shared_items, file_traffic, notes, report_cases CASCADE")
                 .update();
     }
 
@@ -61,10 +62,17 @@ class DailyNumbersTests {
         insertTraffic(day, 7);
         insertTraffic(day, 5);
         insertTraffic(day.minusDays(1), 100);
+        insertVisits(day, "HOME", 4);
+        insertVisits(day, "APP", 2);
+        jdbc.sql("INSERT INTO active_users VALUES (?, 1)").param(day).update();
 
         numbers.saveMissingDays();
 
-        assertThat(find(day)).isEqualTo(new DayNumbersResponse(day, 2L, 0L, null, 1L, 7L, 12L, null, null));
+        assertThat(find(day))
+                .usingRecursiveComparison()
+                .ignoringExpectedNullFields()
+                .isEqualTo(
+                        new DayNumbersResponse(day, 2L, 0L, null, 1L, 7L, 12L, null, null, 6L, 1L, 0L, 0L, 0L, 0L, 0L));
     }
 
     /** Somebody who signed up in the evening may confirm the email after midnight. */
@@ -225,7 +233,9 @@ class DailyNumbersTests {
         assertThat(days)
                 .extracting(DayNumbersResponse::day)
                 .isEqualTo(today.minusDays(89).datesUntil(today.plusDays(1)).toList());
-        assertThat(days).contains(new DayNumbersResponse(day, 1L, null, null, 2L, 3L, 4L, 5L, 6L));
+        assertThat(days)
+                .contains(new DayNumbersResponse(
+                        day, 1L, null, null, 2L, 3L, 4L, 5L, 6L, null, null, null, null, null, null, null));
         assertThat(days).contains(DayNumbersResponse.unknown(day.minusDays(1)));
 
         TestUser admin = admins.createAndOpenArea();
@@ -239,6 +249,12 @@ class DailyNumbersTests {
 
         mvc.perform(get(ADDRESS).with(admin).param("days", String.valueOf(days)))
                 .andExpect(status().isBadRequest());
+    }
+
+    private void insertVisits(LocalDate day, String area, int count) {
+        jdbc.sql("INSERT INTO visits VALUES (?, ?, 'PHONE', 'DIRECT', ?)")
+                .params(day, area, count)
+                .update();
     }
 
     private DayNumbersResponse find(LocalDate day) {

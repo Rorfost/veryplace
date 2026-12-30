@@ -9,6 +9,7 @@
             "access",
             "account",
             "common",
+            "controls",
             "export",
             "notification",
             "search",

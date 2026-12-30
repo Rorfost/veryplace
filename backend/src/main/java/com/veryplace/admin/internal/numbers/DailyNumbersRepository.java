@@ -14,7 +14,8 @@ class DailyNumbersRepository {
 
     List<DayNumbersResponse> findSince(LocalDate firstDay) {
         return jdbc.sql("""
-                        SELECT day, new_users, started_users, returned_users, new_items, opens, traffic_bytes, storage_bytes, database_bytes
+                        SELECT day, new_users, started_users, returned_users, new_items, opens, traffic_bytes, storage_bytes,
+                            database_bytes, visits, active_users, new_collections, new_notes, new_files, new_tasks, new_bookmarks
                         FROM daily_numbers
                         WHERE day >= ?
                         """).param(firstDay).query(DayNumbersResponse.class).list();
@@ -25,8 +26,8 @@ class DailyNumbersRepository {
         jdbc.sql("""
                         INSERT INTO daily_numbers (
                             day, new_users, started_users, returned_users, new_items, opens, traffic_bytes, storage_bytes,
-                            database_bytes
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            database_bytes, visits, active_users, new_collections, new_notes, new_files, new_tasks, new_bookmarks
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON CONFLICT DO NOTHING
                         """)
                 .params(
@@ -38,7 +39,14 @@ class DailyNumbersRepository {
                         numbers.opens(),
                         numbers.trafficBytes(),
                         numbers.storageBytes(),
-                        numbers.databaseBytes())
+                        numbers.databaseBytes(),
+                        numbers.visits(),
+                        numbers.activeUsers(),
+                        numbers.newCollections(),
+                        numbers.newNotes(),
+                        numbers.newFiles(),
+                        numbers.newTasks(),
+                        numbers.newBookmarks())
                 .update();
     }
 

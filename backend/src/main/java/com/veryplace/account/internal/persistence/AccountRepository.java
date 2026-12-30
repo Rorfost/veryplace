@@ -116,10 +116,33 @@ public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
             """)
     List<NewUser> findConfirmed(Instant from, Instant to, Instant createdAfter);
 
-    /** Leaves the time of the last change as it is, because the user changed nothing. */
+    /**
+     * Leaves the time of the last change as it is, because the user changed nothing.
+     *
+     * @return 0 when we know this day already, for example from another device
+     */
     @Modifying
-    @Query("UPDATE AccountEntity a SET a.lastActiveOn = :day WHERE a.id = :accountId")
-    void saveLastActiveDay(UUID accountId, LocalDate day);
+    @Query("""
+            UPDATE AccountEntity a SET a.lastActiveOn = :day
+            WHERE a.id = :accountId AND (a.lastActiveOn IS NULL OR a.lastActiveOn < :day)
+            """)
+    int saveLastActiveDay(UUID accountId, LocalDate day);
+
+    @Modifying
+    @NativeQuery("""
+            INSERT INTO active_users (day, count) VALUES (:day, 1)
+            ON CONFLICT (day) DO UPDATE SET count = active_users.count + 1
+            """)
+    void countActiveUser(LocalDate day);
+
+    /** {@code null} when we did not count yet on that day. */
+    @NativeQuery(
+            "SELECT CASE WHEN min(day) <= :day THEN COALESCE(sum(count) FILTER (WHERE day = :day), 0) END FROM active_users")
+    Long countActiveUsersOn(LocalDate day);
+
+    /** Everybody who opened VeryPlace on this day or later. */
+    @Query("SELECT count(a) FROM AccountEntity a WHERE a.lastActiveOn >= :firstDay")
+    long countActiveSince(LocalDate firstDay);
 
     /** Accounts that the job removes for good, the oldest first. See {@link #IS_DUE}. */
     @NativeQuery("SELECT a.id FROM accounts a WHERE " + IS_DUE + " ORDER BY a.id LIMIT :max")

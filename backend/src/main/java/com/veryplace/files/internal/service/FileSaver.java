@@ -1,6 +1,8 @@
 package com.veryplace.files.internal.service;
 
 import com.veryplace.common.ApiException;
+import com.veryplace.controls.AppSwitch;
+import com.veryplace.controls.AppSwitches;
 import com.veryplace.files.internal.persistence.FileEntity;
 import com.veryplace.files.internal.persistence.FileRepository;
 import com.veryplace.files.internal.persistence.FileTraffic;
@@ -38,12 +40,17 @@ class FileSaver {
     private final FileTraffic traffic;
     private final UsedSpace usedSpace;
     private final UsageProperties limits;
+    private final DefaultStorageLimits userLimits;
+    private final AppSwitches switches;
     private final TransactionOperations transactions;
 
+    /** Before a new file. A file that is there already still opens when the admin turned uploads off. */
     void checkStorage() {
         if (!storage.isOn()) {
             throw new FilesOffException();
         }
+
+        switches.check(AppSwitch.UPLOADS);
     }
 
     /**
@@ -72,7 +79,7 @@ class FileSaver {
 
     /** How much more this user can have, or {@code null} without a limit. Call {@link FileRepository#lockUploads} before. */
     Long findFreeSpace(UUID accountId) {
-        DataSize max = limits.maxFilesPerUser();
+        DataSize max = userLimits.findMaxOf(accountId);
 
         return max == null
                 ? null
@@ -118,7 +125,7 @@ class FileSaver {
     private void checkSpaceOfTheOwner(FileEntity file) {
         UUID owner = file.getAccountId();
         Instant failedBefore = UploadService.failedBefore();
-        DataSize maxPerUser = limits.maxFilesPerUser();
+        DataSize maxPerUser = userLimits.findMaxOf(owner);
 
         if (maxPerUser != null
                 && isTooMuch(files.countBytesOf(owner, failedBefore, TrashTime.oldestDeletion()), file, maxPerUser)) {

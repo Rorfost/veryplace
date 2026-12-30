@@ -314,4 +314,6 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     @Modifying
     @NativeQuery("UPDATE files SET added_by = :somebody WHERE added_by = :personId")
     void forgetUploader(UUID personId, UUID somebody);
+
+    long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(Instant from, Instant to);
 }

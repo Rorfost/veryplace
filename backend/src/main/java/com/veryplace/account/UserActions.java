@@ -18,6 +18,9 @@ public interface UserActions {
     /** Sends the same email as "Forgot password?". The admin never sees the link. */
     void sendPasswordReset(UUID accountId);
 
+    /** Sends the email to confirm the address again. Only its owner can confirm it, and never the admin. */
+    void sendConfirmation(UUID accountId);
+
     /** Logs the user out everywhere and stops everything that the user shares, until {@link #unblock}. */
     void block(UUID accountId, AccountBlockReason reason);
 

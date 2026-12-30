@@ -11,12 +11,15 @@
             "bookmarks",
             "collections",
             "common",
+            "controls",
             "feedback",
             "feedback :: errors",
             "files",
             "notes",
+            "profiles",
             "sharing",
-            "tasks"
+            "tasks",
+            "visits"
         })
 package com.veryplace.admin;
 

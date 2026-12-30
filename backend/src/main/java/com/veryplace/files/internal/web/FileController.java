@@ -7,6 +7,7 @@ import com.veryplace.collections.CollectionNotFoundException;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.FileTooLargeException;
 import com.veryplace.common.TooManyRequestsException;
+import com.veryplace.controls.SwitchedOffException;
 import com.veryplace.files.internal.service.DailyUploadLimitException;
 import com.veryplace.files.internal.service.DownloadLimitException;
 import com.veryplace.files.internal.service.EmptyFileException;
@@ -76,6 +77,7 @@ class FileController {
         FilesOffException.class,
         DailyUploadLimitException.class,
         StorageFullException.class,
+        SwitchedOffException.class,
         UserStorageFullException.class,
         TooManyRequestsException.class
     })

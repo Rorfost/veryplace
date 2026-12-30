@@ -1,5 +1,7 @@
 package com.veryplace.account.internal.verification;
 
+import com.veryplace.account.errors.UserChangedException;
+import com.veryplace.account.errors.UserNotFoundException;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
 import com.veryplace.account.internal.persistence.EmailVerificationEntity;
@@ -24,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-class EmailVerificationService {
+public class EmailVerificationService {
 
     private static final Duration LINK_LIFETIME = Duration.ofHours(24);
     private static final Duration TIME_BETWEEN_LINKS = Duration.ofMinutes(1);
@@ -45,6 +47,18 @@ class EmailVerificationService {
         accounts.findByEmail(email)
                 .filter(AccountEntity::isWaitingForVerification)
                 .ifPresent(account -> events.publishEvent(new EmailVerificationRequested(account.getId())));
+    }
+
+    /** The admin sends the link again, for example because the first email did not arrive. */
+    @Transactional
+    public void sendLinkByUs(UUID accountId) {
+        AccountEntity account = accounts.findById(accountId).orElseThrow(UserNotFoundException::new);
+
+        if (!account.isWaitingForVerification()) {
+            throw new UserChangedException();
+        }
+
+        events.publishEvent(new EmailVerificationRequested(accountId));
     }
 
     @Transactional(readOnly = true)

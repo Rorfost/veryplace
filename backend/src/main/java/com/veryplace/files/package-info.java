@@ -8,6 +8,7 @@
             "account",
             "collections",
             "common",
+            "controls",
             "email",
             "export",
             "search",

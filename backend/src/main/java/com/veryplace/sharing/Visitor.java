@@ -1,5 +1,6 @@
 package com.veryplace.sharing;
 
+import com.veryplace.common.Browser;
 import com.veryplace.common.ClientAddress;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
@@ -17,13 +18,6 @@ import org.springframework.http.HttpHeaders;
  */
 public record Visitor(String address, String website, Device device, boolean isBot) {
 
-    /** Every browser starts with one of these words. "Opera/" is Opera Mini. */
-    private static final Pattern BROWSER = Pattern.compile("^(Mozilla|Opera)/");
-
-    /** Bots that also start like a browser. "Cubot" makes phones. */
-    private static final Pattern BOT =
-            Pattern.compile("(?<!cu)bot\\b|crawler|spider|preview|headless|\\+https?://", Pattern.CASE_INSENSITIVE);
-
     private static final Pattern DOMAIN = Pattern.compile("([a-z0-9-]{1,63}\\.)+[a-z][a-z0-9-]{1,62}");
 
     private static final int LONGEST_DOMAIN = 253;
@@ -39,7 +33,7 @@ public record Visitor(String address, String website, Device device, boolean isB
                 ClientAddress.of(request),
                 websiteOf(request.getHeader(HttpHeaders.REFERER)),
                 Device.of(request, text),
-                !BROWSER.matcher(text).find() || BOT.matcher(text).find());
+                Browser.isBot(request));
     }
 
     /**

@@ -11,6 +11,7 @@
             "account",
             "collections",
             "common",
+            "controls",
             "export",
             "files",
             "search",
