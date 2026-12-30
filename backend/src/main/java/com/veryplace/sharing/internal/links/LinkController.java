@@ -105,7 +105,9 @@ class LinkController {
         return links.findPage(accountId, search, targetUrl, working, cursor);
     }
 
-    @Operation(summary = "Show one of my short links")
+    @Operation(
+            summary = "Show one of my short links",
+            description = "With the short address, the rules, and how often people opened it.")
     @ApiErrors(SharedItemNotFoundException.class)
     @GetMapping("/{linkId}")
     LinkResponse showLink(@AuthenticationPrincipal UUID accountId, @PathVariable UUID linkId) {
@@ -120,7 +122,7 @@ class LinkController {
                             + " count only when the link has a limit. We keep the numbers for one year.")
     @ApiErrors(SharedItemNotFoundException.class)
     @GetMapping("/{linkId}/analytics")
-    AnalyticsResponse showAnalytics(
+    AnalyticsResponse showLinkAnalytics(
             @AuthenticationPrincipal UUID accountId,
             @PathVariable UUID linkId,
             @Parameter(description = "How many days, together with today.")
@@ -145,7 +147,7 @@ class LinkController {
     @GetMapping(
             path = "/{linkId}/qr-code",
             produces = {"image/svg+xml", MediaType.IMAGE_PNG_VALUE})
-    ResponseEntity<Resource> showQrCode(
+    ResponseEntity<Resource> showLinkQrCode(
             @AuthenticationPrincipal UUID accountId,
             @PathVariable UUID linkId,
             @RequestParam(defaultValue = "SVG") QrCodeFormat format) {

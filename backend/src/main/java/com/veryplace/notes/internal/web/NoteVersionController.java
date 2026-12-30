@@ -53,7 +53,9 @@ class NoteVersionController {
         return NoteVersionsResponse.from(found, accounts.findPeople(writers));
     }
 
-    @Operation(summary = "Show the whole text of an old version")
+    @Operation(
+            summary = "Show the whole text of an old version",
+            description = "The list of versions shows only when each one was made.")
     @ApiErrors({NoteNotFoundException.class, NoteVersionNotFoundException.class})
     @GetMapping("/{versionId}")
     OldNoteTextResponse showVersion(

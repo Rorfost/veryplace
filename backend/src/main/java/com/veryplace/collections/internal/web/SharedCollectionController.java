@@ -57,7 +57,9 @@ class SharedCollectionController {
         return SharedCollectionResponse.from(shared.find(visitKey, accountId));
     }
 
-    @Operation(summary = "Read a note in the shared collection that I opened")
+    @Operation(
+            summary = "Read a note in the shared collection that I opened",
+            description = "Needs the key that I got when I opened the link.")
     @ApiErrors({
         VisitEndedException.class,
         SharedItemBlockedException.class,

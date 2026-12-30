@@ -1,6 +1,15 @@
 # API
 
-The website talks to the backend with this API. This page helps you to find an address. The exact fields, answers and errors are in the contract, `backend/openapi.json`. Run `make api-docs` and open `http://localhost:8081` to read it as a page.
+The website talks to the backend with this API. This page helps you to find an address.
+
+| Where | What you find |
+|---|---|
+| [`/developers/api`](ARCHITECTURE.md#developer-mode) on the website | every address in chapters, with each field, the errors, an example, and "Try it". It needs developer mode |
+| `make api-docs`, then `http://localhost:8081` | the same contract in Swagger UI, without our app |
+| `backend/openapi.json` | the contract itself (OpenAPI 3.1), made from the code by a test |
+| this page | a short list of the addresses, with links to how they work |
+
+The contract has 6 parts: Start, Account, Things, Sharing, Visitors and Admin. Each part has chapters, such as "Notes". They are in `ApiContractGroups`, and the text of the first page is in `backend/src/test/resources/api/introduction.md`.
 
 Every address starts with `/api/v1`. Some tables below leave this part out.
 
@@ -51,7 +60,7 @@ All of them need a login, and show only what belongs to this user:
 | `GET /api/v1/accounts/me/google-photo` | the photo of the Google account, after a login with Google. It is only for a look and saves nothing |
 | `GET /api/v1/profile-photos/{photoId}` | a profile photo, for its owner and for people who share something with them |
 | `/api/v1/accounts/me/username` | the username of that user. `GET` also gives a suggestion before the first choice, and `PATCH` chooses or changes it |
-| `/api/v1/accounts/me/settings` | the settings of that user. `GET` reads them and `PATCH` changes only the ones you send. Today it is only the theme |
+| `/api/v1/accounts/me/settings` | the settings of that user. `GET` reads them and `PATCH` changes only the ones you send: the theme, the time zone and developer mode |
 | `PATCH /api/v1/accounts/me/password` | changes the password of that user and logs out all other devices |
 | `/api/v1/accounts/me/email-change` | a new email that is not confirmed yet. `GET` reads it, `POST` sends the link and `DELETE` cancels it |
 | `POST /api/v1/accounts/me/export` | confirms the download of all data with the password, or with the username when there is no password. It counts for 10 minutes and only on this device |
@@ -157,6 +166,8 @@ These are open to everyone who has a link, without a login. They are only for vi
 | `GET /api/v1/shared-collection`, `/notes/{noteId}`, `POST /files/{fileId}/downloads` and `PUT /ticks` | the collection that this visitor opened, one note in it, the address of a download, and the own progress with a login. Each one needs the header `X-Visit-Key` |
 | `GET /api/v1/profiles/{username}` | a public profile that is on. For an old username, the answer has the new one |
 | `GET /api/v1/profiles/{username}/photos/{photoId}` | the photo on that profile |
+| `POST /api/v1/visits` | counts one visit, only as a total. See [Visits](ARCHITECTURE.md#visits) |
+| `GET /api/v1/announcement` | the message of the admin to everybody, or nothing |
 | `POST /api/v1/content-reports` | tells us that something is spam or harmful. See [Reports About Shared Content](ARCHITECTURE.md#reports-about-shared-content) |
 | `POST /api/v1/content-reports/things` | the same for a collection, a note or a file that somebody shares with me, also without a link. Needs a login |
 
@@ -184,6 +195,11 @@ The addresses for the admin all start with `/api/v1/admin/`. See [The Admin Area
 | `GET /api/v1/admin/jobs` | how each background job is doing, and which emails failed. See [Background Jobs](ARCHITECTURE.md#background-jobs) |
 | `POST /api/v1/admin/jobs/{name}/runs` | starts a job now. The answer 202 does not wait for its end |
 | `POST /api/v1/admin/failed-events/tries` | tries all failed emails again |
+| `GET /api/v1/admin/controls` | which parts of the app are on, and the message to everybody. See [Controls for the Admin](ARCHITECTURE.md#controls-for-the-admin) |
+| `PUT /api/v1/admin/controls/switches/{part}` | turns a part off or on, such as `SIGN_UP` |
+| `/api/v1/admin/controls/announcement` | `PUT` shows a message to everybody, and `DELETE` removes it |
+| `/api/v1/admin/banned-usernames` and `/{username}` | the names that nobody can take. `PUT` adds one, and `DELETE` allows it again |
+| `GET /api/v1/admin/users/{userId}/photos/{photoId}` | the photo of a public profile |
 | `GET /api/v1/admin/database` | the size of the database and of each table |
 | `/api/v1/admin/report-cases?status=NEW` and `/{caseId}` | shared items that people reported. `PATCH` says if the admin works on it. See [Deciding About Reports](ARCHITECTURE.md#deciding-about-reports) |
 | `GET /api/v1/admin/report-cases/{caseId}/reports` | what each person wrote about that item |

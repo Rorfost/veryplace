@@ -65,7 +65,9 @@ class WorkController {
         return WorkResponse.from(work.changeRules(me, request.toRules()), me);
     }
 
-    @Operation(summary = "Decide how many people can take a thing, and until when")
+    @Operation(
+            summary = "Decide how many people can take a thing, and until when",
+            description = "1 to 50 people. A task has its own date, so the day here is only for other things.")
     @ApiErrors({
         CollectionNotFoundException.class,
         PlaceNotFoundException.class,

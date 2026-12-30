@@ -32,7 +32,9 @@ class EmailSettingsController {
         return EmailSettingsResponse.from(topics.findOff(accountId));
     }
 
-    @Operation(summary = "Turn some emails on or off")
+    @Operation(
+            summary = "Turn some emails on or off",
+            description = "Send all four switches. Emails about the login and the safety of the account always come.")
     @PutMapping
     @Transactional
     public EmailSettingsResponse changeEmailSettings(

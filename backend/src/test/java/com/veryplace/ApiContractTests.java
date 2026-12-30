@@ -88,6 +88,29 @@ class ApiContractTests {
         assertThat(missing).as("Add new errors to @ApiErrors of their address").isEmpty();
     }
 
+    /** So the page for developers has no holes. */
+    @Test
+    void everyAddressHasAChapterAndAnExplanation() throws Exception {
+        String contract = contractFromCode();
+        List<Map<String, Object>> operations = JsonPath.read(contract, "$.paths.*.*");
+        List<String> chapters = JsonPath.read(contract, "$.tags[*].name");
+        List<String> chaptersInParts = JsonPath.read(contract, "$['x-tagGroups'][*].tags[*]");
+
+        List<String> usedChapters = JsonPath.read(contract, "$.paths.*.*.tags[*]");
+
+        assertThat(chaptersInParts).containsExactlyElementsOf(chapters);
+        assertThat(usedChapters).hasSameSizeAs(operations).containsAll(chapters);
+        assertThat(operations)
+                .allSatisfy(operation -> assertThat(operation)
+                        .as("%s", operation.get("operationId"))
+                        .containsKeys("summary", "description", "security"));
+
+        // A number at the end means that two methods in our controllers have the same name.
+        assertThat(operations)
+                .extracting(operation -> operation.get("operationId").toString())
+                .noneMatch(name -> name.matches(".*_\\d+"));
+    }
+
     /** The contract knows only the short name. With two types of the same name, it would describe one of them wrongly. */
     @Test
     void everyAnswerAndRequestHasItsOwnName() {

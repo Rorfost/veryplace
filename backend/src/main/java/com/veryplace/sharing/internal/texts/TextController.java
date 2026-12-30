@@ -82,7 +82,9 @@ class TextController {
         return texts.findPage(accountId, cursor);
     }
 
-    @Operation(summary = "Show one of my shared texts")
+    @Operation(
+            summary = "Show one of my shared texts",
+            description = "With the text, the link, the rules, and how often people opened it.")
     @ApiErrors(SharedItemNotFoundException.class)
     @GetMapping("/{textId}")
     TextResponse showText(@AuthenticationPrincipal UUID accountId, @PathVariable UUID textId) {
@@ -94,7 +96,7 @@ class TextController {
             description = "The same numbers as for a short link. We save nothing about the visitors.")
     @ApiErrors(SharedItemNotFoundException.class)
     @GetMapping("/{textId}/analytics")
-    AnalyticsResponse showAnalytics(
+    AnalyticsResponse showTextAnalytics(
             @AuthenticationPrincipal UUID accountId,
             @PathVariable UUID textId,
             @Parameter(description = "How many days, together with today.")
@@ -119,7 +121,7 @@ class TextController {
     @GetMapping(
             path = "/{textId}/qr-code",
             produces = {"image/svg+xml", MediaType.IMAGE_PNG_VALUE})
-    ResponseEntity<Resource> showQrCode(
+    ResponseEntity<Resource> showTextQrCode(
             @AuthenticationPrincipal UUID accountId,
             @PathVariable UUID textId,
             @RequestParam(defaultValue = "SVG") QrCodeFormat format) {

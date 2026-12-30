@@ -124,7 +124,9 @@ class VoteController {
         return VoteResponse.from(votes.vote(open(accountId, voteId), voteId, request.toChoices()));
     }
 
-    @Operation(summary = "Add an answer to a question")
+    @Operation(
+            summary = "Add an answer to a question",
+            description = "Until the vote ends. People who do not manage it need a vote that lets them add answers.")
     @ApiErrors({
         VoteNotFoundException.class,
         VoteEndedException.class,
@@ -168,7 +170,9 @@ class VoteController {
         return VoteResponse.from(votes.end(open(accountId, voteId), voteId));
     }
 
-    @Operation(summary = "Open a vote with names again")
+    @Operation(
+            summary = "Open a vote with names again",
+            description = "People can vote and change their vote again. A vote without names stays closed.")
     @ApiErrors({
         VoteNotFoundException.class,
         NotMyVoteException.class,

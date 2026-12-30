@@ -62,7 +62,9 @@ class FollowController {
         follows.follow(collections.visit(visitKey, accountId));
     }
 
-    @Operation(summary = "Stop following the shared collection that I opened")
+    @Operation(
+            summary = "Stop following the shared collection that I opened",
+            description = "I get no more emails about new things in it. The link still works.")
     @ApiErrors({
         VisitEndedException.class,
         SharedItemBlockedException.class,
@@ -91,7 +93,9 @@ class FollowController {
         follows.follow(collections.open(accountId, collectionId, Right.VIEW));
     }
 
-    @Operation(summary = "Stop following a collection that somebody shared with me")
+    @Operation(
+            summary = "Stop following a collection that somebody shared with me",
+            description = "I get no more emails about new things in it. It is still shared with me.")
     @ApiErrors({CollectionNotFoundException.class, TooManyRequestsException.class})
     @DeleteMapping("/collections/{collectionId}/follow")
     @ResponseStatus(HttpStatus.NO_CONTENT)

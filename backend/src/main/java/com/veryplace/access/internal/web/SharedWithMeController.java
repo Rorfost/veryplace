@@ -37,7 +37,9 @@ class SharedWithMeController {
         return SharedWithMeResponse.from(shared.find(accountId, cursor));
     }
 
-    @Operation(summary = "Count what is new in the things that other people share with me")
+    @Operation(
+            summary = "Count what is new in the things that other people share with me",
+            description = "For the small number in the menu. It counts at most one page of things.")
     @GetMapping("/new")
     NewSharedThingsResponse countNewSharedThings(@AuthenticationPrincipal UUID accountId) {
         return new NewSharedThingsResponse(shared.countNew(accountId));

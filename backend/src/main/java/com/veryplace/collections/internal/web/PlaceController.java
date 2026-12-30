@@ -100,7 +100,9 @@ class PlaceController {
         places.remove(accountId, collectionId, placeId);
     }
 
-    @Operation(summary = "Show in which of my collections a thing is")
+    @Operation(
+            summary = "Show in which of my collections a thing is",
+            description = "Also answers when the thing is in no collection.")
     @GetMapping("/collection-places")
     PlacesResponse showPlacesOfThing(
             @AuthenticationPrincipal UUID accountId, @RequestParam ThingKind kind, @RequestParam UUID thingId) {

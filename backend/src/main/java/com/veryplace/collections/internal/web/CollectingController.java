@@ -44,7 +44,9 @@ class CollectingController {
     private final SharingService sharing;
     private final AccountService accounts;
 
-    @Operation(summary = "Show how people can add things to my collection")
+    @Operation(
+            summary = "Show how people can add things to my collection",
+            description = "Shows the link that only collects, and its rules. Only the owner sees them.")
     @ApiErrors(CollectionNotFoundException.class)
     @GetMapping("/collecting")
     CollectingResponse showCollecting(@AuthenticationPrincipal UUID accountId, @PathVariable UUID collectionId) {

@@ -408,6 +408,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/banned-usernames": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the usernames that nobody can choose
+         * @description At most 500, the newest is first. Our own names, such as "admin", are not in the list.
+         */
+        get: operations["listBannedUsernames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/banned-usernames/{username}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Ban a username
+         * @description For a name that belongs to nobody. To take away the name of a user, use the action REMOVE_USERNAME.
+         */
+        put: operations["banUsername"];
+        post?: never;
+        /**
+         * Allow a username again
+         * @description Everybody can choose it again. The change is in the history.
+         */
+        delete: operations["allowUsername"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/controls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show what is on, and the message to everybody
+         * @description Sharing without an account must also be on in the settings of the server.
+         */
+        get: operations["showControls"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/controls/announcement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Show a message to everybody
+         * @description At the top of every page, also for visitors. It takes the place of the message before.
+         */
+        put: operations["showAnnouncement"];
+        post?: never;
+        /**
+         * Remove the message to everybody
+         * @description Nobody sees it anymore. Without a message, nothing changes.
+         */
+        delete: operations["removeAnnouncement"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/controls/switches/{part}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Turn a part of the app on or off
+         * @description It counts at once. What people already have stays and still works.
+         */
+        put: operations["changeSwitch"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/daily-numbers": {
         parameters: {
             query?: never;
@@ -435,7 +543,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show the size of the database and of each table */
+        /**
+         * Show the size of the database and of each table
+         * @description The largest table is first. It shows only numbers, never what is in a table.
+         */
         get: operations["showDatabase"];
         put?: never;
         post?: never;
@@ -502,7 +613,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change how far the admin is with a message */
+        /**
+         * Change how far the admin is with a message
+         * @description The person who wrote it does not get an email.
+         */
         patch: operations["changeFeedback"];
         trace?: never;
     };
@@ -750,6 +864,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{userId}/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the photo of a user with a public profile
+         * @description A JPEG. The photo of a private profile is private for the admin too.
+         */
+        get: operations["showPhotoOfUser"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users/{userId}/report-cases": {
         parameters: {
             query?: never;
@@ -782,6 +916,26 @@ export interface paths {
          * @description The same list that the user sees, from the last 90 days. The newest is first.
          */
         get: operations["listSecurityEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/announcement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the message to everybody
+         * @description Needs no login. Our team writes it, for example before the app is away for a short time.
+         */
+        get: operations["showCurrentAnnouncement"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1249,7 +1403,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show in which of my collections a thing is */
+        /**
+         * Show in which of my collections a thing is
+         * @description Also answers when the thing is in no collection.
+         */
         get: operations["showPlacesOfThing"];
         put?: never;
         post?: never;
@@ -1338,7 +1495,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show how people can add things to my collection */
+        /**
+         * Show how people can add things to my collection
+         * @description Shows the link that only collects, and its rules. Only the owner sees them.
+         */
         get: operations["showCollecting"];
         /**
          * Let people add things to my collection
@@ -1394,7 +1554,10 @@ export interface paths {
          */
         put: operations["follow"];
         post?: never;
-        /** Stop following a collection that somebody shared with me */
+        /**
+         * Stop following a collection that somebody shared with me
+         * @description I get no more emails about new things in it. It is still shared with me.
+         */
         delete: operations["stopFollowing"];
         options?: never;
         head?: never;
@@ -1665,7 +1828,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Decide how many people can take a thing, and until when */
+        /**
+         * Decide how many people can take a thing, and until when
+         * @description 1 to 50 people. A task has its own date, so the day here is only for other things.
+         */
         put: operations["changeWorkPlace"];
         post?: never;
         delete?: never;
@@ -1934,7 +2100,10 @@ export interface paths {
          * @description Emails about my account and the reminders that I chose always come.
          */
         get: operations["showEmailSettings"];
-        /** Turn some emails on or off */
+        /**
+         * Turn some emails on or off
+         * @description Send all four switches. Emails about the login and the safety of the account always come.
+         */
         put: operations["changeEmailSettings"];
         post?: never;
         delete?: never;
@@ -2354,7 +2523,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show one of my short links */
+        /**
+         * Show one of my short links
+         * @description With the short address, the rules, and how often people opened it.
+         */
         get: operations["showLink"];
         put?: never;
         post?: never;
@@ -2383,7 +2555,7 @@ export interface paths {
          * Show how often people opened my short link
          * @description The numbers of the last days, for each day, website and kind of device. We save only numbers and nothing about the visitors, so the answer cannot say how many different people came. Bots count only when the link has a limit. We keep the numbers for one year.
          */
-        get: operations["showAnalytics_1"];
+        get: operations["showLinkAnalytics"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2403,7 +2575,7 @@ export interface paths {
          * Get a QR code for my short link
          * @description A picture in the look of VeryPlace that opens the link with the code, so a printed one still works after a new name. SVG is best for printing, and PNG has 1024 x 1024 pixels.
          */
-        get: operations["showQrCode_1"];
+        get: operations["showLinkQrCode"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2815,7 +2987,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show the whole text of an old version */
+        /**
+         * Show the whole text of an old version
+         * @description The list of versions shows only when each one was made.
+         */
         get: operations["showVersion"];
         put?: never;
         post?: never;
@@ -3024,7 +3199,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show one of my secrets, without the content */
+        /**
+         * Show one of my secrets, without the content
+         * @description Nobody can read the content here, not even the owner. It opens only with the link.
+         */
         get: operations["showSecret"];
         put?: never;
         post?: never;
@@ -3196,7 +3374,10 @@ export interface paths {
          */
         put: operations["followShared"];
         post?: never;
-        /** Stop following the shared collection that I opened */
+        /**
+         * Stop following the shared collection that I opened
+         * @description I get no more emails about new things in it. The link still works.
+         */
         delete: operations["stopFollowingShared"];
         options?: never;
         head?: never;
@@ -3230,7 +3411,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read a note in the shared collection that I opened */
+        /**
+         * Read a note in the shared collection that I opened
+         * @description Needs the key that I got when I opened the link.
+         */
         get: operations["showSharedNote"];
         put?: never;
         post?: never;
@@ -3567,7 +3751,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Count what is new in the things that other people share with me */
+        /**
+         * Count what is new in the things that other people share with me
+         * @description For the small number in the menu. It counts at most one page of things.
+         */
         get: operations["countNewSharedThings"];
         put?: never;
         post?: never;
@@ -3718,7 +3905,10 @@ export interface paths {
         delete: operations["deleteTag"];
         options?: never;
         head?: never;
-        /** Rename a tag */
+        /**
+         * Rename a tag
+         * @description The new name shows at everything that has this tag.
+         */
         patch: operations["renameTag"];
         trace?: never;
     };
@@ -3825,7 +4015,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show one of my shared texts */
+        /**
+         * Show one of my shared texts
+         * @description With the text, the link, the rules, and how often people opened it.
+         */
         get: operations["showText"];
         put?: never;
         post?: never;
@@ -3854,7 +4047,7 @@ export interface paths {
          * Show how often people opened my shared text
          * @description The same numbers as for a short link. We save nothing about the visitors.
          */
-        get: operations["showAnalytics"];
+        get: operations["showTextAnalytics"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3874,7 +4067,7 @@ export interface paths {
          * Get a QR code for my shared text
          * @description A picture in the look of VeryPlace that opens the link with the code, so a printed one still works after a new name. SVG is best for printing, and PNG has 1024 x 1024 pixels.
          */
-        get: operations["showQrCode"];
+        get: operations["showTextQrCode"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3958,7 +4151,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show how often people opened one link to my thing */
+        /**
+         * Show how often people opened one link to my thing
+         * @description Per day, with the kind of device and the websites where people came from. It never says who opened it.
+         */
         get: operations["showThingLinkAnalytics"];
         put?: never;
         post?: never;
@@ -3975,7 +4171,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a QR code for one link to my thing */
+        /**
+         * Get a QR code for one link to my thing
+         * @description As SVG for a page or PNG for printing. The code opens the link.
+         */
         get: operations["showThingLinkQrCode"];
         put?: never;
         post?: never;
@@ -4049,6 +4248,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count a visit
+         * @description Needs no login and no CSRF token. The website sends it once when a tab opens VeryPlace, and not for the next pages. We save only how many visits a day had. Programs that open pages do not count.
+         */
+        post: operations["countVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/votes/{voteId}": {
         parameters: {
             query?: never;
@@ -4086,7 +4305,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Add an answer to a question */
+        /**
+         * Add an answer to a question
+         * @description Until the vote ends. People who do not manage it need a vote that lets them add answers.
+         */
         post: operations["addVoteAnswer"];
         delete?: never;
         options?: never;
@@ -4203,7 +4425,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Open a vote with names again */
+        /**
+         * Open a vote with names again
+         * @description People can vote and change their vote again. A vote without names stays closed.
+         */
         post: operations["reopenVote"];
         delete?: never;
         options?: never;
@@ -4257,6 +4482,12 @@ export interface components {
     schemas: {
         AccountNumbers: {
             /** Format: int64 */
+            activeInSevenDays: number;
+            /** Format: int64 */
+            activeInThirtyDays: number;
+            /** Format: int64 */
+            activeToday: number;
+            /** Format: int64 */
             blocked: number;
             /** Format: int64 */
             deleted: number;
@@ -4276,6 +4507,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             isAdmin: boolean;
+            isDeveloper: boolean;
             name: string;
             photoUrl: string | null;
             photosEnabled: boolean;
@@ -4312,7 +4544,7 @@ export interface components {
             id: string;
             job: string | null;
             /** @enum {string} */
-            kind: "USER_OPENED" | "DEVICE_LOGGED_OUT" | "ALL_DEVICES_LOGGED_OUT" | "PASSWORD_RESET_SENT" | "USER_BLOCKED" | "USER_UNBLOCKED" | "USERNAME_REMOVED" | "PHOTO_REMOVED" | "USER_DELETED" | "USER_RESTORED" | "USER_DELETED_FOR_GOOD" | "ITEM_TURNED_OFF" | "ITEM_TURNED_ON" | "REPORT_CLOSED" | "JOB_STARTED" | "FAILED_EVENTS_TRIED";
+            kind: "USER_OPENED" | "DEVICE_LOGGED_OUT" | "ALL_DEVICES_LOGGED_OUT" | "PASSWORD_RESET_SENT" | "USER_BLOCKED" | "USER_UNBLOCKED" | "USERNAME_REMOVED" | "PHOTO_REMOVED" | "CONFIRMATION_SENT" | "PROFILE_STOPPED" | "PROFILE_ALLOWED" | "STORAGE_LIMIT_CHANGED" | "USER_DELETED" | "USER_RESTORED" | "USER_DELETED_FOR_GOOD" | "ITEM_TURNED_OFF" | "ITEM_TURNED_ON" | "REPORT_CLOSED" | "JOB_STARTED" | "FAILED_EVENTS_TRIED" | "SWITCHED_OFF" | "SWITCHED_ON" | "ANNOUNCEMENT_SHOWN" | "ANNOUNCEMENT_REMOVED" | "USERNAME_BANNED" | "USERNAME_ALLOWED";
             note: string | null;
             /** @enum {string|null} */
             reason: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER" | null;
@@ -4332,6 +4564,18 @@ export interface components {
             /** Format: int64 */
             opens: number;
             websites: components["schemas"]["WebsiteOpensResponse"][];
+        };
+        Announcement: {
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            kind: "INFO" | "WARNING";
+            /** Format: date-time */
+            shownUntil: string | null;
+            text: string;
+        };
+        AnnouncementResponse: {
+            announcement: components["schemas"]["Announcement"] | null;
         };
         AnswerNumbersResponse: {
             /** Format: int32 */
@@ -4356,6 +4600,12 @@ export interface components {
             /** @enum {string} */
             status: "OK" | "PROBLEM";
         };
+        AreaVisits: {
+            /** @enum {string} */
+            area: "HOME" | "SHARED" | "PROFILE" | "LOGIN" | "APP" | "OTHER";
+            /** Format: int64 */
+            visits: number;
+        };
         BackgroundJobState: {
             /** Format: int64 */
             failedItems: number;
@@ -4368,6 +4618,11 @@ export interface components {
             nextTryAt: string | null;
             /** @enum {string} */
             status: "NEW" | "RUNNING" | "WORKED" | "FAILED" | "LATE";
+        };
+        BannedUsername: {
+            /** Format: date-time */
+            bannedAt: string;
+            username: string;
         };
         Block: {
             /** Format: uuid */
@@ -4417,6 +4672,9 @@ export interface components {
         ChangePersonRequest: {
             /** @enum {string} */
             right: "VIEW" | "ADD" | "EDIT" | "OWNER";
+        };
+        ChangeSwitchRequest: {
+            isOn: boolean;
         };
         ChangeThingAccessRequest: {
             canBeCopied: boolean;
@@ -4537,6 +4795,18 @@ export interface components {
             /** Format: uuid */
             nextCursor: string | null;
         };
+        ControlsResponse: {
+            announcement: components["schemas"]["Announcement"] | null;
+            switches: components["schemas"]["SwitchResponse"][];
+        };
+        CountVisitRequest: {
+            /** @enum {string} */
+            area: "HOME" | "SHARED" | "PROFILE" | "LOGIN" | "APP" | "OTHER";
+            /** @enum {string} */
+            device: "PHONE" | "COMPUTER";
+            /** @enum {string} */
+            source: "DIRECT" | "SEARCH" | "SOCIAL" | "OTHER_WEBSITE";
+        };
         CoverResponse: {
             /** @enum {string|null} */
             pattern: "FAN" | "FALLING" | "ROW" | "CIRCLE" | "WAVES" | "LEAF" | null;
@@ -4630,7 +4900,7 @@ export interface components {
         };
         CreateUserActionRequest: {
             /** @enum {string} */
-            action: "LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "REMOVE_PHOTO" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE" | "DELETE_FOR_GOOD";
+            action: "LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "REMOVE_PHOTO" | "SEND_CONFIRMATION" | "STOP_PROFILE" | "ALLOW_PROFILE" | "CHANGE_STORAGE_LIMIT" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE" | "DELETE_FOR_GOOD";
             /** @description The password of the admin. Only for BLOCK and DELETE. */
             currentPassword?: string;
             /**
@@ -4641,10 +4911,15 @@ export interface components {
             /** @description Why, for the history. DELETE needs it, and BLOCK with OTHER. Users never see it. */
             note?: string;
             /**
-             * @description Only for BLOCK. The user reads it.
+             * @description Only for BLOCK and STOP_PROFILE. The user reads it.
              * @enum {string}
              */
             reason?: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER";
+            /**
+             * Format: int64
+             * @description Only for CHANGE_STORAGE_LIMIT. Leave it out for the same limit as everybody else.
+             */
+            storageLimitBytes?: number;
             /** @description Only for REMOVE_USERNAME: the current one or an old one. */
             username?: string;
         };
@@ -4661,6 +4936,7 @@ export interface components {
         DailyNumbersResponse: {
             days: components["schemas"]["DayNumbersResponse"][];
             reports: components["schemas"]["HandledReports"];
+            visits: components["schemas"]["VisitParts"];
         };
         DashboardBookmark: {
             /** Format: date-time */
@@ -4720,11 +4996,23 @@ export interface components {
         };
         DayNumbersResponse: {
             /** Format: int64 */
+            activeUsers: number | null;
+            /** Format: int64 */
             databaseBytes: number | null;
             /** Format: date */
             day: string;
             /** Format: int64 */
+            newBookmarks: number | null;
+            /** Format: int64 */
+            newCollections: number | null;
+            /** Format: int64 */
+            newFiles: number | null;
+            /** Format: int64 */
             newItems: number | null;
+            /** Format: int64 */
+            newNotes: number | null;
+            /** Format: int64 */
+            newTasks: number | null;
             /** Format: int64 */
             newUsers: number | null;
             /** Format: int64 */
@@ -4737,6 +5025,8 @@ export interface components {
             storageBytes: number | null;
             /** Format: int64 */
             trafficBytes: number | null;
+            /** Format: int64 */
+            visits: number | null;
         };
         DayOpensResponse: {
             /** Format: date */
@@ -4753,6 +5043,12 @@ export interface components {
             device: "PHONE" | "TABLET" | "COMPUTER" | "UNKNOWN";
             /** Format: int64 */
             opens: number;
+        };
+        DeviceVisits: {
+            /** @enum {string} */
+            device: "PHONE" | "COMPUTER";
+            /** Format: int64 */
+            visits: number;
         };
         DueDate: {
             /** Format: date */
@@ -4917,7 +5213,7 @@ export interface components {
          * @description Why a login with Google did not work. The login page gets it as ?error=...
          * @enum {string}
          */
-        GoogleLoginProblem: "GOOGLE_LOGIN_OFF" | "GOOGLE_LOGIN_CANCELLED" | "GOOGLE_LOGIN_FAILED" | "GOOGLE_EMAIL_NOT_VERIFIED" | "PASSWORD_LOGIN_NEEDED" | "OTHER_GOOGLE_ACCOUNT" | "ACCOUNT_DELETED" | "ACCOUNT_BLOCKED" | "TOO_MANY_REQUESTS";
+        GoogleLoginProblem: "GOOGLE_LOGIN_OFF" | "GOOGLE_LOGIN_CANCELLED" | "GOOGLE_LOGIN_FAILED" | "GOOGLE_EMAIL_NOT_VERIFIED" | "PASSWORD_LOGIN_NEEDED" | "OTHER_GOOGLE_ACCOUNT" | "ACCOUNT_DELETED" | "ACCOUNT_BLOCKED" | "SIGN_UP_OFF" | "TOO_MANY_REQUESTS";
         GuestItemResponse: {
             /** Format: date-time */
             expiresAt: string;
@@ -5309,6 +5605,7 @@ export interface components {
             sharing: components["schemas"]["SharingNumbers"];
             /** Format: int64 */
             tasks: number;
+            visits: components["schemas"]["VisitNumbers"];
         };
         OwnerResponse: {
             name: string;
@@ -5360,7 +5657,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADDING_NEEDS_LOGIN" | "ADMIN_LOCKED" | "ALREADY_TAKEN" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_NOT_FOUND" | "CANNOT_JOIN" | "COLLECTION_ALREADY_SHARED" | "COLLECTION_FULL" | "COLLECTION_NAME_TAKEN" | "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED" | "COPIES_OFF" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EDITING_NOT_POSSIBLE" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FILE_TOO_LARGE_WITHOUT_ACCOUNT" | "FOLLOW_NOT_POSSIBLE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_PICTURE" | "INVALID_PROFILE_LINK" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "INVALID_VOTE" | "INVALID_VOTE_RULES" | "INVALID_WEBSITE" | "INVALID_WORK_REMINDER" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOTE_VERSION_NOT_FOUND" | "NOT_FOUND" | "NOT_MY_VOTE" | "NOT_SHARED_WITH_ME" | "NO_ACCOUNT" | "NO_LINK_YET" | "NO_PASSWORD" | "NO_SPACE_FOR_COPY" | "OWNER_STORAGE_FULL" | "OWN_ACCESS" | "OWN_ACCOUNT" | "PERSON_NOT_BLOCKED" | "PERSON_NOT_IN_LIST" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PICTURE_NOT_FOUND" | "PLACE_NOT_FOUND" | "PROFILE_NOT_FOUND" | "PROFILE_THING_CLOSED" | "PROFILE_THING_NOT_FOUND" | "PROGRAM_NOT_ACCEPTED" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "RIGHT_NOT_POSSIBLE" | "RIGHT_TOO_LOW" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SECTION_NOT_FOUND" | "SENDER_LIMIT_REACHED" | "SENDER_NAME_NEEDED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_NOT_OPEN_YET" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARED_THING_NOT_FOUND" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TAKING_NOT_POSSIBLE" | "TASK_NOT_FOUND" | "THING_NOT_FOUND" | "THING_WITHOUT_COPY" | "TOO_MANY_COLLECTIONS" | "TOO_MANY_LINKS" | "TOO_MANY_PEOPLE" | "TOO_MANY_PLACES" | "TOO_MANY_PROFILE_THINGS" | "TOO_MANY_REQUESTS" | "TOO_MANY_SECTIONS" | "TOO_MANY_TAGS" | "TOO_MANY_VOTERS" | "TOO_MANY_VOTES" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_NOT_FOUND" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "VISIT_ENDED" | "VOTE_ANSWER_NOT_POSSIBLE" | "VOTE_ENDED" | "VOTE_NAMES_STAY_HIDDEN" | "VOTE_NOT_FOUND" | "VOTE_NOT_POSSIBLE" | "VOTE_REMINDER_NOT_POSSIBLE" | "WAITING_LIST_FULL" | "WAITING_THING_NOT_FOUND" | "WEB_PAGE_NOT_ALLOWED" | "WORK_IS_SECRET" | "WORK_NOT_FOUND" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
+            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADDING_NEEDS_LOGIN" | "ADMIN_LOCKED" | "ALREADY_TAKEN" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_NOT_FOUND" | "CANNOT_JOIN" | "COLLECTION_ALREADY_SHARED" | "COLLECTION_FULL" | "COLLECTION_NAME_TAKEN" | "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED" | "COPIES_OFF" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EDITING_NOT_POSSIBLE" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FILE_TOO_LARGE_WITHOUT_ACCOUNT" | "FOLLOW_NOT_POSSIBLE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_PICTURE" | "INVALID_PROFILE_LINK" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "INVALID_VOTE" | "INVALID_VOTE_RULES" | "INVALID_WEBSITE" | "INVALID_WORK_REMINDER" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOTE_VERSION_NOT_FOUND" | "NOT_FOUND" | "NOT_MY_VOTE" | "NOT_SHARED_WITH_ME" | "NO_ACCOUNT" | "NO_LINK_YET" | "NO_PASSWORD" | "NO_SPACE_FOR_COPY" | "OWNER_STORAGE_FULL" | "OWN_ACCESS" | "OWN_ACCOUNT" | "PERSON_NOT_BLOCKED" | "PERSON_NOT_IN_LIST" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PICTURE_NOT_FOUND" | "PLACE_NOT_FOUND" | "PROFILE_NOT_FOUND" | "PROFILE_THING_CLOSED" | "PROFILE_THING_NOT_FOUND" | "PROGRAM_NOT_ACCEPTED" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "RIGHT_NOT_POSSIBLE" | "RIGHT_TOO_LOW" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SECTION_NOT_FOUND" | "SENDER_LIMIT_REACHED" | "SENDER_NAME_NEEDED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_NOT_OPEN_YET" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARED_THING_NOT_FOUND" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "SWITCHED_OFF" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TAKING_NOT_POSSIBLE" | "TASK_NOT_FOUND" | "THING_NOT_FOUND" | "THING_WITHOUT_COPY" | "TOO_MANY_COLLECTIONS" | "TOO_MANY_LINKS" | "TOO_MANY_PEOPLE" | "TOO_MANY_PLACES" | "TOO_MANY_PROFILE_THINGS" | "TOO_MANY_REQUESTS" | "TOO_MANY_SECTIONS" | "TOO_MANY_TAGS" | "TOO_MANY_VOTERS" | "TOO_MANY_VOTES" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_IN_USE" | "USERNAME_NEEDED" | "USERNAME_NOT_FOUND" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "USER_PHOTO_NOT_FOUND" | "VALIDATION_FAILED" | "VISIT_ENDED" | "VOTE_ANSWER_NOT_POSSIBLE" | "VOTE_ENDED" | "VOTE_NAMES_STAY_HIDDEN" | "VOTE_NOT_FOUND" | "VOTE_NOT_POSSIBLE" | "VOTE_REMINDER_NOT_POSSIBLE" | "WAITING_LIST_FULL" | "WAITING_THING_NOT_FOUND" | "WEB_PAGE_NOT_ALLOWED" | "WORK_IS_SECRET" | "WORK_NOT_FOUND" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -5680,6 +5977,7 @@ export interface components {
             system: string | null;
         };
         SettingsResponse: {
+            developerMode: boolean;
             /** @enum {string|null} */
             theme: "light" | "dark" | null;
             /** @example Asia/Kolkata */
@@ -5816,6 +6114,16 @@ export interface components {
             /** Format: int64 */
             newOpens: number;
         };
+        ShowAnnouncementRequest: {
+            /** @enum {string} */
+            kind: "INFO" | "WARNING";
+            /**
+             * Format: date-time
+             * @description Leave it out when the message stays until somebody removes it.
+             */
+            shownUntil?: string;
+            text: string;
+        };
         SignUpRequest: {
             /**
              * Format: email
@@ -5829,6 +6137,12 @@ export interface components {
         SortThingsRequest: {
             thingIds: string[];
         };
+        SourceVisits: {
+            /** @enum {string} */
+            source: "DIRECT" | "SEARCH" | "SOCIAL" | "OTHER_WEBSITE";
+            /** Format: int64 */
+            visits: number;
+        };
         Space: {
             /** Format: int64 */
             maxBytes: number;
@@ -5841,6 +6155,11 @@ export interface components {
         };
         StopFollowingRequest: {
             key: string;
+        };
+        SwitchResponse: {
+            isOn: boolean;
+            /** @enum {string} */
+            part: "SIGN_UP" | "GUEST_SHARING" | "UPLOADS";
         };
         TableSize: {
             /** Format: int64 */
@@ -6119,6 +6438,7 @@ export interface components {
             title?: string;
         };
         UpdateSettingsRequest: {
+            developerMode?: boolean;
             /** @enum {string} */
             theme?: "light" | "dark";
             /** @example Asia/Kolkata */
@@ -6219,7 +6539,8 @@ export interface components {
             devices: components["schemas"]["UserDeviceResponse"][];
             files: components["schemas"]["UserFileNumbers"];
             notes: components["schemas"]["UserNoteNumbers"];
-            possibleActions: ("LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "REMOVE_PHOTO" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE" | "DELETE_FOR_GOOD")[];
+            possibleActions: ("LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "REMOVE_PHOTO" | "SEND_CONFIRMATION" | "STOP_PROFILE" | "ALLOW_PROFILE" | "CHANGE_STORAGE_LIMIT" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE" | "DELETE_FOR_GOOD")[];
+            profile: components["schemas"]["UserProfileResponse"];
             sharing: components["schemas"]["UserSharingNumbers"];
             tasks: components["schemas"]["UserTaskNumbers"];
         };
@@ -6238,6 +6559,9 @@ export interface components {
             files: number;
             /** Format: int64 */
             filesInTheTrash: number;
+            hasOwnLimit: boolean;
+            /** Format: int64 */
+            maxBytes: number | null;
             /** Format: int64 */
             trafficBytes: number;
             /** Format: int64 */
@@ -6249,11 +6573,18 @@ export interface components {
             /** Format: int64 */
             notesInTheTrash: number;
         };
+        UserProfileResponse: {
+            /** @enum {string|null} */
+            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
+            isPublic: boolean;
+            photoUrl: string | null;
+        };
         UserRowResponse: {
             /** Format: int64 */
             files: number;
             /** Format: int64 */
             opens: number;
+            profile: components["schemas"]["UserProfileResponse"];
             /** Format: int64 */
             sharedItems: number;
             /** Format: int64 */
@@ -6292,6 +6623,21 @@ export interface components {
         VerifyEmailRequest: {
             password: string;
             token: string;
+        };
+        VisitNumbers: {
+            /** Format: int64 */
+            all: number;
+            /** Format: int64 */
+            lastSevenDays: number;
+            /** Format: int64 */
+            lastThirtyDays: number;
+            /** Format: int64 */
+            today: number;
+        };
+        VisitParts: {
+            areas: components["schemas"]["AreaVisits"][];
+            devices: components["schemas"]["DeviceVisits"][];
+            sources: components["schemas"]["SourceVisits"][];
         };
         VoteResponse: {
             /** @enum {string} */
@@ -7079,6 +7425,18 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "UNAUTHORIZED";
+                };
+            };
+        };
+        /** @description USERNAME_IN_USE: This username belongs to somebody. Take it away on the page of this user. */
+        USERNAME_IN_USE: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "USERNAME_IN_USE";
                 };
             };
         };
@@ -8271,6 +8629,289 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    listBannedUsernames: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BannedUsername"][];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["ADMIN_LOCKED"];
+            404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    banUsername: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADMIN_LOCKED: The admin area is locked. Open it again to continue.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADMIN_LOCKED" | "FORBIDDEN";
+                    };
+                };
+            };
+            404: components["responses"]["NOT_FOUND"];
+            409: components["responses"]["USERNAME_IN_USE"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    allowUsername: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADMIN_LOCKED: The admin area is locked. Open it again to continue.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADMIN_LOCKED" | "FORBIDDEN";
+                    };
+                };
+            };
+            404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showControls: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlsResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["ADMIN_LOCKED"];
+            404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShowAnnouncementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlsResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADMIN_LOCKED: The admin area is locked. Open it again to continue.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADMIN_LOCKED" | "FORBIDDEN";
+                    };
+                };
+            };
+            404: components["responses"]["NOT_FOUND"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    removeAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlsResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADMIN_LOCKED: The admin area is locked. Open it again to continue.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADMIN_LOCKED" | "FORBIDDEN";
+                    };
+                };
+            };
+            404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeSwitch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part: "SIGN_UP" | "GUEST_SHARING" | "UPLOADS";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeSwitchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlsResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADMIN_LOCKED: The admin area is locked. Open it again to continue.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADMIN_LOCKED" | "FORBIDDEN";
+                    };
+                };
+            };
+            404: components["responses"]["NOT_FOUND"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     showDailyNumbers: {
         parameters: {
             query?: {
@@ -9126,6 +9767,48 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    showPhotoOfUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["ADMIN_LOCKED"];
+            /**
+             * @description NOT_FOUND: This address does not exist.
+             *     USER_PHOTO_NOT_FOUND: This user shows no photo in public.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOT_FOUND" | "USER_PHOTO_NOT_FOUND";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     listReportCasesOfUser: {
         parameters: {
             query?: {
@@ -9195,6 +9878,27 @@ export interface operations {
                         /** @enum {string} */
                         code?: "NOT_FOUND" | "USER_NOT_FOUND";
                     };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showCurrentAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnouncementResponse"];
                 };
             };
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
@@ -9562,7 +10266,21 @@ export interface operations {
                     };
                 };
             };
-            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SWITCHED_OFF: This is turned off for a short time. Please try again later.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SWITCHED_OFF";
+                    };
+                };
+            };
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
@@ -10121,6 +10839,7 @@ export interface operations {
              * @description ADDING_NEEDS_LOGIN: Log in to add something to this collection.
              *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
              *     SHARED_ITEM_NOT_OPEN_YET: This link does not open yet. Come back later.
+             *     SWITCHED_OFF: This is turned off for a short time. Please try again later.
              */
             403: {
                 headers: {
@@ -10129,7 +10848,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "ADDING_NEEDS_LOGIN" | "FORBIDDEN" | "SHARED_ITEM_NOT_OPEN_YET";
+                        code?: "ADDING_NEEDS_LOGIN" | "FORBIDDEN" | "SHARED_ITEM_NOT_OPEN_YET" | "SWITCHED_OFF";
                     };
                 };
             };
@@ -10847,6 +11566,7 @@ export interface operations {
             /**
              * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
              *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             *     SWITCHED_OFF: This is turned off for a short time. Please try again later.
              */
             403: {
                 headers: {
@@ -10855,7 +11575,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW" | "SWITCHED_OFF";
                     };
                 };
             };
@@ -12806,6 +13526,7 @@ export interface operations {
              * @description FILES_OFF: Files do not work at the moment. Try again later.
              *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
              *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             *     SWITCHED_OFF: This is turned off for a short time. Please try again later.
              */
             403: {
                 headers: {
@@ -12814,7 +13535,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "FILES_OFF" | "FORBIDDEN" | "RIGHT_TOO_LOW";
+                        code?: "FILES_OFF" | "FORBIDDEN" | "RIGHT_TOO_LOW" | "SWITCHED_OFF";
                     };
                 };
             };
@@ -13973,7 +14694,7 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
-    showAnalytics_1: {
+    showLinkAnalytics: {
         parameters: {
             query?: {
                 /** @description How many days, together with today. */
@@ -14004,7 +14725,7 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
-    showQrCode_1: {
+    showLinkQrCode: {
         parameters: {
             query?: {
                 format?: "SVG" | "PNG";
@@ -14720,6 +15441,7 @@ export interface operations {
             /**
              * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
              *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             *     SWITCHED_OFF: This is turned off for a short time. Please try again later.
              */
             403: {
                 headers: {
@@ -14728,7 +15450,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW" | "SWITCHED_OFF";
                     };
                 };
             };
@@ -18130,7 +18852,7 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
-    showAnalytics: {
+    showTextAnalytics: {
         parameters: {
             query?: {
                 /** @description How many days, together with today. */
@@ -18161,7 +18883,7 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
-    showQrCode: {
+    showTextQrCode: {
         parameters: {
             query?: {
                 format?: "SVG" | "PNG";
@@ -18671,6 +19393,45 @@ export interface operations {
             400: components["responses"]["VALIDATION_FAILED"];
             401: components["responses"]["UNAUTHORIZED"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    countVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CountVisitRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };

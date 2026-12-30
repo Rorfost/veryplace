@@ -159,7 +159,10 @@ class ThingLinkController {
         links.delete(accountId, kind, itemId, linkId);
     }
 
-    @Operation(summary = "Show how often people opened one link to my thing")
+    @Operation(
+            summary = "Show how often people opened one link to my thing",
+            description =
+                    "Per day, with the kind of device and the websites where people came from. It never says who opened it.")
     @ApiErrors({ThingNotFoundException.class, SharedItemNotFoundException.class})
     @GetMapping("/{linkId}/analytics")
     AnalyticsResponse showThingLinkAnalytics(
@@ -180,7 +183,9 @@ class ThingLinkController {
         return links.findAnalytics(accountId, kind, itemId, linkId, days, timeZone);
     }
 
-    @Operation(summary = "Get a QR code for one link to my thing")
+    @Operation(
+            summary = "Get a QR code for one link to my thing",
+            description = "As SVG for a page or PNG for printing. The code opens the link.")
     @ApiErrors({ThingNotFoundException.class, SharedItemNotFoundException.class})
     @GetMapping(
             path = "/{linkId}/qr-code",
