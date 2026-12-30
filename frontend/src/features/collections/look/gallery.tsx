@@ -26,7 +26,7 @@ export function CardPicture({ picture, onOpen, onMissing }: CardPictureProps) {
             type="button"
             aria-label={`Show ${picture.name} large`}
             onClick={onOpen}
-            className="block aspect-[4/3] w-full cursor-zoom-in overflow-hidden bg-muted outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring"
+            className="block aspect-[4/3] w-full cursor-zoom-in overflow-hidden bg-muted focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring"
         >
             {/* eslint-disable-next-line @next/next/no-img-element -- It is a private picture, and already small. */}
             <img

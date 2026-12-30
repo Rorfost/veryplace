@@ -143,7 +143,9 @@ test("a shared collection shows everybody the same things, but never the private
         visitor.getByRole("heading", { name: "Party for Meera" }),
     ).toBeVisible();
     await expect(visitor.getByText(/^Shared by /)).toBeVisible();
-    await visitor.getByRole("button", { name: "Cake with mango" }).click();
+    await visitor
+        .getByRole("button", { name: "Cake with mango", exact: true })
+        .click();
     await expect(visitor.locator(".note-text")).toHaveText("Cake with mango");
     await visitor.getByRole("checkbox", { name: /^Step 2/ }).click();
     await visitor.reload();
