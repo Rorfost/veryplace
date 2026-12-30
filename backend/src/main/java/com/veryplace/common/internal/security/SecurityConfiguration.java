@@ -19,6 +19,7 @@ import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.header.writers.CrossOriginResourcePolicyHeaderWriter.CrossOriginResourcePolicy;
 import org.springframework.session.config.SessionRepositoryCustomizer;
 import org.springframework.session.jdbc.JdbcIndexedSessionRepository;
+import org.springframework.session.jdbc.PostgreSqlJdbcIndexedSessionRepositoryCustomizer;
 import org.springframework.session.web.http.CookieSerializer;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
@@ -160,6 +161,12 @@ class SecurityConfiguration {
                 WHERE s.principal_name = ?
                 ORDER BY s.primary_id
                 """);
+    }
+
+    /** A page sends many requests at the same time. Without this, two that save the same into the login fail. */
+    @Bean
+    PostgreSqlJdbcIndexedSessionRepositoryCustomizer sessionsForManyRequests() {
+        return new PostgreSqlJdbcIndexedSessionRepositoryCustomizer();
     }
 
     /** Our frontend must read this cookie to send the token back in the X-XSRF-TOKEN header. */
