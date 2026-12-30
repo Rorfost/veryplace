@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { showProblem } from "@/components/show-problem";
 import { useAccount } from "@/features/account/session/login-watcher";
-import { readFiles } from "./read-files";
 import {
     findKnown,
     type ImportGroup,
@@ -25,6 +24,8 @@ export function useImport() {
 
     const read = useMutation<Preview, Error, File[]>({
         mutationFn: async (files) => {
+            // Reading a note needs the whole editor, so it loads only now.
+            const { readFiles } = await import("./read-files");
             const { folders, notes, unknown } = await readFiles(
                 accountId,
                 files,
