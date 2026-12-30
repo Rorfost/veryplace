@@ -3,8 +3,8 @@ package com.veryplace.access;
 import java.util.UUID;
 
 /**
- * Somebody who is not the owner changes a thing right now, in the same transaction.
+ * Somebody changes a thing right now, in the same transaction.
  *
- * @param personId who changes it
+ * @param personId who changes it. It can be the owner
  */
 public record ThingChanged(UUID personId, UUID ownerId, AccessKind kind, UUID thingId) {}

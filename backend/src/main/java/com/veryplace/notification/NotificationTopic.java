@@ -6,5 +6,7 @@ public enum NotificationTopic {
     WORK,
     VOTES,
     /** Other people sent something for a collection. */
-    WAITING_THINGS
+    WAITING_THINGS,
+    /** Something is new in a collection that I follow. */
+    FOLLOWS
 }

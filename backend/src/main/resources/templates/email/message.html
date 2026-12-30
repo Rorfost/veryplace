@@ -114,6 +114,14 @@
                                     word-break: break-word;
                                 "
                             >
+                                <p th:if="${message.stop() != null}" style="margin: 0 0 8px">
+                                    <a
+                                        th:href="${message.stop().address()}"
+                                        th:text="${message.stop().label()}"
+                                        style="color: #2a3fc9"
+                                        >Stop these emails</a
+                                    >
+                                </p>
                                 <p th:text="${reason}" style="margin: 0 0 8px">Why this person gets it</p>
                                 <p th:text="${contact}" style="margin: 0">Who sends it</p>
                             </td>

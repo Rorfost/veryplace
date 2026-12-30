@@ -2,8 +2,11 @@ package com.veryplace.collections.internal.persistence;
 
 import com.veryplace.access.AccessKind;
 import com.veryplace.access.OwnedThing;
+import com.veryplace.collections.CoverPattern;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
@@ -59,12 +62,24 @@ public class CollectionEntity implements OwnedThing {
     @Column(nullable = false)
     private boolean hasSteps;
 
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private CollectionLook look;
+
+    /** Empty without a cover, and with an own picture. */
+    @Enumerated(EnumType.STRING)
+    private CoverPattern coverPattern;
+
+    /** Empty without a cover, and with one of our patterns. */
+    private UUID coverPictureId;
+
     public CollectionEntity(UUID accountId, String name, String description) {
         this.accountId = accountId;
         this.name = name;
         this.description = description;
         this.createdAt = Instant.now();
         this.changedAt = createdAt;
+        this.look = CollectionLook.LIST;
     }
 
     @Override
@@ -90,6 +105,18 @@ public class CollectionEntity implements OwnedThing {
 
     public void useSteps(boolean isOn) {
         hasSteps = isOn;
+        markAsChanged();
+    }
+
+    public void lookLike(CollectionLook newLook) {
+        look = newLook;
+        markAsChanged();
+    }
+
+    /** With a pattern or a picture, and never both. Two times {@code null} removes the cover. */
+    public void coverWith(CoverPattern pattern, UUID pictureId) {
+        coverPattern = pattern;
+        coverPictureId = pictureId;
         markAsChanged();
     }
 

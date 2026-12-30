@@ -22,7 +22,7 @@ import org.springframework.stereotype.Repository;
 public class PlaceRepository {
 
     private static final String COLUMNS =
-            "p.id, p.collection_id, p.kind, p.thing_id, p.section_id, p.is_private, p.added_by, p.added_by_name";
+            "p.id, p.collection_id, p.kind, p.thing_id, p.section_id, p.is_private, p.added_by, p.added_by_name, p.news_at, p.news_by";
 
     private final JdbcClient jdbc;
 
@@ -79,8 +79,8 @@ public class PlaceRepository {
      */
     public void add(UUID collectionId, ThingKind kind, UUID thingId, UUID addedBy, String addedByName) {
         jdbc.sql("""
-                        INSERT INTO collection_things (collection_id, kind, thing_id, added_by, added_by_name, position)
-                        SELECT :collectionId, :kind, :thingId, :addedBy, :addedByName, COALESCE(max(position), 0) + 1
+                        INSERT INTO collection_things (collection_id, kind, thing_id, added_by, added_by_name, news_by, position)
+                        SELECT :collectionId, :kind, :thingId, :addedBy, :addedByName, :addedBy, COALESCE(max(position), 0) + 1
                         FROM collection_things WHERE collection_id = :collectionId
                         """)
                 .param("collectionId", collectionId)
@@ -126,9 +126,33 @@ public class PlaceRepository {
                 .optional();
     }
 
+    /** Others see the thing for the first time when it is not private any more, so then it is new. */
     public void changePrivacy(UUID placeId, boolean isPrivate) {
-        jdbc.sql("UPDATE collection_things SET is_private = ? WHERE id = ?")
-                .params(isPrivate, placeId)
+        jdbc.sql("""
+                        UPDATE collection_things
+                        SET is_private = :isPrivate, news_at = CASE WHEN :isPrivate THEN news_at ELSE now() END
+                        WHERE id = :placeId AND is_private <> :isPrivate
+                        """).param("isPrivate", isPrivate).param("placeId", placeId).update();
+    }
+
+    /**
+     * In all collections of the owner. The followers of these collections hear about it.
+     *
+     * @param personId who changed the thing. {@code null} for the owner
+     */
+    public void markAsNews(UUID ownerId, ThingKind kind, UUID thingId, UUID personId) {
+        jdbc.sql("""
+                        UPDATE collection_things p SET news_at = now(), news_by = :personId
+                        FROM collections c
+                        WHERE c.id = p.collection_id
+                            AND c.account_id = :ownerId
+                            AND p.kind = :kind
+                            AND p.thing_id = :thingId
+                        """)
+                .param("personId", personId, Types.OTHER)
+                .param("ownerId", ownerId)
+                .param("kind", kind.name())
+                .param("thingId", thingId)
                 .update();
     }
 

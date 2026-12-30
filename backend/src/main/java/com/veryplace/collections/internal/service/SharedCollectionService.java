@@ -7,6 +7,7 @@ import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.VisibleThings;
 import com.veryplace.collections.internal.persistence.CollectionEntity;
 import com.veryplace.collections.internal.persistence.CollectionRepository;
+import com.veryplace.collections.internal.persistence.FollowerRepository;
 import com.veryplace.collections.internal.persistence.SectionRepository;
 import com.veryplace.collections.internal.persistence.TickRepository;
 import com.veryplace.common.RateLimit;
@@ -42,6 +43,7 @@ public class SharedCollectionService {
     private final CollectionRepository collections;
     private final SectionRepository sections;
     private final TickRepository ticks;
+    private final FollowerRepository followers;
     private final ThingsForOthers thingsForOthers;
     private final VisibleThings visibleThings;
     private final SharedNotes notes;
@@ -72,7 +74,9 @@ public class SharedCollectionService {
                 visible,
                 visit.canEdit(),
                 copyRules.isAllowed(visit.ownerId(), AccessKind.COLLECTION, collection.getId()),
-                accountId == null ? null : ticks.findIn(collection.getId(), accountId));
+                accountId != null && followers.isFollowing(collection.getId(), accountId),
+                accountId == null ? null : ticks.findIn(collection.getId(), accountId),
+                visit.pictureKey());
     }
 
     public OpenedNoteResponse findNote(String visitKey, UUID noteId) {

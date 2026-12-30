@@ -110,6 +110,13 @@ class DefaultEmailSender implements EmailSender {
                     .append("\n\n");
         }
 
+        if (message.stop() != null) {
+            text.append(message.stop().label())
+                    .append(": ")
+                    .append(message.stop().address())
+                    .append("\n\n");
+        }
+
         return text.append("--\n")
                 .append(reason(message))
                 .append('\n')

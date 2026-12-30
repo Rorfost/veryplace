@@ -2,6 +2,7 @@ package com.veryplace.sharing.internal.visitors;
 
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
+import com.veryplace.sharing.CollectionPreview;
 import com.veryplace.sharing.LinkRole;
 import com.veryplace.sharing.OpenRules;
 import com.veryplace.sharing.OpenedNoteResponse;
@@ -72,9 +73,8 @@ class VisitorService {
             findNote(item);
         }
 
-        if (item.getKind() == SharedItemKind.COLLECTION) {
-            checkCollection(item);
-        }
+        CollectionPreview collection = item.getKind() == SharedItemKind.COLLECTION ? findCollection(item) : null;
+        boolean hidesItsName = rules.hasPassword() || rules.hasOpenLimit() || collects(item);
 
         return new SharedItemResponse(
                 item.getKind(),
@@ -84,7 +84,8 @@ class VisitorService {
                 website,
                 targetUrl,
                 file == null || rules.hasPassword() ? null : SharedFileResponse.from(file),
-                collects(item));
+                collects(item),
+                collection == null || hidesItsName ? null : LinkPreviewResponse.from(collection));
     }
 
     OpenedItemResponse open(SharedItemEntity item, String password, Visitor visitor) {
@@ -139,7 +140,7 @@ class VisitorService {
     }
 
     private OpenedItemResponse openCollection(SharedItemEntity item) {
-        checkCollection(item);
+        findCollection(item);
         String key = visits.start(item.getId());
 
         return OpenedItemResponse.collection(
@@ -152,10 +153,10 @@ class VisitorService {
     }
 
     /** It can be in the trash too. */
-    private void checkCollection(SharedItemEntity item) {
-        if (!collections.exists(item.getAccountId(), item.getContentId())) {
-            throw new SharedItemTurnedOffException();
-        }
+    private CollectionPreview findCollection(SharedItemEntity item) {
+        return collections
+                .find(item.getAccountId(), item.getContentId())
+                .orElseThrow(SharedItemTurnedOffException::new);
     }
 
     /** The file can be in the trash. For a visitor, this is the same as a link that is turned off. */

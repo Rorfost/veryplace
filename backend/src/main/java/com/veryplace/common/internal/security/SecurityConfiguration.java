@@ -33,6 +33,9 @@ class SecurityConfiguration {
         "/api/v1/shared-items/{username}/{name}",
         "/api/v1/shared-files/{downloadKey}",
         "/api/v1/shared-pictures/{pictureKey}/notes/{noteId}/pictures/{pictureId}",
+        "/api/v1/shared-pictures/{pictureKey}/files/{fileId}",
+        "/api/v1/shared-pictures/{pictureKey}/cover",
+        "/api/v1/shared-covers/{pictureId}",
         "/api/v1/shared-collection",
         "/api/v1/shared-collection/notes/{noteId}",
         "/api/v1/shared-collection/votes",
@@ -67,6 +70,7 @@ class SecurityConfiguration {
         "/api/v1/shared-collection/files/{fileId}/downloads",
         "/api/v1/collecting/things",
         "/api/v1/collecting/files",
+        "/api/v1/stopped-follows",
         "/api/v1/guest-links",
         "/api/v1/guest-texts",
         "/api/v1/content-reports"

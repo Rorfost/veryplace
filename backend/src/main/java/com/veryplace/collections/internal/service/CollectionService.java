@@ -7,6 +7,7 @@ import com.veryplace.collections.CollectionNotFoundException;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.internal.persistence.CollectionEntity;
 import com.veryplace.collections.internal.persistence.CollectionRepository;
+import com.veryplace.collections.internal.persistence.FollowerRepository;
 import com.veryplace.collections.internal.persistence.Place;
 import com.veryplace.collections.internal.persistence.PlaceRepository;
 import com.veryplace.collections.internal.persistence.SectionRepository;
@@ -39,6 +40,7 @@ public class CollectionService {
     private final PlaceRepository places;
     private final SectionRepository sections;
     private final TickRepository ticks;
+    private final FollowerRepository followers;
     private final AllThings things;
     private final HiddenThings hiddenThings;
     private final CollectionShareService shares;
@@ -89,7 +91,9 @@ public class CollectionService {
                 thingsForOthers.find(collection.getAccountId(), collectionId),
                 collection.isHasSteps() ? ticks.findIn(collectionId, accountId) : Set.of(),
                 null,
-                Map.of());
+                Map.of(),
+                0,
+                followers.isFollowing(collectionId, accountId));
     }
 
     /** @param description {@code null} for none */
@@ -102,7 +106,7 @@ public class CollectionService {
         CollectionEntity collection = new CollectionEntity(accountId, name, description);
         refuseTheSameNameTwice(() -> collections.saveAndFlush(collection));
 
-        return new CollectionDetails(collection, List.of(), List.of(), Set.of(), null, Map.of());
+        return new CollectionDetails(collection, List.of(), List.of(), Set.of(), null, Map.of(), 0, false);
     }
 
     @Transactional
@@ -123,6 +127,14 @@ public class CollectionService {
 
         if (changes.hasSteps() != null) {
             collection.useSteps(changes.hasSteps());
+        }
+
+        if (changes.look() != null) {
+            collection.lookLike(changes.look());
+        }
+
+        if (changes.coverPattern() != null) {
+            collection.coverWith(changes.coverPattern().orElse(null), null);
         }
 
         refuseTheSameNameTwice(collections::flush);
@@ -157,7 +169,9 @@ public class CollectionService {
                 found,
                 collection.isHasSteps() ? ticks.findIn(collection.getId(), ownerId) : Set.of(),
                 share,
-                share != null || hasPeople ? hiddenThings.find(ownerId, publicPlaces(found)) : Map.of());
+                share != null || hasPeople ? hiddenThings.find(ownerId, publicPlaces(found)) : Map.of(),
+                followers.count(collection.getId()),
+                false);
     }
 
     private static List<Place> publicPlaces(List<PlacedThing> things) {

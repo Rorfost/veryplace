@@ -6,10 +6,14 @@ import com.veryplace.access.AccessKind;
 import com.veryplace.access.Right;
 import com.veryplace.collections.internal.service.CollectionService;
 import com.veryplace.collections.internal.service.CollectionShareService;
+import com.veryplace.common.TestPictures;
+import com.veryplace.files.internal.service.CollectionCovers;
 import com.veryplace.ownership.SharedPrivateItem;
 import com.veryplace.ownership.SharedPrivateItem.Shared;
 import com.veryplace.sharing.AccessRules;
 import com.veryplace.votes.internal.web.VoteItem;
+import java.awt.Color;
+import java.io.ByteArrayInputStream;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -21,6 +25,7 @@ public class CollectionItem implements SharedPrivateItem {
 
     private final CollectionService collections;
     private final CollectionShareService shares;
+    private final CollectionCovers covers;
     private final JdbcClient jdbc;
 
     /** A thing of the last owner that is in no collection yet. */
@@ -32,9 +37,11 @@ public class CollectionItem implements SharedPrivateItem {
     /** Somebody sent it for the last collection. */
     private UUID waitingId;
 
-    CollectionItem(CollectionService collections, CollectionShareService shares, JdbcClient jdbc) {
+    CollectionItem(
+            CollectionService collections, CollectionShareService shares, CollectionCovers covers, JdbcClient jdbc) {
         this.collections = collections;
         this.shares = shares;
+        this.covers = covers;
         this.jdbc = jdbc;
     }
 
@@ -57,6 +64,11 @@ public class CollectionItem implements SharedPrivateItem {
 
         if (isAboutTheLink && !address.startsWith("POST ")) {
             shares.share(ownerId, collectionId, null, new AccessRules(null, null, null));
+        }
+
+        if (address.equals("GET /api/v1/collections/{collectionId}/cover")) {
+            byte[] picture = TestPictures.draw("png", 40, 30, Color.BLUE);
+            covers.change(ownerId, collectionId, new ByteArrayInputStream(picture));
         }
 
         return "/api/v1/collections/" + collectionId;
@@ -133,6 +145,9 @@ public class CollectionItem implements SharedPrivateItem {
     public Map<String, Right> rights() {
         return Map.of(
                 "GET /api/v1/collections/{collectionId}", Right.VIEW,
+                "GET /api/v1/collections/{collectionId}/cover", Right.VIEW,
+                "PUT /api/v1/collections/{collectionId}/follow", Right.VIEW,
+                "DELETE /api/v1/collections/{collectionId}/follow", Right.VIEW,
                 "PUT /api/v1/collections/{collectionId}/ticks", Right.VIEW,
                 "GET /api/v1/collections/{collectionId}/votes", Right.VIEW,
                 "GET /api/v1/collections/{collectionId}/work", Right.VIEW,

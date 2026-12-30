@@ -1,5 +1,6 @@
 package com.veryplace.sharing;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -8,6 +9,6 @@ import java.util.UUID;
  */
 public interface SharedCollections {
 
-    /** False when nobody can see the collection, for example because it is in the trash. Then its link is turned off. */
-    boolean exists(UUID ownerId, UUID collectionId);
+    /** Empty when nobody can see the collection, for example because it is in the trash. Then its link is turned off. */
+    Optional<CollectionPreview> find(UUID ownerId, UUID collectionId);
 }

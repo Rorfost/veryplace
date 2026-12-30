@@ -86,7 +86,7 @@ class VisitorControllerTests {
 
         look(link)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(6))
+                .andExpect(jsonPath("$.length()").value(9))
                 .andExpect(jsonPath("$.kind").value("LINK"))
                 .andExpect(jsonPath("$.needsPassword").value(false))
                 .andExpect(jsonPath("$.hasOpenLimit").value(false))
@@ -157,7 +157,7 @@ class VisitorControllerTests {
 
         open(link, null)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(7))
+                .andExpect(jsonPath("$.length()").value(8))
                 .andExpect(jsonPath("$.targetUrl").value(WEBSITE))
                 .andExpect(jsonPath("$.editKey").value(nullValue()))
                 .andExpect(jsonPath("$.text").value(nullValue()))

@@ -6,6 +6,7 @@ import com.veryplace.access.CopyRules;
 import com.veryplace.access.OwnedThing;
 import com.veryplace.access.Right;
 import com.veryplace.collections.CollectionNotFoundException;
+import com.veryplace.collections.CoverCopies;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.VisibleThings;
 import com.veryplace.collections.internal.persistence.CollectionEntity;
@@ -47,6 +48,7 @@ public class SaveCopyService {
     private final ThingsForOthers thingsForOthers;
     private final VisibleThings visibleThings;
     private final FullCollections fullCollections;
+    private final CoverCopies coverCopies;
     private final TransactionOperations transactions;
 
     /**
@@ -142,8 +144,25 @@ public class SaveCopyService {
                     original.isHasSteps(),
                     findParts(collectionId, visible, copies));
 
+            copyLook(original, accountId, copyId);
+
             return new SavedCopy(AccessKind.COLLECTION, copyId, findLeftOut(visible, copies, copiesOff));
         });
+    }
+
+    private void copyLook(CollectionEntity original, UUID accountId, UUID copyId) {
+        CollectionEntity copy =
+                collections.findByIdAndAccountId(copyId, accountId).orElseThrow(CollectionNotFoundException::new);
+        UUID pictureId = original.getCoverPictureId();
+
+        copy.lookLike(original.getLook());
+        copy.coverWith(
+                original.getCoverPattern(),
+                pictureId == null
+                        ? null
+                        : coverCopies
+                                .copy(original.getAccountId(), pictureId, accountId)
+                                .orElse(null));
     }
 
     /** The same headings and the same order as in the original. A heading without any copy is missing. */

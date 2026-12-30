@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReadParam;
 import javax.imageio.ImageReader;
 import javax.imageio.ImageWriteParam;
 import javax.imageio.ImageWriter;
@@ -39,6 +40,12 @@ public final class Pictures {
      * @return empty when we cannot read it, or when it is too large
      */
     public static Optional<BufferedImage> open(InputStream content, int maxSide, int maxPixels) {
+        return read(content, maxSide, maxPixels, reader -> reader.read(0));
+    }
+
+    private static Optional<BufferedImage> read(
+            InputStream content, int maxSide, int maxPixels, PictureStep readPicture) {
+
         try (ImageInputStream input = new MemoryCacheImageInputStream(content)) {
             ImageReader reader = readerFor(input);
 
@@ -50,7 +57,7 @@ public final class Pictures {
                 long height = reader.getHeight(0);
                 boolean isTooLarge = Math.max(width, height) > maxSide || width * height > maxPixels;
 
-                return isTooLarge ? Optional.empty() : Optional.of(reader.read(0));
+                return isTooLarge ? Optional.empty() : Optional.of(readPicture.apply(reader));
             } finally {
                 reader.dispose();
             }
@@ -58,6 +65,28 @@ public final class Pictures {
             // For a broken picture, Java throws many different errors.
             return Optional.empty();
         }
+    }
+
+    /**
+     * Opens a JPEG or a PNG much smaller than it is. A large photo would need too much memory otherwise.
+     *
+     * @param width about how wide it must be at least, and the same for the height. The result can be up to four times larger
+     * @param maxPixels all pixels of the original together
+     * @return empty when we cannot read it, or when it is too large
+     */
+    public static Optional<BufferedImage> openSmaller(
+            InputStream content, int width, int height, int maxSide, int maxPixels) {
+
+        return read(content, maxSide, maxPixels, reader -> {
+            double tooLarge = Math.max((double) reader.getWidth(0) / width, (double) reader.getHeight(0) / height);
+            // Leaves enough pixels to draw it nicely in its last size.
+            int step = Math.max(1, (int) (tooLarge / 2));
+
+            ImageReadParam settings = reader.getDefaultReadParam();
+            settings.setSourceSubsampling(step, step, 0, 0);
+
+            return reader.read(0, settings);
+        });
     }
 
     /** Draws the whole picture in this size. */
@@ -73,6 +102,12 @@ public final class Pictures {
         canvas.dispose();
 
         return toJpeg(copy);
+    }
+
+    @FunctionalInterface
+    private interface PictureStep {
+
+        BufferedImage apply(ImageReader reader) throws IOException;
     }
 
     /** Looks at the content. The name of the file can say anything. */

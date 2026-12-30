@@ -8,8 +8,10 @@ import java.util.UUID;
  * One message to one user, about one or more things of the same kind.
  *
  * @param items at least one, in the order for the user
+ * @param stopPath the page that stops these messages with one click and without a login. {@code null} for a kind that has only
+ *     the settings
  */
-public record Notification(UUID accountId, NotificationKind kind, List<Item> items) {
+public record Notification(UUID accountId, NotificationKind kind, List<Item> items, String stopPath) {
 
     public Notification {
         if (items.isEmpty()) {
@@ -17,6 +19,10 @@ public record Notification(UUID accountId, NotificationKind kind, List<Item> ite
         }
 
         items = List.copyOf(items);
+    }
+
+    public Notification(UUID accountId, NotificationKind kind, List<Item> items) {
+        this(accountId, kind, items, null);
     }
 
     /**

@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -61,4 +62,10 @@ public interface CollectionRepository extends JpaRepository<CollectionEntity, UU
             WHERE f.folder_id = :folderId AND c.account_id = :accountId AND c.deleted_at IS NULL
             """)
     Optional<CollectionEntity> findByOldFolder(UUID folderId, UUID accountId);
+
+    Optional<CollectionEntity> findByCoverPictureId(UUID pictureId);
+
+    /** Also of collections in the trash. */
+    @NativeQuery("SELECT cover_picture_id FROM collections WHERE cover_picture_id IN (:pictureIds)")
+    Set<UUID> findUsedCovers(Collection<UUID> pictureIds);
 }

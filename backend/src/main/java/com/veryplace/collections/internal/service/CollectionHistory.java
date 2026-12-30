@@ -97,9 +97,15 @@ public class CollectionHistory {
 
     @EventListener
     void on(ThingChanged event) {
-        ThingKind.of(event.kind())
-                .ifPresent(kind ->
-                        history.addChanged(event.ownerId(), event.personId(), kind, event.thingId(), ONE_CHANGE));
+        ThingKind.of(event.kind()).ifPresent(kind -> {
+            boolean isOwner = event.personId().equals(event.ownerId());
+            places.markAsNews(event.ownerId(), kind, event.thingId(), isOwner ? null : event.personId());
+
+            // The owner knows the own changes.
+            if (!isOwner) {
+                history.addChanged(event.ownerId(), event.personId(), kind, event.thingId(), ONE_CHANGE);
+            }
+        });
     }
 
     /** Everybody can undo the own mistake. What somebody else took out, only the owner can put back. */

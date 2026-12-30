@@ -128,6 +128,9 @@ class OwnershipTests {
             "POST /api/v1/shared-items/{username}/{name}/opens",
             "GET /api/v1/shared-files/{downloadKey}",
             "GET /api/v1/shared-pictures/{pictureKey}/notes/{noteId}/pictures/{pictureId}",
+            "GET /api/v1/shared-pictures/{pictureKey}/files/{fileId}",
+            "GET /api/v1/shared-pictures/{pictureKey}/cover",
+            "GET /api/v1/shared-covers/{pictureId}",
             "GET /api/v1/shared-collection",
             "GET /api/v1/shared-collection/notes/{noteId}",
             "GET /api/v1/shared-collection/votes",
@@ -137,6 +140,7 @@ class OwnershipTests {
             "GET /api/v1/collecting",
             "POST /api/v1/collecting/things",
             "POST /api/v1/collecting/files",
+            "POST /api/v1/stopped-follows",
             "DELETE /api/v1/collecting/things/{sentThingId}",
             // Everybody can see a profile that is on.
             "GET /api/v1/profiles/{username}",

@@ -7,6 +7,7 @@ import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.internal.persistence.Place;
 import com.veryplace.collections.internal.service.PlacedThing;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
@@ -25,6 +26,7 @@ import java.util.UUID;
  * @param hiddenBecause why visitors do not get it, although it is not private. Empty when nobody else can open the collection
  * @param addedBy who put it into the collection. Empty for the owner
  * @param addedByName the name of somebody without an account, who sent it with a link
+ * @param newsAt the last time that it was new here or changed. Empty when I did it
  */
 record ThingResponse(
         UUID placeId,
@@ -39,7 +41,8 @@ record ThingResponse(
         boolean isPrivate,
         @Schema(nullable = true) HiddenReason hiddenBecause,
         @Schema(nullable = true) PersonHereResponse addedBy,
-        @Schema(nullable = true) String addedByName) {
+        @Schema(nullable = true) String addedByName,
+        @Schema(nullable = true) Instant newsAt) {
 
     /** @param hiddenBecause {@code null} when visitors get it */
     static ThingResponse from(PlacedThing placed, HiddenReason hiddenBecause, UUID myId, Map<UUID, Person> people) {
@@ -59,6 +62,11 @@ record ThingResponse(
                 place.isPrivate(),
                 hiddenBecause,
                 place.addedBy() == null ? null : PersonHereResponse.from(place.addedBy(), myId, people),
-                place.addedByName());
+                place.addedByName(),
+                newsFor(myId, place));
+    }
+
+    private static Instant newsFor(UUID myId, Place place) {
+        return myId.equals(place.newsBy()) ? null : place.newsAt();
     }
 }

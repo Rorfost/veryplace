@@ -4,6 +4,7 @@ import com.veryplace.collections.Thing;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.internal.persistence.CollectingRepository;
 import com.veryplace.collections.internal.persistence.CollectionEntity;
+import com.veryplace.collections.internal.persistence.FollowerRepository;
 import com.veryplace.collections.internal.persistence.Section;
 import com.veryplace.collections.internal.persistence.WaitingThing;
 import com.veryplace.export.ExportFiles;
@@ -23,6 +24,7 @@ class CollectionExport implements ExportPart {
 
     private final CollectionService collections;
     private final CollectingRepository collecting;
+    private final FollowerRepository followers;
 
     @Override
     public void write(UUID accountId, ExportFiles files) {
@@ -40,7 +42,14 @@ class CollectionExport implements ExportPart {
                         .map(ExportedWaitingThing::from));
         files.addJsonList(
                 "sent-things", collecting.findAllFrom(accountId).stream().map(ExportedWaitingThing::from));
+        files.addJsonList(
+                "followed-collections",
+                followers.findOf(accountId).stream()
+                        .map(follower -> new ExportedFollow(follower.collectionId(), follower.followedAt())));
     }
+
+    /** A collection of somebody else. Only its ID, because the access can end at any time. */
+    private record ExportedFollow(UUID collectionId, Instant followedAt) {}
 
     /** What people sent for my collections, or what I sent for the ones of others. Nobody kept it yet. */
     private record ExportedWaitingThing(ThingKind kind, String title, String text, String url, Instant addedAt) {

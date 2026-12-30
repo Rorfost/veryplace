@@ -93,6 +93,7 @@ public class FullAccount {
                         note, file, bookmark));
         create(user, post("/api/v1/files/{fileId}/share", file), "{}");
         fillSections(user, collection);
+        fillCoverAndFollow(user, collection);
         fillProfile(user, word, note);
         fillVoteAndWork(user, word, collection);
 
@@ -127,7 +128,29 @@ public class FullAccount {
                 user,
                 post("/api/v1/collections/{collectionId}/given-work", collection),
                 "{\"placeIds\": [\"%s\"]}".formatted(place));
-        create(user, put("/api/v1/email-settings"), "{\"work\": false, \"votes\": true, \"waitingThings\": true}");
+        create(
+                user,
+                put("/api/v1/email-settings"),
+                "{\"work\": false, \"votes\": true, \"waitingThings\": true, \"follows\": true}");
+    }
+
+    private void fillCoverAndFollow(TestUser user, String collection) throws Exception {
+        byte[] picture = TestPictures.draw("png", 40, 30, Color.BLUE);
+        upload(
+                user,
+                "/api/v1/collections/" + collection + "/cover",
+                new MockMultipartFile("file", "a.png", "image/png", picture));
+
+        // Nobody follows the own collection, but the row looks the same.
+        jdbc.sql("""
+                INSERT INTO collection_followers (collection_id, account_id, stop_key)
+                VALUES (?, ?, ?)
+                """)
+                .params(
+                        UUID.fromString(collection),
+                        user.id(),
+                        UUID.randomUUID().toString())
+                .update();
     }
 
     private void fillProfile(TestUser user, String word, String note) throws Exception {

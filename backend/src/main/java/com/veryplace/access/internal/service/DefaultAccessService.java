@@ -43,7 +43,13 @@ class DefaultAccessService implements AccessService {
     @Override
     @Transactional(readOnly = true)
     public <T extends OwnedThing> Optional<T> open(UUID accountId, Optional<T> found, Right needed) {
-        if (found.isEmpty() || accountId.equals(found.get().getAccountId())) {
+        if (found.isEmpty()) {
+            return found;
+        }
+
+        if (accountId.equals(found.get().getAccountId())) {
+            tellAboutChange(accountId, found.get(), needed);
+
             return found;
         }
 
@@ -56,15 +62,16 @@ class DefaultAccessService implements AccessService {
         highestOf(accountId, rights, found.get()).mustInclude(needed);
         rememberFirstVisit(accountId, rights);
 
-        if (needed == Right.EDIT) {
-            events.publishEvent(new ThingChanged(
-                    accountId,
-                    found.get().getAccountId(),
-                    found.get().accessKind(),
-                    found.get().getId()));
-        }
+        tellAboutChange(accountId, found.get(), needed);
 
         return found;
+    }
+
+    /** Who asks for the right to edit does it to change something now. */
+    private void tellAboutChange(UUID accountId, OwnedThing thing, Right needed) {
+        if (needed == Right.EDIT) {
+            events.publishEvent(new ThingChanged(accountId, thing.getAccountId(), thing.accessKind(), thing.getId()));
+        }
     }
 
     @Override

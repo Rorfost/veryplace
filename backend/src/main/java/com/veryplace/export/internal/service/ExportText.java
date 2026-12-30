@@ -27,6 +27,8 @@ final class ExportText {
             collections.json        Your collections, and what is in each one, in your order
             waiting-things.json     What people sent for your collections, and you did not decide yet
             sent-things.json        What you sent for collections of others, and nobody decided yet
+            followed-collections.json  The collections of others that you follow
+            covers                  Your own pictures on collections
             notes                   Your notes. Each one is a Markdown file, and says in which collections it is
             tasks.json              Your tasks, open and done
             bookmarks.html          Your bookmarks. Every browser can import this file

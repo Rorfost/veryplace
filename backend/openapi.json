@@ -5906,6 +5906,259 @@
                 "summary": "Let people add things to my collection"
             }
         },
+        "/api/v1/collections/{collectionId}/cover": {
+            "get": {
+                "description": "Mine, or one that somebody shared with me.",
+                "operationId": "showCover",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "image/jpeg": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "byte"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "COLLECTION_NOT_FOUND",
+                                                        "PICTURE_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "COLLECTION_NOT_FOUND: This collection does not exist.\nPICTURE_NOT_FOUND: This picture does not exist."
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show the picture on a collection"
+            },
+            "post": {
+                "description": "Send a form with one field \"file\": a JPEG or a PNG with at most 4 million pixels. We draw it again and do not keep the file. It uses my space, so it can also answer everything that an upload of a file answers. For one of our patterns, change the collection.",
+                "operationId": "changeCover",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "required": [
+                                    "file"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "INVALID_PICTURE",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: The file is missing, or it did not arrive as a whole. Try again.\nINVALID_PICTURE: This picture does not work. Choose another one.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "RIGHT_TOO_LOW"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nRIGHT_TOO_LOW: You cannot change this. Ask its owner."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/FILE_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Use an own picture as the cover of my collection"
+            }
+        },
+        "/api/v1/collections/{collectionId}/follow": {
+            "delete": {
+                "operationId": "stopFollowing",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Stop following a collection that somebody shared with me"
+            },
+            "put": {
+                "description": "For somebody in the list of people. For the owner, it does nothing.",
+                "operationId": "follow",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Follow a collection that somebody shared with me"
+            }
+        },
         "/api/v1/collections/{collectionId}/given-work": {
             "post": {
                 "description": "For the owner and the people who can edit. All of the things or none.",
@@ -9523,6 +9776,110 @@
                     }
                 },
                 "summary": "Download a file"
+            }
+        },
+        "/api/v1/files/{fileId}/preview": {
+            "get": {
+                "description": "Only for a JPEG and a PNG. Mine, or one that somebody shared with me. We make it once and never send the large file for it. Another kind of file, and a picture that we cannot read, has none.",
+                "operationId": "showPreview",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "fileId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "image/jpeg": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "byte"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FILES_OFF"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FILE_NOT_FOUND",
+                                                        "PICTURE_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FILE_NOT_FOUND: This file does not exist. Maybe it was deleted.\nPICTURE_NOT_FOUND: This picture does not exist."
+                    },
+                    "429": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "DOWNLOAD_LIMIT_REACHED",
+                                                        "TOO_MANY_REQUESTS"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "DOWNLOAD_LIMIT_REACHED: There were too many downloads today. Try again tomorrow.\nTOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.",
+                        "headers": {
+                            "Retry-After": {
+                                "description": "How many seconds to wait.",
+                                "schema": {
+                                    "type": "integer",
+                                    "format": "int32"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show a small picture of a file"
             }
         },
         "/api/v1/files/{fileId}/qr-code": {
@@ -14576,6 +14933,202 @@
                 "summary": "Start the download of a file in the shared collection that I opened"
             }
         },
+        "/api/v1/shared-collection/follow": {
+            "delete": {
+                "operationId": "stopFollowingShared",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Visit-Key",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "SHARED_ITEM_NOT_OPEN_YET"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nSHARED_ITEM_NOT_OPEN_YET: This link does not open yet. Come back later."
+                    },
+                    "410": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_EXPIRED",
+                                                        "SHARED_ITEM_TURNED_OFF",
+                                                        "VISIT_ENDED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nVISIT_ENDED: Too much time has passed. Open the link again."
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Stop following the shared collection that I opened"
+            },
+            "put": {
+                "description": "Needs a login, and the key that came from opening the link. The emails stop when the link is off.",
+                "operationId": "followShared",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Visit-Key",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FOLLOW_NOT_POSSIBLE",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FOLLOW_NOT_POSSIBLE: You cannot follow this collection.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "SHARED_ITEM_NOT_OPEN_YET"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nSHARED_ITEM_NOT_OPEN_YET: This link does not open yet. Come back later."
+                    },
+                    "410": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_EXPIRED",
+                                                        "SHARED_ITEM_TURNED_OFF",
+                                                        "VISIT_ENDED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nVISIT_ENDED: Too much time has passed. Open the link again."
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Follow the shared collection that I opened"
+            }
+        },
         "/api/v1/shared-collection/my-vote": {
             "put": {
                 "description": "Needs a login. Nobody can vote twice, also not with a second browser.",
@@ -15351,6 +15904,49 @@
                 "summary": "Show what is taken in the collection that I opened"
             }
         },
+        "/api/v1/shared-covers/{pictureId}": {
+            "get": {
+                "description": "Needs no login. Works only while the collection has a link that opens at once: without a password, a limit or a day when it opens.",
+                "operationId": "showPublicCover",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "pictureId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "image/jpeg": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "byte"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/PICTURE_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show the picture on a collection in the preview of a chat"
+            }
+        },
         "/api/v1/shared-files/{downloadKey}": {
             "get": {
                 "description": "Needs no login. The key comes from opening the shared link, and works for 10 minutes. It stops at once when the owner turns the link off or deletes the file. A broken download can start again with the same key, up to 10 times.",
@@ -15913,6 +16509,262 @@
                 "summary": "Open a shared item, with its own name"
             }
         },
+        "/api/v1/shared-pictures/{pictureKey}/cover": {
+            "get": {
+                "description": "Needs no login. The key comes with the opened collection, and opens only pictures.",
+                "operationId": "showSharedCover",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "pictureKey",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "image/jpeg": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "byte"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SHARED_ITEM_NOT_OPEN_YET"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "PICTURE_NOT_FOUND",
+                                                        "SHARED_ITEM_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "PICTURE_NOT_FOUND: This picture does not exist.\nSHARED_ITEM_NOT_FOUND: This link does not exist. Check that you have the complete address."
+                    },
+                    "410": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_EXPIRED",
+                                                        "SHARED_ITEM_TURNED_OFF",
+                                                        "VISIT_ENDED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nVISIT_ENDED: Too much time has passed. Open the link again."
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show the picture on a shared collection"
+            }
+        },
+        "/api/v1/shared-pictures/{pictureKey}/files/{fileId}": {
+            "get": {
+                "description": "Needs no login. The key comes with the opened collection, and opens only pictures.",
+                "operationId": "showSharedPreview",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "pictureKey",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "fileId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "image/jpeg": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "byte"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FILES_OFF",
+                                                        "SHARED_ITEM_NOT_OPEN_YET"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FILES_OFF: Files do not work at the moment. Try again later.\nSHARED_ITEM_NOT_OPEN_YET: This link does not open yet. Come back later."
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "PICTURE_NOT_FOUND",
+                                                        "SHARED_ITEM_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "PICTURE_NOT_FOUND: This picture does not exist.\nSHARED_ITEM_NOT_FOUND: This link does not exist. Check that you have the complete address."
+                    },
+                    "410": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_EXPIRED",
+                                                        "SHARED_ITEM_TURNED_OFF",
+                                                        "VISIT_ENDED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nVISIT_ENDED: Too much time has passed. Open the link again."
+                    },
+                    "429": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "DOWNLOAD_LIMIT_REACHED",
+                                                        "TOO_MANY_REQUESTS"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "DOWNLOAD_LIMIT_REACHED: There were too many downloads today. Try again tomorrow.\nTOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.",
+                        "headers": {
+                            "Retry-After": {
+                                "description": "How many seconds to wait.",
+                                "schema": {
+                                    "type": "integer",
+                                    "format": "int32"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show a small picture of a file in a shared collection"
+            }
+        },
         "/api/v1/shared-pictures/{pictureKey}/notes/{noteId}/pictures/{pictureId}": {
             "get": {
                 "description": "Needs no login. The key comes with the opened note, and opens only pictures. It works for 24 hours, and stops at once when the owner turns the link off.",
@@ -16243,6 +17095,63 @@
                     }
                 },
                 "summary": "See if the app works"
+            }
+        },
+        "/api/v1/stopped-follows": {
+            "post": {
+                "description": "Needs no login. Answers the same for a key that does not exist.",
+                "operationId": "stopWithKey",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StopFollowingRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Stop following with the link in an email"
             }
         },
         "/api/v1/tags": {
@@ -20120,6 +21029,31 @@
                 },
                 "description": "PHOTO_NOT_FOUND: This photo does not exist."
             },
+            "PICTURE_NOT_FOUND": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "PICTURE_NOT_FOUND"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "PICTURE_NOT_FOUND: This picture does not exist."
+            },
             "PLACE_NOT_FOUND": {
                 "content": {
                     "application/problem+json": {
@@ -21826,6 +22760,16 @@
                         "type": "string",
                         "format": "date-time"
                     },
+                    "cover": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CoverResponse"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
                     "createdAt": {
                         "type": "string",
                         "format": "date-time"
@@ -21836,12 +22780,26 @@
                             "null"
                         ]
                     },
+                    "followers": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
                     "hasSteps": {
                         "type": "boolean"
                     },
                     "id": {
                         "type": "string",
                         "format": "uuid"
+                    },
+                    "isFollowing": {
+                        "type": "boolean"
+                    },
+                    "look": {
+                        "type": "string",
+                        "enum": [
+                            "LIST",
+                            "GALLERY"
+                        ]
                     },
                     "name": {
                         "type": "string"
@@ -21886,10 +22844,14 @@
                 "required": [
                     "access",
                     "changedAt",
+                    "cover",
                     "createdAt",
                     "description",
+                    "followers",
                     "hasSteps",
                     "id",
+                    "isFollowing",
+                    "look",
                     "name",
                     "sections",
                     "share",
@@ -22019,6 +22981,36 @@
                 "required": [
                     "items",
                     "nextCursor"
+                ]
+            },
+            "CoverResponse": {
+                "type": "object",
+                "properties": {
+                    "pattern": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "FAN",
+                            "FALLING",
+                            "ROW",
+                            "CIRCLE",
+                            "WAVES",
+                            "LEAF",
+                            null
+                        ]
+                    },
+                    "pictureAddress": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "pattern",
+                    "pictureAddress"
                 ]
             },
             "CreateCollectionRequest": {
@@ -22801,6 +23793,9 @@
             "EmailSettingsRequest": {
                 "type": "object",
                 "properties": {
+                    "follows": {
+                        "type": "boolean"
+                    },
                     "votes": {
                         "type": "boolean"
                     },
@@ -22812,6 +23807,7 @@
                     }
                 },
                 "required": [
+                    "follows",
                     "votes",
                     "waitingThings",
                     "work"
@@ -22820,6 +23816,9 @@
             "EmailSettingsResponse": {
                 "type": "object",
                 "properties": {
+                    "follows": {
+                        "type": "boolean"
+                    },
                     "votes": {
                         "type": "boolean"
                     },
@@ -22831,6 +23830,7 @@
                     }
                 },
                 "required": [
+                    "follows",
                     "votes",
                     "waitingThings",
                     "work"
@@ -23642,6 +24642,31 @@
                 },
                 "required": [
                     "known"
+                ]
+            },
+            "LinkPreviewResponse": {
+                "type": "object",
+                "properties": {
+                    "coverAddress": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "coverPattern": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "coverAddress",
+                    "coverPattern",
+                    "name"
                 ]
             },
             "LinkRequest": {
@@ -25102,6 +26127,7 @@
                             "FILE_NOT_SHARED",
                             "FILE_TOO_LARGE",
                             "FILE_TOO_LARGE_WITHOUT_ACCOUNT",
+                            "FOLLOW_NOT_POSSIBLE",
                             "FORBIDDEN",
                             "GOOGLE_PHOTO_NOT_FOUND",
                             "GUEST_LIMIT",
@@ -26709,6 +27735,16 @@
                         "type": "string",
                         "format": "date-time"
                     },
+                    "cover": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CoverResponse"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
                     "description": {
                         "type": [
                             "string",
@@ -26717,6 +27753,16 @@
                     },
                     "hasSteps": {
                         "type": "boolean"
+                    },
+                    "isFollowing": {
+                        "type": "boolean"
+                    },
+                    "look": {
+                        "type": "string",
+                        "enum": [
+                            "LIST",
+                            "GALLERY"
+                        ]
                     },
                     "name": {
                         "type": "string"
@@ -26730,6 +27776,9 @@
                                 "type": "null"
                             }
                         ]
+                    },
+                    "previewsAddress": {
+                        "type": "string"
                     },
                     "sections": {
                         "type": "array",
@@ -26758,10 +27807,14 @@
                     "canEdit",
                     "canSaveCopy",
                     "changedAt",
+                    "cover",
                     "description",
                     "hasSteps",
+                    "isFollowing",
+                    "look",
                     "name",
                     "owner",
+                    "previewsAddress",
                     "sections",
                     "things",
                     "tickedPlaceIds"
@@ -26838,6 +27891,16 @@
                         ],
                         "format": "date-time"
                     },
+                    "preview": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/LinkPreviewResponse"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
                     "targetUrl": {
                         "type": [
                             "string",
@@ -26858,6 +27921,7 @@
                     "kind",
                     "needsPassword",
                     "opensAt",
+                    "preview",
                     "targetUrl",
                     "website"
                 ]
@@ -26935,6 +27999,10 @@
                             "null"
                         ]
                     },
+                    "newsAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
                     "placeId": {
                         "type": "string",
                         "format": "uuid"
@@ -26974,6 +28042,7 @@
                     "id",
                     "kind",
                     "name",
+                    "newsAt",
                     "placeId",
                     "sectionId",
                     "task",
@@ -27115,6 +28184,19 @@
                 },
                 "required": [
                     "id"
+                ]
+            },
+            "StopFollowingRequest": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "key"
                 ]
             },
             "TableSize": {
@@ -27804,6 +28886,13 @@
                             "null"
                         ]
                     },
+                    "newsAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
                     "placeId": {
                         "type": "string",
                         "format": "uuid"
@@ -27847,6 +28936,7 @@
                     "isPrivate",
                     "kind",
                     "name",
+                    "newsAt",
                     "placeId",
                     "sectionId",
                     "task",
@@ -28053,6 +29143,21 @@
             "UpdateCollectionRequest": {
                 "type": "object",
                 "properties": {
+                    "coverPattern": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "FAN",
+                            "FALLING",
+                            "ROW",
+                            "CIRCLE",
+                            "WAVES",
+                            "LEAF",
+                            null
+                        ]
+                    },
                     "description": {
                         "type": [
                             "string",
@@ -28061,6 +29166,13 @@
                     },
                     "hasSteps": {
                         "type": "boolean"
+                    },
+                    "look": {
+                        "type": "string",
+                        "enum": [
+                            "LIST",
+                            "GALLERY"
+                        ]
                     },
                     "name": {
                         "type": "string"

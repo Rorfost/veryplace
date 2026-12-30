@@ -36,6 +36,7 @@ public class UploadService {
     private static final int MAX_CONTENT_TYPE = 255;
 
     private final FileSaver saver;
+    private final PreviewMaker previews;
     private final VirusScanner scanner;
     private final RateLimiter rateLimiter;
     private final NewThings newThings;
@@ -54,6 +55,7 @@ public class UploadService {
 
         FileEntity file = check(ownerId, accountId, content);
         saver.save(file, content.getResource(), id -> newThings.add(accountId, collectionId, ThingKind.FILE, id));
+        previews.makeAfterUpload(file, content.getResource());
 
         return new FileDetails(file, null);
     }

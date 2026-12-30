@@ -3,6 +3,7 @@ package com.veryplace.collections.internal.web;
 import com.veryplace.access.MyAccess;
 import com.veryplace.account.Person;
 import com.veryplace.collections.internal.persistence.CollectionEntity;
+import com.veryplace.collections.internal.persistence.CollectionLook;
 import com.veryplace.collections.internal.service.CollectionDetails;
 import com.veryplace.sharing.ShareResponse;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -20,12 +21,16 @@ import java.util.UUID;
  * @param changedAt the last change of the name, the description or the things in it
  * @param showsOwner visitors see the name of the owner
  * @param hasSteps everybody can tick off the things. Each person sees only the own ticks
+ * @param look how the things look for everybody
+ * @param cover empty without one
  * @param share the link to the collection. Empty when it has none
  * @param sections the headings, in the order of the user
  * @param things in the order of the user: first the ones without a section, then the ones of each section. Things in the
  *     trash are not here
  * @param tickedPlaceIds the things that the user ticked off. Empty without steps
  * @param waiting how many things people sent that wait for me. Always 0 when I am not the owner
+ * @param followers how many people get an email when something is new. Always 0 when I am not the owner
+ * @param isFollowing I get such an email. Always false for the owner
  */
 record CollectionResponse(
         UUID id,
@@ -36,11 +41,15 @@ record CollectionResponse(
         Instant changedAt,
         boolean showsOwner,
         boolean hasSteps,
+        CollectionLook look,
+        @Schema(nullable = true) CoverResponse cover,
         @Schema(nullable = true) ShareResponse share,
         List<SectionResponse> sections,
         List<ThingResponse> things,
         List<UUID> tickedPlaceIds,
-        int waiting) {
+        int waiting,
+        int followers,
+        boolean isFollowing) {
 
     /** @param people who added something. Somebody who left is missing */
     static CollectionResponse from(
@@ -57,6 +66,8 @@ record CollectionResponse(
                 collection.getChangedAt(),
                 collection.isShowsOwner(),
                 collection.isHasSteps(),
+                collection.getLook(),
+                CoverResponse.from(collection, null),
                 ShareResponse.from(details.share()),
                 details.sections().stream().map(SectionResponse::from).toList(),
                 details.things().stream()
@@ -64,6 +75,8 @@ record CollectionResponse(
                                 placed, details.hidden().get(placed.place().id()), accountId, people))
                         .toList(),
                 List.copyOf(details.tickedPlaces()),
-                waiting);
+                waiting,
+                details.followers(),
+                details.isFollowing());
     }
 }

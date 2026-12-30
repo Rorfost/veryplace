@@ -182,7 +182,10 @@ class WorkTests {
     @Test
     void nobodyGetsEmailsThatTheyTurnedOff() throws Exception {
         jdbc.sql("DELETE FROM notifications").update();
-        send(ravi, put("/api/v1/email-settings"), "{\"work\": false, \"votes\": true, \"waitingThings\": true}")
+        send(
+                        ravi,
+                        put("/api/v1/email-settings"),
+                        "{\"work\": false, \"votes\": true, \"waitingThings\": true, \"follows\": true}")
                 .andExpect(jsonPath("$.work").value(false));
         jdbc.sql("""
                         INSERT INTO collection_work (collection_id, place_id, account_id, given_by, taken_at)

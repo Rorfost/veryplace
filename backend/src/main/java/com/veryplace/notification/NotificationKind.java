@@ -17,7 +17,9 @@ public enum NotificationKind {
     WORK_REMINDER(null),
     WORK_DONE(NotificationTopic.WORK),
     VOTE_ENDED(NotificationTopic.VOTES),
-    VOTE_REMINDER(NotificationTopic.VOTES);
+    VOTE_REMINDER(NotificationTopic.VOTES),
+    /** Something is new in a collection that the person follows. It waits when we sent many emails already. */
+    COLLECTION_NEWS(NotificationTopic.FOLLOWS);
 
     private final NotificationTopic topic;
 

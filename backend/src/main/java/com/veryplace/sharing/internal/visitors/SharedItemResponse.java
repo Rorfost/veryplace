@@ -15,6 +15,7 @@ import java.time.Instant;
  * @param targetUrl the page behind a link that needs neither a password nor a click. It is open now
  * @param file what a visitor can download. Empty while the visitor still needs a password, because the name can say a lot
  * @param collects the link does not show a collection. People add something to it
+ * @param preview the name and the cover of a collection that opens at once. Empty for everything else
  */
 record SharedItemResponse(
         SharedItemKind kind,
@@ -24,10 +25,11 @@ record SharedItemResponse(
         @Schema(nullable = true) String website,
         @Schema(nullable = true) String targetUrl,
         @Schema(nullable = true) SharedFileResponse file,
-        boolean collects) {
+        boolean collects,
+        @Schema(nullable = true) LinkPreviewResponse preview) {
 
     /** Not even the name or the size of a file, because it is a surprise. */
     static SharedItemResponse notOpenYet(SharedItemKind kind, Instant opensAt) {
-        return new SharedItemResponse(kind, opensAt, false, false, null, null, null, false);
+        return new SharedItemResponse(kind, opensAt, false, false, null, null, null, false, null);
     }
 }

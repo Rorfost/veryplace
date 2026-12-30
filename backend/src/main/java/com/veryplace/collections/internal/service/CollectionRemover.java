@@ -16,7 +16,7 @@ class CollectionRemover extends TableRemover {
     private final WorkRepository work;
 
     CollectionRemover(JdbcClient jdbc, WorkRepository work) {
-        super(jdbc, "collection_ticks", "collections");
+        super(jdbc, "collection_ticks", "collection_followers", "collections");
         this.work = work;
     }
 
@@ -25,6 +25,7 @@ class CollectionRemover extends TableRemover {
         super.removeAll(accountId);
 
         forgetPerson(accountId, "collection_things", "added_by");
+        forgetPerson(accountId, "collection_things", "news_by");
         forgetPerson(accountId, "collection_history", "added_by");
         forgetPerson(accountId, "collection_history", "person_id");
         forgetPerson(accountId, "collection_waiting_things", "person_id");

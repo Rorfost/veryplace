@@ -1,5 +1,7 @@
 package com.veryplace.collections.internal.web;
 
+import com.veryplace.collections.CoverPattern;
+import com.veryplace.collections.internal.persistence.CollectionLook;
 import com.veryplace.collections.internal.service.CollectionChanges;
 import com.veryplace.common.UserInput;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -13,6 +15,8 @@ import java.util.Optional;
  * @param description {@code null} removes the description
  * @param showsOwner true shows visitors who shares the collection: the name and the username, and never the email address
  * @param hasSteps true lets everybody tick off the things in the collection, each person alone
+ * @param look as a list, or with large pictures
+ * @param coverPattern one of our patterns as the cover. {@code null} removes every cover, also an own picture
  */
 record UpdateCollectionRequest(
         @Size(min = 1, message = "must not be blank")
@@ -24,7 +28,9 @@ record UpdateCollectionRequest(
                 description,
 
         Boolean showsOwner,
-        Boolean hasSteps) {
+        Boolean hasSteps,
+        CollectionLook look,
+        @Schema(nullable = true) Optional<CoverPattern> coverPattern) {
 
     UpdateCollectionRequest {
         // An empty name stays empty here, so the user reads that it is wrong.
@@ -33,7 +39,7 @@ record UpdateCollectionRequest(
     }
 
     CollectionChanges toChanges() {
-        return new CollectionChanges(name, description, showsOwner, hasSteps);
+        return new CollectionChanges(name, description, showsOwner, hasSteps, look, coverPattern);
     }
 
     /** Leaves out everything, because this could appear in the logs. */

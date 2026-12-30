@@ -13,7 +13,9 @@ import java.util.UUID;
  * @param sections only the ones that have something for visitors
  * @param canEdit true when the visitor can edit with an own account
  * @param canSaveCopy the owner lets people save an own copy
+ * @param isFollowing always false without an account
  * @param tickedPlaces the own progress of the visitor. {@code null} without an account, because then the browser has it
+ * @param pictureKey opens only the pictures of this visit, so it can be a part of an address
  */
 public record SharedCollection(
         CollectionEntity collection,
@@ -22,7 +24,9 @@ public record SharedCollection(
         List<PlacedThing> things,
         boolean canEdit,
         boolean canSaveCopy,
-        Set<UUID> tickedPlaces) {
+        boolean isFollowing,
+        Set<UUID> tickedPlaces,
+        String pictureKey) {
 
     /** @param username {@code null} for somebody who did not choose one yet */
     public record Owner(String name, String username) {}

@@ -131,14 +131,15 @@ class SharedCollectionTests {
     // One visit
 
     @Test
-    void nobodySeesWhatIsInItBeforeOpeningIt() throws Exception {
+    void everybodySeesOnlyTheNameBeforeOpeningIt() throws Exception {
         collections.addNew(raj, trip, ThingKind.NOTE, "Hotel");
         String url = urlOf(share("{}"));
 
         look(url)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.kind").value("COLLECTION"))
-                .andExpect(content().string(not(containsString("Goa"))));
+                .andExpect(jsonPath("$.preview.name").value("Trip to Goa"))
+                .andExpect(content().string(not(containsString("Hotel"))));
         collections.open(raj, trip).andExpect(jsonPath("$.share.openCount").value(0));
     }
 
@@ -268,7 +269,8 @@ class SharedCollectionTests {
         String answer = textOf(show(key));
 
         assertThat(JsonPath.<Map<String, Object>>read(answer, "$.things[0]"))
-                .containsOnlyKeys("placeId", "sectionId", "kind", "id", "name", "text", "url", "file", "task");
+                .containsOnlyKeys(
+                        "placeId", "sectionId", "kind", "id", "name", "text", "url", "file", "task", "newsAt");
         assertThat(JsonPath.<Map<String, Object>>read(answer, "$.things[0].task"))
                 .containsOnlyKeys("isDone", "dueDate", "dueTime");
         assertThat(JsonPath.<String>read(answer, "$.things[0].text")).hasSizeGreaterThan(390);

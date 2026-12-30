@@ -6,6 +6,7 @@ import com.veryplace.collections.internal.persistence.CollectionRepository;
 import com.veryplace.common.FrontendProperties;
 import com.veryplace.sharing.AccessRules;
 import com.veryplace.sharing.AnalyticsResponse;
+import com.veryplace.sharing.CollectionPreview;
 import com.veryplace.sharing.RuleChanges;
 import com.veryplace.sharing.ShareLink;
 import com.veryplace.sharing.SharedCollections;
@@ -85,8 +86,15 @@ public class CollectionShareService implements SharedCollections {
 
     @Override
     @Transactional(readOnly = true)
-    public boolean exists(UUID ownerId, UUID collectionId) {
-        return collections.findByIdAndAccountId(collectionId, ownerId).isPresent();
+    public Optional<CollectionPreview> find(UUID ownerId, UUID collectionId) {
+        return collections
+                .findByIdAndAccountId(collectionId, ownerId)
+                .map(collection -> new CollectionPreview(
+                        collection.getName(),
+                        collection.getCoverPattern() == null
+                                ? null
+                                : collection.getCoverPattern().name(),
+                        collection.getCoverPictureId()));
     }
 
     private ShareLink describe(SharedItem item) {

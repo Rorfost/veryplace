@@ -64,6 +64,14 @@ class NotificationEmails {
                         "Somebody asks you to vote in a collection. You get this email only once for each vote.",
                         "Vote now",
                         notification.items().getFirst().path());
+            case COLLECTION_NEWS ->
+                simple(
+                                address,
+                                "Something is new in a collection",
+                                notification.items(),
+                                "You get this email because you follow the collection. We send it at most once a day.",
+                                "Look at it")
+                        .withStop(new EmailButton("Stop following", frontend.addressOf(notification.stopPath())));
         };
     }
 

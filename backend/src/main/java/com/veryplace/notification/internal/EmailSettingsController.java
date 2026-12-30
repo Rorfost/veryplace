@@ -40,6 +40,7 @@ class EmailSettingsController {
         topics.change(accountId, NotificationTopic.WORK, request.work());
         topics.change(accountId, NotificationTopic.VOTES, request.votes());
         topics.change(accountId, NotificationTopic.WAITING_THINGS, request.waitingThings());
+        topics.change(accountId, NotificationTopic.FOLLOWS, request.follows());
 
         return EmailSettingsResponse.from(topics.findOff(accountId));
     }
@@ -47,20 +48,23 @@ class EmailSettingsController {
     record EmailSettingsRequest(
             @NotNull Boolean work,
             @NotNull Boolean votes,
-            @NotNull Boolean waitingThings) {}
+            @NotNull Boolean waitingThings,
+            @NotNull Boolean follows) {}
 
     /**
      * @param work somebody gave me something, or finished something in my collection
      * @param votes a vote of mine ended, or my vote is missing
      * @param waitingThings somebody sent something for my collection
+     * @param follows something is new in a collection that I follow
      */
-    record EmailSettingsResponse(boolean work, boolean votes, boolean waitingThings) {
+    record EmailSettingsResponse(boolean work, boolean votes, boolean waitingThings, boolean follows) {
 
         static EmailSettingsResponse from(Set<NotificationTopic> off) {
             return new EmailSettingsResponse(
                     !off.contains(NotificationTopic.WORK),
                     !off.contains(NotificationTopic.VOTES),
-                    !off.contains(NotificationTopic.WAITING_THINGS));
+                    !off.contains(NotificationTopic.WAITING_THINGS),
+                    !off.contains(NotificationTopic.FOLLOWS));
         }
     }
 }

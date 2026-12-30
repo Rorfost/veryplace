@@ -32,6 +32,9 @@ class DefaultNotifications implements Notifications {
     static final int MOST_EMAILS_FOR_ONE_USER = 20;
     static final int MOST_EMAILS = 300;
 
+    /** From here on, the messages that can wait do so. The others are more important. */
+    static final int MOST_EMAILS_THAT_CAN_WAIT = 200;
+
     private static final Duration DAY = Duration.ofDays(1);
 
     private final NotificationRepository notifications;
@@ -54,11 +57,13 @@ class DefaultNotifications implements Notifications {
             return true;
         }
 
-        if (hadEnough(account.id())) {
+        if (hadEnough(account.id(), notification.kind())) {
             return false;
         }
 
-        emailSender.send(emails.write(account.email(), new Notification(account.id(), notification.kind(), newItems)));
+        emailSender.send(emails.write(
+                account.email(),
+                new Notification(account.id(), notification.kind(), newItems, notification.stopPath())));
         remember(notification, newItems);
 
         return true;
@@ -82,10 +87,15 @@ class DefaultNotifications implements Notifications {
                 .toList();
     }
 
-    private boolean hadEnough(UUID accountId) {
+    private boolean hadEnough(UUID accountId, NotificationKind kind) {
         Instant yesterday = Instant.now().minus(DAY);
+        long sentToAll = notifications.countEmailsSince(yesterday);
 
-        if (notifications.countEmailsSince(yesterday) >= MOST_EMAILS) {
+        if (kind == NotificationKind.COLLECTION_NEWS && sentToAll >= MOST_EMAILS_THAT_CAN_WAIT) {
+            return true;
+        }
+
+        if (sentToAll >= MOST_EMAILS) {
             // An error, because the admin must see this.
             throw new IllegalStateException(
                     "We sent %d messages in one day, so the others wait".formatted(MOST_EMAILS));

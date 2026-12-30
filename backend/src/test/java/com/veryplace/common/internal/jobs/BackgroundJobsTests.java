@@ -118,6 +118,7 @@ class BackgroundJobsTests {
                         "delete-old-work",
                         "delete-unused-photos",
                         "delete-unused-pictures",
+                        "delete-unused-previews",
                         "empty-expired-secrets",
                         "end-votes",
                         "handle-failed-events",
@@ -130,6 +131,7 @@ class BackgroundJobsTests {
                         "send-vote-results",
                         "send-waiting-things",
                         "send-work-reminders",
+                        "tell-followers",
                         "tell-the-team");
     }
 
