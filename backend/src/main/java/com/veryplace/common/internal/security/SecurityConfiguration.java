@@ -17,6 +17,8 @@ import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.header.writers.CrossOriginResourcePolicyHeaderWriter.CrossOriginResourcePolicy;
+import org.springframework.session.config.SessionRepositoryCustomizer;
+import org.springframework.session.jdbc.JdbcIndexedSessionRepository;
 import org.springframework.session.web.http.CookieSerializer;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
@@ -132,6 +134,22 @@ class SecurityConfiguration {
     @Bean
     CookieSerializer sessionCookie() {
         return new SessionCookie();
+    }
+
+    /**
+     * The library reads one login after the other, but its own query does not sort them. In a large table, the names of
+     * the browsers could get lost.
+     */
+    @Bean
+    SessionRepositoryCustomizer<JdbcIndexedSessionRepository> sortedSessions() {
+        return sessions -> sessions.setListSessionsByPrincipalNameQuery("""
+                SELECT s.primary_id, s.session_id, s.creation_time, s.last_access_time, s.max_inactive_interval,
+                    a.attribute_name, a.attribute_bytes
+                FROM spring_session s
+                LEFT JOIN spring_session_attributes a ON a.session_primary_id = s.primary_id
+                WHERE s.principal_name = ?
+                ORDER BY s.primary_id
+                """);
     }
 
     /** Our frontend must read this cookie to send the token back in the X-XSRF-TOKEN header. */
