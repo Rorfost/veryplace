@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { QueryProvider } from "@/components/query-provider";
 import { ThemeSync } from "@/components/theme-sync";
+import { AnnouncementBar } from "@/features/announcement/announcement-bar";
+import { VisitCounter } from "@/features/visits/visit-counter";
 import { fontClasses } from "@/lib/fonts";
 import { holdEarlySubmitScript } from "@/lib/early-submit";
 import { applySavedThemeScript } from "@/lib/theme-script";
@@ -56,8 +58,12 @@ async function HtmlPage({ children }: { children: React.ReactNode }) {
                 />
             </head>
             <body className="flex min-h-full flex-col">
-                <QueryProvider>{children}</QueryProvider>
+                <QueryProvider>
+                    <AnnouncementBar />
+                    {children}
+                </QueryProvider>
                 <ThemeSync />
+                <VisitCounter />
             </body>
         </html>
     );

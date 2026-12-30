@@ -54,6 +54,35 @@ export function textOf(action: UserAction, { account }: UserDetails) {
             done: "The photo is gone",
             isDestructive: true,
         },
+        SEND_CONFIRMATION: {
+            button: "Send the confirmation again",
+            title: "Send the email for the confirmation again?",
+            description:
+                "The user gets a new link to confirm the email. The link before stops working.",
+            done: "The link is on its way",
+        },
+        STOP_PROFILE: {
+            button: "Stop the public profile",
+            title: "Stop the public profile?",
+            description:
+                "Nobody can open it anymore, and the user reads your reason on the page where they change it. The account and everything else keep working. You can allow it again.",
+            done: "The profile is stopped",
+            isDestructive: true,
+        },
+        ALLOW_PROFILE: {
+            button: "Allow the public profile",
+            title: "Allow the public profile again?",
+            description:
+                "Everybody can open it again, if the user still wants it to be public.",
+            done: "The profile is allowed again",
+        },
+        CHANGE_STORAGE_LIMIT: {
+            button: "Change the space",
+            title: "How much space may this user have?",
+            description:
+                "For files, photos and pictures. With less space than the user needs now, nothing is deleted, but new files do not fit.",
+            done: "The space is changed",
+        },
         BLOCK: {
             button: "Block",
             title: "Block this user?",

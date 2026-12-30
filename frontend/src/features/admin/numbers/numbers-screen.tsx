@@ -6,12 +6,12 @@ import { BarChart } from "@/components/bar-chart";
 import { LoadingProblem } from "@/components/loading-problem";
 import { ChoiceGroup } from "@/components/ui/choice-group";
 import { LoadingIndicator } from "@/components/ui/spinner";
-import { toSizeTop } from "@/lib/bars";
-import { countOf } from "@/lib/count-of";
-import { fileSize } from "@/lib/file-size";
 import { OverviewHeading } from "../overview/overview-heading";
+import { type Chart, chartGroups } from "./charts";
+import { DownloadNumbers } from "./download-numbers";
 import { type DayNumbers, useDailyNumbers } from "./queries";
 import { SuccessFigures } from "./success-figures";
+import { VisitShares } from "./visit-shares";
 
 const periods = [
     { value: "30", label: "30 days" },
@@ -21,58 +21,6 @@ const periods = [
 ] as const;
 
 type Period = (typeof periods)[number]["value"];
-
-type Chart = {
-    title: string;
-    help: string;
-    valueOf: (day: DayNumbers) => number | null;
-} & Pick<
-    React.ComponentProps<typeof BarChart>,
-    "toText" | "toShortText" | "toTop" | "weekValue"
->;
-
-const inBytes = { toText: fileSize, toShortText: fileSize, toTop: toSizeTop };
-
-const charts: Chart[] = [
-    {
-        title: "New users",
-        help: "People who confirmed a new account.",
-        valueOf: ({ newUsers }) => newUsers,
-        toText: (users) => countOf(users, "user"),
-    },
-    {
-        title: "New shared things",
-        help: "Also from people without an account.",
-        valueOf: ({ newItems }) => newItems,
-        toText: (items) => countOf(items, "thing"),
-    },
-    {
-        title: "Opens",
-        help: "How often people opened something.",
-        valueOf: ({ opens }) => opens,
-        toText: (opens) => countOf(opens, "open"),
-    },
-    {
-        title: "Traffic",
-        help: "Uploads and downloads of files.",
-        valueOf: ({ trafficBytes }) => trafficBytes,
-        ...inBytes,
-    },
-    {
-        title: "Files and photos",
-        help: "Their space at the end of each day.",
-        valueOf: ({ storageBytes }) => storageBytes,
-        weekValue: "last",
-        ...inBytes,
-    },
-    {
-        title: "Database",
-        help: "Its size at the end of each day.",
-        valueOf: ({ databaseBytes }) => databaseBytes,
-        weekValue: "last",
-        ...inBytes,
-    },
-];
 
 /** How the numbers of the whole app change. */
 export function NumbersScreen() {
@@ -85,12 +33,15 @@ export function NumbersScreen() {
             <OverviewHeading />
 
             <div className="flex max-w-5xl flex-col gap-8">
-                <ChoiceGroup
-                    aria-label="Which days"
-                    options={periods}
-                    value={period}
-                    onValueChange={setPeriod}
-                />
+                <div className="flex flex-wrap justify-between gap-3">
+                    <ChoiceGroup
+                        aria-label="Which days"
+                        options={periods}
+                        value={period}
+                        onValueChange={setPeriod}
+                    />
+                    {data && <DownloadNumbers days={data.days} />}
+                </div>
 
                 {data ? (
                     <div
@@ -107,17 +58,19 @@ export function NumbersScreen() {
                                 Point at a bar to see its day. A day starts at
                                 midnight in UTC, and today still grows.
                             </p>
-                            <div className="grid gap-x-14 gap-y-12 @3xl:grid-cols-2">
-                                {charts.map((chart) => (
-                                    <ChartSection
-                                        // A bar that somebody points at does not exist in another period.
-                                        key={`${chart.title} ${data.days.length}`}
-                                        chart={chart}
-                                        days={data.days}
-                                    />
-                                ))}
-                            </div>
                         </div>
+
+                        {chartGroups.map(({ title, charts }) => (
+                            <ChartGroup
+                                // A bar that somebody points at does not exist in another period.
+                                key={`${title} ${data.days.length}`}
+                                title={title}
+                                charts={charts}
+                                days={data.days}
+                            />
+                        ))}
+
+                        <VisitShares visits={data.visits} />
                     </div>
                 ) : error ? (
                     <LoadingProblem
@@ -134,8 +87,36 @@ export function NumbersScreen() {
     );
 }
 
+function ChartGroup({
+    title,
+    charts,
+    days,
+}: {
+    title: string;
+    charts: Chart[];
+    days: DayNumbers[];
+}) {
+    const headingId = useId();
+
+    return (
+        <section aria-labelledby={headingId} className="flex flex-col gap-5">
+            <h2
+                id={headingId}
+                className="font-display text-2xl font-bold tracking-tight"
+            >
+                {title}
+            </h2>
+            <div className="grid gap-x-14 gap-y-12 @3xl:grid-cols-2">
+                {charts.map((chart) => (
+                    <ChartSection key={chart.title} chart={chart} days={days} />
+                ))}
+            </div>
+        </section>
+    );
+}
+
 function ChartSection({
-    chart: { title, help, valueOf, ...texts },
+    chart: { title, help, number, ...texts },
     days,
 }: {
     chart: Chart;
@@ -149,12 +130,12 @@ function ChartSection({
             className="flex min-w-0 flex-col gap-4 border-t pt-6"
         >
             <div>
-                <h2
+                <h3
                     id={headingId}
                     className="font-display text-xl font-bold tracking-tight"
                 >
                     {title}
-                </h2>
+                </h3>
                 <p className="text-muted-foreground">{help}</p>
             </div>
 
@@ -162,7 +143,7 @@ function ChartSection({
                 title={title}
                 days={days.map((day) => ({
                     date: day.day,
-                    value: valueOf(day),
+                    value: day[number],
                 }))}
                 isSmall
                 {...texts}

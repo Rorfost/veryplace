@@ -82,6 +82,7 @@ function JobWarning({ jobs }: { jobs: number }) {
 
 function Numbers({ overview }: { overview: Overview }) {
     const {
+        visits,
         accounts,
         sharing,
         files,
@@ -100,6 +101,32 @@ function Numbers({ overview }: { overview: Overview }) {
 
     return (
         <>
+            <PageSection
+                title="Visits"
+                help="How often a browser opened VeryPlace. Reloading a page and going to the next one is still the same visit. A day starts at midnight in UTC."
+            >
+                <div className="flex flex-col gap-6">
+                    <Figures
+                        figures={[
+                            { name: "Visits today", value: visits.today },
+                            { name: "In 7 days", value: visits.lastSevenDays },
+                            {
+                                name: "In 30 days",
+                                value: visits.lastThirtyDays,
+                            },
+                            { name: "Since the start", value: visits.all },
+                        ]}
+                    />
+                    <ButtonLink
+                        href="/admin/numbers"
+                        variant="outline"
+                        className="w-fit"
+                    >
+                        Show the visits over time
+                    </ButtonLink>
+                </div>
+            </PageSection>
+
             <PageSection
                 title="Reports and feedback"
                 help="What people sent us and you did not finish yet."
@@ -144,6 +171,18 @@ function Numbers({ overview }: { overview: Overview }) {
                             { name: "Users", value: accounts.users },
                             { name: "New users", value: accounts.newUsers },
                             { name: "Logged in now", value: accounts.loggedIn },
+                            {
+                                name: "Active today",
+                                value: accounts.activeToday,
+                            },
+                            {
+                                name: "Active in 7 days",
+                                value: accounts.activeInSevenDays,
+                            },
+                            {
+                                name: "Active in 30 days",
+                                value: accounts.activeInThirtyDays,
+                            },
                             {
                                 name: "Email not confirmed",
                                 value: accounts.waiting,

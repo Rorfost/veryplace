@@ -4,12 +4,16 @@ import {
     BanIcon,
     EyeIcon,
     FlagIcon,
+    GlobeIcon,
+    HardDriveIcon,
     KeyRoundIcon,
     ImageOffIcon,
     LinkIcon,
     LogOutIcon,
     MailIcon,
+    MegaphoneIcon,
     PlayIcon,
+    PowerIcon,
     RotateCcwIcon,
     Trash2Icon,
     UnlinkIcon,
@@ -45,6 +49,28 @@ const looks = {
         text: "Deleted an account for good",
         icon: Trash2Icon,
     },
+    CONFIRMATION_SENT: {
+        text: "Sent the confirmation again to",
+        icon: MailIcon,
+    },
+    PROFILE_STOPPED: { text: "Stopped the public profile of", icon: BanIcon },
+    PROFILE_ALLOWED: { text: "Allowed the public profile of", icon: GlobeIcon },
+    STORAGE_LIMIT_CHANGED: {
+        text: "Changed the space of",
+        icon: HardDriveIcon,
+    },
+    SWITCHED_OFF: { text: "Turned off a part of VeryPlace", icon: PowerIcon },
+    SWITCHED_ON: { text: "Turned on a part of VeryPlace", icon: PowerIcon },
+    ANNOUNCEMENT_SHOWN: {
+        text: "Showed a message to everybody",
+        icon: MegaphoneIcon,
+    },
+    ANNOUNCEMENT_REMOVED: {
+        text: "Removed the message to everybody",
+        icon: MegaphoneIcon,
+    },
+    USERNAME_BANNED: { text: "Banned a username", icon: AtSignIcon },
+    USERNAME_ALLOWED: { text: "Allowed a username again", icon: AtSignIcon },
     ITEM_TURNED_OFF: { text: "Turned off a link of", icon: UnlinkIcon },
     ITEM_TURNED_ON: { text: "Turned on a link of", icon: LinkIcon },
     REPORT_CLOSED: { text: "Closed a report about", icon: FlagIcon },
@@ -54,6 +80,18 @@ const looks = {
         icon: MailIcon,
     },
 } satisfies Record<AdminAction["kind"], unknown>;
+
+/** The text says everything, so no name comes after it. */
+const aboutNobody: AdminAction["kind"][] = [
+    "FAILED_EVENTS_TRIED",
+    "USER_DELETED_FOR_GOOD",
+    "SWITCHED_OFF",
+    "SWITCHED_ON",
+    "ANNOUNCEMENT_SHOWN",
+    "ANNOUNCEMENT_REMOVED",
+    "USERNAME_BANNED",
+    "USERNAME_ALLOWED",
+];
 
 type ActionProps = { action: AdminAction };
 
@@ -111,7 +149,7 @@ export function ActionRow({
 
 /** Who or what the action was about. */
 function Whom({ action: { kind, user, job, reportCaseId } }: ActionProps) {
-    if (kind === "FAILED_EVENTS_TRIED" || kind === "USER_DELETED_FOR_GOOD") {
+    if (aboutNobody.includes(kind)) {
         return null;
     }
 

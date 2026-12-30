@@ -30,6 +30,7 @@ const someDetails: UserDetails = {
         blockedAt: null,
         blockReason: null,
     },
+    profile: { isPublic: false, photoUrl: null, blockReason: null },
     devices: [
         {
             id: "device-1",
@@ -61,6 +62,8 @@ const someDetails: UserDetails = {
         filesInTheTrash: 2,
         usedBytes: 3 * 1024 * 1024,
         trafficBytes: 1024 * 1024 * 1024,
+        maxBytes: 500 * 1024 * 1024,
+        hasOwnLimit: false,
     },
     notes: { notes: 21, notesInTheTrash: 5 },
     tasks: { tasks: 34, tasksInTheTrash: 7 },
@@ -359,6 +362,92 @@ test("takes away the username that the admin chose", async () => {
     expect(requests[4].body).toEqual({
         action: "REMOVE_USERNAME",
         username: "asha_old",
+    });
+});
+
+test("the admin sees the photo of a public profile, and can stop it", async () => {
+    const publicUser: UserDetails = {
+        ...someDetails,
+        profile: {
+            isPublic: true,
+            photoUrl: "/api/v1/admin/users/user-1/photos/photo-1",
+            blockReason: null,
+        },
+        possibleActions: ["STOP_PROFILE"],
+    };
+    const requests = fakeBackend(
+        ...page(publicUser),
+        answer(
+            {
+                ...publicUser,
+                profile: {
+                    isPublic: false,
+                    photoUrl: null,
+                    blockReason: "SPAM",
+                },
+                possibleActions: ["ALLOW_PROFILE"],
+            },
+            201,
+        ),
+        ...listsAgain,
+    );
+    const user = await openUser();
+
+    expect(fact("Profile")).toHaveTextContent(/^Public/);
+    expect(document.querySelector("img")).toHaveAttribute(
+        "src",
+        "/api/v1/admin/users/user-1/photos/photo-1",
+    );
+
+    await user.click(button("Stop the public profile"));
+    await user.click(dialog().getByRole("radio", { name: /Spam/ }));
+    await user.click(
+        dialog().getByRole("button", { name: "Stop the public profile" }),
+    );
+
+    await screen.findByRole("button", { name: "Allow the public profile" });
+    expect(fact("Profile")).toHaveTextContent(/You stopped it/);
+    expect(document.querySelector("img")).toBeNull();
+    expect(requests[4].body).toEqual({
+        action: "STOP_PROFILE",
+        reason: "SPAM",
+    });
+});
+
+test("a private profile has no photo for the admin", async () => {
+    fakeBackend(
+        ...page({
+            ...someDetails,
+            account: { ...someDetails.account, hasPhoto: true },
+        }),
+    );
+    await openUser();
+
+    expect(fact("Profile")).toHaveTextContent(/^Private/);
+    expect(document.querySelector("img")).toBeNull();
+});
+
+test("the admin gives a user more space", async () => {
+    const requests = fakeBackend(
+        ...page({
+            ...someDetails,
+            possibleActions: ["CHANGE_STORAGE_LIMIT"],
+        }),
+        answer(someDetails, 201),
+        ...listsAgain,
+    );
+    const user = await openUser();
+
+    await user.click(button("Change the space"));
+    await user.click(dialog().getByRole("radio", { name: "2 GB" }));
+    await user.click(
+        dialog().getByRole("button", { name: "Change the space" }),
+    );
+
+    await screen.findByText("The space is changed");
+    expect(requests[4].body).toEqual({
+        action: "CHANGE_STORAGE_LIMIT",
+        storageLimitBytes: 2 * 1024 ** 3,
     });
 });
 

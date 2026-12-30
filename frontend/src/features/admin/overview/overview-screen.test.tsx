@@ -26,7 +26,11 @@ const overview: Overview = {
         waiting: 4,
         blocked: 6,
         deleted: 2,
+        activeToday: 41,
+        activeInSevenDays: 190,
+        activeInThirtyDays: 520,
     },
+    visits: { today: 75, lastSevenDays: 600, lastThirtyDays: 2100, all: 9800 },
     sharing: {
         kinds: [
             {
