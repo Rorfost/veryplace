@@ -40,8 +40,9 @@ export function ReportScreen() {
             <div className="flex flex-col gap-4">
                 <MainHeading className="text-5xl">Report a link</MainHeading>
                 <p className="max-w-prose text-lg text-pretty text-muted-foreground">
-                    Did you open a link from VeryPlace that is spam or harmful?
-                    Tell us, and we will look at it. You need no account.
+                    Did you open a link or a profile on VeryPlace that is spam
+                    or harmful? Tell us, and we will look at it. You need no
+                    account.
                 </p>
             </div>
 

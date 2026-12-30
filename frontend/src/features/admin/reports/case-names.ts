@@ -11,9 +11,9 @@ export const reasonNames = Object.fromEntries(
 export const nameOfCase = ({ link, kind }: ReportCase) =>
     link ?? `A ${kind.toLowerCase()} without a public link`;
 
-/** What the admin turns off, such as "link" or "note". */
+/** What the admin turns off, such as "link", "profile" or "note". */
 export const wordFor = ({ link, kind }: ReportCase) =>
-    link === null ? kind.toLowerCase() : "link";
+    link === null || kind === "PROFILE" ? kind.toLowerCase() : "link";
 
 /** Such as "Phishing (3), Spam". */
 export function describeReasons(reasons: ReportCase["reasons"]) {

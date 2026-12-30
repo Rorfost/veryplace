@@ -11,8 +11,8 @@ export function describeOutcome(outcome: ReportOutcome, name: string) {
             return {
                 title: "Your report has arrived",
                 text:
-                    name === "link"
-                        ? "Thank you for telling us. We will look at the link, and turn it off if it is harmful."
+                    name === "link" || name === "profile"
+                        ? `Thank you for telling us. We will look at the ${name}, and turn it off if it is harmful.`
                         : `Thank you for telling us. We will read your report, and stop the ${name} for everybody if it is harmful.`,
             };
 

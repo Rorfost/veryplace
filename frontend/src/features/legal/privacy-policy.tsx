@@ -201,6 +201,13 @@ function WhoSees() {
                     you switch it on.
                 </li>
                 <li>
+                    <strong>Your public profile</strong> is off until you turn
+                    it on. Then everybody can see your name, your username, your
+                    photo if you show it, and the text, links and things that
+                    you put there. Your email is only there when you add it
+                    yourself. We ask search engines not to list the page.
+                </li>
+                <li>
                     <strong>People you share with,</strong> and people who share
                     with you, see your name, username and photo. The owner of a
                     collection also sees what you added, changed or took out,

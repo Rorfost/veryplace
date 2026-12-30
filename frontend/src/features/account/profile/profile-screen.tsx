@@ -10,6 +10,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Form, FormError } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { PublicProfileSection } from "@/features/public-profile/public-profile-section";
 import { showServerError } from "@/lib/form-errors";
 import { textLink } from "../form-parts";
 import { useUpdateAccount } from "../mutations";
@@ -57,6 +58,8 @@ export function ProfileScreen() {
             <ProfileCard name={name} />
 
             <div className="mt-10 flex max-w-xl flex-col gap-10">
+                <PublicProfileSection />
+
                 <Form form={form} onSubmit={submit}>
                     <FormError>{errors.root?.server?.message}</FormError>
 

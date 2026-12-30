@@ -1,6 +1,7 @@
+import { UserRoundIcon } from "lucide-react";
 import { itemIcons } from "@/components/item-kinds";
 
-/** The kinds of things that people share. */
+/** The kinds of things that people share. A profile only comes in reports. */
 export const sharedItemLooks = {
     LINK: { name: "Short link", names: "Links", icon: itemIcons.link },
     TEXT: { name: "Text", names: "Texts", icon: itemIcons.text },
@@ -12,4 +13,5 @@ export const sharedItemLooks = {
         names: "Collections",
         icon: itemIcons.collection,
     },
+    PROFILE: { name: "Public profile", names: "Profiles", icon: UserRoundIcon },
 };

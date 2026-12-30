@@ -10,7 +10,7 @@ import type {
     ThingOfSomebody,
 } from "@/features/access/queries";
 import { asha } from "./asha";
-import { nothingShared } from "./no-access";
+import { emptyProfile, nothingShared } from "./no-access";
 
 type Request = {
     method: string;
@@ -137,6 +137,8 @@ function answer(request: Request) {
             return request.method === "GET"
                 ? Response.json({ people: backend.blocked })
                 : noContent();
+        case "my-profile":
+            return Response.json(emptyProfile);
         case "content-reports":
             return new Response(null, { status: 201 });
         case "joined-things":

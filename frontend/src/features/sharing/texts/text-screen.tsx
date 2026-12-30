@@ -7,6 +7,7 @@ import { LoadingIndicator } from "@/components/ui/spinner";
 import { ThingCollections } from "@/features/collections/add-to-collection-button";
 import { BackToList } from "@/features/collections/back-to-collection";
 import { toast } from "@/components/ui/toast";
+import { ProfileSwitch } from "@/features/public-profile/profile-switch";
 import { withIds } from "@/lib/api-path";
 import { OpensSection } from "../analytics/opens-section";
 import { ShareBox } from "../box/share-box";
@@ -78,6 +79,13 @@ function TextDetails({ text }: { text: SharedText }) {
                     qrCodePath={withIds("/texts/{textId}/qr-code", {
                         textId: text.id,
                     })}
+                    forEverybody={
+                        <ProfileSwitch
+                            kind="TEXT"
+                            thingId={text.id}
+                            share={text}
+                        />
+                    }
                 />
             </PageSection>
 

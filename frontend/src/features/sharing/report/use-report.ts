@@ -23,8 +23,12 @@ export type ReportedThing = {
  *
  * @param reported a link such as "/s/raj/my-trip", or a thing. Without it, the form has to ask for
  *     the link
+ * @param linkName what the link opens
  */
-export function useReport(reported?: string | ReportedThing) {
+export function useReport(
+    reported?: string | ReportedThing,
+    linkName: "link" | "profile" = "link",
+) {
     const thing = typeof reported === "object" ? reported : undefined;
 
     const form = useForm<ReportValues>({
@@ -45,8 +49,8 @@ export function useReport(reported?: string | ReportedThing) {
         form,
         asksForLink: reported === undefined,
         isAboutThing: thing !== undefined,
-        /** Such as "link" or "note". */
-        name: thing ? thing.kind.toLowerCase() : "link",
+        /** Such as "link", "profile" or "note". */
+        name: thing ? thing.kind.toLowerCase() : linkName,
         isSending: send.isPending,
         /** Undefined until the report is sent. */
         outcome: send.data,
@@ -58,7 +62,10 @@ export function useReport(reported?: string | ReportedThing) {
                         form,
                         error,
                         reported === undefined
-                            ? { SHARED_ITEM_NOT_FOUND: "link" }
+                            ? {
+                                  SHARED_ITEM_NOT_FOUND: "link",
+                                  PROFILE_NOT_FOUND: "link",
+                              }
                             : {},
                     ),
             }),

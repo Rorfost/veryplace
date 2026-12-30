@@ -23,6 +23,7 @@ const someDetails: UserDetails = {
         isEmailConfirmed: true,
         hasPassword: true,
         hasGoogleLogin: true,
+        hasPhoto: false,
         lastLoginAt: now,
         deletedAt: null,
         restorableUntil: null,

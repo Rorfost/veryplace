@@ -3,6 +3,7 @@ import { IconBox } from "@/components/icon-box";
 import { showProblem } from "@/components/show-problem";
 import { SwitchRow } from "@/components/switch-row";
 import { Button } from "@/components/ui/button";
+import { ProfileSwitch } from "@/features/public-profile/profile-switch";
 import { ShareBox, type ShareBoxProps } from "@/features/sharing/box/share-box";
 import { useAllowCopies, useCloseForOthers } from "./mutations";
 import { PeopleList } from "./people/people-list";
@@ -31,13 +32,19 @@ export function ThingShareBox({ thing, ...props }: ThingShareBoxProps) {
             {...props}
             hasPeople={hasPeople}
             forEverybody={
-                access.data &&
-                isShared && (
-                    <CopySwitch
-                        thing={thing}
-                        canBeCopied={access.data.canBeCopied}
+                <>
+                    {access.data && isShared && (
+                        <CopySwitch
+                            thing={thing}
+                            canBeCopied={access.data.canBeCopied}
+                        />
+                    )}
+                    <ProfileSwitch
+                        kind={thing.kind}
+                        thingId={thing.itemId}
+                        share={props.share}
                     />
-                )
+                </>
             }
             people={
                 <PeopleList

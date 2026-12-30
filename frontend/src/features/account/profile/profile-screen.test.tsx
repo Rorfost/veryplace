@@ -21,6 +21,11 @@ vi.mock("../username/username-section", () => ({
     UsernameSection: () => null,
 }));
 
+// The same for this one.
+vi.mock("@/features/public-profile/public-profile-section", () => ({
+    PublicProfileSection: () => null,
+}));
+
 // jsdom cannot draw pictures.
 vi.mock("../photo/picture");
 

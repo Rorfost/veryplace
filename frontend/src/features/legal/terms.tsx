@@ -80,8 +80,9 @@ function Account() {
                 used your account.
             </li>
             <li>
-                Your username must not pretend that you are another person or a
-                company. We can take such a name away.
+                Your username, your photo and your public profile must not
+                pretend that you are another person or a company. We can take
+                away such a name or photo, and turn off such a profile.
             </li>
         </Points>
     );

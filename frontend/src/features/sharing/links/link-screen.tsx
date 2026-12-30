@@ -8,6 +8,7 @@ import { LoadingIndicator } from "@/components/ui/spinner";
 import { ThingCollections } from "@/features/collections/add-to-collection-button";
 import { BackToList } from "@/features/collections/back-to-collection";
 import { toast } from "@/components/ui/toast";
+import { ProfileSwitch } from "@/features/public-profile/profile-switch";
 import { withIds } from "@/lib/api-path";
 import { withoutScheme } from "@/lib/short-address";
 import { OpensSection } from "../analytics/opens-section";
@@ -86,6 +87,13 @@ function LinkDetails({ link }: { link: Link }) {
                         linkId: link.id,
                     })}
                     hidesAddress
+                    forEverybody={
+                        <ProfileSwitch
+                            kind="LINK"
+                            thingId={link.id}
+                            share={toShare(link)}
+                        />
+                    }
                 />
             </PageSection>
 

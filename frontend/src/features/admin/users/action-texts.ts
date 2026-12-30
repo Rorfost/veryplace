@@ -46,6 +46,14 @@ export function textOf(action: UserAction, { account }: UserDetails) {
             done: "The username is gone",
             isDestructive: true,
         },
+        REMOVE_PHOTO: {
+            button: "Take away the photo",
+            title: "Take away the photo of this user?",
+            description:
+                "Nobody sees it anymore, also not on the public profile. The user gets an email and can choose another photo.",
+            done: "The photo is gone",
+            isDestructive: true,
+        },
         BLOCK: {
             button: "Block",
             title: "Block this user?",

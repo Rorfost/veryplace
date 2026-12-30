@@ -3,6 +3,7 @@ import {
     BanIcon,
     CircleDotIcon,
     DownloadIcon,
+    ImageOffIcon,
     KeyRoundIcon,
     LogInIcon,
     LogOutIcon,
@@ -125,6 +126,11 @@ const LOOKS: Record<SecurityEvent["kind"], Look> = {
         ...BY_TEAM,
         icon: AtSignIcon,
         text: "Our team removed the username",
+    },
+    PHOTO_REMOVED: {
+        ...BY_TEAM,
+        icon: ImageOffIcon,
+        text: "Our team removed the photo",
     },
     ACCOUNT_DELETED_BY_US: {
         ...BY_TEAM,

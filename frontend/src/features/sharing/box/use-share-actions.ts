@@ -1,4 +1,5 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { MY_PROFILE_KEY } from "@/features/public-profile/queries";
 import { api, type ApiError } from "@/lib/api-client";
 import { FORGET_AT_ONCE } from "@/lib/query-client";
 import type {
@@ -20,6 +21,8 @@ export function useShareActions(
     path: SharePath,
     { onShare, onError }: Listeners,
 ): ShareActions {
+    const queryClient = useQueryClient();
+
     // The rules can have a password, so nothing remembers them.
     const create = useMutation<Share, ApiError, NewRules>({
         gcTime: FORGET_AT_ONCE,
@@ -37,7 +40,11 @@ export function useShareActions(
 
     const remove = useMutation<void, ApiError, void>({
         mutationFn: () => api.delete(path),
-        onSuccess: () => onShare(null),
+        onSuccess: () => {
+            onShare(null);
+            // Without its link, the thing also leaves the public profile. A new link does not bring it back.
+            void queryClient.invalidateQueries({ queryKey: MY_PROFILE_KEY });
+        },
         onError,
     });
 

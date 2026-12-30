@@ -136,7 +136,7 @@ function LinkButtons({
 }
 
 /**
- * The admin sees a text, a note or a file like every other visitor. A short link would open a website that
+ * The admin sees a text, a note, a file or a profile like every other visitor. A short link would open a website that
  * may be dangerous, and a secret would be gone for the person who should read it.
  */
 function OpenButton({
@@ -148,7 +148,7 @@ function OpenButton({
     item: NonNullable<CaseDetails["item"]>;
     address: string;
 }) {
-    const canLook = kind === "TEXT" || kind === "NOTE" || kind === "FILE";
+    const canLook = ["TEXT", "NOTE", "FILE", "PROFILE"].includes(kind);
 
     if (!canLook || item.hasPassword || item.status !== "ACTIVE") {
         return null;

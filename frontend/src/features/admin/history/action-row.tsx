@@ -5,6 +5,7 @@ import {
     EyeIcon,
     FlagIcon,
     KeyRoundIcon,
+    ImageOffIcon,
     LinkIcon,
     LogOutIcon,
     MailIcon,
@@ -37,6 +38,7 @@ const looks = {
     USER_BLOCKED: { text: "Blocked", icon: BanIcon },
     USER_UNBLOCKED: { text: "Ended the block of", icon: RotateCcwIcon },
     USERNAME_REMOVED: { text: "Took a username away from", icon: AtSignIcon },
+    PHOTO_REMOVED: { text: "Took the photo away from", icon: ImageOffIcon },
     USER_DELETED: { text: "Deleted the account of", icon: Trash2Icon },
     USER_RESTORED: { text: "Restored the account of", icon: RotateCcwIcon },
     USER_DELETED_FOR_GOOD: {

@@ -103,7 +103,9 @@ export function ShareBox({
             )}
 
             {forEverybody && (
-                <div className="border-t pt-6">{forEverybody}</div>
+                <div className="flex flex-col gap-6 border-t pt-6 empty:hidden">
+                    {forEverybody}
+                </div>
             )}
         </div>
     );
