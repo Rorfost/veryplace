@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.common.TooManyRequestsException;
@@ -23,13 +23,10 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
+@AppTest
 class DefaultRateLimiterTests {
 
     private static final RateLimit THREE_PER_HOUR = new RateLimit("test", 3, Duration.ofHours(1));

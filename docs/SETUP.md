@@ -329,7 +329,10 @@ make check
 
 GitHub also starts the whole app and runs the [journeys in a real browser](#journeys-in-a-real-browser).
 
-While you write frontend code, `pnpm test:watch` runs the tests again after every change.
+While you work, run only the tests of the code that you change:
+
+- **Backend:** `./mvnw test "-Dtest=NoteControllerTests,NoteShareTests"` in `backend/`, with the names of your test classes.
+- **Frontend:** `pnpm test --changed` in `frontend/` finds the tests of all files that are not committed yet. `pnpm test:watch` runs them again after every change.
 
 After you change the API, run `make api`. Without Make, run `./mvnw test "-Dtest=ApiContractTests" "-Dapi.update=true"` in `backend/`, then `pnpm api:types` in `frontend/`. Keep the quotes, because PowerShell needs them.
 

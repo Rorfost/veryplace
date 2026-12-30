@@ -9,8 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import java.util.UUID;
@@ -20,17 +19,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /** The addresses for the QR codes. How they look, and if a camera can read them, is in QrCodesTests. */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class QrCodeAddressTests {
 
     private static final String LINKS = "/api/v1/links";

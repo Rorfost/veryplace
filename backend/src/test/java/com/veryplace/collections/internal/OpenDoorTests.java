@@ -13,39 +13,26 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.access.AccessKind;
 import com.veryplace.access.Right;
 import com.veryplace.access.internal.service.PeopleService;
-import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.collections.TestCollections;
 import com.veryplace.collections.ThingKind;
-import com.veryplace.storage.FileStorageTestConfiguration;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** Links with "Can edit", and the list of everything that other people can open. */
-@Import({
-    TestcontainersConfiguration.class,
-    AccountTestConfiguration.class,
-    FileStorageTestConfiguration.class,
-    TestUsers.class,
-    TestCollections.class
-})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class OpenDoorTests {
 
     private static final String SHARED_BY_ME = "/api/v1/shared-by-me";

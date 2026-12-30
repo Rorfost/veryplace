@@ -306,6 +306,8 @@ Never put private data, the wrong value or internal details in an error message.
 - Add tests for every new business rule.
 - When you fix a bug, first write a test that shows the bug.
 - Test what the code does, not how it does it.
+- Test a rule in one place. When the API refuses a title that is too long, no second test for the database is needed. Test the database only for rules that the code cannot keep alone, such as "only one row".
+- A backend test that needs the whole app has only the annotation `@AppTest`. All these classes share one app and one database, so make new users in each test, and never count all rows of a table. Own beans or settings in a test class start one more app, which takes about 10 seconds.
 - Always test the "not allowed" cases, such as opening another user's note or an expired link.
 - `OwnershipTests` checks every address of the API by itself, so a new one cannot forget the login or the CSRF token.
 - For every new kind of private data, such as notes, write a `PrivateItem` and add it to `OwnershipTests`. It then tries every address of the item as another user. The build fails when you forget it.

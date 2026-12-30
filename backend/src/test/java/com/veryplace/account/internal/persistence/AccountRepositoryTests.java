@@ -2,20 +2,17 @@ package com.veryplace.account.internal.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import jakarta.persistence.EntityManager;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.annotation.Transactional;
 
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
+@AppTest
 @Transactional
 class AccountRepositoryTests {
 

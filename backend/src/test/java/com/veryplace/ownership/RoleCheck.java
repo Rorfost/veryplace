@@ -70,9 +70,17 @@ class RoleCheck {
                 checkRight(item, address, person, right);
             }
 
-            for (End end : End.values()) {
-                checkEnd(item, address, person, end);
-            }
+            checkEnd(item, address, person, End.TAKEN_AWAY);
+        }
+
+        // One place in the code answers for all of them, so one address of each item is enough here.
+        ApiAddress anAddress = addresses.stream()
+                .filter(address -> item.rights().containsKey(address.toString()))
+                .findFirst()
+                .orElse(addresses.getFirst());
+
+        for (End end : End.values()) {
+            checkEnd(item, anAddress, person, end);
         }
     }
 

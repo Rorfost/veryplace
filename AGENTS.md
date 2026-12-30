@@ -12,15 +12,17 @@ VeryPlace is one repo with a Spring Boot backend (`backend/`) and a Next.js fron
 
 ## Check Your Work
 
-Run the checks for each part you changed. The work is done when they all pass.
+Run the checks for each part you changed, and only the tests that belong to the changed code. The work is done when they pass. GitHub runs all tests after every push.
 
 | Changed | Run in | Commands |
 |---|---|---|
-| Backend | `backend/` | `./mvnw verify` |
-| Frontend | `frontend/` | `pnpm format:check`, `pnpm lint`, `pnpm api:check`, `pnpm test` and `pnpm build` |
+| Backend | `backend/` | `./mvnw spotless:check`, and `./mvnw test "-Dtest=NoteControllerTests,NoteShareTests"` with the test classes of the changed code |
+| An address of the API | `backend/` | also `ApiContractTests` and `OwnershipTests` |
+| Links between modules | `backend/` | also `ModuleBorderTests` |
+| Frontend | `frontend/` | `pnpm format:check`, `pnpm lint`, `pnpm api:check`, `pnpm exec tsc --noEmit` and `pnpm test --changed` |
 | Docker files | repo root | `docker compose --profile app up -d --build` |
 
-`make format` fixes the format, and `make check` runs all backend and frontend checks. Run `make` to see every command.
+`make format` fixes the format. `make check` runs everything, for example after a change that touches all modules. Run `make` to see every command.
 
 If a check cannot run, say which one and why.
 

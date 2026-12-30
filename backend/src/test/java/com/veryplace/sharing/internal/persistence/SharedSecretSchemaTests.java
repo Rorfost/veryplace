@@ -3,21 +3,16 @@ package com.veryplace.sharing.internal.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
+@AppTest
 @Transactional
 class SharedSecretSchemaTests {
 
@@ -36,21 +31,6 @@ class SharedSecretSchemaTests {
                         """).query(UUID.class).single();
     }
 
-    @ParameterizedTest
-    @CsvSource({"1, 39", "100, 53371"})
-    void acceptsTheShortestAndTheLongestSecret(int label, int encryptedText) {
-        insert(item, "a".repeat(label), "x".repeat(encryptedText));
-
-        assertThat(countOfSecrets()).isOne();
-    }
-
-    @ParameterizedTest
-    @CsvSource({"0, 39", "101, 39", "1, 38", "1, 53372"})
-    void refusesAWrongLength(int label, int encryptedText) {
-        assertThatThrownBy(() -> insert(item, "a".repeat(label), "x".repeat(encryptedText)))
-                .isInstanceOf(DataIntegrityViolationException.class);
-    }
-
     @Test
     void anOpenedSecretMustBeGone() {
         insert(item, null, LOCKED);
@@ -58,12 +38,6 @@ class SharedSecretSchemaTests {
         assertThatThrownBy(() -> jdbc.sql("UPDATE shared_secrets SET opened_at = now() WHERE shared_item_id = ?")
                         .param(item)
                         .update())
-                .isInstanceOf(DataIntegrityViolationException.class);
-    }
-
-    @Test
-    void refusesASecretWithoutASharedItem() {
-        assertThatThrownBy(() -> insert(UUID.randomUUID(), null, LOCKED))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 

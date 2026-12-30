@@ -13,17 +13,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.access.AccessKind;
 import com.veryplace.access.Right;
 import com.veryplace.access.internal.service.PeopleService;
-import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.AccountTestConfiguration.FakeEmailSender;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.admin.TestAdmin;
 import com.veryplace.email.EmailMessage;
-import com.veryplace.storage.FileStorageTestConfiguration;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
@@ -36,9 +34,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
@@ -48,15 +43,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import tools.jackson.databind.json.JsonMapper;
 
 /** Reports about something that only a few people can open. The admin decides, and never sees the content. */
-@Import({
-    TestcontainersConfiguration.class,
-    AccountTestConfiguration.class,
-    TestUsers.class,
-    TestAdmin.class,
-    FileStorageTestConfiguration.class
-})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class ReportedThingTests {
 
     private static final String CASES = "/api/v1/admin/report-cases";
