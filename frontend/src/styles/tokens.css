@@ -86,11 +86,11 @@
     /* The lines of text on the sheet at the front */
     --vp-leaf-lines: #e3e8ff;
 
-    /* The top of the home page. It is light in the light theme, and navy in the dark one. */
+    /* The top of the home page */
     --vp-sky: #d9e2ff;
 
-    /* The large navy areas: the menu of the app, next to a login, the end of the home page */
-    --vp-brand: var(--vp-navy);
+    /* The other large areas: the menu of the app, next to a login, the end of the home page */
+    --vp-brand: var(--vp-sky);
 }
 
 .dark {
@@ -145,58 +145,34 @@
 
     /* Only a little lighter than the page. Blue is for actions here, never for an area. */
     --vp-sky: #12151c;
-    --vp-brand: #12151c;
 }
 
 /*
- * Everything on a large navy area. The names stay the same, so every button, input and link works
- * there without a change. Its main button is as light as the leaf at the front of the logo.
+ * Everything on a large area of the brand. The names stay the same, so every button, input and link
+ * works there without a change.
  */
 [data-field="brand"] {
-    color-scheme: dark;
-
     --vp-bg: var(--vp-brand);
-    --vp-surface: #121a4c;
-    --vp-surface-muted: #28337e;
-    --vp-surface-muted-hover: #344094;
-    --vp-overlay: #121a4c;
+    --vp-surface-muted: #c8d4ff;
+    --vp-surface-muted-hover: #b8c7ff;
 
-    --vp-text: var(--vp-paper);
-    --vp-text-muted: #c1caf3;
-    --vp-link: var(--vp-paper);
+    --vp-text-muted: #434c75;
+    --vp-link: #2438b8;
 
-    --vp-line: #36428f;
-    --vp-field: #8794da;
-    --vp-field-hover: #c1caf3;
-    --vp-focus: var(--vp-ice);
+    --vp-line: #b9c7f7;
+    --vp-field: #66709b;
+    --vp-field-hover: #434c75;
 
-    --vp-primary: var(--vp-paper);
-    --vp-primary-hover: #d6deff;
-    --vp-on-primary: var(--vp-ink);
+    --vp-soft: #c3d0ff;
 
-    --vp-soft: #344094;
-    --vp-on-soft: var(--vp-paper);
-
-    --vp-danger: #ffc4cd;
-    --vp-danger-hover: #ffd8de;
-    --vp-on-danger: var(--vp-ink);
-
-    --vp-error: #ffc4cd;
-    --vp-error-soft: #121a4c;
-    --vp-success: #9ce9d4;
-    --vp-success-soft: #121a4c;
-    --vp-warning: #f8d595;
-    --vp-warning-soft: #121a4c;
-    --vp-info: #b5defa;
-    --vp-info-soft: #121a4c;
-
-    --vp-leaf-1: #8496ff;
-    --vp-on-leaf-1: var(--vp-ink);
-    --vp-leaf-2: #4358e8;
-    --vp-on-leaf-2: #ffffff;
-    --vp-leaf-4: var(--vp-paper);
-    --vp-on-leaf-4: var(--vp-ink);
-    --vp-leaf-lines: #5468f0;
+    --vp-error: #a01a34;
+    --vp-error-soft: #ffffff;
+    --vp-success: #0b5745;
+    --vp-success-soft: #ffffff;
+    --vp-warning: #6b4100;
+    --vp-warning-soft: #ffffff;
+    --vp-info: #174c79;
+    --vp-info-soft: #ffffff;
 }
 
 /* Not for a picture of the light theme on a dark page, such as in the settings. */
@@ -206,16 +182,32 @@
     --vp-surface-muted-hover: #2e333f;
     --vp-overlay: #1a1d25;
 
+    --vp-text: var(--vp-paper);
     --vp-text-muted: #a6acbb;
+    --vp-link: var(--vp-paper);
 
     --vp-line: #272b36;
     --vp-field: #7c8497;
     --vp-field-hover: #a6acbb;
 
-    --vp-soft: #2b314a;
+    /* As light as the leaf at the front of the logo */
+    --vp-primary: var(--vp-paper);
+    --vp-primary-hover: #d6deff;
+    --vp-on-primary: var(--vp-ink);
 
+    --vp-soft: #2b314a;
+    --vp-on-soft: var(--vp-paper);
+
+    --vp-danger: #ffc4cd;
+    --vp-danger-hover: #ffd8de;
+    --vp-on-danger: var(--vp-ink);
+
+    --vp-error: #ffc4cd;
     --vp-error-soft: #1a1d25;
+    --vp-success: #9ce9d4;
     --vp-success-soft: #1a1d25;
+    --vp-warning: #f8d595;
     --vp-warning-soft: #1a1d25;
+    --vp-info: #b5defa;
     --vp-info-soft: #1a1d25;
 }

@@ -6,14 +6,14 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { AuthSide, type AuthSideProps } from "./auth-side";
 
 type AuthFrameProps = AuthSideProps & {
-    /** Where the navy side is on large screens. On small ones it is above the form. */
+    /** Where the side with the fan is on large screens. On small ones it is above the form. */
     side: "left" | "right";
     children: React.ReactNode;
 };
 
 /**
- * The page around every form of an account: a navy side with a few words and the fan, and the form.
- * When the next page has a navy side too, it moves to its new place.
+ * The page around every form of an account: a side with a few words and the fan, and the form. When
+ * the next page has such a side too, it moves to its new place.
  *
  * While the user is in a field, the leaf with the same name stands out, and not "leafUp".
  */

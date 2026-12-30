@@ -3,7 +3,6 @@ import { Chapter, ChapterHeading } from "../chapter-heading";
 import { pageWidth } from "../page-width";
 import { SearchExample } from "./search-example";
 
-/** On navy, so the marked words are the brightest thing on the screen. */
 export function FindSection() {
     return (
         <Chapter id="find" data-field="brand">

@@ -20,7 +20,7 @@ export type AuthSideProps = {
 };
 
 /**
- * The navy side of an account page. On small screens it has only the logo and the top of the fan, so
+ * The side with the fan on an account page. On small screens it has only the logo and the top of the fan, so
  * there is one heading and the form is easy to reach.
  */
 export function AuthSide({

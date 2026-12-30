@@ -42,7 +42,7 @@ export function LogoSymbol({ className }: { className?: string }) {
     );
 }
 
-/** The full logo. Its colors come from the theme, and are different again on a navy area. */
+/** The full logo. Its colors come from the theme, and so a dark page gets a light logo. */
 export function Logo({ className }: { className?: string }) {
     return (
         <svg

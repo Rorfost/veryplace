@@ -218,7 +218,7 @@
         font-family: var(--font-sans);
     }
 
-    /* A large navy area. "tokens.css" gives everything on it its own colors. */
+    /* A large area of the brand. "tokens.css" gives everything on it its own colors. */
     [data-field] {
         background: var(--vp-bg);
         color: var(--vp-text);

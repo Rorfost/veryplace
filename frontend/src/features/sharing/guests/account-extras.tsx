@@ -89,7 +89,7 @@ function Extras({ title, extras }: { title: string; extras: Extra[] }) {
                     <li key={text} className="flex gap-3">
                         <Icon
                             aria-hidden="true"
-                            className="mt-0.5 size-5 shrink-0 text-mark"
+                            className="mt-0.5 size-5 shrink-0 text-link"
                         />
                         <span className="text-muted-foreground">{text}</span>
                     </li>

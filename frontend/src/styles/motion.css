@@ -93,7 +93,7 @@
 
     /* ---- From one page to the next ---- */
 
-    /* The navy area slides to its new side, above the form. */
+    /* The side with the fan slides to its new side, above the form. */
     ::view-transition-group(.auth-side),
     ::view-transition-group(.auth-form) {
         animation-duration: 0.7s;

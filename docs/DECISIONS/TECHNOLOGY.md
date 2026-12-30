@@ -202,7 +202,7 @@ The tools, the shape of the code, the look, and how the real site runs. The list
 ## 36. The menu of the app
 
 - **What:** A desktop has the menu on the left, with icons and words. A tablet has a narrow menu with an icon above each word. A phone has a bar at the bottom, and "Menu" opens a full page.
-- **Why:** Icons help to find a page quickly when the menu gets longer. The navy menu looks like VeryPlace on every screen. On a phone, the thumb reaches the bottom of the screen easily.
+- **Why:** Icons help to find a page quickly when the menu gets longer. The tinted menu looks like VeryPlace on every screen. On a phone, the thumb reaches the bottom of the screen easily.
 - **How:** One list of pages feeds all menus. CSS picks the right one for the screen, so nothing jumps when the page opens. The details are in [ARCHITECTURE.md](../ARCHITECTURE.md#the-layout-of-the-app).
 - **Limits:** The bar on a phone has space for 4 pages. The others are one tap away, in "Menu".
 - **Changed on 2026-12-25:** On a desktop, the menu had large words without icons. This looked good with one page, but not with ten. See No. 44.
@@ -219,11 +219,12 @@ The tools, the shape of the code, the look, and how the real site runs. The list
 
 ## 44. New brand: a fan of four leaves
 
-- **What:** The logo is a fan of four leaves that one point holds together. Each leaf is a sheet of paper for a kind of thing, such as notes, tasks, links and files. The one at the front has a folded corner and two lines of text, so people see that it is a sheet. The open fan is also a V. The colors are cool blues: deep navy for large areas, ultramarine for actions, and a light ice blue as the marker. Headings use Familjen Grotesk, and all other text uses Atkinson Hyperlegible Next.
+- **What:** The logo is a fan of four leaves that one point holds together. Each leaf is a sheet of paper for a kind of thing, such as notes, tasks, links and files. The one at the front has a folded corner and two lines of text, so people see that it is a sheet. The open fan is also a V. The colors are cool blues: deep navy for the app icon, ultramarine for actions, and a light ice blue as the marker. Headings use Familjen Grotesk, and all other text uses Atkinson Hyperlegible Next.
 - **Why:** The old look had three strong colors and many colored tiles. It was loud for an app that people use every day, and every new feature needed a new color. The fan shows what the product does, many things in one place, and it also works inside the app: it opens while the user fills in a form, and a leaf comes up when something is saved.
 - **How:** The rules are in [branding/README.md](../../branding/README.md), also those for new features. An area with `data-field="brand"` changes the colors of everything inside it. The large fan is `components/fan.tsx`, and the small leaves are in `components/leaf.tsx`.
 - **Themes:** The top of the home page is light blue in the light theme and almost black in the dark one. So both themes have their own character and are still one brand.
 - **Changed on 2026-12-28:** The dark theme was a deep navy with bright blue areas. It looked blue and not dark. Now it is almost black with a small cool tint, and blue is only for actions, links and the leaves.
+- **Changed on 2026-12-30:** The large areas in the light theme were deep navy, so that theme had two strong colors and the dark one had none. Now they are the light blue from the top of the home page (Sky). Both themes follow the same rule: one color for the page, one tint of it for large areas, and blue for actions. Only the app icon and the QR codes are still navy.
 - **Fonts:** Atkinson Hyperlegible Next makes letters and numbers easy to tell apart. This matters for links, usernames and one-time secrets.
 - **Animation:** We looked at many effects of [React Bits](https://reactbits.dev). Two ideas fit, "TiltedCard" and "DecryptedText". We wrote small versions of them, because we need only a small part of the original files.
 - **Limits:** Blue is a common color for software. The four leaves together make the look our own, so use the fan and the leaves, and not only blue.

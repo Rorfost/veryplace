@@ -39,7 +39,7 @@ export function DesignReference() {
 
                 <Section
                     title="Logo"
-                    description="Four leaves, one for each kind of thing, held at one point: the very place. The Logo component picks the right colors by itself, also on navy."
+                    description="Four leaves, one for each kind of thing, held at one point: the very place. The Logo component picks the right colors by itself, in both themes."
                 >
                     <ThemePair>
                         <LogoExamples />
@@ -65,8 +65,8 @@ export function DesignReference() {
                 </Section>
 
                 <Section
-                    title="Navy areas"
-                    description="Everything inside gets its colors by itself. The open page is as light as the leaf at the front of the logo."
+                    title="Large areas"
+                    description="Everything inside gets its colors by itself. The open page has the color of the leaf at the front of the logo."
                 >
                     <ThemePair>
                         <FieldAreaExamples />
