@@ -15,7 +15,7 @@ export function PrivacyPolicy() {
             summary={[
                 "We save only what VeryPlace needs to work. No advertising, no tracking, and we never sell your data.",
                 "What you save is private until you share it yourself. People you share with see your name, username and photo.",
-                "Your secrets are locked in your browser, so we cannot read them. Your notes, tasks and files are not locked in this way.",
+                "Your secrets are locked in your browser, so we cannot read them. Your notes, tasks and files are not locked in this way, but we open them only in the few special cases below.",
                 "You can download all your data or delete your account at any time, in the settings.",
                 "30 days after you delete your account, your data is gone.",
             ]}
@@ -228,10 +228,13 @@ function WhoSees() {
                 </li>
                 <li>
                     <strong>Everything else is not locked in this way.</strong>{" "}
-                    The search needs to read your notes, for example. So a
-                    person with access to our database could technically read
-                    them. We do this only when you ask us, or when the law makes
-                    us do it. Do not keep passwords in a note.
+                    The search needs to read your notes, for example. We do not
+                    look through your notes, tasks, bookmarks or files. A person
+                    from our team opens one only when it is really necessary:
+                    when you ask us for help, when we must repair a serious
+                    problem or stop serious harm, or when the law makes us do
+                    it. Then we open only what we need for this. Do not keep
+                    passwords in a note.
                 </li>
                 <li>
                     <strong>Authorities</strong> get data only when the law
