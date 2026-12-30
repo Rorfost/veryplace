@@ -1,5 +1,6 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import type { Note } from "../queries";
 import type { SaveState } from "../saving/note-saver";
 
 type NoteProblemProps = {
@@ -47,7 +48,7 @@ export function NoteProblem({
         case "changed":
             return (
                 <Problem
-                    title="This note changed on another device"
+                    title={whoChanged(state.newest)}
                     actions={
                         <>
                             <Button size="sm" onClick={onKeepBoth}>
@@ -63,9 +64,10 @@ export function NoteProblem({
                         </>
                     }
                 >
-                    Keep both makes a second note with the text that you see
-                    here. The other text takes its place, and then this one is
-                    gone.
+                    {isOthers
+                        ? "Keep both makes a note of your own with the text that you see here."
+                        : "Keep both makes a second note with the text that you see here."}{" "}
+                    The other text takes its place, and then this one is gone.
                 </Problem>
             );
 
@@ -103,6 +105,13 @@ export function NoteProblem({
                 </Problem>
             );
     }
+}
+
+/** Two people in one note are like two devices: nobody overwrites the other one. */
+function whoChanged({ isWrittenByMe, writtenBy }: Note) {
+    return isWrittenByMe
+        ? "This note changed on another device"
+        : `${writtenBy?.name ?? "Somebody else"} changed this note too`;
 }
 
 type ProblemProps = {

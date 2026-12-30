@@ -3,6 +3,8 @@ package com.veryplace.tasks.internal.service;
 import com.veryplace.access.AccessService;
 import com.veryplace.access.Right;
 import com.veryplace.account.AccountService;
+import com.veryplace.collections.NewThings;
+import com.veryplace.collections.ThingKind;
 import com.veryplace.tags.UserTags;
 import com.veryplace.tasks.internal.persistence.Due;
 import com.veryplace.tasks.internal.persistence.Reminder;
@@ -32,18 +34,31 @@ public class TaskService {
     private final UserTags tags;
     private final AccountService accounts;
     private final AccessService access;
+    private final NewThings newThings;
 
+    /**
+     * The new task belongs to the owner of the collection.
+     *
+     * @param collectionId a collection that gets it at once. {@code null} for none
+     */
     @Transactional
-    public TaskEntity create(UUID accountId, NewTask newTask) {
-        Set<UUID> tagIds = tags.findAndLock(accountId, newTask.tagIds());
+    public TaskEntity create(UUID accountId, NewTask newTask, UUID collectionId) {
+        UUID ownerId = newThings.findOwner(accountId, collectionId);
+        boolean isOwner = accountId.equals(ownerId);
+        // The owner does not have the tags of somebody else, so they are left out.
+        Set<UUID> tagIds = tags.findAndLock(ownerId, newTask.tagIds());
 
-        var task = new TaskEntity(accountId, newTask.title());
+        var task = new TaskEntity(ownerId, newTask.title());
         task.describe(newTask.description());
         task.prioritize(newTask.priority());
-        schedule(task, newTask.due(), newTask.reminder());
+        // Only the owner gets the reminder, so nobody else can choose it.
+        schedule(task, newTask.due(), isOwner ? newTask.reminder() : null);
         task.changeTags(tagIds);
 
-        return tasks.save(task);
+        TaskEntity saved = tasks.save(task);
+        newThings.add(accountId, collectionId, ThingKind.TASK, saved.getId());
+
+        return saved;
     }
 
     /** @param cursor the last task of the page before. Empty for the first page */

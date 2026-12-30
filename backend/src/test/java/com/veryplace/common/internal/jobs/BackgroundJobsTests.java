@@ -95,6 +95,7 @@ class BackgroundJobsTests {
                         "delete-old-accounts",
                         "delete-old-admin-history",
                         "delete-old-bookmarks",
+                        "delete-old-collection-history",
                         "delete-old-collections",
                         "delete-old-downloads",
                         "delete-old-email-changes",

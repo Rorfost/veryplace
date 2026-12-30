@@ -1,8 +1,9 @@
 "use client";
 
-import { GlobeIcon } from "lucide-react";
+import { GlobeIcon, type LucideIcon, UsersIcon } from "lucide-react";
 import { BackLink } from "@/components/back-link";
-import { isMine } from "@/features/access/own-thing";
+import { canEdit, isMine } from "@/features/access/own-thing";
+import { OthersButton } from "@/features/access/people/others-button";
 import { SharedBy } from "@/features/access/shared-by";
 import { MainHeading } from "@/components/main-heading";
 import { LoadingIndicator } from "@/components/ui/spinner";
@@ -75,13 +76,28 @@ function OpenCollection({ collection }: { collection: Collection }) {
                 </p>
             )}
 
-            <div className="mt-6">
-                {isOwner ? (
+            {!isOwner && (
+                <div className="mt-6 flex flex-wrap items-center gap-x-3">
+                    <SharedBy
+                        access={access}
+                        thing={{ kind: "COLLECTION", itemId: collection.id }}
+                    />
+                    {canEdit(access) && (
+                        <OthersButton
+                            thing={{
+                                kind: "COLLECTION",
+                                itemId: collection.id,
+                            }}
+                        />
+                    )}
+                </div>
+            )}
+
+            {canEdit(access) && (
+                <div className={isOwner ? "mt-6" : "mt-4"}>
                     <AddThings collection={collection} />
-                ) : (
-                    <SharedBy access={access} />
-                )}
-            </div>
+                </div>
+            )}
 
             <div className="mt-6">
                 {things.length > 0 &&
@@ -113,21 +129,46 @@ function OpenCollection({ collection }: { collection: Collection }) {
 }
 
 function AddThings({ collection }: { collection: Collection }) {
+    const { id, access } = collection;
+    const isOwner = isMine(access);
+
     return (
         <>
-            <OneBox collectionId={collection.id}>
+            <OneBox collectionId={id} isOthers={!isOwner}>
                 <AddMenu collection={collection} />
             </OneBox>
-            {useIsOpenForOthers(collection) && (
-                <p className="mt-2.5 flex items-start gap-2 text-sm text-pretty text-muted-foreground">
-                    <GlobeIcon
-                        aria-hidden="true"
-                        className="mt-0.5 size-4 shrink-0"
-                    />
-                    Other people see what you add at once. To hide one thing,
-                    choose “Keep private” in its menu.
-                </p>
+            {isOwner ? (
+                <SeenAtOnce collection={collection} />
+            ) : (
+                <Hint icon={UsersIcon}>
+                    What you add belongs to {access.owner?.name} and uses their
+                    space. Everybody in this collection sees it at once, with
+                    your name.
+                </Hint>
             )}
         </>
+    );
+}
+
+function SeenAtOnce({ collection }: { collection: Collection }) {
+    return (
+        useIsOpenForOthers(collection) && (
+            <Hint icon={GlobeIcon}>
+                Other people see what you add at once. To hide one thing, choose
+                “Keep private” in its menu.
+            </Hint>
+        )
+    );
+}
+
+type HintProps = { icon: LucideIcon; children: React.ReactNode };
+
+/** Below the box, so the user knows it before the first thing is there. */
+function Hint({ icon: Icon, children }: HintProps) {
+    return (
+        <p className="mt-2.5 flex items-start gap-2 text-sm text-pretty text-muted-foreground">
+            <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            <span>{children}</span>
+        </p>
     );
 }

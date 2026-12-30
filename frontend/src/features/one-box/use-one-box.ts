@@ -11,10 +11,16 @@ import { LINKS_KEY } from "@/features/sharing/links/queries";
 import { TASK_LISTS_KEY } from "@/features/tasks/queries";
 import { DASHBOARD_KEY } from "@/lib/query-client";
 import { readInput } from "./read-input";
-import { type AddedThing, addThing, type NewKind, removeThing } from "./things";
+import {
+    type AddedThing,
+    addThing,
+    type NewKind,
+    removeThing,
+    type Target,
+} from "./things";
 
 /** Saves what the user typed or pasted, and remembers it for "Undo". */
-export function useOneBox(collectionId?: string) {
+export function useOneBox({ collectionId, isOthers }: Target) {
     const queryClient = useQueryClient();
     const [typed, setTyped] = useState("");
     const [added, setAdded] = useState<AddedThing[]>([]);
@@ -36,7 +42,9 @@ export function useOneBox(collectionId?: string) {
 
         for (const text of texts) {
             try {
-                saved.push(await addThing(kind, text, collectionId));
+                saved.push(
+                    await addThing(kind, text, { collectionId, isOthers }),
+                );
             } catch (error) {
                 failed.push(text);
                 problem = error;
@@ -86,11 +94,10 @@ export function useOneBox(collectionId?: string) {
         /** First the new one, so nothing is lost when that does not work. */
         change: (thing: AddedThing, kind: NewKind) =>
             work.mutate(async () => {
-                const changed = await addThing(
-                    kind,
-                    thing.text,
-                    thing.collectionId,
-                );
+                const changed = await addThing(kind, thing.text, {
+                    collectionId: thing.collectionId,
+                    isOthers: thing.isOthers,
+                });
                 setAdded([changed]);
 
                 if (thing.isNew) {

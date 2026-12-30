@@ -8,9 +8,11 @@ import com.veryplace.sharing.SharingService;
 import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /** Notes for a collection. */
 @Component
@@ -22,12 +24,26 @@ class NoteThings extends TableThings {
             WHERE deleted_at IS NULL
             """.formatted(NoteTrash.NAME, TEXT_LENGTH);
 
+    /** Without the tags and the old versions, because they are only for the person who wrote the note. */
+    private static final String COPY = """
+            INSERT INTO notes (account_id, title, content, text, written_by)
+            SELECT :ownerId, title, content, text, :accountId FROM notes
+            WHERE id = :thingId AND account_id = :accountId AND deleted_at IS NULL
+            RETURNING id
+            """;
+
     private final SharingService sharing;
 
     NoteThings(JdbcClient jdbc, SharingService sharing) {
-        super(jdbc, ThingKind.NOTE, THINGS);
+        super(jdbc, ThingKind.NOTE, "notes", THINGS);
 
         this.sharing = sharing;
+    }
+
+    @Override
+    @Transactional
+    public void copy(UUID accountId, UUID noteId, UUID ownerId, Consumer<UUID> afterCopy) {
+        copyRow(COPY, accountId, noteId, ownerId, afterCopy);
     }
 
     /** VeryPlace stopped the own link of the note, so the same note must not come back in a collection. */

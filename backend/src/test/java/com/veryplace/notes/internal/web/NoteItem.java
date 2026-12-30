@@ -48,7 +48,7 @@ public class NoteItem implements SharedPrivateItem {
 
     private UUID write(UUID ownerId) {
         UUID noteId = UUID.randomUUID();
-        notes.create(ownerId, new NewNote(noteId, List.of(), "Trip", NoteContent.EMPTY));
+        notes.create(ownerId, new NewNote(noteId, List.of(), "Trip", NoteContent.EMPTY), null);
 
         return noteId;
     }

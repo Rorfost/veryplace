@@ -4,7 +4,7 @@ import {
     useMutation,
     useQueryClient,
 } from "@tanstack/react-query";
-import { putInto, reloadCollections } from "@/features/collections/mutations";
+import { reloadCollections } from "@/features/collections/mutations";
 import { api, type ApiError } from "@/lib/api-client";
 import type { ApiAnswer } from "@/lib/api-contract";
 import { withIds } from "@/lib/api-path";
@@ -31,19 +31,9 @@ export function useSaveBookmark() {
     const queryClient = useQueryClient();
 
     return useMutation<ApiAnswer<"post", "/bookmarks">, ApiError, NewBookmark>({
-        mutationFn: async ({ collectionId, ...bookmark }) => {
-            const answer = await api.post("/bookmarks", bookmark);
-
-            if (collectionId) {
-                await putInto(collectionId, [
-                    { kind: "BOOKMARK", id: answer.bookmark.id },
-                ]);
-            }
-
-            return answer;
-        },
-        // Also after a problem with the collection, because the bookmark is saved then.
-        onSettled: () => reload(queryClient),
+        mutationFn: ({ collectionId, ...bookmark }) =>
+            api.post("/bookmarks", bookmark, { query: { collectionId } }),
+        onSuccess: () => reload(queryClient),
     });
 }
 

@@ -14,7 +14,8 @@ import { api } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
 import { countOf } from "@/lib/count-of";
 import { ACCOUNT_KEY } from "@/lib/query-client";
-import { putInto, reloadCollections } from "@/features/collections/mutations";
+import { isMine } from "@/features/access/own-thing";
+import { reloadCollections, takeOut } from "@/features/collections/mutations";
 import { FILES_KEY } from "../queries";
 import { createUploadQueue, type UploadQueue } from "./upload-queue";
 
@@ -26,15 +27,11 @@ export function UploadsProvider({ children }: { children: React.ReactNode }) {
 
     const [queue] = useState(() => {
         /** The files since the last message, for "Undo". */
-        let savedIds: string[] = [];
+        let saved: SavedFile[] = [];
 
-        async function undo(fileIds: string[]) {
+        async function undo(files: SavedFile[]) {
             try {
-                await Promise.all(
-                    fileIds.map((fileId) =>
-                        api.delete(withIds("/files/{fileId}", { fileId })),
-                    ),
-                );
+                await Promise.all(files.map(removeFile));
             } catch (error) {
                 showProblem(error as Error);
             }
@@ -45,12 +42,11 @@ export function UploadsProvider({ children }: { children: React.ReactNode }) {
 
         return createUploadQueue({
             send: async (file, options, collectionId) => {
-                const { id } = await api.upload("/files", file, options);
-                savedIds.push(id);
-
-                if (collectionId) {
-                    await putIntoCollection(collectionId, id);
-                }
+                const { id, access } = await api.upload("/files", file, {
+                    ...options,
+                    query: { collectionId },
+                });
+                saved.push({ id, isMine: isMine(access), collectionId });
             },
 
             onSaved: () => {
@@ -70,9 +66,9 @@ export function UploadsProvider({ children }: { children: React.ReactNode }) {
             },
 
             onEnd: (result) => {
-                const fileIds = savedIds;
-                savedIds = [];
-                showResult(result, () => void undo(fileIds));
+                const files = saved;
+                saved = [];
+                showResult(result, () => void undo(files));
             },
         });
     });
@@ -116,18 +112,18 @@ export function useUploads() {
     return { ...state, queue };
 }
 
-/** The file is already saved. So this problem must not look like a failed upload, or the user saves it twice. */
-async function putIntoCollection(collectionId: string, fileId: string) {
-    try {
-        await putInto(collectionId, [{ kind: "FILE", id: fileId }]);
-    } catch (error) {
-        toast.add({
-            type: "error",
-            title: "The file is saved, but not in the collection",
-            description: (error as Error).message,
-        });
-    }
-}
+type SavedFile = {
+    id: string;
+    /** False in a collection of somebody else, because the file belongs to its owner. */
+    isMine: boolean;
+    collectionId?: string;
+};
+
+/** Only the owner can delete a file. Everybody else takes it out of the collection. */
+const removeFile = ({ id, isMine, collectionId }: SavedFile) =>
+    isMine || !collectionId
+        ? api.delete(withIds("/files/{fileId}", { fileId: id }))
+        : takeOut(collectionId, [{ kind: "FILE", id }]);
 
 /** The user can be on another page when it ends. */
 function showResult(

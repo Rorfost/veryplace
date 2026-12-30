@@ -10,9 +10,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /** Bookmarks for a collection. */
 @Component
@@ -24,12 +26,26 @@ class BookmarkThings extends TableThings {
             WHERE deleted_at IS NULL
             """.formatted(BookmarkTrash.NAME, TEXT_LENGTH);
 
+    /** Without the tags, because they are only for the person who saved the website. */
+    private static final String COPY = """
+            INSERT INTO bookmarks (account_id, url, title, description, added_by_other)
+            SELECT :ownerId, url, title, description, TRUE FROM bookmarks
+            WHERE id = :thingId AND account_id = :accountId AND deleted_at IS NULL
+            RETURNING id
+            """;
+
     private final SharedWebsites websites;
 
     BookmarkThings(JdbcClient jdbc, SharedWebsites websites) {
-        super(jdbc, ThingKind.BOOKMARK, THINGS);
+        super(jdbc, ThingKind.BOOKMARK, "bookmarks", THINGS);
 
         this.websites = websites;
+    }
+
+    @Override
+    @Transactional
+    public void copy(UUID accountId, UUID bookmarkId, UUID ownerId, Consumer<UUID> afterCopy) {
+        copyRow(COPY, accountId, bookmarkId, ownerId, afterCopy);
     }
 
     @Override

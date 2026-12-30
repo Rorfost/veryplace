@@ -11,8 +11,10 @@ import java.time.LocalTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /** Open and done tasks for a collection. */
 @Component
@@ -25,8 +27,22 @@ class TaskThings extends TableThings {
             WHERE deleted_at IS NULL
             """.formatted(TEXT_LENGTH);
 
+    /** Without the tags and the reminder, because they are only for the person who made the task. */
+    private static final String COPY = """
+            INSERT INTO tasks (account_id, title, description, done_at, priority, due_on, due_time)
+            SELECT :ownerId, title, description, done_at, priority, due_on, due_time FROM tasks
+            WHERE id = :thingId AND account_id = :accountId AND deleted_at IS NULL
+            RETURNING id
+            """;
+
     TaskThings(JdbcClient jdbc) {
-        super(jdbc, ThingKind.TASK, THINGS);
+        super(jdbc, ThingKind.TASK, "tasks", THINGS);
+    }
+
+    @Override
+    @Transactional
+    public void copy(UUID accountId, UUID taskId, UUID ownerId, Consumer<UUID> afterCopy) {
+        copyRow(COPY, accountId, taskId, ownerId, afterCopy);
     }
 
     /** With the whole text, because a visitor has no other page for it. Never the priority or the tags. */

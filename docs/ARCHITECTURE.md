@@ -257,7 +257,9 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `POST /api/v1/bookmarks/{bookmarkId}/restore` | takes a bookmark out of the trash, for 30 days |
 | `/api/v1/collections` and `/api/v1/collections/{collectionId}` | the collections of that user. The list says how many things of each kind are in each one, the last changed first. One collection has all its things in their order. `DELETE` moves it to the trash, and its things stay. `PATCH` also switches on steps and the name of the owner |
 | `POST /api/v1/collections/{collectionId}/restore` | takes a collection out of the trash, for 30 days, with its things and their order |
-| `/api/v1/collections/{collectionId}/things` and `/{placeId}` | `POST` adds up to 100 things. `PATCH` moves one behind another place, or to the start of a section, or keeps it private. `DELETE` takes it out |
+| `GET /api/v1/collections/{collectionId}/history` | who added, changed or took out something in the last 90 days. Only for the owner |
+| `/api/v1/collections/{collectionId}/things` and `/{placeId}` | `POST` adds up to 100 things. `PATCH` moves one behind another place, or to the start of a section, or keeps it private. `DELETE` takes it out, and `POST /{placeId}/put-back` brings it back to the same place |
+| `DELETE /api/v1/collections/{collectionId}/people/{personId}/things` | puts everything that one person added into the trash of the owner |
 | `/api/v1/collections/{collectionId}/sections` and `/{sectionId}` | the headings between the things. `DELETE` keeps the things |
 | `PUT /api/v1/collections/{collectionId}/ticks` | the own progress in a collection with steps |
 | `/api/v1/collections/{collectionId}/share`, `/analytics` and `/qr-code` | the link of the collection, as for a file or a note |
@@ -289,6 +291,7 @@ These are open to everyone who has a link, without a login. They are only for vi
 | `GET /api/v1/shared-files/{downloadKey}` | the file that this visitor just opened |
 | `GET /api/v1/shared-collection`, `/notes/{noteId}`, `POST /files/{fileId}/downloads` and `PUT /ticks` | the collection that this visitor opened, one note in it, the address of a download, and the own progress with a login. Each one needs the header `X-Visit-Key` |
 | `POST /api/v1/content-reports` | tells us that something is spam or harmful. See [Reports About Shared Content](#reports-about-shared-content) |
+| `POST /api/v1/content-reports/things` | the same for a collection, a note or a file that somebody shares with me, also without a link. Needs a login |
 
 The addresses for the admin all start with `/api/v1/admin/`. See [The Admin Area](#the-admin-area) for their lock:
 
@@ -352,6 +355,14 @@ NoteEntity note = access.open(accountId, notes.findOfAnybody(noteId), Right.EDIT
 - **`access_closed`** has the things that the owner closed for all others. Every question for access looks at it. `had_link` remembers if the link opens again too.
 - **"People with the link can edit"** is `shared_items.visitors_can_edit`. The page of the visitor gets the key of the visit, and sends it to `POST /api/v1/joined-things` in the header `X-Visit-Key` after the login. This makes a normal row in `access_people`, with `came_with_link`.
 - **`/shared-by-me` is in `collections`,** because it needs the people and the links together. `access` does not know links.
+
+**When several people change one collection** (No. 114 to 116 in [DECISIONS.md](DECISIONS.md)):
+
+- **A new thing goes directly into the collection.** `POST /notes`, `/tasks`, `/bookmarks` and `/files` take `?collectionId=`. The module asks `NewThings` of `collections` who the owner will be, saves the thing for this owner, and puts it in. All of it is one transaction.
+- **An own thing goes in as a copy.** `ThingAdder` asks the interface `Things`, and each module copies its own kind. `ThingWithoutCopyException` means that this kind has no copy.
+- **`collection_things.added_by`** is the person who added a thing, and empty for the owner. `files.added_by` counts how much space of the owner this person uses.
+- **`collection_history`** has one row for each action. For something that was taken out, it also has the old place, so "Put back" needs nothing else. `access` publishes `ThingChanged` when somebody else gets a thing to change it, and `CollectionHistory` listens. The job `delete-old-collection-history` deletes rows after 90 days.
+- **When an account is gone,** its ID becomes `AccountDataRemover.SOMEBODY_WHO_LEFT` in these tables, and the things stay.
 
 **`OwnershipTests` tries every address with every right.** For a new kind of thing that people can share, write a `SharedPrivateItem`. It says which address needs which right. The test then tries all of them as somebody who can view, somebody who can edit, and after the access ended: taken away, in the trash, and with a blocked or deleted owner.
 
@@ -542,6 +553,12 @@ Anyone can report a link, a text, a secret or a file with `POST /api/v1/content-
 
 `feedback` finds the item with `ReportedItems`, a small public service of `sharing`. `sharing` does not know that reports exist, so there is no circle.
 
+**Something without a link** (No. 117 in [DECISIONS.md](DECISIONS.md)): people who have access to a collection, a note or a file report the thing itself. `ReportedThings` in `collections` finds its owner, and only for somebody who can open it. For everybody else, the answer is 404, so nobody finds out what exists.
+
+- The case has a `thing_id` and no link. The admin sees the owner, the kind and the words of the reports, and never the name or the content. If the thing also has a link that works, the admin can open this link like every visitor.
+- To stop the thing, we block its link. A thing without one gets a link that is turned off, only for this. So there is one rule for "VeryPlace stopped it", and `access` asks it before it lets somebody in. The people stay in the list, and get in again when the admin undoes it.
+- A stopped collection also gives nobody the things in it.
+
 ### Deciding About Reports
 
 Everybody who reports the same item adds to the same case, so the admin decides only one time (No. 74 in [DECISIONS.md](DECISIONS.md)). `ReportCases` in `feedback` does the work, and the addresses are in `admin`.
@@ -684,6 +701,8 @@ The privacy policy on `/privacy` tells our users the same. When you change a tim
 | Notes, tasks, bookmarks, files, collections, links and texts | until the user deletes them. Notes, tasks, bookmarks, files and collections stay 30 days in the trash |
 | Old versions of a note | 30 days, and at most 50 for each note. The owner can delete them at any time |
 | Who has access to a thing | until the owner takes it away, or one of the two accounts is gone |
+| Who added a thing to a collection | as long as the thing is in the collection. After the account is gone, only "somebody who left" |
+| Who added, changed or took out something, without the words | 90 days |
 | The email of an invited person without an account | 30 days |
 | A secret | its text until it was opened or its time is over. Its label and its rules 30 days longer |
 | Things shared without an account | 30 days after they end |

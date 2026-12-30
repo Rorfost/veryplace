@@ -16,6 +16,9 @@ public interface SharedFiles {
     /** The files of a user that have a link, not the ones in the trash. The keys are the IDs of the links. */
     Map<UUID, UUID> findFilesWithLink(UUID ownerId);
 
+    /** The same as {@link SharingService#shareTurnedOff}. The file has no link yet. Returns the ID of the link. */
+    UUID makeTurnedOffLink(UUID ownerId, UUID fileId);
+
     /**
      * Lets one visitor download the file in the next minutes. Only {@link SharingService#open} may run this, because it
      * checks if the visitor may have the file.

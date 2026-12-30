@@ -27,6 +27,16 @@ export function isInCollection(thingId: string, query: URLSearchParams) {
     );
 }
 
+/** Something new goes at once into the collection of its address, if there is one. */
+export function putIntoCollection(
+    thing: SomeCollection["things"][number],
+    query: URLSearchParams,
+) {
+    collections.items
+        .find(({ id }) => id === query.get("collectionId"))
+        ?.things.push(thing);
+}
+
 /** Answers every request about collections, and nothing else. */
 export function answerCollections({ method, path, query, body }: Request) {
     const [, start, id, part] = path.split("/");

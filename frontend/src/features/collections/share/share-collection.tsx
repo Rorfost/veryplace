@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Link from "next/link";
 import { showProblem } from "@/components/show-problem";
 import { SwitchRow } from "@/components/switch-row";
 import { useThingAccess, isOpenForPeople } from "@/features/access/queries";
@@ -22,7 +23,7 @@ export function useIsOpenForOthers(collection: Collection) {
     return hasOpenLink(collection) || isOpenForPeople(access.data);
 }
 
-const toAccessThing = ({ id }: Collection) => ({
+export const toAccessThing = ({ id }: Collection) => ({
     kind: "COLLECTION" as const,
     itemId: id,
 });
@@ -45,12 +46,18 @@ export function ShareCollection({ collection }: { collection: Collection }) {
                 onOpenChange={setIsOpen}
             >
                 <CollectionShareBox collection={collection} />
+                <Link
+                    href={`/collections/${collection.id}/people`}
+                    className="inline-flex min-h-11 w-fit items-center rounded-sm text-link underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                    People and history
+                </Link>
             </ShareWindow>
         </>
     );
 }
 
-function CollectionShareBox({ collection }: { collection: Collection }) {
+export function CollectionShareBox({ collection }: { collection: Collection }) {
     const { id: collectionId, share } = collection;
     const actions = useCollectionSharing(collectionId);
 

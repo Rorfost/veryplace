@@ -14,7 +14,7 @@ export function PrivacyPolicy() {
             changedOn="30 December 2026"
             summary={[
                 "We save only what VeryPlace needs to work. No advertising, no tracking, and we never sell your data.",
-                "What you save is private until you share it yourself.",
+                "What you save is private until you share it yourself. People you share with see your name, username and photo.",
                 "Your secrets are locked in your browser, so we cannot read them. Your notes, tasks and files are not locked in this way.",
                 "You can download all your data or delete your account at any time, in the settings.",
                 "30 days after you delete your account, your data is gone.",
@@ -160,10 +160,24 @@ function Shared() {
                 key, you can delete it.
             </p>
             <p>
-                <strong>When you report a link,</strong> we save the link, your
-                reason, your words and the time. We do not save who you are.
-                Your email is optional. We use it only to answer you, and delete
-                it after our decision.
+                <strong>When you share something with a person,</strong> we save
+                who it is, what this person may do, and when the person opened
+                it for the first time. If you type an email, we send one
+                invitation to it with your name. When nobody opens it, we delete
+                the email after 30 days. We never tell you if the email has an
+                account.
+            </p>
+            <p>
+                <strong>When several people change one collection,</strong> we
+                save who added, changed or took out what, and who wrote the last
+                text of a note. This is a list of actions and never has the old
+                text, except for the old versions of a note.
+            </p>
+            <p>
+                <strong>When you report something,</strong> we save the link or
+                the thing, your reason, your words and the time. We do not save
+                who you are. Your email is optional. We use it only to answer
+                you, and delete it after our decision.
             </p>
         </>
     );
@@ -180,10 +194,18 @@ function WhoSees() {
                     you switch it on.
                 </li>
                 <li>
+                    <strong>People you share with,</strong> and people who share
+                    with you, see your name, username and photo. The owner of a
+                    collection also sees what you added, changed or took out,
+                    and people who can edit see each other. When you delete your
+                    account, your name goes, and what you added stays with the
+                    owner.
+                </li>
+                <li>
                     <strong>We</strong> see your account, how much you use and
                     what people reported, so we can help you and stop misuse.
                     Our admin pages never show your notes, tasks, bookmarks,
-                    files or their names.
+                    files or their names, also not when somebody reports them.
                 </li>
                 <li>
                     <strong>Secrets</strong> are locked in your browser before
@@ -271,6 +293,14 @@ function HowLong() {
                     [
                         "Old versions of a note",
                         "30 days. You can delete them at any time.",
+                    ],
+                    [
+                        "Who changed what in a collection",
+                        "90 days. The name of who added a thing stays as long as the thing.",
+                    ],
+                    [
+                        "The email of an invited person",
+                        "30 days, when nobody opens the invitation.",
                     ],
                     ["A sign-up without a confirmed email", "7 days."],
                     [

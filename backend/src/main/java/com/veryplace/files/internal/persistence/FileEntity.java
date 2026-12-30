@@ -63,16 +63,35 @@ public class FileEntity implements OwnedThing {
     /** The link to this file. Empty when the file is private. It stays while the file is in the trash. */
     private UUID sharedItemId;
 
+    /** Who uploaded it into a collection of the owner. Empty for the owner. */
+    private UUID addedBy;
+
+    /** @param uploaderId who sends the content. Somebody else than the owner only for a collection of the owner */
     public FileEntity(
-            UUID accountId, FileKey storageKey, String name, String contentType, long sizeBytes, byte[] sha256) {
+            UUID accountId,
+            UUID uploaderId,
+            FileKey storageKey,
+            String name,
+            String contentType,
+            long sizeBytes,
+            byte[] sha256) {
 
         this.accountId = accountId;
+        this.addedBy = uploaderId.equals(accountId) ? null : uploaderId;
         this.storageKey = storageKey.value();
         this.name = name;
         this.contentType = contentType;
         this.sizeBytes = sizeBytes;
         this.sha256 = sha256;
         this.createdAt = Instant.now();
+    }
+
+    public boolean isFromOther() {
+        return addedBy != null;
+    }
+
+    public UUID getUploaderId() {
+        return isFromOther() ? addedBy : accountId;
     }
 
     public FileKey getStorageKey() {

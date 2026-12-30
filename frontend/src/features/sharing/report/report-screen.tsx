@@ -6,7 +6,7 @@ import { Message } from "@/components/message";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Form } from "@/components/ui/form";
-import { outcomes } from "./outcomes";
+import { describeOutcome } from "./outcomes";
 import { ReportFields } from "./report-fields";
 import { useReport } from "./use-report";
 
@@ -15,12 +15,16 @@ import { useReport } from "./use-report";
  * ours that could have a button for it.
  */
 export function ReportScreen() {
-    const { form, submit, isSending, asksForLink, outcome, startAgain } =
+    const { form, submit, isSending, outcome, startAgain, ...what } =
         useReport();
 
     if (outcome) {
         return (
-            <Message icon={FlagIcon} {...outcomes[outcome]} takesFocus>
+            <Message
+                icon={FlagIcon}
+                {...describeOutcome(outcome, what.name)}
+                takesFocus
+            >
                 <ButtonLink href="/" size="lg">
                     Go to the home page
                 </ButtonLink>
@@ -42,7 +46,7 @@ export function ReportScreen() {
             </div>
 
             <Form form={form} onSubmit={submit} className="gap-7">
-                <ReportFields asksForLink={asksForLink} />
+                <ReportFields {...what} />
 
                 <Button
                     type="submit"

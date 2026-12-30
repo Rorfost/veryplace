@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
-import { fromMia } from "@/test/access-app";
+import { fromMia, mia } from "@/test/access-app";
 import {
     backend,
     installCollectionsApp,
@@ -457,4 +457,87 @@ test("lets an editor change the order and tick tasks, but not decide who sees it
         screen.queryByRole("menuitem", { name: "Add to collection" }),
     ).toBeNull();
     expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+});
+
+test("tells an editor whose things these will be, before the first one", async () => {
+    shareGoa("EDIT");
+    const user = open();
+
+    expect(
+        await screen.findByText(/^What you add belongs to Mia/),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Add" }));
+
+    expect(
+        await screen.findByRole("menuitem", { name: "New note" }),
+    ).toHaveAttribute("href", "/notes/new?collection=goa");
+    expect(
+        screen.queryByRole("menuitem", { name: "New short link" }),
+    ).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "New text" })).toBeNull();
+});
+
+test("an editor adds a copy of an own thing, but never a short link", async () => {
+    shareGoa("EDIT");
+    backend.things.push(
+        thingOf("LINK", "l9", { name: "My link" }),
+        thingOf("NOTE", "n9", { name: "My list" }),
+    );
+    const user = open();
+
+    await choose(user, "Add", "Something that I have");
+    const dialog = within(await screen.findByRole("dialog"));
+
+    expect(dialog.getByText(/^A copy goes into this collection/)).toBeVisible();
+    expect(
+        await dialog.findByRole("checkbox", { name: "My list" }),
+    ).toBeVisible();
+    expect(dialog.queryByRole("checkbox", { name: "My link" })).toBeNull();
+});
+
+test("says who added a thing", async () => {
+    const [note, file, website] = backend.collections[0].things;
+    note.addedBy = { isMe: false, person: mia };
+    file.addedBy = { isMe: false, person: null };
+    website.addedBy = { isMe: true, person: null };
+    open();
+
+    expect(await screen.findByText("Added by Mia")).toBeVisible();
+    expect(screen.getByText("Added by somebody who left")).toBeVisible();
+    expect(screen.getByText("Added by you")).toBeVisible();
+});
+
+test("an editor can undo the own take-out", async () => {
+    shareGoa("EDIT");
+    const user = open();
+
+    await choose(user, "More for Ticket.pdf", "Take out of this collection");
+    expect(
+        await screen.findByText("Mia still has “Ticket.pdf”."),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+
+    await waitFor(() => expect(namesIn("goa")?.[1]).toBe("Ticket.pdf"));
+});
+
+test("shows an editor who else is here", async () => {
+    shareGoa("EDIT");
+    const ravi = { name: "Ravi", username: null, photoUrl: null };
+    backend.others = {
+        owner: mia,
+        people: [
+            { person: ravi, right: "VIEW", isMe: false },
+            { person: { ...ravi, name: "Asha" }, right: "EDIT", isMe: true },
+        ],
+    };
+    const user = open();
+
+    await user.click(
+        await screen.findByRole("button", { name: "Who is here" }),
+    );
+    const dialog = within(await screen.findByRole("dialog"));
+
+    expect(await dialog.findByText("Asha (you)")).toBeVisible();
+    expect(dialog.getByText("Owner")).toBeVisible();
+    expect(dialog.getByText("Can view")).toBeVisible();
 });

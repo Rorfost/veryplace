@@ -2,7 +2,7 @@ package com.veryplace.account;
 
 import java.util.UUID;
 
-/** What the module {@code admin} needs from the login of an account. No other module may use it. */
+/** What the modules {@code admin} and {@code access} need from the security of an account. No other module may use it. */
 public interface AccountSecurity {
 
     /**
@@ -15,4 +15,13 @@ public interface AccountSecurity {
 
     /** Adds an entry to the security history, so the admin notices when it was somebody else. */
     void recordAdminAreaOpened(UUID accountId);
+
+    /** The same when the user gives somebody access to a thing. Call it in the transaction of the change. */
+    void recordAccessChange(UUID accountId, AccessChange change);
+
+    enum AccessChange {
+        GIVEN,
+        CHANGED,
+        TAKEN_AWAY
+    }
 }

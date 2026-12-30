@@ -30,12 +30,14 @@ type ListView = View | "SOON";
 
 type NewTaskProps = {
     filter: Omit<TaskFilter, "view"> & { view: ListView };
+    /** The task goes there too. */
+    collectionId?: string;
     /** For a place that is not a list of tasks. */
     onAdded?: (task: Task) => void;
 };
 
 /** Adds one task after the other. A new task fits to the list, so it does not disappear. */
-export function NewTask({ filter, onAdded }: NewTaskProps) {
+export function NewTask({ filter, collectionId, onAdded }: NewTaskProps) {
     const add = useAddTask();
     const timeZone = useTimeZone();
 
@@ -70,6 +72,7 @@ export function NewTask({ filter, onAdded }: NewTaskProps) {
                 due,
                 priority,
                 tagIds: filter.tagId ? [filter.tagId] : [],
+                collectionId,
             });
             onAdded?.(task);
         } catch (error) {

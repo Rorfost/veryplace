@@ -29,7 +29,7 @@ public class NoteVersionItem implements PrivateItem {
     @Override
     public String create(UUID ownerId) {
         UUID noteId = UUID.randomUUID();
-        notes.create(ownerId, new NewNote(noteId, List.of(), "Trip", NoteContent.EMPTY));
+        notes.create(ownerId, new NewNote(noteId, List.of(), "Trip", NoteContent.EMPTY), null);
 
         UUID versionId = jdbc.sql("""
                         INSERT INTO note_versions (note_id, title, content, text, written_at, replaced_by_other)

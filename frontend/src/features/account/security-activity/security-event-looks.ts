@@ -11,6 +11,7 @@ import {
     RotateCcwIcon,
     ShieldIcon,
     Trash2Icon,
+    UsersIcon,
 } from "lucide-react";
 import type { SecurityEvent } from "../queries";
 
@@ -89,6 +90,12 @@ const LOOKS: Record<SecurityEvent["kind"], Look> = {
         icon: RotateCcwIcon,
         text: "Restored the account",
     },
+    ACCESS_GIVEN: { icon: UsersIcon, text: "Gave somebody access" },
+    ACCESS_CHANGED: {
+        icon: UsersIcon,
+        text: "Changed what somebody can do",
+    },
+    ACCESS_TAKEN_AWAY: { icon: UsersIcon, text: "Took access away" },
     ADMIN_AREA_OPENED: {
         ...CHANGE,
         icon: ShieldIcon,

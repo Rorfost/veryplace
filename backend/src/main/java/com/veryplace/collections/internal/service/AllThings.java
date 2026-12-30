@@ -9,9 +9,11 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
@@ -31,6 +33,11 @@ class AllThings {
         return modules.get(kind).find(ownerId, thingIds);
     }
 
+    /** See {@link Things#findOwner}. */
+    Optional<UUID> findOwner(ThingKind kind, UUID thingId) {
+        return modules.get(kind).findOwner(thingId);
+    }
+
     /** In the order of the places. Leaves out things in the trash. */
     List<PlacedThing> find(UUID ownerId, List<Place> places) {
         return find(places, (module, ids) -> module.find(ownerId, ids));
@@ -43,14 +50,20 @@ class AllThings {
 
     private List<PlacedThing> find(List<Place> places, BiFunction<Things, Collection<UUID>, List<Thing>> findInModule) {
 
-        Map<ThingReference, Thing> found = idsOfEachKind(referencesOf(places)).entrySet().stream()
-                .flatMap(ids -> findInModule.apply(modules.get(ids.getKey()), ids.getValue()).stream())
-                .collect(Collectors.toMap(thing -> new ThingReference(thing.kind(), thing.id()), Function.identity()));
+        Map<ThingReference, Thing> found = findByReference(referencesOf(places), findInModule);
 
         return places.stream()
                 .filter(place -> found.containsKey(referenceOf(place)))
                 .map(place -> new PlacedThing(place, found.get(referenceOf(place))))
                 .toList();
+    }
+
+    private Map<ThingReference, Thing> findByReference(
+            Collection<ThingReference> things, BiFunction<Things, Collection<UUID>, List<Thing>> findInModule) {
+
+        return idsOfEachKind(things).entrySet().stream()
+                .flatMap(ids -> findInModule.apply(modules.get(ids.getKey()), ids.getValue()).stream())
+                .collect(Collectors.toMap(thing -> new ThingReference(thing.kind(), thing.id()), Function.identity()));
     }
 
     /** Why visitors do not get a thing. Things that they get are missing. */
@@ -72,6 +85,20 @@ class AllThings {
         return places.stream()
                 .filter(place -> existing.contains(referenceOf(place)))
                 .toList();
+    }
+
+    /** Leaves out things in the trash. */
+    Map<ThingReference, Thing> findByReference(UUID ownerId, Collection<ThingReference> things) {
+        return findByReference(things, (module, ids) -> module.find(ownerId, ids));
+    }
+
+    /** See {@link Things#copy}. */
+    void copy(UUID accountId, ThingReference thing, UUID ownerId, Consumer<UUID> afterCopy) {
+        modules.get(thing.kind()).copy(accountId, thing.id(), ownerId, afterCopy);
+    }
+
+    void moveToTrash(UUID ownerId, Collection<ThingReference> things) {
+        idsOfEachKind(things).forEach((kind, ids) -> modules.get(kind).moveToTrash(ownerId, ids));
     }
 
     Set<ThingReference> findExisting(UUID ownerId, Collection<ThingReference> things) {

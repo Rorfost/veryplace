@@ -20,7 +20,8 @@ import org.springframework.stereotype.Repository;
 @RequiredArgsConstructor
 public class PlaceRepository {
 
-    private static final String COLUMNS = "p.id, p.collection_id, p.kind, p.thing_id, p.section_id, p.is_private";
+    private static final String COLUMNS =
+            "p.id, p.collection_id, p.kind, p.thing_id, p.section_id, p.is_private, p.added_by";
 
     private final JdbcClient jdbc;
 
@@ -69,16 +70,21 @@ public class PlaceRepository {
                 .list();
     }
 
-    /** At the end of the collection. */
-    public void add(UUID collectionId, ThingKind kind, UUID thingId) {
+    /**
+     * At the end of the collection.
+     *
+     * @param addedBy {@code null} for the owner
+     */
+    public void add(UUID collectionId, ThingKind kind, UUID thingId, UUID addedBy) {
         jdbc.sql("""
-                        INSERT INTO collection_things (collection_id, kind, thing_id, position)
-                        SELECT :collectionId, :kind, :thingId, COALESCE(max(position), 0) + 1
+                        INSERT INTO collection_things (collection_id, kind, thing_id, added_by, position)
+                        SELECT :collectionId, :kind, :thingId, :addedBy, COALESCE(max(position), 0) + 1
                         FROM collection_things WHERE collection_id = :collectionId
                         """)
                 .param("collectionId", collectionId)
                 .param("kind", kind.name())
                 .param("thingId", thingId)
+                .param("addedBy", addedBy, Types.OTHER)
                 .update();
     }
 

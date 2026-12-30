@@ -11,7 +11,7 @@ import java.util.UUID;
 import org.springframework.boot.test.context.TestComponent;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
-/** The list of people of a collection. Also somebody who can edit the collection never sees it. */
+/** The list of people of a collection. Somebody who can edit the collection sees only the names. */
 @TestComponent
 public class SharedThingItem implements SharedPrivateItem {
 
@@ -63,7 +63,7 @@ public class SharedThingItem implements SharedPrivateItem {
 
     @Override
     public Map<String, Right> rights() {
-        return Map.of();
+        return Map.of("GET /api/v1/access/{kind}/{itemId}/others", Right.EDIT);
     }
 
     @Override

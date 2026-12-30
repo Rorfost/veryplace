@@ -7,25 +7,29 @@ import {
     namesIn,
     openPage,
 } from "@/test/collections-app";
+import { fromMia } from "@/test/access-app";
+import { toAnOwnThing } from "@/features/access/own-thing";
 import { OneBox } from "./one-box";
 
 vi.mock("next/navigation", () => import("@/test/next-address"));
 
 installCollectionsApp();
 
-const open = (collectionId?: string) =>
-    openPage(<OneBox collectionId={collectionId} />);
+const open = (collectionId?: string, isOthers = false) =>
+    openPage(<OneBox collectionId={collectionId} isOthers={isOthers} />);
 
 const box = () =>
     screen.getByRole("textbox", { name: "Paste, type or drop anything" });
 
 const button = (name: string) => screen.findByRole("button", { name });
 
-/** Every change, such as "POST /notes". */
+/** Every change, such as "POST /notes?collectionId=home". */
 const changes = () =>
     backend.requests
         .filter(({ method }) => method !== "GET")
-        .map(({ method, path }) => `${method} ${path}`);
+        .map(({ method, path, query }) =>
+            query.size > 0 ? `${method} ${path}?${query}` : `${method} ${path}`,
+        );
 
 function paste(
     text: string,
@@ -48,7 +52,7 @@ test("a text becomes a note, also with several lines", async () => {
     expect(await screen.findByText("Note saved:")).toBeVisible();
     expect(box()).toHaveValue("");
     expect(box()).toHaveFocus();
-    expect(changes()).toEqual(["POST /notes", "POST /collections/home/things"]);
+    expect(changes()).toEqual(["POST /notes?collectionId=home"]);
     expect(
         backend.requests.find(({ path }) => path === "/notes")?.body,
     ).toMatchObject({
@@ -81,9 +85,8 @@ test("a click makes something else from it", async () => {
     expect(await screen.findByText("Task saved:")).toBeVisible();
     await waitFor(() => expect(namesIn("home")).toContain("Call Ravi"));
     // The note is gone only after the task is there.
-    expect(changes().slice(2)).toEqual([
-        "POST /tasks",
-        "POST /collections/home/things",
+    expect(changes().slice(1)).toEqual([
+        "POST /tasks?collectionId=home",
         expect.stringMatching(/^DELETE \/notes\//),
     ]);
 });
@@ -180,10 +183,10 @@ test("uploads pasted and chosen files into the collection, with undo", async () 
 
     paste("plan.txt", [file]);
     await waitFor(() => expect(uploads).toHaveLength(1));
-    await uploads[0].answer(201, { id: "f9" });
+    await uploads[0].answer(201, { id: "f9", access: toAnOwnThing });
 
     expect(await screen.findByText("1 file uploaded")).toBeVisible();
-    expect(changes()).toEqual(["POST /collections/home/things"]);
+    expect(uploads[0].address).toContain("/files?collectionId=home");
 
     await user.click(await button("Undo"));
     await waitFor(() => expect(changes().at(-1)).toBe("DELETE /files/f9"));
@@ -202,4 +205,40 @@ test("a copied table is a text, also when a picture comes with it", async () => 
 
     expect(await screen.findByText("Note saved:")).toBeVisible();
     expect(uploads).toHaveLength(0);
+});
+
+// In a collection of somebody else
+
+test("undo only takes it out, because the thing belongs to somebody else", async () => {
+    const user = open("home", true);
+    await user.type(box(), "Call Ravi{Enter}");
+
+    await user.click(await button("Undo"));
+
+    await waitFor(() => expect(screen.queryByText("Note saved:")).toBeNull());
+    expect(changes().at(-1)).toMatch(/^DELETE \/collections\/home\/things\//);
+    expect(namesIn("home")).toEqual([]);
+});
+
+test("a website cannot become a short link of somebody else", async () => {
+    const user = open("home", true);
+    await user.type(box(), "example.com{Enter}");
+
+    expect(await button("Make it a note")).toBeVisible();
+    expect(
+        screen.queryByRole("button", { name: "Make it a short link" }),
+    ).toBeNull();
+});
+
+test("undo takes an uploaded file out too", async () => {
+    const uploads = fakeUploads();
+    const user = open("goa", true);
+
+    paste("plan.txt", [new File(["x"], "plan.txt")]);
+    await waitFor(() => expect(uploads).toHaveLength(1));
+    // The file that is in "Goa".
+    await uploads[0].answer(201, { id: "f1", access: fromMia("EDIT") });
+
+    await user.click(await button("Undo"));
+    await waitFor(() => expect(namesIn("goa")).toEqual(["Plan", "Trains"]));
 });

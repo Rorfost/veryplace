@@ -22,6 +22,8 @@ const content: NoteContent = {
 const note = (id: string, day: number, pinned = false): Note => ({
     id,
     access: toAnOwnThing,
+    isWrittenByMe: true,
+    writtenBy: null,
     title: `Note ${id}`,
     content,
     tagIds: [],

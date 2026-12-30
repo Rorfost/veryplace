@@ -1,16 +1,19 @@
 package com.veryplace.collections.internal.web;
 
 import com.veryplace.access.AccessService;
+import com.veryplace.account.AccountService;
+import com.veryplace.collections.CollectionNotFoundException;
 import com.veryplace.collections.internal.service.CollectionDetails;
 import com.veryplace.collections.internal.service.CollectionLimits;
 import com.veryplace.collections.internal.service.CollectionNameTakenException;
-import com.veryplace.collections.internal.service.CollectionNotFoundException;
 import com.veryplace.collections.internal.service.CollectionService;
 import com.veryplace.collections.internal.service.TooManyCollectionsException;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.TooManyRequestsException;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
+import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -33,6 +36,7 @@ class CollectionController {
     private final CollectionService collections;
     private final CollectionLimits limits;
     private final AccessService access;
+    private final AccountService accounts;
 
     @Operation(
             summary = "Show my collections",
@@ -55,7 +59,7 @@ class CollectionController {
             @AuthenticationPrincipal UUID accountId, @Valid @RequestBody CreateCollectionRequest request) {
         limits.checkChange(accountId);
 
-        return CollectionResponse.from(collections.create(accountId, request.name(), request.description()));
+        return describe(accountId, collections.create(accountId, request.name(), request.description()));
     }
 
     @Operation(
@@ -64,9 +68,7 @@ class CollectionController {
     @ApiErrors(CollectionNotFoundException.class)
     @GetMapping("/{collectionId}")
     CollectionResponse showCollection(@AuthenticationPrincipal UUID accountId, @PathVariable UUID collectionId) {
-        CollectionDetails details = collections.find(accountId, collectionId);
-
-        return CollectionResponse.from(details, access.describe(accountId, details.collection()));
+        return describe(accountId, collections.find(accountId, collectionId));
     }
 
     @Operation(
@@ -80,7 +82,7 @@ class CollectionController {
             @Valid @RequestBody UpdateCollectionRequest request) {
         limits.checkChange(accountId);
 
-        return CollectionResponse.from(collections.update(accountId, collectionId, request.toChanges()));
+        return describe(accountId, collections.update(accountId, collectionId, request.toChanges()));
     }
 
     @Operation(
@@ -103,6 +105,17 @@ class CollectionController {
     CollectionResponse restoreCollection(@AuthenticationPrincipal UUID accountId, @PathVariable UUID collectionId) {
         limits.checkChange(accountId);
 
-        return CollectionResponse.from(collections.restore(accountId, collectionId));
+        return describe(accountId, collections.restore(accountId, collectionId));
+    }
+
+    private CollectionResponse describe(UUID accountId, CollectionDetails details) {
+        List<UUID> addedBy = details.things().stream()
+                .map(placed -> placed.place().addedBy())
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+
+        return CollectionResponse.from(
+                details, access.describe(accountId, details.collection()), accountId, accounts.findPeople(addedBy));
     }
 }

@@ -18,6 +18,7 @@ import com.veryplace.account.internal.photo.PhotoItem;
 import com.veryplace.account.internal.sessions.SessionItem;
 import com.veryplace.bookmarks.internal.web.BookmarkItem;
 import com.veryplace.collections.internal.OpenDoorItem;
+import com.veryplace.collections.internal.web.AddedThingsItem;
 import com.veryplace.collections.internal.web.CollectionItem;
 import com.veryplace.collections.internal.web.PlaceItem;
 import com.veryplace.collections.internal.web.SectionItem;
@@ -64,6 +65,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     FileItem.class,
     CollectionItem.class,
     PlaceItem.class,
+    AddedThingsItem.class,
     SectionItem.class,
     SharedThingItem.class,
     PersonItem.class,
@@ -199,7 +201,7 @@ class OwnershipTests {
     /** With one more right, a person reaches more addresses. When the access ends, all of them are closed at once. */
     @Test
     void everyRightOpensOnlyItsOwnAddresses() throws Exception {
-        assertThat(sharedItems.stream()).hasSize(10);
+        assertThat(sharedItems.stream()).hasSize(11);
 
         for (SharedPrivateItem item : sharedItems) {
             roles.check(item);

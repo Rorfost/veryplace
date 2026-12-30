@@ -12,7 +12,9 @@ import com.veryplace.bookmarks.internal.service.BookmarkPage;
 import com.veryplace.bookmarks.internal.service.BookmarkService;
 import com.veryplace.bookmarks.internal.service.InvalidBookmarkAddressException;
 import com.veryplace.bookmarks.internal.service.SavedBookmark;
+import com.veryplace.collections.CollectionFullException;
 import com.veryplace.collections.CollectionName;
+import com.veryplace.collections.CollectionNotFoundException;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.ThingsInCollections;
 import com.veryplace.common.ApiErrors;
@@ -52,18 +54,24 @@ class BookmarkController {
             description =
                     "Only the address is required. Without a title, we open the website in the background and use its title and"
                             + " description. A user has each website only once: for the same address again, the answer has the"
-                            + " bookmark that is there already. A bookmark is private: only its owner can read it.")
+                            + " bookmark that is there already. A bookmark is private: only its owner can read it. With a"
+                            + " collection, the bookmark goes into it at once and belongs to its owner.")
     @ApiErrors({
+        CollectionNotFoundException.class,
+        CollectionFullException.class,
+        RightTooLowException.class,
         InvalidBookmarkAddressException.class,
         BookmarkAddressTooLongException.class,
         TooManyRequestsException.class
     })
     @PostMapping
     SavedBookmarkResponse saveBookmark(
-            @AuthenticationPrincipal UUID accountId, @Valid @RequestBody SaveBookmarkRequest request) {
+            @AuthenticationPrincipal UUID accountId,
+            @RequestParam(required = false) UUID collectionId,
+            @Valid @RequestBody SaveBookmarkRequest request) {
         limits.checkNew(accountId);
 
-        SavedBookmark saved = bookmarks.save(accountId, request.toNewBookmark());
+        SavedBookmark saved = bookmarks.save(accountId, request.toNewBookmark(), collectionId);
 
         return new SavedBookmarkResponse(describe(accountId, saved.bookmark()), saved.isNew());
     }

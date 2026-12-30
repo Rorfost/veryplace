@@ -303,7 +303,7 @@ Without Make, run `pnpm e2e` in `frontend/`. To watch the browser, add `--headed
 
 The tests also work with `make dev`. They make new users in your local database, and they read the emails in the test inbox. Never run them on the real site.
 
-The app allows 30 new users in one hour from the same network, and all journeys together need about 11. After two complete runs, wait an hour, or empty the counters: run `make db-shell`, then `DELETE FROM rate_limits;`.
+The app allows 30 new users in one hour from the same network, and all journeys together need about 25. After one complete run, wait an hour, or empty the counters: run `make db-shell`, then `DELETE FROM rate_limits;`.
 
 When a journey fails, it shows the path of a `trace.zip`. Open it with `pnpm exec playwright show-trace <path>` and see every step.
 

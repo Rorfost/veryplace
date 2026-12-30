@@ -1,6 +1,7 @@
 "use client";
 
-import { BanIcon, CircleMinusIcon, EllipsisIcon } from "lucide-react";
+import { useState } from "react";
+import { BanIcon, CircleMinusIcon, EllipsisIcon, FlagIcon } from "lucide-react";
 import { addressOf, itemIcons, toItemKind } from "@/components/item-kinds";
 import { ListEnd } from "@/components/list-end";
 import { ListRow } from "@/components/list-row";
@@ -12,6 +13,11 @@ import { LoadingIndicator } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { NoItemsYet } from "@/features/sharing/owner/no-items-yet";
+import { ReportDialog } from "@/features/sharing/report/report-dialog";
+import {
+    type ReportedThing,
+    useReport,
+} from "@/features/sharing/report/use-report";
 import { countOf } from "@/lib/count-of";
 import { toDayName } from "@/lib/day-name";
 import { useThingsOfOthers } from "../mutations";
@@ -116,9 +122,12 @@ function SharedThingRow({ item, now }: SharedThingRowProps) {
 type SharedThingActionsProps = { item: ThingOfSomebody; name: string };
 
 function SharedThingActions({
-    item: { id: sharedId, owner },
+    item: { id: sharedId, owner, kind, itemId },
     name,
 }: SharedThingActionsProps) {
+    const [isReporting, setIsReporting] = useState(false);
+    // The other kinds come only inside a collection, so they are never in this list.
+    const report = useReport({ kind: kind as ReportedThing["kind"], itemId });
     const { remove, bringBack, blockOwner } = useThingsOfOthers();
     const ownerName = owner.username ? `@${owner.username}` : owner.name;
 
@@ -151,31 +160,46 @@ function SharedThingActions({
         });
 
     return (
-        <Menu>
-            <MenuTrigger
-                aria-label={`More for ${name}`}
-                title="More"
-                render={
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="text-muted-foreground"
-                    />
-                }
-            >
-                <EllipsisIcon aria-hidden="true" />
-            </MenuTrigger>
+        <>
+            <Menu>
+                <MenuTrigger
+                    aria-label={`More for ${name}`}
+                    title="More"
+                    render={
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="text-muted-foreground"
+                        />
+                    }
+                >
+                    <EllipsisIcon aria-hidden="true" />
+                </MenuTrigger>
 
-            <MenuContent align="end">
-                <MenuItem onClick={removeFromList} disabled={remove.isPending}>
-                    <CircleMinusIcon aria-hidden="true" />
-                    Remove from my list
-                </MenuItem>
-                <MenuItem onClick={block} disabled={blockOwner.isPending}>
-                    <BanIcon aria-hidden="true" />
-                    Block {ownerName}
-                </MenuItem>
-            </MenuContent>
-        </Menu>
+                <MenuContent align="end">
+                    <MenuItem
+                        onClick={removeFromList}
+                        disabled={remove.isPending}
+                    >
+                        <CircleMinusIcon aria-hidden="true" />
+                        Remove from my list
+                    </MenuItem>
+                    <MenuItem onClick={block} disabled={blockOwner.isPending}>
+                        <BanIcon aria-hidden="true" />
+                        Block {ownerName}
+                    </MenuItem>
+                    <MenuItem onClick={() => setIsReporting(true)}>
+                        <FlagIcon aria-hidden="true" />
+                        Report
+                    </MenuItem>
+                </MenuContent>
+            </Menu>
+
+            <ReportDialog
+                report={report}
+                isOpen={isReporting}
+                onOpenChange={setIsReporting}
+            />
+        </>
     );
 }

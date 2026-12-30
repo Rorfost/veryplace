@@ -36,7 +36,7 @@ public class BookmarkItem implements SharedPrivateItem {
         var bookmark = new NewBookmark("https://a.example/" + UUID.randomUUID(), "Trains", null, List.of());
 
         return "/api/v1/bookmarks/"
-                + bookmarks.save(ownerId, bookmark).bookmark().getId();
+                + bookmarks.save(ownerId, bookmark, null).bookmark().getId();
     }
 
     @Override

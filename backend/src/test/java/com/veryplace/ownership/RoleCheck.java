@@ -2,11 +2,16 @@ package com.veryplace.ownership;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.veryplace.access.ClosedThings;
 import com.veryplace.access.Right;
 import com.veryplace.access.internal.service.PeopleService;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
+import com.veryplace.collections.ReportedThings;
 import com.veryplace.ownership.SharedPrivateItem.Shared;
+import com.veryplace.sharing.BlockReason;
+import com.veryplace.sharing.SharedItemKind;
+import com.veryplace.sharing.SharingService;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.boot.test.context.TestComponent;
@@ -19,6 +24,9 @@ class RoleCheck {
     /** How somebody lost the access again. */
     enum End {
         TAKEN_AWAY,
+        CLOSED_BY_THE_OWNER,
+        STOPPED_BY_US,
+        THE_PERSON_BLOCKED_THE_OWNER,
         OWNER_BLOCKED,
         OWNER_DELETED,
         IN_THE_TRASH
@@ -26,12 +34,25 @@ class RoleCheck {
 
     private final OwnershipCheck ownership;
     private final PeopleService people;
+    private final ClosedThings closedThings;
+    private final ReportedThings reportedThings;
+    private final SharingService sharing;
     private final TestUsers users;
     private final JdbcClient jdbc;
 
-    RoleCheck(OwnershipCheck ownership, PeopleService people, TestUsers users, JdbcClient jdbc) {
+    RoleCheck(
+            OwnershipCheck ownership,
+            PeopleService people,
+            ClosedThings closedThings,
+            ReportedThings reportedThings,
+            SharingService sharing,
+            TestUsers users,
+            JdbcClient jdbc) {
         this.ownership = ownership;
         this.people = people;
+        this.closedThings = closedThings;
+        this.reportedThings = reportedThings;
+        this.sharing = sharing;
         this.users = users;
         this.jdbc = jdbc;
     }
@@ -97,6 +118,9 @@ class RoleCheck {
 
         switch (end) {
             case TAKEN_AWAY -> takeAway(owner, shared, person);
+            case CLOSED_BY_THE_OWNER -> closedThings.close(owner.id(), shared.kind(), shared.id(), false);
+            case STOPPED_BY_US -> stop(owner, shared);
+            case THE_PERSON_BLOCKED_THE_OWNER -> block(person, owner);
             case OWNER_BLOCKED -> changeAccount(owner, "blocked_at = now(), block_reason = 'SPAM'");
             case OWNER_DELETED -> changeAccount(owner, "deleted_at = now()");
             case IN_THE_TRASH -> moveToTrash(shared);
@@ -115,6 +139,19 @@ class RoleCheck {
                 .id();
 
         people.takeAway(owner.id(), shared.kind(), shared.id(), personId);
+    }
+
+    /** The admin does it after a report. */
+    private void stop(TestUser owner, Shared shared) {
+        SharedItemKind kind = SharedItemKind.valueOf(shared.kind().name());
+
+        sharing.block(reportedThings.findOrMakeLink(owner.id(), kind, shared.id()), BlockReason.HARMFUL);
+    }
+
+    private void block(TestUser person, TestUser owner) {
+        jdbc.sql("INSERT INTO access_blocks (account_id, blocked_id) VALUES (?, ?)")
+                .params(person.id(), owner.id())
+                .update();
     }
 
     private void changeAccount(TestUser owner, String change) {

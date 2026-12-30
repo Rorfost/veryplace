@@ -8,8 +8,14 @@ import { AddPersonForm } from "./add-person-form";
 import { describeOthers } from "./describe-others";
 import { PersonLine, PersonRow } from "./person-row";
 
+type PeopleListProps = {
+    thing: OwnThing;
+    /** Only while the thing has an open link. A removed person can still use it. */
+    turnOffLink?: () => Promise<unknown>;
+};
+
 /** Who can open one thing of the user, and a way to add somebody. */
-export function PeopleList({ thing }: { thing: OwnThing }) {
+export function PeopleList({ thing, turnOffLink }: PeopleListProps) {
     const access = useThingAccess(thing);
 
     return (
@@ -38,6 +44,7 @@ export function PeopleList({ thing }: { thing: OwnThing }) {
                                 key={person.id}
                                 thing={thing}
                                 access={person}
+                                turnOffLink={turnOffLink}
                             />
                         ))}
                     </ul>

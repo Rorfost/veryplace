@@ -29,11 +29,13 @@ public interface BookmarkRepository extends JpaRepository<BookmarkEntity, UUID> 
     @NativeQuery("""
             INSERT INTO bookmarks (account_id, url, title, description)
             VALUES (:accountId, :url, CAST(:title AS TEXT), CAST(:description AS TEXT))
-            ON CONFLICT (account_id, url) WHERE deleted_at IS NULL DO NOTHING
+            ON CONFLICT (account_id, url) WHERE deleted_at IS NULL AND NOT added_by_other DO NOTHING
             """)
     int insert(UUID accountId, String url, String title, String description);
 
-    Optional<BookmarkEntity> findByAccountIdAndUrl(UUID accountId, String url);
+    /** Only among the ones that the owner saved. Otherwise it could find two. */
+    @Query("SELECT b FROM BookmarkEntity b WHERE b.accountId = :accountId AND b.url = :url AND NOT b.addedByOther")
+    Optional<BookmarkEntity> findOwn(UUID accountId, String url);
 
     Optional<BookmarkEntity> findByIdAndAccountId(UUID id, UUID accountId);
 

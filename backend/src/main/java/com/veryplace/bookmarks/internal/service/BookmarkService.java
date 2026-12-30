@@ -6,6 +6,8 @@ import com.veryplace.bookmarks.internal.persistence.BookmarkEntity;
 import com.veryplace.bookmarks.internal.persistence.BookmarkFilter;
 import com.veryplace.bookmarks.internal.persistence.BookmarkList;
 import com.veryplace.bookmarks.internal.persistence.BookmarkRepository;
+import com.veryplace.collections.NewThings;
+import com.veryplace.collections.ThingKind;
 import com.veryplace.common.BrokenRule;
 import com.veryplace.tags.UserTags;
 import com.veryplace.trash.TrashTime;
@@ -31,24 +33,44 @@ public class BookmarkService {
     private final UserTags tags;
     private final WebsiteLookup lookup;
     private final AccessService access;
+    private final NewThings newThings;
 
-    /** Who saves the same website again gets the bookmark that is there already. */
+    /**
+     * Who saves the same website again gets the bookmark that is there already. In a collection of somebody else, the
+     * bookmark belongs to the owner and is always a new one, so nobody finds out what the owner saved before.
+     *
+     * @param collectionId a collection that gets it at once. {@code null} for none
+     */
     @Transactional
-    public SavedBookmark save(UUID accountId, NewBookmark newBookmark) {
+    public SavedBookmark save(UUID accountId, NewBookmark newBookmark, UUID collectionId) {
         String url = BookmarkUrls.clean(newBookmark.url());
+        UUID ownerId = newThings.findOwner(accountId, collectionId);
+        SavedBookmark saved = accountId.equals(ownerId)
+                ? saveOwn(accountId, url, newBookmark)
+                : new SavedBookmark(
+                        bookmarks.save(
+                                BookmarkEntity.fromOther(ownerId, url, newBookmark.title(), newBookmark.description())),
+                        true);
+
+        if (saved.isNew() && saved.bookmark().getTitle() == null) {
+            lookup.startAfterSaving(saved.bookmark());
+        }
+
+        newThings.add(
+                accountId, collectionId, ThingKind.BOOKMARK, saved.bookmark().getId());
+
+        return saved;
+    }
+
+    private SavedBookmark saveOwn(UUID accountId, String url, NewBookmark newBookmark) {
 
         Set<UUID> tagIds = tags.findAndLock(accountId, newBookmark.tagIds());
 
         boolean isNew = bookmarks.insert(accountId, url, newBookmark.title(), newBookmark.description()) == 1;
-        BookmarkEntity bookmark =
-                bookmarks.findByAccountIdAndUrl(accountId, url).orElseThrow(BookmarkNotFoundException::new);
+        BookmarkEntity bookmark = bookmarks.findOwn(accountId, url).orElseThrow(BookmarkNotFoundException::new);
 
         if (isNew) {
             bookmark.changeTags(tagIds);
-        }
-
-        if (isNew && bookmark.getTitle() == null) {
-            lookup.startAfterSaving(bookmark);
         }
 
         return new SavedBookmark(bookmark, isNew);

@@ -17,12 +17,7 @@ import {
     type Section,
     type ThingReference,
 } from "./queries";
-import {
-    moveBehind,
-    type Row,
-    toPlaceChange,
-    toRows,
-} from "./open-collection/rows";
+import { moveBehind, type Row, toPlaceChange } from "./open-collection/rows";
 import { withTick } from "./steps/with-tick";
 
 export type CollectionValues = { name: string; description: string };
@@ -128,17 +123,29 @@ export function useAddThings() {
     });
 }
 
-type Removed = { collectionId: string; placeId: string };
+type PlaceIds = { collectionId: string; placeId: string };
 
 /** The thing itself stays. */
+const sendTakeOut = (place: PlaceIds) =>
+    api.delete(withIds("/collections/{collectionId}/things/{placeId}", place));
+
+/** For things that the page knows only by themselves, and not by their place. */
+export async function takeOut(collectionId: string, gone: ThingReference[]) {
+    const { things } = await loadCollection(collectionId);
+    const places = things.filter(({ kind, id }) =>
+        gone.some((thing) => thing.kind === kind && thing.id === id),
+    );
+
+    await Promise.all(
+        places.map(({ placeId }) => sendTakeOut({ collectionId, placeId })),
+    );
+}
+
 export function useRemoveThing() {
     const queryClient = useQueryClient();
 
-    return useMutation<void, ApiError, Removed>({
-        mutationFn: (place) =>
-            api.delete(
-                withIds("/collections/{collectionId}/things/{placeId}", place),
-            ),
+    return useMutation<void, ApiError, PlaceIds>({
+        mutationFn: sendTakeOut,
         onSuccess: (_answer, { collectionId, placeId }) => {
             showCollection(queryClient, collectionId, ({ things }) => ({
                 things: things.filter((thing) => thing.placeId !== placeId),
@@ -149,30 +156,18 @@ export function useRemoveThing() {
     });
 }
 
-type PutBack = {
-    thing: ThingReference;
-    /** The row right above it. */
-    after: Row | undefined;
-};
-
 /** After "Take out". The thing comes back to where it was. */
 export function usePutBack(collectionId: string) {
     const queryClient = useQueryClient();
 
-    return useMutation<void, ApiError, PutBack>({
-        mutationFn: async ({ thing, after }) => {
-            await putInto(collectionId, [thing]);
-
-            // Something that comes back has a new place, also the one above it.
-            const rows = toRows(await loadCollection(collectionId));
-            const placeOf = ({ kind, id }: ThingReference) =>
-                rows.find(
-                    ({ thing }) => thing?.kind === kind && thing.id === id,
-                );
-            const rowAbove = after?.thing ? placeOf(after.thing) : after;
-
-            await sendMove(collectionId, placeOf(thing)!.id, rowAbove);
-        },
+    return useMutation<void, ApiError, string>({
+        mutationFn: (placeId) =>
+            api.post(
+                withIds(
+                    "/collections/{collectionId}/things/{placeId}/put-back",
+                    { collectionId, placeId },
+                ),
+            ),
         onSettled: () => reloadCollections(queryClient),
     });
 }
@@ -218,7 +213,7 @@ export function useMoveThing(collectionId: string) {
     });
 }
 
-type Privacy = { collectionId: string; placeId: string; isPrivate: boolean };
+type Privacy = PlaceIds & { isPrivate: boolean };
 
 /** Hides something from the visitors of one collection, or shows it to them again. */
 export function useChangePrivacy() {

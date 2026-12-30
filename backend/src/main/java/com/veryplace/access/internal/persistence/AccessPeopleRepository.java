@@ -112,6 +112,20 @@ public class AccessPeopleRepository {
                 .list();
     }
 
+    /** What this person has to exactly this thing, and not through a collection. */
+    public Optional<AccessPerson> findRight(Account person, AccessKind kind, UUID itemId) {
+        return jdbc.sql("""
+                        SELECT %s FROM access_people p WHERE kind = :kind AND item_id = :itemId AND %s
+                        ORDER BY account_id NULLS LAST LIMIT 1
+                        """.formatted(COLUMNS, MINE))
+                .param("kind", kind.name())
+                .param("itemId", itemId)
+                .param("accountId", person.id())
+                .param("email", person.email())
+                .query(AccessPerson.class)
+                .optional();
+    }
+
     /** Also finds one that ended, so the person can bring it back. */
     public Optional<AccessPerson> findOfPerson(Account person, UUID id) {
         return jdbc.sql("SELECT %s FROM access_people WHERE id = ? AND (account_id = ? OR email = lower(?))"
@@ -130,6 +144,18 @@ public class AccessPeopleRepository {
                 .param(ownerId)
                 .query(SharedByOwner.class)
                 .list();
+    }
+
+    /** Somebody who is in the lists of two things counts once. */
+    public int countPeople(UUID ownerId, Collection<UUID> itemIds) {
+        return jdbc.sql("""
+                        SELECT count(DISTINCT coalesce(account_id::text, email)) FROM access_people
+                        WHERE owner_id = :ownerId AND item_id = ANY(:itemIds) AND %s
+                        """.formatted(VISIBLE_TO_OWNER))
+                .param("ownerId", ownerId)
+                .param("itemIds", new SqlArrayValue("uuid", itemIds.toArray()))
+                .query(Integer.class)
+                .single();
     }
 
     /** The things of this kind that somebody in their list can open now. */

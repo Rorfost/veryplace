@@ -34,7 +34,7 @@ public class TaskItem implements SharedPrivateItem {
     @Override
     public String create(UUID ownerId) {
         return "/api/v1/tasks/"
-                + tasks.create(ownerId, new NewTask("Pay rent", null, TaskPriority.NONE, null, null, List.of()))
+                + tasks.create(ownerId, new NewTask("Pay rent", null, TaskPriority.NONE, null, null, List.of()), null)
                         .getId();
     }
 

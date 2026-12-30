@@ -2,6 +2,7 @@
 
 import { ExternalLinkIcon } from "lucide-react";
 import { MainHeading } from "@/components/main-heading";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { CopyButton } from "@/components/ui/copy-button";
 import { toDayAndTime } from "@/lib/day-name";
@@ -10,7 +11,7 @@ import { InboxPage } from "../inbox/inbox-page";
 import { workStatusNames } from "../inbox/work-status";
 import { sharedItemLooks } from "../shared-item-looks";
 import { UserLink } from "../users/user-link";
-import { describeNow, describeReasons } from "./case-names";
+import { describeNow, describeReasons, nameOfCase } from "./case-names";
 import { DecisionSection } from "./decision-section";
 import { type CaseDetails, useReportCase } from "./queries";
 import { ReportsSection } from "./reports-section";
@@ -44,7 +45,7 @@ function CaseFacts({ details, now }: { details: CaseDetails; now: number }) {
     return (
         <div className="flex max-w-3xl flex-col gap-6">
             <MainHeading className="text-2xl wrap-anywhere md:text-3xl">
-                {reportCase.link}
+                {nameOfCase(reportCase)}
             </MainHeading>
 
             <Facts>
@@ -89,17 +90,47 @@ function CaseFacts({ details, now }: { details: CaseDetails; now: number }) {
                 )}
             </Facts>
 
-            {item && (
-                <div className="flex flex-wrap items-center gap-3">
-                    <OpenButton kind={reportCase.kind} item={item} />
-                    <CopyButton
-                        variant="outline"
-                        // The panel has the same address as the shared links.
-                        text={new URL(item.path, window.location.origin).href}
-                        label="Copy link"
-                    />
-                </div>
+            {reportCase.link === null && (
+                <Alert variant="info">
+                    <AlertTitle>You cannot see the content</AlertTitle>
+                    <AlertDescription>
+                        Somebody with access reported it. Decide with the words
+                        in the reports. When you turn it off, only its owner can
+                        open it.
+                    </AlertDescription>
+                </Alert>
             )}
+
+            <LinkButtons details={details} />
+        </div>
+    );
+}
+
+function LinkButtons({
+    details: { reportCase, item },
+}: {
+    details: CaseDetails;
+}) {
+    // To stop something without a link, we make one that never worked.
+    const isOnlyOurs = reportCase.link === null && item?.status !== "ACTIVE";
+
+    if (!item?.path || isOnlyOurs) {
+        return null;
+    }
+
+    return (
+        <div className="flex flex-wrap items-center gap-3">
+            <OpenButton
+                kind={reportCase.kind}
+                item={item}
+                address={item.path}
+            />
+            <CopyButton
+                variant="outline"
+                // The panel has the same address as the shared links.
+                text={new URL(item.path, window.location.origin).href}
+                label="Copy link"
+            />
         </div>
     );
 }
@@ -111,9 +142,11 @@ function CaseFacts({ details, now }: { details: CaseDetails; now: number }) {
 function OpenButton({
     kind,
     item,
+    address,
 }: {
     kind: CaseDetails["reportCase"]["kind"];
     item: NonNullable<CaseDetails["item"]>;
+    address: string;
 }) {
     const canLook = kind === "TEXT" || kind === "NOTE" || kind === "FILE";
 
@@ -123,7 +156,7 @@ function OpenButton({
 
     return (
         <a
-            href={item.path}
+            href={address}
             target="_blank"
             rel="noreferrer"
             className={buttonVariants({ variant: "outline" })}

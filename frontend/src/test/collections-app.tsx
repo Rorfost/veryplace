@@ -4,6 +4,8 @@ import { beforeEach, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui/toast";
 import { LoginWatcher } from "@/features/account/session/login-watcher";
+import type { ThingAccess, useOthers } from "@/features/access/queries";
+import type { HistoryEntry } from "@/features/collections/owner-page/history";
 import type {
     Collection,
     PlacedThing,
@@ -21,6 +23,7 @@ type Request = {
     path: string;
     query: URLSearchParams;
     body?: {
+        id?: string;
         name?: string;
         description?: string | null;
         things?: ThingReference[];
@@ -55,6 +58,7 @@ export const thingOf = (
     sectionId: null,
     isPrivate: false,
     hiddenBecause: null,
+    addedBy: null,
     ...details,
 });
 
@@ -77,10 +81,20 @@ const collectionOf = (
     tickedPlaceIds: [],
 });
 
+type Others = NonNullable<ReturnType<typeof useOthers>["data"]>;
+
+const nobody: ThingAccess = { people: [], isClosed: false, through: [] };
+
 /** A small backend for collections. */
 export const backend = {
     collections: [] as Collection[],
     trash: [] as Collection[],
+    /** What somebody took out, and where it was. */
+    takenOut: [] as { thing: PlacedThing; index: number }[],
+    history: [] as HistoryEntry[],
+    /** Who can open every collection of the user. */
+    access: nobody,
+    others: undefined as Others | undefined,
     /** Everything that the user has, also outside of a collection. */
     things: [] as PlacedThing[],
     requests: [] as Request[],
@@ -113,6 +127,10 @@ export function installCollectionsApp() {
                 collectionOf("home", "Home"),
             ],
             trash: [],
+            takenOut: [],
+            history: [],
+            access: nobody,
+            others: undefined,
             things: [note, file, website, task],
             requests: [],
             isBroken: false,
@@ -134,13 +152,47 @@ export function installCollectionsApp() {
                 };
                 backend.requests.push(request);
 
-                return answerWithoutAccess(request.path) ?? answer(request);
+                return (
+                    answerAccess(request) ??
+                    answerWithoutAccess(request.path) ??
+                    answer(request)
+                );
             }),
         );
     });
 }
 
 const noContent = () => new Response(null, { status: 204 });
+
+/** The switch "Close for everybody else", and the people of a collection. */
+function answerAccess({ method, path }: Request) {
+    const [, start, , , part, personId] = path.split("/");
+
+    if (start === "shared-by-me") {
+        backend.access = { ...backend.access, isClosed: method === "PUT" };
+
+        return noContent();
+    }
+
+    if (start !== "access") {
+        return undefined;
+    }
+
+    if (part === "others") {
+        return Response.json(backend.others);
+    }
+
+    if (method === "DELETE") {
+        const people = backend.access.people.filter(
+            ({ id }) => id !== personId,
+        );
+        backend.access = { ...backend.access, people };
+
+        return noContent();
+    }
+
+    return Response.json(backend.access);
+}
 
 const problem = (status: number, code: string) =>
     Response.json({ code, detail: `Problem: ${code}` }, { status });
@@ -179,16 +231,27 @@ function answer(request: Request) {
             name: body!.title,
             task: { isDone: false, dueDate: null, dueTime: null },
         });
-        backend.things.push(task);
+        makeIn(query.get("collectionId"), task);
 
         return Response.json({ id: task.id, title: task.name });
     }
 
     if (path === "/bookmarks" && method === "POST") {
+        makeIn(
+            query.get("collectionId"),
+            thingOf("BOOKMARK", body!.url!, { name: body!.url }),
+        );
+
         return Response.json({
             bookmark: { id: body!.url },
             isNew: !backend.hasAllBookmarks,
         });
+    }
+
+    if (path === "/notes" && method === "POST") {
+        makeIn(query.get("collectionId"), thingOf("NOTE", body!.id!));
+
+        return Response.json({ id: body!.id }, { status: 201 });
     }
 
     if (method === "DELETE" && !path.startsWith("/collections")) {
@@ -202,8 +265,16 @@ function answer(request: Request) {
     return Response.json({ items: [], nextCursor: null });
 }
 
+/** A new thing can go directly into a collection. */
+function makeIn(collectionId: string | null, thing: PlacedThing) {
+    backend.things.push(thing);
+    backend.collections
+        .find(({ id }) => id === collectionId)
+        ?.things.push(thing);
+}
+
 function answerCollections({ method, path, body }: Request) {
-    const [, , id, part, placeId] = path.split("/");
+    const [, , id, part, placeId, action] = path.split("/");
 
     if (!id && method === "GET") {
         return Response.json({ items: backend.collections.map(toPreview) });
@@ -258,6 +329,28 @@ function answerCollections({ method, path, body }: Request) {
         return noContent();
     }
 
+    if (part === "history") {
+        return Response.json({
+            items: backend.history,
+            daysKept: 90,
+            nextCursor: null,
+        });
+    }
+
+    // Everything that one person added.
+    if (part === "people") {
+        collection.things = collection.things.filter(({ addedBy }) => !addedBy);
+
+        return noContent();
+    }
+
+    if (action === "put-back") {
+        const { thing, index } = backend.takenOut.pop()!;
+        collection.things = collection.things.toSpliced(index, 0, thing);
+
+        return noContent();
+    }
+
     if (part === "things") {
         changeThings(collection, method, placeId, body);
 
@@ -291,7 +384,6 @@ function changeThings(
             ...body!.things!.filter(isNew).map(({ kind, id }) => ({
                 ...(backend.things.find((thing) => thing.id === id) ??
                     thingOf(kind, id)),
-                // Something that comes back has a new place.
                 placeId: `place-${id}-${backend.requests.length}`,
             })),
         ];
@@ -301,6 +393,11 @@ function changeThings(
 
     const thing = collection.things.find((thing) => thing.placeId === placeId)!;
     const others = collection.things.filter((other) => other !== thing);
+
+    if (method === "DELETE") {
+        const index = collection.things.indexOf(thing);
+        backend.takenOut.push({ thing, index });
+    }
 
     if (method === "PATCH" && body!.isPrivate !== undefined) {
         thing.isPrivate = body!.isPrivate;

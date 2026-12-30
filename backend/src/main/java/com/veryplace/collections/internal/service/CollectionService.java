@@ -3,6 +3,7 @@ package com.veryplace.collections.internal.service;
 import com.veryplace.access.AccessKind;
 import com.veryplace.access.AccessService;
 import com.veryplace.access.Right;
+import com.veryplace.collections.CollectionNotFoundException;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.internal.persistence.CollectionEntity;
 import com.veryplace.collections.internal.persistence.CollectionRepository;

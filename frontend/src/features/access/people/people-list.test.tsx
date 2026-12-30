@@ -97,9 +97,7 @@ test("removes a person, and Undo brings the person back", async () => {
     await user.click(screen.getByRole("button", { name: "Ravi: Can view" }));
     await user.click(await screen.findByRole("menuitem", { name: /Remove/ }));
 
-    expect(
-        await screen.findByText("Ravi cannot open this anymore"),
-    ).toBeVisible();
+    expect(await screen.findByText("Ravi is removed")).toBeVisible();
     expect((await people()).queryByText(/@ravi/)).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Undo" }));

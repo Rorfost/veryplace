@@ -70,6 +70,68 @@
                 "summary": "Show who has access to my thing"
             }
         },
+        "/api/v1/access/{kind}/{itemId}/others": {
+            "get": {
+                "description": "Only for somebody in the list who can edit the thing. It shows names, and never the email of an invitation.",
+                "operationId": "showOthers",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "COLLECTION",
+                                "NOTE",
+                                "FILE",
+                                "TASK",
+                                "BOOKMARK",
+                                "LINK",
+                                "TEXT"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "itemId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OtherPeopleResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/RIGHT_TOO_LOW"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/SHARED_THING_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show who works on a thing of somebody else"
+            }
+        },
         "/api/v1/access/{kind}/{itemId}/people": {
             "post": {
                 "description": "Up to 50 people for each thing. Somebody who has access already gets the new right. In a collection, the right also counts for the things in it, except private ones. An invitation by email works for an account with exactly this confirmed email, and ends after 30 days when nobody opens the thing. The answer never shows if this account exists.",
@@ -3987,8 +4049,19 @@
                 "summary": "Show my bookmarks"
             },
             "post": {
-                "description": "Only the address is required. Without a title, we open the website in the background and use its title and description. A user has each website only once: for the same address again, the answer has the bookmark that is there already. A bookmark is private: only its owner can read it.",
+                "description": "Only the address is required. Without a title, we open the website in the background and use its title and description. A user has each website only once: for the same address again, the answer has the bookmark that is there already. A bookmark is private: only its owner can read it. With a collection, the bookmark goes into it at once and belongs to its owner.",
                 "operationId": "saveBookmark",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "collectionId",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -4042,7 +4115,36 @@
                         "$ref": "#/components/responses/UNAUTHORIZED"
                     },
                     "403": {
-                        "$ref": "#/components/responses/FORBIDDEN"
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "RIGHT_TOO_LOW"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nRIGHT_TOO_LOW: You cannot change this. Ask its owner."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/COLLECTION_FULL"
                     },
                     "413": {
                         "$ref": "#/components/responses/REQUEST_TOO_LARGE"
@@ -4718,6 +4820,107 @@
                     }
                 },
                 "summary": "Show how often people opened my shared collection"
+            }
+        },
+        "/api/v1/collections/{collectionId}/history": {
+            "get": {
+                "description": "Who added, changed or took out something in the last 90 days. Only the owner can see it.",
+                "operationId": "showHistory",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HistoryResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show what happened in my collection"
+            }
+        },
+        "/api/v1/collections/{collectionId}/people/{personId}/things": {
+            "delete": {
+                "description": "The things go to the trash of the owner. It also works after the owner removed this person from the list. What the person changed in other things stays.",
+                "operationId": "deleteThingsOfPerson",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "personId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Delete what one person added to my collection"
             }
         },
         "/api/v1/collections/{collectionId}/qr-code": {
@@ -5505,7 +5708,7 @@
         },
         "/api/v1/collections/{collectionId}/things": {
             "post": {
-                "description": "Up to 100 at once. They come to the end of the things without a section, and what is there already stays at its place. In a shared collection, visitors see them at once. A collection can have up to 500 things, and one thing can be in up to 20 collections. If one of them cannot go in, none does.",
+                "description": "Up to 100 at once. They come to the end of the things without a section, and what is there already stays at its place. In a shared collection, visitors see them at once. A collection can have up to 500 things, and one thing can be in up to 20 collections. If one of them cannot go in, none does. In a collection of somebody else, a copy of each thing goes in and belongs to the owner, and the original stays private.",
                 "operationId": "addThings",
                 "parameters": [
                     {
@@ -5562,7 +5765,30 @@
                         "$ref": "#/components/responses/UNAUTHORIZED"
                     },
                     "403": {
-                        "$ref": "#/components/responses/FORBIDDEN"
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "RIGHT_TOO_LOW"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nRIGHT_TOO_LOW: You cannot change this. Ask its owner."
                     },
                     "404": {
                         "content": {
@@ -5605,6 +5831,7 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "COLLECTION_FULL",
+                                                        "THING_WITHOUT_COPY",
                                                         "TOO_MANY_PLACES"
                                                     ]
                                                 }
@@ -5614,7 +5841,7 @@
                                 }
                             }
                         },
-                        "description": "COLLECTION_FULL: A collection can have up to 500 things. Make a second one for the rest.\nTOO_MANY_PLACES: A thing can be in up to 20 collections."
+                        "description": "COLLECTION_FULL: A collection can have up to 500 things. Make a second one for the rest.\nTHING_WITHOUT_COPY: Short links and texts cannot go into a collection of somebody else. Save the address as a website instead.\nTOO_MANY_PLACES: A thing can be in up to 20 collections."
                     },
                     "413": {
                         "$ref": "#/components/responses/REQUEST_TOO_LARGE"
@@ -5691,6 +5918,9 @@
                             }
                         },
                         "description": "COLLECTION_NOT_FOUND: This collection does not exist.\nPLACE_NOT_FOUND: This is not in the collection anymore."
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
                     },
                     "500": {
                         "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
@@ -5805,6 +6035,106 @@
                     }
                 },
                 "summary": "Move a thing in a collection, or keep it private"
+            }
+        },
+        "/api/v1/collections/{collectionId}/things/{placeId}/put-back": {
+            "post": {
+                "description": "It gets the same place as before. The owner can put back everything, and an editor only what this person took out. After 90 days it is not possible anymore.",
+                "operationId": "putThingBack",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "placeId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "RIGHT_TOO_LOW"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nRIGHT_TOO_LOW: You cannot change this. Ask its owner."
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "COLLECTION_NOT_FOUND",
+                                                        "PLACE_NOT_FOUND",
+                                                        "THING_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "COLLECTION_NOT_FOUND: This collection does not exist.\nPLACE_NOT_FOUND: This is not in the collection anymore.\nTHING_NOT_FOUND: This does not exist anymore."
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/COLLECTION_FULL"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Put a thing back that somebody took out of a collection"
             }
         },
         "/api/v1/collections/{collectionId}/ticks": {
@@ -5949,6 +6279,73 @@
                     }
                 },
                 "summary": "Report something that people share"
+            }
+        },
+        "/api/v1/content-reports/things": {
+            "post": {
+                "description": "For everybody who can open it, also when it has no public link. We do not save who sent the report, and the owner never learns who it was. The admin sees the owner, the kind and this report, and never the content, so it always needs details. The limits are the same as for a public link.",
+                "operationId": "reportThing",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ThingReportRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "REPORT_DETAILS_NEEDED",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nREPORT_DETAILS_NEEDED: Write what is wrong.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/SHARED_ITEM_NOT_FOUND"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Report a collection, a note or a file that somebody shares with me"
             }
         },
         "/api/v1/csrf-token": {
@@ -6236,8 +6633,19 @@
                 "summary": "Show my files"
             },
             "post": {
-                "description": "Send a form with one field \"file\". A file can have up to 20 MB, and one user can upload 200 MB in one day. Every type works, only a web page (HTML) must be in a ZIP file. The file is private: only its owner can open it.",
+                "description": "Send a form with one field \"file\". A file can have up to 20 MB, and one user can upload 200 MB in one day. Every type works, only a web page (HTML) must be in a ZIP file. The file is private: only its owner can open it. With a collection, the file goes into it at once, belongs to its owner and uses the space of the owner. One person can use up to a quarter of the space of somebody else.",
                 "operationId": "uploadFile",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "collectionId",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
                 "requestBody": {
                     "content": {
                         "multipart/form-data": {
@@ -6285,6 +6693,7 @@
                                                         "BAD_REQUEST",
                                                         "FILE_EMPTY",
                                                         "HARMFUL_FILE",
+                                                        "VALIDATION_FAILED",
                                                         "WEB_PAGE_NOT_ALLOWED"
                                                     ]
                                                 }
@@ -6294,7 +6703,7 @@
                                 }
                             }
                         },
-                        "description": "BAD_REQUEST: The file is missing, or it did not arrive as a whole. Try again.\nFILE_EMPTY: This file is empty. Choose another one.\nHARMFUL_FILE: This file contains a virus, so we did not keep it.\nWEB_PAGE_NOT_ALLOWED: We cannot keep a web page (HTML). Put it in a ZIP file and upload that."
+                        "description": "BAD_REQUEST: The file is missing, or it did not arrive as a whole. Try again.\nFILE_EMPTY: This file is empty. Choose another one.\nHARMFUL_FILE: This file contains a virus, so we did not keep it.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which.\nWEB_PAGE_NOT_ALLOWED: We cannot keep a web page (HTML). Put it in a ZIP file and upload that."
                     },
                     "401": {
                         "$ref": "#/components/responses/UNAUTHORIZED"
@@ -6314,7 +6723,8 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "FILES_OFF",
-                                                        "FORBIDDEN"
+                                                        "FORBIDDEN",
+                                                        "RIGHT_TOO_LOW"
                                                     ]
                                                 }
                                             }
@@ -6323,7 +6733,10 @@
                                 }
                             }
                         },
-                        "description": "FILES_OFF: Files do not work at the moment. Try again later.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this."
+                        "description": "FILES_OFF: Files do not work at the moment. Try again later.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nRIGHT_TOO_LOW: You cannot change this. Ask its owner."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
                     },
                     "409": {
                         "content": {
@@ -6339,6 +6752,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
+                                                        "COLLECTION_FULL",
+                                                        "OWNER_STORAGE_FULL",
                                                         "STORAGE_FULL",
                                                         "YOUR_STORAGE_FULL"
                                                     ]
@@ -6349,7 +6764,7 @@
                                 }
                             }
                         },
-                        "description": "STORAGE_FULL: VeryPlace has no space for new files right now. All files that you already have are safe. Try again in a few days.\nYOUR_STORAGE_FULL: Your space for files is full. Files in the trash still use space."
+                        "description": "COLLECTION_FULL: A collection can have up to 500 things. Make a second one for the rest.\nOWNER_STORAGE_FULL: There is no more space for your files in this collection. Its owner can add the file.\nSTORAGE_FULL: VeryPlace has no space for new files right now. All files that you already have are safe. Try again in a few days.\nYOUR_STORAGE_FULL: Your space for files is full. Files in the trash still use space."
                     },
                     "413": {
                         "$ref": "#/components/responses/FILE_TOO_LARGE"
@@ -8331,8 +8746,19 @@
                 "summary": "Show my notes"
             },
             "post": {
-                "description": "Everything is optional. A new note is private: only its owner can read it. It can have up to 100,000 characters.",
+                "description": "Everything is optional. A new note is private: only its owner can read it. It can have up to 100,000 characters. With a collection, the note goes into it at once and belongs to its owner.",
                 "operationId": "createNote",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "collectionId",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -8386,10 +8812,59 @@
                         "$ref": "#/components/responses/UNAUTHORIZED"
                     },
                     "403": {
-                        "$ref": "#/components/responses/FORBIDDEN"
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "RIGHT_TOO_LOW"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nRIGHT_TOO_LOW: You cannot change this. Ask its owner."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
                     },
                     "409": {
-                        "$ref": "#/components/responses/NOTE_EXISTS"
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "COLLECTION_FULL",
+                                                        "NOTE_EXISTS"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "COLLECTION_FULL: A collection can have up to 500 things. Make a second one for the rest.\nNOTE_EXISTS: This note is saved already."
                     },
                     "413": {
                         "$ref": "#/components/responses/REQUEST_TOO_LARGE"
@@ -11581,8 +12056,19 @@
                 "summary": "Show my tasks"
             },
             "post": {
-                "description": "Only the title is required. A task is private: only its owner can read it.",
+                "description": "Only the title is required. A task is private: only its owner can read it. With a collection, the task goes into it at once and belongs to its owner. Then tags and a reminder of somebody else are left out.",
                 "operationId": "createTask",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "collectionId",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -11635,7 +12121,36 @@
                         "$ref": "#/components/responses/UNAUTHORIZED"
                     },
                     "403": {
-                        "$ref": "#/components/responses/FORBIDDEN"
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "RIGHT_TOO_LOW"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nRIGHT_TOO_LOW: You cannot change this. Ask its owner."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/COLLECTION_FULL"
                     },
                     "413": {
                         "$ref": "#/components/responses/REQUEST_TOO_LARGE"
@@ -12625,6 +13140,31 @@
                 },
                 "description": "BOOKMARK_NOT_FOUND: This bookmark does not exist. Maybe it was deleted."
             },
+            "COLLECTION_FULL": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "COLLECTION_FULL"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "COLLECTION_FULL: A collection can have up to 500 things. Make a second one for the rest."
+            },
             "COLLECTION_NAME_TAKEN": {
                 "content": {
                     "application/problem+json": {
@@ -12984,31 +13524,6 @@
                 },
                 "description": "NOTE_CHANGED: This note has a newer text. Load it before you save yours."
             },
-            "NOTE_EXISTS": {
-                "content": {
-                    "application/problem+json": {
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/components/schemas/Problem"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "code": {
-                                            "type": "string",
-                                            "enum": [
-                                                "NOTE_EXISTS"
-                                            ]
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    }
-                },
-                "description": "NOTE_EXISTS: This note is saved already."
-            },
             "NOTE_NOT_FOUND": {
                 "content": {
                     "application/problem+json": {
@@ -13258,6 +13773,31 @@
                     }
                 },
                 "description": "REQUEST_TOO_LARGE: This request is too large. Send less at once."
+            },
+            "RIGHT_TOO_LOW": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "RIGHT_TOO_LOW"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "RIGHT_TOO_LOW: You cannot change this. Ask its owner."
             },
             "SESSION_NOT_FOUND": {
                 "content": {
@@ -14796,7 +15336,10 @@
                         "type": "boolean"
                     },
                     "path": {
-                        "type": "string",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
                         "example": "/s/k7m2xq9r"
                     },
                     "status": {
@@ -15730,6 +16273,103 @@
                     "typicalMinutes"
                 ]
             },
+            "HistoryEntry": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": [
+                            "ADDED",
+                            "CHANGED",
+                            "TAKEN_OUT"
+                        ]
+                    },
+                    "by": {
+                        "$ref": "#/components/schemas/PersonHereResponse"
+                    },
+                    "canPutBack": {
+                        "type": "boolean"
+                    },
+                    "exists": {
+                        "type": "boolean"
+                    },
+                    "happenedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "NOTE",
+                            "FILE",
+                            "BOOKMARK",
+                            "TASK",
+                            "LINK",
+                            "TEXT"
+                        ]
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "placeId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "thingId": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "action",
+                    "by",
+                    "canPutBack",
+                    "exists",
+                    "happenedAt",
+                    "id",
+                    "kind",
+                    "name",
+                    "placeId",
+                    "thingId"
+                ]
+            },
+            "HistoryResponse": {
+                "type": "object",
+                "properties": {
+                    "daysKept": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/HistoryEntry"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "daysKept",
+                    "items",
+                    "nextCursor"
+                ]
+            },
             "Item": {
                 "type": "object",
                 "properties": {
@@ -16103,6 +16743,9 @@
                         "type": "string",
                         "format": "uuid"
                     },
+                    "isWrittenByMe": {
+                        "type": "boolean"
+                    },
                     "pinned": {
                         "type": "boolean"
                     },
@@ -16132,6 +16775,16 @@
                     "version": {
                         "type": "integer",
                         "format": "int32"
+                    },
+                    "writtenBy": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Person"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
                     }
                 },
                 "required": [
@@ -16140,11 +16793,13 @@
                     "content",
                     "createdAt",
                     "id",
+                    "isWrittenByMe",
                     "pinned",
                     "share",
                     "tagIds",
                     "title",
-                    "version"
+                    "version",
+                    "writtenBy"
                 ]
             },
             "NoteVersion": {
@@ -16492,6 +17147,49 @@
                     "title"
                 ]
             },
+            "OtherPeopleResponse": {
+                "type": "object",
+                "properties": {
+                    "owner": {
+                        "$ref": "#/components/schemas/Person"
+                    },
+                    "people": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OtherPerson"
+                        }
+                    }
+                },
+                "required": [
+                    "owner",
+                    "people"
+                ]
+            },
+            "OtherPerson": {
+                "type": "object",
+                "properties": {
+                    "isMe": {
+                        "type": "boolean"
+                    },
+                    "person": {
+                        "$ref": "#/components/schemas/Person"
+                    },
+                    "right": {
+                        "type": "string",
+                        "enum": [
+                            "VIEW",
+                            "ADD",
+                            "EDIT",
+                            "OWNER"
+                        ]
+                    }
+                },
+                "required": [
+                    "isMe",
+                    "person",
+                    "right"
+                ]
+            },
             "OverviewResponse": {
                 "type": "object",
                 "properties": {
@@ -16624,6 +17322,28 @@
                     "name",
                     "photoUrl",
                     "username"
+                ]
+            },
+            "PersonHereResponse": {
+                "type": "object",
+                "properties": {
+                    "isMe": {
+                        "type": "boolean"
+                    },
+                    "person": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Person"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "isMe",
+                    "person"
                 ]
             },
             "PersonWithAccess": {
@@ -16797,6 +17517,7 @@
                             "NOT_SHARED_WITH_ME",
                             "NO_ACCOUNT",
                             "NO_PASSWORD",
+                            "OWNER_STORAGE_FULL",
                             "OWN_ACCESS",
                             "OWN_ACCOUNT",
                             "PERSON_NOT_BLOCKED",
@@ -16833,6 +17554,7 @@
                             "TAG_NOT_FOUND",
                             "TASK_NOT_FOUND",
                             "THING_NOT_FOUND",
+                            "THING_WITHOUT_COPY",
                             "TOO_MANY_COLLECTIONS",
                             "TOO_MANY_PEOPLE",
                             "TOO_MANY_PLACES",
@@ -17023,7 +17745,10 @@
                         "format": "date-time"
                     },
                     "link": {
-                        "type": "string",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
                         "example": "/s/raj/my-trip"
                     },
                     "reasons": {
@@ -17474,6 +18199,9 @@
                             "GOOGLE_CONNECTED",
                             "USERNAME_CHANGED",
                             "DATA_DOWNLOADED",
+                            "ACCESS_GIVEN",
+                            "ACCESS_CHANGED",
+                            "ACCESS_TAKEN_AWAY",
                             "ACCOUNT_DELETED",
                             "ACCOUNT_RESTORED",
                             "DEVICE_LOGGED_OUT_BY_US",
@@ -17819,12 +18547,17 @@
                     "openTexts": {
                         "type": "integer",
                         "format": "int32"
+                    },
+                    "people": {
+                        "type": "integer",
+                        "format": "int32"
                     }
                 },
                 "required": [
                     "items",
                     "openLinks",
-                    "openTexts"
+                    "openTexts",
+                    "people"
                 ]
             },
             "SharedCollectionResponse": {
@@ -18677,9 +19410,64 @@
                     "sharedAt"
                 ]
             },
+            "ThingReportRequest": {
+                "type": "object",
+                "properties": {
+                    "details": {
+                        "type": "string",
+                        "maxLength": 2000
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "asha@example.com",
+                        "maxLength": 254
+                    },
+                    "itemId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "description": "COLLECTION, NOTE or FILE.",
+                        "enum": [
+                            "LINK",
+                            "TEXT",
+                            "SECRET",
+                            "FILE",
+                            "NOTE",
+                            "COLLECTION"
+                        ]
+                    },
+                    "reason": {
+                        "type": "string",
+                        "enum": [
+                            "SPAM",
+                            "PHISHING",
+                            "HARMFUL",
+                            "OTHER"
+                        ]
+                    }
+                },
+                "required": [
+                    "itemId",
+                    "kind",
+                    "reason"
+                ]
+            },
             "ThingResponse": {
                 "type": "object",
                 "properties": {
+                    "addedBy": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonHereResponse"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
                     "file": {
                         "anyOf": [
                             {
@@ -18763,6 +19551,7 @@
                     }
                 },
                 "required": [
+                    "addedBy",
                     "file",
                     "hiddenBecause",
                     "id",

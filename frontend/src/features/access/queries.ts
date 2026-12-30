@@ -59,6 +59,20 @@ export function useThingAccess(thing: OwnThing) {
     });
 }
 
+/** The owner and everybody in the list, for somebody who can edit the thing. */
+export function useOthers(thing: OwnThing) {
+    return useQuery<
+        ApiAnswer<"get", "/access/{kind}/{itemId}/others">,
+        ApiError
+    >({
+        queryKey: [...thingAccessKey(thing), "others"],
+        queryFn: ({ signal }) =>
+            api.get(withIds("/access/{kind}/{itemId}/others", thing), {
+                signal,
+            }),
+    });
+}
+
 /** True when somebody in the list can open it now. False as long as the browser does not know it. */
 export const isOpenForPeople = (access: ThingAccess | undefined) =>
     access !== undefined && !access.isClosed && access.people.length > 0;

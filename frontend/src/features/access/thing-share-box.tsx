@@ -23,7 +23,16 @@ export function ThingShareBox({ thing, ...props }: ThingShareBoxProps) {
         <ShareBox
             {...props}
             hasPeople={isOpenForPeople(access.data)}
-            people={<PeopleList thing={thing} />}
+            people={
+                <PeopleList
+                    thing={thing}
+                    turnOffLink={
+                        props.share?.status === "ACTIVE"
+                            ? () => props.actions.change({ turnedOff: true })
+                            : undefined
+                    }
+                />
+            }
         />
     );
 }

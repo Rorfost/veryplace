@@ -154,6 +154,7 @@ Rules:
 - Send a bug, feedback or idea from any page, with an optional screenshot.
 - Tell the user which page and browser details we collect.
 - Anyone can report a shared link as spam, phishing (a page that tries to steal information), harmful or something else.
+- Somebody who can open a collection, a note or a file of another person can report it, also when it has no link. The admin sees the owner and the report, never the content, and can end the access of all others.
 - The admin page lists all reports, with filters and a status: New, In progress or Resolved.
 - An admin can turn off a reported link.
 - Our team gets an email about new reports.
@@ -237,7 +238,8 @@ And what they can do:
 - Somebody without an account gets one email. After the sign-up with this email, the thing is there. I never learn if an email has an account.
 - "Anyone with the link can edit" works only with a login. I see everybody who came this way, and can remove them.
 - "Shared with me" shows what other people share with me. "Shared by me" shows everything that others can see, and I can close each one there, and open it again.
-- Everything in a collection belongs to its owner, also what other people add. So nothing disappears when somebody leaves.
+- Everything in a collection belongs to its owner, also what other people add. So nothing disappears when somebody leaves. Each thing says who added it.
+- When somebody adds an own thing, a copy goes into the collection. The original stays private.
 - The owner can bring back an older version of a note, up to 30 days old.
 - When two people change the same note, nobody loses a text.
 - Other people see my name, my username and my photo, never my email.

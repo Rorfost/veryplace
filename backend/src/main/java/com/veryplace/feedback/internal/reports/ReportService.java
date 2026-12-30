@@ -1,5 +1,6 @@
 package com.veryplace.feedback.internal.reports;
 
+import com.veryplace.collections.ReportedThings;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.feedback.ReportReason;
@@ -13,6 +14,7 @@ import com.veryplace.sharing.SharedItemStatus;
 import com.veryplace.sharing.errors.SharedItemBlockedException;
 import com.veryplace.sharing.errors.SharedItemNotFoundException;
 import java.time.Duration;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -26,12 +28,14 @@ import org.springframework.transaction.support.TransactionOperations;
 @RequiredArgsConstructor
 class ReportService {
 
-    /** For one network, because we do not know who the person is. */
+    /** For one network, because we do not know who the person is. With a login, it is for one account. */
     private static final RateLimit PER_HOUR = new RateLimit("report-hour", 20, Duration.ofHours(1));
 
     private static final RateLimit PER_DAY = new RateLimit("report-day", 50, Duration.ofDays(1));
 
     private final ReportedItems items;
+    private final ReportedThings things;
+    private final CaseItems caseItems;
     private final ReportCaseRepository cases;
     private final ReportRepository reports;
     private final RateLimiter rateLimiter;
@@ -47,28 +51,55 @@ class ReportService {
         // Before the limits, so a link with a typing mistake does not count as a report.
         ReportedItem item = items.find(request.link(), reporterAddress);
 
-        rateLimiter.check(PER_HOUR, reporterAddress);
-        rateLimiter.check(PER_DAY, reporterAddress);
+        checkLimits(reporterAddress);
 
-        transactions.executeWithoutResult(_ -> save(item, request));
+        var message = new ReportEntity.Message(request.reason(), request.details(), request.email());
+
+        transactions.executeWithoutResult(_ -> {
+            cases.createIfMissing(item.id(), item.ownerId(), item.kind().name(), request.link());
+            save(cases.findAndLockByItem(item.id()), request.link(), message);
+        });
     }
 
-    private void save(ReportedItem found, ReportRequest request) {
-        cases.createIfMissing(found.id(), found.ownerId(), found.kind().name(), request.link());
-        ReportCaseEntity reportCase = cases.findAndLockByItem(found.id());
+    /** The thing may have no public link, so only somebody who can open it can report it. */
+    void saveAboutThing(UUID accountId, ThingReportRequest request) {
+        // The admin cannot see the thing, so a reason alone does not help to decide.
+        if (request.details() == null) {
+            throw new ReportDetailsNeededException();
+        }
 
+        UUID ownerId = things.findOwner(accountId, request.kind(), request.itemId())
+                .orElseThrow(SharedItemNotFoundException::new);
+
+        checkLimits(accountId.toString());
+
+        var message = new ReportEntity.Message(request.reason(), request.details(), request.email());
+
+        transactions.executeWithoutResult(_ -> {
+            cases.createForThingIfMissing(
+                    request.itemId(), ownerId, request.kind().name());
+            save(cases.findAndLockByThing(request.kind(), request.itemId()), null, message);
+        });
+    }
+
+    private void checkLimits(String reporter) {
+        rateLimiter.check(PER_HOUR, reporter);
+        rateLimiter.check(PER_DAY, reporter);
+    }
+
+    /** @param link what the person saw. {@code null} for a thing that is reported without a link */
+    private void save(ReportCaseEntity reportCase, String link, ReportEntity.Message message) {
         // Look again after the lock. The admin may have turned it off a moment ago, and then this report must not open
         // the case again.
-        ReportedItem item = items.find(found.id()).orElseThrow(SharedItemNotFoundException::new);
+        ReportedItem item = caseItems.find(reportCase).orElseThrow(SharedItemNotFoundException::new);
 
         if (item.status() == SharedItemStatus.BLOCKED) {
             throw new SharedItemBlockedException();
         }
 
-        ReportEntity report = reports.save(reportCase.addReport(
-                item, request.link(), new ReportEntity.Message(request.reason(), request.details(), request.email())));
+        ReportEntity report = reports.save(reportCase.addReport(item, link, message));
 
-        if (request.email() != null) {
+        if (message.email() != null) {
             events.publishEvent(new AnswerWanted(report.getId()));
         }
     }

@@ -92,6 +92,25 @@ test("blocks a person, and unblocks them later", async () => {
     );
 });
 
+test("reports something without opening it", async () => {
+    backend.sharedWithMe = [sharedThingOf("Spam")];
+    const user = openWithMe();
+
+    await user.click(
+        await screen.findByRole("button", { name: "More for Spam" }),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: "Report" }));
+    await user.click(await screen.findByRole("radio", { name: "Spam" }));
+    await user.type(screen.getByLabelText("Details"), "Only advertising.");
+    await user.click(screen.getByRole("button", { name: "Send report" }));
+
+    expect(await screen.findByText("Your report has arrived")).toBeVisible();
+    expect(backend.requests.at(-1)).toMatchObject({
+        path: "/content-reports/things",
+        body: { kind: "COLLECTION", itemId: "item-Spam", reason: "SPAM" },
+    });
+});
+
 // By me
 
 const goa = {
@@ -105,7 +124,12 @@ const goa = {
 };
 
 test("shows everything that others can open", async () => {
-    backend.sharedByMe = { items: [goa], openLinks: 3, openTexts: 1 };
+    backend.sharedByMe = {
+        items: [goa],
+        people: 2,
+        openLinks: 3,
+        openTexts: 1,
+    };
     openByMe();
 
     const row = (await screen.findByRole("link", { name: "Goa" })).closest(
@@ -118,7 +142,12 @@ test("shows everything that others can open", async () => {
 });
 
 test("closes something for everybody, and opens it again", async () => {
-    backend.sharedByMe = { items: [goa], openLinks: 0, openTexts: 0 };
+    backend.sharedByMe = {
+        items: [goa],
+        people: 2,
+        openLinks: 0,
+        openTexts: 0,
+    };
     const user = openByMe();
 
     await user.click(await screen.findByRole("button", { name: "Close: Goa" }));

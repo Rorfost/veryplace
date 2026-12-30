@@ -1,12 +1,14 @@
 package com.veryplace.collections.internal.web;
 
 import com.veryplace.access.MyAccess;
+import com.veryplace.account.Person;
 import com.veryplace.collections.internal.persistence.CollectionEntity;
 import com.veryplace.collections.internal.service.CollectionDetails;
 import com.veryplace.sharing.ShareResponse;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -38,12 +40,10 @@ record CollectionResponse(
         List<ThingResponse> things,
         List<UUID> tickedPlaceIds) {
 
-    /** For an own collection. */
-    static CollectionResponse from(CollectionDetails details) {
-        return from(details, MyAccess.TO_AN_OWN_THING);
-    }
+    /** @param people who added something. Somebody who left is missing */
+    static CollectionResponse from(
+            CollectionDetails details, MyAccess access, UUID accountId, Map<UUID, Person> people) {
 
-    static CollectionResponse from(CollectionDetails details, MyAccess access) {
         CollectionEntity collection = details.collection();
 
         return new CollectionResponse(
@@ -59,7 +59,7 @@ record CollectionResponse(
                 details.sections().stream().map(SectionResponse::from).toList(),
                 details.things().stream()
                         .map(placed -> ThingResponse.from(
-                                placed, details.hidden().get(placed.place().id())))
+                                placed, details.hidden().get(placed.place().id()), accountId, people))
                         .toList(),
                 List.copyOf(details.tickedPlaces()));
     }

@@ -1,6 +1,9 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { logInAsNewUser, newUser, PASSWORD } from "./users";
 
+// Two people take turns, so each journey is about twice as long as the others.
+test.describe.configure({ timeout: 120_000 });
+
 const newPage = async (browser: Browser) =>
     (await browser.newContext()).newPage();
 
@@ -96,6 +99,75 @@ test("two people use one collection, until the owner ends it", async ({
     await expect(collection).toBeVisible();
 });
 
+test("a friend adds things, and the owner sees and undoes it", async ({
+    page,
+    browser,
+}) => {
+    const friendPage = await newPage(browser);
+    await logInAsNewUser(page);
+    const friend = await logInAsNewUser(friendPage);
+    await makeCollection(page);
+    await openShareWindow(page);
+    await addPerson(page, `@${friend.username}`, true);
+    await expect(
+        page.getByText(`@${friend.username} can open this now`),
+    ).toBeVisible();
+
+    // The friend adds a thing, and takes out the one of the owner
+    await friendPage.goto("/shared");
+    await friendPage.getByRole("link", { name: "Trip to Goa" }).click();
+    await expect(
+        friendPage.getByText(/^What you add belongs to/),
+    ).toBeVisible();
+    const box = friendPage.getByRole("textbox", {
+        name: "Paste, type or drop anything",
+    });
+    await box.fill("Rent a scooter");
+    await box.press("Enter");
+    await expect(friendPage.getByText("Added by you")).toBeVisible();
+    await friendPage
+        .getByRole("button", { name: "More for Beach first" })
+        .click();
+    await friendPage
+        .getByRole("menuitem", { name: "Take out of this collection" })
+        .click();
+    // The page before this one is still there, but hidden, and also says "1 thing".
+    await expect(
+        friendPage
+            .getByText("1 thing", { exact: true })
+            .filter({ visible: true }),
+    ).toBeVisible();
+
+    // The owner sees both, and brings the note back
+    await page.reload();
+    await expect(page.getByText("Added by Asha")).toBeVisible();
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("menuitem", { name: "People and history" }).click();
+    await expect(page.getByText(/took out/)).toBeVisible();
+    await page.getByRole("button", { name: "Put back" }).click();
+    await expect(page.getByRole("button", { name: "Put back" })).toBeHidden();
+
+    // And removes the friend with everything that came from this person
+    await page.getByRole("button", { name: /: Can edit$/ }).click();
+    await page.getByRole("menuitem", { name: "Remove" }).click();
+    await page
+        .getByRole("checkbox", { name: /^Also delete the 1 thing/ })
+        .click();
+    await page
+        .getByRole("dialog")
+        .getByRole("button", { name: /^Remove/ })
+        .click();
+    await expect(page.getByText("1 thing went to your trash.")).toBeVisible();
+    await page.getByRole("link", { name: "Trip to Goa" }).click();
+    await expect(page.getByRole("link", { name: /Beach first/ })).toBeVisible();
+    await expect(page.getByText("Rent a scooter")).toBeHidden();
+
+    await friendPage.reload();
+    await expect(
+        friendPage.getByText("This collection does not exist"),
+    ).toBeVisible();
+});
+
 test("somebody without an account comes with an invitation", async ({
     page,
     browser,
@@ -159,5 +231,40 @@ test("a person with the link logs in to edit", async ({ page, browser }) => {
     await openShareWindow(page);
     await expect(
         page.getByText(`@${friend.username}, came with the link`),
+    ).toBeVisible();
+});
+
+test("a person reports what somebody shares, and the owner hears nothing", async ({
+    page,
+    browser,
+}) => {
+    const friendPage = await newPage(browser);
+    await logInAsNewUser(page);
+    const friend = await logInAsNewUser(friendPage);
+    await makeCollection(page);
+    await openShareWindow(page);
+    await addPerson(page, `@${friend.username}`);
+    await expect(
+        page.getByText(`@${friend.username} can open this now`),
+    ).toBeVisible();
+
+    await friendPage.goto("/shared");
+    await friendPage.getByRole("link", { name: "Trip to Goa" }).click();
+    await friendPage
+        .getByRole("button", { name: "Report this collection" })
+        .click();
+    await friendPage.getByRole("radio", { name: "Spam" }).click();
+    await friendPage.getByRole("button", { name: "Send report" }).click();
+    await expect(friendPage.getByText("Write what is wrong.")).toBeVisible();
+    await friendPage.getByLabel("Details").fill("It has only advertising.");
+    await friendPage.getByRole("button", { name: "Send report" }).click();
+    await expect(friendPage.getByText("Your report has arrived")).toBeVisible();
+
+    // A report alone closes nothing. Before the owner leaves, the page says who loses something.
+    await friendPage.reload();
+    await expect(friendPage.getByText(/You can view it\./)).toBeVisible();
+    await page.goto("/settings/delete-account");
+    await expect(
+        page.getByRole("heading", { name: "It ends for 1 other person too" }),
     ).toBeVisible();
 });

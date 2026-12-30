@@ -363,10 +363,7 @@ test("puts everything into the chosen collection", async () => {
     );
 
     expect(await screen.findByText("Note saved:")).toBeVisible();
-    const note = requests.find(({ path }) => path === "/notes")!;
-    expect(
-        requests.find(({ path }) => path === "/collections/c1/things")?.body,
-    ).toEqual({
-        things: [{ kind: "NOTE", id: (note.body as { id: string }).id }],
-    });
+    expect(requests.map(({ path }) => path)).toContain(
+        "/notes?collectionId=c1",
+    );
 });

@@ -21,10 +21,10 @@ import com.veryplace.feedback.internal.persistence.ReportEntity;
 import com.veryplace.feedback.internal.persistence.ReportRepository;
 import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.ReportedItem;
-import com.veryplace.sharing.ReportedItems;
 import com.veryplace.sharing.SharingService;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -44,7 +44,7 @@ class DefaultReportCases implements ReportCases {
     private final ReportCaseRepository cases;
     private final ReportRepository reports;
     private final ReportDecisionRepository decisions;
-    private final ReportedItems items;
+    private final CaseItems items;
     private final SharingService sharing;
     private final UserDirectory users;
     private final ApplicationEventPublisher events;
@@ -127,15 +127,15 @@ class DefaultReportCases implements ReportCases {
         checkReason(decision, reason);
 
         ReportCaseEntity reportCase = findAndLock(caseId);
-        UUID itemId = reportCase.getSharedItemId();
+        Optional<ReportedItem> item = items.find(reportCase);
 
-        if (!PossibleDecisions.find(reportCase.getStatus(), items.find(itemId)).contains(decision)) {
+        if (!PossibleDecisions.find(reportCase.getStatus(), item).contains(decision)) {
             throw new ReportCaseChangedException();
         }
 
         switch (decision) {
-            case TURNED_OFF -> sharing.block(itemId, reason);
-            case TURNED_ON -> sharing.unblock(itemId);
+            case TURNED_OFF -> sharing.block(items.findLinkToBlock(reportCase), reason);
+            case TURNED_ON -> sharing.unblock(item.orElseThrow().id());
             case NOTHING_WRONG, ITEM_GONE -> {}
         }
 
@@ -186,7 +186,7 @@ class DefaultReportCases implements ReportCases {
     }
 
     private ReportCaseDetails describe(ReportCaseEntity reportCase) {
-        var item = items.find(reportCase.getSharedItemId());
+        var item = items.find(reportCase);
 
         // Something from a guest may belong to an account by now.
         UUID ownerId = item.map(ReportedItem::ownerId).orElse(reportCase.getItemOwnerId());

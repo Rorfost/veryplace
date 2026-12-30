@@ -15,7 +15,10 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** One shared item that people reported. {@link ReportCaseRepository#createIfMissing} makes a new one. */
+/**
+ * One shared item that people reported. {@link ReportCaseRepository} makes a new one. It is about a public link, or about
+ * a thing that somebody with access reported.
+ */
 @Entity
 @Table(name = "report_cases")
 @Getter
@@ -26,8 +29,16 @@ public class ReportCaseEntity {
     @Id
     private UUID id;
 
-    @Column(nullable = false, updatable = false)
+    /** Empty when the case is about a thing. */
+    @Column(updatable = false)
     private UUID sharedItemId;
+
+    /** A collection, a note or a file. Empty when the case is about a public link. */
+    @Column(updatable = false)
+    private UUID thingId;
+
+    /** The link that we blocked to stop the thing. Empty until then. */
+    private UUID thingLinkId;
 
     /** Empty when a guest shared the item. */
     private UUID itemOwnerId;
@@ -36,8 +47,7 @@ public class ReportCaseEntity {
     @Column(nullable = false, updatable = false)
     private SharedItemKind itemKind;
 
-    /** The link in the newest report. */
-    @Column(nullable = false)
+    /** The link in the newest report. Empty when the case is about a thing. */
     private String link;
 
     @Enumerated(EnumType.STRING)
@@ -47,7 +57,15 @@ public class ReportCaseEntity {
     @Column(nullable = false)
     private Instant lastReportAt;
 
-    /** @param reportedLink what the person saw, such as "/s/raj/my-trip" */
+    public boolean isAboutThing() {
+        return thingId != null;
+    }
+
+    public void rememberBlockedLink(UUID linkId) {
+        thingLinkId = linkId;
+    }
+
+    /** @param reportedLink what the person saw, such as "/s/raj/my-trip". {@code null} for a thing */
     public ReportEntity addReport(ReportedItem item, String reportedLink, ReportEntity.Message message) {
         ReportEntity report = new ReportEntity(id, reportedLink, item.targetUrl(), message);
 

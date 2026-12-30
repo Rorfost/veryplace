@@ -59,10 +59,10 @@ type RequestOptions = {
     keepalive?: boolean;
 };
 
-type SendOptions = RequestOptions & {
-    /** An empty value is left out. */
-    query?: Record<string, string | undefined>;
-};
+/** An empty value is left out. */
+type Query = Record<string, string | undefined>;
+
+type SendOptions = RequestOptions & { query?: Query };
 
 export type UploadOptions = {
     /** Cancels the upload. */
@@ -106,8 +106,13 @@ export const api = {
     upload: <Path extends UploadPath>(
         path: Path,
         file: File,
-        options?: Partial<UploadOptions>,
-    ) => sendFile<ApiAnswer<"post", Path>>(path, file, options),
+        options?: Partial<UploadOptions> & { query?: Query },
+    ) =>
+        sendFile<ApiAnswer<"post", Path>>(
+            withQuery(path, options?.query),
+            file,
+            options,
+        ),
 
     /** For a file that the page must change first. To only show a picture, use its address. */
     getFile: async (path: ApiPath<"get">) => {
@@ -140,10 +145,7 @@ async function send<T>(
         headers.set("X-XSRF-TOKEN", await getCsrfToken());
     }
 
-    const query = toQuery(options?.query);
-    const address = query ? `${path}?${query}` : path;
-
-    const response = await fetchFromApi(address, {
+    const response = await fetchFromApi(withQuery(path, options?.query), {
         method,
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
@@ -154,7 +156,7 @@ async function send<T>(
     return readAnswer<T>(response);
 }
 
-function toQuery(values: SendOptions["query"] = {}) {
+function withQuery(path: string, values: Query = {}) {
     const query = new URLSearchParams();
 
     for (const [name, value] of Object.entries(values)) {
@@ -164,7 +166,7 @@ function toQuery(values: SendOptions["query"] = {}) {
         }
     }
 
-    return query.toString();
+    return query.size > 0 ? `${path}?${query}` : path;
 }
 
 async function fetchFromApi(path: string, options: RequestInit) {

@@ -8,7 +8,7 @@ import java.util.UUID;
  *
  * @param title empty when the note had no title
  * @param text without a format. In a list, only its start
- * @param writtenBy empty for the owner. See {@link NoteEntity#SOMEBODY_WHO_LEFT}
+ * @param writtenBy empty for the owner. See {@link com.veryplace.account.AccountDataRemover#SOMEBODY_WHO_LEFT}
  */
 public record NoteVersion(UUID id, String title, String text, UUID writtenBy, Instant writtenAt) {
 

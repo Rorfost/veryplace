@@ -99,6 +99,15 @@ class DefaultSharingService implements SharingService {
     }
 
     @Override
+    @Transactional
+    public SharedItem shareTurnedOff(UUID accountId, SharedItemKind kind, UUID contentId) {
+        var item = new SharedItemEntity(accountId, kind, contentId, codes.findFree(kind), null, null, null, null);
+        item.turnOff();
+
+        return describe(save(item));
+    }
+
+    @Override
     public OpenRules look(UUID itemId) {
         SharedItemEntity item = find(itemId);
 

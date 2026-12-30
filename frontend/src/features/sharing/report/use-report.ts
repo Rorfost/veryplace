@@ -4,29 +4,49 @@ import { useForm } from "react-hook-form";
 import { api, ApiError } from "@/lib/api-client";
 import { showServerError } from "@/lib/form-errors";
 import { readPastedLink } from "./pasted-link";
-import { reportSchema, type ReportValues } from "./schemas";
+import {
+    linkReportSchema,
+    type ReportValues,
+    thingReportSchema,
+} from "./schemas";
 
 export type ReportOutcome = "received" | "already stopped";
 
+/** Something that another person shares with the user. It may have no link. */
+export type ReportedThing = {
+    kind: "COLLECTION" | "NOTE" | "FILE";
+    itemId: string;
+};
+
 /**
- * The report about one link. It lives outside the dialog, so closing the dialog keeps the text.
+ * One report. It lives outside the dialog, so closing the dialog keeps the text.
  *
- * @param link such as "/s/raj/my-trip". Without it, the form has to ask for the link
+ * @param reported a link such as "/s/raj/my-trip", or a thing. Without it, the form has to ask for
+ *     the link
  */
-export function useReport(link?: string) {
+export function useReport(reported?: string | ReportedThing) {
+    const thing = typeof reported === "object" ? reported : undefined;
+
     const form = useForm<ReportValues>({
-        resolver: zodResolver(reportSchema),
+        resolver: zodResolver(thing ? thingReportSchema : linkReportSchema),
         // Without a reason, so nobody sends a wrong one by accident.
-        defaultValues: { link: link ?? "", details: "", email: "" },
+        defaultValues: {
+            link: typeof reported === "string" ? reported : "",
+            details: "",
+            email: "",
+        },
     });
 
     const send = useMutation<ReportOutcome, ApiError, ReportValues>({
-        mutationFn: sendReport,
+        mutationFn: (report) => sendReport(report, thing),
     });
 
     return {
         form,
-        asksForLink: link === undefined,
+        asksForLink: reported === undefined,
+        isAboutThing: thing !== undefined,
+        /** Such as "link" or "note". */
+        name: thing ? thing.kind.toLowerCase() : "link",
         isSending: send.isPending,
         /** Undefined until the report is sent. */
         outcome: send.data,
@@ -37,7 +57,7 @@ export function useReport(link?: string) {
                     showServerError(
                         form,
                         error,
-                        link === undefined
+                        reported === undefined
                             ? { SHARED_ITEM_NOT_FOUND: "link" }
                             : {},
                     ),
@@ -53,13 +73,20 @@ export function useReport(link?: string) {
 
 export type Report = ReturnType<typeof useReport>;
 
-async function sendReport({ link, ...report }: ReportValues) {
+async function sendReport(
+    { link, ...report }: ReportValues,
+    thing?: ReportedThing,
+) {
     try {
-        await api.post("/content-reports", {
-            ...report,
-            // Never what the person pasted, because it can hold the key of a secret.
-            link: readPastedLink(link) ?? "",
-        });
+        if (thing) {
+            await api.post("/content-reports/things", { ...report, ...thing });
+        } else {
+            await api.post("/content-reports", {
+                ...report,
+                // Never what the person pasted, because it can hold the key of a secret.
+                link: readPastedLink(link) ?? "",
+            });
+        }
 
         return "received";
     } catch (error) {

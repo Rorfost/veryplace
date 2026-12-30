@@ -12,6 +12,7 @@ import com.veryplace.files.internal.persistence.FileEntity;
 import com.veryplace.files.internal.persistence.FileRepository;
 import com.veryplace.sharing.SharedFile;
 import com.veryplace.sharing.SharedFiles;
+import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.Visit;
 import com.veryplace.sharing.errors.SharedItemTurnedOffException;
@@ -68,6 +69,20 @@ public class SharedFileService implements SharedFiles {
     public Map<UUID, UUID> findFilesWithLink(UUID ownerId) {
         return files.findWithLink(ownerId).stream()
                 .collect(Collectors.toMap(FileEntity::getSharedItemId, FileEntity::getId));
+    }
+
+    @Override
+    @Transactional
+    public UUID makeTurnedOffLink(UUID ownerId, UUID fileId) {
+        FileEntity file = files.findAndLockByIdAndAccountId(fileId, ownerId).orElseThrow(FileNotFoundException::new);
+
+        // The owner made one a moment ago.
+        if (file.getSharedItemId() == null) {
+            file.share(
+                    sharing.shareTurnedOff(ownerId, SharedItemKind.FILE, null).id());
+        }
+
+        return file.getSharedItemId();
     }
 
     @Override

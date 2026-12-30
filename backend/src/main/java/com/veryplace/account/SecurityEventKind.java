@@ -29,6 +29,11 @@ public enum SecurityEventKind {
     /** The ZIP file with everything. See the module {@code export}. */
     DATA_DOWNLOADED,
 
+    // Another person got a right to a thing of this user. The history never says who or which thing.
+    ACCESS_GIVEN,
+    ACCESS_CHANGED,
+    ACCESS_TAKEN_AWAY,
+
     ACCOUNT_DELETED,
     ACCOUNT_RESTORED,
 

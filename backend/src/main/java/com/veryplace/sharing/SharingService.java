@@ -40,6 +40,14 @@ public interface SharingService {
     SharedItem share(UUID accountId, SharedItemKind kind, UUID contentId, String name, AccessRules rules);
 
     /**
+     * For a thing that VeryPlace stops and that has no link yet, because {@link #block} needs one. Nobody opens the thing
+     * with it, also not when the block ends. The owner did not ask for it, so no limit counts.
+     *
+     * @param contentId the same as for {@link #share}
+     */
+    SharedItem shareTurnedOff(UUID accountId, SharedItemKind kind, UUID contentId);
+
+    /**
      * The links to things such as notes. The keys are the IDs of the things. A thing without a link is not in the
      * result.
      */

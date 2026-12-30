@@ -14,6 +14,7 @@ import {
     answerCollections,
     collections,
     isInCollection,
+    putIntoCollection,
 } from "./some-collections";
 import { someLink } from "./some-link";
 import { toAnOwnThing } from "@/features/access/own-thing";
@@ -139,7 +140,7 @@ function answer(request: Request) {
     }
 
     if (path === "/bookmarks") {
-        return save(body!);
+        return save(body!, query);
     }
 
     if (action === "restore") {
@@ -193,7 +194,7 @@ function answerLinks({ method, query, body }: Request) {
     return Response.json(link, { status: method === "POST" ? 201 : 200 });
 }
 
-function save({ url, tagIds = [] }: Partial<Bookmark>) {
+function save({ url, tagIds = [] }: Partial<Bookmark>, query: URLSearchParams) {
     if (!url!.includes(".")) {
         return problem(400, "INVALID_BOOKMARK_ADDRESS");
     }
@@ -210,6 +211,7 @@ function save({ url, tagIds = [] }: Partial<Bookmark>) {
         lookingUp: true,
     });
     backend.bookmarks = [bookmark, ...backend.bookmarks];
+    putIntoCollection({ kind: "BOOKMARK", id: bookmark.id }, query);
 
     return Response.json({ bookmark, isNew: true });
 }

@@ -7,12 +7,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
 import { SearchInput } from "@/components/ui/search-input";
 import { LoadingIndicator } from "@/components/ui/spinner";
+import { isMine } from "@/features/access/own-thing";
 import { canBeInCollection, useSearch } from "@/features/search/queries";
 import { countOf } from "@/lib/count-of";
 import { useSettled } from "@/lib/use-settled";
@@ -24,6 +26,9 @@ const WAIT_AFTER_LAST_LETTER = 250;
 
 /** The same limit as in the backend, for one request. */
 const MAX_AT_ONCE = 100;
+
+/** Everything else has an address that belongs to one person, so there is no copy of it. */
+const WITH_COPIES: ThingKind[] = ["NOTE", "TASK", "BOOKMARK", "FILE"];
 
 type DialogProps = {
     isOpen: boolean;
@@ -37,6 +42,7 @@ export function ExistingThingsDialog({
     onOpenChange,
 }: DialogProps & { collection: Collection }) {
     const add = useAddThings();
+    const isOwner = isMine(collection.access);
 
     async function addAll(things: ThingReference[]) {
         try {
@@ -52,9 +58,17 @@ export function ExistingThingsDialog({
             <DialogContent className="max-w-lg">
                 <DialogHeader>
                     <DialogTitle>Add something that you have</DialogTitle>
+                    {!isOwner && (
+                        <DialogDescription>
+                            A copy goes into this collection, and it belongs to{" "}
+                            {collection.access.owner?.name}. Yours stays as it
+                            is, and only you see it.
+                        </DialogDescription>
+                    )}
                 </DialogHeader>
 
                 <ThingChoice
+                    onlyKinds={isOwner ? undefined : WITH_COPIES}
                     old={collection.things}
                     isWorking={add.isPending}
                     onChoose={addAll}
@@ -123,6 +137,8 @@ export function SeveralToCollection({
 type ThingChoiceProps = {
     /** Only things of this kind. */
     kind?: ThingKind;
+    /** Leaves out everything that cannot go there. */
+    onlyKinds?: ThingKind[];
     /** What is already there, so nobody chooses it again. */
     old?: ThingReference[];
     isWorking?: boolean;
@@ -132,6 +148,7 @@ type ThingChoiceProps = {
 /** Without words, it shows the newest things. The chosen ones stay chosen after another search. */
 function ThingChoice({
     kind,
+    onlyKinds,
     old = [],
     isWorking = false,
     onChoose,
@@ -141,9 +158,9 @@ function ThingChoice({
     const results = useSearch(words, { kind }, { showsNewest: true });
     const [chosen, setChosen] = useState<ThingReference[]>([]);
 
-    const items = (
-        results.data?.pages.flatMap((page) => page.items) ?? []
-    ).filter(canBeInCollection);
+    const items = (results.data?.pages.flatMap((page) => page.items) ?? [])
+        .filter(canBeInCollection)
+        .filter(({ kind }) => !onlyKinds || onlyKinds.includes(kind));
 
     const has = (things: ThingReference[], { id }: ThingReference) =>
         things.some((thing) => thing.id === id);

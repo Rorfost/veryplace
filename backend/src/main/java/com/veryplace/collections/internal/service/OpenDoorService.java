@@ -44,6 +44,7 @@ public class OpenDoorService {
     private final ThingDirectory things;
     private final SharingService sharing;
     private final SharedFiles files;
+    private final ThingLinks thingLinks;
 
     /** Only collections, notes and files have a list of people. Short links and texts are always for others. */
     @Transactional(readOnly = true)
@@ -73,8 +74,16 @@ public class OpenDoorService {
 
         return new OpenDoors(
                 doors,
+                access.countPeople(ownerId, findOpenForPeople(doors)),
                 links.getOrDefault(SharedItemKind.LINK, List.of()).size(),
                 links.getOrDefault(SharedItemKind.TEXT, List.of()).size());
+    }
+
+    private static Set<UUID> findOpenForPeople(List<OpenDoor> doors) {
+        return doors.stream()
+                .filter(door -> door.people() > 0 && !door.isClosed())
+                .map(OpenDoor::itemId)
+                .collect(Collectors.toSet());
     }
 
     /**
@@ -86,7 +95,7 @@ public class OpenDoorService {
     public void close(UUID ownerId, AccessKind kind, UUID itemId) {
         checkExists(ownerId, kind, itemId);
         Optional<SharedItem> link =
-                findLink(ownerId, kind, itemId).filter(found -> found.status() == SharedItemStatus.ACTIVE);
+                thingLinks.find(ownerId, kind, itemId).filter(found -> found.status() == SharedItemStatus.ACTIVE);
 
         link.ifPresent(open -> turnLink(ownerId, open, false));
         closedThings.close(ownerId, kind, itemId, link.isPresent());
@@ -98,7 +107,8 @@ public class OpenDoorService {
         checkExists(ownerId, kind, itemId);
 
         if (closedThings.open(ownerId, kind, itemId)) {
-            findLink(ownerId, kind, itemId)
+            thingLinks
+                    .find(ownerId, kind, itemId)
                     .filter(found -> found.status() == SharedItemStatus.TURNED_OFF)
                     .ifPresent(link -> turnLink(ownerId, link, true));
         }
@@ -113,18 +123,6 @@ public class OpenDoorService {
                 || !things.findNames(ownerId, kind, List.of(itemId)).containsKey(itemId)) {
             throw new ThingNotFoundException();
         }
-    }
-
-    private Optional<SharedItem> findLink(UUID ownerId, AccessKind kind, UUID itemId) {
-        if (kind != AccessKind.FILE) {
-            return Optional.ofNullable(
-                    sharing.findLinksTo(ownerId, List.of(itemId)).get(itemId));
-        }
-
-        return files.findFilesWithLink(ownerId).entrySet().stream()
-                .filter(link -> link.getValue().equals(itemId))
-                .findFirst()
-                .map(link -> sharing.find(ownerId, link.getKey()));
     }
 
     /** The keys are the IDs of the things. A file knows its link, and all other links know their thing. */

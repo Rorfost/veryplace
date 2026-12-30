@@ -26,8 +26,16 @@ record ReportRequest(
 
     ReportRequest {
         link = onlyThePath(UserInput.onOneLine(link));
-        details = emptyToNull(UserInput.removeSpacesAround(UserInput.removeBrokenCharacters(details)));
-        email = UserInput.onOneLine(email);
+        details = cleanDetails(details);
+        email = cleanEmail(email);
+    }
+
+    static String cleanDetails(String details) {
+        return emptyToNull(UserInput.removeSpacesAround(UserInput.removeBrokenCharacters(details)));
+    }
+
+    static String cleanEmail(String email) {
+        return UserInput.onOneLine(email);
     }
 
     /** The key of a secret comes after "#", and we must never have it. */

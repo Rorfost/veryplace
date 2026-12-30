@@ -9,7 +9,7 @@ export function Terms() {
     return (
         <LegalPage
             title="Terms"
-            changedOn="28 December 2026"
+            changedOn="30 December 2026"
             summary={[
                 "VeryPlace is free. You must be at least 18 years old.",
                 "Your things belong to you.",
@@ -100,6 +100,11 @@ function Things() {
                 You are responsible for what you save and share. Share only what
                 you may share, for example your own photos and texts.
             </p>
+            <p>
+                What you add to the collection of another person belongs to this
+                person, and uses the space of this person. The owner decides who
+                can see and change it, and can delete it.
+            </p>
         </>
     );
 }
@@ -108,7 +113,8 @@ function NotAllowed() {
     return (
         <Points>
             <li>
-                <strong>Spam:</strong> advertising that nobody asked for.
+                <strong>Spam:</strong> advertising that nobody asked for, also
+                as an invitation.
             </li>
             <li>
                 <strong>Stealing data:</strong> pages, links or texts that trick
@@ -140,14 +146,16 @@ function Decisions() {
                 <Link href="/report" className={textLink}>
                     report a link
                 </Link>
-                . A person reads the report and decides, not a computer. If you
-                leave your email, we tell you what we decided.
+                . Everybody can also report something that another person shares
+                only with them. A person reads the report and decides, not a
+                computer. If you leave your email, we tell you what we decided.
             </p>
             <p>
                 When something is against these terms, we can turn off the link
-                or the file. When it is serious or happens again, we can block
-                the account. One thing happens without a person: nobody can
-                upload a file again that we blocked before.
+                or the file, or end the access of everybody except the owner.
+                When it is serious or happens again, we can block the account.
+                One thing happens without a person: nobody can upload a file
+                again that we blocked before.
             </p>
             <p>
                 We always tell the owner by email what we did and why. Is it a

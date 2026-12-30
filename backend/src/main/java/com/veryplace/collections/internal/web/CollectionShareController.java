@@ -1,7 +1,7 @@
 package com.veryplace.collections.internal.web;
 
+import com.veryplace.collections.CollectionNotFoundException;
 import com.veryplace.collections.internal.service.CollectionAlreadySharedException;
-import com.veryplace.collections.internal.service.CollectionNotFoundException;
 import com.veryplace.collections.internal.service.CollectionNotSharedException;
 import com.veryplace.collections.internal.service.CollectionShareService;
 import com.veryplace.common.ApiErrors;

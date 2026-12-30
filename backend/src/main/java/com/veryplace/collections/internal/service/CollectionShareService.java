@@ -1,5 +1,6 @@
 package com.veryplace.collections.internal.service;
 
+import com.veryplace.collections.CollectionNotFoundException;
 import com.veryplace.collections.internal.persistence.CollectionEntity;
 import com.veryplace.collections.internal.persistence.CollectionRepository;
 import com.veryplace.common.FrontendProperties;

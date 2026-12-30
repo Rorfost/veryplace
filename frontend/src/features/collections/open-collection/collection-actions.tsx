@@ -6,6 +6,7 @@ import {
     PencilIcon,
     SearchIcon,
     Trash2Icon,
+    UsersIcon,
 } from "lucide-react";
 import { showProblem } from "@/components/show-problem";
 import { Button } from "@/components/ui/button";
@@ -72,6 +73,10 @@ export function CollectionActions({ collection }: { collection: Collection }) {
                 </MenuTrigger>
 
                 <MenuContent align="end">
+                    <MenuLinkItem href={`/collections/${collection.id}/people`}>
+                        <UsersIcon aria-hidden="true" />
+                        People and history
+                    </MenuLinkItem>
                     <MenuItem onClick={() => setIsEditing(true)}>
                         <PencilIcon aria-hidden="true" />
                         Edit name and description

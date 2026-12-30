@@ -39,7 +39,10 @@ export function NoteToRead({ note }: { note: Note }) {
                 )}
 
                 <div className="mb-6 text-sm">
-                    <SharedBy access={access} />
+                    <SharedBy
+                        access={access}
+                        thing={{ kind: "NOTE", itemId: note.id }}
+                    />
                 </div>
 
                 {text === "" ? (

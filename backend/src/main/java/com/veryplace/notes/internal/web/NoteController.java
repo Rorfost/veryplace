@@ -2,13 +2,13 @@ package com.veryplace.notes.internal.web;
 
 import com.veryplace.access.AccessKind;
 import com.veryplace.access.AccessService;
-import com.veryplace.access.MyAccess;
 import com.veryplace.access.RightTooLowException;
+import com.veryplace.collections.CollectionFullException;
+import com.veryplace.collections.CollectionNotFoundException;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.TooManyRequestsException;
 import com.veryplace.notes.internal.format.InvalidNoteException;
 import com.veryplace.notes.internal.format.NoteTooLongException;
-import com.veryplace.notes.internal.persistence.NoteEntity;
 import com.veryplace.notes.internal.persistence.NoteFilter;
 import com.veryplace.notes.internal.persistence.NotePreview;
 import com.veryplace.notes.internal.service.NoteChangedException;
@@ -49,24 +49,32 @@ class NoteController {
     private final NoteShareService shares;
     private final NoteLimits limits;
     private final AccessService access;
+    private final NoteDescriber describer;
 
     @Operation(
             summary = "Create a note",
             description =
                     "Everything is optional. A new note is private: only its owner can read it. It can have up to 100,000"
-                            + " characters.")
+                            + " characters. With a collection, the note goes into it at once and belongs to its owner.")
     @ApiErrors({
         InvalidNoteException.class,
         NoteTooLongException.class,
         NoteExistsException.class,
+        CollectionNotFoundException.class,
+        CollectionFullException.class,
+        RightTooLowException.class,
         TooManyRequestsException.class
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    NoteResponse createNote(@AuthenticationPrincipal UUID accountId, @Valid @RequestBody CreateNoteRequest request) {
+    NoteResponse createNote(
+            @AuthenticationPrincipal UUID accountId,
+            @RequestParam(required = false) UUID collectionId,
+            @Valid @RequestBody CreateNoteRequest request) {
+
         limits.checkNew(accountId);
 
-        return describe(notes.create(accountId, request.toNewNote()));
+        return describer.describe(accountId, notes.create(accountId, request.toNewNote(), collectionId));
     }
 
     @Operation(
@@ -105,10 +113,7 @@ class NoteController {
     @ApiErrors(NoteNotFoundException.class)
     @GetMapping("/{noteId}")
     NoteResponse showNote(@AuthenticationPrincipal UUID accountId, @PathVariable UUID noteId) {
-        NoteEntity note = notes.find(accountId, noteId);
-        MyAccess mine = access.describe(accountId, note);
-
-        return mine.isToAnOwnThing() ? describe(note) : NoteResponse.from(note, mine, null);
+        return describer.describe(accountId, notes.find(accountId, noteId));
     }
 
     @Operation(
@@ -150,7 +155,7 @@ class NoteController {
             @Valid @RequestBody UpdateNoteRequest request) {
         limits.checkChange(accountId);
 
-        return describe(notes.update(accountId, noteId, request.toChanges()));
+        return describer.describe(accountId, notes.update(accountId, noteId, request.toChanges()));
     }
 
     @Operation(
@@ -172,12 +177,7 @@ class NoteController {
     NoteResponse restoreNote(@AuthenticationPrincipal UUID accountId, @PathVariable UUID noteId) {
         limits.checkChange(accountId);
 
-        return describe(notes.restore(accountId, noteId));
-    }
-
-    private NoteResponse describe(NoteEntity note) {
-        return NoteResponse.from(
-                note, shares.findLink(note.getAccountId(), note.getId()).orElse(null));
+        return describer.describe(accountId, notes.restore(accountId, noteId));
     }
 
     private NotesResponse describe(UUID accountId, NotePage page) {

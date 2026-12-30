@@ -1,7 +1,7 @@
 package com.veryplace.collections.internal.web;
 
+import com.veryplace.collections.CollectionNotFoundException;
 import com.veryplace.collections.internal.service.CollectionLimits;
-import com.veryplace.collections.internal.service.CollectionNotFoundException;
 import com.veryplace.collections.internal.service.SectionNotFoundException;
 import com.veryplace.collections.internal.service.SectionService;
 import com.veryplace.collections.internal.service.TooManySectionsException;

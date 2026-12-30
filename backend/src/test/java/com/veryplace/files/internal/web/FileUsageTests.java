@@ -20,6 +20,7 @@ import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
+import com.veryplace.collections.TestCollections;
 import com.veryplace.email.EmailException;
 import com.veryplace.email.EmailMessage;
 import com.veryplace.email.EmailSender;
@@ -115,6 +116,45 @@ class FileUsageTests {
                 .andExpect(jsonPath("$.usedBytes").value(16 * MB))
                 .andExpect(jsonPath("$.trashBytes").value(5 * MB))
                 .andExpect(jsonPath("$.maxBytes").value(60 * MB));
+    }
+
+    /** So one person cannot fill the space of somebody else. The owner has 60 MB here. */
+    @Test
+    void somebodyElseCanUseAQuarterOfMySpace() throws Exception {
+        TestUser mia = users.createAndLogIn();
+        UUID collectionId = TestCollections.insert(jdbc, asha.id());
+        jdbc.sql("""
+                        INSERT INTO access_people (kind, item_id, owner_id, account_id, access_right)
+                        VALUES ('COLLECTION', ?, ?, ?, 'EDIT')
+                        """).params(collectionId, asha.id(), mia.id()).update();
+        fillFor(mia, 15 * MB - 5);
+
+        uploadInto(collectionId, mia, "hello").andExpect(status().isCreated());
+        uploadInto(collectionId, mia, "!")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("OWNER_STORAGE_FULL"));
+
+        // The rest is still free for the owner, and for the own files of the other person.
+        uploadInto(collectionId, asha, "!").andExpect(status().isCreated());
+        upload(mia, "!").andExpect(status().isCreated());
+    }
+
+    /** Files of the owner that this person added, up to this size. */
+    private void fillFor(TestUser person, int size) {
+        UUID fileId = insertFile(asha.id(), size, "2 days", true);
+
+        jdbc.sql("UPDATE files SET added_by = ? WHERE id = ?")
+                .params(person.id(), fileId)
+                .update();
+    }
+
+    private ResultActions uploadInto(UUID collectionId, TestUser user, String text) throws Exception {
+        var file = new MockMultipartFile("file", "a.txt", "text/plain", text.getBytes());
+
+        return mvc.perform(multipart("/api/v1/files")
+                .file(file)
+                .param("collectionId", collectionId.toString())
+                .with(user));
     }
 
     @Test

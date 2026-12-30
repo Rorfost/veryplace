@@ -39,16 +39,14 @@ import {
     usePutBack,
     useRemoveThing,
 } from "../mutations";
+import { nameOfPerson } from "../person-here";
 import type { Collection, PlacedThing } from "../queries";
-import type { Row } from "./rows";
 import { MoveToSectionDialog } from "./section-dialogs";
 
 const CollectionIcon = itemIcons.collection;
 
 type ThingRowProps = {
     thing: PlacedThing;
-    /** So "Undo" finds the old place. */
-    rowAbove?: Row;
     collection: Collection;
     /** The day where the user is. */
     today: string;
@@ -74,7 +72,6 @@ const reasons: Record<NonNullable<PlacedThing["hiddenBecause"]>, string> = {
 /** One thing in a collection. A click on any place of the row opens it. */
 export function ThingRow({
     thing,
-    rowAbove,
     collection,
     today,
     isFirst,
@@ -83,7 +80,7 @@ export function ThingRow({
     onDrop,
     renderStep,
 }: ThingRowProps) {
-    const { placeId, isPrivate, hiddenBecause } = thing;
+    const { placeId, isPrivate, hiddenBecause, addedBy } = thing;
     const drag = useDragControls();
     const { kind, name, details, href, isWebsite } = describeThing(
         thing,
@@ -138,12 +135,18 @@ export function ThingRow({
                     </span>
                 </RowLink>
 
-                {details && (
-                    <p
-                        dir="auto"
-                        className="truncate text-sm text-muted-foreground"
-                    >
-                        {details}
+                {(details || addedBy) && (
+                    <p className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">
+                        {details && (
+                            <span dir="auto" className="max-w-full truncate">
+                                {details}
+                            </span>
+                        )}
+                        {addedBy && (
+                            <span className="max-w-full truncate">
+                                Added by {nameOfPerson(addedBy)}
+                            </span>
+                        )}
                     </p>
                 )}
 
@@ -183,7 +186,6 @@ export function ThingRow({
 
                     <ThingActions
                         thing={thing}
-                        rowAbove={rowAbove}
                         name={name}
                         collection={collection}
                         isFirst={isFirst}
@@ -225,12 +227,11 @@ function TaskBox({ taskId, name, isDone }: TaskBoxProps) {
 
 type ThingActionsProps = Pick<
     ThingRowProps,
-    "thing" | "rowAbove" | "collection" | "isFirst" | "isLast" | "onMove"
+    "thing" | "collection" | "isFirst" | "isLast" | "onMove"
 > & { name: string };
 
 function ThingActions({
     thing,
-    rowAbove,
     name,
     collection,
     isFirst,
@@ -258,17 +259,13 @@ function ThingActions({
         toast.add({
             type: "success",
             title: "Taken out of this collection",
-            description: `“${name}” is not deleted.`,
-            // Only the owner can put a thing of the owner into a collection.
-            actionProps: isOwner
-                ? {
-                      children: "Undo",
-                      onClick: () =>
-                          putBack
-                              .mutateAsync({ thing, after: rowAbove })
-                              .catch(showProblem),
-                  }
-                : undefined,
+            description: isOwner
+                ? `“${name}” is not deleted.`
+                : `${access.owner?.name} still has “${name}”.`,
+            actionProps: {
+                children: "Undo",
+                onClick: () => putBack.mutateAsync(placeId).catch(showProblem),
+            },
         });
     }
 

@@ -1,13 +1,16 @@
 package com.veryplace.collections.internal.web;
 
+import com.veryplace.access.RightTooLowException;
+import com.veryplace.collections.CollectionFullException;
+import com.veryplace.collections.CollectionNotFoundException;
 import com.veryplace.collections.ThingKind;
-import com.veryplace.collections.internal.service.CollectionFullException;
 import com.veryplace.collections.internal.service.CollectionLimits;
-import com.veryplace.collections.internal.service.CollectionNotFoundException;
 import com.veryplace.collections.internal.service.PlaceNotFoundException;
 import com.veryplace.collections.internal.service.PlaceService;
 import com.veryplace.collections.internal.service.SectionNotFoundException;
+import com.veryplace.collections.internal.service.ThingAdder;
 import com.veryplace.collections.internal.service.ThingNotFoundException;
+import com.veryplace.collections.internal.service.ThingWithoutCopyException;
 import com.veryplace.collections.internal.service.TooManyPlacesException;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.TooManyRequestsException;
@@ -35,6 +38,7 @@ import org.springframework.web.bind.annotation.RestController;
 class PlaceController {
 
     private final PlaceService places;
+    private final ThingAdder adder;
     private final CollectionLimits limits;
 
     @Operation(
@@ -43,9 +47,12 @@ class PlaceController {
                     "Up to 100 at once. They come to the end of the things without a section, and what is there already stays"
                             + " at its place. In a shared collection, visitors see them at once. A collection can have up to"
                             + " 500 things, and one thing can be in up to 20 collections. If one of them cannot go in,"
-                            + " none does.")
+                            + " none does. In a collection of somebody else, a copy of each thing goes in and belongs to"
+                            + " the owner, and the original stays private.")
     @ApiErrors({
         CollectionNotFoundException.class,
+        RightTooLowException.class,
+        ThingWithoutCopyException.class,
         ThingNotFoundException.class,
         CollectionFullException.class,
         TooManyPlacesException.class,
@@ -59,7 +66,7 @@ class PlaceController {
             @Valid @RequestBody AddThingsRequest request) {
         limits.checkChange(accountId);
 
-        places.add(accountId, collectionId, request.toReferences());
+        adder.add(accountId, collectionId, request.toReferences());
     }
 
     @Operation(
@@ -84,11 +91,12 @@ class PlaceController {
     }
 
     @Operation(summary = "Take a thing out of a collection", description = "The thing itself is not deleted.")
-    @ApiErrors({CollectionNotFoundException.class, PlaceNotFoundException.class})
+    @ApiErrors({CollectionNotFoundException.class, PlaceNotFoundException.class, TooManyRequestsException.class})
     @DeleteMapping("/collections/{collectionId}/things/{placeId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void removeThing(
             @AuthenticationPrincipal UUID accountId, @PathVariable UUID collectionId, @PathVariable UUID placeId) {
+        limits.checkChange(accountId);
         places.remove(accountId, collectionId, placeId);
     }
 

@@ -10,6 +10,12 @@ import java.util.UUID;
  */
 public interface AccountDataRemover {
 
+    /**
+     * In the place of a person who did something for others, such as a text in a note of somebody else. No account has this
+     * ID.
+     */
+    UUID SOMEBODY_WHO_LEFT = new UUID(0, 0);
+
     /** Only for the database. When something outside must go too, such as a file, leave a job what it needs for it. */
     void removeAll(UUID accountId);
 }

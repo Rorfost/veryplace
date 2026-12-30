@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -32,12 +33,19 @@ class FileThings extends TableThings {
 
     private final FileRepository files;
     private final SharingService sharing;
+    private final FileCopies copies;
 
-    FileThings(JdbcClient jdbc, FileRepository files, SharingService sharing) {
-        super(jdbc, ThingKind.FILE, THINGS);
+    FileThings(JdbcClient jdbc, FileRepository files, SharingService sharing, FileCopies copies) {
+        super(jdbc, ThingKind.FILE, "files", THINGS);
 
         this.files = files;
         this.sharing = sharing;
+        this.copies = copies;
+    }
+
+    @Override
+    public void copy(UUID accountId, UUID fileId, UUID ownerId, Consumer<UUID> afterCopy) {
+        copies.copy(accountId, fileId, ownerId, afterCopy);
     }
 
     /** The same rules as for the link of a single file, see {@link FileShareService#share}. */

@@ -25,11 +25,13 @@ const reasons = reportReasons.filter((reason) => reason.value !== "OTHER");
 
 type TurnOffButtonProps = {
     caseId: string;
+    /** Such as "link" or "note". */
+    word: string;
     onDone: (title: string) => void;
 };
 
-/** Asks for the reason, and then stops a link for everybody. */
-export function TurnOffButton({ caseId, onDone }: TurnOffButtonProps) {
+/** Asks for the reason, and then stops a link or a thing for everybody but its owner. */
+export function TurnOffButton({ caseId, word, onDone }: TurnOffButtonProps) {
     const [isOpen, setIsOpen] = useState(false);
     const decide = useDecide(caseId);
 
@@ -42,7 +44,7 @@ export function TurnOffButton({ caseId, onDone }: TurnOffButtonProps) {
         decide.mutate(
             { decision: "TURNED_OFF", reason },
             {
-                onSuccess: () => onDone("The link is turned off"),
+                onSuccess: () => onDone(`The ${word} is turned off`),
                 onError: (error) => showServerError(form, error),
             },
         ),
@@ -67,11 +69,11 @@ export function TurnOffButton({ caseId, onDone }: TurnOffButtonProps) {
                 className="max-w-lg"
             >
                 <DialogHeader>
-                    <DialogTitle>Turn off this link?</DialogTitle>
+                    <DialogTitle>Turn off this {word}?</DialogTitle>
                     <DialogDescription>
-                        Nobody can open it anymore, and its owner cannot change
-                        or delete it. An owner with an account gets an email
-                        with your reason. You can turn the link on again.
+                        {word === "link"
+                            ? "Nobody can open it anymore, and its owner cannot change or delete it. An owner with an account gets an email with your reason. You can turn the link on again."
+                            : `All other people lose it at once, also in a collection. Its owner keeps the ${word} and gets an email with your reason. You can turn it on again.`}
                     </DialogDescription>
                 </DialogHeader>
 

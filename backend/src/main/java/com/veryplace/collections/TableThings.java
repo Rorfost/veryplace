@@ -2,12 +2,15 @@ package com.veryplace.collections;
 
 import com.veryplace.collections.Thing.FileInfo;
 import com.veryplace.collections.Thing.TaskInfo;
+import com.veryplace.collections.internal.service.ThingNotFoundException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -22,6 +25,7 @@ public abstract class TableThings implements Things {
 
     private final JdbcClient jdbc;
     private final ThingKind kind;
+    private final String table;
 
     /**
      * All things of this kind in SQL, without the ones in the trash. It needs the columns {@code id},
@@ -46,6 +50,42 @@ public abstract class TableThings implements Things {
     @Override
     public Set<UUID> findExisting(UUID ownerId, Collection<UUID> thingIds) {
         return start("id", ownerId, thingIds).query(UUID.class).set();
+    }
+
+    @Override
+    public Optional<UUID> findOwner(UUID thingId) {
+        return jdbc.sql("SELECT account_id FROM (%s) AS things WHERE id = ?".formatted(things))
+                .param(thingId)
+                .query(UUID.class)
+                .optional();
+    }
+
+    @Override
+    public void moveToTrash(UUID ownerId, Collection<UUID> thingIds) {
+        jdbc.sql("""
+                        UPDATE %s SET deleted_at = now()
+                        WHERE account_id = :ownerId AND id = ANY(:ids) AND deleted_at IS NULL
+                        """.formatted(table))
+                .param("ownerId", ownerId)
+                .param("ids", new SqlArrayValue("uuid", thingIds.toArray()))
+                .update();
+    }
+
+    /**
+     * For {@link #copy} of a kind that is only a row. Call it in a transaction.
+     *
+     * @param sql gets {@code :accountId}, {@code :thingId} and {@code :ownerId}, and returns the ID of the copy
+     */
+    protected final void copyRow(String sql, UUID accountId, UUID thingId, UUID ownerId, Consumer<UUID> afterCopy) {
+        UUID copyId = jdbc.sql(sql)
+                .param("accountId", accountId)
+                .param("thingId", thingId)
+                .param("ownerId", ownerId)
+                .query(UUID.class)
+                .optional()
+                .orElseThrow(ThingNotFoundException::new);
+
+        afterCopy.accept(copyId);
     }
 
     /** Only for a kind that has more to show, such as the size of a file. */

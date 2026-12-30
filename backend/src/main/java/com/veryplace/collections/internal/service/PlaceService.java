@@ -1,10 +1,14 @@
 package com.veryplace.collections.internal.service;
 
+import com.veryplace.access.AccessKind;
 import com.veryplace.access.AccessService;
 import com.veryplace.access.Right;
+import com.veryplace.collections.CollectionFullException;
+import com.veryplace.collections.CollectionNotFoundException;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.internal.persistence.CollectionEntity;
 import com.veryplace.collections.internal.persistence.CollectionRepository;
+import com.veryplace.collections.internal.persistence.HistoryEntry;
 import com.veryplace.collections.internal.persistence.Place;
 import com.veryplace.collections.internal.persistence.PlaceRepository;
 import com.veryplace.collections.internal.persistence.SectionRepository;
@@ -30,8 +34,9 @@ public class PlaceService {
     private final SectionRepository sections;
     private final AllThings things;
     private final AccessService access;
+    private final CollectionHistory history;
 
-    /** At the end of the things without a section, in this order. What is there already stays at its place. */
+    /** Own things of the owner. At the end of the things without a section, in this order. What is there already stays at its place. */
     @Transactional
     public void add(UUID accountId, UUID collectionId, List<ThingReference> added) {
         CollectionEntity collection = findAndLock(accountId, collectionId, Right.OWNER);
@@ -59,10 +64,84 @@ public class PlaceService {
                 throw new TooManyPlacesException();
             }
 
-            places.add(collectionId, thing.kind(), thing.id());
+            places.add(collectionId, thing.kind(), thing.id(), null);
+            history.rememberAdded(collection, accountId, thing);
         }
 
         collection.markAsChanged();
+    }
+
+    /**
+     * A thing that was made for this collection a moment ago, in the same transaction.
+     *
+     * @param accountId who made it. The thing itself belongs to the owner of the collection
+     */
+    @Transactional
+    public void addNew(UUID accountId, UUID collectionId, ThingReference thing) {
+        CollectionEntity collection = findAndLock(accountId, collectionId, Right.EDIT);
+
+        List<Place> before = places.findIn(collectionId);
+
+        // Such as a website that the owner saved in this collection before.
+        if (before.stream().anyMatch(place -> isPlaceOf(place, thing))) {
+            return;
+        }
+
+        if (before.size() >= MAX_THINGS) {
+            throw new CollectionFullException();
+        }
+
+        boolean isOwner = accountId.equals(collection.getAccountId());
+
+        places.add(collectionId, thing.kind(), thing.id(), isOwner ? null : accountId);
+        history.rememberAdded(collection, accountId, thing);
+        collection.markAsChanged();
+    }
+
+    /** For a click by mistake. The thing gets the same place as before. */
+    @Transactional
+    public void putBack(UUID accountId, UUID collectionId, UUID placeId) {
+        CollectionEntity collection = findAndLock(accountId, collectionId, Right.EDIT);
+        List<Place> before = places.findIn(collectionId);
+
+        // The browser can safely ask two times.
+        if (before.stream().anyMatch(place -> place.id().equals(placeId))) {
+            return;
+        }
+
+        HistoryEntry takenOut =
+                history.findToPutBack(collection, accountId, placeId).orElseThrow(PlaceNotFoundException::new);
+        List<ThingReference> thing = List.of(CollectionHistory.referenceOf(takenOut));
+
+        if (things.findExisting(collection.getAccountId(), thing).isEmpty()) {
+            throw new ThingNotFoundException();
+        }
+
+        if (before.size() >= MAX_THINGS) {
+            throw new CollectionFullException();
+        }
+
+        history.putBack(collection, accountId, takenOut);
+        collection.markAsChanged();
+    }
+
+    /**
+     * They go to the trash. A thing in the trash keeps its place, so the owner can bring it back.
+     *
+     * @param personId the place in the list of people, also after the owner removed this person
+     */
+    @Transactional
+    public void deleteAddedBy(UUID ownerId, UUID collectionId, UUID personId) {
+        findAndLock(ownerId, collectionId, Right.OWNER);
+
+        UUID addedBy = access.findAccountInList(ownerId, AccessKind.COLLECTION, collectionId, personId)
+                .orElse(null);
+
+        List<Place> theirs = places.findIn(collectionId).stream()
+                .filter(place -> addedBy != null && addedBy.equals(place.addedBy()))
+                .toList();
+
+        things.moveToTrash(ownerId, AllThings.referencesOf(theirs));
     }
 
     @Transactional
@@ -143,6 +222,7 @@ public class PlaceService {
         CollectionEntity collection = findAndLock(accountId, collectionId, Right.EDIT);
         checkVisible(accountId, collection, findPlace(places.findIn(collectionId), placeId));
 
+        history.rememberTakenOut(collection, accountId, placeId);
         places.delete(collectionId, placeId);
         collection.markAsChanged();
     }

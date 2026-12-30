@@ -1,5 +1,6 @@
 package com.veryplace.access;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -13,6 +14,9 @@ public interface AccessService {
 
     /**
      * Lets a thing through only when the account has this right.
+     *
+     * <p>Ask for {@link Right#EDIT} only when the account changes the thing now, because then a {@link ThingChanged} goes
+     * out.
      *
      * @param found the thing, without a look at its owner. Empty when it does not exist or is in the trash
      * @return empty when the account has no right at all. Then answer the same as for a thing that does not exist
@@ -28,6 +32,15 @@ public interface AccessService {
 
     /** The things of this owner that have people in their list. In no order. */
     List<SharedByOwner> findSharedBy(UUID ownerId);
+
+    /** How many different people are in the lists of these things. */
+    int countPeople(UUID ownerId, Collection<UUID> itemIds);
+
+    /**
+     * Whose place in the list of a thing this is, also after the owner removed the person. Empty for an invitation by email
+     * that nobody opened yet.
+     */
+    Optional<UUID> findAccountInList(UUID ownerId, AccessKind kind, UUID itemId, UUID personId);
 
     /** The things of this kind that somebody in their list can open now. A closed one is not in it. */
     Set<UUID> findOpenForPeople(UUID ownerId, AccessKind kind);

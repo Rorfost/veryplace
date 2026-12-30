@@ -39,6 +39,17 @@ const jobTexts: Partial<Record<string, JobText>> = {
         description: "Deletes bookmarks that were in the trash for 30 days.",
         thing: "bookmark",
     },
+    "delete-old-collection-history": {
+        title: "Delete old collection history",
+        description:
+            "Forgets who added, changed or took out something, after 90 days.",
+    },
+    "delete-old-collections": {
+        title: "Empty the trash of collections",
+        description:
+            "Deletes collections that were in the trash for 30 days. The things in them stay.",
+        thing: "collection",
+    },
     "delete-old-downloads": {
         title: "Delete old download links",
         description: "Removes the links for downloads that ended.",

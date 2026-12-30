@@ -2,6 +2,8 @@ package com.veryplace.notes.internal.service;
 
 import com.veryplace.access.AccessService;
 import com.veryplace.access.Right;
+import com.veryplace.collections.NewThings;
+import com.veryplace.collections.ThingKind;
 import com.veryplace.notes.internal.format.NoteContent;
 import com.veryplace.notes.internal.persistence.NoteEntity;
 import com.veryplace.notes.internal.persistence.NoteFilter;
@@ -33,18 +35,28 @@ public class NoteService {
     private final NoteList list;
     private final NoteVersionService versions;
     private final AccessService access;
+    private final NewThings newThings;
 
+    /**
+     * The new note belongs to the owner of the collection.
+     *
+     * @param collectionId a collection that gets it at once. {@code null} for none
+     */
     @Transactional
-    public NoteEntity create(UUID accountId, NewNote newNote) {
-        Set<UUID> tagIds = tags.findAndLock(accountId, newNote.tagIds());
+    public NoteEntity create(UUID accountId, NewNote newNote, UUID collectionId) {
+        UUID ownerId = newThings.findOwner(accountId, collectionId);
+        // The owner does not have the tags of somebody else, so they are left out.
+        Set<UUID> tagIds = tags.findAndLock(ownerId, newNote.tagIds());
         NoteContent content = newNote.content();
 
-        if (notes.insert(newNote.id(), accountId, newNote.title(), content.json(), content.text()) == 0) {
+        if (notes.insert(newNote.id(), ownerId, newNote.title(), content.json(), content.text()) == 0) {
             throw new NoteExistsException();
         }
 
-        NoteEntity note = find(accountId, newNote.id());
+        NoteEntity note = find(ownerId, newNote.id());
         note.changeTags(tagIds);
+        note.startAs(accountId);
+        newThings.add(accountId, collectionId, ThingKind.NOTE, note.getId());
 
         return note;
     }

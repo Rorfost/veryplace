@@ -51,14 +51,15 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     int lockUploads();
 
     /**
-     * Deleted files count too, or somebody could upload and delete the whole day. An upload that failed does not count.
+     * Everything that this person uploaded, also into collections of others. Deleted files count too, or somebody could
+     * upload and delete the whole day. An upload that failed does not count.
      *
      * @param failedBefore an upload without its content that is older than this has failed
      */
     @NativeQuery("""
             SELECT COALESCE(SUM(size_bytes), 0) FROM (
                 SELECT size_bytes FROM files
-                WHERE account_id = :accountId
+                WHERE (added_by = :accountId OR (account_id = :accountId AND added_by IS NULL))
                     AND created_at > :since
                     AND (uploaded_at IS NOT NULL OR created_at > :failedBefore)
                 UNION ALL
@@ -90,6 +91,16 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
                 AND (deleted_at IS NULL OR deleted_at >= :oldestDeletion)
             """)
     long countBytesOf(UUID accountId, Instant failedBefore, Instant oldestDeletion);
+
+    /** The part of {@link #countBytesOf} that this other person uploaded into collections of the owner. */
+    @NativeQuery("""
+            SELECT COALESCE(SUM(size_bytes), 0) FROM files
+            WHERE added_by = :personId
+                AND account_id = :accountId
+                AND (uploaded_at IS NOT NULL OR created_at > :failedBefore)
+                AND (deleted_at IS NULL OR deleted_at >= :oldestDeletion)
+            """)
+    long countBytesFrom(UUID personId, UUID accountId, Instant failedBefore, Instant oldestDeletion);
 
     @NativeQuery("""
             SELECT COALESCE(SUM(size_bytes), 0) FROM files
@@ -206,7 +217,7 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     @Modifying
     @NativeQuery("""
             INSERT INTO deleted_uploads (account_id, size_bytes, created_at)
-            SELECT account_id, size_bytes, created_at FROM files WHERE id = :id AND created_at > :since
+            SELECT COALESCE(added_by, account_id), size_bytes, created_at FROM files WHERE id = :id AND created_at > :since
             """)
     void rememberUpload(UUID id, Instant since);
 
@@ -245,4 +256,9 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
             WHERE account_id = :accountId
             """)
     void deleteAllForever(UUID accountId);
+
+    /** The files stay with their owners, but nothing says anymore who uploaded them. */
+    @Modifying
+    @NativeQuery("UPDATE files SET added_by = :somebody WHERE added_by = :personId")
+    void forgetUploader(UUID personId, UUID somebody);
 }

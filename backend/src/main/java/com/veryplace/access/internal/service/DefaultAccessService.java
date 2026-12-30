@@ -8,11 +8,13 @@ import com.veryplace.access.OwnedThing;
 import com.veryplace.access.Right;
 import com.veryplace.access.SharedByOwner;
 import com.veryplace.access.SharedReference;
+import com.veryplace.access.ThingChanged;
 import com.veryplace.access.ThingDirectory;
 import com.veryplace.access.internal.persistence.AccessBlockRepository;
 import com.veryplace.access.internal.persistence.AccessPeopleRepository;
 import com.veryplace.access.internal.persistence.AccessPerson;
 import com.veryplace.account.AccountService;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -51,6 +53,14 @@ class DefaultAccessService implements AccessService {
         highestOf(rights, found.get().accessKind()).mustInclude(needed);
         rememberFirstVisit(accountId, rights);
 
+        if (needed == Right.EDIT) {
+            events.publishEvent(new ThingChanged(
+                    accountId,
+                    found.get().getAccountId(),
+                    found.get().accessKind(),
+                    found.get().getId()));
+        }
+
         return found;
     }
 
@@ -87,6 +97,22 @@ class DefaultAccessService implements AccessService {
     @Transactional(readOnly = true)
     public List<SharedByOwner> findSharedBy(UUID ownerId) {
         return people.findSharedBy(ownerId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public int countPeople(UUID ownerId, Collection<UUID> itemIds) {
+        return people.countPeople(ownerId, itemIds);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<UUID> findAccountInList(UUID ownerId, AccessKind kind, UUID itemId, UUID personId) {
+        return people.findById(personId)
+                .filter(person -> person.ownerId().equals(ownerId)
+                        && person.kind() == kind
+                        && person.itemId().equals(itemId))
+                .map(AccessPerson::accountId);
     }
 
     @Override

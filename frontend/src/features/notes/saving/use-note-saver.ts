@@ -5,8 +5,7 @@ import {
     useQueryClient,
 } from "@tanstack/react-query";
 import { useAccount } from "@/features/account/session/login-watcher";
-import { showProblem } from "@/components/show-problem";
-import { putInto, reloadCollections } from "@/features/collections/mutations";
+import { reloadCollections } from "@/features/collections/mutations";
 import { api } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
 import { saveBeforeLogout } from "@/lib/private-storage";
@@ -108,7 +107,10 @@ function toHelpers(
                         content,
                         tagIds: groups?.tagIds,
                     },
-                    { keepalive: isLeaving && isSmall(content) },
+                    {
+                        keepalive: isLeaving && isSmall(content),
+                        query: { collectionId: groups?.collectionId },
+                    },
                 ),
             ),
 
@@ -146,14 +148,14 @@ function showSaved(
     queryClient: QueryClient,
     noteId: string,
     { title, content }: NoteText,
-    { version, changedAt }: WrittenNote,
+    { version, changedAt, access = toAnOwnThing }: WrittenNote,
     groups?: NoteGroups,
 ) {
     const old = queryClient.getQueryData<Note>(noteKey(noteId));
 
     showNote(queryClient, {
         // For a new note.
-        access: toAnOwnThing,
+        access,
         pinned: false,
         tagIds: groups?.tagIds ?? [],
         share: null,
@@ -164,11 +166,11 @@ function showSaved(
         content,
         version,
         changedAt,
+        isWrittenByMe: true,
+        writtenBy: null,
     });
 
     if (!old && groups?.collectionId) {
-        putInto(groups.collectionId, [{ kind: "NOTE", id: noteId }])
-            .then(() => reloadCollections(queryClient))
-            .catch(showProblem);
+        void reloadCollections(queryClient);
     }
 }

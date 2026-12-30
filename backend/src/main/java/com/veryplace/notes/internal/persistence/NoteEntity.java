@@ -42,9 +42,6 @@ import org.hibernate.type.SqlTypes;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class NoteEntity implements OwnedThing {
 
-    /** The writer of a text when the account is gone for good. */
-    public static final UUID SOMEBODY_WHO_LEFT = new UUID(0, 0);
-
     @Id
     private UUID id;
 
@@ -98,7 +95,12 @@ public class NoteEntity implements OwnedThing {
     }
 
     public boolean isWrittenBy(UUID personId) {
-        return personId.equals(writtenBy == null ? accountId : writtenBy);
+        return personId.equals(getWriterId());
+    }
+
+    /** Who wrote the title and text that are here now, also when it was the owner. */
+    public UUID getWriterId() {
+        return writtenBy == null ? accountId : writtenBy;
     }
 
     /** @param otherContent {@code null} compares only the title */
@@ -121,6 +123,11 @@ public class NoteEntity implements OwnedThing {
         writtenBy = personId.equals(accountId) ? null : personId;
         version++;
         changedAt = Instant.now();
+    }
+
+    /** Only for a new note, in a collection of somebody else. */
+    public void startAs(UUID personId) {
+        writtenBy = personId.equals(accountId) ? null : personId;
     }
 
     public void pin(boolean toTheTop) {

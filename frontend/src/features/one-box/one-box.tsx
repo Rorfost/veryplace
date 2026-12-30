@@ -9,19 +9,18 @@ import { AddedThings } from "./added-things";
 import { BoxUploads } from "./box-uploads";
 import { readInput } from "./read-input";
 import { SecretOffer } from "./secret-offer";
+import type { Target } from "./things";
 import { useOneBox } from "./use-one-box";
 import { readPastedFiles, usePagePaste } from "./use-page-paste";
 
-type OneBoxProps = {
-    /** Everything goes into this collection too. */
-    collectionId?: string;
+type OneBoxProps = Target & {
     /** More buttons next to "Files". */
     children?: React.ReactNode;
 };
 
 /** The user pastes, types or drops anything, and it becomes the right kind of thing. */
-export function OneBox({ collectionId, children }: OneBoxProps) {
-    const box = useOneBox(collectionId);
+export function OneBox({ collectionId, isOthers, children }: OneBoxProps) {
+    const box = useOneBox({ collectionId, isOthers });
     const { queue } = useUploads();
     const formId = useId();
     const fileInput = useRef<HTMLInputElement>(null);

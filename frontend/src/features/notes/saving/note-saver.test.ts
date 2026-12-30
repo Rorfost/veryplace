@@ -23,6 +23,8 @@ const noteOf = (text: NoteText, version: number): Note => ({
     ...text,
     id: "note-1",
     access: toAnOwnThing,
+    isWrittenByMe: true,
+    writtenBy: null,
     tagIds: [],
     pinned: false,
     share: null,

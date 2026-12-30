@@ -50,6 +50,19 @@ public class PlaceItem implements SharedPrivateItem {
         return "/api/v1/collections/%s/things/%s".formatted(collectionId, placeId);
     }
 
+    /** Only something that was taken out can come back. An editor can only put back the own ones. */
+    @Override
+    public String createFor(String address, UUID ownerId) {
+        String created = create(ownerId);
+
+        if (address.endsWith("/put-back")) {
+            String[] parts = created.split("/");
+            places.remove(ownerId, UUID.fromString(parts[4]), UUID.fromString(parts[6]));
+        }
+
+        return created;
+    }
+
     @Override
     public Map<String, String> bodies() {
         return Map.of("PATCH /api/v1/collections/{collectionId}/things/{placeId}", "{\"afterPlaceId\": null}");
@@ -59,10 +72,11 @@ public class PlaceItem implements SharedPrivateItem {
     public Optional<String> findSaved(String address) {
         UUID placeId = UUID.fromString(address.substring(address.lastIndexOf('/') + 1));
 
-        return jdbc.sql("SELECT CAST(p AS TEXT) FROM collection_things p WHERE id = ?")
+        return Optional.of(jdbc.sql("SELECT CAST(p AS TEXT) FROM collection_things p WHERE id = ?")
                 .param(placeId)
                 .query(String.class)
-                .optional();
+                .optional()
+                .orElse("not in the collection"));
     }
 
     @Override

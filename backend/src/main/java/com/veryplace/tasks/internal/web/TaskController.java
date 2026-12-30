@@ -2,6 +2,8 @@ package com.veryplace.tasks.internal.web;
 
 import com.veryplace.access.AccessService;
 import com.veryplace.access.RightTooLowException;
+import com.veryplace.collections.CollectionFullException;
+import com.veryplace.collections.CollectionNotFoundException;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.TooManyRequestsException;
 import com.veryplace.tasks.internal.persistence.TaskEntity;
@@ -42,14 +44,27 @@ class TaskController {
 
     @Operation(
             summary = "Create a task",
-            description = "Only the title is required. A task is private: only its owner can read it.")
-    @ApiErrors({InvalidReminderException.class, TooManyRequestsException.class})
+            description =
+                    "Only the title is required. A task is private: only its owner can read it. With a collection, the task"
+                            + " goes into it at once and belongs to its owner. Then tags and a reminder of somebody else are"
+                            + " left out.")
+    @ApiErrors({
+        InvalidReminderException.class,
+        CollectionNotFoundException.class,
+        CollectionFullException.class,
+        RightTooLowException.class,
+        TooManyRequestsException.class
+    })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    TaskResponse createTask(@AuthenticationPrincipal UUID accountId, @Valid @RequestBody CreateTaskRequest request) {
+    TaskResponse createTask(
+            @AuthenticationPrincipal UUID accountId,
+            @RequestParam(required = false) UUID collectionId,
+            @Valid @RequestBody CreateTaskRequest request) {
+
         limits.checkNew(accountId);
 
-        return TaskResponse.from(tasks.create(accountId, request.toNewTask()));
+        return describe(accountId, tasks.create(accountId, request.toNewTask(), collectionId));
     }
 
     @Operation(

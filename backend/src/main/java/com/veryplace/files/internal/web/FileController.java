@@ -1,6 +1,9 @@
 package com.veryplace.files.internal.web;
 
 import com.veryplace.access.AccessService;
+import com.veryplace.access.RightTooLowException;
+import com.veryplace.collections.CollectionFullException;
+import com.veryplace.collections.CollectionNotFoundException;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.FileTooLargeException;
 import com.veryplace.common.TooManyRequestsException;
@@ -13,6 +16,7 @@ import com.veryplace.files.internal.service.FileService;
 import com.veryplace.files.internal.service.FilesOffException;
 import com.veryplace.files.internal.service.HarmfulFileException;
 import com.veryplace.files.internal.service.OpenedFile;
+import com.veryplace.files.internal.service.OwnerStorageFullException;
 import com.veryplace.files.internal.service.ProgramNotShareableException;
 import com.veryplace.files.internal.service.StorageFullException;
 import com.veryplace.files.internal.service.UploadService;
@@ -46,6 +50,10 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 class FileController {
 
+    private static final String IN_A_COLLECTION =
+            " With a collection, the file goes into it at once, belongs to its owner and uses the space of the owner. One"
+                    + " person can use up to a quarter of the space of somebody else.";
+
     private final UploadService uploads;
     private final FileService files;
     private final AccessService access;
@@ -55,8 +63,12 @@ class FileController {
             description =
                     "Send a form with one field \"file\". A file can have up to 20 MB, and one user can upload 200 MB in"
                             + " one day. Every type works, only a web page (HTML) must be in a ZIP file. The file is private:"
-                            + " only its owner can open it.")
+                            + " only its owner can open it." + IN_A_COLLECTION)
     @ApiErrors({
+        CollectionNotFoundException.class,
+        CollectionFullException.class,
+        RightTooLowException.class,
+        OwnerStorageFullException.class,
         EmptyFileException.class,
         WebPageNotAllowedException.class,
         HarmfulFileException.class,
@@ -69,8 +81,14 @@ class FileController {
     })
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    FileResponse uploadFile(@AuthenticationPrincipal UUID accountId, @RequestPart MultipartFile file) {
-        return FileResponse.from(uploads.upload(accountId, file));
+    FileResponse uploadFile(
+            @AuthenticationPrincipal UUID accountId,
+            @RequestPart MultipartFile file,
+            @RequestParam(required = false) UUID collectionId) {
+
+        FileDetails details = uploads.upload(accountId, file, collectionId);
+
+        return FileResponse.from(details, access.describe(accountId, details.file()));
     }
 
     @Operation(summary = "Show my files", description = "The newest is first. Files in the trash are not in the list.")

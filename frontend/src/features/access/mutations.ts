@@ -30,6 +30,12 @@ export type NewPerson = ({ username: string } | { email: string }) & {
     right: GivenRight;
 };
 
+type RemovedPerson = {
+    personId: string;
+    /** Only in a collection: what this person added goes to the trash too. */
+    deletesAdded?: boolean;
+};
+
 /** What the owner can do with the people of one thing. */
 export function usePeople(thing: OwnThing) {
     const queryClient = useQueryClient();
@@ -58,14 +64,25 @@ export function usePeople(thing: OwnThing) {
         onSettled,
     });
 
-    const remove = useMutation<void, ApiError, string>({
-        mutationFn: (personId) =>
-            api.delete(
+    const remove = useMutation<void, ApiError, RemovedPerson>({
+        mutationFn: async ({ personId, deletesAdded }) => {
+            // The access first, because it matters most.
+            await api.delete(
                 withIds("/access/{kind}/{itemId}/people/{personId}", {
                     ...thing,
                     personId,
                 }),
-            ),
+            );
+
+            if (deletesAdded) {
+                await api.delete(
+                    withIds(
+                        "/collections/{collectionId}/people/{personId}/things",
+                        { collectionId: thing.itemId, personId },
+                    ),
+                );
+            }
+        },
         onSettled,
     });
 

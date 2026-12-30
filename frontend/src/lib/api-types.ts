@@ -24,6 +24,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/access/{kind}/{itemId}/others": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show who works on a thing of somebody else
+         * @description Only for somebody in the list who can edit the thing. It shows names, and never the email of an invitation.
+         */
+        get: operations["showOthers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/access/{kind}/{itemId}/people": {
         parameters: {
             query?: never;
@@ -1041,7 +1061,7 @@ export interface paths {
         put?: never;
         /**
          * Save a website as a bookmark
-         * @description Only the address is required. Without a title, we open the website in the background and use its title and description. A user has each website only once: for the same address again, the answer has the bookmark that is there already. A bookmark is private: only its owner can read it.
+         * @description Only the address is required. Without a title, we open the website in the background and use its title and description. A user has each website only once: for the same address again, the answer has the bookmark that is there already. A bookmark is private: only its owner can read it. With a collection, the bookmark goes into it at once and belongs to its owner.
          */
         post: operations["saveBookmark"];
         delete?: never;
@@ -1187,6 +1207,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/collections/{collectionId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show what happened in my collection
+         * @description Who added, changed or took out something in the last 90 days. Only the owner can see it.
+         */
+        get: operations["showHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/people/{personId}/things": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete what one person added to my collection
+         * @description The things go to the trash of the owner. It also works after the owner removed this person from the list. What the person changed in other things stays.
+         */
+        delete: operations["deleteThingsOfPerson"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/collections/{collectionId}/qr-code": {
         parameters: {
             query?: never;
@@ -1310,7 +1370,7 @@ export interface paths {
         put?: never;
         /**
          * Put things into a collection
-         * @description Up to 100 at once. They come to the end of the things without a section, and what is there already stays at its place. In a shared collection, visitors see them at once. A collection can have up to 500 things, and one thing can be in up to 20 collections. If one of them cannot go in, none does.
+         * @description Up to 100 at once. They come to the end of the things without a section, and what is there already stays at its place. In a shared collection, visitors see them at once. A collection can have up to 500 things, and one thing can be in up to 20 collections. If one of them cannot go in, none does. In a collection of somebody else, a copy of each thing goes in and belongs to the owner, and the original stays private.
          */
         post: operations["addThings"];
         delete?: never;
@@ -1341,6 +1401,26 @@ export interface paths {
          * @description A field that the request does not have stays the same.
          */
         patch: operations["updatePlace"];
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/things/{placeId}/put-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put a thing back that somebody took out of a collection
+         * @description It gets the same place as before. The owner can put back everything, and an editor only what this person took out. After 90 days it is not possible anymore.
+         */
+        post: operations["putThingBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/collections/{collectionId}/ticks": {
@@ -1377,6 +1457,26 @@ export interface paths {
          * @description Needs no login. For a link, a text, a secret or a file that is spam or harmful. We do not save who sent the report, only the email if there is one, and the owner never learns who it was. OTHER needs details. One network can send 20 reports in one hour and 50 in one day. Everything goes away after one year.
          */
         post: operations["sendReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content-reports/things": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a collection, a note or a file that somebody shares with me
+         * @description For everybody who can open it, also when it has no public link. We do not save who sent the report, and the owner never learns who it was. The admin sees the owner, the kind and this report, and never the content, so it always needs details. The limits are the same as for a public link.
+         */
+        post: operations["reportThing"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1498,7 +1598,7 @@ export interface paths {
         put?: never;
         /**
          * Upload a file
-         * @description Send a form with one field "file". A file can have up to 20 MB, and one user can upload 200 MB in one day. Every type works, only a web page (HTML) must be in a ZIP file. The file is private: only its owner can open it.
+         * @description Send a form with one field "file". A file can have up to 20 MB, and one user can upload 200 MB in one day. Every type works, only a web page (HTML) must be in a ZIP file. The file is private: only its owner can open it. With a collection, the file goes into it at once, belongs to its owner and uses the space of the owner. One person can use up to a quarter of the space of somebody else.
          */
         post: operations["uploadFile"];
         delete?: never;
@@ -1887,7 +1987,7 @@ export interface paths {
         put?: never;
         /**
          * Create a note
-         * @description Everything is optional. A new note is private: only its owner can read it. It can have up to 100,000 characters.
+         * @description Everything is optional. A new note is private: only its owner can read it. It can have up to 100,000 characters. With a collection, the note goes into it at once and belongs to its owner.
          */
         post: operations["createNote"];
         delete?: never;
@@ -2640,7 +2740,7 @@ export interface paths {
         put?: never;
         /**
          * Create a task
-         * @description Only the title is required. A task is private: only its owner can read it.
+         * @description Only the title is required. A task is private: only its owner can read it. With a collection, the task goes into it at once and belongs to its owner. Then tags and a reminder of somebody else are left out.
          */
         post: operations["createTask"];
         delete?: never;
@@ -3159,7 +3259,7 @@ export interface components {
             blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
             hasPassword: boolean;
             /** @example /s/k7m2xq9r */
-            path: string;
+            path: string | null;
             /** @enum {string} */
             status: "ACTIVE" | "TURNED_OFF" | "EXPIRED" | "USED_UP" | "BLOCKED";
             website: string | null;
@@ -3424,6 +3524,31 @@ export interface components {
             /** Format: int64 */
             typicalMinutes: number | null;
         };
+        HistoryEntry: {
+            /** @enum {string} */
+            action: "ADDED" | "CHANGED" | "TAKEN_OUT";
+            by: components["schemas"]["PersonHereResponse"];
+            canPutBack: boolean;
+            exists: boolean;
+            /** Format: date-time */
+            happenedAt: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "NOTE" | "FILE" | "BOOKMARK" | "TASK" | "LINK" | "TEXT";
+            name: string | null;
+            /** Format: uuid */
+            placeId: string | null;
+            /** Format: uuid */
+            thingId: string;
+        };
+        HistoryResponse: {
+            /** Format: int64 */
+            daysKept: number;
+            items: components["schemas"]["HistoryEntry"][];
+            /** Format: uuid */
+            nextCursor: string | null;
+        };
         Item: {
             /** Format: uuid */
             id: string;
@@ -3522,12 +3647,14 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             id: string;
+            isWrittenByMe: boolean;
             pinned: boolean;
             share: components["schemas"]["ShareResponse"] | null;
             tagIds: string[];
             title: string | null;
             /** Format: int32 */
             version: number;
+            writtenBy: components["schemas"]["Person"] | null;
         };
         NoteVersion: {
             /** Format: uuid */
@@ -3614,6 +3741,16 @@ export interface components {
             format: "PLAIN" | "CODE";
             title: string | null;
         };
+        OtherPeopleResponse: {
+            owner: components["schemas"]["Person"];
+            people: components["schemas"]["OtherPerson"][];
+        };
+        OtherPerson: {
+            isMe: boolean;
+            person: components["schemas"]["Person"];
+            /** @enum {string} */
+            right: "VIEW" | "ADD" | "EDIT" | "OWNER";
+        };
         OverviewResponse: {
             accounts: components["schemas"]["AccountNumbers"];
             /** Format: int64 */
@@ -3648,6 +3785,10 @@ export interface components {
             photoUrl: string | null;
             username: string | null;
         };
+        PersonHereResponse: {
+            isMe: boolean;
+            person: components["schemas"]["Person"] | null;
+        };
         PersonWithAccess: {
             cameWithLink: boolean;
             email: string | null;
@@ -3677,7 +3818,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_NOT_FOUND" | "CANNOT_JOIN" | "COLLECTION_ALREADY_SHARED" | "COLLECTION_FULL" | "COLLECTION_NAME_TAKEN" | "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EDITING_NOT_POSSIBLE" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOTE_VERSION_NOT_FOUND" | "NOT_FOUND" | "NOT_SHARED_WITH_ME" | "NO_ACCOUNT" | "NO_PASSWORD" | "OWN_ACCESS" | "OWN_ACCOUNT" | "PERSON_NOT_BLOCKED" | "PERSON_NOT_IN_LIST" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PLACE_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "RIGHT_NOT_POSSIBLE" | "RIGHT_TOO_LOW" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SECTION_NOT_FOUND" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARED_THING_NOT_FOUND" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TASK_NOT_FOUND" | "THING_NOT_FOUND" | "TOO_MANY_COLLECTIONS" | "TOO_MANY_PEOPLE" | "TOO_MANY_PLACES" | "TOO_MANY_REQUESTS" | "TOO_MANY_SECTIONS" | "TOO_MANY_TAGS" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_NOT_FOUND" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "VISIT_ENDED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
+            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_NOT_FOUND" | "CANNOT_JOIN" | "COLLECTION_ALREADY_SHARED" | "COLLECTION_FULL" | "COLLECTION_NAME_TAKEN" | "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EDITING_NOT_POSSIBLE" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOTE_VERSION_NOT_FOUND" | "NOT_FOUND" | "NOT_SHARED_WITH_ME" | "NO_ACCOUNT" | "NO_PASSWORD" | "OWNER_STORAGE_FULL" | "OWN_ACCESS" | "OWN_ACCOUNT" | "PERSON_NOT_BLOCKED" | "PERSON_NOT_IN_LIST" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PLACE_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "RIGHT_NOT_POSSIBLE" | "RIGHT_TOO_LOW" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SECTION_NOT_FOUND" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARED_THING_NOT_FOUND" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TASK_NOT_FOUND" | "THING_NOT_FOUND" | "THING_WITHOUT_COPY" | "TOO_MANY_COLLECTIONS" | "TOO_MANY_PEOPLE" | "TOO_MANY_PLACES" | "TOO_MANY_REQUESTS" | "TOO_MANY_SECTIONS" | "TOO_MANY_TAGS" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_NOT_FOUND" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "VISIT_ENDED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -3728,7 +3869,7 @@ export interface components {
             /** Format: date-time */
             lastReportAt: string;
             /** @example /s/raj/my-trip */
-            link: string;
+            link: string | null;
             reasons: components["schemas"]["ReasonCount"][];
             /** @enum {string} */
             status: "NEW" | "IN_PROGRESS" | "RESOLVED";
@@ -3837,7 +3978,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "LOGGED_IN_WITH_PASSWORD" | "LOGGED_IN_WITH_GOOGLE" | "LOGGED_OUT" | "DEVICE_LOGGED_OUT" | "OTHER_DEVICES_LOGGED_OUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "EMAIL_CHANGE_REQUESTED" | "EMAIL_CHANGED" | "EMAIL_CHANGE_UNDONE" | "GOOGLE_CONNECTED" | "USERNAME_CHANGED" | "DATA_DOWNLOADED" | "ACCOUNT_DELETED" | "ACCOUNT_RESTORED" | "DEVICE_LOGGED_OUT_BY_US" | "ALL_DEVICES_LOGGED_OUT_BY_US" | "ACCOUNT_BLOCKED" | "ACCOUNT_UNBLOCKED" | "USERNAME_REMOVED" | "ACCOUNT_DELETED_BY_US" | "ACCOUNT_RESTORED_BY_US" | "ADMIN_AREA_OPENED";
+            kind: "LOGGED_IN_WITH_PASSWORD" | "LOGGED_IN_WITH_GOOGLE" | "LOGGED_OUT" | "DEVICE_LOGGED_OUT" | "OTHER_DEVICES_LOGGED_OUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "EMAIL_CHANGE_REQUESTED" | "EMAIL_CHANGED" | "EMAIL_CHANGE_UNDONE" | "GOOGLE_CONNECTED" | "USERNAME_CHANGED" | "DATA_DOWNLOADED" | "ACCESS_GIVEN" | "ACCESS_CHANGED" | "ACCESS_TAKEN_AWAY" | "ACCOUNT_DELETED" | "ACCOUNT_RESTORED" | "DEVICE_LOGGED_OUT_BY_US" | "ALL_DEVICES_LOGGED_OUT_BY_US" | "ACCOUNT_BLOCKED" | "ACCOUNT_UNBLOCKED" | "USERNAME_REMOVED" | "ACCOUNT_DELETED_BY_US" | "ACCOUNT_RESTORED_BY_US" | "ADMIN_AREA_OPENED";
             /** @example Windows */
             system: string | null;
         };
@@ -3936,6 +4077,8 @@ export interface components {
             openLinks: number;
             /** Format: int32 */
             openTexts: number;
+            /** Format: int32 */
+            people: number;
         };
         SharedCollectionResponse: {
             canEdit: boolean;
@@ -4138,7 +4281,25 @@ export interface components {
             /** Format: date-time */
             sharedAt: string;
         };
+        ThingReportRequest: {
+            details?: string;
+            /**
+             * Format: email
+             * @example asha@example.com
+             */
+            email?: string;
+            /** Format: uuid */
+            itemId: string;
+            /**
+             * @description COLLECTION, NOTE or FILE.
+             * @enum {string}
+             */
+            kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE" | "COLLECTION";
+            /** @enum {string} */
+            reason: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER";
+        };
         ThingResponse: {
+            addedBy: components["schemas"]["PersonHereResponse"] | null;
             file: components["schemas"]["FileInfoResponse"] | null;
             /** @enum {string|null} */
             hiddenBecause: "PROGRAM" | "BLOCKED" | "DANGEROUS_WEBSITE" | "LINK_CLOSED" | "NEW_ACCOUNT" | null;
@@ -4456,6 +4617,18 @@ export interface components {
                 };
             };
         };
+        /** @description COLLECTION_FULL: A collection can have up to 500 things. Make a second one for the rest. */
+        COLLECTION_FULL: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "COLLECTION_FULL";
+                };
+            };
+        };
         /** @description COLLECTION_NAME_TAKEN: You already have a collection with this name. */
         COLLECTION_NAME_TAKEN: {
             headers: {
@@ -4626,18 +4799,6 @@ export interface components {
                 };
             };
         };
-        /** @description NOTE_EXISTS: This note is saved already. */
-        NOTE_EXISTS: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/problem+json": components["schemas"]["Problem"] & {
-                    /** @enum {string} */
-                    code?: "NOTE_EXISTS";
-                };
-            };
-        };
         /** @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted. */
         NOTE_NOT_FOUND: {
             headers: {
@@ -4755,6 +4916,18 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "REQUEST_TOO_LARGE";
+                };
+            };
+        };
+        /** @description RIGHT_TOO_LOW: You cannot change this. Ask its owner. */
+        RIGHT_TOO_LOW: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "RIGHT_TOO_LOW";
                 };
             };
         };
@@ -4971,6 +5144,34 @@ export interface operations {
             };
             400: components["responses"]["VALIDATION_FAILED"];
             401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["SHARED_THING_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showOthers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OtherPeopleResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["RIGHT_TOO_LOW"];
             404: components["responses"]["SHARED_THING_NOT_FOUND"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
@@ -7422,7 +7623,9 @@ export interface operations {
     };
     saveBookmark: {
         parameters: {
-            query?: never;
+            query?: {
+                collectionId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -7460,7 +7663,23 @@ export interface operations {
                 };
             };
             401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            409: components["responses"]["COLLECTION_FULL"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
@@ -7858,6 +8077,61 @@ export interface operations {
                     };
                 };
             };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showHistory: {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    deleteThingsOfPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+                personId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
@@ -8345,7 +8619,21 @@ export interface operations {
                 };
             };
             401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
             /**
              * @description COLLECTION_NOT_FOUND: This collection does not exist.
              *     THING_NOT_FOUND: This does not exist anymore.
@@ -8363,6 +8651,7 @@ export interface operations {
             };
             /**
              * @description COLLECTION_FULL: A collection can have up to 500 things. Make a second one for the rest.
+             *     THING_WITHOUT_COPY: Short links and texts cannot go into a collection of somebody else. Save the address as a website instead.
              *     TOO_MANY_PLACES: A thing can be in up to 20 collections.
              */
             409: {
@@ -8372,7 +8661,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "COLLECTION_FULL" | "TOO_MANY_PLACES";
+                        code?: "COLLECTION_FULL" | "THING_WITHOUT_COPY" | "TOO_MANY_PLACES";
                     };
                 };
             };
@@ -8418,6 +8707,7 @@ export interface operations {
                     };
                 };
             };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
@@ -8478,6 +8768,63 @@ export interface operations {
                 };
             };
             413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    putThingBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+                placeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     PLACE_NOT_FOUND: This is not in the collection anymore.
+             *     THING_NOT_FOUND: This does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "PLACE_NOT_FOUND" | "THING_NOT_FOUND";
+                    };
+                };
+            };
+            409: components["responses"]["COLLECTION_FULL"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
@@ -8566,6 +8913,50 @@ export interface operations {
             403: components["responses"]["FORBIDDEN"];
             404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
             410: components["responses"]["SHARED_ITEM_BLOCKED"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    reportThing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThingReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     REPORT_DETAILS_NEEDED: Write what is wrong.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "REPORT_DETAILS_NEEDED" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
@@ -8769,7 +9160,9 @@ export interface operations {
     };
     uploadFile: {
         parameters: {
-            query?: never;
+            query?: {
+                collectionId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -8796,6 +9189,7 @@ export interface operations {
              * @description BAD_REQUEST: The file is missing, or it did not arrive as a whole. Try again.
              *     FILE_EMPTY: This file is empty. Choose another one.
              *     HARMFUL_FILE: This file contains a virus, so we did not keep it.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
              *     WEB_PAGE_NOT_ALLOWED: We cannot keep a web page (HTML). Put it in a ZIP file and upload that.
              */
             400: {
@@ -8805,7 +9199,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "FILE_EMPTY" | "HARMFUL_FILE" | "WEB_PAGE_NOT_ALLOWED";
+                        code?: "BAD_REQUEST" | "FILE_EMPTY" | "HARMFUL_FILE" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED";
                     };
                 };
             };
@@ -8813,6 +9207,7 @@ export interface operations {
             /**
              * @description FILES_OFF: Files do not work at the moment. Try again later.
              *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
              */
             403: {
                 headers: {
@@ -8821,12 +9216,15 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "FILES_OFF" | "FORBIDDEN";
+                        code?: "FILES_OFF" | "FORBIDDEN" | "RIGHT_TOO_LOW";
                     };
                 };
             };
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
             /**
-             * @description STORAGE_FULL: VeryPlace has no space for new files right now. All files that you already have are safe. Try again in a few days.
+             * @description COLLECTION_FULL: A collection can have up to 500 things. Make a second one for the rest.
+             *     OWNER_STORAGE_FULL: There is no more space for your files in this collection. Its owner can add the file.
+             *     STORAGE_FULL: VeryPlace has no space for new files right now. All files that you already have are safe. Try again in a few days.
              *     YOUR_STORAGE_FULL: Your space for files is full. Files in the trash still use space.
              */
             409: {
@@ -8836,7 +9234,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "STORAGE_FULL" | "YOUR_STORAGE_FULL";
+                        code?: "COLLECTION_FULL" | "OWNER_STORAGE_FULL" | "STORAGE_FULL" | "YOUR_STORAGE_FULL";
                     };
                 };
             };
@@ -10009,7 +10407,9 @@ export interface operations {
     };
     createNote: {
         parameters: {
-            query?: never;
+            query?: {
+                collectionId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -10047,8 +10447,37 @@ export interface operations {
                 };
             };
             401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
-            409: components["responses"]["NOTE_EXISTS"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            /**
+             * @description COLLECTION_FULL: A collection can have up to 500 things. Make a second one for the rest.
+             *     NOTE_EXISTS: This note is saved already.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_FULL" | "NOTE_EXISTS";
+                    };
+                };
+            };
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
@@ -11952,7 +12381,9 @@ export interface operations {
     };
     createTask: {
         parameters: {
-            query?: never;
+            query?: {
+                collectionId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -11989,7 +12420,23 @@ export interface operations {
                 };
             };
             401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            409: components["responses"]["COLLECTION_FULL"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];

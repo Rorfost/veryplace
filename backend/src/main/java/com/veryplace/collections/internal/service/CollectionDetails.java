@@ -15,7 +15,7 @@ import java.util.UUID;
  * @param things in the order of the user, with all sections
  * @param tickedPlaces the own progress of this person. Empty without steps
  * @param share {@code null} for a collection without a link, and for everybody but the owner
- * @param hidden for each place, why visitors do not get the thing. Empty without a link
+ * @param hidden for each place, why visitors do not get the thing. Empty when nobody else can open it
  */
 public record CollectionDetails(
         CollectionEntity collection,

@@ -5,6 +5,8 @@ import com.veryplace.access.Right;
 import com.veryplace.access.ThingDirectory;
 import com.veryplace.access.internal.persistence.AccessPeopleRepository;
 import com.veryplace.access.internal.persistence.AccessPerson;
+import com.veryplace.account.AccountSecurity;
+import com.veryplace.account.AccountSecurity.AccessChange;
 import com.veryplace.account.AccountService;
 import java.util.List;
 import java.util.Locale;
@@ -26,6 +28,7 @@ public class PeopleService {
     private final AccessPeopleRepository people;
     private final ThingDirectory things;
     private final AccountService accounts;
+    private final AccountSecurity security;
     private final ApplicationEventPublisher events;
 
     /** @param username in small letters */
@@ -103,6 +106,8 @@ public class PeopleService {
         if (!isIn) {
             events.publishEvent(new PersonInvited(id));
         }
+
+        security.recordAccessChange(ownerId, isIn ? AccessChange.CHANGED : AccessChange.GIVEN);
     }
 
     /** @param personId the place in the list */
@@ -112,12 +117,14 @@ public class PeopleService {
         checkRight(kind, right);
 
         people.changeRight(person.id(), right);
+        security.recordAccessChange(ownerId, AccessChange.CHANGED);
     }
 
     /** From now on, every request of this person looks like the thing does not exist. */
     @Transactional
     public void takeAway(UUID ownerId, AccessKind kind, UUID itemId, UUID personId) {
         people.endByOwner(findPerson(ownerId, kind, itemId, personId).id());
+        security.recordAccessChange(ownerId, AccessChange.TAKEN_AWAY);
     }
 
     /** For a click by mistake. The person has the same right as before, and gets no email. */
@@ -133,6 +140,8 @@ public class PeopleService {
         if (!people.bringBackByOwner(ownerId, kind, itemId, personId)) {
             throw new PersonNotInListException();
         }
+
+        security.recordAccessChange(ownerId, AccessChange.GIVEN);
     }
 
     /** In the order in which they came. */
@@ -141,6 +150,38 @@ public class PeopleService {
         checkOwner(ownerId, kind, itemId);
 
         return people.findPeople(ownerId, kind, itemId);
+    }
+
+    /** For the owner, and for somebody in the list who can edit. The emails of invitations are missing. */
+    @Transactional(readOnly = true)
+    public OthersWithAccess findOthers(UUID accountId, AccessKind kind, UUID itemId) {
+        UUID ownerId = things.findNames(accountId, kind, List.of(itemId)).containsKey(itemId)
+                ? accountId
+                : findOwnerForEditor(accountId, kind, itemId);
+
+        return new OthersWithAccess(
+                ownerId,
+                people.findPeople(ownerId, kind, itemId).stream()
+                        .filter(person -> person.accountId() != null)
+                        .toList());
+    }
+
+    private UUID findOwnerForEditor(UUID accountId, AccessKind kind, UUID itemId) {
+        AccessPerson mine = accounts.findById(accountId)
+                .flatMap(person -> people.findRight(person, kind, itemId))
+                .filter(right -> isThere(right.ownerId(), kind, itemId))
+                .orElseThrow(SharedThingNotFoundException::new);
+
+        mine.right().mustInclude(Right.EDIT);
+
+        return mine.ownerId();
+    }
+
+    /** The same rules as for opening it. */
+    private boolean isThere(UUID ownerId, AccessKind kind, UUID itemId) {
+        return accounts.findById(ownerId).isPresent()
+                && things.findNames(ownerId, kind, List.of(itemId)).containsKey(itemId)
+                && !things.isHidden(ownerId, kind, itemId);
     }
 
     private AccessPerson findPerson(UUID ownerId, AccessKind kind, UUID itemId, UUID personId) {

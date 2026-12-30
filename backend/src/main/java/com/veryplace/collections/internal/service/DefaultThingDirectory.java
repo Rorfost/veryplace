@@ -47,9 +47,25 @@ class DefaultThingDirectory implements ThingDirectory {
 
     @Override
     public Set<UUID> findCollectionsWith(UUID ownerId, AccessKind kind, UUID id) {
-        return places.findPlacesOf(ownerId, thingKindOf(kind), id).stream()
+        Set<UUID> collectionIds = places.findPlacesOf(ownerId, thingKindOf(kind), id).stream()
                 .filter(place -> !place.isPrivate())
                 .map(Place::collectionId)
+                .collect(Collectors.toSet());
+
+        collectionIds.removeAll(findStopped(ownerId, collectionIds));
+
+        return collectionIds;
+    }
+
+    /** VeryPlace stopped the link of the collection, so nobody else gets anything through it. */
+    private Set<UUID> findStopped(UUID ownerId, Set<UUID> collectionIds) {
+        if (collectionIds.isEmpty()) {
+            return Set.of();
+        }
+
+        return sharing.findLinksTo(ownerId, collectionIds).entrySet().stream()
+                .filter(link -> link.getValue().status() == SharedItemStatus.BLOCKED)
+                .map(Map.Entry::getKey)
                 .collect(Collectors.toSet());
     }
 
@@ -70,9 +86,12 @@ class DefaultThingDirectory implements ThingDirectory {
 
     @Override
     public boolean isHidden(UUID ownerId, AccessKind kind, UUID id) {
-        return kind != AccessKind.COLLECTION
-                && !things.findHidden(ownerId, List.of(new ThingReference(thingKindOf(kind), id)))
-                        .isEmpty();
+        if (kind == AccessKind.COLLECTION) {
+            return !findStopped(ownerId, Set.of(id)).isEmpty();
+        }
+
+        return !things.findHidden(ownerId, List.of(new ThingReference(thingKindOf(kind), id)))
+                .isEmpty();
     }
 
     /** All kinds except the collection itself have the same names. */

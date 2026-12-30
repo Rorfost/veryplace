@@ -125,6 +125,10 @@ This file lists our important choices, in short form.
 | 111 | Invitations by username and email | Accepted |
 | 112 | A link that lets people edit | Accepted |
 | 113 | "Shared by me" shows everything that is open | Accepted |
+| 114 | Several people in one collection | Accepted |
+| 115 | A short history of a collection | Accepted |
+| 116 | One page for the owner of a collection | Accepted |
+| 117 | Reports about things that only some people can open | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 98 were made on 2026-12-28.
 
@@ -1293,6 +1297,47 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Closing deletes nothing.** The people and the link stay, and "Open again" brings back exactly what was open before.
 - **Short links and texts** are only a number there. They are public from the start and have own pages.
 - **Why:** People forget what they shared one year ago. Nobody should have to open every thing to find out.
+- **Date:** 2026-12-30
+
+### 114. Several people in one collection
+
+- **What:** Everything new in a shared collection belongs to the owner of the collection, and says who added it. The page says this below the box, before somebody adds the first thing.
+- **An own thing goes in as a copy.** The original stays private, and later changes of one do not change the other. There are copies of notes, tasks, bookmarks and files. A short link or a text has an address with the name of its owner, so nobody else can add one.
+- **Whose space:** A new file uses the space of the owner. One other person can use at most a quarter of it, over all collections of this owner together. So nobody can fill the space of a friend.
+- **An editor can take a thing out, but not delete it.** "Undo" brings back the own click, also for an editor.
+- **Two people in one note** are like two devices (No. 78): nobody overwrites the other one, and the second person chooses. The note says who it was.
+- **When somebody leaves,** the things stay. After the account is gone, "Added by" says "somebody who left".
+- **Other options:** Things that belong to the person who adds them (they disappear when this person leaves). Writing together live, as in Google Docs (a very large change, and a server that is always connected to every reader).
+- **Date:** 2026-12-30
+
+### 115. A short history of a collection
+
+- **What:** The owner sees who added, changed or took out something, and when, for 90 days. "Put back" brings a thing back to its old place.
+- **Never the words.** The history has only the person, the kind and the ID of the thing. The name comes from the thing itself, so a deleted thing has no name there.
+- **Not every save:** The changes of one person in one thing are one line for each hour.
+- **Only the owner sees it.** Between friends, a list of everything that a person did feels like control.
+- **Why:** The first question after a mistake is "who took this out, and how does it come back?".
+- **Other options:** A history of every word (old versions already do this for notes). A list for everybody in the collection.
+- **Date:** 2026-12-30
+
+### 116. One page for the owner of a collection
+
+- **What:** "People and history" has the people, the link, a switch that closes the collection for everybody else, and the history. People who can edit see only a list of who is there.
+- **Removing somebody asks only when there is something to choose:** delete what this person added, and turn off the link. A removed person could still use an open link like everybody else, so the question says it.
+- **"Also delete" means the trash of the owner,** so also this can be undone for 30 days.
+- **No empty switches.** Votes, work and adding without an account come with their own tasks, and get their switch there.
+- **Other options:** Everything in the share window (too long for a phone). A role "admin" for other people (harder to understand, and groups of friends do not need it).
+- **Date:** 2026-12-30
+
+### 117. Reports about things that only some people can open
+
+- **What:** Everybody who can open a collection, a note or a file of somebody else can report it, also when it has no link. The admin sees who the owner is, the kind, and the words of the reports. Never the name or the content.
+- **Why:** An invitation can be spam or harmful, and there may be no public link to report. But the admin must never see private content (No. 74).
+- **How:** The report needs details, because the admin has nothing else. "Turn off" ends the access of everybody except the owner. The owner keeps the thing and gets an email with its name and the reason.
+- **We never save who reported it,** and tell nobody. The page says it before the person sends the report.
+- **The security history** of the owner has a line when access is given, changed or taken away. It never says who got it, or to which thing.
+- **Before an account is deleted,** the page says how many other people lose something. Giving a collection to another owner comes later.
+- **Other options:** The admin may open the thing for a short time (breaks our promise). The reporter sends a copy of the content (then we would keep private words of other people).
 - **Date:** 2026-12-30
 
 ## Add a New Decision

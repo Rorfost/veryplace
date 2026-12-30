@@ -10,14 +10,18 @@ import java.util.UUID;
  * Everything of mine that other people can open.
  *
  * @param items collections, notes and files. The newest is first
+ * @param people how many different people are in the lists of the items that I did not close
  * @param openLinks how many of my short links work now. They are not in the items
  * @param openTexts the same for shared texts
  */
-record SharedByMeResponse(List<OpenThing> items, int openLinks, int openTexts) {
+record SharedByMeResponse(List<OpenThing> items, int people, int openLinks, int openTexts) {
 
     static SharedByMeResponse from(OpenDoors doors) {
         return new SharedByMeResponse(
-                doors.doors().stream().map(OpenThing::from).toList(), doors.openLinks(), doors.openTexts());
+                doors.doors().stream().map(OpenThing::from).toList(),
+                doors.people(),
+                doors.openLinks(),
+                doors.openTexts());
     }
 
     /**

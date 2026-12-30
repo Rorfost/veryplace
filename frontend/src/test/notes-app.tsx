@@ -15,6 +15,7 @@ import {
     answerCollections,
     collections,
     isInCollection,
+    putIntoCollection,
 } from "./some-collections";
 import { someShare } from "./some-file";
 import { installTextLayout } from "./text-layout";
@@ -57,6 +58,8 @@ export const noteOf = (
     version: 1,
     createdAt: "2027-01-01T10:00:00Z",
     changedAt: "2027-01-01T10:00:00Z",
+    isWrittenByMe: true,
+    writtenBy: null,
 });
 
 /** Two notes are there, and no collection and no tag. Call it at the top of a test file. */
@@ -196,6 +199,7 @@ function answerNotes({ method, path, query, body }: Request) {
     if (path === "/notes") {
         const created = { ...noteOf(body!.id!, null, ""), ...body, version: 0 };
         notes.set(created.id, created);
+        putIntoCollection({ kind: "NOTE", id: created.id }, query);
 
         return Response.json(created, { status: 201 });
     }

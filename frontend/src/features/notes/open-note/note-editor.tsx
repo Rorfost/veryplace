@@ -170,9 +170,18 @@ export function NoteEditor({
                 {/* It keeps its place, so the text does not move after the first letters. */}
                 <div className="mt-1 -ml-2.5 flex min-h-11 flex-wrap items-center gap-x-1 pointer-fine:min-h-9">
                     {note && !isOthers && <NoteGroups note={note} />}
+                    {note && !note.isWrittenByMe && (
+                        <span className="order-last ml-2.5 text-sm text-muted-foreground">
+                            Last changed by{" "}
+                            {note.writtenBy?.name ?? "somebody who left"}
+                        </span>
+                    )}
                     {note && isOthers && (
                         <div className="ml-2.5 text-sm">
-                            <SharedBy access={note.access} />
+                            <SharedBy
+                                access={note.access}
+                                thing={{ kind: "NOTE", itemId: note.id }}
+                            />
                         </div>
                     )}
                 </div>

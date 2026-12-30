@@ -18,6 +18,7 @@ import {
     MenuSeparator,
     MenuTrigger,
 } from "@/components/ui/menu";
+import { isMine } from "@/features/access/own-thing";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { SaveBookmark } from "@/features/bookmarks/save-bookmark";
 import { useEditBookmark } from "@/features/bookmarks/use-edit-bookmark";
@@ -27,7 +28,7 @@ import { NewTask } from "@/features/tasks/list/new-task";
 import { ExistingThingsDialog } from "../existing-things-dialog";
 import { inCollection } from "../describe-thing";
 import { useAddThings } from "../mutations";
-import type { Collection, ThingReference } from "../queries";
+import type { Collection } from "../queries";
 import { SectionDialog } from "./section-dialogs";
 
 /** The things with a form that is short enough for a window. */
@@ -47,22 +48,17 @@ const TextIcon = itemIcons.text;
 
 /** For everything that needs more than the box: a form, the editor, or something that is already there. */
 export function AddMenu({ collection }: { collection: Collection }) {
+    const isOwner = isMine(collection.access);
     const [form, setForm] = useState<Form>();
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [isChoosing, setIsChoosing] = useState(false);
     const [isNamingSection, setIsNamingSection] = useState(false);
     const add = useAddThings();
+    const close = () => setIsFormOpen(false);
 
     function open(form: Form) {
         setForm(form);
         setIsFormOpen(true);
-    }
-
-    function addToCollection(thing: ThingReference) {
-        add.mutate(
-            { collectionId: collection.id, things: [thing] },
-            { onError: showProblem },
-        );
     }
 
     return (
@@ -90,16 +86,21 @@ export function AddMenu({ collection }: { collection: Collection }) {
                         <TaskIcon aria-hidden="true" />
                         New task
                     </MenuItem>
-                    <MenuItem onClick={() => open("link")}>
-                        <LinkIcon aria-hidden="true" />
-                        New short link
-                    </MenuItem>
-                    <MenuLinkItem
-                        href={inCollection("/texts/new", collection.id)}
-                    >
-                        <TextIcon aria-hidden="true" />
-                        New text
-                    </MenuLinkItem>
+                    {/* Both have an address of their owner, so nobody makes them for somebody else. */}
+                    {isOwner && (
+                        <>
+                            <MenuItem onClick={() => open("link")}>
+                                <LinkIcon aria-hidden="true" />
+                                New short link
+                            </MenuItem>
+                            <MenuLinkItem
+                                href={inCollection("/texts/new", collection.id)}
+                            >
+                                <TextIcon aria-hidden="true" />
+                                New text
+                            </MenuLinkItem>
+                        </>
+                    )}
 
                     <MenuSeparator />
 
@@ -125,24 +126,26 @@ export function AddMenu({ collection }: { collection: Collection }) {
                         {form === "task" && (
                             <NewTask
                                 filter={{ view: "OPEN" }}
-                                onAdded={({ id }) => {
-                                    addToCollection({ kind: "TASK", id });
-                                    setIsFormOpen(false);
-                                }}
+                                collectionId={collection.id}
+                                onAdded={close}
                             />
                         )}
                         {form === "bookmark" && (
                             <NewBookmark
-                                onSaved={(id) => {
-                                    addToCollection({ kind: "BOOKMARK", id });
-                                    setIsFormOpen(false);
-                                }}
+                                collectionId={collection.id}
+                                onSaved={close}
                             />
                         )}
                         {form === "link" && (
                             <LinkForm
                                 onCreated={(id) =>
-                                    addToCollection({ kind: "LINK", id })
+                                    add.mutate(
+                                        {
+                                            collectionId: collection.id,
+                                            things: [{ kind: "LINK", id }],
+                                        },
+                                        { onError: showProblem },
+                                    )
                                 }
                             />
                         )}
@@ -164,15 +167,17 @@ export function AddMenu({ collection }: { collection: Collection }) {
     );
 }
 
-function NewBookmark({ onSaved }: { onSaved: (id: string) => void }) {
+type NewBookmarkProps = { collectionId: string; onSaved: () => void };
+
+function NewBookmark({ collectionId, onSaved }: NewBookmarkProps) {
     const { edit, dialog } = useEditBookmark();
 
     return (
         <>
             <SaveBookmark
-                filter={{}}
+                filter={{ collectionId }}
                 onEdit={edit}
-                onSaved={({ id }) => onSaved(id)}
+                onSaved={onSaved}
             />
             {dialog}
         </>

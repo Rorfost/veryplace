@@ -178,5 +178,8 @@ test("a file of somebody else has only a download", async () => {
     expect(screen.getByText(/^Shared by Mia/)).toBeVisible();
     expect(screen.getByRole("link", { name: "Download" })).toBeVisible();
     expect(screen.queryByLabelText("File name")).toBeNull();
-    expect(screen.queryByRole("button")).toBeNull();
+    // Nothing else to do here than to report it.
+    expect(screen.getAllByRole("button")).toEqual([
+        screen.getByRole("button", { name: "Report this file" }),
+    ]);
 });

@@ -137,7 +137,10 @@ class ReporterEmails {
                 report.getReporterEmail(),
                 "We decided about your report",
                 paragraphs,
-                isStillOn ? new EmailButton("Report it again", frontend.addressOf(REPORT_PAGE)) : null);
+                // Without a link, only the page of the thing itself has a form for a report.
+                isStillOn && !reportCase.isAboutThing()
+                        ? new EmailButton("Report it again", frontend.addressOf(REPORT_PAGE))
+                        : null);
     }
 
     private static String describe(CaseDecision decision) {

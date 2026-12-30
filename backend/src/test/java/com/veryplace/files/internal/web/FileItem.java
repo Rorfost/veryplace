@@ -44,11 +44,12 @@ public class FileItem implements SharedPrivateItem {
         return address.startsWith("POST ") ? "/api/v1/files/" + upload(ownerId) : create(ownerId);
     }
 
+    /** Always with another content, because nobody can share the content of a file that we stopped. */
     private UUID upload(UUID ownerId) {
-        var content =
-                new MockMultipartFile("file", "trip.txt", "text/plain", "Meet at 9".getBytes(StandardCharsets.UTF_8));
+        String text = "Meet at 9 " + UUID.randomUUID();
+        var content = new MockMultipartFile("file", "trip.txt", "text/plain", text.getBytes(StandardCharsets.UTF_8));
 
-        return uploads.upload(ownerId, content).file().getId();
+        return uploads.upload(ownerId, content, null).file().getId();
     }
 
     @Override

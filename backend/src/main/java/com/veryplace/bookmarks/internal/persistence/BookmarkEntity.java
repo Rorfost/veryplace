@@ -72,6 +72,21 @@ public class BookmarkEntity implements OwnedThing {
     /** Empty when the bookmark is not in the trash. */
     private Instant deletedAt;
 
+    /** Somebody else saved it in a collection of the owner. Then the owner can have the same website a second time. */
+    private boolean addedByOther;
+
+    /** For a bookmark that somebody else saves for the owner. The own ones come from SQL. */
+    public static BookmarkEntity fromOther(UUID ownerId, String url, String title, String description) {
+        BookmarkEntity bookmark = new BookmarkEntity();
+        bookmark.accountId = ownerId;
+        bookmark.url = url;
+        bookmark.title = title;
+        bookmark.description = description;
+        bookmark.addedByOther = true;
+
+        return bookmark;
+    }
+
     @Override
     public AccessKind accessKind() {
         return AccessKind.BOOKMARK;

@@ -6,11 +6,11 @@ import { LoginWatcher } from "@/features/account/session/login-watcher";
 import type {
     BlockedPerson,
     PersonWithAccess,
-    SharedByMe,
     ThingAccess,
     ThingOfSomebody,
 } from "@/features/access/queries";
 import { asha } from "./asha";
+import { nothingShared } from "./no-access";
 
 type Request = {
     method: string;
@@ -23,8 +23,6 @@ export const mia = { name: "Mia", username: "mia_k", photoUrl: null };
 
 /** What somebody can do with a thing of Mia. */
 export const fromMia = (right: "VIEW" | "EDIT") => ({ right, owner: mia });
-
-const nothingShared: SharedByMe = { items: [], openLinks: 0, openTexts: 0 };
 
 /** A small backend for people and access. */
 export const backend = {
@@ -125,6 +123,8 @@ function answer(request: Request) {
             return request.method === "GET"
                 ? Response.json({ people: backend.blocked })
                 : noContent();
+        case "content-reports":
+            return new Response(null, { status: 201 });
         case "joined-things":
             return Response.json(backend.joined.body, {
                 status: backend.joined.status,

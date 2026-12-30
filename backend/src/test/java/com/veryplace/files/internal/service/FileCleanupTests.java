@@ -330,7 +330,7 @@ class FileCleanupTests {
     private UUID upload(UUID owner) {
         var file = new MockMultipartFile("file", "goa.jpg", "image/jpeg", content.getBytes(StandardCharsets.UTF_8));
 
-        return uploads.upload(owner, file).file().getId();
+        return uploads.upload(owner, file, null).file().getId();
     }
 
     /** Returns the ID of the link. */

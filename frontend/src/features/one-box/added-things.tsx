@@ -2,11 +2,10 @@ import Link from "next/link";
 import { addressOf, itemIcons, nameOfKind } from "@/components/item-kinds";
 import { Button } from "@/components/ui/button";
 import { inCollection } from "@/features/collections/describe-thing";
-import type { ThingKind } from "@/features/collections/queries";
 import { SeenByOthers } from "@/features/collections/share/seen-by-others";
 import { countOf } from "@/lib/count-of";
 import { withoutScheme } from "@/lib/short-address";
-import type { AddedThing, NewKind } from "./things";
+import { type AddedThing, type NewKind, toReference } from "./things";
 
 /** What else the user could have meant. */
 const otherKinds: Record<NewKind, NewKind[]> = {
@@ -15,6 +14,10 @@ const otherKinds: Record<NewKind, NewKind[]> = {
     bookmark: ["link", "note"],
     link: ["bookmark", "note"],
 };
+
+/** A short link belongs to one person, so it cannot be made for somebody else. */
+const choicesFor = ({ kind, isOthers }: AddedThing) =>
+    otherKinds[kind].filter((other) => !isOthers || other !== "link");
 
 const nameOf: Record<NewKind, string> = {
     note: "note",
@@ -68,7 +71,7 @@ export function AddedThings({
 
                     <div className="-ml-2.5 flex flex-wrap items-center">
                         {isOne &&
-                            otherKinds[thing.kind].map((kind) => (
+                            choicesFor(thing).map((kind) => (
                                 <Button
                                     key={kind}
                                     variant="ghost"
@@ -92,14 +95,11 @@ export function AddedThings({
                         )}
                     </div>
 
-                    {isOne && thing.collectionId && (
+                    {isOne && thing.collectionId && !thing.isOthers && (
                         <div className="basis-full pl-6.5">
                             <SeenByOthers
                                 key={thing.id}
-                                thing={{
-                                    kind: thing.kind.toUpperCase() as ThingKind,
-                                    id: thing.id,
-                                }}
+                                thing={toReference(thing)}
                                 collectionId={thing.collectionId}
                             />
                         </div>

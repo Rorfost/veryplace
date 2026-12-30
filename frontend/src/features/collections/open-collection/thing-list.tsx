@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Reorder } from "motion/react";
 import { useTimeZone } from "@/features/account/time-zone/use-time-zone";
-import { isMine } from "@/features/access/own-thing";
+import { canEdit } from "@/features/access/own-thing";
 import { NoItemsYet } from "@/features/sharing/owner/no-items-yet";
 import { momentIn } from "@/lib/calendar-day";
 import { useMoveThing, useTickSteps } from "../mutations";
@@ -39,7 +39,7 @@ export function ThingList({ collection }: { collection: Collection }) {
         return (
             <NoItemsYet
                 text={
-                    isMine(collection.access)
+                    canEdit(collection.access)
                         ? "Nothing is in this collection yet. Paste a website, write a note or drop files in the box above. “Add” also has everything that you already have."
                         : "Nothing is in this collection yet. You see new things as soon as somebody adds them."
                 }
@@ -111,7 +111,6 @@ export function ThingList({ collection }: { collection: Collection }) {
                             <ThingRow
                                 key={rowId}
                                 thing={thing}
-                                rowAbove={rows[index - 1]}
                                 collection={collection}
                                 today={today}
                                 isFirst={index === 0}

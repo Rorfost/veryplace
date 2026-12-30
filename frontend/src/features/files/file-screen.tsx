@@ -86,7 +86,10 @@ function FileDetails({ file, now }: FileDetailsProps) {
                         className="-ml-2.5 self-start"
                     />
                 ) : (
-                    <SharedBy access={file.access} />
+                    <SharedBy
+                        access={file.access}
+                        thing={{ kind: "FILE", itemId: file.id }}
+                    />
                 )}
                 {areFilesOff ? (
                     <FilesOff />

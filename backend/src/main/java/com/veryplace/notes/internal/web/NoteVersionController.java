@@ -3,11 +3,9 @@ package com.veryplace.notes.internal.web;
 import com.veryplace.account.AccountService;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.TooManyRequestsException;
-import com.veryplace.notes.internal.persistence.NoteEntity;
 import com.veryplace.notes.internal.persistence.NoteVersion;
 import com.veryplace.notes.internal.service.NoteLimits;
 import com.veryplace.notes.internal.service.NoteNotFoundException;
-import com.veryplace.notes.internal.service.NoteShareService;
 import com.veryplace.notes.internal.service.NoteVersionNotFoundException;
 import com.veryplace.notes.internal.service.NoteVersionService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -33,7 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 class NoteVersionController {
 
     private final NoteVersionService versions;
-    private final NoteShareService shares;
+    private final NoteDescriber describer;
     private final AccountService accounts;
     private final NoteLimits limits;
 
@@ -72,9 +70,7 @@ class NoteVersionController {
             @AuthenticationPrincipal UUID accountId, @PathVariable UUID noteId, @PathVariable UUID versionId) {
         limits.checkChange(accountId);
 
-        NoteEntity note = versions.bringBack(accountId, noteId, versionId);
-
-        return NoteResponse.from(note, shares.findLink(accountId, noteId).orElse(null));
+        return describer.describe(accountId, versions.bringBack(accountId, noteId, versionId));
     }
 
     @Operation(summary = "Delete an old version", description = "It is gone at once. The note stays as it is.")

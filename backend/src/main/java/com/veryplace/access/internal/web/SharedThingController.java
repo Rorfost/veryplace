@@ -2,10 +2,12 @@ package com.veryplace.access.internal.web;
 
 import com.veryplace.access.AccessKind;
 import com.veryplace.access.ClosedThings;
+import com.veryplace.access.RightTooLowException;
 import com.veryplace.access.ThingDirectory;
 import com.veryplace.access.internal.persistence.AccessPerson;
 import com.veryplace.access.internal.service.AccessLimits;
 import com.veryplace.access.internal.service.InvitationLimits;
+import com.veryplace.access.internal.service.OthersWithAccess;
 import com.veryplace.access.internal.service.OwnAccessException;
 import com.veryplace.access.internal.service.PeopleService;
 import com.veryplace.access.internal.service.PersonNotInListException;
@@ -22,6 +24,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -64,6 +67,24 @@ class SharedThingController {
                 accounts.findPeople(accountIds),
                 closedThings.find(accountId, kind).contains(itemId),
                 findCollectionsWith(accountId, kind, itemId));
+    }
+
+    @Operation(
+            summary = "Show who works on a thing of somebody else",
+            description =
+                    "Only for somebody in the list who can edit the thing. It shows names, and never the email of an"
+                            + " invitation.")
+    @ApiErrors({SharedThingNotFoundException.class, RightTooLowException.class})
+    @GetMapping("/others")
+    OtherPeopleResponse showOthers(
+            @AuthenticationPrincipal UUID accountId, @PathVariable AccessKind kind, @PathVariable UUID itemId) {
+
+        OthersWithAccess others = people.findOthers(accountId, kind, itemId);
+        List<UUID> accountIds = Stream.concat(
+                        Stream.of(others.ownerId()), others.people().stream().map(AccessPerson::accountId))
+                .toList();
+
+        return OtherPeopleResponse.from(others, accountId, accounts.findPeople(accountIds));
     }
 
     @Operation(

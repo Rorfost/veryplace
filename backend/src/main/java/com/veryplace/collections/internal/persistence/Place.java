@@ -8,5 +8,7 @@ import java.util.UUID;
  *
  * @param sectionId empty for the things above the first heading
  * @param isPrivate only the owner sees it, also when the collection has a link
+ * @param addedBy empty for the owner. See {@link com.veryplace.account.AccountDataRemover#SOMEBODY_WHO_LEFT}
  */
-public record Place(UUID id, UUID collectionId, ThingKind kind, UUID thingId, UUID sectionId, boolean isPrivate) {}
+public record Place(
+        UUID id, UUID collectionId, ThingKind kind, UUID thingId, UUID sectionId, boolean isPrivate, UUID addedBy) {}

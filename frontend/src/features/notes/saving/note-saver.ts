@@ -25,7 +25,9 @@ export type SaveState =
     /** Another device deleted the note. */
     | { status: "deleted" };
 
-export type WrittenNote = Pick<Note, "version" | "changedAt">;
+export type WrittenNote = Pick<Note, "version" | "changedAt"> &
+    // Only after the first time.
+    Partial<Pick<Note, "access">>;
 
 type SendOptions = {
     /** The page closes, so nobody waits for the answer. */

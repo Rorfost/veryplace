@@ -7,10 +7,12 @@ import { openFreshPage } from "@/lib/fresh-page";
 import { privateStorage, saveBeforeLogout } from "@/lib/private-storage";
 import { asha } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
+import { answerWithoutAccess, nothingShared } from "@/test/no-access";
 import { openAnotherTab } from "@/test/open-another-tab";
 import { DeleteAccountScreen } from "./delete-account-screen";
 
 vi.mock("@/lib/fresh-page");
+vi.mock("@/test/no-access", { spy: true });
 
 beforeEach(() => vi.mocked(openFreshPage).mockReset());
 
@@ -46,6 +48,40 @@ test("says what happens and offers a copy before it asks for the password", () =
 
     // The page is for reading first, so nothing takes the focus.
     expect(document.body).toHaveFocus();
+});
+
+test("warns when other people lose something", async () => {
+    const goa = {
+        kind: "COLLECTION" as const,
+        itemId: "goa",
+        name: "Trip to Goa",
+        hasLink: false,
+        canVisitorsEdit: false,
+        people: 4,
+        isClosed: false,
+    };
+    vi.mocked(answerWithoutAccess).mockReturnValueOnce(
+        Response.json({
+            ...nothingShared,
+            items: [
+                goa,
+                // Nobody opens this one now, so nobody loses it.
+                { ...goa, itemId: "old", isClosed: true },
+            ],
+            people: 4,
+        }),
+    );
+    fakeBackend();
+    openPage();
+
+    expect(
+        await screen.findByRole("heading", {
+            name: "It ends for 4 other people too",
+        }),
+    ).toBeVisible();
+    expect(
+        screen.getByText(/They lose 1 thing of yours, such as “Trip to Goa”/),
+    ).toBeVisible();
 });
 
 test("deletes the account and opens a page for people without a login", async () => {
