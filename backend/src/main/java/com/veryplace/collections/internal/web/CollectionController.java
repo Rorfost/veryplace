@@ -1,5 +1,7 @@
 package com.veryplace.collections.internal.web;
 
+import com.veryplace.access.AccessService;
+import com.veryplace.collections.internal.service.CollectionDetails;
 import com.veryplace.collections.internal.service.CollectionLimits;
 import com.veryplace.collections.internal.service.CollectionNameTakenException;
 import com.veryplace.collections.internal.service.CollectionNotFoundException;
@@ -30,6 +32,7 @@ class CollectionController {
 
     private final CollectionService collections;
     private final CollectionLimits limits;
+    private final AccessService access;
 
     @Operation(
             summary = "Show my collections",
@@ -55,11 +58,15 @@ class CollectionController {
         return CollectionResponse.from(collections.create(accountId, request.name(), request.description()));
     }
 
-    @Operation(summary = "Show one of my collections, with everything in it")
+    @Operation(
+            summary = "Show a collection with everything in it",
+            description = "Mine, or one that somebody shared with me. Then private things are missing.")
     @ApiErrors(CollectionNotFoundException.class)
     @GetMapping("/{collectionId}")
     CollectionResponse showCollection(@AuthenticationPrincipal UUID accountId, @PathVariable UUID collectionId) {
-        return CollectionResponse.from(collections.find(accountId, collectionId));
+        CollectionDetails details = collections.find(accountId, collectionId);
+
+        return CollectionResponse.from(details, access.describe(accountId, details.collection()));
     }
 
     @Operation(

@@ -1,5 +1,7 @@
 package com.veryplace.collections.internal.service;
 
+import com.veryplace.access.AccessService;
+import com.veryplace.access.Right;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.internal.persistence.CollectionEntity;
 import com.veryplace.collections.internal.persistence.CollectionRepository;
@@ -27,11 +29,12 @@ public class PlaceService {
     private final PlaceRepository places;
     private final SectionRepository sections;
     private final AllThings things;
+    private final AccessService access;
 
     /** At the end of the things without a section, in this order. What is there already stays at its place. */
     @Transactional
     public void add(UUID accountId, UUID collectionId, List<ThingReference> added) {
-        CollectionEntity collection = findAndLock(accountId, collectionId);
+        CollectionEntity collection = findAndLock(accountId, collectionId, Right.OWNER);
         List<Place> before = places.findIn(collectionId);
 
         List<ThingReference> missing = added.stream()
@@ -64,9 +67,11 @@ public class PlaceService {
 
     @Transactional
     public void change(UUID accountId, UUID collectionId, UUID placeId, PlaceChanges changes) {
-        CollectionEntity collection = findAndLock(accountId, collectionId);
+        CollectionEntity collection =
+                findAndLock(accountId, collectionId, changes.isPrivate() == null ? Right.EDIT : Right.OWNER);
         List<Place> all = places.findIn(collectionId);
         Place changed = findPlace(all, placeId);
+        checkVisible(accountId, collection, changed);
 
         if (changes.isPrivate() != null) {
             places.changePrivacy(placeId, changes.isPrivate());
@@ -135,13 +140,18 @@ public class PlaceService {
     /** The thing itself stays. */
     @Transactional
     public void remove(UUID accountId, UUID collectionId, UUID placeId) {
-        CollectionEntity collection = findAndLock(accountId, collectionId);
+        CollectionEntity collection = findAndLock(accountId, collectionId, Right.EDIT);
+        checkVisible(accountId, collection, findPlace(places.findIn(collectionId), placeId));
 
-        if (!places.delete(collectionId, placeId)) {
+        places.delete(collectionId, placeId);
+        collection.markAsChanged();
+    }
+
+    /** For everybody but the owner, a private thing looks like it is not there. */
+    private static void checkVisible(UUID accountId, CollectionEntity collection, Place place) {
+        if (place.isPrivate() && !accountId.equals(collection.getAccountId())) {
             throw new PlaceNotFoundException();
         }
-
-        collection.markAsChanged();
     }
 
     /** In which collections a thing is. Empty for a thing of somebody else. */
@@ -154,9 +164,8 @@ public class PlaceService {
         return place.kind() == thing.kind() && place.thingId().equals(thing.id());
     }
 
-    private CollectionEntity findAndLock(UUID accountId, UUID collectionId) {
-        return collections
-                .findAndLockByIdAndAccountId(collectionId, accountId)
+    private CollectionEntity findAndLock(UUID accountId, UUID collectionId, Right needed) {
+        return access.open(accountId, collections.findAndLockOfAnybody(collectionId), needed)
                 .orElseThrow(CollectionNotFoundException::new);
     }
 }

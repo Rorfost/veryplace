@@ -1,0 +1,7 @@
+import type { ApiAnswer } from "@/lib/api-contract";
+
+/** What a user may do with a thing, and whose thing it is. */
+export type MyAccess = ApiAnswer<"get", "/notes/{noteId}">["access"];
+
+/** Right after the user made it, before the backend says it. */
+export const toAnOwnThing: MyAccess = { right: "OWNER", owner: null };

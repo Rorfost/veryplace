@@ -1,5 +1,7 @@
 package com.veryplace.files.internal.persistence;
 
+import com.veryplace.access.AccessKind;
+import com.veryplace.access.OwnedThing;
 import com.veryplace.storage.FileKey;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -25,7 +27,7 @@ import org.hibernate.annotations.UuidGenerator;
 @Getter
 // Only for Hibernate.
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class FileEntity {
+public class FileEntity implements OwnedThing {
 
     @Id
     @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
@@ -75,6 +77,11 @@ public class FileEntity {
 
     public FileKey getStorageKey() {
         return new FileKey(storageKey);
+    }
+
+    @Override
+    public AccessKind accessKind() {
+        return AccessKind.FILE;
     }
 
     public void rename(String newName) {

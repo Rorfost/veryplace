@@ -13,6 +13,7 @@ import { UploadsProvider } from "@/features/files/upload/uploads-provider";
 import type { FoundItem } from "@/features/search/queries";
 import { asha } from "./asha";
 import { someShare } from "./some-file";
+import { toAnOwnThing } from "@/features/access/own-thing";
 
 type Request = {
     method: string;
@@ -62,6 +63,7 @@ const collectionOf = (
     things: PlacedThing[] = [],
 ): Collection => ({
     id,
+    access: toAnOwnThing,
     name,
     description: null,
     createdAt: "2027-01-01T10:00:00Z",

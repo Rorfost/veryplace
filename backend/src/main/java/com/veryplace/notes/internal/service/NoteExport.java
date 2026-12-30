@@ -11,9 +11,14 @@ import com.veryplace.export.ExportPart;
 import com.veryplace.notes.internal.format.NoteMarkdown;
 import com.veryplace.notes.internal.persistence.NoteEntity;
 import com.veryplace.notes.internal.persistence.NoteRepository;
+import com.veryplace.notes.internal.persistence.NoteVersion;
+import com.veryplace.notes.internal.persistence.NoteVersionRepository;
+import com.veryplace.notes.internal.persistence.OldNoteText;
 import com.veryplace.sharing.ShareLink;
 import com.veryplace.tags.TagNames;
 import com.veryplace.tags.UserTags;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -31,10 +36,14 @@ class NoteExport implements ExportPart {
     /** A note can be long, so only a few are in our memory at the same moment. */
     private static final Limit AT_ONCE = Limit.of(50);
 
+    private static final DateTimeFormatter VERSION_TIME =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm").withZone(ZoneOffset.UTC);
+
     private final NoteRepository notes;
     private final ThingsInCollections collections;
     private final UserTags tags;
     private final NoteShareService shares;
+    private final NoteVersionRepository versions;
 
     @Override
     public void write(UUID accountId, ExportFiles files) {
@@ -50,11 +59,31 @@ class NoteExport implements ExportPart {
                         tagNames.of(note.getTagIds()),
                         shares.findLink(accountId, note.getId()).orElse(null),
                         files));
+
+        ExportPages.read(
+                        after -> versions.findAfter(accountId, after, AT_ONCE.max()),
+                        (OldNoteText old) -> old.version().id())
+                .forEach(old -> write(old, files));
+    }
+
+    /** The time is in the name, because a note can have many old versions. */
+    private static void write(OldNoteText old, ExportFiles files) {
+        NoteVersion version = old.version();
+        String name =
+                "%s %s".formatted(nameOf(version.title(), version.text()), VERSION_TIME.format(version.writtenAt()));
+
+        files.addText(
+                new ExportName(List.of("notes", "old versions"), name, ".md"),
+                NoteMarkdown.from(old.content().json()));
+    }
+
+    private static String nameOf(String title, String text) {
+        return title == null ? firstLineOf(text) : title;
     }
 
     private static void write(
             NoteEntity note, List<String> collections, List<String> tags, ShareLink link, ExportFiles files) {
-        String name = note.getTitle() == null ? firstLineOf(note.getText()) : note.getTitle();
+        String name = nameOf(note.getTitle(), note.getText());
 
         files.addText(ExportName.in("notes", name, ".md"), """
                 ---

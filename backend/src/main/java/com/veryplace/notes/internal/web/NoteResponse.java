@@ -1,6 +1,7 @@
 package com.veryplace.notes.internal.web;
 
 import com.fasterxml.jackson.annotation.JsonRawValue;
+import com.veryplace.access.MyAccess;
 import com.veryplace.notes.internal.persistence.NoteEntity;
 import com.veryplace.sharing.ShareLink;
 import com.veryplace.sharing.ShareResponse;
@@ -10,8 +11,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * A note of the user who is logged in.
+ * A note of the user who is logged in, or one that somebody shared.
  *
+ * @param access what the user may do with it. Only the owner sees the tags, the pin and the link
  * @param title empty when the note has no title
  * @param version send it back with a new text. So a text from another device is never lost
  * @param changedAt the last new title or text
@@ -19,6 +21,7 @@ import java.util.UUID;
  */
 record NoteResponse(
         UUID id,
+        MyAccess access,
         @Schema(nullable = true) String title,
         // It is JSON already.
         @JsonRawValue
@@ -37,15 +40,20 @@ record NoteResponse(
 
     /** @param share {@code null} for a private note */
     static NoteResponse from(NoteEntity note, ShareLink share) {
+        return from(note, MyAccess.TO_AN_OWN_THING, share);
+    }
+
+    static NoteResponse from(NoteEntity note, MyAccess access, ShareLink share) {
         return new NoteResponse(
                 note.getId(),
+                access,
                 note.getTitle(),
                 note.getContent(),
-                List.copyOf(note.getTagIds()),
-                note.isPinned(),
+                access.isToAnOwnThing() ? List.copyOf(note.getTagIds()) : List.of(),
+                access.isToAnOwnThing() && note.isPinned(),
                 note.getVersion(),
                 note.getCreatedAt(),
                 note.getChangedAt(),
-                ShareResponse.from(share));
+                access.isToAnOwnThing() ? ShareResponse.from(share) : null);
     }
 }

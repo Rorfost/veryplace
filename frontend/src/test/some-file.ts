@@ -1,8 +1,10 @@
 import type { FileShare, SavedFile } from "@/features/files/queries";
+import { toAnOwnThing } from "@/features/access/own-thing";
 
 /** For tests. */
 export const someFile: SavedFile = {
     id: "0197c0de-0000-7000-8000-000000000003",
+    access: toAnOwnThing,
     name: "Trip to Goa.pdf",
     contentType: "application/pdf",
     sizeBytes: 2.4 * 1024 * 1024,

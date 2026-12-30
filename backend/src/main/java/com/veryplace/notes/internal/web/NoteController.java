@@ -1,5 +1,8 @@
 package com.veryplace.notes.internal.web;
 
+import com.veryplace.access.AccessService;
+import com.veryplace.access.MyAccess;
+import com.veryplace.access.RightTooLowException;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.TooManyRequestsException;
 import com.veryplace.notes.internal.format.InvalidNoteException;
@@ -42,6 +45,7 @@ class NoteController {
     private final NoteService notes;
     private final NoteShareService shares;
     private final NoteLimits limits;
+    private final AccessService access;
 
     @Operation(
             summary = "Create a note",
@@ -94,11 +98,14 @@ class NoteController {
         return describe(accountId, notes.search(accountId, filter, search, cursor));
     }
 
-    @Operation(summary = "Show one of my notes")
+    @Operation(summary = "Show a note", description = "Mine, or one that somebody shared with me.")
     @ApiErrors(NoteNotFoundException.class)
     @GetMapping("/{noteId}")
     NoteResponse showNote(@AuthenticationPrincipal UUID accountId, @PathVariable UUID noteId) {
-        return describe(notes.find(accountId, noteId));
+        NoteEntity note = notes.find(accountId, noteId);
+        MyAccess mine = access.describe(accountId, note);
+
+        return mine.isToAnOwnThing() ? describe(note) : NoteResponse.from(note, mine, null);
     }
 
     @Operation(
@@ -106,11 +113,12 @@ class NoteController {
             description =
                     "Send the version that you got with the note. When the note has a newer text by now, for example"
                             + " from another device, nothing is saved and the error is NOTE_CHANGED. So no text is lost."
-                            + " Sending the same text again is fine.")
+                            + " Sending the same text again is fine. Somebody with the right to edit can write too.")
     @ApiErrors({
         InvalidNoteException.class,
         NoteTooLongException.class,
         NoteNotFoundException.class,
+        RightTooLowException.class,
         NoteChangedException.class,
         TooManyRequestsException.class
     })

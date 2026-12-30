@@ -1,10 +1,13 @@
 package com.veryplace.notes.internal.web;
 
+import com.veryplace.access.AccessKind;
+import com.veryplace.access.Right;
 import com.veryplace.notes.internal.format.NoteContent;
 import com.veryplace.notes.internal.service.NewNote;
 import com.veryplace.notes.internal.service.NoteService;
 import com.veryplace.notes.internal.service.NoteShareService;
-import com.veryplace.ownership.PrivateItem;
+import com.veryplace.ownership.SharedPrivateItem;
+import com.veryplace.ownership.SharedPrivateItem.Shared;
 import com.veryplace.sharing.AccessRules;
 import java.util.List;
 import java.util.Map;
@@ -12,7 +15,7 @@ import java.util.UUID;
 import org.springframework.boot.test.context.TestComponent;
 
 @TestComponent
-public class NoteItem implements PrivateItem {
+public class NoteItem implements SharedPrivateItem {
 
     private final NoteService notes;
     private final NoteShareService shares;
@@ -57,5 +60,17 @@ public class NoteItem implements PrivateItem {
                 "PATCH /api/v1/notes/{noteId}/text", "{\"version\": 1, \"title\": \"Plan\"}",
                 "POST /api/v1/notes/{noteId}/share", "{}",
                 "PATCH /api/v1/notes/{noteId}/share", "{\"maxOpens\": 5}");
+    }
+
+    @Override
+    public Map<String, Right> rights() {
+        return Map.of(
+                "GET /api/v1/notes/{noteId}", Right.VIEW,
+                "PATCH /api/v1/notes/{noteId}/text", Right.EDIT);
+    }
+
+    @Override
+    public Shared sharedFor(String address, UUID ownerId) {
+        return new Shared(AccessKind.NOTE, SharedPrivateItem.lastIdOf(address));
     }
 }

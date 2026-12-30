@@ -21,6 +21,7 @@ import {
     type WrittenNote,
 } from "./note-saver";
 import { type NoteText, toSavedTitle } from "./note-text";
+import { toAnOwnThing } from "@/features/access/own-thing";
 
 /** Saves a note while the user writes. "start" matters only at the beginning. */
 export function useNoteSaver(noteId: string, start: SaverStart) {
@@ -152,6 +153,7 @@ function showSaved(
 
     showNote(queryClient, {
         // For a new note.
+        access: toAnOwnThing,
         pinned: false,
         tagIds: groups?.tagIds ?? [],
         share: null,

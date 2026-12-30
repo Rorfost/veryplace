@@ -27,6 +27,15 @@ public interface TaskRepository extends JpaRepository<TaskEntity, UUID> {
     @Query("SELECT t FROM TaskEntity t WHERE t.id = :id AND t.accountId = :accountId")
     Optional<TaskEntity> findAndLockByIdAndAccountId(UUID id, UUID accountId);
 
+    /** Also a task of somebody else. Only {@link com.veryplace.access.AccessService} decides who gets it. */
+    @Query("SELECT t FROM TaskEntity t WHERE t.id = :id")
+    Optional<TaskEntity> findOfAnybody(UUID id);
+
+    /** The same for a change. Other changes to this task wait until our transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT t FROM TaskEntity t WHERE t.id = :id")
+    Optional<TaskEntity> findAndLockOfAnybody(UUID id);
+
     long countByAccountId(UUID accountId);
 
     @NativeQuery("SELECT count(*) FROM tasks WHERE account_id = :accountId AND deleted_at IS NOT NULL")

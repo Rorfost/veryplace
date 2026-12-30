@@ -42,6 +42,15 @@ public interface BookmarkRepository extends JpaRepository<BookmarkEntity, UUID> 
     @Query("SELECT b FROM BookmarkEntity b WHERE b.id = :id AND b.accountId = :accountId")
     Optional<BookmarkEntity> findAndLockByIdAndAccountId(UUID id, UUID accountId);
 
+    /** Also a bookmark of somebody else. Only {@link com.veryplace.access.AccessService} decides who gets it. */
+    @Query("SELECT b FROM BookmarkEntity b WHERE b.id = :id")
+    Optional<BookmarkEntity> findOfAnybody(UUID id);
+
+    /** The same for a change. Other changes to this bookmark wait until our transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT b FROM BookmarkEntity b WHERE b.id = :id")
+    Optional<BookmarkEntity> findAndLockOfAnybody(UUID id);
+
     /** For the answer of a website. Empty when the owner chose another address in the meantime. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT b FROM BookmarkEntity b WHERE b.id = :id AND b.url = :url")

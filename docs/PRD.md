@@ -236,7 +236,7 @@ And what they can do:
 - It works for a collection and for a single note. A single file can only be viewed and downloaded.
 - "Shared with me" shows what other people share with me. "Shared by me" shows everything that others can see, and I can stop each one there.
 - Everything in a collection belongs to its owner, also what other people add. So nothing disappears when somebody leaves.
-- The owner can bring back an older version of a note.
+- The owner can bring back an older version of a note, up to 30 days old.
 - When two people change the same note, nobody loses a text.
 - Other people see my name, my username and my photo, never my email.
 - I can remove a thing that somebody shared with me, and block this person.

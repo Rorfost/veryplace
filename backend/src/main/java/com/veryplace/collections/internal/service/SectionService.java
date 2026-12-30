@@ -1,5 +1,7 @@
 package com.veryplace.collections.internal.service;
 
+import com.veryplace.access.AccessService;
+import com.veryplace.access.Right;
 import com.veryplace.collections.internal.persistence.CollectionEntity;
 import com.veryplace.collections.internal.persistence.CollectionRepository;
 import com.veryplace.collections.internal.persistence.Place;
@@ -24,6 +26,7 @@ public class SectionService {
     private final CollectionRepository collections;
     private final SectionRepository sections;
     private final PlaceRepository places;
+    private final AccessService access;
 
     /** At the end of the collection. */
     @Transactional
@@ -106,8 +109,7 @@ public class SectionService {
     }
 
     private CollectionEntity findAndLock(UUID accountId, UUID collectionId) {
-        return collections
-                .findAndLockByIdAndAccountId(collectionId, accountId)
+        return access.open(accountId, collections.findAndLockOfAnybody(collectionId), Right.EDIT)
                 .orElseThrow(CollectionNotFoundException::new);
     }
 }

@@ -281,7 +281,7 @@ Never put private data, the wrong value or internal details in an error message.
 - Check on the server that the user is allowed to do each action. Hiding a button is not enough.
 - Every new API address needs a login by default. To make one public, add it to `PUBLIC_POST_ADDRESSES` or `PUBLIC_ADDRESSES` in `SecurityConfiguration` and to the list in `OwnershipTests`, and add a test for it.
 - An address that is only for the admin starts with `/api/v1/admin/`. Then it is protected by itself, and the controller needs no check of its own.
-- Every query for private data must filter by the owner. A controller gets the ID of the logged-in account with `@AuthenticationPrincipal UUID accountId`. Never take it from the request.
+- Every query for private data must filter by the owner, or ask `AccessService` when other people can have access. A controller gets the ID of the logged-in account with `@AuthenticationPrincipal UUID accountId`. Never take it from the request.
 - Start and end every login with `LoginSessions`. After every new password, end all logins of the account in the same transaction. Only a user who knew the old password may stay logged in on this device, with a new session (`renew`).
 - The session ID in the cookie is a secret. Never put it in an answer or a log. `LoginSession` has a second ID that opens nothing.
 - Never put passwords, keys or tokens in the code, in logs or in Git.
@@ -309,6 +309,7 @@ Never put private data, the wrong value or internal details in an error message.
 - Always test the "not allowed" cases, such as opening another user's note or an expired link.
 - `OwnershipTests` checks every address of the API by itself, so a new one cannot forget the login or the CSRF token.
 - For every new kind of private data, such as notes, write a `PrivateItem` and add it to `OwnershipTests`. It then tries every address of the item as another user. The build fails when you forget it.
+- When other people can open the thing too, write a `SharedPrivateItem`. It says which right each address needs, and `OwnershipTests` tries all of them.
 - `OwnershipTests` cannot see an ID inside a request, such as the file for a new note. Test yourself that it may not belong to someone else.
 - To send a test request as a user who is logged in, use `TestUsers`: `mvc.perform(get("/api/v1/notes").with(asha))`.
 

@@ -1,8 +1,11 @@
 package com.veryplace.collections.internal.web;
 
+import com.veryplace.access.AccessKind;
+import com.veryplace.access.Right;
 import com.veryplace.collections.internal.service.CollectionService;
 import com.veryplace.collections.internal.service.SectionService;
-import com.veryplace.ownership.PrivateItem;
+import com.veryplace.ownership.SharedPrivateItem;
+import com.veryplace.ownership.SharedPrivateItem.Shared;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -11,7 +14,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 /** A heading in a collection. */
 @TestComponent
-public class SectionItem implements PrivateItem {
+public class SectionItem implements SharedPrivateItem {
 
     private final CollectionService collections;
     private final SectionService sections;
@@ -54,5 +57,17 @@ public class SectionItem implements PrivateItem {
                 .param(sectionId)
                 .query(String.class)
                 .optional();
+    }
+
+    @Override
+    public Map<String, Right> rights() {
+        return Map.of(
+                "PATCH /api/v1/collections/{collectionId}/sections/{sectionId}", Right.EDIT,
+                "DELETE /api/v1/collections/{collectionId}/sections/{sectionId}", Right.EDIT);
+    }
+
+    @Override
+    public Shared sharedFor(String address, UUID ownerId) {
+        return new Shared(AccessKind.COLLECTION, UUID.fromString(address.split("/")[4]));
     }
 }

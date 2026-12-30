@@ -1,5 +1,7 @@
 package com.veryplace.bookmarks.internal.service;
 
+import com.veryplace.access.AccessService;
+import com.veryplace.access.Right;
 import com.veryplace.bookmarks.internal.persistence.BookmarkEntity;
 import com.veryplace.bookmarks.internal.persistence.BookmarkFilter;
 import com.veryplace.bookmarks.internal.persistence.BookmarkList;
@@ -28,6 +30,7 @@ public class BookmarkService {
     private final BookmarkList list;
     private final UserTags tags;
     private final WebsiteLookup lookup;
+    private final AccessService access;
 
     /** Who saves the same website again gets the bookmark that is there already. */
     @Transactional
@@ -63,7 +66,16 @@ public class BookmarkService {
 
     @Transactional(readOnly = true)
     public BookmarkEntity find(UUID accountId, UUID bookmarkId) {
-        return bookmarks.findByIdAndAccountId(bookmarkId, accountId).orElseThrow(BookmarkNotFoundException::new);
+        return access.open(accountId, bookmarks.findOfAnybody(bookmarkId), Right.VIEW)
+                .orElseThrow(BookmarkNotFoundException::new);
+    }
+
+    /**
+     * The address is only for the owner. Otherwise an editor could send other people to a dangerous website, and could find
+     * out which websites the owner saved outside of the collection. The tags are only for the owner too.
+     */
+    private static Right rightFor(BookmarkChanges changes) {
+        return changes.url() == null && changes.tagIds() == null ? Right.EDIT : Right.OWNER;
     }
 
     @Transactional
@@ -72,7 +84,8 @@ public class BookmarkService {
         // The other way round, two changes could wait for each other forever.
         Set<UUID> tagIds = changes.tagIds() == null ? null : tags.findAndLock(accountId, changes.tagIds());
 
-        BookmarkEntity bookmark = findAndLock(accountId, bookmarkId);
+        BookmarkEntity bookmark = access.open(accountId, bookmarks.findAndLockOfAnybody(bookmarkId), rightFor(changes))
+                .orElseThrow(BookmarkNotFoundException::new);
 
         if (changes.url() != null) {
             bookmark.changeUrl(BookmarkUrls.clean(changes.url()));
@@ -109,7 +122,7 @@ public class BookmarkService {
     public BookmarkEntity restore(UUID accountId, UUID bookmarkId) {
         refuseTheSameWebsiteTwice(() -> bookmarks.takeOutOfTrash(bookmarkId, accountId, TrashTime.oldestDeletion()));
 
-        return find(accountId, bookmarkId);
+        return findAndLock(accountId, bookmarkId);
     }
 
     private static void refuseTheSameWebsiteTwice(Runnable change) {

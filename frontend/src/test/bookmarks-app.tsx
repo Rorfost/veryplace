@@ -15,6 +15,7 @@ import {
     isInCollection,
 } from "./some-collections";
 import { someLink } from "./some-link";
+import { toAnOwnThing } from "@/features/access/own-thing";
 
 type Request = {
     method: string;
@@ -44,6 +45,7 @@ export const bookmarkOf = (
     details: Partial<Bookmark> = {},
 ): Bookmark => ({
     id,
+    access: toAnOwnThing,
     url,
     title: null,
     description: null,

@@ -1,5 +1,7 @@
 package com.veryplace.collections.internal.service;
 
+import com.veryplace.access.AccessService;
+import com.veryplace.access.Right;
 import com.veryplace.collections.internal.persistence.CollectionRepository;
 import com.veryplace.collections.internal.persistence.TickRepository;
 import com.veryplace.sharing.SharedVisits;
@@ -20,10 +22,12 @@ public class StepService {
     private final CollectionRepository collections;
     private final TickRepository ticks;
     private final SharedVisits visits;
+    private final AccessService access;
 
     @Transactional
     public void tickMine(UUID accountId, UUID collectionId, List<UUID> placeIds, boolean isTicked) {
-        collections.findByIdAndAccountId(collectionId, accountId).orElseThrow(CollectionNotFoundException::new);
+        access.open(accountId, collections.findOfAnybody(collectionId), Right.VIEW)
+                .orElseThrow(CollectionNotFoundException::new);
 
         tick(collectionId, accountId, placeIds, isTicked);
     }

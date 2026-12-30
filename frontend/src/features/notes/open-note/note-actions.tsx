@@ -1,4 +1,5 @@
-import { EllipsisIcon, PinIcon, Trash2Icon } from "lucide-react";
+import { useState } from "react";
+import { EllipsisIcon, HistoryIcon, PinIcon, Trash2Icon } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
@@ -8,6 +9,7 @@ import { openPlace } from "../notes-address";
 import type { Note } from "../queries";
 import type { NoteSaver } from "../saving/note-saver";
 import { ShareNote } from "../share/share-note";
+import { OldVersions } from "../versions/old-versions";
 import { showProblem } from "@/components/show-problem";
 
 type NoteActionsProps = { note: Note; saver: NoteSaver };
@@ -17,6 +19,7 @@ export function NoteActions({ note, saver }: NoteActionsProps) {
     const change = useChangeNote(note.id);
     const remove = useDeleteNote(note.id);
     const restore = useRestoreNote(note.id);
+    const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
     async function deleteNote() {
         // So "Undo" also brings back the last words.
@@ -81,12 +84,23 @@ export function NoteActions({ note, saver }: NoteActionsProps) {
                 </MenuTrigger>
 
                 <MenuContent align="end">
+                    <MenuItem onClick={() => setIsHistoryOpen(true)}>
+                        <HistoryIcon aria-hidden="true" />
+                        Old versions
+                    </MenuItem>
                     <MenuItem onClick={deleteNote} disabled={remove.isPending}>
                         <Trash2Icon aria-hidden="true" />
                         Delete note
                     </MenuItem>
                 </MenuContent>
             </Menu>
+
+            <OldVersions
+                noteId={note.id}
+                saver={saver}
+                isOpen={isHistoryOpen}
+                onClose={() => setIsHistoryOpen(false)}
+            />
         </>
     );
 }

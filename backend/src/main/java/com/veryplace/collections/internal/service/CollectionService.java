@@ -1,5 +1,7 @@
 package com.veryplace.collections.internal.service;
 
+import com.veryplace.access.AccessService;
+import com.veryplace.access.Right;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.internal.persistence.CollectionEntity;
 import com.veryplace.collections.internal.persistence.CollectionRepository;
@@ -12,6 +14,7 @@ import com.veryplace.sharing.ShareLink;
 import com.veryplace.trash.TrashTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -37,6 +40,8 @@ public class CollectionService {
     private final AllThings things;
     private final HiddenThings hiddenThings;
     private final CollectionShareService shares;
+    private final ThingsForOthers thingsForOthers;
+    private final AccessService access;
 
     /** The one that changed last comes first. */
     @Transactional(readOnly = true)
@@ -60,12 +65,28 @@ public class CollectionService {
     /** @param collectionId also the ID of an old folder that became a collection, because people saved such addresses */
     @Transactional(readOnly = true)
     public CollectionDetails find(UUID accountId, UUID collectionId) {
-        CollectionEntity collection = collections
-                .findByIdAndAccountId(collectionId, accountId)
-                .or(() -> collections.findByOldFolder(collectionId, accountId))
-                .orElseThrow(CollectionNotFoundException::new);
+        Optional<CollectionEntity> found =
+                collections.findOfAnybody(collectionId).or(() -> collections.findByOldFolder(collectionId, accountId));
 
-        return describe(collection);
+        CollectionEntity collection =
+                access.open(accountId, found, Right.VIEW).orElseThrow(CollectionNotFoundException::new);
+
+        return accountId.equals(collection.getAccountId())
+                ? describe(collection)
+                : describeForOther(accountId, collection);
+    }
+
+    /** Nothing that is only for the owner: no private things, and no link. */
+    private CollectionDetails describeForOther(UUID accountId, CollectionEntity collection) {
+        UUID collectionId = collection.getId();
+
+        return new CollectionDetails(
+                collection,
+                sections.findIn(collectionId),
+                thingsForOthers.find(collection.getAccountId(), collectionId),
+                collection.isHasSteps() ? ticks.findIn(collectionId, accountId) : Set.of(),
+                null,
+                Map.of());
     }
 
     /** @param description {@code null} for none */
@@ -117,7 +138,7 @@ public class CollectionService {
     public CollectionDetails restore(UUID accountId, UUID collectionId) {
         refuseTheSameNameTwice(() -> collections.takeOutOfTrash(collectionId, accountId, TrashTime.oldestDeletion()));
 
-        return find(accountId, collectionId);
+        return describe(findAndLock(accountId, collectionId));
     }
 
     private CollectionDetails describe(CollectionEntity collection) {

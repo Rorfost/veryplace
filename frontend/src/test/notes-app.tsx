@@ -6,7 +6,9 @@ import { Toaster } from "@/components/ui/toast";
 import { LoginWatcher } from "@/features/account/session/login-watcher";
 import type { Group } from "@/features/groups/group-kinds";
 import { NotesScreen } from "@/features/notes/notes-screen";
+import type { NoteContent } from "@/features/notes/editor/note-content";
 import type { Note } from "@/features/notes/queries";
+import type { OldVersion } from "@/features/notes/versions/use-old-versions";
 import { asha } from "./asha";
 import {
     answerCollections,
@@ -15,6 +17,7 @@ import {
 } from "./some-collections";
 import { someShare } from "./some-file";
 import { installTextLayout } from "./text-layout";
+import { toAnOwnThing } from "@/features/access/own-thing";
 
 type Request = {
     method: string;
@@ -30,6 +33,7 @@ export const backend = {
     tags: [] as Group[],
     requests: [] as Request[],
     isOffline: false,
+    versions: [] as (OldVersion & { content: NoteContent })[],
 };
 
 export const words = (text: string) => ({
@@ -43,6 +47,7 @@ export const noteOf = (
     text: string,
 ): Note => ({
     id,
+    access: toAnOwnThing,
     title,
     content: words(text),
     tagIds: [],
@@ -70,6 +75,7 @@ export function installNotesApp() {
         backend.tags = [];
         backend.requests = [];
         backend.isOffline = false;
+        backend.versions = [];
         document.cookie = "XSRF-TOKEN=token; path=/";
 
         vi.stubGlobal("scrollTo", vi.fn());
@@ -130,10 +136,41 @@ function answerTags({ method, path, body }: Request) {
     return Response.json(tag);
 }
 
+function answerVersions(
+    note: Note,
+    method: string,
+    versionId?: string,
+    action?: string,
+) {
+    const old = backend.versions.find(({ id }) => id === versionId);
+
+    if (action === "restore") {
+        const { title, content } = old!;
+        const back = { ...note, title, content, version: note.version + 1 };
+        backend.notes.set(note.id, back);
+
+        return Response.json(back);
+    }
+
+    if (method === "DELETE") {
+        backend.versions = versionId
+            ? backend.versions.filter((version) => version !== old)
+            : [];
+
+        return new Response(null, { status: 204 });
+    }
+
+    return Response.json(old ?? { items: backend.versions, daysKept: 30 });
+}
+
 function answerNotes({ method, path, query, body }: Request) {
     const { notes, trash } = backend;
-    const [, , id, action] = path.split("/");
+    const [, , id, action, versionId, versionAction] = path.split("/");
     const note = notes.get(id);
+
+    if (action === "versions" && note) {
+        return answerVersions(note, method, versionId, versionAction);
+    }
 
     if (path === "/notes" && method === "GET") {
         const tag = query.get("tagId");

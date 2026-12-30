@@ -53,6 +53,17 @@ class OwnershipCheck {
         }
     }
 
+    List<ApiAddress> addressesOf(PrivateItem item) {
+        return addresses.stream().filter(address -> address.isPartOf(item)).toList();
+    }
+
+    /** @param created the real address of the item */
+    MockHttpServletResponse send(PrivateItem item, ApiAddress address, String created, TestUser user) throws Exception {
+        String below = address.path().substring(item.address().length());
+
+        return send(address, created + below, item.bodies().get(address.toString()), user);
+    }
+
     private void checkLists(PrivateItem item, TestUser owner, TestUser stranger) throws Exception {
         String list = withoutLastPart(item.address());
 
@@ -103,7 +114,7 @@ class OwnershipCheck {
     }
 
     /** The item itself, or its place in the list when nobody can open a single item. */
-    private String whatTheOwnerSees(PrivateItem item, String created, TestUser owner) throws Exception {
+    String whatTheOwnerSees(PrivateItem item, String created, TestUser owner) throws Exception {
         Optional<String> saved = item.findSaved(created);
 
         if (saved.isPresent()) {

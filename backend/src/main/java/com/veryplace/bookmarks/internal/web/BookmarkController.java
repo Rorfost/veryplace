@@ -1,5 +1,7 @@
 package com.veryplace.bookmarks.internal.web;
 
+import com.veryplace.access.AccessService;
+import com.veryplace.access.RightTooLowException;
 import com.veryplace.bookmarks.internal.persistence.BookmarkEntity;
 import com.veryplace.bookmarks.internal.persistence.BookmarkFilter;
 import com.veryplace.bookmarks.internal.service.BookmarkAddressTooLongException;
@@ -43,6 +45,7 @@ class BookmarkController {
     private final BookmarkService bookmarks;
     private final BookmarkLimits limits;
     private final ThingsInCollections collections;
+    private final AccessService access;
 
     @Operation(
             summary = "Save a website as a bookmark",
@@ -62,7 +65,7 @@ class BookmarkController {
 
         SavedBookmark saved = bookmarks.save(accountId, request.toNewBookmark());
 
-        return new SavedBookmarkResponse(describe(saved.bookmark()), saved.isNew());
+        return new SavedBookmarkResponse(describe(accountId, saved.bookmark()), saved.isNew());
     }
 
     @Operation(
@@ -82,20 +85,22 @@ class BookmarkController {
         return BookmarksResponse.from(page, findCollections(accountId, page.bookmarks()));
     }
 
-    @Operation(summary = "Show one of my bookmarks")
+    @Operation(summary = "Show a bookmark", description = "Mine, or one in a collection that somebody shared with me.")
     @ApiErrors(BookmarkNotFoundException.class)
     @GetMapping("/{bookmarkId}")
     BookmarkResponse showBookmark(@AuthenticationPrincipal UUID accountId, @PathVariable UUID bookmarkId) {
-        return describe(bookmarks.find(accountId, bookmarkId));
+        return describe(accountId, bookmarks.find(accountId, bookmarkId));
     }
 
     @Operation(
             summary = "Change a bookmark",
             description =
                     "A field that the request does not have stays the same. When the title is empty after a change of the"
-                            + " address or the title, we ask the website for it.")
+                            + " address or the title, we ask the website for it. Somebody with the right to edit can change"
+                            + " the title and the description.")
     @ApiErrors({
         BookmarkNotFoundException.class,
+        RightTooLowException.class,
         InvalidBookmarkAddressException.class,
         BookmarkAddressTooLongException.class,
         BookmarkExistsException.class,
@@ -108,7 +113,7 @@ class BookmarkController {
             @Valid @RequestBody UpdateBookmarkRequest request) {
         limits.checkChange(accountId);
 
-        return describe(bookmarks.update(accountId, bookmarkId, request.toChanges()));
+        return describe(accountId, bookmarks.update(accountId, bookmarkId, request.toChanges()));
     }
 
     @Operation(
@@ -131,11 +136,13 @@ class BookmarkController {
     BookmarkResponse restoreBookmark(@AuthenticationPrincipal UUID accountId, @PathVariable UUID bookmarkId) {
         limits.checkChange(accountId);
 
-        return describe(bookmarks.restore(accountId, bookmarkId));
+        return describe(accountId, bookmarks.restore(accountId, bookmarkId));
     }
 
-    private BookmarkResponse describe(BookmarkEntity bookmark) {
-        return BookmarkResponse.from(bookmark, findCollections(bookmark.getAccountId(), List.of(bookmark)));
+    private BookmarkResponse describe(UUID accountId, BookmarkEntity bookmark) {
+        return accountId.equals(bookmark.getAccountId())
+                ? BookmarkResponse.from(bookmark, findCollections(accountId, List.of(bookmark)))
+                : BookmarkResponse.from(bookmark, access.describe(accountId, bookmark));
     }
 
     private Map<UUID, List<CollectionName>> findCollections(UUID accountId, List<BookmarkEntity> page) {

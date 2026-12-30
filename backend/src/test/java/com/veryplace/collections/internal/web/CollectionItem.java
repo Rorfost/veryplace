@@ -1,8 +1,11 @@
 package com.veryplace.collections.internal.web;
 
+import com.veryplace.access.AccessKind;
+import com.veryplace.access.Right;
 import com.veryplace.collections.internal.service.CollectionService;
 import com.veryplace.collections.internal.service.CollectionShareService;
-import com.veryplace.ownership.PrivateItem;
+import com.veryplace.ownership.SharedPrivateItem;
+import com.veryplace.ownership.SharedPrivateItem.Shared;
 import com.veryplace.sharing.AccessRules;
 import java.util.Map;
 import java.util.UUID;
@@ -10,7 +13,7 @@ import org.springframework.boot.test.context.TestComponent;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 @TestComponent
-public class CollectionItem implements PrivateItem {
+public class CollectionItem implements SharedPrivateItem {
 
     private final CollectionService collections;
     private final CollectionShareService shares;
@@ -79,5 +82,18 @@ public class CollectionItem implements PrivateItem {
                 .param(ownerId)
                 .query(UUID.class)
                 .single();
+    }
+
+    @Override
+    public Map<String, Right> rights() {
+        return Map.of(
+                "GET /api/v1/collections/{collectionId}", Right.VIEW,
+                "PUT /api/v1/collections/{collectionId}/ticks", Right.VIEW,
+                "POST /api/v1/collections/{collectionId}/sections", Right.EDIT);
+    }
+
+    @Override
+    public Shared sharedFor(String address, UUID ownerId) {
+        return new Shared(AccessKind.COLLECTION, SharedPrivateItem.lastIdOf(address));
     }
 }

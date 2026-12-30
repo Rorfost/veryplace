@@ -7,6 +7,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import com.jayway.jsonpath.JsonPath;
 import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.access.internal.web.PersonItem;
+import com.veryplace.access.internal.web.SharedThingItem;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
@@ -19,6 +21,7 @@ import com.veryplace.collections.internal.web.SectionItem;
 import com.veryplace.feedback.internal.messages.FeedbackItem;
 import com.veryplace.files.internal.web.FileItem;
 import com.veryplace.notes.internal.web.NoteItem;
+import com.veryplace.notes.internal.web.NoteVersionItem;
 import com.veryplace.sharing.internal.links.LinkItem;
 import com.veryplace.sharing.internal.secrets.SecretItem;
 import com.veryplace.sharing.internal.texts.TextItem;
@@ -49,6 +52,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     AccountTestConfiguration.class,
     TestUsers.class,
     OwnershipCheck.class,
+    RoleCheck.class,
     // Add every PrivateItem here.
     SessionItem.class,
     LinkItem.class,
@@ -58,7 +62,10 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     CollectionItem.class,
     PlaceItem.class,
     SectionItem.class,
+    SharedThingItem.class,
+    PersonItem.class,
     NoteItem.class,
+    NoteVersionItem.class,
     PhotoItem.class,
     TagItem.class,
     TaskItem.class,
@@ -118,7 +125,13 @@ class OwnershipTests {
     OwnershipCheck ownership;
 
     @Autowired
+    RoleCheck roles;
+
+    @Autowired
     ObjectProvider<PrivateItem> privateItems;
+
+    @Autowired
+    ObjectProvider<SharedPrivateItem> sharedItems;
 
     List<ApiAddress> addresses;
 
@@ -174,6 +187,16 @@ class OwnershipTests {
 
         for (PrivateItem item : privateItems) {
             ownership.check(item);
+        }
+    }
+
+    /** With one more right, a person reaches more addresses. When the access ends, all of them are closed at once. */
+    @Test
+    void everyRightOpensOnlyItsOwnAddresses() throws Exception {
+        assertThat(sharedItems.stream()).hasSize(9);
+
+        for (SharedPrivateItem item : sharedItems) {
+            roles.check(item);
         }
     }
 

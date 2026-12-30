@@ -1,10 +1,13 @@
 package com.veryplace.collections.internal.web;
 
+import com.veryplace.access.AccessKind;
+import com.veryplace.access.Right;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.internal.service.CollectionService;
 import com.veryplace.collections.internal.service.PlaceService;
 import com.veryplace.collections.internal.service.ThingReference;
-import com.veryplace.ownership.PrivateItem;
+import com.veryplace.ownership.SharedPrivateItem;
+import com.veryplace.ownership.SharedPrivateItem.Shared;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -14,7 +17,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 /** A thing in a collection. */
 @TestComponent
-public class PlaceItem implements PrivateItem {
+public class PlaceItem implements SharedPrivateItem {
 
     private final CollectionService collections;
     private final PlaceService places;
@@ -60,5 +63,17 @@ public class PlaceItem implements PrivateItem {
                 .param(placeId)
                 .query(String.class)
                 .optional();
+    }
+
+    @Override
+    public Map<String, Right> rights() {
+        return Map.of(
+                "PATCH /api/v1/collections/{collectionId}/things/{placeId}", Right.EDIT,
+                "DELETE /api/v1/collections/{collectionId}/things/{placeId}", Right.EDIT);
+    }
+
+    @Override
+    public Shared sharedFor(String address, UUID ownerId) {
+        return new Shared(AccessKind.COLLECTION, UUID.fromString(address.split("/")[4]));
     }
 }

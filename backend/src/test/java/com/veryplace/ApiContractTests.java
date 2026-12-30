@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import com.jayway.jsonpath.JsonPath;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.veryplace.ApiContractConfiguration.ErrorAnswer;
@@ -16,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -84,6 +86,19 @@ class ApiContractTests {
                         .filter(code -> !codes.contains(code));
 
         assertThat(missing).as("Add new errors to @ApiErrors of their address").isEmpty();
+    }
+
+    /** The contract knows only the short name. With two types of the same name, it would describe one of them wrongly. */
+    @Test
+    void everyAnswerAndRequestHasItsOwnName() {
+        Map<String, List<String>> types = new ClassFileImporter()
+                .withImportOption(new ImportOption.DoNotIncludeTests()).importPackages("com.veryplace").stream()
+                        .filter(JavaClass::isRecord)
+                        .filter(type -> type.getName().matches(".*(Response|Request)(\\$.*)?"))
+                        .collect(Collectors.groupingBy(
+                                JavaClass::getSimpleName, Collectors.mapping(JavaClass::getName, Collectors.toList())));
+
+        assertThat(types).allSatisfy((name, found) -> assertThat(found).as(name).hasSize(1));
     }
 
     @Test

@@ -39,6 +39,15 @@ public interface NoteRepository extends JpaRepository<NoteEntity, UUID> {
     @Query("SELECT n FROM NoteEntity n WHERE n.id = :id AND n.accountId = :accountId")
     Optional<NoteEntity> findAndLockByIdAndAccountId(UUID id, UUID accountId);
 
+    /** Also a note of somebody else. Only {@link com.veryplace.access.AccessService} decides who gets it. */
+    @Query("SELECT n FROM NoteEntity n WHERE n.id = :id")
+    Optional<NoteEntity> findOfAnybody(UUID id);
+
+    /** The same for a change. Other changes to this note wait until our transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT n FROM NoteEntity n WHERE n.id = :id")
+    Optional<NoteEntity> findAndLockOfAnybody(UUID id);
+
     long countByAccountId(UUID accountId);
 
     @NativeQuery("SELECT count(*) FROM notes WHERE account_id = :accountId AND deleted_at IS NOT NULL")

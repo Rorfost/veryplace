@@ -6,7 +6,17 @@
  * the only exception, with {@code tasks.dashboard}.
  */
 @ApplicationModule(
-        allowedDependencies = {"account", "collections", "common", "export", "notification", "search", "tags", "trash"})
+        allowedDependencies = {
+            "access",
+            "account",
+            "collections",
+            "common",
+            "export",
+            "notification",
+            "search",
+            "tags",
+            "trash"
+        })
 package com.veryplace.tasks;
 
 import org.springframework.modulith.ApplicationModule;

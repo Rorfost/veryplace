@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.boot.test.context.TestComponent;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -29,6 +30,25 @@ public class TestCollections {
 
     TestCollections(MockMvc mvc) {
         this.mvc = mvc;
+    }
+
+    /** An empty collection, without the API. Returns its ID. */
+    public static UUID insert(JdbcClient jdbc, UUID ownerId) {
+        return jdbc.sql("INSERT INTO collections (account_id, name) VALUES (?, ?) RETURNING id")
+                .params(ownerId, "Trip " + UUID.randomUUID())
+                .query(UUID.class)
+                .single();
+    }
+
+    /** The same with one thing. */
+    public static UUID insertWith(JdbcClient jdbc, UUID ownerId, ThingKind kind, UUID thingId) {
+        UUID collectionId = insert(jdbc, ownerId);
+
+        jdbc.sql("INSERT INTO collection_things (collection_id, kind, thing_id, position) VALUES (?, ?, ?, 1)")
+                .params(collectionId, kind.name(), thingId)
+                .update();
+
+        return collectionId;
     }
 
     /** Returns its ID. */

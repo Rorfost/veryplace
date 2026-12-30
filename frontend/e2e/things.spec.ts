@@ -34,6 +34,31 @@ test("a note saves by itself, and comes back from the trash", async ({
     await expect(page.getByText("Note restored")).toBeVisible();
 });
 
+test("an old version of a note comes back", async ({ page }) => {
+    const plan = "Take the early train, and meet at the station. ".repeat(6);
+    await logInAsNewUser(page);
+
+    await page.goto("/notes");
+    const text = page.getByRole("textbox", { name: "Text of the note" });
+    const saved = page.getByText("Saved", { exact: true });
+    await text.fill(plan);
+    await expect(saved).toBeVisible();
+
+    await text.fill("Gone by mistake");
+    await expect(saved).toBeHidden();
+    await expect(saved).toBeVisible();
+
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Old versions" }).click();
+    await expect(
+        page.getByRole("region", { name: "Text of the old version" }),
+    ).toContainText("Take the early train");
+    await page.getByRole("button", { name: "Bring back" }).click();
+
+    await expect(page.getByText("The old version is back")).toBeVisible();
+    await expect(text).toContainText("Take the early train");
+});
+
 test("a task is done, and a bookmark is saved", async ({ page }) => {
     await logInAsNewUser(page);
 

@@ -10,6 +10,7 @@ import {
     noteKey,
     type Notes,
 } from "./queries";
+import { toAnOwnThing } from "@/features/access/own-thing";
 
 const content: NoteContent = {
     type: "doc",
@@ -20,6 +21,7 @@ const content: NoteContent = {
 
 const note = (id: string, day: number, pinned = false): Note => ({
     id,
+    access: toAnOwnThing,
     title: `Note ${id}`,
     content,
     tagIds: [],
@@ -31,10 +33,15 @@ const note = (id: string, day: number, pinned = false): Note => ({
 });
 
 const item = (id: string, day: number, pinned = false) => {
-    const { content, version, share, ...preview } = note(id, day, pinned);
+    const { content, version, share, access, ...preview } = note(
+        id,
+        day,
+        pinned,
+    );
     void content;
     void version;
     void share;
+    void access;
 
     return { ...preview, preview: "Old text", found: null, isShared: false };
 };

@@ -1,8 +1,11 @@
 package com.veryplace.files.internal.web;
 
+import com.veryplace.access.AccessKind;
+import com.veryplace.access.Right;
 import com.veryplace.files.internal.service.FileShareService;
 import com.veryplace.files.internal.service.UploadService;
-import com.veryplace.ownership.PrivateItem;
+import com.veryplace.ownership.SharedPrivateItem;
+import com.veryplace.ownership.SharedPrivateItem.Shared;
 import com.veryplace.sharing.AccessRules;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -12,7 +15,7 @@ import org.springframework.mock.web.MockMultipartFile;
 
 /** A small file with a link. */
 @TestComponent
-public class FileItem implements PrivateItem {
+public class FileItem implements SharedPrivateItem {
 
     private final UploadService uploads;
     private final FileShareService shares;
@@ -54,5 +57,17 @@ public class FileItem implements PrivateItem {
                 "PATCH /api/v1/files/{fileId}", "{\"name\": \"plan.txt\"}",
                 "POST /api/v1/files/{fileId}/share", "{}",
                 "PATCH /api/v1/files/{fileId}/share", "{\"maxOpens\": 5}");
+    }
+
+    @Override
+    public Map<String, Right> rights() {
+        return Map.of(
+                "GET /api/v1/files/{fileId}", Right.VIEW,
+                "GET /api/v1/files/{fileId}/content", Right.VIEW);
+    }
+
+    @Override
+    public Shared sharedFor(String address, UUID ownerId) {
+        return new Shared(AccessKind.FILE, SharedPrivateItem.lastIdOf(address));
     }
 }

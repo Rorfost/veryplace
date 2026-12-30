@@ -49,6 +49,7 @@ public class FullAccount {
 
         String tag = create(user, post("/api/v1/tags"), "{\"name\": \"%s tag\"}".formatted(word));
         fillOldFolders(user, word);
+        fillAccess(user);
 
         String note = create(user, post("/api/v1/notes"), """
                 {"title": "%s plan", "tagIds": ["%s"], "content": {"type": "doc", "content": [
@@ -124,6 +125,14 @@ public class FullAccount {
                     .params(user.id(), word)
                     .update();
         }
+    }
+
+    /** Somebody else shared a note with this user. */
+    private void fillAccess(TestUser user) {
+        jdbc.sql("""
+                INSERT INTO access_people (kind, item_id, owner_id, account_id, access_right)
+                VALUES ('NOTE', uuidv7(), uuidv7(), ?, 'VIEW')
+                """).param(user.id()).update();
     }
 
     /** @param start only small letters */

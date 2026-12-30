@@ -30,6 +30,10 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     @Query("SELECT f FROM FileEntity f WHERE f.id = :id AND f.accountId = :accountId")
     Optional<FileEntity> findAndLockByIdAndAccountId(UUID id, UUID accountId);
 
+    /** Also a file of somebody else. Only {@link com.veryplace.access.AccessService} decides who gets it. */
+    @Query("SELECT f FROM FileEntity f WHERE f.id = :id")
+    Optional<FileEntity> findOfAnybody(UUID id);
+
     /** For visitors. The sharing service checks if they may see the file. */
     Optional<FileEntity> findBySharedItemId(UUID sharedItemId);
 

@@ -1,13 +1,10 @@
 package com.veryplace.collections.internal.service;
 
 import com.veryplace.account.AccountService;
-import com.veryplace.collections.HiddenReason;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.VisibleThings;
 import com.veryplace.collections.internal.persistence.CollectionEntity;
 import com.veryplace.collections.internal.persistence.CollectionRepository;
-import com.veryplace.collections.internal.persistence.Place;
-import com.veryplace.collections.internal.persistence.PlaceRepository;
 import com.veryplace.collections.internal.persistence.SectionRepository;
 import com.veryplace.collections.internal.persistence.TickRepository;
 import com.veryplace.common.RateLimit;
@@ -16,12 +13,10 @@ import com.veryplace.sharing.SharedFiles;
 import com.veryplace.sharing.SharedNote;
 import com.veryplace.sharing.SharedNotes;
 import com.veryplace.sharing.SharedVisits;
-import com.veryplace.sharing.SharedWebsites;
 import com.veryplace.sharing.Visit;
 import com.veryplace.sharing.errors.SharedItemTurnedOffException;
 import java.time.Duration;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -43,13 +38,10 @@ public class SharedCollectionService {
 
     private final SharedVisits visits;
     private final CollectionRepository collections;
-    private final PlaceRepository places;
     private final SectionRepository sections;
     private final TickRepository ticks;
-    private final AllThings things;
-    private final HiddenThings hiddenThings;
+    private final ThingsForOthers thingsForOthers;
     private final VisibleThings visibleThings;
-    private final SharedWebsites websites;
     private final SharedNotes notes;
     private final SharedFiles files;
     private final AccountService accounts;
@@ -64,7 +56,7 @@ public class SharedCollectionService {
                 .findByIdAndAccountId(visit.contentId(), visit.ownerId())
                 .orElseThrow(SharedItemTurnedOffException::new);
 
-        List<PlacedThing> visible = findVisible(visit);
+        List<PlacedThing> visible = thingsForOthers.find(visit.ownerId(), collection.getId());
         Set<UUID> usedSections =
                 visible.stream().map(thing -> thing.place().sectionId()).collect(Collectors.toSet());
 
@@ -94,26 +86,6 @@ public class SharedCollectionService {
         rateLimiter.check(FILES_PER_HOUR, visitorAddress);
 
         return files.allowDownload(visit, fileId);
-    }
-
-    private List<PlacedThing> findVisible(Visit visit) {
-        List<Place> shared = places.findIn(visit.contentId()).stream()
-                .filter(place -> !place.isPrivate())
-                .toList();
-
-        List<PlacedThing> found = things.findForVisitors(visit.ownerId(), shared);
-
-        websites.checkAgain(found.stream()
-                .filter(placed -> placed.thing().kind() == ThingKind.BOOKMARK)
-                .map(placed -> placed.thing().url())
-                .toList());
-
-        Map<UUID, HiddenReason> hidden = hiddenThings.find(
-                visit.ownerId(), found.stream().map(PlacedThing::place).toList());
-
-        return found.stream()
-                .filter(placed -> !hidden.containsKey(placed.place().id()))
-                .toList();
     }
 
     private void checkVisible(Visit visit, ThingKind kind, UUID thingId) {

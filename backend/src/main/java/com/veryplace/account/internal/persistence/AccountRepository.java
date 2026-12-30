@@ -3,6 +3,7 @@ package com.veryplace.account.internal.persistence;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -49,6 +50,10 @@ public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
     /** Empty for a deleted or blocked account. */
     @Query("SELECT a FROM AccountEntity a WHERE a.id = :id AND a.deletedAt IS NULL AND a.blockedAt IS NULL")
     Optional<AccountEntity> findUsableById(UUID id);
+
+    /** Leaves out deleted and blocked accounts. */
+    @Query("SELECT a FROM AccountEntity a WHERE a.id IN :ids AND a.deletedAt IS NULL AND a.blockedAt IS NULL")
+    List<AccountEntity> findAllUsable(Collection<UUID> ids);
 
     /** Accepts any letter case. False for a deleted or blocked account. */
     @Query("""

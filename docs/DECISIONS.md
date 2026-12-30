@@ -120,6 +120,8 @@ This file lists our important choices, in short form.
 | 106 | One visit to a shared collection | Accepted |
 | 107 | What visitors of a collection see | Accepted |
 | 108 | Steps, and the words of the website | Accepted |
+| 109 | One place decides what a person can do | Accepted |
+| 110 | Old versions of a note | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 98 were made on 2026-12-28.
 
@@ -1238,6 +1240,28 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **The main sentence** of the website is "Put anything together. Share it with one link.", because it says in a few words what people can do here. The tagline "The very place for everything." stays.
 - **"Home" in the menu:** The first page after the login was called "Dashboard". "Home" is easier to understand, and this page has the one box now.
 - **Date:** 2026-12-29
+
+### 109. One place decides what a person can do
+
+- **What:** A person can view or edit a collection or a note of somebody else, and view a file. The module `access` works out the right, and all other modules ask it.
+- **An editor can change** notes, tasks and bookmarks, and the order and headings of a collection. The name, the switches and the link of a collection stay with the owner.
+- **Files, texts and short links can only be viewed.** A new content would come from another person, but the link still has the name of the owner.
+- **For the owner only:** tags, reminders, the pin, the link, the trash, and in which other collections a thing is. Other people do not see them.
+- **"Can add" is ready in the database**, and nobody can choose it yet. It comes together with things that are added without an account.
+- **Why one place:** A rule in every module is easy to forget once, and then strangers read private notes. Now one test tries every address of the API with every right.
+- **Other options:** The right as a column of each thing (a thing in three collections would need three answers). A permission service from outside (one more server, for a few simple rules).
+- **Date:** 2026-12-30
+
+### 110. Old versions of a note
+
+- **What:** While somebody writes, we keep about one text for each 10 minutes, for 30 days, up to 50 for each note. The owner can read them, bring one back, and delete them.
+- **Why:** Other people can change a note now. The owner must be able to bring a text back.
+- **Not every save:** A note saves itself every few seconds. All of these texts would fill the free database, and nobody finds the right one in them.
+- **A large loss is kept at once**, also after one minute, because this is when people look for an old text.
+- **A text that somebody else replaced is thrown away last.**
+- **Only the owner sees them.** An old text can hold words that were deleted before the note was shared. The window says this too.
+- **Other options:** Only the changes between two texts (less space, but one mistake breaks all later texts). Versions for ever (more space, and people do not expect that deleted words stay).
+- **Date:** 2026-12-30
 
 ## Add a New Decision
 

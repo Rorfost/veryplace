@@ -1,5 +1,7 @@
 package com.veryplace.tasks.internal.service;
 
+import com.veryplace.access.AccessService;
+import com.veryplace.access.Right;
 import com.veryplace.account.AccountService;
 import com.veryplace.tags.UserTags;
 import com.veryplace.tasks.internal.persistence.Due;
@@ -29,6 +31,7 @@ public class TaskService {
     private final TaskList list;
     private final UserTags tags;
     private final AccountService accounts;
+    private final AccessService access;
 
     @Transactional
     public TaskEntity create(UUID accountId, NewTask newTask) {
@@ -57,7 +60,7 @@ public class TaskService {
 
     @Transactional(readOnly = true)
     public TaskEntity find(UUID accountId, UUID taskId) {
-        return tasks.findByIdAndAccountId(taskId, accountId).orElseThrow(TaskNotFoundException::new);
+        return access.open(accountId, tasks.findOfAnybody(taskId), Right.VIEW).orElseThrow(TaskNotFoundException::new);
     }
 
     @Transactional
@@ -66,7 +69,8 @@ public class TaskService {
         // The other way round, two changes could wait for each other forever.
         Set<UUID> tagIds = changes.tagIds() == null ? null : tags.findAndLock(accountId, changes.tagIds());
 
-        TaskEntity task = findAndLock(accountId, taskId);
+        TaskEntity task = access.open(accountId, tasks.findAndLockOfAnybody(taskId), rightFor(changes))
+                .orElseThrow(TaskNotFoundException::new);
 
         if (changes.title() != null) {
             task.rename(changes.title());
@@ -93,6 +97,11 @@ public class TaskService {
         }
 
         return task;
+    }
+
+    /** The tags are only for the owner, and only the owner gets the reminder. */
+    private static Right rightFor(TaskChanges changes) {
+        return changes.tagIds() == null && changes.reminder() == null ? Right.EDIT : Right.OWNER;
     }
 
     private void reschedule(TaskEntity task, TaskChanges changes) {
@@ -140,7 +149,7 @@ public class TaskService {
     public TaskEntity restore(UUID accountId, UUID taskId) {
         tasks.takeOutOfTrash(taskId, accountId, TrashTime.oldestDeletion());
 
-        return find(accountId, taskId);
+        return findAndLock(accountId, taskId);
     }
 
     /** Two changes at the same moment must wait for each other. Otherwise a change could undo the deletion. */

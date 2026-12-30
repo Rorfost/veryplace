@@ -1,11 +1,13 @@
 package com.veryplace.files.internal.web;
 
+import com.veryplace.access.AccessService;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.FileTooLargeException;
 import com.veryplace.common.TooManyRequestsException;
 import com.veryplace.files.internal.service.DailyUploadLimitException;
 import com.veryplace.files.internal.service.DownloadLimitException;
 import com.veryplace.files.internal.service.EmptyFileException;
+import com.veryplace.files.internal.service.FileDetails;
 import com.veryplace.files.internal.service.FileNotFoundException;
 import com.veryplace.files.internal.service.FileService;
 import com.veryplace.files.internal.service.FilesOffException;
@@ -46,6 +48,7 @@ class FileController {
 
     private final UploadService uploads;
     private final FileService files;
+    private final AccessService access;
 
     @Operation(
             summary = "Upload a file",
@@ -80,17 +83,23 @@ class FileController {
         return FilesResponse.from(files.findPage(accountId, cursor));
     }
 
-    @Operation(summary = "Show one of my files", description = "Only the facts, such as the name. Not the content.")
+    @Operation(
+            summary = "Show a file",
+            description =
+                    "Mine, or one that somebody shared with me. Only the facts, such as the name. Not the content.")
     @ApiErrors(FileNotFoundException.class)
     @GetMapping("/{fileId}")
     FileResponse showFile(@AuthenticationPrincipal UUID accountId, @PathVariable UUID fileId) {
-        return FileResponse.from(files.find(accountId, fileId));
+        FileDetails details = files.find(accountId, fileId);
+
+        return FileResponse.from(details, access.describe(accountId, details.file()));
     }
 
     @Operation(
-            summary = "Download one of my files",
+            summary = "Download a file",
             description =
-                    "Gives the file back exactly as it was. The browser saves it under its name and never shows it.")
+                    "Mine, or one that somebody shared with me. Gives the file back exactly as it was. The browser saves it"
+                            + " under its name and never shows it.")
     @ApiErrors({
         FileNotFoundException.class,
         FilesOffException.class,

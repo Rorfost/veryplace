@@ -6,7 +6,17 @@
  * the only exception, with {@code bookmarks.dashboard}.
  */
 @ApplicationModule(
-        allowedDependencies = {"account", "collections", "common", "export", "search", "sharing", "tags", "trash"})
+        allowedDependencies = {
+            "access",
+            "account",
+            "collections",
+            "common",
+            "export",
+            "search",
+            "sharing",
+            "tags",
+            "trash"
+        })
 package com.veryplace.bookmarks;
 
 import org.springframework.modulith.ApplicationModule;

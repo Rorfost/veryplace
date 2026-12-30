@@ -1,5 +1,6 @@
 package com.veryplace.collections.internal.web;
 
+import com.veryplace.access.MyAccess;
 import com.veryplace.collections.internal.persistence.CollectionEntity;
 import com.veryplace.collections.internal.service.CollectionDetails;
 import com.veryplace.sharing.ShareResponse;
@@ -9,8 +10,10 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * A collection of the user who is logged in, with everything in it.
+ * A collection of the user who is logged in, or one that somebody shared, with everything in it.
  *
+ * @param access what the user may do with it. Only the owner sees the link, private things and the ones that others do not
+ *     get
  * @param description plain text. Empty when there is nothing more to say
  * @param changedAt the last change of the name, the description or the things in it
  * @param showsOwner visitors see the name of the owner
@@ -19,10 +22,11 @@ import java.util.UUID;
  * @param sections the headings, in the order of the user
  * @param things in the order of the user: first the ones without a section, then the ones of each section. Things in the
  *     trash are not here
- * @param tickedPlaceIds the things that the owner ticked off. Empty without steps
+ * @param tickedPlaceIds the things that the user ticked off. Empty without steps
  */
 record CollectionResponse(
         UUID id,
+        MyAccess access,
         String name,
         @Schema(nullable = true) String description,
         Instant createdAt,
@@ -34,11 +38,17 @@ record CollectionResponse(
         List<ThingResponse> things,
         List<UUID> tickedPlaceIds) {
 
+    /** For an own collection. */
     static CollectionResponse from(CollectionDetails details) {
+        return from(details, MyAccess.TO_AN_OWN_THING);
+    }
+
+    static CollectionResponse from(CollectionDetails details, MyAccess access) {
         CollectionEntity collection = details.collection();
 
         return new CollectionResponse(
                 collection.getId(),
+                access,
                 collection.getName(),
                 collection.getDescription(),
                 collection.getCreatedAt(),

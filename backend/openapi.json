@@ -11,6 +11,399 @@
         }
     ],
     "paths": {
+        "/api/v1/access/{kind}/{itemId}": {
+            "get": {
+                "description": "Only its owner can see this.",
+                "operationId": "showPeople",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "COLLECTION",
+                                "NOTE",
+                                "FILE",
+                                "TASK",
+                                "BOOKMARK",
+                                "LINK",
+                                "TEXT"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "itemId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ThingAccessResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/SHARED_THING_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show who has access to my thing"
+            }
+        },
+        "/api/v1/access/{kind}/{itemId}/people": {
+            "post": {
+                "description": "Up to 50 people for each thing. Somebody who has access already gets the new right. In a collection, the right also counts for the things in it, except private ones.",
+                "operationId": "addPerson",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "COLLECTION",
+                                "NOTE",
+                                "FILE",
+                                "TASK",
+                                "BOOKMARK",
+                                "LINK",
+                                "TEXT"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "itemId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddPersonRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "OWN_ACCESS",
+                                                        "RIGHT_NOT_POSSIBLE",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nOWN_ACCESS: This is yours, so you can do everything already.\nRIGHT_NOT_POSSIBLE: Other people can only view this, not edit it.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "SHARED_THING_NOT_FOUND",
+                                                        "USERNAME_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "SHARED_THING_NOT_FOUND: This does not exist. Maybe it was deleted.\nUSERNAME_NOT_FOUND: Nobody has this username. Check the spelling."
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/TOO_MANY_PEOPLE"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Give somebody access to my thing"
+            }
+        },
+        "/api/v1/access/{kind}/{itemId}/people/{personId}": {
+            "delete": {
+                "description": "It counts at once, also in a page that is open. The person hears nothing.",
+                "operationId": "removePerson",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "COLLECTION",
+                                "NOTE",
+                                "FILE",
+                                "TASK",
+                                "BOOKMARK",
+                                "LINK",
+                                "TEXT"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "itemId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "personId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "PERSON_NOT_IN_LIST",
+                                                        "SHARED_THING_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "PERSON_NOT_IN_LIST: This person has no access anymore.\nSHARED_THING_NOT_FOUND: This does not exist. Maybe it was deleted."
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Take access away from somebody"
+            },
+            "patch": {
+                "description": "It counts at once.",
+                "operationId": "changePerson",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "COLLECTION",
+                                "NOTE",
+                                "FILE",
+                                "TASK",
+                                "BOOKMARK",
+                                "LINK",
+                                "TEXT"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "itemId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "personId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangePersonRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "RIGHT_NOT_POSSIBLE",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nRIGHT_NOT_POSSIBLE: Other people can only view this, not edit it.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "PERSON_NOT_IN_LIST",
+                                                        "SHARED_THING_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "PERSON_NOT_IN_LIST: This person has no access anymore.\nSHARED_THING_NOT_FOUND: This does not exist. Maybe it was deleted."
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Change what somebody can do with my thing"
+            }
+        },
         "/api/v1/accounts/me": {
             "get": {
                 "description": "The frontend also asks this to find out if the user is still logged in.",
@@ -3549,6 +3942,7 @@
                 "summary": "Delete a bookmark"
             },
             "get": {
+                "description": "Mine, or one in a collection that somebody shared with me.",
                 "operationId": "showBookmark",
                 "parameters": [
                     {
@@ -3585,10 +3979,10 @@
                         "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
                     }
                 },
-                "summary": "Show one of my bookmarks"
+                "summary": "Show a bookmark"
             },
             "patch": {
-                "description": "A field that the request does not have stays the same. When the title is empty after a change of the address or the title, we ask the website for it.",
+                "description": "A field that the request does not have stays the same. When the title is empty after a change of the address or the title, we ask the website for it. Somebody with the right to edit can change the title and the description.",
                 "operationId": "updateBookmark",
                 "parameters": [
                     {
@@ -3654,7 +4048,30 @@
                         "$ref": "#/components/responses/UNAUTHORIZED"
                     },
                     "403": {
-                        "$ref": "#/components/responses/FORBIDDEN"
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "RIGHT_TOO_LOW"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nRIGHT_TOO_LOW: You cannot change this. Ask its owner."
                     },
                     "404": {
                         "$ref": "#/components/responses/BOOKMARK_NOT_FOUND"
@@ -3937,6 +4354,7 @@
                 "summary": "Delete a collection"
             },
             "get": {
+                "description": "Mine, or one that somebody shared with me. Then private things are missing.",
                 "operationId": "showCollection",
                 "parameters": [
                     {
@@ -3973,7 +4391,7 @@
                         "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
                     }
                 },
-                "summary": "Show one of my collections, with everything in it"
+                "summary": "Show a collection with everything in it"
             },
             "patch": {
                 "description": "A field that the request does not have stays the same.",
@@ -5863,7 +6281,7 @@
                 "summary": "Delete a file"
             },
             "get": {
-                "description": "Only the facts, such as the name. Not the content.",
+                "description": "Mine, or one that somebody shared with me. Only the facts, such as the name. Not the content.",
                 "operationId": "showFile",
                 "parameters": [
                     {
@@ -5900,7 +6318,7 @@
                         "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
                     }
                 },
-                "summary": "Show one of my files"
+                "summary": "Show a file"
             },
             "patch": {
                 "description": "Send the whole name with its ending, such as \"goa.jpg\". A file with a link cannot get the name of a program.",
@@ -6073,7 +6491,7 @@
         },
         "/api/v1/files/{fileId}/content": {
             "get": {
-                "description": "Gives the file back exactly as it was. The browser saves it under its name and never shows it.",
+                "description": "Mine, or one that somebody shared with me. Gives the file back exactly as it was. The browser saves it under its name and never shows it.",
                 "operationId": "downloadFile",
                 "parameters": [
                     {
@@ -6149,7 +6567,7 @@
                         "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
                     }
                 },
-                "summary": "Download one of my files"
+                "summary": "Download a file"
             }
         },
         "/api/v1/files/{fileId}/qr-code": {
@@ -7752,6 +8170,7 @@
                 "summary": "Delete a note"
             },
             "get": {
+                "description": "Mine, or one that somebody shared with me.",
                 "operationId": "showNote",
                 "parameters": [
                     {
@@ -7788,7 +8207,7 @@
                         "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
                     }
                 },
-                "summary": "Show one of my notes"
+                "summary": "Show a note"
             },
             "patch": {
                 "description": "A pinned note stays at the top of the list. A field that the request does not have stays the same. The tags replace all tags of the note, and tags that are gone are left out.",
@@ -8479,7 +8898,7 @@
         },
         "/api/v1/notes/{noteId}/text": {
             "patch": {
-                "description": "Send the version that you got with the note. When the note has a newer text by now, for example from another device, nothing is saved and the error is NOTE_CHANGED. So no text is lost. Sending the same text again is fine.",
+                "description": "Send the version that you got with the note. When the note has a newer text by now, for example from another device, nothing is saved and the error is NOTE_CHANGED. So no text is lost. Sending the same text again is fine. Somebody with the right to edit can write too.",
                 "operationId": "writeNote",
                 "parameters": [
                     {
@@ -8545,7 +8964,30 @@
                         "$ref": "#/components/responses/UNAUTHORIZED"
                     },
                     "403": {
-                        "$ref": "#/components/responses/FORBIDDEN"
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "RIGHT_TOO_LOW"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nRIGHT_TOO_LOW: You cannot change this. Ask its owner."
                     },
                     "404": {
                         "$ref": "#/components/responses/NOTE_NOT_FOUND"
@@ -8564,6 +9006,305 @@
                     }
                 },
                 "summary": "Save a new title or text of a note"
+            }
+        },
+        "/api/v1/notes/{noteId}/versions": {
+            "delete": {
+                "description": "They are gone at once. The note stays as it is.",
+                "operationId": "deleteAllVersions",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "noteId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NOTE_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Delete all old versions of a note"
+            },
+            "get": {
+                "description": "We keep about one text for each 10 minutes of writing, up to 50, for 30 days. Also the text before somebody else changed it, and before most of it was deleted. The newest is first. Only the owner of the note sees them.",
+                "operationId": "showVersions",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "noteId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NoteVersionsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NOTE_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show the old versions of my note"
+            }
+        },
+        "/api/v1/notes/{noteId}/versions/{versionId}": {
+            "delete": {
+                "description": "It is gone at once. The note stays as it is.",
+                "operationId": "deleteVersion",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "noteId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "versionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "NOTE_NOT_FOUND",
+                                                        "NOTE_VERSION_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.\nNOTE_VERSION_NOT_FOUND: This old version does not exist anymore."
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Delete an old version"
+            },
+            "get": {
+                "operationId": "showVersion",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "noteId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "versionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OldNoteTextResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "NOTE_NOT_FOUND",
+                                                        "NOTE_VERSION_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.\nNOTE_VERSION_NOT_FOUND: This old version does not exist anymore."
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show the whole text of an old version"
+            }
+        },
+        "/api/v1/notes/{noteId}/versions/{versionId}/restore": {
+            "post": {
+                "description": "Its title and text take the place of the ones now, and those become an old version.",
+                "operationId": "bringVersionBack",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "noteId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "versionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NoteResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "NOTE_NOT_FOUND",
+                                                        "NOTE_VERSION_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.\nNOTE_VERSION_NOT_FOUND: This old version does not exist anymore."
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Bring an old version back"
             }
         },
         "/api/v1/profile-photos/{photoId}": {
@@ -10350,6 +11091,7 @@
                 "summary": "Delete a task"
             },
             "get": {
+                "description": "Mine, or one in a collection that somebody shared with me.",
                 "operationId": "showTask",
                 "parameters": [
                     {
@@ -10386,10 +11128,10 @@
                         "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
                     }
                 },
-                "summary": "Show one of my tasks"
+                "summary": "Show a task"
             },
             "patch": {
-                "description": "A field that the request does not have stays the same. The tags replace all tags of the task, and tags that are gone are left out.",
+                "description": "A field that the request does not have stays the same. The tags replace all tags of the task, and tags that are gone are left out. Somebody with the right to edit can change everything except the tags and the reminder.",
                 "operationId": "updateTask",
                 "parameters": [
                     {
@@ -10454,7 +11196,30 @@
                         "$ref": "#/components/responses/UNAUTHORIZED"
                     },
                     "403": {
-                        "$ref": "#/components/responses/FORBIDDEN"
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "RIGHT_TOO_LOW"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nRIGHT_TOO_LOW: You cannot change this. Ask its owner."
                     },
                     "404": {
                         "$ref": "#/components/responses/TASK_NOT_FOUND"
@@ -11922,6 +12687,31 @@
                 },
                 "description": "SHARED_ITEM_NOT_FOUND: This link does not exist. Check that you have the complete address."
             },
+            "SHARED_THING_NOT_FOUND": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "SHARED_THING_NOT_FOUND"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "SHARED_THING_NOT_FOUND: This does not exist. Maybe it was deleted."
+            },
             "SHARE_NAME_TAKEN": {
                 "content": {
                     "application/problem+json": {
@@ -12046,6 +12836,31 @@
                     }
                 },
                 "description": "THING_NOT_FOUND: This does not exist anymore."
+            },
+            "TOO_MANY_PEOPLE": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "TOO_MANY_PEOPLE"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "TOO_MANY_PEOPLE: 50 people can have access. Remove somebody first."
             },
             "TOO_MANY_REQUESTS": {
                 "content": {
@@ -12267,6 +13082,29 @@
                     "name",
                     "photoUrl",
                     "photosEnabled",
+                    "username"
+                ]
+            },
+            "AddPersonRequest": {
+                "type": "object",
+                "properties": {
+                    "right": {
+                        "type": "string",
+                        "enum": [
+                            "VIEW",
+                            "ADD",
+                            "EDIT",
+                            "OWNER"
+                        ]
+                    },
+                    "username": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "right",
                     "username"
                 ]
             },
@@ -12552,6 +13390,9 @@
             "BookmarkResponse": {
                 "type": "object",
                 "properties": {
+                    "access": {
+                        "$ref": "#/components/schemas/MyAccess"
+                    },
                     "collectionIds": {
                         "type": "array",
                         "items": {
@@ -12595,6 +13436,7 @@
                     }
                 },
                 "required": [
+                    "access",
                     "collectionIds",
                     "createdAt",
                     "description",
@@ -12667,6 +13509,23 @@
                     "newPassword"
                 ]
             },
+            "ChangePersonRequest": {
+                "type": "object",
+                "properties": {
+                    "right": {
+                        "type": "string",
+                        "enum": [
+                            "VIEW",
+                            "ADD",
+                            "EDIT",
+                            "OWNER"
+                        ]
+                    }
+                },
+                "required": [
+                    "right"
+                ]
+            },
             "CollectionPreviewResponse": {
                 "type": "object",
                 "properties": {
@@ -12709,6 +13568,9 @@
             "CollectionResponse": {
                 "type": "object",
                 "properties": {
+                    "access": {
+                        "$ref": "#/components/schemas/MyAccess"
+                    },
                     "changedAt": {
                         "type": "string",
                         "format": "date-time"
@@ -12767,6 +13629,7 @@
                     }
                 },
                 "required": [
+                    "access",
                     "changedAt",
                     "createdAt",
                     "description",
@@ -13920,6 +14783,9 @@
             "FileResponse": {
                 "type": "object",
                 "properties": {
+                    "access": {
+                        "$ref": "#/components/schemas/MyAccess"
+                    },
                     "contentType": {
                         "type": "string"
                     },
@@ -13950,6 +14816,7 @@
                     }
                 },
                 "required": [
+                    "access",
                     "contentType",
                     "createdAt",
                     "id",
@@ -14398,6 +15265,34 @@
                     "password"
                 ]
             },
+            "MyAccess": {
+                "type": "object",
+                "properties": {
+                    "owner": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Person"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "right": {
+                        "type": "string",
+                        "enum": [
+                            "VIEW",
+                            "ADD",
+                            "EDIT",
+                            "OWNER"
+                        ]
+                    }
+                },
+                "required": [
+                    "owner",
+                    "right"
+                ]
+            },
             "NotePreviewResponse": {
                 "type": "object",
                 "properties": {
@@ -14457,6 +15352,9 @@
             "NoteResponse": {
                 "type": "object",
                 "properties": {
+                    "access": {
+                        "$ref": "#/components/schemas/MyAccess"
+                    },
                     "changedAt": {
                         "type": "string",
                         "format": "date-time"
@@ -14506,6 +15404,7 @@
                     }
                 },
                 "required": [
+                    "access",
                     "changedAt",
                     "content",
                     "createdAt",
@@ -14515,6 +15414,68 @@
                     "tagIds",
                     "title",
                     "version"
+                ]
+            },
+            "NoteVersion": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "isMine": {
+                        "type": "boolean"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "writtenAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "writtenBy": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Person"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "isMine",
+                    "text",
+                    "title",
+                    "writtenAt",
+                    "writtenBy"
+                ]
+            },
+            "NoteVersionsResponse": {
+                "type": "object",
+                "properties": {
+                    "daysKept": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NoteVersion"
+                        }
+                    }
+                },
+                "required": [
+                    "daysKept",
+                    "items"
                 ]
             },
             "NotesResponse": {
@@ -14537,6 +15498,31 @@
                 "required": [
                     "items",
                     "nextCursor"
+                ]
+            },
+            "OldNoteTextResponse": {
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "description": "The text with its format, as JSON of the Tiptap editor. It can have paragraphs, headings (level 1 to 3), lists, checklists, quotes, code, lines and links."
+                    },
+                    "title": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "writtenAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "content",
+                    "title",
+                    "writtenAt"
                 ]
             },
             "OpenAdminAreaRequest": {
@@ -14831,6 +15817,62 @@
                     "reason"
                 ]
             },
+            "Person": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "photoUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "username": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "name",
+                    "photoUrl",
+                    "username"
+                ]
+            },
+            "PersonWithAccess": {
+                "type": "object",
+                "properties": {
+                    "givenAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "person": {
+                        "$ref": "#/components/schemas/Person"
+                    },
+                    "right": {
+                        "type": "string",
+                        "enum": [
+                            "VIEW",
+                            "ADD",
+                            "EDIT",
+                            "OWNER"
+                        ]
+                    }
+                },
+                "required": [
+                    "givenAt",
+                    "id",
+                    "person",
+                    "right"
+                ]
+            },
             "PhotoResponse": {
                 "type": "object",
                 "properties": {
@@ -14946,10 +15988,13 @@
                             "NOTE_NOT_FOUND",
                             "NOTE_NOT_SHARED",
                             "NOTE_TOO_LONG",
+                            "NOTE_VERSION_NOT_FOUND",
                             "NOT_FOUND",
                             "NO_ACCOUNT",
                             "NO_PASSWORD",
+                            "OWN_ACCESS",
                             "OWN_ACCOUNT",
+                            "PERSON_NOT_IN_LIST",
                             "PHOTOS_OFF",
                             "PHOTO_NOT_FOUND",
                             "PLACE_NOT_FOUND",
@@ -14958,6 +16003,8 @@
                             "REPORT_CASE_NOT_FOUND",
                             "REPORT_DETAILS_NEEDED",
                             "REQUEST_TOO_LARGE",
+                            "RIGHT_NOT_POSSIBLE",
+                            "RIGHT_TOO_LOW",
                             "SAME_EMAIL",
                             "SAME_PASSWORD",
                             "SCREENSHOTS_OFF",
@@ -14972,6 +16019,7 @@
                             "SHARED_ITEM_NOT_FOUND",
                             "SHARED_ITEM_TURNED_OFF",
                             "SHARED_ITEM_USED_UP",
+                            "SHARED_THING_NOT_FOUND",
                             "SHARE_NAME_TAKEN",
                             "SHARE_PASSWORD_NEEDED",
                             "STORAGE_FULL",
@@ -14980,6 +16028,7 @@
                             "TASK_NOT_FOUND",
                             "THING_NOT_FOUND",
                             "TOO_MANY_COLLECTIONS",
+                            "TOO_MANY_PEOPLE",
                             "TOO_MANY_PLACES",
                             "TOO_MANY_REQUESTS",
                             "TOO_MANY_SECTIONS",
@@ -14989,6 +16038,7 @@
                             "UPLOAD_LIMIT_REACHED",
                             "USERNAME_CHANGED_RECENTLY",
                             "USERNAME_NEEDED",
+                            "USERNAME_NOT_FOUND",
                             "USERNAME_TAKEN",
                             "USER_CHANGED",
                             "USER_NOT_FOUND",
@@ -16363,6 +17413,9 @@
             "TaskResponse": {
                 "type": "object",
                 "properties": {
+                    "access": {
+                        "$ref": "#/components/schemas/MyAccess"
+                    },
                     "createdAt": {
                         "type": "string",
                         "format": "date-time"
@@ -16425,6 +17478,7 @@
                     }
                 },
                 "required": [
+                    "access",
                     "createdAt",
                     "description",
                     "doneAt",
@@ -16672,6 +17726,20 @@
                 "required": [
                     "items",
                     "nextCursor"
+                ]
+            },
+            "ThingAccessResponse": {
+                "type": "object",
+                "properties": {
+                    "people": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PersonWithAccess"
+                        }
+                    }
+                },
+                "required": [
+                    "people"
                 ]
             },
             "ThingResponse": {

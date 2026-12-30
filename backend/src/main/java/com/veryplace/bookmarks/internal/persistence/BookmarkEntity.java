@@ -1,5 +1,7 @@
 package com.veryplace.bookmarks.internal.persistence;
 
+import com.veryplace.access.AccessKind;
+import com.veryplace.access.OwnedThing;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -33,7 +35,7 @@ import org.hibernate.annotations.UuidGenerator;
 @Getter
 // Only for Hibernate.
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class BookmarkEntity {
+public class BookmarkEntity implements OwnedThing {
 
     /** Much longer than a visit takes. So the page does not wait forever when our server stops in the middle. */
     private static final Duration LONGEST_LOOKUP = Duration.ofMinutes(1);
@@ -69,6 +71,11 @@ public class BookmarkEntity {
 
     /** Empty when the bookmark is not in the trash. */
     private Instant deletedAt;
+
+    @Override
+    public AccessKind accessKind() {
+        return AccessKind.BOOKMARK;
+    }
 
     public void changeUrl(String newUrl) {
         url = newUrl;

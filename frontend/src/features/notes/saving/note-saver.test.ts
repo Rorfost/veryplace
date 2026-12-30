@@ -9,6 +9,7 @@ import {
     type WrittenNote,
 } from "./note-saver";
 import { emptyText, type NoteText } from "./note-text";
+import { toAnOwnThing } from "@/features/access/own-thing";
 
 const words = (text: string): NoteText => ({
     title: "",
@@ -21,6 +22,7 @@ const words = (text: string): NoteText => ({
 const noteOf = (text: NoteText, version: number): Note => ({
     ...text,
     id: "note-1",
+    access: toAnOwnThing,
     tagIds: [],
     pinned: false,
     share: null,

@@ -1,5 +1,7 @@
 package com.veryplace.collections.internal.persistence;
 
+import com.veryplace.access.AccessKind;
+import com.veryplace.access.OwnedThing;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -24,7 +26,7 @@ import org.hibernate.annotations.UuidGenerator;
 @Getter
 // Only for Hibernate.
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class CollectionEntity {
+public class CollectionEntity implements OwnedThing {
 
     @Id
     @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
@@ -63,6 +65,11 @@ public class CollectionEntity {
         this.description = description;
         this.createdAt = Instant.now();
         this.changedAt = createdAt;
+    }
+
+    @Override
+    public AccessKind accessKind() {
+        return AccessKind.COLLECTION;
     }
 
     public void rename(String newName) {

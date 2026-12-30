@@ -26,6 +26,11 @@ class AllThings {
         this.modules = modules.stream().collect(Collectors.toMap(Things::kind, Function.identity()));
     }
 
+    /** Things of one kind, in or outside of collections. In no order. Leaves out things in the trash. */
+    List<Thing> find(UUID ownerId, ThingKind kind, Collection<UUID> thingIds) {
+        return modules.get(kind).find(ownerId, thingIds);
+    }
+
     /** In the order of the places. Leaves out things in the trash. */
     List<PlacedThing> find(UUID ownerId, List<Place> places) {
         return find(places, (module, ids) -> module.find(ownerId, ids));

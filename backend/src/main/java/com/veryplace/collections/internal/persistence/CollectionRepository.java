@@ -2,6 +2,7 @@ package com.veryplace.collections.internal.persistence;
 
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,6 +26,18 @@ public interface CollectionRepository extends JpaRepository<CollectionEntity, UU
     List<CollectionEntity> findAllOf(UUID accountId);
 
     Optional<CollectionEntity> findByIdAndAccountId(UUID id, UUID accountId);
+
+    /** Also a collection of somebody else. Only {@link com.veryplace.access.AccessService} decides who gets it. */
+    @Query("SELECT c FROM CollectionEntity c WHERE c.id = :id")
+    Optional<CollectionEntity> findOfAnybody(UUID id);
+
+    /** The same for a change. Other changes wait until our transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT c FROM CollectionEntity c WHERE c.id = :id")
+    Optional<CollectionEntity> findAndLockOfAnybody(UUID id);
+
+    @Query("SELECT c FROM CollectionEntity c WHERE c.accountId = :accountId AND c.id IN :ids")
+    List<CollectionEntity> findAllByIds(UUID accountId, Collection<UUID> ids);
 
     /** For every change, also of the things in it. Other changes wait until our transaction ends. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

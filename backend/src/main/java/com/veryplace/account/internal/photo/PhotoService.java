@@ -118,7 +118,8 @@ public class PhotoService implements StorageUsage {
         }
     }
 
-    private static String addressOf(UUID photoId) {
-        return "/api/v1/profile-photos/" + photoId;
+    /** @param photoId {@code null} for a user without a photo. Then the address is empty too */
+    public static String addressOf(UUID photoId) {
+        return photoId == null ? null : "/api/v1/profile-photos/" + photoId;
     }
 }

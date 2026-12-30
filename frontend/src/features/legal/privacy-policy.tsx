@@ -11,7 +11,7 @@ export function PrivacyPolicy() {
     return (
         <LegalPage
             title="Privacy policy"
-            changedOn="29 December 2026"
+            changedOn="30 December 2026"
             summary={[
                 "We save only what VeryPlace needs to work. No advertising, no tracking, and we never sell your data.",
                 "What you save is private until you share it yourself.",
@@ -267,6 +267,10 @@ function HowLong() {
                     [
                         "Your account",
                         "Until you delete it. You have 30 days to come back. After that, everything in it is gone.",
+                    ],
+                    [
+                        "Old versions of a note",
+                        "30 days. You can delete them at any time.",
                     ],
                     ["A sign-up without a confirmed email", "7 days."],
                     [

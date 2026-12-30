@@ -4,6 +4,70 @@
  */
 
 export interface paths {
+    "/api/v1/access/{kind}/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show who has access to my thing
+         * @description Only its owner can see this.
+         */
+        get: operations["showPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/access/{kind}/{itemId}/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give somebody access to my thing
+         * @description Up to 50 people for each thing. Somebody who has access already gets the new right. In a collection, the right also counts for the things in it, except private ones.
+         */
+        post: operations["addPerson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/access/{kind}/{itemId}/people/{personId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Take access away from somebody
+         * @description It counts at once, also in a page that is open. The person hears nothing.
+         */
+        delete: operations["removePerson"];
+        options?: never;
+        head?: never;
+        /**
+         * Change what somebody can do with my thing
+         * @description It counts at once.
+         */
+        patch: operations["changePerson"];
+        trace?: never;
+    };
     "/api/v1/accounts/me": {
         parameters: {
             query?: never;
@@ -933,7 +997,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show one of my bookmarks */
+        /**
+         * Show a bookmark
+         * @description Mine, or one in a collection that somebody shared with me.
+         */
         get: operations["showBookmark"];
         put?: never;
         post?: never;
@@ -946,7 +1013,7 @@ export interface paths {
         head?: never;
         /**
          * Change a bookmark
-         * @description A field that the request does not have stays the same. When the title is empty after a change of the address or the title, we ask the website for it.
+         * @description A field that the request does not have stays the same. When the title is empty after a change of the address or the title, we ask the website for it. Somebody with the right to edit can change the title and the description.
          */
         patch: operations["updateBookmark"];
         trace?: never;
@@ -1019,7 +1086,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show one of my collections, with everything in it */
+        /**
+         * Show a collection with everything in it
+         * @description Mine, or one that somebody shared with me. Then private things are missing.
+         */
         get: operations["showCollection"];
         put?: never;
         post?: never;
@@ -1385,8 +1455,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Show one of my files
-         * @description Only the facts, such as the name. Not the content.
+         * Show a file
+         * @description Mine, or one that somebody shared with me. Only the facts, such as the name. Not the content.
          */
         get: operations["showFile"];
         put?: never;
@@ -1433,8 +1503,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Download one of my files
-         * @description Gives the file back exactly as it was. The browser saves it under its name and never shows it.
+         * Download a file
+         * @description Mine, or one that somebody shared with me. Gives the file back exactly as it was. The browser saves it under its name and never shows it.
          */
         get: operations["downloadFile"];
         put?: never;
@@ -1753,7 +1823,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show one of my notes */
+        /**
+         * Show a note
+         * @description Mine, or one that somebody shared with me.
+         */
         get: operations["showNote"];
         put?: never;
         post?: never;
@@ -1874,9 +1947,74 @@ export interface paths {
         head?: never;
         /**
          * Save a new title or text of a note
-         * @description Send the version that you got with the note. When the note has a newer text by now, for example from another device, nothing is saved and the error is NOTE_CHANGED. So no text is lost. Sending the same text again is fine.
+         * @description Send the version that you got with the note. When the note has a newer text by now, for example from another device, nothing is saved and the error is NOTE_CHANGED. So no text is lost. Sending the same text again is fine. Somebody with the right to edit can write too.
          */
         patch: operations["writeNote"];
+        trace?: never;
+    };
+    "/api/v1/notes/{noteId}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the old versions of my note
+         * @description We keep about one text for each 10 minutes of writing, up to 50, for 30 days. Also the text before somebody else changed it, and before most of it was deleted. The newest is first. Only the owner of the note sees them.
+         */
+        get: operations["showVersions"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete all old versions of a note
+         * @description They are gone at once. The note stays as it is.
+         */
+        delete: operations["deleteAllVersions"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{noteId}/versions/{versionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show the whole text of an old version */
+        get: operations["showVersion"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete an old version
+         * @description It is gone at once. The note stays as it is.
+         */
+        delete: operations["deleteVersion"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{noteId}/versions/{versionId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bring an old version back
+         * @description Its title and text take the place of the ones now, and those become an old version.
+         */
+        post: operations["bringVersionBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/profile-photos/{photoId}": {
@@ -2297,7 +2435,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show one of my tasks */
+        /**
+         * Show a task
+         * @description Mine, or one in a collection that somebody shared with me.
+         */
         get: operations["showTask"];
         put?: never;
         post?: never;
@@ -2310,7 +2451,7 @@ export interface paths {
         head?: never;
         /**
          * Change, finish or reopen a task
-         * @description A field that the request does not have stays the same. The tags replace all tags of the task, and tags that are gone are left out.
+         * @description A field that the request does not have stays the same. The tags replace all tags of the task, and tags that are gone are left out. Somebody with the right to edit can change everything except the tags and the reminder.
          */
         patch: operations["updateTask"];
         trace?: never;
@@ -2518,6 +2659,11 @@ export interface components {
             photosEnabled: boolean;
             username: string | null;
         };
+        AddPersonRequest: {
+            /** @enum {string} */
+            right: "VIEW" | "ADD" | "EDIT" | "OWNER";
+            username: string;
+        };
         AddThingsRequest: {
             things: components["schemas"]["AddedThing"][];
         };
@@ -2578,6 +2724,7 @@ export interface components {
             status: "NEW" | "RUNNING" | "WORKED" | "FAILED" | "LATE";
         };
         BookmarkResponse: {
+            access: components["schemas"]["MyAccess"];
             collectionIds: string[];
             /** Format: date-time */
             createdAt: string;
@@ -2607,6 +2754,10 @@ export interface components {
             /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
             newPassword: string;
         };
+        ChangePersonRequest: {
+            /** @enum {string} */
+            right: "VIEW" | "ADD" | "EDIT" | "OWNER";
+        };
         CollectionPreviewResponse: {
             /** Format: date-time */
             changedAt: string;
@@ -2618,6 +2769,7 @@ export interface components {
             things: components["schemas"]["KindCount"][];
         };
         CollectionResponse: {
+            access: components["schemas"]["MyAccess"];
             /** Format: date-time */
             changedAt: string;
             /** Format: date-time */
@@ -2961,6 +3113,7 @@ export interface components {
             traffic: components["schemas"]["Space"];
         };
         FileResponse: {
+            access: components["schemas"]["MyAccess"];
             contentType: string;
             /** Format: date-time */
             createdAt: string;
@@ -3093,6 +3246,11 @@ export interface components {
             keepLoggedIn?: boolean;
             password: string;
         };
+        MyAccess: {
+            owner: components["schemas"]["Person"] | null;
+            /** @enum {string} */
+            right: "VIEW" | "ADD" | "EDIT" | "OWNER";
+        };
         NotePreviewResponse: {
             /** Format: date-time */
             changedAt: string;
@@ -3108,6 +3266,7 @@ export interface components {
             title: string | null;
         };
         NoteResponse: {
+            access: components["schemas"]["MyAccess"];
             /** Format: date-time */
             changedAt: string;
             /** @description The text with its format, as JSON of the Tiptap editor. It can have paragraphs, headings (level 1 to 3), lists, checklists, quotes, code, lines and links. */
@@ -3125,10 +3284,34 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        NoteVersion: {
+            /** Format: uuid */
+            id: string;
+            isMine: boolean;
+            text: string;
+            title: string | null;
+            /** Format: date-time */
+            writtenAt: string;
+            writtenBy: components["schemas"]["Person"] | null;
+        };
+        NoteVersionsResponse: {
+            /** Format: int64 */
+            daysKept: number;
+            items: components["schemas"]["NoteVersion"][];
+        };
         NotesResponse: {
             items: components["schemas"]["NotePreviewResponse"][];
             /** Format: uuid */
             nextCursor: string | null;
+        };
+        OldNoteTextResponse: {
+            /** @description The text with its format, as JSON of the Tiptap editor. It can have paragraphs, headings (level 1 to 3), lists, checklists, quotes, code, lines and links. */
+            content: {
+                [key: string]: unknown;
+            };
+            title: string | null;
+            /** Format: date-time */
+            writtenAt: string;
         };
         OpenAdminAreaRequest: {
             /** @example 123456 */
@@ -3202,6 +3385,20 @@ export interface components {
             /** @enum {string|null} */
             reason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
         };
+        Person: {
+            name: string;
+            photoUrl: string | null;
+            username: string | null;
+        };
+        PersonWithAccess: {
+            /** Format: date-time */
+            givenAt: string;
+            /** Format: uuid */
+            id: string;
+            person: components["schemas"]["Person"];
+            /** @enum {string} */
+            right: "VIEW" | "ADD" | "EDIT" | "OWNER";
+        };
         PhotoResponse: {
             url: string;
         };
@@ -3220,7 +3417,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_NOT_FOUND" | "COLLECTION_ALREADY_SHARED" | "COLLECTION_FULL" | "COLLECTION_NAME_TAKEN" | "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOT_FOUND" | "NO_ACCOUNT" | "NO_PASSWORD" | "OWN_ACCOUNT" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PLACE_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SECTION_NOT_FOUND" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TASK_NOT_FOUND" | "THING_NOT_FOUND" | "TOO_MANY_COLLECTIONS" | "TOO_MANY_PLACES" | "TOO_MANY_REQUESTS" | "TOO_MANY_SECTIONS" | "TOO_MANY_TAGS" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "VISIT_ENDED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
+            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_NOT_FOUND" | "COLLECTION_ALREADY_SHARED" | "COLLECTION_FULL" | "COLLECTION_NAME_TAKEN" | "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOTE_VERSION_NOT_FOUND" | "NOT_FOUND" | "NO_ACCOUNT" | "NO_PASSWORD" | "OWN_ACCESS" | "OWN_ACCOUNT" | "PERSON_NOT_IN_LIST" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PLACE_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "RIGHT_NOT_POSSIBLE" | "RIGHT_TOO_LOW" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SECTION_NOT_FOUND" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARED_THING_NOT_FOUND" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TASK_NOT_FOUND" | "THING_NOT_FOUND" | "TOO_MANY_COLLECTIONS" | "TOO_MANY_PEOPLE" | "TOO_MANY_PLACES" | "TOO_MANY_REQUESTS" | "TOO_MANY_SECTIONS" | "TOO_MANY_TAGS" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_NOT_FOUND" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "VISIT_ENDED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -3575,6 +3772,7 @@ export interface components {
             isDone: boolean;
         };
         TaskResponse: {
+            access: components["schemas"]["MyAccess"];
             /** Format: date-time */
             createdAt: string;
             description: string | null;
@@ -3644,6 +3842,9 @@ export interface components {
             items: components["schemas"]["TextPreviewResponse"][];
             /** Format: uuid */
             nextCursor: string | null;
+        };
+        ThingAccessResponse: {
+            people: components["schemas"]["PersonWithAccess"][];
         };
         ThingResponse: {
             file: components["schemas"]["FileInfoResponse"] | null;
@@ -4268,6 +4469,18 @@ export interface components {
                 };
             };
         };
+        /** @description SHARED_THING_NOT_FOUND: This does not exist. Maybe it was deleted. */
+        SHARED_THING_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "SHARED_THING_NOT_FOUND";
+                };
+            };
+        };
         /** @description SHARE_NAME_TAKEN: You already use this name. Choose another one. */
         SHARE_NAME_TAKEN: {
             headers: {
@@ -4325,6 +4538,18 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "THING_NOT_FOUND";
+                };
+            };
+        };
+        /** @description TOO_MANY_PEOPLE: 50 people can have access. Remove somebody first. */
+        TOO_MANY_PEOPLE: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "TOO_MANY_PEOPLE";
                 };
             };
         };
@@ -4398,6 +4623,199 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    showPeople: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThingAccessResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["SHARED_THING_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    addPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddPersonRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     OWN_ACCESS: This is yours, so you can do everything already.
+             *     RIGHT_NOT_POSSIBLE: Other people can only view this, not edit it.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "OWN_ACCESS" | "RIGHT_NOT_POSSIBLE" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description SHARED_THING_NOT_FOUND: This does not exist. Maybe it was deleted.
+             *     USERNAME_NOT_FOUND: Nobody has this username. Check the spelling.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_THING_NOT_FOUND" | "USERNAME_NOT_FOUND";
+                    };
+                };
+            };
+            409: components["responses"]["TOO_MANY_PEOPLE"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    removePerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+                personId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description PERSON_NOT_IN_LIST: This person has no access anymore.
+             *     SHARED_THING_NOT_FOUND: This does not exist. Maybe it was deleted.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "PERSON_NOT_IN_LIST" | "SHARED_THING_NOT_FOUND";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changePerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+                personId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePersonRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     RIGHT_NOT_POSSIBLE: Other people can only view this, not edit it.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "RIGHT_NOT_POSSIBLE" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description PERSON_NOT_IN_LIST: This person has no access anymore.
+             *     SHARED_THING_NOT_FOUND: This does not exist. Maybe it was deleted.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "PERSON_NOT_IN_LIST" | "SHARED_THING_NOT_FOUND";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     showMyAccount: {
         parameters: {
             query?: never;
@@ -6727,7 +7145,21 @@ export interface operations {
                 };
             };
             401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
             404: components["responses"]["BOOKMARK_NOT_FOUND"];
             409: components["responses"]["BOOKMARK_EXISTS"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
@@ -9617,10 +10049,199 @@ export interface operations {
                 };
             };
             401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
             404: components["responses"]["NOTE_NOT_FOUND"];
             409: components["responses"]["NOTE_CHANGED"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteVersionsResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["NOTE_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    deleteAllVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["NOTE_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OldNoteTextResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
+             *     NOTE_VERSION_NOT_FOUND: This old version does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOTE_NOT_FOUND" | "NOTE_VERSION_NOT_FOUND";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    deleteVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
+             *     NOTE_VERSION_NOT_FOUND: This old version does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOTE_NOT_FOUND" | "NOTE_VERSION_NOT_FOUND";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    bringVersionBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
+             *     NOTE_VERSION_NOT_FOUND: This old version does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOTE_NOT_FOUND" | "NOTE_VERSION_NOT_FOUND";
+                    };
+                };
+            };
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
@@ -10778,7 +11399,21 @@ export interface operations {
                 };
             };
             401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
             404: components["responses"]["TASK_NOT_FOUND"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];

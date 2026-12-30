@@ -1,5 +1,7 @@
 package com.veryplace.tasks.internal.persistence;
 
+import com.veryplace.access.AccessKind;
+import com.veryplace.access.OwnedThing;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -36,7 +38,7 @@ import org.hibernate.annotations.UuidGenerator;
 @Getter
 // Only for Hibernate.
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class TaskEntity {
+public class TaskEntity implements OwnedThing {
 
     @Id
     @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
@@ -85,6 +87,11 @@ public class TaskEntity {
     public TaskEntity(UUID accountId, String title) {
         this.accountId = accountId;
         this.title = title;
+    }
+
+    @Override
+    public AccessKind accessKind() {
+        return AccessKind.TASK;
     }
 
     public void rename(String newTitle) {

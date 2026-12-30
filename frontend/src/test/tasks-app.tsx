@@ -9,6 +9,7 @@ import type { Task } from "@/features/tasks/queries";
 import { TasksScreen } from "@/features/tasks/tasks-screen";
 import { momentIn } from "@/lib/calendar-day";
 import { asha } from "./asha";
+import { toAnOwnThing } from "@/features/access/own-thing";
 
 type Request = {
     method: string;
@@ -35,6 +36,7 @@ export const taskOf = (
     details: Partial<Task> = {},
 ): Task => ({
     id,
+    access: toAnOwnThing,
     title,
     description: null,
     tagIds: [],

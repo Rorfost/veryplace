@@ -1,5 +1,7 @@
 package com.veryplace.notes.internal.persistence;
 
+import com.veryplace.access.AccessKind;
+import com.veryplace.access.OwnedThing;
 import com.veryplace.notes.internal.format.NoteContent;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -38,7 +40,10 @@ import org.hibernate.type.SqlTypes;
 @Getter
 // Only for Hibernate.
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class NoteEntity {
+public class NoteEntity implements OwnedThing {
+
+    /** The writer of a text when the account is gone for good. */
+    public static final UUID SOMEBODY_WHO_LEFT = new UUID(0, 0);
 
     @Id
     private UUID id;
@@ -77,8 +82,24 @@ public class NoteEntity {
     @Column(nullable = false)
     private Instant changedAt;
 
+    /** Who wrote the title and text that are here now. Empty for the owner. */
+    private UUID writtenBy;
+
     /** Empty when the note is not in the trash. */
     private Instant deletedAt;
+
+    @Override
+    public AccessKind accessKind() {
+        return AccessKind.NOTE;
+    }
+
+    public boolean isBlank() {
+        return title == null && text.isBlank();
+    }
+
+    public boolean isWrittenBy(UUID personId) {
+        return personId.equals(writtenBy == null ? accountId : writtenBy);
+    }
 
     /** @param otherContent {@code null} compares only the title */
     public boolean has(String otherTitle, NoteContent otherContent) {
@@ -89,7 +110,7 @@ public class NoteEntity {
      * @param newTitle {@code null} removes the title
      * @param newContent {@code null} keeps the content
      */
-    public void write(String newTitle, NoteContent newContent) {
+    public void write(UUID personId, String newTitle, NoteContent newContent) {
         title = newTitle;
 
         if (newContent != null) {
@@ -97,6 +118,7 @@ public class NoteEntity {
             text = newContent.text();
         }
 
+        writtenBy = personId.equals(accountId) ? null : personId;
         version++;
         changedAt = Instant.now();
     }

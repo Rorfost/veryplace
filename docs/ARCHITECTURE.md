@@ -42,6 +42,7 @@ backend/src/main/java/com/veryplace/
 ├── tasks/           the tasks of a user
 ├── bookmarks/       websites that a user wants to find again
 ├── collections/     things of all kinds that belong together, and their order
+├── access/          which person can view or edit which thing
 ├── trash/           deleted items of all modules, to restore or delete forever
 ├── search/          one search for the items of all modules
 ├── dashboard/       a few items of each kind for the first page
@@ -55,7 +56,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `collections`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `admin`, `health` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user. `collections` puts things of all kinds together, and shares them with one link. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. `health` has the two addresses that show where a problem is. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `collections`, `access`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `admin`, `health` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user. `collections` puts things of all kinds together, and shares them with one link. `access` knows which people can view or edit a thing of somebody else. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. `health` has the two addresses that show where a problem is. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -325,9 +326,30 @@ The addresses for the admin all start with `/api/v1/admin/`. See [The Admin Area
 
 It works only with `GUEST_SHARING_ENABLED=true`. Without it, the error is 403 `GUEST_SHARING_OFF`. Links from before still open.
 
-### Collections and Access (Planned)
+### Access for Other People
 
-The modules `access` and `votes` are not built yet, and only the link of a collection opens it for others. See [Collections](#collections) for the part that works. This part shows where the new code belongs. The reasons are in No. 99 to 105 in [DECISIONS.md](DECISIONS.md).
+The module `access` knows which person can do what with a thing of somebody else (No. 100 and 109 in [DECISIONS.md](DECISIONS.md)). Every other module asks it, and has no rule of its own:
+
+```java
+NoteEntity note = access.open(accountId, notes.findOfAnybody(noteId), Right.EDIT)
+        .orElseThrow(NoteNotFoundException::new);
+```
+
+- **`open` has three answers.** The thing, when the right is high enough. Nothing, when the person has no access, and then the module says 404, as for a thing that does not exist. Or 403 `RIGHT_TOO_LOW`, when the person may see the thing but not change it.
+- **The owner is only one more right.** So there is one way for everybody, and nobody can forget the check. An action that is only for the owner, such as deleting, does not ask `access`. It looks only for things of this user.
+- **An entity that other people can open** has the interface `OwnedThing`. `AccessKind` says the highest right that others can get: a collection, a note, a task and a bookmark can be edited, and a file, a text and a short link only viewed.
+- **The highest right counts.** Somebody can have access directly, or through a collection. `access` asks the interface `ThingDirectory` in which collections a thing is, and `collections` answers it. So `access` needs only `account`.
+- **A private thing in a shared collection** is only for the owner. It looks as if it does not exist, also for an editor.
+- **A thing in the trash, a deleted or a blocked owner** ends the access of everybody else at once. After a restore it works again.
+- **The field `access` in an answer** says what this user can do, and whose thing it is. Data that is only for the owner, such as tags, reminders and the link, is empty for others.
+
+`access_people` has the people of a thing: up to 50, added by username at `/api/v1/access/{kind}/{itemId}`. Only the owner sees them. The right `ADD` is in the database already, but nobody can choose it yet.
+
+**`OwnershipTests` tries every address with every right.** For a new kind of thing that people can share, write a `SharedPrivateItem`. It says which address needs which right. The test then tries all of them as somebody who can view, somebody who can edit, and after the access ended: taken away, in the trash, and with a blocked or deleted owner.
+
+### More for Groups (Planned)
+
+The module `votes` is not built yet, and the people get no invitation by email. This part shows where the new code belongs. The reasons are in No. 99 to 105 in [DECISIONS.md](DECISIONS.md).
 
 | Module | What it will do | What it does not do |
 |---|---|---|
@@ -352,14 +374,10 @@ flowchart TD
 
 The arrows go only down, so no two modules need each other.
 
-- **One question for access:** Every module asks the same question, "What may this account do with this thing?", and gets one answer: nothing, view, add, edit or owner. No module has its own rule.
 - **One interface for the things in a collection.** `notes`, `tasks`, `bookmarks` and `files` implement it, as they do for the search and the trash. Links and texts come from `SharingService`.
 - **A visitor gets a thing only through the server.** For each note and each download, the server checks again that the link is open and that the thing is in this collection, not private and not in the trash.
 - **Taking a thing belongs to its place in the collection**, not to `tasks`, because every kind of thing can be taken. A task keeps its own due date and "done" in `tasks`, so nothing is saved two times.
 - **When the access of somebody ends, others must know.** `access` publishes an event, and `votes` and `collections` clean up: open votes go away, and open work is open again. In a vote without names, the vote stays, or the owner could read it from the numbers.
-- **No access looks like "does not exist".** The answer is 404, so nobody learns which things exist.
-- **`access` puts the answers together.** Somebody can have access to a thing directly, or through one of its collections. `access` asks the interface `ThingsInCollections`, "In which collections is this thing?", and `collections` answers it. So the highest right is worked out in one place, and `access` still needs no other module.
-- **`OwnershipTests` needs all roles.** Today it tries every address as another user. Then it also tries them as somebody who can view, who can edit, and who lost the access.
 
 #### Who Can Do What
 
@@ -656,6 +674,8 @@ The privacy policy on `/privacy` tells our users the same. When you change a tim
 | Account, settings, usernames, profile photo, the last active day | as long as the account, and 30 days after the user deletes it |
 | A sign-up that nobody confirmed | 7 days |
 | Notes, tasks, bookmarks, files, collections, links and texts | until the user deletes them. Notes, tasks, bookmarks, files and collections stay 30 days in the trash |
+| Old versions of a note | 30 days, and at most 50 for each note. The owner can delete them at any time |
+| Who has access to a thing | until the owner takes it away, or one of the two accounts is gone |
 | A secret | its text until it was opened or its time is over. Its label and its rules 30 days longer |
 | Things shared without an account | 30 days after they end |
 | An old email address after a change | 7 days, so the owner can undo it |
@@ -725,6 +745,14 @@ The module `notes` keeps a note two times: `content` has the text with its forma
 - **A note does not know its collections.** For the filter, `NoteService` asks `ThingsInCollections`, see [Collections](#collections).
 - **Lock the tags first, and then the note.** Every change follows this order, so two requests never wait for each other.
 - **The module `tags` knows nothing about notes.** `notes` has the table `note_tags`, and asks `UserTags` which tags belong to the user. When a tag is deleted, the event `TagDeleted` takes it off the notes in the same transaction. `tasks` and `bookmarks` do the same.
+
+**Old versions** let the owner bring a text back (No. 110 in [DECISIONS.md](DECISIONS.md)):
+
+- **`NoteVersionService` keeps the text before a change**, in `note_versions`: when the last version is 10 minutes old, when somebody else wrote it, or when a large part of a long note disappears at once.
+- **Up to 50 for each note, and 30 days.** When there are too many, a text that another person replaced goes last. So nobody can push it out with many small changes.
+- **Bringing one back is a normal change.** The text from before becomes an old version too, so nothing is lost.
+- **Only the owner can see, use and delete them**, because an old text can hold words that were deleted on purpose.
+- **`notes.written_by`** says who wrote the text. It is empty for the owner.
 
 **The search** is a part of the list (No. 80 in [DECISIONS.md](DECISIONS.md)):
 
@@ -924,6 +952,8 @@ The code is in `features/notes`. `/notes` is the list, `/notes/new` a new note, 
 - **`FoundText` marks the found words**, with the same rules as the backend. The found notes stay in their order while the user changes one of them.
 
 - **An open note always says if it is shared.** The button is "Share" or "Shared" (`share/share-note.tsx`), and the list has a small globe.
+
+- **The old versions of a note** are in `features/notes/versions`. The window saves the last words first, so they are not lost when an old text comes back.
 
 ### The text editor
 
