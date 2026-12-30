@@ -196,7 +196,7 @@ class ImageKitStorage implements FileStorage {
             return response.getBody();
         }
 
-        try (ClientHttpResponse refused = response) {
+        try (ClientHttpResponse _ = response) {
             throw response.createException();
         }
     }

@@ -180,8 +180,7 @@ class AccessServiceTests {
         assertThatThrownBy(() -> give(AccessKind.FILE, file, Right.EDIT)).isInstanceOf(RightNotPossibleException.class);
         assertThatThrownBy(() -> give(AccessKind.COLLECTION, trip, Right.OWNER))
                 .isInstanceOf(RightNotPossibleException.class);
-        assertThatThrownBy(() -> give(AccessKind.COLLECTION, trip, Right.ADD))
-                .isInstanceOf(RightNotPossibleException.class);
+        assertThatThrownBy(() -> give(AccessKind.FILE, file, Right.ADD)).isInstanceOf(RightNotPossibleException.class);
         assertThatThrownBy(() -> give(AccessKind.TASK, task, Right.VIEW))
                 .isInstanceOf(SharedThingNotFoundException.class);
         assertThatThrownBy(() ->

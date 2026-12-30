@@ -5,7 +5,6 @@ import com.veryplace.access.Right;
 import com.veryplace.collections.TestCollections;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.ownership.SharedPrivateItem;
-import com.veryplace.ownership.SharedPrivateItem.Shared;
 import com.veryplace.tasks.internal.persistence.TaskPriority;
 import com.veryplace.tasks.internal.service.NewTask;
 import com.veryplace.tasks.internal.service.TaskService;

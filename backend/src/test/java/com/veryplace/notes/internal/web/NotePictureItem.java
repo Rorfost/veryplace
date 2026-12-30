@@ -8,7 +8,6 @@ import com.veryplace.notes.internal.service.NewNote;
 import com.veryplace.notes.internal.service.NotePictures;
 import com.veryplace.notes.internal.service.NoteService;
 import com.veryplace.ownership.SharedPrivateItem;
-import com.veryplace.ownership.SharedPrivateItem.Shared;
 import com.veryplace.storage.FileStorageTestConfiguration.FakeFileStorage;
 import java.awt.Color;
 import java.io.ByteArrayInputStream;

@@ -7,7 +7,6 @@ import com.veryplace.collections.internal.service.CollectionService;
 import com.veryplace.collections.internal.service.PlaceService;
 import com.veryplace.collections.internal.service.ThingReference;
 import com.veryplace.ownership.SharedPrivateItem;
-import com.veryplace.ownership.SharedPrivateItem.Shared;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

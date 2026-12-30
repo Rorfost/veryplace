@@ -4,7 +4,6 @@ import com.veryplace.access.AccessKind;
 import com.veryplace.access.Right;
 import com.veryplace.access.internal.service.PeopleService;
 import com.veryplace.ownership.SharedPrivateItem;
-import com.veryplace.ownership.SharedPrivateItem.Shared;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;

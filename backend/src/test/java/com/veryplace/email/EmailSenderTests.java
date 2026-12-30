@@ -32,6 +32,8 @@ class EmailSenderTests {
     private static final EmailButton BUTTON =
             new EmailButton("Confirm email", "http://localhost:3000/confirm#code=abc&x=1");
 
+    // Testcontainers stops it after the tests.
+    @SuppressWarnings("resource")
     @Container
     static final GenericContainer<?> MAILPIT = new GenericContainer<>("axllent/mailpit:v1.35.1")
             .withExposedPorts(1025, 8025)

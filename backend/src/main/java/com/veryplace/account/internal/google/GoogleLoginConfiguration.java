@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.http.converter.FormHttpMessageConverter;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -126,6 +127,8 @@ class GoogleLoginConfiguration {
 
     /** The same as Spring's own client, but it does not wait forever when Google does not answer. */
     private static OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> tokenClient() {
+        OAuth2ErrorResponseErrorHandler errors = new OAuth2ErrorResponseErrorHandler();
+
         SimpleClientHttpRequestFactory requests = new SimpleClientHttpRequestFactory();
         requests.setConnectTimeout(Duration.ofSeconds(5));
         requests.setReadTimeout(Duration.ofSeconds(10));
@@ -136,7 +139,9 @@ class GoogleLoginConfiguration {
                 .configureMessageConverters(converters -> converters
                         .addCustomConverter(new FormHttpMessageConverter())
                         .addCustomConverter(new OAuth2AccessTokenResponseHttpMessageConverter()))
-                .defaultStatusHandler(new OAuth2ErrorResponseErrorHandler())
+                .defaultStatusHandler(
+                        HttpStatusCode::isError,
+                        (request, response) -> errors.handleError(request.getURI(), request.getMethod(), response))
                 .build());
 
         return client;

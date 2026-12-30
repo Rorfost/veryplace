@@ -99,15 +99,6 @@ class SharedItemSchemaTests {
                 .update();
     }
 
-    private void assertRefused(OffsetDateTime expiresAt, Integer maxOpens, long openCount) {
-        assertThatThrownBy(() -> insert(expiresAt, maxOpens, openCount))
-                .isInstanceOf(DataIntegrityViolationException.class);
-    }
-
-    private void assertRefused(UUID accountId, String kind, String code) {
-        assertThatThrownBy(() -> insert(accountId, kind, code)).isInstanceOf(DataIntegrityViolationException.class);
-    }
-
     private UUID insert(OffsetDateTime expiresAt, Integer maxOpens, long openCount) {
         return jdbc.sql("""
                         INSERT INTO shared_items (account_id, kind, code, expires_at, max_opens, open_count)

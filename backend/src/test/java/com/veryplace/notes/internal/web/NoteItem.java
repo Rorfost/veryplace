@@ -7,7 +7,6 @@ import com.veryplace.notes.internal.service.NewNote;
 import com.veryplace.notes.internal.service.NoteService;
 import com.veryplace.notes.internal.service.NoteShareService;
 import com.veryplace.ownership.SharedPrivateItem;
-import com.veryplace.ownership.SharedPrivateItem.Shared;
 import com.veryplace.sharing.AccessRules;
 import java.util.List;
 import java.util.Map;

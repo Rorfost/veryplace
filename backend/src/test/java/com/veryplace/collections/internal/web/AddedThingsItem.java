@@ -5,7 +5,6 @@ import com.veryplace.access.Right;
 import com.veryplace.collections.TestCollections;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.ownership.SharedPrivateItem;
-import com.veryplace.ownership.SharedPrivateItem.Shared;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;

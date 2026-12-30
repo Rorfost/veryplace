@@ -9,7 +9,6 @@ import com.veryplace.collections.internal.service.CollectionShareService;
 import com.veryplace.common.TestPictures;
 import com.veryplace.files.internal.service.CollectionCovers;
 import com.veryplace.ownership.SharedPrivateItem;
-import com.veryplace.ownership.SharedPrivateItem.Shared;
 import com.veryplace.sharing.AccessRules;
 import com.veryplace.votes.internal.web.VoteItem;
 import java.awt.Color;

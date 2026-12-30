@@ -6,7 +6,6 @@ import com.veryplace.common.TestPictures;
 import com.veryplace.files.internal.service.FileShareService;
 import com.veryplace.files.internal.service.UploadService;
 import com.veryplace.ownership.SharedPrivateItem;
-import com.veryplace.ownership.SharedPrivateItem.Shared;
 import com.veryplace.sharing.AccessRules;
 import java.awt.Color;
 import java.nio.charset.StandardCharsets;

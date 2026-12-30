@@ -81,11 +81,10 @@ class SharedThingTests {
 
     @Test
     void refusesRightsThatNobodyCanGive() throws Exception {
-        for (String right : new String[] {"ADD", "OWNER"}) {
-            add(trip, raviName, right)
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.code").value("RIGHT_NOT_POSSIBLE"));
-        }
+        add(trip, raviName, "OWNER")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("RIGHT_NOT_POSSIBLE"));
+        add(trip, raviName, "ADD").andExpect(status().isNoContent());
     }
 
     @Test

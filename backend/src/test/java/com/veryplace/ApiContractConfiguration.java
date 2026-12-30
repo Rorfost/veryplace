@@ -214,10 +214,16 @@ class ApiContractConfiguration {
     @Bean
     OpenApiCustomizer fieldsOfAnswers() {
         return contract -> contract.getComponents().getSchemas().forEach((name, schema) -> {
-            if (!name.endsWith("Request") && schema.getProperties() != null) {
-                schema.setRequired(List.copyOf(schema.getProperties().keySet()));
+            if (!name.endsWith("Request")) {
+                needAllFields(schema);
             }
         });
+    }
+
+    private static void needAllFields(Schema<?> answer) {
+        if (answer.getProperties() != null) {
+            answer.setRequired(List.copyOf(answer.getProperties().keySet()));
+        }
     }
 
     @Bean

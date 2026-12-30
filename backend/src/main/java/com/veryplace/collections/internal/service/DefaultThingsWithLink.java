@@ -3,7 +3,6 @@ package com.veryplace.collections.internal.service;
 import com.veryplace.collections.HiddenReason;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.ThingsWithLink;
-import com.veryplace.collections.ThingsWithLink.ThingWithLink;
 import com.veryplace.collections.internal.persistence.CollectionRepository;
 import com.veryplace.collections.internal.persistence.Place;
 import com.veryplace.collections.internal.persistence.PlaceRepository;

@@ -168,7 +168,7 @@ class SecretControllerTests {
         for (int i = 0; i < 3; i++) {
             look(secret)
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.length()").value(6))
+                    .andExpect(jsonPath("$.length()").value(9))
                     .andExpect(jsonPath("$.kind").value("SECRET"))
                     .andExpect(jsonPath("$.needsPassword").value(false))
                     .andExpect(jsonPath("$.hasOpenLimit").value(true))
@@ -187,8 +187,9 @@ class SecretControllerTests {
         open(secret, null)
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", containsString("no-store")))
-                .andExpect(jsonPath("$.length()").value(7))
+                .andExpect(jsonPath("$.length()").value(8))
                 .andExpect(jsonPath("$.editKey").value(nullValue()))
+                .andExpect(jsonPath("$.saveKey").value(nullValue()))
                 .andExpect(jsonPath("$.encryptedText").value(LOCKED))
                 .andExpect(content().string(not(containsString("Wi-Fi"))));
         assertThat(savedTextOf(secret)).isNull();

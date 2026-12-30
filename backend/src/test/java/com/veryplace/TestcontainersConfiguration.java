@@ -48,6 +48,7 @@ public class TestcontainersConfiguration {
 
         static final PostgreSQLContainer POSTGRES = start();
 
+        @SuppressWarnings("resource")
         private static PostgreSQLContainer start() {
             var postgres = new PostgreSQLContainer(DockerImageName.parse("postgres:18-alpine"))
                     // A test database never has to survive a crash. Several apps are connected at the same time.

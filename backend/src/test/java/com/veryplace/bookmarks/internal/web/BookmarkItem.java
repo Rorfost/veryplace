@@ -7,7 +7,6 @@ import com.veryplace.bookmarks.internal.service.NewBookmark;
 import com.veryplace.collections.TestCollections;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.ownership.SharedPrivateItem;
-import com.veryplace.ownership.SharedPrivateItem.Shared;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;

@@ -2,7 +2,6 @@ package com.veryplace.collections.internal.service;
 
 import com.veryplace.access.AccessKind;
 import com.veryplace.access.ThingDirectory;
-import com.veryplace.access.ThingDirectory.CollectionWithThing;
 import com.veryplace.collections.Thing;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.internal.persistence.CollectionEntity;

@@ -113,7 +113,7 @@ class LinkManagementTests {
         sharing.open(link, "goa2026", VISITOR, () -> "website");
 
         list(asha, null)
-                .andExpect(jsonPath("$.items[0].length()").value(11))
+                .andExpect(jsonPath("$.items[0].length()").value(12))
                 .andExpect(jsonPath("$.items[0].shortUrl").value("http://localhost:3000/s/" + username + "/my-trip"))
                 .andExpect(jsonPath("$.items[0].name").value("my-trip"))
                 .andExpect(jsonPath("$.items[0].targetUrl").value(WEBSITE))
