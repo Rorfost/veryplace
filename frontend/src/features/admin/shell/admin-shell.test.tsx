@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { usePathname } from "next/navigation";
 import { expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
+import { LoginWatcher } from "@/features/account/session/login-watcher";
+import { asha } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { AdminShell } from "./admin-shell";
 
@@ -12,9 +14,11 @@ function openShell(page = "/admin") {
     vi.mocked(usePathname).mockReturnValue(page);
 
     render(
-        <AdminShell>
-            <h1>My page</h1>
-        </AdminShell>,
+        <LoginWatcher account={{ ...asha, isAdmin: true }}>
+            <AdminShell>
+                <h1>My page</h1>
+            </AdminShell>
+        </LoginWatcher>,
         { wrapper: QueryProvider },
     );
 }

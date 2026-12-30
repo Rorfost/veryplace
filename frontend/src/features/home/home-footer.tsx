@@ -63,6 +63,11 @@ export function HomeFooter({
                             </a>
                         </li>
                         <li>
+                            <Link href="/developers" className={linkClasses}>
+                                For developers
+                            </Link>
+                        </li>
+                        <li>
                             <Link href="/report" className={linkClasses}>
                                 Report a link
                             </Link>

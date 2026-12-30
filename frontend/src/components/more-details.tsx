@@ -1,3 +1,5 @@
+"use client";
+
 import { ChevronRightIcon } from "lucide-react";
 
 type MoreDetailsProps = {

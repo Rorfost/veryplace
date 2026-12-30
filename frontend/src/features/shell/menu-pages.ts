@@ -1,5 +1,6 @@
 import { usePathname } from "next/navigation";
 import {
+    CodeXmlIcon,
     HouseIcon,
     type LucideIcon,
     SearchIcon,
@@ -85,9 +86,21 @@ const adminPage: MenuPage = {
     icon: ShieldIcon,
 };
 
-/** Only the admin sees the link to the admin area. */
+const developerPage: MenuPage = {
+    address: "/developers/start",
+    name: "Developer mode",
+    icon: CodeXmlIcon,
+};
+
+/** Only the people who can open the hidden pages see the links to them. */
 export function useUserPages() {
-    return useAccount().isAdmin ? [...userPages, adminPage] : userPages;
+    const { isAdmin, isDeveloper } = useAccount();
+
+    return [
+        ...userPages,
+        ...(isDeveloper ? [developerPage] : []),
+        ...(isAdmin ? [adminPage] : []),
+    ];
 }
 
 /** For "aria-current". The menu also marks a page while the user is on a page inside it. */

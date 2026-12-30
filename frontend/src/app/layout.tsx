@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { QueryProvider } from "@/components/query-provider";
 import { ThemeSync } from "@/components/theme-sync";
+import { ConsoleGreeting } from "@/components/console-greeting";
 import { AnnouncementBar } from "@/features/announcement/announcement-bar";
 import { VisitCounter } from "@/features/visits/visit-counter";
 import { fontClasses } from "@/lib/fonts";
@@ -64,6 +65,7 @@ async function HtmlPage({ children }: { children: React.ReactNode }) {
                 </QueryProvider>
                 <ThemeSync />
                 <VisitCounter />
+                <ConsoleGreeting />
             </body>
         </html>
     );

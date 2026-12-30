@@ -174,6 +174,7 @@ format-check:
 api:
 	$(BACKEND) -q test -Dtest=ApiContractTests -Dapi.update=true
 	$(FRONTEND) api:types
+	$(FRONTEND) api:guide
 
 # Only for reading. The page is not connected to our backend. Press Ctrl+C to stop it.
 api-docs:

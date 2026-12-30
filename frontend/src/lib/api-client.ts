@@ -7,6 +7,7 @@ import type {
     Problem,
     UploadPath,
 } from "./api-contract";
+import { noteRequest } from "./request-log";
 
 /** The codes of the backend, and two for when the backend did not answer. */
 export type ApiErrorCode =
@@ -178,7 +179,9 @@ function withQuery(path: string, values: Query = {}) {
 
 async function fetchFromApi(path: string, options: RequestInit) {
     try {
-        return await fetch(`/api/v1${path}`, options);
+        return await noteRequest(options.method ?? "GET", path, () =>
+            fetch(`/api/v1${path}`, options),
+        );
     } catch (error) {
         // The browser throws a TypeError when it gets no answer. Other errors are not about the
         // connection, for example when we cancelled the request.
@@ -211,27 +214,28 @@ async function sendFile<T>(
         form.append(name, value),
     );
 
-    const response = await new Promise<Response>((resolve, reject) => {
-        const request = new XMLHttpRequest();
+    const upload = () =>
+        new Promise<Response>((resolve, reject) => {
+            const request = new XMLHttpRequest();
 
-        request.upload.onprogress = ({ loaded, total }) =>
-            onProgress?.(loaded / total);
+            request.upload.onprogress = ({ loaded, total }) =>
+                onProgress?.(loaded / total);
 
-        request.onload = () => resolve(toResponse(request));
-        request.onerror = () => reject(noConnection());
-        request.onabort = () => reject(signal?.reason);
-        signal?.addEventListener("abort", () => request.abort());
+            request.onload = () => resolve(toResponse(request));
+            request.onerror = () => reject(noConnection());
+            request.onabort = () => reject(signal?.reason);
+            signal?.addEventListener("abort", () => request.abort());
 
-        request.open("POST", `/api/v1${path}`);
-        request.setRequestHeader("Accept", "application/json");
-        request.setRequestHeader("X-XSRF-TOKEN", csrfToken);
-        Object.entries(headers ?? {}).forEach(([name, value]) =>
-            request.setRequestHeader(name, value),
-        );
-        request.send(form);
-    });
+            request.open("POST", `/api/v1${path}`);
+            request.setRequestHeader("Accept", "application/json");
+            request.setRequestHeader("X-XSRF-TOKEN", csrfToken);
+            Object.entries(headers ?? {}).forEach(([name, value]) =>
+                request.setRequestHeader(name, value),
+            );
+            request.send(form);
+        });
 
-    return readAnswer<T>(response);
+    return readAnswer<T>(await noteRequest("POST", path, upload));
 }
 
 /** So an upload reads its answer in the same way as every other request. */

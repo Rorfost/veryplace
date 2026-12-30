@@ -1,7 +1,15 @@
 import type { MetadataRoute } from "next";
 import { websiteAddress } from "@/lib/website-address";
 
-const publicPages = ["/", "/signup", "/login", "/report", "/privacy", "/terms"];
+const publicPages = [
+    "/",
+    "/signup",
+    "/login",
+    "/report",
+    "/privacy",
+    "/terms",
+    "/developers",
+];
 
 /** The pages that search engines should show. */
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { Logo } from "@/components/logo";
 import { SkipLink } from "@/components/skip-link";
 import { Toaster } from "@/components/ui/toast";
+import { XRay } from "@/features/developers/x-ray/x-ray";
 
 type PageFrameProps = {
     /** Where the logo leads, such as "/dashboard". */
@@ -69,6 +70,8 @@ export function PageFrame({
             </div>
 
             {phoneBar}
+
+            <XRay />
 
             {/* On a phone, above the bar. */}
             <Toaster className="bottom-20 sm:bottom-20 md:bottom-6" />

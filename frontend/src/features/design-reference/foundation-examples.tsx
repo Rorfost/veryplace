@@ -130,7 +130,7 @@ export function LeafExamples() {
                 <ul className="px-3">
                     <ItemRow
                         icon={BookmarkIcon}
-                        href="/design"
+                        href="/developers/design"
                         title="Train to Goa"
                         details="example.com"
                         side={["12 opens", "Today"]}
@@ -138,7 +138,7 @@ export function LeafExamples() {
                     <ItemRow
                         icon={BookmarkIcon}
                         isQuiet
-                        href="/design"
+                        href="/developers/design"
                         title="Old timetable"
                         details="example.com"
                         side={["3 opens", "Expired"]}

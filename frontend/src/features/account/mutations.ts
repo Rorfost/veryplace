@@ -335,6 +335,31 @@ export function useSaveTheme() {
     });
 }
 
+/** The menu and the pages for developers follow the account, so it loads again. */
+export function useSaveDeveloperMode() {
+    const queryClient = useQueryClient();
+
+    return useMutation<Settings, ApiError, boolean>({
+        scope: ONE_CHANGE_OF_SETTINGS,
+        mutationFn: (developerMode) =>
+            api.patch("/accounts/me/settings", { developerMode }),
+
+        onSuccess: async (changed) => {
+            await queryClient.cancelQueries({ queryKey: SETTINGS_KEY });
+
+            queryClient.setQueryData(SETTINGS_KEY, changed);
+            queryClient.setQueryData<Account>(
+                ACCOUNT_KEY,
+                (account) =>
+                    account && {
+                        ...account,
+                        isDeveloper: changed.developerMode,
+                    },
+            );
+        },
+    });
+}
+
 /** Reminders and due dates move to the new time zone, and the backend does that at once. */
 export function useSaveTimeZone() {
     const queryClient = useQueryClient();

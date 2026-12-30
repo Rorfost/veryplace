@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isHiddenPage } from "@/features/account/session/is-hidden-page";
 import { findRedirect } from "@/features/account/session/page-redirect";
-import { isHiddenPage } from "@/features/admin/access/is-hidden-page";
 import { checkProfileAddress } from "@/features/public-profile/page/find-profile";
 import {
     FOUND_ITEM_HEADER,

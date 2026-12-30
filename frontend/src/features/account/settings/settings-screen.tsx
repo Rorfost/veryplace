@@ -1,6 +1,7 @@
 "use client";
 
 import { PageHeading } from "@/components/page-heading";
+import { AboutSection } from "./about-section";
 import { DataSection } from "./data-section";
 import { DeletionSection } from "./deletion-section";
 import { DeviceSection } from "./device-section";
@@ -29,6 +30,7 @@ export function SettingsScreen() {
                 <ImportSection />
                 <DataSection />
                 <DeletionSection />
+                <AboutSection />
             </div>
         </>
     );

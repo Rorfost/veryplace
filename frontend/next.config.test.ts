@@ -1,22 +1,8 @@
-import {
-    PHASE_DEVELOPMENT_SERVER,
-    PHASE_PRODUCTION_BUILD,
-} from "next/constants";
 import { afterEach, expect, test, vi } from "vitest";
-import nextConfig from "./next.config";
 
 afterEach(() => {
     vi.unstubAllEnvs();
-});
-
-test("pages named page.dev.tsx exist only while developing", () => {
-    expect(nextConfig(PHASE_DEVELOPMENT_SERVER).pageExtensions).toContain(
-        "dev.tsx",
-    );
-    expect(nextConfig(PHASE_PRODUCTION_BUILD).pageExtensions).toEqual([
-        "tsx",
-        "ts",
-    ]);
+    vi.resetModules();
 });
 
 test.each([
@@ -27,12 +13,12 @@ test.each([
     async (_, setting, fallback) => {
         vi.stubEnv("BACKEND_ADDRESS", setting);
 
-        const config = nextConfig(PHASE_PRODUCTION_BUILD);
+        const { default: config } = await import("./next.config");
         const address = setting ?? fallback;
 
         expect(await config.rewrites?.()).toEqual([
             { source: "/api/:path*", destination: `${address}/api/:path*` },
         ]);
-        expect(config.env).toEqual({ BACKEND_ADDRESS: address });
+        expect(config.env).toMatchObject({ BACKEND_ADDRESS: address });
     },
 );
