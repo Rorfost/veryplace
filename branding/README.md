@@ -160,4 +160,4 @@ New parts must fit in without a new design. These rules make that possible:
 - **Charts:** use the main button color and other shades of it for the data, and Ice only for the one value that matters. Always write the numbers too.
 - **The admin pages:** the same parts and the same colors. Say "Admin" in words in the menu.
 
-Run the app and open `/design` to see all parts in both themes.
+Turn on developer mode (7 taps on the version in the settings) and open `/developers/design` to see all parts in both themes.

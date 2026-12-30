@@ -166,14 +166,20 @@ Rules:
 - For everybody else, the pages of the panel do not exist.
 - The start page shows the numbers of the whole app: users, shared things, files, space, traffic and the database.
 - The panel shows only numbers here, never the private content of a user.
+- Visits: how many, from which kind of device and website, and which part of VeryPlace people saw first. One tab is one visit, and a refresh is not a new one.
+- A button loads the newest numbers without loading the page again.
 - A list shows all users, with filters (active, not confirmed, blocked, deleted) and a search by username, email or account ID.
 - One page for each user shows the account, the open logins, the security history, numbers, and what people reported.
-- The admin can log out a user, send a link for a new password, block an account, take away a bad username, delete or restore an account, and remove a deleted one for good.
+- The admin sees the photo and the text of a public profile. For a private one, only that it is private.
+- The admin can log out a user, send a link for a new password or to confirm the email, give a user more or less space, turn off a public profile, block an account, take away a bad username, delete or restore an account, and remove a deleted one for good.
 - A blocked user gets an email with the reason. All links of this user stop until the admin ends the block.
 - A history shows everything that the admin did, with who, what, when and why. Nobody can change it.
 - Charts show how the app grows: new users, new shared things, opens, traffic and space, for 30 days, 90 days or one year.
 - The admin sees if each background job works, and can start it. Failed emails show only their kind, never the address or the text.
 - The admin sees the size of the database and of each table, but cannot change anything there.
+- The admin can turn off new accounts, sharing without an account and new files for a time, and show one message to everybody.
+- The admin can ban a username before somebody takes it, and allow it again.
+- Charts also show the visits, the active users, and the new collections, notes, files, tasks and bookmarks. All numbers can be saved as a CSV file.
 
 ## Quality Needs
 
@@ -268,7 +274,7 @@ VeryPlace is for friends, families and group projects with up to 50 people in on
 - Show chosen collections, notes, files, short links and texts on it. Only things with an open link can be there, and nothing comes there by itself.
 - Choose what comes first, and if things show as a list or as cards. A preview shows what visitors see.
 - A QR code for a business card or a poster.
-- It is off until I turn it on. My email is never there, except when I add it myself. Search engines do not list the page.
+- It is private until I make it public. My email is never there, except when I add it myself. Search engines do not list the page.
 - Everybody can report a profile. Then the admin looks at it, and can turn it off or take away a bad photo.
 
 ### 16. Collect from Others
@@ -317,6 +323,13 @@ All of this needs an account. Somebody without one who taps on "Vote" can sign u
 - See what is new since my last visit. Follow a collection, and get at most one short email each day.
 - A cover picture, and a choice between list and gallery.
 - The whole collection as one page to print or to save as a PDF.
+
+### 20. Developer Mode
+
+- A hidden part for people who build software. 7 taps on the version in the settings open it, like on an Android phone.
+- A public page says that it exists, and gives a hint where.
+- It has a guide to our whole API, all parts of our design, the state of the server, how everything works together, and an X-ray that shows the requests of a page.
+- It shows nothing private and gives no more rights. The admin always has it.
 
 ## Later
 

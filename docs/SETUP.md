@@ -63,7 +63,7 @@ To check that the backend is running, open `http://localhost:8080/actuator/healt
 
 The website sends its requests to `http://localhost:3000/api/...`, and the frontend passes them on to the backend. If the backend is not running, these requests fail with 500.
 
-To read about every address of the API, run `make api-docs` and open `http://localhost:8081`. The page is only for reading, so "Try it out" does not work there.
+To read about every address of the API, turn on developer mode (7 taps on the version in the settings) and open `http://localhost:3000/developers/api`. Without the app, run `make api-docs` and open `http://localhost:8081`. That page is only for reading.
 
 Other backend addresses answer with 401, which means "log in first". This is normal.
 

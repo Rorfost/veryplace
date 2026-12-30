@@ -86,9 +86,10 @@ function What() {
             <p>With an account, we save:</p>
             <Points>
                 <li>
-                    <strong>Your account:</strong> name, email, username, theme,
-                    time zone, and a profile photo if you add one. We never save
-                    your password, only a code of it that nobody can turn back.
+                    <strong>Your account:</strong> name, email, username, a
+                    profile photo if you add one, and settings such as the theme
+                    and the time zone. We never save your password, only a code
+                    of it that nobody can turn back.
                 </li>
                 <li>
                     <strong>From Google,</strong> only if you log in with it:
@@ -107,7 +108,8 @@ function What() {
                 </li>
                 <li>
                     <strong>The last day on which you used VeryPlace.</strong>{" "}
-                    Only this one date. It tells us how many people come back.
+                    Only this one date. It tells us how many people come back,
+                    and how many use VeryPlace on one day.
                 </li>
                 <li>
                     <strong>How much you upload and download,</strong> because
@@ -140,6 +142,15 @@ function What() {
 function Shared() {
     return (
         <>
+            <p>
+                <strong>When somebody opens VeryPlace,</strong> we count one
+                visit of this day, also without an account. We save only totals:
+                which part was opened first, such as the home page or a shared
+                link, the kind of device, and if the person came from a search,
+                a social network, another website or directly. We save no
+                address, no time and nothing that says who it was. So we cannot
+                see if somebody came before.
+            </p>
             <p>
                 <strong>When somebody opens a shared link,</strong> we count it.
                 We save the time in steps of 15 minutes, the website the person
@@ -218,8 +229,10 @@ function WhoSees() {
                 <li>
                     <strong>We</strong> see your account, how much you use and
                     what people reported, so we can help you and stop misuse.
-                    Our admin pages never show your notes, tasks, bookmarks,
-                    files or their names, also not when somebody reports them.
+                    When your profile is public, we also see its photo and text,
+                    like everybody else. Our admin pages never show your notes,
+                    tasks, bookmarks, files or their names, also not when
+                    somebody reports them.
                 </li>
                 <li>
                     <strong>Secrets</strong> are locked in your browser before
@@ -368,9 +381,15 @@ function Browser() {
             <p>
                 Your browser also remembers your theme, a text that is not saved
                 yet, what you shared without an account, what you ticked off in
-                a shared collection, and what you wanted to save before you had
-                an account. This stays on your device. A text that is not saved
-                goes away when you log out.
+                a shared collection, what you wanted to save before you had an
+                account, and which message of our team you closed. This stays on
+                your device. A text that is not saved goes away when you log
+                out.
+            </p>
+            <p>
+                An open tab also remembers that we counted its visit, so we do
+                not count it again. This is only the word “yes”, and it goes
+                away when you close the tab.
             </p>
             <p>
                 There is no tracking, and our pages load nothing from other

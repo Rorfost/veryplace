@@ -36,6 +36,10 @@ A link can have a password, an end date, a limit of opens and a day when it open
 
 **Good to know:** somebody who opened your link can save a copy, unless you switch this off. A secret opens only one time, and we cannot read it.
 
+## Your Public Profile
+
+Your profile is **private** until you make it **public** on the page "Profile". Then everybody can open it at `/u/your-name`. You choose the text, the links and the collections on it. You can make it private again at any time.
+
 ## Do It Together
 
 - **Collect from others:** a link where people can add notes, websites and files. Everything waits until you keep it.
@@ -60,5 +64,11 @@ A link can have a password, an end date, a limit of opens and a day when it open
 - **Download my data** gives you everything as one ZIP file.
 - **Delete account:** you can come back for 30 days. After that, everything is deleted for good.
 - **Something bad on a shared page?** Use "Report this link" at the bottom of the page.
+
+## For Developers
+
+VeryPlace has a hidden developer mode. The page `/developers` says what is inside, and gives you a hint how to find it.
+
+---
 
 The privacy policy at `/privacy` says what we save and for how long.

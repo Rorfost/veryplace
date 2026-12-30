@@ -23,6 +23,7 @@ VeryPlace is a web app for your notes, files, websites, tasks and links. Everyth
 - **Come back:** follow a collection, see what is new, save your own copy, and print it as a PDF
 - **Show yourself:** a public profile with the collections that you want to show
 - **Find:** one search for everything you save
+- **Look inside:** a hidden developer mode with the whole API, the design and a live X-ray. Tap the version in the settings until it opens
 
 The full plan is in the [product requirements](docs/PRD.md).
 

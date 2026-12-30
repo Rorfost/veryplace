@@ -53,12 +53,14 @@ backend/src/main/java/com/veryplace/
 ├── notification/    reminders and other messages to users
 ├── email/           sends emails for every module
 ├── storage/         keeps the content of files for every module
+├── visits/          how many people open VeryPlace, only totals
+├── controls/        parts that the admin can turn off, and one message to everybody
 ├── admin/           the admin area
 ├── health/          shows if the server, the database and the storage work
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `collections`, `access`, `profiles`, `votes`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `admin`, `health` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user. `collections` puts things of all kinds together, and shares them with one link. `access` knows which people can view or edit a thing of somebody else. `profiles` has the public page of a user. `votes` has the questions in a collection and their results. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. `health` has the two addresses that show where a problem is.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `collections`, `access`, `profiles`, `votes`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `visits`, `controls`, `admin`, `health` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user. `collections` puts things of all kinds together, and shares them with one link. `access` knows which people can view or edit a thing of somebody else. `profiles` has the public page of a user. `votes` has the questions in a collection and their results. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. `health` has the two addresses that show where a problem is. `visits` counts visits. `controls` knows which parts of the app are off, and has the message to everybody.
 
 A module starts with this shape:
 
@@ -321,6 +323,7 @@ One account is the admin (No. 70 in [DECISIONS](DECISIONS/README.md)). Everythin
 
 - **The login remembers that the area is open.** It is saved in the session of this browser, so every logout locks the area too.
 - **`isAdmin` in `/accounts/me`** tells the website if it should show the link. It is not a protection.
+- **The admin never sees private content** (No. 71 and 137 in [DECISIONS](DECISIONS/README.md)). More control is no reason to change this.
 - **Each module counts its own data.** `AccountStatistics`, `SharingStatistics`, `FileStatistics`, `NoteStatistics`, `TaskStatistics` and `FeedbackStatistics` give the numbers for the start page, `GET /api/v1/admin/overview`. They are only totals, with nothing about one user (No. 71 in [DECISIONS](DECISIONS/README.md)).
 
 To add something for the admin, put its controller in `admin` with an address below `/api/v1/admin/`. The tests in `OwnershipTests` check the new address by themselves.
@@ -337,7 +340,27 @@ To add something for the admin, put its controller in `admin` with an address be
 - **Two numbers say if new users stay** (No. 92). They come some days later than the others, because the users need time:
     - `started_users`: they saved or shared something in their first 24 hours. Each module tells `account` the first moment with `FirstItems`.
     - `returned_users`: they came back on one of the next 7 days. `LastActiveDay` saves only the last day of each user, when the website asks for the account.
+- **New collections, notes, files, tasks and bookmarks** come from the statistics of each module (`countNew`). The active users come from the table `active_users`, which `LastActiveDay` fills. It has only a total for each day.
 - **The speed of our decisions about reports** is not saved. It is counted from the reports and decisions, which stay for one year.
+
+### Visits
+
+`visits` counts how often a browser opens VeryPlace (No. 136 in [DECISIONS](DECISIONS/README.md)).
+
+- **One tab is one visit.** `VisitCounter` on the website sends `POST /api/v1/visits` with the first page of a tab. It remembers this in `sessionStorage`, so a refresh and the next pages do not count. A new tab counts again, but not when a link of our own opened it.
+- **The browser makes the words, not the server.** It sends only the area, such as `HOME` or `SHARED`, the kind of device, and where the visitor came from, such as `SEARCH`. The address of the page never leaves the browser, because it can be a private link.
+- **The table `visits` has only totals of a day.** There is no address, no ID and no time.
+- **Bots do not count** (`Browser.isBot`), and one network counts at most 300 times in one hour. The visitor never sees an error.
+- **It is the only change without a CSRF token.** It belongs to nobody, so another website could do no harm with it.
+
+### Controls for the Admin
+
+`controls` has two things that the admin changes while the app runs (No. 137 in [DECISIONS](DECISIONS/README.md)):
+
+- **Switches** (`AppSwitches`) for new accounts, sharing without an account, and new files. A module calls `check` before it does the work, and the user gets the error `SWITCHED_OFF`. To add a switch, add it to `AppSwitch`, call `check` in the module, and write its words in `controls-screen.tsx`.
+- **One message to everybody** (`Announcements`). The website shows it at the top of every page until its time is over. A user can close it, and only a new message comes back.
+
+`StorageLimits` in `files` gives one user another limit for space, and `BannedUsernames` in `account` has the names that nobody can take. All changes are in the history of the admin.
 
 ### One User for the Admin
 
@@ -346,6 +369,7 @@ The admin finds an account and sees how it uses the app, but nothing private (No
 - **`UserDirectory` in `account` finds users**, also deleted and blocked ones. It is only for what the admin sees, in `admin` and `feedback`. Everything else uses `AccountService`, which does not find them.
 - **Each module adds only numbers.** `SharingStatistics`, `FileStatistics`, `NoteStatistics` and `TaskStatistics` count for one user or for a list of users. The module `admin` puts them together.
 - **Never add a title, a name of a file or an address of a link** to these answers. `UserControllerTests` saves private things in every feature, and fails when one of them appears.
+- **The admin sees the photo and the text of a profile only when it is public.** `ProfileDirectory` in `profiles` says so. `UserPhotos` checks it again before it sends the picture.
 - **The search does not use `LIKE`**, so signs such as `%` are normal letters.
 - **An error in the logs has the ID of the account**, never the email or the username.
 
@@ -357,6 +381,9 @@ The admin finds an account and sees how it uses the app, but nothing private (No
 |---|---|---|
 | `LOG_OUT_DEVICE`, `LOG_OUT_EVERYWHERE` | ends one login, or all of them | the device, for one login |
 | `SEND_PASSWORD_RESET` | the user gets the same email as after "Forgot password" | |
+| `SEND_CONFIRMATION` | the user gets a new link to confirm the email | |
+| `CHANGE_STORAGE_LIMIT` | this user has another limit for space than everybody else, or the normal one again | the size, or nothing |
+| `STOP_PROFILE`, `ALLOW_PROFILE` | the public profile is away, or the user can use it again. The user gets an email | a reason, to stop it |
 | `REMOVE_USERNAME` | the name goes into `banned_usernames`, and nobody can choose it again. The user gets an email | the username |
 | `REMOVE_PHOTO` | the photo is gone everywhere. The user gets an email, and can choose another one | |
 | `BLOCK` | stops the account and everything that it shares. The user gets an email | a reason, and the password of the admin. With the reason `OTHER`, also a note |
@@ -563,7 +590,7 @@ The privacy policy on `/privacy` tells our users the same. When you change a tim
 
 | Data | How long |
 |---|---|
-| Account, settings, usernames, profile photo, the last active day | as long as the account, and 30 days after the user deletes it |
+| Account, settings, developer mode, usernames, profile photo, own limit for space, the last active day | as long as the account, and 30 days after the user deletes it |
 | A sign-up that nobody confirmed | 7 days |
 | Notes, tasks, bookmarks, files, collections, links and texts | until the user deletes them. Notes, tasks, bookmarks, files and collections stay 30 days in the trash |
 | Old versions of a note | 30 days, and at most 50 for each note. The owner can delete them at any time |
@@ -581,10 +608,11 @@ The privacy policy on `/privacy` tells our users the same. When you change a tim
 | Messages to us | one year, a picture 90 days |
 | Reports and our decisions | one year. The email of the person who reported only until our answer |
 | History of the admin | one year |
+| The message of the admin to everybody, and what is turned off | until the admin removes it |
 | Limits, saved as a hash of the network address or the account | until the limit is full again, at most about one day |
 | Size of new uploads, and of the traffic | one day, and 30 days |
 | An event that failed again and again, only its kind | 30 days |
-| Checksums of blocked files, banned usernames, totals of each day | for ever, without a person |
+| Checksums of blocked files, banned usernames, visits, active users and other totals of each day | for ever, without a person |
 | Sent emails in our Gmail account | about 5 weeks. See [Send Real Emails with Gmail](SETUP.md#send-real-emails-with-gmail) |
 
 - **A blocked account stays** until the owner asks us to delete it. Otherwise a block would end by itself.
@@ -812,7 +840,8 @@ frontend/src/
 │   ├── (public)/     home page, sharing without an account, shared links, reports
 │   ├── (auth)/       login, sign-up, links from emails
 │   ├── (app)/        every page that needs a login: dashboard, notes, tasks, files
-│   └── (admin)/      the admin area
+│   ├── (admin)/      the admin area
+│   └── (developers)/ the pages of developer mode
 ├── features/         screens and data code for each feature
 ├── components/       shared parts, such as the logo, the fan, the leaves and the theme button
 │   └── ui/           buttons, inputs, menus, dialogs, messages and progress
@@ -822,11 +851,11 @@ frontend/src/
 └── proxy.ts          runs before every page: sets the rule for scripts, opens the login page and shared links
 ```
 
-Today `app/` has `(public)` with the home page, `/share`, `/report` and shared links, `(auth)` with the pages of an account, `(app)` with collections, notes, tasks, bookmarks, links, files, texts, secrets, the trash, the search, the profile, the settings and the dashboard, and `/design`, a page with all shared parts in every state. `(admin)` has its lock, its start page, the reports, the feedback, the users and the history. The other pages of `(app)` and `(admin)` are **Planned**. `/design` exists only while you develop. A production build does not contain it.
+Today `app/` has `(public)` with the home page, `/share`, `/report` and shared links, `(auth)` with the pages of an account, `(app)` with collections, notes, tasks, bookmarks, links, files, texts, secrets, the trash, the search, the profile, the settings and the dashboard. `(admin)` has its lock, its start page, the reports, the feedback, the users, the history and the system. `(developers)` has the pages of [developer mode](#developer-mode).
 
 ### Data from the API
 
-- The backend and the frontend share one **API contract**. A backend test makes `backend/openapi.json` from the code, and `lib/api-types.ts` is made from that file. `make api` updates both.
+- The backend and the frontend share one **API contract**. A backend test makes `backend/openapi.json` from the code, and `lib/api-types.ts` is made from that file. The guide on `/developers/api` reads `features/developers/api/contract.json`, a smaller copy of it. `make api` updates all three.
 - `lib/api-client.ts` sends every request. TypeScript checks the address and the fields with these types. It adds the CSRF token and turns every error into one `ApiError` with a message for the user.
 - Use it inside `useQuery` and `useMutation` from TanStack Query. They keep the loading, error and saved data for the screen.
 - `api.upload` sends one file and says how much of it is sent. It is the only request that uses the older `XMLHttpRequest`, because `fetch` cannot do this.
@@ -1069,11 +1098,11 @@ What people sent us is on two pages that look the same: the reported links on `/
 
 - **The buttons for a decision come from the backend.** The page shows only what is in `possibleDecisions`. When something changed in the meantime, it loads the report again.
 - **Nobody opens a reported website by accident.** The addresses are only words, and a link can only be copied. A text or a file has a button to its public page. There the admin sees what every visitor sees, and it counts as an open like for everybody.
-- **An admin page never loads again by itself**, only when the admin comes back to the tab. Otherwise an open page would count as a use, and the area would never lock.
+- **An admin page never loads again by itself**, only with the button "Refresh" (`RefreshButton`) and when the admin comes back to the tab. Otherwise an open page would count as a use, and the area would never lock.
 
 The users are on `/admin/users`, one user on `/admin/users/{userId}`, and the history on `/admin/users/history`. The code is in `features/admin/users` and `features/admin/history`.
 
-The start page has a second tab, `/admin/numbers`, with one chart for each number. Its code is in `features/admin/numbers`. The background jobs are on `/admin/system`, and the database is on `/admin/system/database`. Their code is in `features/admin/system`:
+The start page has a second tab, `/admin/numbers`, with one chart for each number, and a button that saves them as a CSV file. Its code is in `features/admin/numbers`. The names that nobody can take are on `/admin/users/banned`. The background jobs are on `/admin/system`, with `/controls`, `/server` and `/database` below it. Their code is in `features/admin/system`:
 
 - **After "Start now", the page looks again every 2 seconds, but only for half a minute.** A page that asks for ever would keep the admin area open.
 - **A new job or a new email needs a text** in `job-texts.ts` or `email-names.ts`. Without one, the page shows its name from the backend in normal words.
@@ -1083,6 +1112,25 @@ The start page has a second tab, `/admin/numbers`, with one chart for each numbe
 - **The buttons come from `possibleActions`.** To add an action, add its words in `action-texts.ts`. `ActionButton` opens the same dialog for all of them, with a note for the history. `schemas.ts` says which action needs more, such as the password.
 - **Write the name of a user with `UserLink`.** It opens the page of this user, and says when the account is blocked or deleted.
 - **What happened is shown with `HistoryRow`**, for the logins of a user and for the actions of the admin.
+
+### Developer mode
+
+A hidden part for people who want to know how VeryPlace works (No. 138 in [DECISIONS](DECISIONS/README.md)). The code is in `features/developers`.
+
+- **How it opens:** 7 taps on the version in the settings. The setting `developerMode` is saved in the account. `isDeveloper` in `/accounts/me` is true for them, and always for the admin.
+- **How people hear of it:** the public page `/developers`, a link at the bottom of the home page, one line in the console of the browser (`ConsoleGreeting`), and a line in the README.
+- **For everybody else, the pages do not exist.** `isHiddenPage` in `features/account/session` knows which pages are hidden, and `proxy.ts` shows the 404 page. The admin area uses the same code.
+
+| Page | What it shows |
+|---|---|
+| `/developers/start` | what is here, and how to run the project |
+| `/developers/api` | our API in chapters, with a search, every field, an example for curl, and "Try it" for addresses that only read |
+| `/developers/live` | the server right now, the same as for the admin, without anything private |
+| `/developers/design` | all shared parts in every state, in both themes |
+| `/developers/inside` | how the parts work together, and why |
+
+- **X-ray** is a small window on every page after the login. It shows each request that the page sends, with its time and answer code. `lib/request-log.ts` keeps the last ones, only in the memory of the tab. It never has the content of a request or of an answer.
+- **Nothing here opens more than before.** Everything is in our public code already, and "Try it" is a normal request of the user who is logged in.
 
 ### The theme
 

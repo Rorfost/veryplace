@@ -95,6 +95,9 @@ Every decision has a number that never changes. Code and documents use it, such 
 | 93 | [The privacy policy and the terms](ACCOUNTS_AND_SAFETY.md#93-the-privacy-policy-and-the-terms) | Accepted |
 | 117 | [Reports about things that only some people can open](ACCOUNTS_AND_SAFETY.md#117-reports-about-things-that-only-some-people-can-open) | Accepted |
 | 122 | [How we stop a bad profile or a bad photo](ACCOUNTS_AND_SAFETY.md#122-how-we-stop-a-bad-profile-or-a-bad-photo) | Accepted |
+| 136 | [We count visits, and nobody who visits](ACCOUNTS_AND_SAFETY.md#136-we-count-visits-and-nobody-who-visits) | Accepted |
+| 137 | [More control for the admin, but no private content](ACCOUNTS_AND_SAFETY.md#137-more-control-for-the-admin-but-no-private-content) | Accepted |
+| 138 | [A developer mode that people find by themselves](ACCOUNTS_AND_SAFETY.md#138-a-developer-mode-that-people-find-by-themselves) | Accepted |
 
 ### Notes, Files and Tasks
 
@@ -179,7 +182,7 @@ Every decision has a number that never changes. Code and documents use it, such 
 Copy this into the file that fits, and use the next number of all four files. Also add a line to the table above. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-## 136. Short title
+## 139. Short title
 
 - **What:**
 - **Why:**

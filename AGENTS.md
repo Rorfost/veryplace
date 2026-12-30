@@ -32,7 +32,7 @@ If a check cannot run, say which one and why.
 - Backend tests start a real PostgreSQL, so Docker must be running.
 - pnpm refuses packages published less than one day ago. Keep this protection on and use a slightly older version.
 - Code generators write tabs or 2 spaces. Run `make format` after using one. Leave `pnpm-lock.yaml`, `mvnw` and `mvnw.cmd` as they are.
-- After you change an address, a field or an error of the API, run `make api`. It updates `backend/openapi.json` and `frontend/src/lib/api-types.ts`. Never edit these two by hand.
+- After you change an address, a field or an error of the API, run `make api`. It updates `backend/openapi.json`, `frontend/src/lib/api-types.ts` and `contract.json` in `frontend/src/features/developers/api/`. Never edit these three by hand.
 - Next.js 16 has changed a lot. The guides for our exact version are in `frontend/node_modules/next/dist/docs/`.
 - `cacheComponents` is on in `next.config.ts`. A page that reads data for each request needs that part inside `<Suspense>`.
 - An item marked **Proposed** or **Planned** in the docs may not exist in the code yet. Check the code first.

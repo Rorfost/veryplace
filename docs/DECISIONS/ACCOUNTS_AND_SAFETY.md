@@ -305,3 +305,35 @@ Login, the data of a person, the admin, reports, and privacy. The list of all de
 - **Names that look official:** "veryplace" cannot be in a username. When it is in the name of a person, the profile shows the username in its place. The page also says that VeryPlace did not check who this person is.
 - **Other options:** Check every page before it is public (nobody has the time, and honest people wait). Real names only (we would have to ask for papers).
 - **Date:** 2026-12-30
+
+## 136. We count visits, and nobody who visits
+
+- **What:** The admin sees how many visits a day had, from which kind of device, from where, and which part of VeryPlace people saw first. Also how many users came on each day.
+- **What a visit is:** One tab. A refresh and the next pages do not count. When somebody closes the tab and comes back, it counts again.
+- **What we save:** Only totals of a day. No address, no ID, no time and no page. So we cannot say who came, and it needs no cookie banner. The privacy policy says it.
+- **The page stays in the browser:** The address of a shared page can be a secret, so the browser sends only a word such as "shared".
+- **What it cannot say:** How many different people came. For this, we would have to recognize a browser again.
+- **Bots:** We leave out those that say who they are. Some do not, so the number is never exact.
+- **Other options:** Google Analytics (it follows people, and needs a banner). Counting in the backend by network address (many people share one, and we would keep addresses).
+- **Date:** 2026-12-30
+
+## 137. More control for the admin, but no private content
+
+- **What:** The admin can turn off new accounts, sharing without an account and new files for a time, show one message to everybody, ban a username, give one user another limit for space, send a new link to confirm an email, and turn off a public profile. The admin also sees the photo and the text of a public profile.
+- **Why:** During an attack, a switch works in one second. Changing a setting at the host takes minutes and restarts everything.
+- **The border stays:** The admin does not see private notes, files or their names, does not log in as another user, and does not change a password or an email address (No. 71, 75 and 76). The privacy policy promises this to everybody.
+- **A private profile stays private:** The admin sees only that it is private. The photo of the account is there only when the profile is public and shows it.
+- **Everything is in the history,** also the switches and the message. Nobody can change the history.
+- **Other options:** Full access with a warning (one stolen login would open the data of everybody).
+- **Date:** 2026-12-30
+
+## 138. A developer mode that people find by themselves
+
+- **What:** 7 taps on the version in the settings open hidden pages: a guide to our API, all parts of the design, the state of the server, how everything works, and an X-ray that shows the requests of a page. The admin always has them.
+- **Why:** Our code is public, but a repo is hard to read. People who build software can learn from a real product, and it is fun to find.
+- **How people hear of it:** A page at `/developers`, a link on the home page, the console of the browser and the README say that it exists. They give a hint, and not the full answer.
+- **Hidden is not secret:** The mode opens nothing private and gives no rights. Everything in it is in our public code. It is only a setting, because most users would not know what to do with it.
+- **"Try it" only reads.** A wrong click must not change something in the account.
+- **Changed:** The page `/design` existed only while we develop. Now it is at `/developers/design`, also on the real site.
+- **Other options:** Open pages for everybody (more words in the menu for people who do not need them). An own website for the documents (one more thing to run and to keep new).
+- **Date:** 2026-12-30

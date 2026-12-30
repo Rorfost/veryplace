@@ -43,7 +43,8 @@ erDiagram
 | Table | What a row says |
 |---|---|
 | `accounts` | one user: email, name, hash of the password, Google ID, blocked, deleted |
-| `account_settings`, `account_photos` | the theme and time zone, and the profile photo |
+| `account_settings`, `account_photos` | the theme, the time zone and developer mode, and the profile photo |
+| `active_users` | how many users came on a day, only the total |
 | `usernames`, `banned_usernames` | who has a name, also old names, and names that nobody can take |
 | `email_verifications`, `password_resets`, `email_changes`, `email_undos`, `account_restores` | the hash of a code that we sent by email, with its end |
 | `security_events` | what happened with the security of an account, for 90 days |
@@ -56,6 +57,7 @@ erDiagram
 | `notes`, `note_versions`, `note_tags`, `note_pictures` | `notes` | a note, its old texts, its tags, and which pictures it can show |
 | `files`, `file_previews` | `files` | a file of a user, and the small copy of a picture |
 | `file_traffic`, `deleted_uploads`, `blocked_files`, `shared_file_downloads` | `files` | the traffic of a day, uploads that still count for the limit, forbidden content, and the key of one download |
+| `storage_limits` | `files` | the limit for space of a user who has another one than everybody else |
 | `stored_files` | `storage` | where the content is, at which storage service |
 | `tasks`, `task_tags` | `tasks` | a task with its date and reminder |
 | `bookmarks`, `bookmark_tags`, `website_checks` | `bookmarks`, and `sharing` for the last one | a saved website, and if Google warns about an address |
@@ -94,6 +96,8 @@ erDiagram
 | `feedback`, `feedback_screenshots` | `feedback` | a message from a user, and its picture |
 | `content_reports`, `report_cases`, `report_decisions` | `feedback` | a report, all reports about one thing, and what the admin decided |
 | `admin_actions`, `daily_numbers` | `admin` | what the admin did, and the totals of each day |
+| `visits` | `visits` | how many visits a day had, for each area, device and source |
+| `switched_off`, `announcement` | `controls` | a part that the admin turned off, and the one message to everybody |
 | `notifications`, `notification_off` | `notification` | which email we sent, without its words, and which kinds a user does not want |
 | `job_runs`, `job_tries`, `given_up_events`, `rate_limits` | `common` | the last run of a job, work that failed, and the limits for requests |
 | `event_publication` | Spring Modulith | events that still have to arrive |

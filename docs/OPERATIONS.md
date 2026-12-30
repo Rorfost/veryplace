@@ -221,7 +221,11 @@ Look at the page for the state of each service first: [Vercel](https://www.verce
 
 People can report a shared item. You get an email, and `/admin/reports` shows the case. "Turn off" stops the link at once. You can also block the account.
 
-Do many bad links come from people without an account? Set `GUEST_SHARING_ENABLED=false` at Render. Then nobody can share something new without an account, and the old links stay as they are.
+Do many bad links come from people without an account? Open `/admin/system/controls` and turn off "Sharing without an account". Nobody can share something new this way, and the old links stay as they are. New accounts and new files have a switch there too, for example during an attack.
+
+### Tell Everybody Something
+
+Will the site be away for some time? Open `/admin/system/controls` and write a message. It is at the top of every page until the time that you choose. The website can show it only while the backend works.
 
 ### Somebody Writes a Complaint
 
