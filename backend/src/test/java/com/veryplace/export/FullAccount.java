@@ -93,6 +93,7 @@ public class FullAccount {
                         note, file, bookmark));
         create(user, post("/api/v1/files/{fileId}/share", file), "{}");
         fillSections(user, collection);
+        fillProfile(user, word, note);
 
         String feedback = create(
                 user, post("/api/v1/feedback"), "{\"kind\": \"IDEA\", \"message\": \"%s idea\"}".formatted(word));
@@ -100,6 +101,12 @@ public class FullAccount {
                 user,
                 "/api/v1/feedback/" + feedback + "/screenshot",
                 new MockMultipartFile("file", TestPictures.draw("png", 300, 200, Color.BLUE)));
+    }
+
+    private void fillProfile(TestUser user, String word, String note) throws Exception {
+        create(user, patch("/api/v1/my-profile"), "{\"about\": \"%s about me\"}".formatted(word));
+        create(user, put("/api/v1/my-profile/links"), "{\"links\": [{\"url\": \"github.com/%s\"}]}".formatted(word));
+        create(user, put("/api/v1/my-profile/things/NOTE/{noteId}", note), "");
     }
 
     private void fillSections(TestUser user, String collection) throws Exception {

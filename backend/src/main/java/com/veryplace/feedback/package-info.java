@@ -6,6 +6,7 @@
             "common",
             "email",
             "export",
+            "profiles",
             "sharing",
             "sharing :: errors",
             "storage"

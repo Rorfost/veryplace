@@ -10,6 +10,7 @@ enum UserAction {
     LOG_OUT_EVERYWHERE(AdminActionKind.ALL_DEVICES_LOGGED_OUT, false),
     SEND_PASSWORD_RESET(AdminActionKind.PASSWORD_RESET_SENT, false),
     REMOVE_USERNAME(AdminActionKind.USERNAME_REMOVED, false),
+    REMOVE_PHOTO(AdminActionKind.PHOTO_REMOVED, false),
     BLOCK(AdminActionKind.USER_BLOCKED, true),
     UNBLOCK(AdminActionKind.USER_UNBLOCKED, false),
     DELETE(AdminActionKind.USER_DELETED, true),

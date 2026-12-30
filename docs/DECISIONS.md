@@ -131,6 +131,9 @@ This file lists our important choices, in short form.
 | 117 | Reports about things that only some people can open | Accepted |
 | 118 | Save a copy: what comes along, and one content for all copies of a file | Accepted |
 | 119 | Six examples to start with | Accepted |
+| 120 | The public profile: the address, and who sees it | Accepted |
+| 121 | Only open links come on a public profile | Accepted |
+| 122 | How we stop a bad profile or a bad photo | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 98 were made on 2026-12-28.
 
@@ -796,7 +799,7 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 
 ### 69. Profile photos
 
-- **What:** A user can have a photo. The user moves and zooms it inside a square, and we keep only a new JPEG with at most 512 x 512 pixels. Today, only the user sees the photo. Later it is on the public profile too.
+- **What:** A user can have a photo. The user moves and zooms it inside a square, and we keep only a new JPEG with at most 512 x 512 pixels. People see it when they share something with this user, and everybody sees it on the public profile, if the user shows it there (No. 120).
 - **Why a new picture:** The file from a phone can hold the place where the photo was taken, and it can be 10 MB large. A new picture has only what everybody can see, and it usually has less than 100 KB.
 - **The browser does the first part:** It cuts out the square, so the user sees exactly what will be saved. It also turns every kind of picture into a JPEG. So our server only needs to open JPEG and PNG, and never the harder kinds such as SVG or HEIC. The server still checks everything, because a browser can send anything.
 - **The library `react-easy-crop`:** It moves the picture with the mouse, one finger, two fingers and the keyboard. It is small, and doing this well by ourselves would be a lot of code.
@@ -1364,6 +1367,39 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **A look before it starts:** The page first shows everything that is in an example. Without this, somebody who only looks would have notes and tasks to clean up.
 - **At most six,** and for everybody. A long list is again something that people have to read.
 - **Other options:** Collections of other users as examples (somebody has to check them). Examples in the database (an editor and more tables for six short texts).
+- **Date:** 2026-12-30
+
+### 120. The public profile: the address, and who sees it
+
+- **What:** One page at `/u/username` with the name, a photo, a short text, up to 10 links, and the things that the user puts there. It is off until the user turns it on.
+- **The username is the address.** There is no second name to choose and to remember. After a change of the username, the old address leads to the new one, because an old username stays with its owner forever (No. 37).
+- **The email is never there by itself.** Everything on the page is something that the user typed or chose for it. The photo comes from the account, so it has its own switch.
+- **A page that is off does not exist.** An unknown name, a page that is off and a stopped one give the same 404. So nobody can find out who has an account.
+- **Search engines do not list the page.** Most people want to send the address to somebody, and not to be found. A switch for this can come later.
+- **Turning it off closes only the page.** The links of the things on it still work, and the editor says so.
+- **Any website can be a link.** We know the name and the icon of many, such as GitHub, LinkedIn, Codeforces and LeetCode. The real address is always below the name, so a link cannot pretend to be another website.
+- **Few choices for the look:** a list or cards, and what comes first. The page has our colors, light or dark as the visitor likes it.
+- **Other options:** An own name for the page (one more name that somebody can take). On for everybody (then a sign-up would publish a name). Own colors and backgrounds (pages that are hard to read, and a lot of work).
+- **Date:** 2026-12-30
+
+### 121. Only open links come on a public profile
+
+- **What:** Collections, notes, files, short links and texts can be on the profile, up to 24. Each one needs a link that is on, without a password, an end date or a limit.
+- **Why a link:** The thing already has one page for visitors, with all its rules. The profile only leads there, so it can never show more than the link does.
+- **Why without a password and a limit:** The page is for everybody. A row that asks strangers for a password does not help anybody, and strangers would use up a limit.
+- **Nothing comes by itself.** Making a link does not put a thing on the profile. The user does it with a switch next to the link, or in the editor.
+- **When the link changes, the thing hides.** The editor says why, and it comes back when the link is open again. After the link is deleted, a new one does not bring the thing back, because the user made the new link for other people.
+- **Secrets never come there.** They open one time, for one person.
+- **Other options:** Show things without a link (a second way to open private things, with own rules). Refuse a password for things on the profile (the profile would change how a link works).
+- **Date:** 2026-12-30
+
+### 122. How we stop a bad profile or a bad photo
+
+- **What:** Everybody can report a profile, without an account. The admin sees the page, and can turn it off with a reason. The owner gets an email, and cannot turn the page on again. Only the admin can.
+- **Only the page stops.** The account and its links go on, because a bad text is no reason to take away the files of somebody. For everything else, there is the block of the account.
+- **A bad photo** can be anywhere, not only on a profile. So the admin takes it away from the account, and the user can choose another one.
+- **Names that look official:** "veryplace" cannot be in a username. When it is in the name of a person, the profile shows the username in its place. The page also says that VeryPlace did not check who this person is.
+- **Other options:** Check every page before it is public (nobody has the time, and honest people wait). Real names only (we would have to ask for papers).
 - **Date:** 2026-12-30
 
 ## Add a New Decision

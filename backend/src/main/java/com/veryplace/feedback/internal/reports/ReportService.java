@@ -4,10 +4,13 @@ import com.veryplace.collections.ReportedThings;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.feedback.ReportReason;
+import com.veryplace.feedback.ReportedKind;
 import com.veryplace.feedback.internal.persistence.ReportCaseEntity;
 import com.veryplace.feedback.internal.persistence.ReportCaseRepository;
 import com.veryplace.feedback.internal.persistence.ReportEntity;
 import com.veryplace.feedback.internal.persistence.ReportRepository;
+import com.veryplace.profiles.ReportedProfile;
+import com.veryplace.profiles.ReportedProfiles;
 import com.veryplace.sharing.ReportedItem;
 import com.veryplace.sharing.ReportedItems;
 import com.veryplace.sharing.SharedItemStatus;
@@ -33,8 +36,12 @@ class ReportService {
 
     private static final RateLimit PER_DAY = new RateLimit("report-day", 50, Duration.ofDays(1));
 
+    /** What the address of a public profile starts with. Every other public link starts with "/s/". */
+    private static final String PROFILE = "/u/";
+
     private final ReportedItems items;
     private final ReportedThings things;
+    private final ReportedProfiles profiles;
     private final CaseItems caseItems;
     private final ReportCaseRepository cases;
     private final ReportRepository reports;
@@ -48,16 +55,36 @@ class ReportService {
             throw new ReportDetailsNeededException();
         }
 
-        // Before the limits, so a link with a typing mistake does not count as a report.
-        ReportedItem item = items.find(request.link(), reporterAddress);
-
-        checkLimits(reporterAddress);
-
         var message = new ReportEntity.Message(request.reason(), request.details(), request.email());
 
+        if (request.link().startsWith(PROFILE)) {
+            saveAboutProfile(request.link(), message, reporterAddress);
+        } else {
+            saveAboutLink(request.link(), message, reporterAddress);
+        }
+    }
+
+    private void saveAboutLink(String link, ReportEntity.Message message, String reporterAddress) {
+        // Before the limits, so a link with a typing mistake does not count as a report.
+        ReportedItem item = items.find(link, reporterAddress);
+        checkLimits(reporterAddress);
+
         transactions.executeWithoutResult(_ -> {
-            cases.createIfMissing(item.id(), item.ownerId(), item.kind().name(), request.link());
-            save(cases.findAndLockByItem(item.id()), request.link(), message);
+            cases.createIfMissing(item.id(), item.ownerId(), item.kind().name(), link);
+            save(cases.findAndLockByItem(item.id()), link, message);
+        });
+    }
+
+    private void saveAboutProfile(String link, ReportEntity.Message message, String reporterAddress) {
+        ReportedProfile profile = profiles.find(link.substring(PROFILE.length()), reporterAddress);
+        checkLimits(reporterAddress);
+
+        UUID accountId = profile.accountId();
+
+        transactions.executeWithoutResult(_ -> {
+            cases.createForThingIfMissing(accountId, accountId, ReportedKind.PROFILE.name(), link);
+
+            save(cases.findAndLockByThing(ReportedKind.PROFILE, accountId), link, message);
         });
     }
 
@@ -77,8 +104,8 @@ class ReportService {
 
         transactions.executeWithoutResult(_ -> {
             cases.createForThingIfMissing(
-                    request.itemId(), ownerId, request.kind().name());
-            save(cases.findAndLockByThing(request.kind(), request.itemId()), null, message);
+                    request.itemId(), ownerId, request.kind().name(), null);
+            save(cases.findAndLockByThing(ReportedKind.of(request.kind()), request.itemId()), null, message);
         });
     }
 
@@ -91,13 +118,13 @@ class ReportService {
     private void save(ReportCaseEntity reportCase, String link, ReportEntity.Message message) {
         // Look again after the lock. The admin may have turned it off a moment ago, and then this report must not open
         // the case again.
-        ReportedItem item = caseItems.find(reportCase).orElseThrow(SharedItemNotFoundException::new);
+        CaseItem item = caseItems.find(reportCase).orElseThrow(SharedItemNotFoundException::new);
 
         if (item.status() == SharedItemStatus.BLOCKED) {
             throw new SharedItemBlockedException();
         }
 
-        ReportEntity report = reports.save(reportCase.addReport(item, link, message));
+        ReportEntity report = reports.save(reportCase.addReport(item.ownerId(), item.targetUrl(), link, message));
 
         if (message.email() != null) {
             events.publishEvent(new AnswerWanted(report.getId()));

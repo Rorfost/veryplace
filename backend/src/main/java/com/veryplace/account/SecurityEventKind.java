@@ -45,6 +45,7 @@ public enum SecurityEventKind {
 
     /** The user must choose another one, when it was the current username. */
     USERNAME_REMOVED,
+    PHOTO_REMOVED,
     ACCOUNT_DELETED_BY_US,
     ACCOUNT_RESTORED_BY_US,
 

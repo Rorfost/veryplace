@@ -1,13 +1,12 @@
 package com.veryplace.feedback;
 
-import com.veryplace.sharing.SharedItemKind;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
 /**
- * All reports about one shared item.
+ * All reports about one shared item or one public profile.
  *
  * @param link the one in the newest report. After a new name, it can lead to nothing. Empty when somebody with access
  *     reported a thing itself. This thing may have no public link
@@ -16,7 +15,7 @@ import java.util.UUID;
 public record ReportCase(
         UUID id,
         WorkStatus status,
-        SharedItemKind kind,
+        ReportedKind kind,
         @Schema(nullable = true, example = "/s/raj/my-trip") String link,
         List<ReasonCount> reasons,
         Instant lastReportAt) {

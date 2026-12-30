@@ -3,6 +3,7 @@ package com.veryplace.feedback.internal.reports;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.ClientAddress;
 import com.veryplace.common.TooManyRequestsException;
+import com.veryplace.profiles.ProfileNotFoundException;
 import com.veryplace.sharing.errors.SharedItemBlockedException;
 import com.veryplace.sharing.errors.SharedItemNotFoundException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -28,7 +29,7 @@ class ReportController {
     @Operation(
             summary = "Report something that people share",
             description =
-                    "Needs no login. For a link, a text, a secret or a file that is spam or harmful. We do not save"
+                    "Needs no login. For a public link or a public profile that is spam or harmful. We do not save"
                             + " who sent the report, only the email if there is one, and the owner never learns who"
                             + " it was. OTHER needs details. One network can send 20 reports in one hour and 50 in one day. Everything goes"
                             + " away after one year.")
@@ -36,6 +37,7 @@ class ReportController {
         ReportDetailsNeededException.class,
         SharedItemNotFoundException.class,
         SharedItemBlockedException.class,
+        ProfileNotFoundException.class,
         TooManyRequestsException.class
     })
     @PostMapping

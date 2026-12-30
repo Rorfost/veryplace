@@ -52,7 +52,7 @@ class UserActionService {
             case BLOCK ->
                 request.reason() != null && (request.reason() != AccountBlockReason.OTHER || request.note() != null);
             case DELETE, DELETE_FOR_GOOD -> request.note() != null;
-            case LOG_OUT_EVERYWHERE, SEND_PASSWORD_RESET, UNBLOCK, RESTORE -> true;
+            case LOG_OUT_EVERYWHERE, SEND_PASSWORD_RESET, REMOVE_PHOTO, UNBLOCK, RESTORE -> true;
         };
 
         boolean isPasswordMissing = request.action().needsPassword() && request.currentPassword() == null;
@@ -68,6 +68,7 @@ class UserActionService {
             case LOG_OUT_EVERYWHERE -> users.logOutEverywhere(accountId);
             case SEND_PASSWORD_RESET -> users.sendPasswordReset(accountId);
             case REMOVE_USERNAME -> users.banUsername(accountId, request.username());
+            case REMOVE_PHOTO -> users.removePhoto(accountId);
             case BLOCK -> users.block(accountId, request.reason());
             case UNBLOCK -> users.unblock(accountId);
             case DELETE -> users.delete(accountId);

@@ -88,6 +88,7 @@ class DefaultUserDirectory implements UserDirectory {
                 account.getEmailVerifiedAt() != null,
                 account.getPasswordHash() != null,
                 account.getGoogleId() != null,
+                account.getPhotoId() != null,
                 events.findLastLogin(accountId).orElse(null),
                 account.getDeletedAt(),
                 account.isDeleted() ? account.getRestorableUntil() : null,

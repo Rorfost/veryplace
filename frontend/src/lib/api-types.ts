@@ -1458,7 +1458,7 @@ export interface paths {
         put?: never;
         /**
          * Report something that people share
-         * @description Needs no login. For a link, a text, a secret or a file that is spam or harmful. We do not save who sent the report, only the email if there is one, and the owner never learns who it was. OTHER needs details. One network can send 20 reports in one hour and 50 in one day. Everything goes away after one year.
+         * @description Needs no login. For a public link or a public profile that is spam or harmful. We do not save who sent the report, only the email if there is one, and the owner never learns who it was. OTHER needs details. One network can send 20 reports in one hour and 50 in one day. Everything goes away after one year.
          */
         post: operations["sendReport"];
         delete?: never;
@@ -1976,6 +1976,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/my-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show my public profile
+         * @description Also works before I turn it on.
+         */
+        get: operations["showMyProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change my public profile
+         * @description Changes only the fields that the request has. isOn shows the page at /u/username to everybody, or hides everything on it at once. The links of the things on it still work after that.
+         */
+        patch: operations["changeMyProfile"];
+        trace?: never;
+    };
+    "/api/v1/my-profile/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change the links on my public profile
+         * @description Websites and email addresses, up to 10, in the order of the page. They take the place of all links before. Visitors do not get a website that is dangerous.
+         */
+        put: operations["changeMyProfileLinks"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-profile/qr-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a QR code for my public profile
+         * @description A picture in the look of VeryPlace that opens the page. A printed one still works after a new username. SVG is best for printing, and PNG has 1024 x 1024 pixels.
+         */
+        get: operations["showProfileQrCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-profile/things": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Sort the things on my public profile
+         * @description Things that are missing in the request come last, in their old order.
+         */
+        put: operations["sortThings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-profile/things/{kind}/{thingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Show one of my things on my public profile
+         * @description A collection, a note, a file, a short link or a text, up to 24. Everybody must be able to open its link: it is on, and has no password, no end date and no limit. When this changes later, the page hides the thing. When the link is deleted, the thing leaves the page.
+         */
+        put: operations["showThing"];
+        post?: never;
+        /**
+         * Take one of my things off my public profile
+         * @description The thing and its link stay as they are.
+         */
+        delete: operations["hideThing"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notes": {
         parameters: {
             query?: never;
@@ -2213,6 +2321,46 @@ export interface paths {
          * @description A JPEG. The user can see it, and people who share something with this user.
          */
         get: operations["showPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/{username}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the public profile of a user
+         * @description Needs no login. An old username works too. The answer is the same when nobody has the username, and when the profile is off or stopped. After 100 of these in 10 minutes, the visitor must wait.
+         */
+        get: operations["showProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/{username}/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the photo on a public profile
+         * @description Needs no login. A JPEG. Only the photo that the profile shows now.
+         */
+        get: operations["showProfilePhoto"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3079,7 +3227,7 @@ export interface components {
             id: string;
             job: string | null;
             /** @enum {string} */
-            kind: "USER_OPENED" | "DEVICE_LOGGED_OUT" | "ALL_DEVICES_LOGGED_OUT" | "PASSWORD_RESET_SENT" | "USER_BLOCKED" | "USER_UNBLOCKED" | "USERNAME_REMOVED" | "USER_DELETED" | "USER_RESTORED" | "USER_DELETED_FOR_GOOD" | "ITEM_TURNED_OFF" | "ITEM_TURNED_ON" | "REPORT_CLOSED" | "JOB_STARTED" | "FAILED_EVENTS_TRIED";
+            kind: "USER_OPENED" | "DEVICE_LOGGED_OUT" | "ALL_DEVICES_LOGGED_OUT" | "PASSWORD_RESET_SENT" | "USER_BLOCKED" | "USER_UNBLOCKED" | "USERNAME_REMOVED" | "PHOTO_REMOVED" | "USER_DELETED" | "USER_RESTORED" | "USER_DELETED_FOR_GOOD" | "ITEM_TURNED_OFF" | "ITEM_TURNED_ON" | "REPORT_CLOSED" | "JOB_STARTED" | "FAILED_EVENTS_TRIED";
             note: string | null;
             /** @enum {string|null} */
             reason: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER" | null;
@@ -3307,7 +3455,7 @@ export interface components {
         };
         CreateUserActionRequest: {
             /** @enum {string} */
-            action: "LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE" | "DELETE_FOR_GOOD";
+            action: "LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "REMOVE_PHOTO" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE" | "DELETE_FOR_GOOD";
             /** @description The password of the admin. Only for BLOCK and DELETE. */
             currentPassword?: string;
             /**
@@ -3649,6 +3797,14 @@ export interface components {
             /** @enum {string} */
             kind: "NOTE" | "FILE" | "BOOKMARK" | "TASK" | "LINK" | "TEXT";
         };
+        LinkRequest: {
+            label?: string;
+            /**
+             * @description A website or an email address.
+             * @example github.com/raj
+             */
+            url: string;
+        };
         LinkResponse: {
             /** @enum {string|null} */
             blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
@@ -3688,6 +3844,31 @@ export interface components {
             owner: components["schemas"]["Person"] | null;
             /** @enum {string} */
             right: "VIEW" | "ADD" | "EDIT" | "OWNER";
+        };
+        MyProfileResponse: {
+            about: string | null;
+            /** @enum {string|null} */
+            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
+            isOn: boolean;
+            /** @enum {string} */
+            layout: "LIST" | "CARDS";
+            links: components["schemas"]["ProfileLinkResponse"][];
+            showsPhoto: boolean;
+            things: components["schemas"]["MyThing"][];
+            thingsFirst: boolean;
+        };
+        MyThing: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE" | "COLLECTION";
+            name: string | null;
+            path: string;
+            text: string | null;
+            /** Format: int32 */
+            things: number | null;
+            /** @enum {string|null} */
+            whyHidden: "LINK_OFF" | "PROTECTED" | "STOPPED" | null;
         };
         NewSharedThingsResponse: {
             /** Format: int32 */
@@ -3891,7 +4072,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_NOT_FOUND" | "CANNOT_JOIN" | "COLLECTION_ALREADY_SHARED" | "COLLECTION_FULL" | "COLLECTION_NAME_TAKEN" | "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED" | "COPIES_OFF" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EDITING_NOT_POSSIBLE" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOTE_VERSION_NOT_FOUND" | "NOT_FOUND" | "NOT_SHARED_WITH_ME" | "NO_ACCOUNT" | "NO_PASSWORD" | "NO_SPACE_FOR_COPY" | "OWNER_STORAGE_FULL" | "OWN_ACCESS" | "OWN_ACCOUNT" | "PERSON_NOT_BLOCKED" | "PERSON_NOT_IN_LIST" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PLACE_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "RIGHT_NOT_POSSIBLE" | "RIGHT_TOO_LOW" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SECTION_NOT_FOUND" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARED_THING_NOT_FOUND" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TASK_NOT_FOUND" | "THING_NOT_FOUND" | "THING_WITHOUT_COPY" | "TOO_MANY_COLLECTIONS" | "TOO_MANY_PEOPLE" | "TOO_MANY_PLACES" | "TOO_MANY_REQUESTS" | "TOO_MANY_SECTIONS" | "TOO_MANY_TAGS" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_NOT_FOUND" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "VISIT_ENDED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
+            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_NOT_FOUND" | "CANNOT_JOIN" | "COLLECTION_ALREADY_SHARED" | "COLLECTION_FULL" | "COLLECTION_NAME_TAKEN" | "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED" | "COPIES_OFF" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EDITING_NOT_POSSIBLE" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_PROFILE_LINK" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOTE_VERSION_NOT_FOUND" | "NOT_FOUND" | "NOT_SHARED_WITH_ME" | "NO_ACCOUNT" | "NO_PASSWORD" | "NO_SPACE_FOR_COPY" | "OWNER_STORAGE_FULL" | "OWN_ACCESS" | "OWN_ACCOUNT" | "PERSON_NOT_BLOCKED" | "PERSON_NOT_IN_LIST" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PLACE_NOT_FOUND" | "PROFILE_NOT_FOUND" | "PROFILE_THING_CLOSED" | "PROFILE_THING_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "RIGHT_NOT_POSSIBLE" | "RIGHT_TOO_LOW" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SECTION_NOT_FOUND" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARED_THING_NOT_FOUND" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TASK_NOT_FOUND" | "THING_NOT_FOUND" | "THING_WITHOUT_COPY" | "TOO_MANY_COLLECTIONS" | "TOO_MANY_PEOPLE" | "TOO_MANY_PLACES" | "TOO_MANY_PROFILE_THINGS" | "TOO_MANY_REQUESTS" | "TOO_MANY_SECTIONS" | "TOO_MANY_TAGS" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_NOT_FOUND" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "VISIT_ENDED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -3910,6 +4091,33 @@ export interface components {
             /** Format: int32 */
             status: number;
             title: string;
+        };
+        ProfileLinkResponse: {
+            label: string | null;
+            url: string;
+        };
+        ProfileLinksRequest: {
+            links: components["schemas"]["LinkRequest"][];
+        };
+        PublicProfileResponse: {
+            about: string | null;
+            /** @enum {string} */
+            layout: "LIST" | "CARDS";
+            links: components["schemas"]["ProfileLinkResponse"][];
+            name: string;
+            photoUrl: string | null;
+            things: components["schemas"]["PublicThing"][];
+            thingsFirst: boolean;
+            username: string;
+        };
+        PublicThing: {
+            /** @enum {string} */
+            kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE" | "COLLECTION";
+            name: string | null;
+            path: string;
+            text: string | null;
+            /** Format: int32 */
+            things: number | null;
         };
         ReadyPart: {
             things: components["schemas"]["ReadyThing"][];
@@ -3957,7 +4165,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE" | "COLLECTION";
+            kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE" | "COLLECTION" | "PROFILE";
             /** Format: date-time */
             lastReportAt: string;
             /** @example /s/raj/my-trip */
@@ -3987,7 +4195,7 @@ export interface components {
              */
             email?: string;
             /**
-             * @description The public link without the domain.
+             * @description The public link without the domain. For a profile, such as /u/raj.
              * @example /s/raj/my-trip
              */
             link: string;
@@ -4092,7 +4300,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "LOGGED_IN_WITH_PASSWORD" | "LOGGED_IN_WITH_GOOGLE" | "LOGGED_OUT" | "DEVICE_LOGGED_OUT" | "OTHER_DEVICES_LOGGED_OUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "EMAIL_CHANGE_REQUESTED" | "EMAIL_CHANGED" | "EMAIL_CHANGE_UNDONE" | "GOOGLE_CONNECTED" | "USERNAME_CHANGED" | "DATA_DOWNLOADED" | "ACCESS_GIVEN" | "ACCESS_CHANGED" | "ACCESS_TAKEN_AWAY" | "ACCOUNT_DELETED" | "ACCOUNT_RESTORED" | "DEVICE_LOGGED_OUT_BY_US" | "ALL_DEVICES_LOGGED_OUT_BY_US" | "ACCOUNT_BLOCKED" | "ACCOUNT_UNBLOCKED" | "USERNAME_REMOVED" | "ACCOUNT_DELETED_BY_US" | "ACCOUNT_RESTORED_BY_US" | "ADMIN_AREA_OPENED";
+            kind: "LOGGED_IN_WITH_PASSWORD" | "LOGGED_IN_WITH_GOOGLE" | "LOGGED_OUT" | "DEVICE_LOGGED_OUT" | "OTHER_DEVICES_LOGGED_OUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "EMAIL_CHANGE_REQUESTED" | "EMAIL_CHANGED" | "EMAIL_CHANGE_UNDONE" | "GOOGLE_CONNECTED" | "USERNAME_CHANGED" | "DATA_DOWNLOADED" | "ACCESS_GIVEN" | "ACCESS_CHANGED" | "ACCESS_TAKEN_AWAY" | "ACCOUNT_DELETED" | "ACCOUNT_RESTORED" | "DEVICE_LOGGED_OUT_BY_US" | "ALL_DEVICES_LOGGED_OUT_BY_US" | "ACCOUNT_BLOCKED" | "ACCOUNT_UNBLOCKED" | "USERNAME_REMOVED" | "PHOTO_REMOVED" | "ACCOUNT_DELETED_BY_US" | "ACCOUNT_RESTORED_BY_US" | "ADMIN_AREA_OPENED";
             /** @example Windows */
             system: string | null;
         };
@@ -4273,6 +4481,9 @@ export interface components {
             name: string;
             /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
             password: string;
+        };
+        SortThingsRequest: {
+            thingIds: string[];
         };
         Space: {
             /** Format: int64 */
@@ -4514,6 +4725,14 @@ export interface components {
             /** Format: uuid */
             sectionId?: string | null;
         };
+        UpdateProfileRequest: {
+            about?: string | null;
+            isOn?: boolean;
+            /** @enum {string} */
+            layout?: "LIST" | "CARDS";
+            showsPhoto?: boolean;
+            thingsFirst?: boolean;
+        };
         UpdateReportCaseRequest: {
             inProgress: boolean;
         };
@@ -4591,6 +4810,7 @@ export interface components {
             deletedAt: string | null;
             hasGoogleLogin: boolean;
             hasPassword: boolean;
+            hasPhoto: boolean;
             isEmailConfirmed: boolean;
             /** Format: date-time */
             lastLoginAt: string | null;
@@ -4605,7 +4825,7 @@ export interface components {
             devices: components["schemas"]["UserDeviceResponse"][];
             files: components["schemas"]["UserFileNumbers"];
             notes: components["schemas"]["UserNoteNumbers"];
-            possibleActions: ("LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE" | "DELETE_FOR_GOOD")[];
+            possibleActions: ("LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "REMOVE_PHOTO" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE" | "DELETE_FOR_GOOD")[];
             sharing: components["schemas"]["UserSharingNumbers"];
             tasks: components["schemas"]["UserTaskNumbers"];
         };
@@ -5021,6 +5241,30 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "PHOTO_NOT_FOUND";
+                };
+            };
+        };
+        /** @description PROFILE_NOT_FOUND: There is no profile with this name. */
+        PROFILE_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "PROFILE_NOT_FOUND";
+                };
+            };
+        };
+        /** @description PROFILE_THING_NOT_FOUND: This does not exist, or it has no link yet. */
+        PROFILE_THING_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "PROFILE_THING_NOT_FOUND";
                 };
             };
         };
@@ -9086,7 +9330,21 @@ export interface operations {
                 };
             };
             403: components["responses"]["FORBIDDEN"];
-            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            /**
+             * @description PROFILE_NOT_FOUND: There is no profile with this name.
+             *     SHARED_ITEM_NOT_FOUND: This link does not exist. Check that you have the complete address.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "PROFILE_NOT_FOUND" | "SHARED_ITEM_NOT_FOUND";
+                    };
+                };
+            };
             410: components["responses"]["SHARED_ITEM_BLOCKED"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
@@ -10547,6 +10805,254 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    showMyProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyProfileResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeMyProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyProfileResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeMyProfileLinks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileLinksRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyProfileResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_PROFILE_LINK: One of the links is not a website or an email address. Check them and try again.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_PROFILE_LINK" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showProfileQrCode: {
+        parameters: {
+            query?: {
+                format?: "SVG" | "PNG";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/svg+xml": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["PROFILE_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    sortThings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SortThingsRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showThing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE" | "COLLECTION";
+                thingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["PROFILE_THING_NOT_FOUND"];
+            /**
+             * @description PROFILE_THING_CLOSED: Only something that everybody can open fits on your profile. Its link must be on, without a password, an end date and a limit.
+             *     TOO_MANY_PROFILE_THINGS: Your profile can show 24 things. Take one away first.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "PROFILE_THING_CLOSED" | "TOO_MANY_PROFILE_THINGS";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    hideThing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE" | "COLLECTION";
+                thingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["PROFILE_THING_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     showMyNotes: {
         parameters: {
             query?: {
@@ -11361,6 +11867,59 @@ export interface operations {
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["PHOTOS_OFF"];
             404: components["responses"]["PHOTO_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProfileResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            404: components["responses"]["PROFILE_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showProfilePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            404: components["responses"]["PROFILE_NOT_FOUND"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };

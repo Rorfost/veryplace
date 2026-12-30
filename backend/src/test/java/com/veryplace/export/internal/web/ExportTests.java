@@ -116,6 +116,7 @@ class ExportTests {
                         "account.json",
                         "security-history.json",
                         "photo.jpg",
+                        "public-profile.json",
                         "notes/goa plan.md",
                         "shared-by-me.json",
                         "shared-with-me.json",

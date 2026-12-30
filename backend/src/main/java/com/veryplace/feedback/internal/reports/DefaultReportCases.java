@@ -20,8 +20,6 @@ import com.veryplace.feedback.internal.persistence.ReportDecisionRepository;
 import com.veryplace.feedback.internal.persistence.ReportEntity;
 import com.veryplace.feedback.internal.persistence.ReportRepository;
 import com.veryplace.sharing.BlockReason;
-import com.veryplace.sharing.ReportedItem;
-import com.veryplace.sharing.SharingService;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -45,7 +43,6 @@ class DefaultReportCases implements ReportCases {
     private final ReportRepository reports;
     private final ReportDecisionRepository decisions;
     private final CaseItems items;
-    private final SharingService sharing;
     private final UserDirectory users;
     private final ApplicationEventPublisher events;
 
@@ -127,15 +124,15 @@ class DefaultReportCases implements ReportCases {
         checkReason(decision, reason);
 
         ReportCaseEntity reportCase = findAndLock(caseId);
-        Optional<ReportedItem> item = items.find(reportCase);
+        Optional<CaseItem> item = items.find(reportCase);
 
         if (!PossibleDecisions.find(reportCase.getStatus(), item).contains(decision)) {
             throw new ReportCaseChangedException();
         }
 
         switch (decision) {
-            case TURNED_OFF -> sharing.block(items.findLinkToBlock(reportCase), reason);
-            case TURNED_ON -> sharing.unblock(item.orElseThrow().id());
+            case TURNED_OFF -> items.block(reportCase, reason);
+            case TURNED_ON -> items.unblock(item.orElseThrow());
             case NOTHING_WRONG, ITEM_GONE -> {}
         }
 
@@ -189,7 +186,7 @@ class DefaultReportCases implements ReportCases {
         var item = items.find(reportCase);
 
         // Something from a guest may belong to an account by now.
-        UUID ownerId = item.map(ReportedItem::ownerId).orElse(reportCase.getItemOwnerId());
+        UUID ownerId = item.map(CaseItem::ownerId).orElse(reportCase.getItemOwnerId());
 
         return new ReportCaseDetails(
                 describeAll(List.of(reportCase)).getFirst(),
@@ -204,7 +201,7 @@ class DefaultReportCases implements ReportCases {
                 PossibleDecisions.find(reportCase.getStatus(), item));
     }
 
-    private static ReportCaseDetails.CurrentItem describe(ReportedItem item) {
+    private static ReportCaseDetails.CurrentItem describe(CaseItem item) {
         return new ReportCaseDetails.CurrentItem(
                 item.path(),
                 item.status(),

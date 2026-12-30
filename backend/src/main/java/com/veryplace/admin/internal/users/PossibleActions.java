@@ -30,6 +30,7 @@ final class PossibleActions {
             case SEND_PASSWORD_RESET -> !isDeleted && !isBlocked;
             case REMOVE_USERNAME ->
                 account.user().username() != null || !account.oldUsernames().isEmpty();
+            case REMOVE_PHOTO -> account.hasPhoto();
             case BLOCK -> !isBlocked && account.isEmailConfirmed();
             case UNBLOCK -> isBlocked;
             case DELETE -> !isDeleted;

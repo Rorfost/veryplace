@@ -22,6 +22,7 @@ final class ExportText {
 
             account.json            Your name, email, usernames and settings, and the last day you used VeryPlace
             photo.jpg               Your profile photo
+            public-profile.json     Your public profile, with its text, links and things
             security-history.json   What happened with the security of your account in the last 90 days
             collections.json        Your collections, and what is in each one, in your order
             notes                   Your notes. Each one is a Markdown file, and says in which collections it is

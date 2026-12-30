@@ -13,6 +13,7 @@ public enum AdminActionKind {
 
     /** Nobody can choose this username again. */
     USERNAME_REMOVED,
+    PHOTO_REMOVED,
     USER_DELETED,
     USER_RESTORED,
 

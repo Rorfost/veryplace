@@ -1,8 +1,7 @@
 package com.veryplace.feedback.internal.persistence;
 
+import com.veryplace.feedback.ReportedKind;
 import com.veryplace.feedback.WorkStatus;
-import com.veryplace.sharing.ReportedItem;
-import com.veryplace.sharing.SharedItemKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -33,7 +32,7 @@ public class ReportCaseEntity {
     @Column(updatable = false)
     private UUID sharedItemId;
 
-    /** A collection, a note or a file. Empty when the case is about a public link. */
+    /** A collection, a note or a file, or the account of a profile. Empty when the case is about a public link. */
     @Column(updatable = false)
     private UUID thingId;
 
@@ -45,7 +44,7 @@ public class ReportCaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, updatable = false)
-    private SharedItemKind itemKind;
+    private ReportedKind itemKind;
 
     /** The link in the newest report. Empty when the case is about a thing. */
     private String link;
@@ -57,20 +56,28 @@ public class ReportCaseEntity {
     @Column(nullable = false)
     private Instant lastReportAt;
 
+    /** Somebody with access reported it, so it may have no public link. */
     public boolean isAboutThing() {
-        return thingId != null;
+        return thingId != null && !isAboutProfile();
+    }
+
+    public boolean isAboutProfile() {
+        return itemKind == ReportedKind.PROFILE;
     }
 
     public void rememberBlockedLink(UUID linkId) {
         thingLinkId = linkId;
     }
 
-    /** @param reportedLink what the person saw, such as "/s/raj/my-trip". {@code null} for a thing */
-    public ReportEntity addReport(ReportedItem item, String reportedLink, ReportEntity.Message message) {
-        ReportEntity report = new ReportEntity(id, reportedLink, item.targetUrl(), message);
+    /**
+     * @param ownerId a guest who shared the item may have an account by now
+     * @param targetUrl where a short link goes now. {@code null} for every other kind
+     * @param reportedLink what the person saw, such as "/s/raj/my-trip". {@code null} for a thing
+     */
+    public ReportEntity addReport(UUID ownerId, String targetUrl, String reportedLink, ReportEntity.Message message) {
+        ReportEntity report = new ReportEntity(id, reportedLink, targetUrl, message);
 
-        // A guest may have an account by now.
-        itemOwnerId = item.ownerId();
+        itemOwnerId = ownerId;
         link = reportedLink;
         lastReportAt = report.getCreatedAt();
 

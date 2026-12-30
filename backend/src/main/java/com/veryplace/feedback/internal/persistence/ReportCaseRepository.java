@@ -1,7 +1,7 @@
 package com.veryplace.feedback.internal.persistence;
 
+import com.veryplace.feedback.ReportedKind;
 import com.veryplace.feedback.WorkStatus;
-import com.veryplace.sharing.SharedItemKind;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.List;
@@ -25,18 +25,22 @@ public interface ReportCaseRepository extends JpaRepository<ReportCaseEntity, UU
             """)
     void createIfMissing(UUID itemId, UUID ownerId, String kind, String link);
 
-    /** The same for something that a person with access reported. */
+    /**
+     * The same for something that a person with access reported, and for a profile.
+     *
+     * @param link only for a profile
+     */
     @Modifying
     @NativeQuery("""
-            INSERT INTO report_cases (id, thing_id, item_owner_id, item_kind, status, last_report_at)
-            VALUES (uuidv7(), :thingId, :ownerId, :kind, 'NEW', now())
+            INSERT INTO report_cases (id, thing_id, item_owner_id, item_kind, link, status, last_report_at)
+            VALUES (uuidv7(), :thingId, :ownerId, :kind, CAST(:link AS text), 'NEW', now())
             ON CONFLICT (item_kind, thing_id) DO NOTHING
             """)
-    void createForThingIfMissing(UUID thingId, UUID ownerId, String kind);
+    void createForThingIfMissing(UUID thingId, UUID ownerId, String kind, String link);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT c FROM ReportCaseEntity c WHERE c.itemKind = :kind AND c.thingId = :thingId")
-    ReportCaseEntity findAndLockByThing(SharedItemKind kind, UUID thingId);
+    ReportCaseEntity findAndLockByThing(ReportedKind kind, UUID thingId);
 
     /** A new report and a decision of the admin wait for each other. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

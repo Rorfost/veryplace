@@ -10,7 +10,6 @@ import com.veryplace.feedback.internal.persistence.ReportCaseRepository;
 import com.veryplace.feedback.internal.persistence.ReportDecisionEntity;
 import com.veryplace.feedback.internal.persistence.ReportDecisionRepository;
 import com.veryplace.sharing.BlockReason;
-import com.veryplace.sharing.ReportedItem;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -52,10 +51,16 @@ class OwnerEmails {
 
     private void tellOwner(ReportDecisionEntity decision) {
         ReportCaseEntity reportCase = cases.findById(decision.getCaseId()).orElse(null);
-        ReportedItem item = Optional.ofNullable(reportCase).flatMap(items::find).orElse(null);
+        CaseItem item = Optional.ofNullable(reportCase).flatMap(items::find).orElse(null);
 
         // Without an account, nobody left us an address.
         if (item == null || item.ownerId() == null) {
+            return;
+        }
+
+        if (reportCase.isAboutProfile()) {
+            tellAboutProfile(item.ownerId(), decision);
+
             return;
         }
 
@@ -76,7 +81,39 @@ class OwnerEmails {
         });
     }
 
-    private EmailMessage turnedOff(String email, ReportedItem item, BlockReason reason) {
+    private void tellAboutProfile(UUID ownerId, ReportDecisionEntity decision) {
+        accounts.findById(ownerId).ifPresent(owner -> {
+            switch (decision.getDecision()) {
+                case TURNED_OFF -> emailSender.send(profileTurnedOff(owner.email(), decision.getBlockReason()));
+                case TURNED_ON -> emailSender.send(profileTurnedOn(owner.email()));
+                case NOTHING_WRONG, ITEM_GONE -> {}
+            }
+        });
+    }
+
+    private EmailMessage profileTurnedOff(String email, BlockReason reason) {
+        return new EmailMessage(
+                email,
+                "We turned off your public profile",
+                List.of(
+                        "Nobody can open your public profile anymore, because %s. This is against our rules, so it stays off."
+                                .formatted(describe(reason)),
+                        "Somebody reported it, and a person from our team looked at it and decided. Your account and the links of your things still work.",
+                        "Do you think this is a mistake? Log in, choose \"Send feedback\" in the menu, and tell us why. Then we look at it again. You can also go to a court."),
+                openVeryPlace());
+    }
+
+    private EmailMessage profileTurnedOn(String email) {
+        return new EmailMessage(
+                email,
+                "You can show your public profile again",
+                List.of(
+                        "We looked at your public profile again and changed our decision. We do not stop it anymore.",
+                        "We are sorry for the trouble."),
+                openVeryPlace());
+    }
+
+    private EmailMessage turnedOff(String email, CaseItem item, BlockReason reason) {
         return new EmailMessage(
                 email,
                 "We turned off your " + nameOf(item),
@@ -88,7 +125,7 @@ class OwnerEmails {
                 openVeryPlace());
     }
 
-    private EmailMessage turnedOn(String email, ReportedItem item) {
+    private EmailMessage turnedOn(String email, CaseItem item) {
         return new EmailMessage(
                 email,
                 "Your %s is on again".formatted(nameOf(item)),
@@ -100,7 +137,7 @@ class OwnerEmails {
     }
 
     /** The thing may never have had a link, so its name says which one it is. */
-    private EmailMessage stoppedForOthers(String email, ReportedItem item, String thing, BlockReason reason) {
+    private EmailMessage stoppedForOthers(String email, CaseItem item, String thing, BlockReason reason) {
         return new EmailMessage(
                 email,
                 "We stopped the sharing of your " + nameOf(item),
@@ -112,7 +149,7 @@ class OwnerEmails {
                 openVeryPlace());
     }
 
-    private EmailMessage openForOthers(String email, ReportedItem item, String thing) {
+    private EmailMessage openForOthers(String email, CaseItem item, String thing) {
         return new EmailMessage(
                 email,
                 "You can share your %s again".formatted(nameOf(item)),
@@ -124,13 +161,13 @@ class OwnerEmails {
     }
 
     /** Such as: your note "Hotels". */
-    private static String nameOf(ReportedItem item, Optional<String> name) {
+    private static String nameOf(CaseItem item, Optional<String> name) {
         return name.filter(found -> !found.isEmpty())
                 .map(found -> "your %s \"%s\"".formatted(nameOf(item), found))
                 .orElse("your " + nameOf(item));
     }
 
-    private static String nameOf(ReportedItem item) {
+    private static String nameOf(CaseItem item) {
         return item.kind().name().toLowerCase(Locale.ROOT);
     }
 

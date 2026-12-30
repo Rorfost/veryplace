@@ -31,6 +31,9 @@ public interface UserActions {
      */
     void banUsername(UUID accountId, String username);
 
+    /** Takes the profile photo away everywhere. The user can choose another one. */
+    void removePhoto(UUID accountId);
+
     /** The same as when users delete their account: it can come back for 30 days. */
     void delete(UUID accountId);
 

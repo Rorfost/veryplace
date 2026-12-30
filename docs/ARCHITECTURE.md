@@ -2,7 +2,7 @@
 
 This document explains how VeryPlace is built and where new code should go.
 
-**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, notes, tasks, bookmarks, collections with their links, the trash, the download of all data, feedback, reports, and the admin area. Everything below is built, except the parts marked **Planned**.
+**What exists today:** accounts with their login, profile and settings, sharing of links, texts, secrets and files, sharing without an account, the file library, notes, tasks, bookmarks, collections with their links, public profiles, the trash, the download of all data, feedback, reports, and the admin area. Everything below is built, except the parts marked **Planned**.
 
 ## Big Picture
 
@@ -43,6 +43,7 @@ backend/src/main/java/com/veryplace/
 ├── bookmarks/       websites that a user wants to find again
 ├── collections/     things of all kinds that belong together, and their order
 ├── access/          which person can view or edit which thing
+├── profiles/        the public page of a user
 ├── trash/           deleted items of all modules, to restore or delete forever
 ├── search/          one search for the items of all modules
 ├── dashboard/       a few items of each kind for the first page
@@ -56,7 +57,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `collections`, `access`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `admin`, `health` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user. `collections` puts things of all kinds together, and shares them with one link. `access` knows which people can view or edit a thing of somebody else. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. `health` has the two addresses that show where a problem is. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `collections`, `access`, `profiles`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `admin`, `health` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user. `collections` puts things of all kinds together, and shares them with one link. `access` knows which people can view or edit a thing of somebody else. `profiles` has the public page of a user. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. `health` has the two addresses that show where a problem is. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -223,7 +224,7 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `/api/v1/accounts/me` | the account of the user who is logged in. `GET` reads it and `PATCH` changes the name |
 | `/api/v1/accounts/me/photo` | the profile photo of that user. `POST` saves a new one and `DELETE` removes it |
 | `GET /api/v1/accounts/me/google-photo` | the photo of the Google account, after a login with Google. It is only for a look and saves nothing |
-| `GET /api/v1/profile-photos/{photoId}` | a profile photo. Today, only its owner can open it |
+| `GET /api/v1/profile-photos/{photoId}` | a profile photo, for its owner and for people who share something with them |
 | `/api/v1/accounts/me/username` | the username of that user. `GET` also gives a suggestion before the first choice, and `PATCH` chooses or changes it |
 | `/api/v1/accounts/me/settings` | the settings of that user. `GET` reads them and `PATCH` changes only the ones you send. Today it is only the theme |
 | `PATCH /api/v1/accounts/me/password` | changes the password of that user and logs out all other devices |
@@ -264,6 +265,10 @@ The exact fields, answers and errors are in the API contract, `backend/openapi.j
 | `PUT /api/v1/collections/{collectionId}/ticks` | the own progress in a collection with steps |
 | `/api/v1/collections/{collectionId}/share`, `/analytics` and `/qr-code` | the link of the collection, as for a file or a note |
 | `GET /api/v1/collection-places?kind=NOTE&thingId=` | in which collections one thing is |
+| `/api/v1/my-profile` | the public profile of that user, also when it is off. `PATCH` changes only the fields that it gets. See [Public Profiles](#public-profiles) |
+| `PUT /api/v1/my-profile/links` | saves all links of the profile, in their order |
+| `PUT` and `DELETE /api/v1/my-profile/things/{kind}/{thingId}` | shows a thing on the profile, or takes it off. `PUT /api/v1/my-profile/things` saves the order |
+| `GET /api/v1/my-profile/qr-code?format=SVG` | the QR code with the address of the profile |
 | `POST /api/v1/files/{fileId}/restore` | takes a file out of the trash, for 30 days. Its link works again |
 | `GET /api/v1/trash` | the deleted notes, tasks, bookmarks, files and collections of that user, 20 on each page, the last deleted first. Only their names. `DELETE` empties the trash. See [Trash](#trash) |
 | `DELETE /api/v1/trash/{kind}/{itemId}` | deletes one item in the trash forever |
@@ -290,6 +295,8 @@ These are open to everyone who has a link, without a login. They are only for vi
 | `POST /api/v1/shared-items/{code}/opens` or `/{username}/{name}/opens` | opens the item, with the password if it needs one. The answer has the address of the website, the text, the locked secret or the address of a download |
 | `GET /api/v1/shared-files/{downloadKey}` | the file that this visitor just opened |
 | `GET /api/v1/shared-collection`, `/notes/{noteId}`, `POST /files/{fileId}/downloads` and `PUT /ticks` | the collection that this visitor opened, one note in it, the address of a download, and the own progress with a login. Each one needs the header `X-Visit-Key` |
+| `GET /api/v1/profiles/{username}` | a public profile that is on. For an old username, the answer has the new one |
+| `GET /api/v1/profiles/{username}/photos/{photoId}` | the photo on that profile |
 | `POST /api/v1/content-reports` | tells us that something is spam or harmful. See [Reports About Shared Content](#reports-about-shared-content) |
 | `POST /api/v1/content-reports/things` | the same for a collection, a note or a file that somebody shares with me, also without a link. Needs a login |
 
@@ -496,6 +503,7 @@ The admin finds an account and sees how it uses the app, but nothing private (No
 | `LOG_OUT_DEVICE`, `LOG_OUT_EVERYWHERE` | ends one login, or all of them | the device, for one login |
 | `SEND_PASSWORD_RESET` | the user gets the same email as after "Forgot password" | |
 | `REMOVE_USERNAME` | the name goes into `banned_usernames`, and nobody can choose it again. The user gets an email | the username |
+| `REMOVE_PHOTO` | the photo is gone everywhere. The user gets an email, and can choose another one | |
 | `BLOCK` | stops the account and everything that it shares. The user gets an email | a reason, and the password of the admin. With the reason `OTHER`, also a note |
 | `UNBLOCK` | everything works like before, but the user must log in again | |
 | `DELETE` | starts the normal deletion, with 30 days to restore the account | a note, and the password of the admin |
@@ -560,6 +568,8 @@ Anyone can report a link, a text, a secret or a file with `POST /api/v1/content-
 - The case has a `thing_id` and no link. The admin sees the owner, the kind and the words of the reports, and never the name or the content. If the thing also has a link that works, the admin can open this link like every visitor.
 - To stop the thing, we block its link. A thing without one gets a link that is turned off, only for this. So there is one rule for "VeryPlace stopped it", and `access` asks it before it lets somebody in. The people stay in the list, and get in again when the admin undoes it.
 - A stopped collection also gives nobody the things in it.
+
+**A public profile** (No. 122 in [DECISIONS.md](DECISIONS.md)): the report has the link `/u/username`. `ReportedProfiles` in `profiles` finds the page, also with an old username. The case belongs to the account, so a new username does not start a new case. "Turn off" sets `block_reason` in `profiles`, and nothing else of the account changes.
 
 ### Deciding About Reports
 
@@ -862,6 +872,17 @@ On the website, the code is in `features/collections`. Two rules hold everywhere
 - **"Add to collection" is always the same window**, `AddToCollectionDialog`: on the page of a thing, in the search, in the menu of a bookmark and above every list.
 - **`?collection=` in an address** says where the user comes from. So "Back" leads to the collection, and a new note or text goes into it. On `/notes`, `/bookmarks` and `/search`, it is also the filter of the list.
 
+### Public Profiles
+
+The page at `/u/username` (No. 120 and 121 in [DECISIONS.md](DECISIONS.md)). The module `profiles` has three tables: `profiles` with one row for each account, `profile_links`, and `profile_things`. The row comes with the first change, so an account without one has a normal, empty profile that is off.
+
+- **`profile_things` remembers the link of the thing, not only the thing.** So a new link of the same thing does not bring it back to the profile. When a thing is deleted for good, `ItemsDeleted` removes its row.
+- **`ThingsWithLink` in `collections` gives the names and the links.** `profiles` asks it on every visit, so a link that was turned off or got a password is gone from the page at once. `WhyHidden` tells the owner the reason.
+- **`PublicProfileService` is the only code that a visitor reaches.** An unknown name, a profile that is off, a stopped one and a blocked account give the same 404. After 100 of them in 10 minutes, one network has to wait.
+- **`LinkAddresses` checks every link:** a website with `http` or `https`, or an email address. So a link can never run a script. A website that Google warns about is not on the page. The names and icons of known websites are only on the website, in `link-looks.ts`.
+
+On the website, the code is in `features/public-profile`. `ProfileView` draws the page for visitors and also the preview in the editor, so both are always the same. `ProfileSwitch` is the switch next to a link. `checkProfileAddress` runs in `proxy.ts`, before the page starts: an unknown name gets the status 404, and an old username leads to the new one. The page tells search engines not to list it.
+
 ### Messages to Users
 
 The module `notification` sends every message about the things of a user (No. 83 in [DECISIONS.md](DECISIONS.md)). A module gives it a `Notification` with the things, and `Notifications` does the rest. Emails about the account itself, such as a new password, do not go through it.
@@ -1105,8 +1126,8 @@ The code is in `features/sharing/guests`. The home page and `/share` show the sa
 
 The code is in `features/sharing/report`. A simple short link opens the website at once, so there is no page of ours that could have a button. That is why there are two ways to the same form:
 
-- **`/report`** asks for the link. The footer of the home page leads there. `readPastedLink` accepts only a link of our own website, with or without `https://`.
-- **"Report this link"** is at the end of every page of a shared link that works. `ReportButton` opens the form above the page, because an opened secret would be gone on another page.
+- **`/report`** asks for the link. The footer of the home page leads there. `readPastedLink` accepts only a link or a public profile of our own website, with or without `https://`.
+- **"Report this link"** is at the end of every page of a shared link that works, and "Report this profile" at the end of a public profile. `ReportButton` opens the form above the page, because an opened secret would be gone on another page.
 
 `useReport` holds the answers and sends them. It lives outside the dialog, so closing the dialog keeps the text. When VeryPlace already turned off the link, the person sees this in place of an error. The browser never sends the part after `#`, because it is the key of a secret.
 
@@ -1283,6 +1304,7 @@ The photo of a user belongs to `account`, not to the file library (No. 69 in [DE
 3. `PhotoService` saves a row in `account_photos`, then the picture in the storage, and only then sets `accounts.photo_id`. When the storage does not answer, the user keeps the old photo.
 
 - A new photo is a new row with a new random address. So a browser can keep a photo for a year, and still nobody sees an old one. The old address stops at once.
+- A visitor of a public profile gets the photo from an address of the profile (`PublicPhotos`). It works only while the profile is on and shows the photo, and a browser keeps it for 10 minutes.
 - A row that no account uses is old. A job deletes its picture and the row one hour later. This also cleans up when an account is deleted for good.
 - Without a storage service there are no photos, and everybody has the first letter of their name.
 

@@ -21,6 +21,7 @@ public record UserDetails(
         boolean isEmailConfirmed,
         boolean hasPassword,
         boolean hasGoogleLogin,
+        boolean hasPhoto,
         @Schema(nullable = true) Instant lastLoginAt,
         @Schema(nullable = true) Instant deletedAt,
         @Schema(nullable = true) Instant restorableUntil,

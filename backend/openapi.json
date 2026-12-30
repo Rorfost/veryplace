@@ -6308,7 +6308,7 @@
         },
         "/api/v1/content-reports": {
             "post": {
-                "description": "Needs no login. For a link, a text, a secret or a file that is spam or harmful. We do not save who sent the report, only the email if there is one, and the owner never learns who it was. OTHER needs details. One network can send 20 reports in one hour and 50 in one day. Everything goes away after one year.",
+                "description": "Needs no login. For a public link or a public profile that is spam or harmful. We do not save who sent the report, only the email if there is one, and the owner never learns who it was. OTHER needs details. One network can send 20 reports in one hour and 50 in one day. Everything goes away after one year.",
                 "operationId": "sendReport",
                 "requestBody": {
                     "content": {
@@ -6355,7 +6355,30 @@
                         "$ref": "#/components/responses/FORBIDDEN"
                     },
                     "404": {
-                        "$ref": "#/components/responses/SHARED_ITEM_NOT_FOUND"
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "PROFILE_NOT_FOUND",
+                                                        "SHARED_ITEM_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "PROFILE_NOT_FOUND: There is no profile with this name.\nSHARED_ITEM_NOT_FOUND: This link does not exist. Check that you have the complete address."
                     },
                     "410": {
                         "$ref": "#/components/responses/SHARED_ITEM_BLOCKED"
@@ -8764,6 +8787,421 @@
                 "summary": "Get a QR code for my short link"
             }
         },
+        "/api/v1/my-profile": {
+            "get": {
+                "description": "Also works before I turn it on.",
+                "operationId": "showMyProfile",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MyProfileResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show my public profile"
+            },
+            "patch": {
+                "description": "Changes only the fields that the request has. isOn shows the page at /u/username to everybody, or hides everything on it at once. The links of the things on it still work after that.",
+                "operationId": "changeMyProfile",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateProfileRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MyProfileResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Change my public profile"
+            }
+        },
+        "/api/v1/my-profile/links": {
+            "put": {
+                "description": "Websites and email addresses, up to 10, in the order of the page. They take the place of all links before. Visitors do not get a website that is dangerous.",
+                "operationId": "changeMyProfileLinks",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProfileLinksRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MyProfileResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "INVALID_PROFILE_LINK",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_PROFILE_LINK: One of the links is not a website or an email address. Check them and try again.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Change the links on my public profile"
+            }
+        },
+        "/api/v1/my-profile/qr-code": {
+            "get": {
+                "description": "A picture in the look of VeryPlace that opens the page. A printed one still works after a new username. SVG is best for printing, and PNG has 1024 x 1024 pixels.",
+                "operationId": "showProfileQrCode",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "format",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "SVG",
+                            "enum": [
+                                "SVG",
+                                "PNG"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "image/png": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "image/svg+xml": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/PROFILE_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Get a QR code for my public profile"
+            }
+        },
+        "/api/v1/my-profile/things": {
+            "put": {
+                "description": "Things that are missing in the request come last, in their old order.",
+                "operationId": "sortThings",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SortThingsRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Sort the things on my public profile"
+            }
+        },
+        "/api/v1/my-profile/things/{kind}/{thingId}": {
+            "delete": {
+                "description": "The thing and its link stay as they are.",
+                "operationId": "hideThing",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "LINK",
+                                "TEXT",
+                                "SECRET",
+                                "FILE",
+                                "NOTE",
+                                "COLLECTION"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "thingId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/PROFILE_THING_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Take one of my things off my public profile"
+            },
+            "put": {
+                "description": "A collection, a note, a file, a short link or a text, up to 24. Everybody must be able to open its link: it is on, and has no password, no end date and no limit. When this changes later, the page hides the thing. When the link is deleted, the thing leaves the page.",
+                "operationId": "showThing",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "LINK",
+                                "TEXT",
+                                "SECRET",
+                                "FILE",
+                                "NOTE",
+                                "COLLECTION"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "thingId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/PROFILE_THING_NOT_FOUND"
+                    },
+                    "409": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "PROFILE_THING_CLOSED",
+                                                        "TOO_MANY_PROFILE_THINGS"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "PROFILE_THING_CLOSED: Only something that everybody can open fits on your profile. Its link must be on, without a password, an end date and a limit.\nTOO_MANY_PROFILE_THINGS: Your profile can show 24 things. Take one away first."
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show one of my things on my public profile"
+            }
+        },
         "/api/v1/notes": {
             "get": {
                 "description": "First the pinned notes, then the ones that changed last. The list has only the first 200 characters of each note. Notes in the trash are not in the list. A search finds the notes that have all words, and the beginning of a word is enough. Then the notes with all words in the title come first.",
@@ -10193,6 +10631,98 @@
                     }
                 },
                 "summary": "Show a profile photo"
+            }
+        },
+        "/api/v1/profiles/{username}": {
+            "get": {
+                "description": "Needs no login. An old username works too. The answer is the same when nobody has the username, and when the profile is off or stopped. After 100 of these in 10 minutes, the visitor must wait.",
+                "operationId": "showProfile",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "username",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicProfileResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/PROFILE_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show the public profile of a user"
+            }
+        },
+        "/api/v1/profiles/{username}/photos/{photoId}": {
+            "get": {
+                "description": "Needs no login. A JPEG. Only the photo that the profile shows now.",
+                "operationId": "showProfilePhoto",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "username",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "photoId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "image/jpeg": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/PROFILE_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show the photo on a public profile"
             }
         },
         "/api/v1/ready-starts": {
@@ -14265,6 +14795,56 @@
                 },
                 "description": "PHOTO_NOT_FOUND: This photo does not exist."
             },
+            "PROFILE_NOT_FOUND": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "PROFILE_NOT_FOUND"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "PROFILE_NOT_FOUND: There is no profile with this name."
+            },
+            "PROFILE_THING_NOT_FOUND": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "PROFILE_THING_NOT_FOUND"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "PROFILE_THING_NOT_FOUND: This does not exist, or it has no link yet."
+            },
             "REPORT_CASE_CHANGED": {
                 "content": {
                     "application/problem+json": {
@@ -14938,6 +15518,7 @@
                             "USER_BLOCKED",
                             "USER_UNBLOCKED",
                             "USERNAME_REMOVED",
+                            "PHOTO_REMOVED",
                             "USER_DELETED",
                             "USER_RESTORED",
                             "USER_DELETED_FOR_GOOD",
@@ -15826,6 +16407,7 @@
                             "LOG_OUT_EVERYWHERE",
                             "SEND_PASSWORD_RESET",
                             "REMOVE_USERNAME",
+                            "REMOVE_PHOTO",
                             "BLOCK",
                             "UNBLOCK",
                             "DELETE",
@@ -17049,6 +17631,25 @@
                     "kind"
                 ]
             },
+            "LinkRequest": {
+                "type": "object",
+                "properties": {
+                    "label": {
+                        "type": "string",
+                        "maxLength": 40
+                    },
+                    "url": {
+                        "type": "string",
+                        "description": "A website or an email address.",
+                        "example": "github.com/raj",
+                        "maxLength": 500,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "url"
+                ]
+            },
             "LinkResponse": {
                 "type": "object",
                 "properties": {
@@ -17206,6 +17807,131 @@
                     "canSaveCopy",
                     "owner",
                     "right"
+                ]
+            },
+            "MyProfileResponse": {
+                "type": "object",
+                "properties": {
+                    "about": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "blockReason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "SPAM",
+                            "PHISHING",
+                            "HARMFUL",
+                            "DANGEROUS_WEBSITE",
+                            null
+                        ]
+                    },
+                    "isOn": {
+                        "type": "boolean"
+                    },
+                    "layout": {
+                        "type": "string",
+                        "enum": [
+                            "LIST",
+                            "CARDS"
+                        ]
+                    },
+                    "links": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProfileLinkResponse"
+                        }
+                    },
+                    "showsPhoto": {
+                        "type": "boolean"
+                    },
+                    "things": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MyThing"
+                        }
+                    },
+                    "thingsFirst": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "about",
+                    "blockReason",
+                    "isOn",
+                    "layout",
+                    "links",
+                    "showsPhoto",
+                    "things",
+                    "thingsFirst"
+                ]
+            },
+            "MyThing": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "LINK",
+                            "TEXT",
+                            "SECRET",
+                            "FILE",
+                            "NOTE",
+                            "COLLECTION"
+                        ]
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "path": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "things": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "whyHidden": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "LINK_OFF",
+                            "PROTECTED",
+                            "STOPPED",
+                            null
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "kind",
+                    "name",
+                    "path",
+                    "text",
+                    "things",
+                    "whyHidden"
                 ]
             },
             "NewSharedThingsResponse": {
@@ -18056,6 +18782,7 @@
                             "INVALID_NOTE",
                             "INVALID_OPEN_LIMIT",
                             "INVALID_PHOTO",
+                            "INVALID_PROFILE_LINK",
                             "INVALID_REMINDER",
                             "INVALID_RESET_LINK",
                             "INVALID_RESTORE_LINK",
@@ -18090,6 +18817,9 @@
                             "PHOTOS_OFF",
                             "PHOTO_NOT_FOUND",
                             "PLACE_NOT_FOUND",
+                            "PROFILE_NOT_FOUND",
+                            "PROFILE_THING_CLOSED",
+                            "PROFILE_THING_NOT_FOUND",
                             "PROGRAM_NOT_SHAREABLE",
                             "REPORT_CASE_CHANGED",
                             "REPORT_CASE_NOT_FOUND",
@@ -18123,6 +18853,7 @@
                             "TOO_MANY_COLLECTIONS",
                             "TOO_MANY_PEOPLE",
                             "TOO_MANY_PLACES",
+                            "TOO_MANY_PROFILE_THINGS",
                             "TOO_MANY_REQUESTS",
                             "TOO_MANY_SECTIONS",
                             "TOO_MANY_TAGS",
@@ -18192,6 +18923,140 @@
                     "detail",
                     "status",
                     "title"
+                ]
+            },
+            "ProfileLinkResponse": {
+                "type": "object",
+                "properties": {
+                    "label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "url": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "label",
+                    "url"
+                ]
+            },
+            "ProfileLinksRequest": {
+                "type": "object",
+                "properties": {
+                    "links": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LinkRequest"
+                        },
+                        "maxItems": 10,
+                        "minItems": 0
+                    }
+                },
+                "required": [
+                    "links"
+                ]
+            },
+            "PublicProfileResponse": {
+                "type": "object",
+                "properties": {
+                    "about": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "layout": {
+                        "type": "string",
+                        "enum": [
+                            "LIST",
+                            "CARDS"
+                        ]
+                    },
+                    "links": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProfileLinkResponse"
+                        }
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "photoUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "things": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicThing"
+                        }
+                    },
+                    "thingsFirst": {
+                        "type": "boolean"
+                    },
+                    "username": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "about",
+                    "layout",
+                    "links",
+                    "name",
+                    "photoUrl",
+                    "things",
+                    "thingsFirst",
+                    "username"
+                ]
+            },
+            "PublicThing": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "LINK",
+                            "TEXT",
+                            "SECRET",
+                            "FILE",
+                            "NOTE",
+                            "COLLECTION"
+                        ]
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "path": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "things": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "kind",
+                    "name",
+                    "path",
+                    "text",
+                    "things"
                 ]
             },
             "ReadyPart": {
@@ -18394,7 +19259,8 @@
                             "SECRET",
                             "FILE",
                             "NOTE",
-                            "COLLECTION"
+                            "COLLECTION",
+                            "PROFILE"
                         ]
                     },
                     "lastReportAt": {
@@ -18529,7 +19395,7 @@
                     },
                     "link": {
                         "type": "string",
-                        "description": "The public link without the domain.",
+                        "description": "The public link without the domain. For a profile, such as /u/raj.",
                         "example": "/s/raj/my-trip",
                         "minLength": 1
                     },
@@ -18962,6 +19828,7 @@
                             "ACCOUNT_BLOCKED",
                             "ACCOUNT_UNBLOCKED",
                             "USERNAME_REMOVED",
+                            "PHOTO_REMOVED",
                             "ACCOUNT_DELETED_BY_US",
                             "ACCOUNT_RESTORED_BY_US",
                             "ADMIN_AREA_OPENED"
@@ -19658,6 +20525,23 @@
                     "email",
                     "name",
                     "password"
+                ]
+            },
+            "SortThingsRequest": {
+                "type": "object",
+                "properties": {
+                    "thingIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "maxItems": 100,
+                        "minItems": 0
+                    }
+                },
+                "required": [
+                    "thingIds"
                 ]
             },
             "Space": {
@@ -20645,6 +21529,33 @@
                     }
                 }
             },
+            "UpdateProfileRequest": {
+                "type": "object",
+                "properties": {
+                    "about": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "isOn": {
+                        "type": "boolean"
+                    },
+                    "layout": {
+                        "type": "string",
+                        "enum": [
+                            "LIST",
+                            "CARDS"
+                        ]
+                    },
+                    "showsPhoto": {
+                        "type": "boolean"
+                    },
+                    "thingsFirst": {
+                        "type": "boolean"
+                    }
+                }
+            },
             "UpdateReportCaseRequest": {
                 "type": "object",
                 "properties": {
@@ -20947,6 +21858,9 @@
                     "hasPassword": {
                         "type": "boolean"
                     },
+                    "hasPhoto": {
+                        "type": "boolean"
+                    },
                     "isEmailConfirmed": {
                         "type": "boolean"
                     },
@@ -20980,6 +21894,7 @@
                     "deletedAt",
                     "hasGoogleLogin",
                     "hasPassword",
+                    "hasPhoto",
                     "isEmailConfirmed",
                     "lastLoginAt",
                     "oldUsernames",
@@ -21017,6 +21932,7 @@
                                 "LOG_OUT_EVERYWHERE",
                                 "SEND_PASSWORD_RESET",
                                 "REMOVE_USERNAME",
+                                "REMOVE_PHOTO",
                                 "BLOCK",
                                 "UNBLOCK",
                                 "DELETE",

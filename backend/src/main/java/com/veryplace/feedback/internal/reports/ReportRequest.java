@@ -14,7 +14,10 @@ import java.util.Locale;
  * @param email only when the person wants an answer
  */
 record ReportRequest(
-        @Schema(description = "The public link without the domain.", example = "/s/raj/my-trip") @NotBlank
+        @Schema(
+                description = "The public link without the domain. For a profile, such as /u/raj.",
+                example = "/s/raj/my-trip")
+        @NotBlank
         String link,
 
         @NotNull ReportReason reason,

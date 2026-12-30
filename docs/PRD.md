@@ -266,9 +266,12 @@ VeryPlace is for friends, families and group projects with up to 50 people in on
 
 ### 15. Public Profile
 
-- One page at `/u/username` with a name, a photo, a short text and links.
-- Show chosen collections on it.
-- It is off until the user turns it on.
+- One page at `/u/username` with my name, my photo, a short text and up to 10 links, such as GitHub, LinkedIn, Codeforces, my own website or an email address.
+- Show chosen collections, notes, files, short links and texts on it. Only things with an open link can be there, and nothing comes there by itself.
+- Choose what comes first, and if things show as a list or as cards. A preview shows what visitors see.
+- A QR code for a business card or a poster.
+- It is off until I turn it on. My email is never there, except when I add it myself. Search engines do not list the page.
+- Everybody can report a profile. Then the admin looks at it, and can turn it off or take away a bad photo.
 
 ### 16. Collect from Others
 

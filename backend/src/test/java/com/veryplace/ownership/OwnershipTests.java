@@ -26,6 +26,7 @@ import com.veryplace.feedback.internal.messages.FeedbackItem;
 import com.veryplace.files.internal.web.FileItem;
 import com.veryplace.notes.internal.web.NoteItem;
 import com.veryplace.notes.internal.web.NoteVersionItem;
+import com.veryplace.profiles.internal.web.ProfileThingItem;
 import com.veryplace.sharing.internal.links.LinkItem;
 import com.veryplace.sharing.internal.secrets.SecretItem;
 import com.veryplace.sharing.internal.texts.TextItem;
@@ -80,6 +81,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     BookmarkItem.class,
     TrashedNoteItem.class,
     FeedbackItem.class,
+    ProfileThingItem.class,
     FileStorageTestConfiguration.class
 })
 @SpringBootTest
@@ -112,6 +114,9 @@ class OwnershipTests {
             "GET /api/v1/shared-collection",
             "GET /api/v1/shared-collection/notes/{noteId}",
             "POST /api/v1/shared-collection/files/{fileId}/downloads",
+            // Everybody can see a profile that is on.
+            "GET /api/v1/profiles/{username}",
+            "GET /api/v1/profiles/{username}/photos/{photoId}",
             // Everybody can tell us about something harmful.
             "POST /api/v1/content-reports",
             // Guests share something without an account.

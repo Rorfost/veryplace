@@ -24,7 +24,9 @@ import com.veryplace.account.AccountTestConfiguration.FakeEmailSender;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.admin.TestAdmin;
+import com.veryplace.common.TestPictures;
 import com.veryplace.email.EmailMessage;
+import java.awt.Color;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
@@ -300,6 +302,25 @@ class UserActionTests {
                             .with(user))
                     .andExpect(jsonPath("$.available").value(false));
         }
+    }
+
+    @Test
+    void aBadPhotoGoesAway() throws Exception {
+        assertChanged("REMOVE_PHOTO", Map.of());
+
+        byte[] picture = TestPictures.draw("png", 64, 64, Color.BLUE);
+        mvc.perform(multipart("/api/v1/accounts/me/photo")
+                        .file(new MockMultipartFile("file", "me.png", "image/png", picture))
+                        .with(asha))
+                .andExpect(status().is2xxSuccessful());
+
+        act("REMOVE_PHOTO", Map.of())
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.account.hasPhoto").value(false));
+
+        assertThat(newestEmail(1).subject()).isEqualTo("We removed your profile photo");
+        assertThat(securityHistory()).endsWith("PHOTO_REMOVED");
+        assertThat(savedActions()).containsExactly(Map.of("kind", "PHOTO_REMOVED"));
     }
 
     /** Also when the user has changed the username a short time ago. Otherwise nobody could use the account. */
