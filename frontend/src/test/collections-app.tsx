@@ -5,6 +5,7 @@ import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui/toast";
 import { LoginWatcher } from "@/features/account/session/login-watcher";
 import type { ThingAccess, useOthers } from "@/features/access/queries";
+import type { CoverPattern } from "@/features/collections/look/cover-pattern";
 import type { HistoryEntry } from "@/features/collections/owner-page/history";
 import type {
     Collection,
@@ -40,6 +41,8 @@ type Request = {
         isPrivate?: boolean;
         placeIds?: string[];
         isTicked?: boolean;
+        coverPattern?: CoverPattern | null;
+        look?: Collection["look"];
     };
 };
 
@@ -61,6 +64,7 @@ export const thingOf = (
     hiddenBecause: null,
     addedBy: null,
     addedByName: null,
+    newsAt: null,
     ...details,
 });
 
@@ -82,6 +86,10 @@ const collectionOf = (
     things,
     tickedPlaceIds: [],
     waiting: 0,
+    look: "LIST",
+    cover: null,
+    followers: 0,
+    isFollowing: false,
 });
 
 type Others = NonNullable<ReturnType<typeof useOthers>["data"]>;
@@ -318,6 +326,13 @@ function answerCollections({ method, path, body }: Request) {
         return Response.json(collection, { status: 201 });
     }
 
+    if (part === "follow") {
+        backend.collections.find((other) => other.id === id)!.isFollowing =
+            method === "PUT";
+
+        return noContent();
+    }
+
     if (part === "restore") {
         backend.collections = [...backend.trash, ...backend.collections];
         backend.trash = [];
@@ -391,6 +406,13 @@ function answerCollections({ method, path, body }: Request) {
         );
 
         return noContent();
+    }
+
+    if (body && "coverPattern" in body) {
+        const pattern = body.coverPattern ?? null;
+        collection.cover = pattern && { pattern, pictureAddress: null };
+
+        return Response.json(collection);
     }
 
     return Response.json(Object.assign(collection, body));

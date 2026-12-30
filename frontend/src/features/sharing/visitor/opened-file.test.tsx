@@ -21,6 +21,7 @@ const file = {
     website: null,
     targetUrl: null,
     opensAt: null,
+    preview: null,
     file: photo,
 } as const;
 

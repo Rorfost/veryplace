@@ -69,7 +69,7 @@ export function fakeUploads() {
                 answer: (status, body, headers = {}) =>
                     act(async () => {
                         this.status = status;
-                        this.responseText = JSON.stringify(body);
+                        this.responseText = JSON.stringify(body) ?? "";
                         this.answerHeaders = headers;
                         this.onload();
                     }),

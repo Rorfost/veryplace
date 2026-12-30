@@ -36,12 +36,15 @@ import { useWorkMenu } from "@/features/work/work-menu";
 import { WorkOnThing } from "@/features/work/work-on-thing";
 import { AddToCollectionDialog } from "../add-to-collection-dialog";
 import { describeThing } from "../describe-thing";
+import { CardPicture, galleryCard } from "../look/gallery";
+import type { Picture } from "../look/pictures";
 import {
     reloadCollections,
     useChangePrivacy,
     usePutBack,
     useRemoveThing,
 } from "../mutations";
+import { NewsMark } from "../news/news-mark";
 import { nameOfPerson } from "../person-here";
 import type { Collection, PlacedThing } from "../queries";
 import { MoveToSectionDialog } from "./section-dialogs";
@@ -61,6 +64,16 @@ type ThingRowProps = {
     onDrop: (placeId: string) => void;
     /** Only in a collection with steps. */
     renderStep?: (name: string) => React.ReactNode;
+    /** It changed since the last visit. */
+    isNew: boolean;
+    /** Only in a gallery. Then it is a card, and it moves only with its menu. */
+    card?: GalleryCard;
+};
+
+type GalleryCard = {
+    /** Only for a file that is a picture. */
+    picture?: Picture;
+    onOpenPicture: () => void;
 };
 
 /** Why others do not get something that the owner wants to show. */
@@ -85,6 +98,8 @@ export function ThingRow({
     onMove,
     onDrop,
     renderStep,
+    isNew,
+    card,
 }: ThingRowProps) {
     const { placeId, isPrivate, hiddenBecause, addedBy, addedByName } = thing;
     const addedByWhom = addedBy ? nameOfPerson(addedBy) : addedByName;
@@ -99,6 +114,8 @@ export function ThingRow({
     const mayEdit =
         mayMove || (canOnlyAdd(collection.access) && addedBy?.isMe === true);
     const isDone = thing.task?.isDone ?? false;
+    const [isMissing, setIsMissing] = useState(false);
+    const picture = isMissing ? undefined : card?.picture;
 
     function moveWithKeys(event: React.KeyboardEvent) {
         const steps = { ArrowUp: -1, ArrowDown: 1 }[event.key];
@@ -110,44 +127,50 @@ export function ThingRow({
         }
     }
 
-    return (
-        <Reorder.Item
-            value={placeId}
-            dragListener={false}
-            dragControls={drag}
-            onDragEnd={() => onDrop(placeId)}
-            whileDrag={{ zIndex: 10 }}
-            className="group relative flex items-start gap-3 rounded-lg bg-background px-3 py-3 transition-colors duration-150 hover:bg-muted motion-reduce:transition-none"
-        >
+    const content = (
+        <>
             {renderStep?.(name)}
             {thing.kind === "TASK" && mayEdit ? (
                 <TaskBox taskId={thing.id} name={name} isDone={isDone} />
             ) : (
-                <IconBox
-                    icon={itemIcons[kind]}
-                    tone={isDone ? "quiet" : "soft"}
-                    // The number of the step needs the space on a phone.
-                    className={cn(renderStep && "max-sm:hidden")}
-                />
+                !picture && (
+                    <IconBox
+                        icon={itemIcons[kind]}
+                        tone={isDone ? "quiet" : "soft"}
+                        // The number of the step needs the space on a phone.
+                        className={cn(renderStep && "max-sm:hidden")}
+                    />
+                )
             )}
 
             <div className="min-w-0 flex-1 self-center">
-                <RowLink href={href} isWebsite={isWebsite}>
-                    <span
-                        dir="auto"
-                        className={cn(
-                            "line-clamp-2",
-                            isDone && "text-muted-foreground line-through",
-                        )}
-                    >
-                        {name}
-                    </span>
-                </RowLink>
+                <div className="flex items-start gap-2">
+                    <RowLink href={href} isWebsite={isWebsite}>
+                        <span
+                            dir="auto"
+                            className={cn(
+                                "line-clamp-2",
+                                isDone && "text-muted-foreground line-through",
+                            )}
+                        >
+                            {name}
+                        </span>
+                    </RowLink>
+                    {isNew && <NewsMark />}
+                </div>
 
                 {(details || addedByWhom) && (
                     <p className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">
                         {details && (
-                            <span dir="auto" className="max-w-full truncate">
+                            <span
+                                dir="auto"
+                                className={cn(
+                                    "max-w-full",
+                                    card
+                                        ? "line-clamp-5 wrap-anywhere"
+                                        : "truncate",
+                                )}
+                            >
                                 {details}
                             </span>
                         )}
@@ -187,7 +210,7 @@ export function ThingRow({
                 )}
             </div>
 
-            {mayMove && (
+            {mayMove && !card && (
                 <button
                     aria-label={`Move ${name}. Use the up and down arrow keys.`}
                     title="Drag to move"
@@ -211,6 +234,36 @@ export function ThingRow({
                     onMove={onMove}
                 />
             )}
+        </>
+    );
+
+    if (card) {
+        return (
+            <li className={galleryCard(picture !== undefined)}>
+                {picture && (
+                    <CardPicture
+                        picture={picture}
+                        onOpen={card.onOpenPicture}
+                        onMissing={() => setIsMissing(true)}
+                    />
+                )}
+                <div className="relative flex flex-1 items-start gap-3 rounded-lg p-3">
+                    {content}
+                </div>
+            </li>
+        );
+    }
+
+    return (
+        <Reorder.Item
+            value={placeId}
+            dragListener={false}
+            dragControls={drag}
+            onDragEnd={() => onDrop(placeId)}
+            whileDrag={{ zIndex: 10 }}
+            className="group relative flex items-start gap-3 rounded-lg bg-background px-3 py-3 transition-colors duration-150 hover:bg-muted motion-reduce:transition-none"
+        >
+            {content}
         </Reorder.Item>
     );
 }

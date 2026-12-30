@@ -541,3 +541,58 @@ test("shows an editor who else is here", async () => {
     expect(dialog.getByText("Owner")).toBeVisible();
     expect(dialog.getByText("Can view")).toBeVisible();
 });
+
+test("the owner chooses a cover and a gallery, and pictures open large", async () => {
+    backend.collections[0].things.push(
+        thingOf("FILE", "p1", {
+            name: "Beach.jpg",
+            file: { contentType: "image/jpeg", sizeBytes: 2048 },
+        }),
+        thingOf("FILE", "p2", {
+            name: "Sunset.png",
+            file: { contentType: "image/png", sizeBytes: 2048 },
+        }),
+    );
+    const user = open();
+
+    await choose(user, "More", "Cover and look");
+    await user.click(await screen.findByRole("radio", { name: "Waves" }));
+    await user.click(screen.getByRole("radio", { name: "Gallery" }));
+    await user.keyboard("{Escape}");
+
+    const sent = backend.requests
+        .filter(({ method }) => method === "PATCH")
+        .map(({ body }) => body);
+    expect(sent).toEqual([{ coverPattern: "WAVES" }, { look: "GALLERY" }]);
+
+    await user.click(
+        await screen.findByRole("button", { name: "Show Beach.jpg large" }),
+    );
+    const viewer = await screen.findByRole("dialog", { name: "Beach.jpg" });
+    expect(within(viewer).getByRole("img")).toHaveAttribute(
+        "src",
+        "/api/v1/files/p1/preview",
+    );
+    await user.keyboard("{ArrowRight}");
+    expect(
+        await screen.findByRole("dialog", { name: "Sunset.png" }),
+    ).toHaveTextContent("2 of 2");
+});
+
+test("somebody in the list follows the collection, and the owner sees only a number", async () => {
+    backend.collections[0].access = fromMia("VIEW");
+    const user = open();
+
+    await user.click(await screen.findByRole("button", { name: "Follow" }));
+    await waitFor(() =>
+        expect(backend.requests).toContainEqual(
+            expect.objectContaining({
+                method: "PUT",
+                path: "/collections/goa/follow",
+            }),
+        ),
+    );
+    expect(
+        await screen.findByRole("button", { name: "Following" }),
+    ).toBeVisible();
+});

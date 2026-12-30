@@ -144,6 +144,9 @@ This file lists our important choices, in short form.
 | 130 | Pictures in notes belong to the note | Accepted |
 | 131 | Save from any website and any app without an extension | Accepted |
 | 132 | The browser reads the files of an import | Accepted |
+| 133 | Covers, a gallery, and one small copy of each picture | Accepted |
+| 134 | Follow a collection with one email a day | Accepted |
+| 135 | The browser prints a collection | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 98 were made on 2026-12-28.
 
@@ -1518,6 +1521,36 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Limits:** 60 requests with 200 bookmarks and 1000 new notes in one hour. After a stop, the same files go on where they stopped.
 - **What stays behind:** pictures, programs and the look of a page. The page says it before.
 - **Other options:** Reading a ZIP file on the server (a small ZIP can unpack to a very large one). A connection to each other app (much work for each one).
+- **Date:** 2026-12-30
+
+### 133. Covers, a gallery, and one small copy of each picture
+
+- **What:** A collection can have a cover and looks like a list or like a gallery. The cover is an own picture, or one of six patterns with the leaves of our fan. There are no own colors, fonts or HTML, so every page still looks like VeryPlace.
+- **One small copy.** The server makes a copy of 720 pixels when somebody looks at a picture the first time, and keeps it. A page never loads the large file for a preview. This saves the traffic of the free plan (No. 64 and 91).
+- **The space** of the owner does not count these copies, because the user did not make them. An own cover does count.
+- **JPEG and PNG** get a small copy. Other pictures are normal cards with a download, because Java cannot read them.
+- **In a chat,** a link shows the name and the cover, but only when it opens at once. With a password, a limit or an opening day, the chat shows only VeryPlace.
+- **Other options:** Let the storage make the small pictures (it counts each new size, and the free plan has few of them). Pictures of other websites as a cover (they would learn who opens the page).
+- **Date:** 2026-12-30
+
+### 134. Follow a collection with one email a day
+
+- **What:** Somebody with a login can follow a collection. When something new is in it, one email comes, at most one time a day. It has the number of new things and the link, and no words of the owner.
+- **Each email has "Stop following".** It works with one click and without a login.
+- **The owner sees how many people follow,** and never who.
+- **No access, no email.** When the link is off and the person is not in the list, nothing comes.
+- **These emails wait.** After 200 emails in one day, they come on the next day, because a login code or a reminder is more important.
+- **"New" marks** show what came since the last visit. Only the browser remembers the visit, for the last 100 collections. So the owner never sees who came back.
+- **Other options:** An email at once for each change (too many emails). Following without a login (then we must check each email address first).
+- **Date:** 2026-12-30
+
+### 135. The browser prints a collection
+
+- **What:** Every collection has a clean page for paper. The user can leave out sections, and prints it or saves it as a PDF with the browser.
+- **What is on it:** complete notes, the address of each website, an empty box for each open task and the name of each file. A small QR code leads back to the link.
+- **Only what this person can see.** Private things of other people are never on it. For a visitor, it belongs to the same visit, so it does not count as one more open.
+- **Always light,** because paper is white.
+- **Other options:** The server makes the PDF (it needs a library, much memory and time, and every browser can do it already).
 - **Date:** 2026-12-30
 
 ## Add a New Decision

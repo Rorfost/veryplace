@@ -130,6 +130,7 @@ class OwnershipTests {
             "GET /api/v1/shared-pictures/{pictureKey}/notes/{noteId}/pictures/{pictureId}",
             "GET /api/v1/shared-pictures/{pictureKey}/files/{fileId}",
             "GET /api/v1/shared-pictures/{pictureKey}/cover",
+            "GET /api/v1/shared-pictures/{pictureKey}/qr-code",
             "GET /api/v1/shared-covers/{pictureId}",
             "GET /api/v1/shared-collection",
             "GET /api/v1/shared-collection/notes/{noteId}",

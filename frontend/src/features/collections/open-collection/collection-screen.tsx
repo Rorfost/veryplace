@@ -1,18 +1,30 @@
 "use client";
 
-import { GlobeIcon, type LucideIcon, UsersIcon } from "lucide-react";
+import { cn } from "cn";
+import {
+    BellIcon,
+    GlobeIcon,
+    type LucideIcon,
+    PrinterIcon,
+    UsersIcon,
+} from "lucide-react";
 import { BackLink } from "@/components/back-link";
 import { canEdit, canOnlyAdd, isMine } from "@/features/access/own-thing";
 import { OthersButton } from "@/features/access/people/others-button";
 import { SharedBy } from "@/features/access/shared-by";
 import { MainHeading } from "@/components/main-heading";
+import { ButtonLink } from "@/components/ui/button-link";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { ItemProblem } from "@/features/sharing/owner/item-problem";
 import { OneBox } from "@/features/one-box/one-box";
 import { VoteList } from "@/features/votes/vote-list";
 import { countOf } from "@/lib/count-of";
-import { type Collection, useCollection } from "../queries";
 import { WaitingNotice } from "../collecting/waiting-notice";
+import { FollowButton } from "../follow/follow-button";
+import { Cover } from "../look/cover";
+import { NewsLine } from "../news/news-mark";
+import { useNews } from "../news/use-news";
+import { type Collection, useCollection } from "../queries";
 import { ShareCollection, useIsOpenForOthers } from "../share/share-collection";
 import { StepProgress } from "../steps/step-progress";
 import { AddMenu } from "./add-menu";
@@ -24,7 +36,13 @@ export function CollectionScreen({ collectionId }: { collectionId: string }) {
     const collection = useCollection(collectionId);
 
     return (
-        <div className="@container max-w-3xl">
+        <div
+            className={cn(
+                "@container",
+                // Pictures need more space than lines of text.
+                collection.data?.look === "GALLERY" ? "max-w-5xl" : "max-w-3xl",
+            )}
+        >
             {collection.data && !isMine(collection.data.access) ? (
                 <BackLink href="/shared">Shared</BackLink>
             ) : (
@@ -54,9 +72,16 @@ function OpenCollection({ collection }: { collection: Collection }) {
     const { access, name, description, things, hasSteps, tickedPlaceIds } =
         collection;
     const isOwner = isMine(access);
+    const news = useNews(collection.id, collection);
 
     return (
         <>
+            {collection.cover && (
+                <div className="mb-6">
+                    <Cover cover={collection.cover} />
+                </div>
+            )}
+
             <div className="flex items-start justify-between gap-3">
                 <MainHeading className="min-w-0 text-3xl wrap-anywhere md:text-4xl">
                     {name}
@@ -79,7 +104,7 @@ function OpenCollection({ collection }: { collection: Collection }) {
             )}
 
             {!isOwner && (
-                <div className="mt-6 flex flex-wrap items-center gap-x-3">
+                <div className="mt-6 flex flex-wrap items-center gap-3">
                     <SharedBy
                         access={access}
                         thing={{
@@ -96,6 +121,17 @@ function OpenCollection({ collection }: { collection: Collection }) {
                             }}
                         />
                     )}
+                    <FollowButton
+                        place={{ collectionId: collection.id }}
+                        isFollowing={collection.isFollowing}
+                    />
+                    <ButtonLink
+                        href={`/collections/${collection.id}/print`}
+                        variant="ghost"
+                    >
+                        <PrinterIcon aria-hidden="true" />
+                        Print
+                    </ButtonLink>
                 </div>
             )}
 
@@ -113,6 +149,7 @@ function OpenCollection({ collection }: { collection: Collection }) {
             />
 
             <div className="mt-6">
+                <NewsLine count={news.count} />
                 {things.length > 0 &&
                     (hasSteps ? (
                         <div className="mb-4">
@@ -135,7 +172,15 @@ function OpenCollection({ collection }: { collection: Collection }) {
                             {countOf(things.length, "thing")}
                         </p>
                     ))}
-                <ThingList collection={collection} />
+                {collection.followers > 0 && (
+                    <p className="mb-2 flex items-center gap-2 text-muted-foreground tabular-nums">
+                        <BellIcon aria-hidden="true" className="size-4" />
+                        {collection.followers === 1
+                            ? "1 person follows"
+                            : `${collection.followers} people follow`}
+                    </p>
+                )}
+                <ThingList collection={collection} isNew={news.isNew} />
             </div>
         </>
     );

@@ -20,7 +20,7 @@ import java.util.UUID;
  * @param hasSteps the visitor can tick off the things. Nobody else sees the ticks
  * @param look how the things look
  * @param cover empty without one
- * @param previewsAddress put the ID of a file behind it for a small picture of it
+ * @param picturesAddress put the ID of a file behind it for a small picture of it
  * @param sections the headings, in their order. One without anything for visitors is not here
  * @param things first the ones without a section, then the ones of each section
  * @param canEdit true when the visitor can edit with an own account, with "/joined-things"
@@ -36,7 +36,7 @@ record SharedCollectionResponse(
         boolean hasSteps,
         CollectionLook look,
         @Schema(nullable = true) CoverResponse cover,
-        String previewsAddress,
+        String picturesAddress,
         List<SectionResponse> sections,
         List<SharedThingResponse> things,
         boolean canEdit,
@@ -55,7 +55,7 @@ record SharedCollectionResponse(
                 collection.isHasSteps(),
                 collection.getLook(),
                 CoverResponse.from(collection, shared.pictureKey()),
-                "/api/v1/shared-pictures/%s/files/".formatted(shared.pictureKey()),
+                "/api/v1/shared-pictures/%s/".formatted(shared.pictureKey()),
                 shared.sections().stream().map(SectionResponse::from).toList(),
                 shared.things().stream().map(SharedThingResponse::from).toList(),
                 shared.canEdit(),

@@ -10,12 +10,14 @@ import com.veryplace.collections.internal.persistence.CollectionRepository;
 import com.veryplace.collections.internal.persistence.FollowerRepository;
 import com.veryplace.collections.internal.persistence.SectionRepository;
 import com.veryplace.collections.internal.persistence.TickRepository;
+import com.veryplace.common.FrontendProperties;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.sharing.OpenedNoteResponse;
 import com.veryplace.sharing.SharedFiles;
 import com.veryplace.sharing.SharedNotes;
 import com.veryplace.sharing.SharedVisits;
+import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.Visit;
 import com.veryplace.sharing.errors.SharedItemTurnedOffException;
 import java.time.Duration;
@@ -51,6 +53,8 @@ public class SharedCollectionService {
     private final AccountService accounts;
     private final CopyRules copyRules;
     private final RateLimiter rateLimiter;
+    private final SharingService sharing;
+    private final FrontendProperties frontend;
 
     /** @param accountId the visitor. {@code null} without an account */
     public SharedCollection find(String visitKey, UUID accountId) {
@@ -97,6 +101,13 @@ public class SharedCollectionService {
         rateLimiter.check(FILES_PER_HOUR, visitorAddress);
 
         return files.allowDownload(visit, fileId);
+    }
+
+    /** The address of the link that opened this visit. It works also after the owner changes the name of the link. */
+    public String findCodeUrl(String pictureKey) {
+        Visit visit = visits.checkPictures(pictureKey);
+
+        return frontend.addressOf(sharing.find(visit.ownerId(), visit.itemId()).codePath());
     }
 
     private void checkVisible(Visit visit, ThingKind kind, UUID thingId) {

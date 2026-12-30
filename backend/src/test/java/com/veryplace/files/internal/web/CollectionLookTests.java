@@ -129,16 +129,19 @@ class CollectionLookTests {
                 .andExpect(jsonPath("$.look").value("GALLERY"))
                 .andExpect(jsonPath("$.cover.pattern").value(nullValue())));
         String cover = JsonPath.read(opened, "$.cover.pictureAddress");
-        String small = JsonPath.read(opened, "$.previewsAddress");
+        String pictures = JsonPath.read(opened, "$.picturesAddress");
 
         assertThat(cover).doesNotContain(key);
         mvc.perform(get(cover)).andExpect(status().isOk()).andExpect(content().contentType(MediaType.IMAGE_JPEG));
-        mvc.perform(get(small + photo)).andExpect(status().isOk());
-        mvc.perform(get(small + secret)).andExpect(status().isNotFound());
+        mvc.perform(get(pictures + "files/" + photo)).andExpect(status().isOk());
+        mvc.perform(get(pictures + "qr-code"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/svg+xml"));
+        mvc.perform(get(pictures + "files/" + secret)).andExpect(status().isNotFound());
 
         mvc.perform(json(patch("/api/v1/collections/" + trip + "/share").with(asha), "{\"turnedOff\": true}"));
         mvc.perform(get(cover)).andExpect(status().is4xxClientError());
-        mvc.perform(get(small + photo)).andExpect(status().is4xxClientError());
+        mvc.perform(get(pictures + "files/" + photo)).andExpect(status().is4xxClientError());
     }
 
     @Test

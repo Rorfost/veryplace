@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { cn } from "cn";
 import { Reorder } from "motion/react";
 import {
     ArrowDownIcon,
@@ -30,6 +31,8 @@ type SectionRowProps = {
     section: Section;
     isOpen: boolean;
     onToggle: () => void;
+    /** In a gallery, nothing moves with the pointer. */
+    isInGallery?: boolean;
 };
 
 /** A heading in the list. Things can move over it, but it moves only with its menu. */
@@ -38,15 +41,13 @@ export function SectionRow({
     section,
     isOpen,
     onToggle,
+    isInGallery = false,
 }: SectionRowProps) {
     const { id, title } = section;
+    const look = "flex items-center gap-2 border-b pt-6 pb-1";
 
-    return (
-        <Reorder.Item
-            value={id}
-            dragListener={false}
-            className="flex items-center gap-2 border-b px-3 pt-6 pb-1"
-        >
+    const content = (
+        <>
             <SectionHeading
                 title={title}
                 count={
@@ -60,6 +61,18 @@ export function SectionRow({
             {canEdit(collection.access) && (
                 <SectionActions collection={collection} section={section} />
             )}
+        </>
+    );
+
+    return isInGallery ? (
+        <div className={look}>{content}</div>
+    ) : (
+        <Reorder.Item
+            value={id}
+            dragListener={false}
+            className={cn(look, "px-3")}
+        >
+            {content}
         </Reorder.Item>
     );
 }

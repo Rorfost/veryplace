@@ -32,6 +32,23 @@ export function toRows<Thing extends AnyThing>({
     ];
 }
 
+/** The same rows, but each heading has its things. A gallery needs one grid for each of them. */
+export function toGroups<Thing extends AnyThing>(rows: Row<Thing>[]) {
+    const groups: { section?: Section; things: Row<Thing>[] }[] = [
+        { things: [] },
+    ];
+
+    for (const row of rows) {
+        if (row.section) {
+            groups.push({ section: row.section, things: [] });
+        } else {
+            groups.at(-1)!.things.push(row);
+        }
+    }
+
+    return groups;
+}
+
 /**
  * The things after one of them moved. A thing always belongs to the heading above it.
  *

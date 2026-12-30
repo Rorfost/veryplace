@@ -26,11 +26,11 @@ const leafColors = [
 ];
 
 /* The sheets of the logo when they stand upright, in a box that is 30 wide and 98 high. */
-const SHEET =
+export const SHEET =
     "M0.22 6.21A6 6 0 0 1 6.21 0L23.79 0A6 6 0 0 1 29.78 6.21L26.99 86.42A12 12 0 0 1 15 98A12 12 0 0 1 3.01 86.42Z";
-const FRONT_SHEET =
+export const FRONT_SHEET =
     "M0.22 6.21A6 6 0 0 1 6.21 0L14.58 0L20.5 9.1L29.47 15.16L26.99 86.42A12 12 0 0 1 15 98A12 12 0 0 1 3.01 86.42Z";
-const FOLD =
+export const FOLD =
     "M14.58 0A2.2 2.2 0 0 1 16.15 0.66L28.84 13.54A2.2 2.2 0 0 1 29.47 15.16L18.29 14.32A4.2 4.2 0 0 1 14.24 9.81Z";
 const LINES = "M8.63 41L21.37 41M9.06 53L15.6 53";
 

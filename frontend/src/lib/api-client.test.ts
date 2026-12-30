@@ -367,6 +367,14 @@ describe("an upload", () => {
         await expect(saved).resolves.toEqual({ id: "1" });
     });
 
+    test("can have an answer without content", async () => {
+        const { uploads, saved } = start();
+        await vi.waitFor(() => expect(uploads).toHaveLength(1));
+
+        await uploads[0].answer(204, undefined);
+        await expect(saved).resolves.toBeUndefined();
+    });
+
     test("has the same errors as every other request", async () => {
         const { uploads, saved } = start();
         const error = errorOf(saved);

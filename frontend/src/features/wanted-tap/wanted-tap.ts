@@ -23,6 +23,7 @@ const tapSchema = z
             visitKey: z.string(),
             placeId: z.string(),
         }),
+        z.object({ kind: z.literal("follow"), visitKey: z.string() }),
     ])
     .and(
         z.object({

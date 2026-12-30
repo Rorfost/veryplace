@@ -169,7 +169,7 @@ class FollowTests {
         collections.addNew(asha, trip, ThingKind.NOTE, "Hotel");
         jobs.tellFollowers();
         String address = emails.sentTo(ravi.email()).getLast().stop().address();
-        String key = address.substring(address.indexOf('#') + 1);
+        String key = address.substring(address.indexOf('=') + 1);
 
         stopWith("wrong").andExpect(status().isNoContent());
         collections.open(asha, trip).andExpect(jsonPath("$.followers").value(1));

@@ -238,7 +238,8 @@ async function sendFile<T>(
 function toResponse(request: XMLHttpRequest) {
     const retryAfter = request.getResponseHeader("Retry-After");
 
-    return new Response(request.responseText, {
+    // An empty text is a body too, and an answer such as 204 must not have one.
+    return new Response(request.responseText || null, {
         status: request.status,
         headers: retryAfter ? { "Retry-After": retryAfter } : {},
     });

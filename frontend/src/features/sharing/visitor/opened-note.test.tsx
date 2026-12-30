@@ -13,6 +13,7 @@ const item = {
     website: null,
     targetUrl: null,
     opensAt: null,
+    preview: null,
     file: null,
 } as const;
 

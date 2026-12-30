@@ -28,6 +28,11 @@ const topics: { topic: keyof EmailSettings; title: string; text: string }[] = [
         title: "Collected things",
         text: "When people sent something for your collections, and before a surprise opens.",
     },
+    {
+        topic: "follows",
+        title: "Collections that you follow",
+        text: "One email a day at most for each collection, when something in it is new.",
+    },
 ];
 
 /** Which emails the user wants. Emails about the account itself always come. */

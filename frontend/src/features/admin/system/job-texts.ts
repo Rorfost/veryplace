@@ -9,6 +9,18 @@ type JobText = {
 
 /** One text for each job of the backend. */
 const jobTexts: Partial<Record<string, JobText>> = {
+    "delete-unused-previews": {
+        title: "Delete unused small pictures",
+        description:
+            "Removes the small copy of a picture after nobody has the picture anymore.",
+        thing: "picture",
+    },
+    "tell-followers": {
+        title: "Tell people who follow",
+        description:
+            "Sends one email a day at most to everybody who follows a collection, when something in it is new. It waits when we sent many emails already.",
+        thing: "email",
+    },
     "answer-reports": {
         title: "Answer reports",
         description: "Tells people what you decided about their report.",

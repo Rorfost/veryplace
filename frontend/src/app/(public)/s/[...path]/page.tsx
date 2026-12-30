@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { FreshVisit } from "@/components/fresh-visit";
 import { MessagePage } from "@/components/message";
 import { readSharedLink } from "@/features/sharing/shared-link";
+import { describePreview } from "@/features/sharing/visitor/describe-preview";
 import {
     FOUND_ITEM_HEADER,
     readFoundItem,
@@ -10,12 +11,8 @@ import {
 } from "@/features/sharing/visitor/find-shared-item";
 import { SharedItemScreen } from "@/features/sharing/visitor/shared-item-screen";
 
-export const metadata: Metadata = {
-    // Says nothing about the item, because chat apps show it in a preview.
-    title: "Shared link",
-    description: "Someone shared this with VeryPlace.",
-    robots: { index: false },
-};
+export const generateMetadata = async (): Promise<Metadata> =>
+    describePreview(await readItem());
 
 /**
  * The page may wait. Visitors come from other websites, and the answer is ready before it starts.
@@ -31,11 +28,7 @@ export default async function SharedItemPage({
 }: PageProps<"/s/[...path]">) {
     const { path } = await params;
     const link = readSharedLink(`/s/${path.join("/")}`);
-    const found = (await headers()).get(FOUND_ITEM_HEADER);
-
-    const item: FoundItem = found
-        ? readFoundItem(found)
-        : { problem: "SERVER_UNAVAILABLE" };
+    const item = await readItem();
 
     return (
         <FreshVisit>
@@ -44,4 +37,11 @@ export default async function SharedItemPage({
             </MessagePage>
         </FreshVisit>
     );
+}
+
+/** What "proxy.ts" found. */
+async function readItem(): Promise<FoundItem> {
+    const found = (await headers()).get(FOUND_ITEM_HEADER);
+
+    return found ? readFoundItem(found) : { problem: "SERVER_UNAVAILABLE" };
 }

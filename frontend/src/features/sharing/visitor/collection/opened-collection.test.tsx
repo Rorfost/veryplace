@@ -16,6 +16,7 @@ const item = {
     targetUrl: null,
     opensAt: null,
     file: null,
+    preview: null,
 } as const;
 
 const thingOf = (
@@ -32,6 +33,7 @@ const thingOf = (
     url: null,
     file: null,
     task: null,
+    newsAt: "2027-01-02T10:00:00Z",
     ...details,
 });
 
@@ -58,6 +60,10 @@ beforeEach(() => {
         hasSteps: false,
         canEdit: false,
         canSaveCopy: true,
+        look: "LIST",
+        cover: null,
+        picturesAddress: "/api/v1/shared-pictures/p1/",
+        isFollowing: false,
         sections: [{ id: "d1", title: "Day 1" }],
         things: [
             thingOf("NOTE", "n1", { name: "Plan", text: "Beach first" }),
@@ -305,7 +311,9 @@ test("a login takes over the ticks of this browser", async () => {
             body: { placeIds: ["place-t1"], isTicked: true },
         }),
     );
-    await waitFor(() => expect(localStorage).toHaveLength(0));
+    await waitFor(() =>
+        expect(Object.keys(localStorage)).toEqual(["veryplace-visits"]),
+    );
     expect(screen.queryByRole("link", { name: /Make your own/ })).toBeNull();
 });
 
@@ -348,4 +356,73 @@ test("saves everything or one thing, only when the owner allows it", async () =>
     await title();
 
     expect(screen.queryByRole("button", { name: save })).toBeNull();
+});
+
+test("marks what is new since the last visit, only in this browser", async () => {
+    const visit = {
+        id: "g0a12345",
+        seenBefore: null,
+        seen: Date.parse("2027-01-02T12:00:00Z"),
+        openAt: Date.now() - 24 * 60 * 60 * 1000,
+    };
+    localStorage.setItem("veryplace-visits", JSON.stringify([visit]));
+    collection.things[0].newsAt = "2027-01-03T10:00:00Z";
+
+    openLink();
+    await title();
+
+    expect(screen.getByText(/^1 thing is new or changed/)).toBeVisible();
+    expect(screen.getAllByText("New")).toHaveLength(1);
+});
+
+test("a login comes only when a visitor wants to follow", async () => {
+    const user = userEvent.setup();
+    const { unmount } = openLink();
+    await title();
+
+    await user.click(screen.getByRole("button", { name: "Follow" }));
+    expect(
+        await screen.findByRole("dialog", {
+            name: "Log in to follow this collection",
+        }),
+    ).toBeVisible();
+    expect(requests.some(({ path }) => path.endsWith("/follow"))).toBe(false);
+    unmount();
+
+    // With a login, one click is enough.
+    collection.tickedPlaceIds = [];
+    openLink();
+    await user.click(await screen.findByRole("button", { name: "Follow" }));
+    await waitFor(() =>
+        expect(requests).toContainEqual(
+            expect.objectContaining({
+                method: "PUT",
+                path: "/shared-collection/follow",
+            }),
+        ),
+    );
+});
+
+test("prints the chosen sections with complete notes, in the same visit", async () => {
+    const print = vi.fn();
+    vi.stubGlobal("print", print);
+    // The test browser loads no pictures.
+    HTMLImageElement.prototype.decode = async () => {};
+    const user = userEvent.setup();
+    openLink();
+    await title();
+
+    await user.click(screen.getByRole("button", { name: "Print" }));
+    const paper = await screen.findByRole("article", { name: "Preview" });
+    expect(await within(paper).findByText("Swim at seven")).toBeVisible();
+    expect(within(paper).getByText("Protected link")).toBeVisible();
+
+    await user.click(screen.getByRole("checkbox", { name: "Day 1" }));
+    expect(within(paper).queryByText("Ticket.pdf")).toBeNull();
+
+    await user.click(
+        screen.getByRole("button", { name: "Print or save as PDF" }),
+    );
+    await waitFor(() => expect(print).toHaveBeenCalledOnce());
+    expect(opens()).toHaveLength(1);
 });

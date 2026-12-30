@@ -54,7 +54,12 @@ export function answerWithoutAccess(path: string) {
     }
 
     if (path === "/email-settings") {
-        return Response.json({ work: true, votes: true, waitingThings: true });
+        return Response.json({
+            work: true,
+            votes: true,
+            waitingThings: true,
+            follows: true,
+        });
     }
 
     if (path === "/my-work") {

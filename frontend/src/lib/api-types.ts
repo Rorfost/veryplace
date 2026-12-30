@@ -3520,6 +3520,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shared-pictures/{pictureKey}/qr-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a QR code for the shared collection that I opened
+         * @description Leads back to the link, for example on a printed page. Needs no login. The key comes with the opened collection, and opens only pictures.
+         */
+        get: operations["showSharedCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/shared-with-me": {
         parameters: {
             query?: never;
@@ -5723,7 +5743,7 @@ export interface components {
             look: "LIST" | "GALLERY";
             name: string;
             owner: components["schemas"]["OwnerResponse"] | null;
-            previewsAddress: string;
+            picturesAddress: string;
             sections: components["schemas"]["SectionResponse"][];
             things: components["schemas"]["SharedThingResponse"][];
             tickedPlaceIds: string[] | null;
@@ -17223,6 +17243,50 @@ export interface operations {
                     };
                 };
             };
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showSharedCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pictureKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            403: components["responses"]["SHARED_ITEM_NOT_OPEN_YET"];
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
             /**
              * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
              *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.

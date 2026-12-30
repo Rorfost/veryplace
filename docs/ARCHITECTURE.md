@@ -881,6 +881,26 @@ On the website, the code is in `features/collections`. Two rules hold everywhere
 - **"Add to collection" is always the same window**, `AddToCollectionDialog`: on the page of a thing, in the search, in the menu of a bookmark and above every list.
 - **`?collection=` in an address** says where the user comes from. So "Back" leads to the collection, and a new note or text goes into it. On `/notes`, `/bookmarks` and `/search`, it is also the filter of the list.
 
+#### Covers, the gallery and small pictures
+
+- **`collections.cover_pattern`, `cover_picture_id` and `look`** have the choice of the owner. The six patterns are code on the website, in `cover-pattern.tsx`. A chat cannot draw them, so `look/chat-covers` has each one as a picture. After a change of a pattern, make its picture again.
+- **`file_previews`** has the small copy of a picture. `PreviewMaker` makes it at the first look and saves it in the storage. `JpegFacts` reads the size before the picture is opened, so a very large one cannot use up the memory.
+- **`collections` does not know files.** Its interfaces `Covers` and `CoverCopies` are the door, and `files` uses them.
+- **A visitor** gets small pictures with the picture key of the visit, like the pictures in notes. A cover that a chat may show has an own address without a key.
+- **`preview` in `GET /shared-items`** is what everybody may know before opening: the name and the cover. It is empty with a password, a limit or an opening day. `describePreview` makes the tags for a chat from it.
+- `delete-unused-previews` deletes the copies of deleted files.
+
+#### What is new, and following
+
+- **`news_at`** of a place in a collection is the moment of the last news. The browser compares it with the last visit in `features/collections/news`.
+- **`collection_followers`** has one row for each person, with the link that the person came through. `tell-followers` checks again that this person can still open the collection. Then it sends one email at most in 23 hours.
+- **`COLLECTION_NEWS` is a kind of email that can wait.** `Notifications.send` returns false after 200 emails in one day, and the job tries again later.
+- **The link "Stop following"** has a random key for only this one row. So the page `/stop-following` needs no login.
+
+#### Printing a collection
+
+`features/collections/print` has one screen for the owner and for a visitor. `usePrintedNotes` loads the complete notes, four at a time. `styles/print.css` hides everything that is not the paper. The visitor stays in the same visit, so nothing is counted.
+
 ### Public Profiles
 
 The page at `/u/username` (No. 120 and 121 in [DECISIONS.md](DECISIONS.md)). The module `profiles` has three tables: `profiles` with one row for each account, `profile_links`, and `profile_things`. The row comes with the first change, so an account without one has a normal, empty profile that is off.

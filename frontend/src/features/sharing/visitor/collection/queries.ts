@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import { api, type ApiError } from "@/lib/api-client";
 import type { ApiAnswer } from "@/lib/api-contract";
 import { withIds } from "@/lib/api-path";
@@ -27,8 +27,8 @@ export const useSharedCollection = (visitKey: string) =>
             }),
     });
 
-export const useSharedNote = (visitKey: string, noteId: string) =>
-    useQuery({
+export const sharedNoteQuery = (visitKey: string, noteId: string) =>
+    queryOptions({
         queryKey: [...sharedCollectionKey(visitKey), "notes", noteId],
         queryFn: ({ signal }) =>
             api.get(withIds("/shared-collection/notes/{noteId}", { noteId }), {
@@ -36,6 +36,9 @@ export const useSharedNote = (visitKey: string, noteId: string) =>
                 headers: withVisit(visitKey),
             }),
     });
+
+export const useSharedNote = (visitKey: string, noteId: string) =>
+    useQuery(sharedNoteQuery(visitKey, noteId));
 
 /** Asks for the address of the file, and the browser saves it. */
 export const useDownload = (visitKey: string, fileId: string) =>

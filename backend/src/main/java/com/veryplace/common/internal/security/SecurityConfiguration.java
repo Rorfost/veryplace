@@ -35,6 +35,7 @@ class SecurityConfiguration {
         "/api/v1/shared-pictures/{pictureKey}/notes/{noteId}/pictures/{pictureId}",
         "/api/v1/shared-pictures/{pictureKey}/files/{fileId}",
         "/api/v1/shared-pictures/{pictureKey}/cover",
+        "/api/v1/shared-pictures/{pictureKey}/qr-code",
         "/api/v1/shared-covers/{pictureId}",
         "/api/v1/shared-collection",
         "/api/v1/shared-collection/notes/{noteId}",

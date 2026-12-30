@@ -74,7 +74,7 @@ class FollowJobs {
                 follower.accountId(),
                 NotificationKind.COLLECTION_NEWS,
                 List.of(item),
-                "/stop-following#" + follower.stopKey()))) {
+                "/stop-following#token=" + follower.stopKey()))) {
             followers.markAsTold(followerId, now, true);
         }
     }

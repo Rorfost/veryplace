@@ -11,8 +11,12 @@ import { itemIcons, toItemKind } from "@/components/item-kinds";
 import { RowLink } from "@/components/row-link";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { detailsOf } from "@/features/collections/describe-thing";
+import { CardPicture, galleryCard } from "@/features/collections/look/gallery";
+import type { Picture } from "@/features/collections/look/pictures";
+import { NewsMark } from "@/features/collections/news/news-mark";
 import type { NoteContent } from "@/features/notes/editor/note-content";
 import { SaveButton } from "@/features/saving/save-button";
 import type { Work } from "@/features/work/queries";
@@ -35,6 +39,14 @@ type SharedThingRowProps = {
     step?: React.ReactNode;
     /** Who does what. Undefined while it loads. */
     work: Work | undefined;
+    /** It changed since the last visit. */
+    isNew: boolean;
+    /** Only in a gallery. Then it is a card. */
+    card?: {
+        /** Only for a file that is a picture. */
+        picture?: Picture;
+        onOpenPicture: () => void;
+    };
 };
 
 /** One thing for a visitor. A note opens right here, and everything else as people know it. */
@@ -45,9 +57,13 @@ export function SharedThingRow({
     today,
     step,
     work,
+    isNew,
+    card,
 }: SharedThingRowProps) {
     const { kind, id, url, task } = thing;
     const [isNoteOpen, setIsNoteOpen] = useState(false);
+    const [isMissing, setIsMissing] = useState(false);
+    const picture = isMissing ? undefined : card?.picture;
     const noteId = useId();
     const name = nameOfShared(thing);
     const isDone = task?.isDone ?? false;
@@ -94,25 +110,38 @@ export function SharedThingRow({
     }
 
     return (
-        <li>
+        <li className={card && galleryCard(picture !== undefined)}>
+            {picture && (
+                <CardPicture
+                    picture={picture}
+                    onOpen={card!.onOpenPicture}
+                    onMissing={() => setIsMissing(true)}
+                />
+            )}
             <div
                 className={cn(
                     "relative flex items-start gap-3 rounded-lg px-3 py-3",
+                    card && "flex-1",
                     (url || kind === "NOTE") &&
                         "transition-colors duration-150 hover:bg-muted motion-reduce:transition-none",
                 )}
             >
                 {step}
-                <IconBox
-                    icon={itemIcons[toItemKind(kind)]}
-                    tone={isDone ? "quiet" : "soft"}
-                    className={cn(step && "max-sm:hidden")}
-                />
+                {!picture && (
+                    <IconBox
+                        icon={itemIcons[toItemKind(kind)]}
+                        tone={isDone ? "quiet" : "soft"}
+                        className={cn(step && "max-sm:hidden")}
+                    />
+                )}
 
                 <div className="min-w-0 flex-1 self-center">
-                    {nameWithAction()}
+                    <div className="flex items-start gap-2">
+                        <div className="min-w-0">{nameWithAction()}</div>
+                        {isNew && <NewsMark />}
+                    </div>
 
-                    {details && !(kind === "NOTE" && isNoteOpen) && (
+                    {details && !(kind === "NOTE" && isNoteOpen && !card) && (
                         <p
                             dir="auto"
                             className="flex items-center gap-1.5 text-sm text-muted-foreground"
@@ -123,7 +152,15 @@ export function SharedThingRow({
                                     className="size-3.5"
                                 />
                             )}
-                            <span className="truncate">{details}</span>
+                            <span
+                                className={
+                                    card
+                                        ? "line-clamp-5 wrap-anywhere"
+                                        : "truncate"
+                                }
+                            >
+                                {details}
+                            </span>
                         </p>
                     )}
 
@@ -156,11 +193,13 @@ export function SharedThingRow({
                     />
                 )}
 
-                {kind === "FILE" && (
+                {/* A picture has it in its window. */}
+                {kind === "FILE" && !picture && (
                     <DownloadButton
                         visitKey={visitKey}
                         fileId={id}
                         name={name}
+                        isSmall={card !== undefined}
                     />
                 )}
 
@@ -182,10 +221,21 @@ export function SharedThingRow({
                 )}
             </div>
 
-            {isNoteOpen && (
+            {isNoteOpen && !card && (
                 <div id={noteId} className="px-3 pt-1 pb-4">
                     <SharedNote visitKey={visitKey} noteId={id} />
                 </div>
+            )}
+            {card && kind === "NOTE" && (
+                // A card is too narrow for a text.
+                <Dialog open={isNoteOpen} onOpenChange={setIsNoteOpen}>
+                    <DialogContent id={noteId} className="max-w-3xl">
+                        <DialogTitle className="wrap-anywhere">
+                            <span dir="auto">{name}</span>
+                        </DialogTitle>
+                        <SharedNote visitKey={visitKey} noteId={id} />
+                    </DialogContent>
+                </Dialog>
             )}
         </li>
     );
@@ -221,22 +271,33 @@ function SharedNote({
     );
 }
 
-type DownloadButtonProps = { visitKey: string; fileId: string; name: string };
+type DownloadButtonProps = {
+    visitKey: string;
+    fileId: string;
+    name: string;
+    /** Only the icon, so a narrow card has space for the name. */
+    isSmall?: boolean;
+};
 
-function DownloadButton({ visitKey, fileId, name }: DownloadButtonProps) {
+export function DownloadButton({
+    visitKey,
+    fileId,
+    name,
+    isSmall = false,
+}: DownloadButtonProps) {
     const download = useDownload(visitKey, fileId);
 
     return (
         <div className="flex max-w-1/2 shrink-0 flex-col items-end gap-1">
             <Button
-                variant="outline"
-                size="sm"
+                variant={isSmall ? "ghost" : "outline"}
+                size={isSmall ? "icon" : "sm"}
                 loading={download.isPending}
                 aria-label={`Download ${name}`}
                 onClick={() => download.mutate()}
             >
                 <DownloadIcon aria-hidden="true" />
-                Download
+                {!isSmall && "Download"}
             </Button>
             {download.error && (
                 <p role="alert" className="text-right text-sm text-destructive">

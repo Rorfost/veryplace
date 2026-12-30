@@ -3,8 +3,10 @@ import { useRouter } from "next/navigation";
 import {
     EllipsisIcon,
     HandIcon,
+    ImageIcon,
     ListChecksIcon,
     PencilIcon,
+    PrinterIcon,
     SearchIcon,
     Trash2Icon,
     UsersIcon,
@@ -22,6 +24,7 @@ import { toast } from "@/components/ui/toast";
 import { WorkRulesDialog } from "@/features/work/work-rules-dialog";
 import { EditCollectionDialog } from "../collection-dialog";
 import { inCollection } from "../describe-thing";
+import { LookDialog } from "../look/look-dialog";
 import {
     useChangeCollection,
     useDeleteCollection,
@@ -34,6 +37,7 @@ export function CollectionActions({ collection }: { collection: Collection }) {
     const router = useRouter();
     const [isEditing, setIsEditing] = useState(false);
     const [isLetting, setIsLetting] = useState(false);
+    const [isChoosingLook, setIsChoosingLook] = useState(false);
     const change = useChangeCollection(collection.id);
     const remove = useDeleteCollection(collection.id);
     const restore = useRestoreCollection(collection.id);
@@ -84,6 +88,10 @@ export function CollectionActions({ collection }: { collection: Collection }) {
                         <PencilIcon aria-hidden="true" />
                         Edit name and description
                     </MenuItem>
+                    <MenuItem onClick={() => setIsChoosingLook(true)}>
+                        <ImageIcon aria-hidden="true" />
+                        Cover and look
+                    </MenuItem>
                     <MenuItem
                         onClick={() =>
                             change.mutate(
@@ -105,6 +113,10 @@ export function CollectionActions({ collection }: { collection: Collection }) {
                         <SearchIcon aria-hidden="true" />
                         Search in this collection
                     </MenuLinkItem>
+                    <MenuLinkItem href={`/collections/${collection.id}/print`}>
+                        <PrinterIcon aria-hidden="true" />
+                        Print or save as PDF
+                    </MenuLinkItem>
                     <MenuItem
                         onClick={deleteCollection}
                         disabled={remove.isPending}
@@ -119,6 +131,11 @@ export function CollectionActions({ collection }: { collection: Collection }) {
                 collectionId={collection.id}
                 isOpen={isLetting}
                 onClose={() => setIsLetting(false)}
+            />
+            <LookDialog
+                collection={collection}
+                isOpen={isChoosingLook}
+                onClose={() => setIsChoosingLook(false)}
             />
             <EditCollectionDialog
                 collection={collection}
