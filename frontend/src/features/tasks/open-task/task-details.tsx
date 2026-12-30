@@ -105,7 +105,14 @@ export function TaskDetails({ task, now }: TaskDetailsProps) {
 
                 {!isOwner && (
                     <div className="mt-3 text-sm">
-                        <SharedBy access={task.access} />
+                        <SharedBy
+                            access={task.access}
+                            thing={{
+                                kind: "TASK",
+                                itemId: task.id,
+                                name: task.title,
+                            }}
+                        />
                     </div>
                 )}
 

@@ -180,7 +180,11 @@ export function NoteEditor({
                         <div className="ml-2.5 text-sm">
                             <SharedBy
                                 access={note.access}
-                                thing={{ kind: "NOTE", itemId: note.id }}
+                                thing={{
+                                    kind: "NOTE",
+                                    itemId: note.id,
+                                    name: note.title || "Note",
+                                }}
                             />
                         </div>
                     )}

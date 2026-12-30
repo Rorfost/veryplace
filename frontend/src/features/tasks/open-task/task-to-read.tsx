@@ -90,7 +90,14 @@ export function TaskToRead({ task, now }: TaskToReadProps) {
                 )}
 
                 <div className="text-sm">
-                    <SharedBy access={access} />
+                    <SharedBy
+                        access={access}
+                        thing={{
+                            kind: "TASK",
+                            itemId: task.id,
+                            name: task.title,
+                        }}
+                    />
                 </div>
             </article>
         </>

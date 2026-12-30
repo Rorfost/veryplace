@@ -93,8 +93,9 @@ function Things() {
             <p>
                 Everything that you save stays yours. You only allow us to store
                 it, copy it for safety, and show it to you and to the people you
-                share it with. We need this so VeryPlace can work, and we use it
-                for nothing else.
+                share it with. When you allow copies, these people can also keep
+                their own copy. We need this so VeryPlace can work, and we use
+                it for nothing else.
             </p>
             <p>
                 You are responsible for what you save and share. Share only what

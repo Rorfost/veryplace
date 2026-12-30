@@ -36,6 +36,8 @@ export type ShareBoxProps = {
     people?: React.ReactNode;
     /** True when somebody in this list can open it now. */
     hasPeople?: boolean;
+    /** Below everything else: what counts for the people and for the link. */
+    forEverybody?: React.ReactNode;
     /** More about the link, such as how often people opened it. */
     children?: React.ReactNode;
 };
@@ -50,6 +52,7 @@ export function ShareBox({
     actions,
     people,
     hasPeople = false,
+    forEverybody,
     ...linkProps
 }: ShareBoxProps) {
     // The button that the user pressed goes away, so the focus moves to what takes its place.
@@ -97,6 +100,10 @@ export function ShareBox({
                         takesFocus={takesFocus}
                     />
                 )
+            )}
+
+            {forEverybody && (
+                <div className="border-t pt-6">{forEverybody}</div>
             )}
         </div>
     );

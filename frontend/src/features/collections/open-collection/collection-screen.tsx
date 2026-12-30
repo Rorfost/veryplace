@@ -80,7 +80,11 @@ function OpenCollection({ collection }: { collection: Collection }) {
                 <div className="mt-6 flex flex-wrap items-center gap-x-3">
                     <SharedBy
                         access={access}
-                        thing={{ kind: "COLLECTION", itemId: collection.id }}
+                        thing={{
+                            kind: "COLLECTION",
+                            itemId: collection.id,
+                            name,
+                        }}
                     />
                     {canEdit(access) && (
                         <OthersButton

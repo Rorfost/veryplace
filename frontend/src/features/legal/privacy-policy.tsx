@@ -168,6 +168,13 @@ function Shared() {
                 account.
             </p>
             <p>
+                <strong>People who can open it can save a copy.</strong> The
+                copy is theirs, so it stays when you delete yours or stop
+                sharing. You can turn off the button for this, but nobody can
+                stop a person from copying a text by hand. We do not tell you
+                who saved a copy.
+            </p>
+            <p>
                 <strong>When several people change one collection,</strong> we
                 save who added, changed or took out what, and who wrote the last
                 text of a note. This is a list of actions and never has the old
@@ -350,9 +357,10 @@ function Browser() {
             </p>
             <p>
                 Your browser also remembers your theme, a text that is not saved
-                yet, what you shared without an account, and what you ticked off
-                in a shared collection. This stays on your device. A text that
-                is not saved goes away when you log out.
+                yet, what you shared without an account, what you ticked off in
+                a shared collection, and what you wanted to save before you had
+                an account. This stays on your device. A text that is not saved
+                goes away when you log out.
             </p>
             <p>
                 There is no tracking, and our pages load nothing from other

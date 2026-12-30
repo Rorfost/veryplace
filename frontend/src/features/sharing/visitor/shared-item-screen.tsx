@@ -258,6 +258,7 @@ function Opened({
     text,
     note,
     editKey,
+    saveKey,
     encryptedText,
     file,
 }: OpenedItem) {
@@ -266,7 +267,7 @@ function Opened({
     }
 
     if (note) {
-        return <OpenedNote note={note} editKey={editKey} />;
+        return <OpenedNote note={note} editKey={editKey} saveKey={saveKey} />;
     }
 
     if (encryptedText) {
@@ -274,7 +275,7 @@ function Opened({
     }
 
     if (file) {
-        return <OpenedFile file={file} />;
+        return <OpenedFile file={file} saveKey={saveKey} />;
     }
 
     return targetUrl && <OpenedLink targetUrl={targetUrl} />;

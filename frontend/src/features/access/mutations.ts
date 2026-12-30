@@ -100,6 +100,19 @@ export function usePeople(thing: OwnThing) {
     return { add, change, remove, bringBack };
 }
 
+/** If everybody who can open the thing can save an own copy of it. */
+export function useAllowCopies(thing: OwnThing) {
+    const queryClient = useQueryClient();
+
+    return useMutation<void, ApiError, boolean>({
+        mutationFn: (canBeCopied) =>
+            api.patch(withIds("/access/{kind}/{itemId}", thing), {
+                canBeCopied,
+            }),
+        onSettled: () => reloadAccess(queryClient, thing),
+    });
+}
+
 /** Closes a thing for everybody else, or opens it again for the same people. */
 export function useCloseForOthers() {
     const queryClient = useQueryClient();

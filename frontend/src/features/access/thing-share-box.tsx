@@ -1,13 +1,17 @@
 import { DoorClosedIcon } from "lucide-react";
 import { IconBox } from "@/components/icon-box";
 import { showProblem } from "@/components/show-problem";
+import { SwitchRow } from "@/components/switch-row";
 import { Button } from "@/components/ui/button";
 import { ShareBox, type ShareBoxProps } from "@/features/sharing/box/share-box";
-import { useCloseForOthers } from "./mutations";
+import { useAllowCopies, useCloseForOthers } from "./mutations";
 import { PeopleList } from "./people/people-list";
 import { isOpenForPeople, type OwnThing, useThingAccess } from "./queries";
 
-type ThingShareBoxProps = Omit<ShareBoxProps, "people" | "hasPeople"> & {
+type ThingShareBoxProps = Omit<
+    ShareBoxProps,
+    "people" | "hasPeople" | "forEverybody"
+> & {
     thing: OwnThing;
 };
 
@@ -19,10 +23,22 @@ export function ThingShareBox({ thing, ...props }: ThingShareBoxProps) {
         return <Closed thing={thing} />;
     }
 
+    const hasPeople = isOpenForPeople(access.data);
+    const isShared = hasPeople || props.share?.status === "ACTIVE";
+
     return (
         <ShareBox
             {...props}
-            hasPeople={isOpenForPeople(access.data)}
+            hasPeople={hasPeople}
+            forEverybody={
+                access.data &&
+                isShared && (
+                    <CopySwitch
+                        thing={thing}
+                        canBeCopied={access.data.canBeCopied}
+                    />
+                )
+            }
             people={
                 <PeopleList
                     thing={thing}
@@ -33,6 +49,22 @@ export function ThingShareBox({ thing, ...props }: ThingShareBoxProps) {
                     }
                 />
             }
+        />
+    );
+}
+
+type CopySwitchProps = { thing: OwnThing; canBeCopied: boolean };
+
+/** On for everything new. It says honestly what it cannot stop. */
+function CopySwitch({ thing, canBeCopied }: CopySwitchProps) {
+    const allow = useAllowCopies(thing);
+
+    return (
+        <SwitchRow
+            title="People can save a copy"
+            text="They get a button that saves it to their own VeryPlace. Without the button, they can still copy a text by hand or keep a file that they downloaded."
+            isOn={allow.isPending ? allow.variables : canBeCopied}
+            onChange={(isOn) => allow.mutate(isOn, { onError: showProblem })}
         />
     );
 }

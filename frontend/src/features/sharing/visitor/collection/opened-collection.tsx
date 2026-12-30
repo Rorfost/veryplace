@@ -7,6 +7,7 @@ import { type Row, toRows } from "@/features/collections/open-collection/rows";
 import { SectionHeading } from "@/features/collections/open-collection/section-heading";
 import { StepMark } from "@/features/collections/steps/step-mark";
 import { StepProgress } from "@/features/collections/steps/step-progress";
+import { SaveButton } from "@/features/saving/save-button";
 import { momentIn } from "@/lib/calendar-day";
 import { toLongDate } from "@/lib/long-date";
 import type { SharedLink } from "../../shared-link";
@@ -27,8 +28,16 @@ export function OpenedCollection({
     visitKey,
     collection,
 }: OpenedCollectionProps) {
-    const { name, description, owner, changedAt, things, hasSteps, canEdit } =
-        collection;
+    const {
+        name,
+        description,
+        owner,
+        changedAt,
+        things,
+        hasSteps,
+        canEdit,
+        canSaveCopy,
+    } = collection;
     const steps = useSharedSteps(link, visitKey, collection);
 
     return (
@@ -60,9 +69,12 @@ export function OpenedCollection({
                     <p>Last changed on {toLongDate(changedAt)}</p>
                 </div>
 
-                {canEdit && (
-                    <div className="mt-1">
-                        <EditButton visitKey={visitKey} />
+                {(canSaveCopy || canEdit) && (
+                    <div className="mt-1 flex flex-wrap gap-3">
+                        {canSaveCopy && (
+                            <SaveButton source={{ visitKey }} name={name} />
+                        )}
+                        {canEdit && <EditButton visitKey={visitKey} />}
                     </div>
                 )}
             </header>
@@ -177,6 +189,7 @@ function SharedThings({ visitKey, collection, steps }: SharedThingsProps) {
                 key={id}
                 visitKey={visitKey}
                 thing={thing}
+                canSaveCopy={collection.canSaveCopy}
                 today={today}
                 step={
                     hasSteps && (

@@ -195,6 +195,70 @@ test("somebody without an account comes with an invitation", async ({
     await expect(page.getByText(friend.email)).toBeHidden();
 });
 
+/** Opens the share window and makes a link. Returns where it goes. */
+async function makeLink(page: Page) {
+    await openShareWindow(page);
+    await page.getByRole("button", { name: "Create link" }).click();
+    // The form for a new link shows the start of the address too.
+    await expect(page.getByRole("button", { name: "Copy link" })).toBeVisible();
+    const address = await page
+        .getByRole("dialog")
+        .getByText(/\/s\//)
+        .first()
+        .innerText();
+
+    return new URL(address.replace(/^.*?\//, "/"), page.url()).href;
+}
+
+test("a visitor saves a copy, and it is there after the login", async ({
+    page,
+    browser,
+}) => {
+    const friendPage = await newPage(browser);
+    const friend = await logInAsNewUser(friendPage);
+    await friendPage.context().clearCookies();
+
+    await logInAsNewUser(page);
+    await makeCollection(page);
+    const address = await makeLink(page);
+
+    await friendPage.goto(address);
+    await friendPage
+        .getByRole("button", { name: "Save to my VeryPlace", exact: true })
+        .click();
+    await friendPage
+        .getByRole("dialog")
+        .getByRole("link", { name: "Log in" })
+        .click();
+    await friendPage.getByRole("textbox", { name: "Email" }).fill(friend.email);
+    await friendPage.getByLabel("Password", { exact: true }).fill(PASSWORD);
+    await friendPage.getByRole("button", { name: "Log in" }).click();
+
+    await expect(
+        friendPage.getByRole("heading", { name: "Saved: Trip to Goa" }),
+    ).toBeVisible();
+    await friendPage.getByRole("link", { name: "Open it" }).click();
+    await expect(friendPage).toHaveURL(/\/collections\//);
+    await expect(
+        friendPage.getByRole("link", { name: "Beach first" }),
+    ).toBeVisible();
+
+    // The copy is private and belongs to the friend.
+    await expect(
+        friendPage.getByRole("button", { name: "Share", exact: true }),
+    ).toBeVisible();
+
+    await page.getByRole("switch", { name: "People can save a copy" }).click();
+    await expect(
+        page.getByRole("switch", { name: "People can save a copy" }),
+    ).not.toBeChecked();
+    await friendPage.goto(address);
+    await expect(friendPage.getByText("Beach first")).toBeVisible();
+    await expect(
+        friendPage.getByRole("button", { name: /to my VeryPlace$/ }),
+    ).toHaveCount(0);
+});
+
 test("a person with the link logs in to edit", async ({ page, browser }) => {
     const friendPage = await newPage(browser);
     const friend = await logInAsNewUser(friendPage);
@@ -202,23 +266,15 @@ test("a person with the link logs in to edit", async ({ page, browser }) => {
 
     await logInAsNewUser(page);
     await makeCollection(page);
-    await openShareWindow(page);
-    await page.getByRole("button", { name: "Create link" }).click();
+    const address = await makeLink(page);
     await page
         .getByRole("switch", { name: "People with the link can edit" })
         .click();
     await expect(
         page.getByRole("switch", { name: "People with the link can edit" }),
     ).toBeChecked();
-    const address = await page
-        .getByRole("dialog")
-        .getByText(/\/s\//)
-        .first()
-        .innerText();
 
-    await friendPage.goto(
-        new URL(address.replace(/^.*?\//, "/"), page.url()).href,
-    );
+    await friendPage.goto(address);
     await friendPage.getByRole("link", { name: "Edit" }).click();
     await friendPage.getByRole("textbox", { name: "Email" }).fill(friend.email);
     await friendPage.getByLabel("Password", { exact: true }).fill(PASSWORD);

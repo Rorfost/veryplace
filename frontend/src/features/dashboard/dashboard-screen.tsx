@@ -3,6 +3,7 @@
 import { LoadingProblem } from "@/components/loading-problem";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { useAccount } from "@/features/account/session/login-watcher";
+import { SaveWantedCopy } from "@/features/saving/save-wanted-copy";
 import { KeepGuestItems } from "@/features/sharing/guests/keep-guest-items";
 import { DashboardBox } from "./dashboard-box";
 import { DashboardLists } from "./dashboard-lists";
@@ -19,6 +20,8 @@ export function DashboardScreen() {
             <h1 className="font-display text-4xl font-bold tracking-tight wrap-anywhere md:text-5xl">
                 {`Hello, ${firstName}`}
             </h1>
+
+            <SaveWantedCopy className="mt-6" />
 
             {dashboard.data && (
                 <FirstCollection dashboard={dashboard.data} className="mt-6" />

@@ -88,7 +88,11 @@ function FileDetails({ file, now }: FileDetailsProps) {
                 ) : (
                     <SharedBy
                         access={file.access}
-                        thing={{ kind: "FILE", itemId: file.id }}
+                        thing={{
+                            kind: "FILE",
+                            itemId: file.id,
+                            name: file.name,
+                        }}
                     />
                 )}
                 {areFilesOff ? (

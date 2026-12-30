@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { detailsOf } from "@/features/collections/describe-thing";
 import type { NoteContent } from "@/features/notes/editor/note-content";
+import { SaveButton } from "@/features/saving/save-button";
 import { NoteReader } from "../note-reader";
 import { type SharedThing, useDownload, useSharedNote } from "./queries";
 
@@ -25,6 +26,7 @@ export function nameOfShared({ name, kind, url }: SharedThing) {
 type SharedThingRowProps = {
     visitKey: string;
     thing: SharedThing;
+    canSaveCopy: boolean;
     /** The day where the visitor is. */
     today: string;
     /** Only in a collection with steps. */
@@ -35,6 +37,7 @@ type SharedThingRowProps = {
 export function SharedThingRow({
     visitKey,
     thing,
+    canSaveCopy,
     today,
     step,
 }: SharedThingRowProps) {
@@ -128,6 +131,15 @@ export function SharedThingRow({
                         </p>
                     )}
                 </div>
+
+                {/* Something protected has no name here, and no copy. */}
+                {canSaveCopy && thing.name && (
+                    <SaveButton
+                        look="row"
+                        source={{ visitKey, inside: { kind, id } }}
+                        name={name}
+                    />
+                )}
 
                 {kind === "FILE" && (
                     <DownloadButton

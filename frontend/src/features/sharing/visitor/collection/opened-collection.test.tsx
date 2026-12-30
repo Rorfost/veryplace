@@ -315,3 +315,28 @@ test("a link can lead to one section", async () => {
     await userEvent.click(list.getByRole("button", { name: "Day 1" }));
     expect(list.queryByText("Ticket.pdf")).toBeNull();
 });
+
+test("saves everything or one thing, only when the owner allows it", async () => {
+    const save = /to my VeryPlace$/;
+    const page = openLink();
+    await title();
+
+    // The protected link has no copy.
+    expect(
+        screen
+            .getAllByRole("button", { name: save })
+            .map((button) => button.getAttribute("aria-label") ?? "all"),
+    ).toEqual([
+        "all",
+        "Save Plan to my VeryPlace",
+        "Save Pack to my VeryPlace",
+        "Save Ticket.pdf to my VeryPlace",
+    ]);
+
+    page.unmount();
+    collection.canSaveCopy = false;
+    openLink();
+    await title();
+
+    expect(screen.queryByRole("button", { name: save })).toBeNull();
+});
