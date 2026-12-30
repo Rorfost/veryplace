@@ -28,7 +28,7 @@ class FileThings extends TableThings {
     private static final String THINGS = """
             SELECT id, account_id, name, NULL AS text, NULL AS url, content_type, size_bytes
             FROM files
-            WHERE uploaded_at IS NOT NULL AND deleted_at IS NULL AND NOT is_waiting
+            WHERE uploaded_at IS NOT NULL AND deleted_at IS NULL AND NOT is_waiting AND NOT is_part
             """;
 
     private final FileRepository files;

@@ -12,6 +12,7 @@ import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharedNote;
 import com.veryplace.sharing.SharedNotes;
 import com.veryplace.sharing.SharingService;
+import com.veryplace.sharing.Visit;
 import com.veryplace.sharing.Visitor;
 import com.veryplace.sharing.errors.SharedItemTurnedOffException;
 import com.veryplace.sharing.internal.links.LinkService;
@@ -128,11 +129,13 @@ class VisitorService {
     private OpenedItemResponse openNote(SharedItemEntity item) {
         SharedNote note = findNote(item);
 
-        // A note has only one part, so a visitor needs the key only to edit it or to save a copy.
-        String key = item.isVisitorsCanEdit() || note.canSaveCopy() ? visits.start(item.getId()) : null;
+        String key = visits.start(item.getId());
+        String pictures = Visit.addressOfPictures(DefaultSharedVisits.pictureKeyOf(key), item.getContentId());
 
         return OpenedItemResponse.note(
-                OpenedNoteResponse.from(note), item.isVisitorsCanEdit() ? key : null, note.canSaveCopy() ? key : null);
+                OpenedNoteResponse.from(note, pictures),
+                item.isVisitorsCanEdit() ? key : null,
+                note.canSaveCopy() ? key : null);
     }
 
     private OpenedItemResponse openCollection(SharedItemEntity item) {

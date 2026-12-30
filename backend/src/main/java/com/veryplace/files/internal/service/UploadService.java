@@ -8,7 +8,6 @@ import com.veryplace.common.Sha256;
 import com.veryplace.files.internal.persistence.FileEntity;
 import com.veryplace.files.internal.scan.VirusScanner;
 import com.veryplace.storage.FileKey;
-import com.veryplace.storage.FileStorage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -36,7 +35,6 @@ public class UploadService {
 
     private static final int MAX_CONTENT_TYPE = 255;
 
-    private final FileStorage storage;
     private final FileSaver saver;
     private final VirusScanner scanner;
     private final RateLimiter rateLimiter;
@@ -48,7 +46,7 @@ public class UploadService {
      * @param collectionId a collection that gets the file at once. {@code null} for none
      */
     public FileDetails upload(UUID accountId, MultipartFile content, UUID collectionId) {
-        checkStorage();
+        saver.checkStorage();
         rateLimiter.check(TRIES_PER_HOUR, accountId.toString());
 
         // Before the slow work, because a viewer of the collection cannot add anything.
@@ -58,12 +56,6 @@ public class UploadService {
         saver.save(file, content.getResource(), id -> newThings.add(accountId, collectionId, ThingKind.FILE, id));
 
         return new FileDetails(file, null);
-    }
-
-    void checkStorage() {
-        if (!storage.isOn()) {
-            throw new FilesOffException();
-        }
     }
 
     /**

@@ -35,6 +35,7 @@ public class NoteService {
     private final NoteList list;
     private final NoteVersionService versions;
     private final AccessService access;
+    private final StoredNotePictures pictures;
     private final NewThings newThings;
 
     /**
@@ -56,6 +57,7 @@ public class NoteService {
         NoteEntity note = find(ownerId, newNote.id());
         note.changeTags(tagIds);
         note.startAs(accountId);
+        pictures.keepAfterWriting(note, accountId, content.json());
         newThings.add(accountId, collectionId, ThingKind.NOTE, note.getId());
 
         return note;
@@ -113,6 +115,10 @@ public class NoteService {
 
         versions.keepBefore(note, accountId, content);
         note.write(accountId, newTitle, content);
+
+        if (content != null) {
+            pictures.keepAfterWriting(note, accountId, content.json());
+        }
 
         return note;
     }

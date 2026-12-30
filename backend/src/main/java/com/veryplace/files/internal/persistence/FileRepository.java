@@ -119,7 +119,8 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
      */
     @NativeQuery("""
             SELECT account_id AS "accountId",
-                count(*) FILTER (WHERE uploaded_at IS NOT NULL AND deleted_at IS NULL AND NOT is_waiting) AS "files",
+                count(*) FILTER (WHERE uploaded_at IS NOT NULL AND deleted_at IS NULL AND NOT is_waiting AND NOT is_part)
+                    AS "files",
                 CAST(SUM(size_bytes) AS BIGINT) AS "usedBytes"
             FROM files
             WHERE account_id IN :accountIds AND (uploaded_at IS NOT NULL OR created_at > :failedBefore)
@@ -287,6 +288,27 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
             WHERE is_waiting AND uploaded_at IS NOT NULL AND created_at < :sentBefore
             """)
     void refuseWaitingFrom(Instant sentBefore);
+
+    /** Pictures inside of something else, such as a note. In no order. */
+    @NativeQuery("""
+            SELECT * FROM files
+            WHERE id IN :ids AND account_id = :accountId AND is_part AND uploaded_at IS NOT NULL AND deleted_at IS NULL
+            """)
+    List<FileEntity> findParts(Collection<UUID> ids, UUID accountId);
+
+    /** For the job that looks for unused ones. In the order of the IDs. */
+    @NativeQuery("""
+            SELECT id FROM files
+            WHERE is_part AND id > :after AND created_at < :savedBefore AND deleted_at IS NULL
+            ORDER BY id LIMIT :max
+            """)
+    List<UUID> findPartsAfter(UUID after, Instant savedBefore, int max);
+
+    /** The next job deletes them. Nobody can bring them back. */
+    @Modifying
+    @Transactional
+    @NativeQuery("UPDATE files SET deleted_at = to_timestamp(0) WHERE id IN :ids AND is_part")
+    void deleteParts(Collection<UUID> ids);
 
     /** The files stay with their owners, but nothing says anymore who uploaded them. */
     @Modifying

@@ -389,7 +389,7 @@ class NoteControllerTests {
 
     @Test
     void stopsAProgramThatCreatesTooManyNotes() throws Exception {
-        RateLimit limit = new RateLimit("note-new", 300, Duration.ofHours(1));
+        RateLimit limit = new RateLimit("note-new", 1000, Duration.ofHours(1));
 
         while (rateLimiter.tryOnce(limit, asha.id().toString())) {
             // Until nothing is left.

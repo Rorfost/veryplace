@@ -18,4 +18,11 @@ public interface SharedVisits {
      * collection, so {@link #check} refuses it.
      */
     Visit checkCollecting(String key);
+
+    /**
+     * The same as {@link #check}, with the key that opens only pictures.
+     *
+     * @see Visit#pictureKey
+     */
+    Visit checkPictures(String pictureKey);
 }

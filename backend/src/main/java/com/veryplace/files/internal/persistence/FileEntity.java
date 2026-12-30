@@ -24,7 +24,7 @@ import org.hibernate.annotations.UuidGenerator;
  */
 @Entity
 @Table(name = "files")
-@SQLRestriction("uploaded_at IS NOT NULL AND deleted_at IS NULL AND NOT is_waiting")
+@SQLRestriction("uploaded_at IS NOT NULL AND deleted_at IS NULL AND NOT is_waiting AND NOT is_part")
 @Getter
 // Only for Hibernate.
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -75,6 +75,10 @@ public class FileEntity implements OwnedThing {
     @Column(nullable = false)
     private boolean isWaiting;
 
+    /** A picture inside of something else, such as a note. */
+    @Column(nullable = false)
+    private boolean isPart;
+
     /** @param uploaderId who sends the content. Somebody else than the owner only for a collection of the owner */
     public FileEntity(
             UUID accountId,
@@ -106,6 +110,7 @@ public class FileEntity implements OwnedThing {
                 original.sizeBytes,
                 original.sha256);
         copy.isCopy = true;
+        copy.isPart = original.isPart;
         copy.uploadedAt = copy.createdAt;
 
         return copy;
@@ -114,6 +119,13 @@ public class FileEntity implements OwnedThing {
     /** From now on, only the list of waiting things has it. Call it before the file is saved. */
     public FileEntity thatWaits() {
         isWaiting = true;
+
+        return this;
+    }
+
+    /** From now on, only {@link com.veryplace.files.PartPictures} finds it. Call it before the file is saved. */
+    public FileEntity asPart() {
+        isPart = true;
 
         return this;
     }

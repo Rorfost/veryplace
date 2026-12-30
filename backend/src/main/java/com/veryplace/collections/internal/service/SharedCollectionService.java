@@ -11,8 +11,8 @@ import com.veryplace.collections.internal.persistence.SectionRepository;
 import com.veryplace.collections.internal.persistence.TickRepository;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
+import com.veryplace.sharing.OpenedNoteResponse;
 import com.veryplace.sharing.SharedFiles;
-import com.veryplace.sharing.SharedNote;
 import com.veryplace.sharing.SharedNotes;
 import com.veryplace.sharing.SharedVisits;
 import com.veryplace.sharing.Visit;
@@ -75,12 +75,14 @@ public class SharedCollectionService {
                 accountId == null ? null : ticks.findIn(collection.getId(), accountId));
     }
 
-    public SharedNote findNote(String visitKey, UUID noteId) {
+    public OpenedNoteResponse findNote(String visitKey, UUID noteId) {
         Visit visit = visits.check(visitKey);
 
         checkVisible(visit, ThingKind.NOTE, noteId);
 
-        return notes.find(visit.ownerId(), noteId).orElseThrow(ThingNotFoundException::new);
+        return notes.find(visit.ownerId(), noteId)
+                .map(note -> OpenedNoteResponse.from(note, visit.addressOfPicturesIn(noteId)))
+                .orElseThrow(ThingNotFoundException::new);
     }
 
     /** @return the address where the browser gets the content in the next minutes */

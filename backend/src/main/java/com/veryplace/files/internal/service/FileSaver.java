@@ -40,6 +40,12 @@ class FileSaver {
     private final UsageProperties limits;
     private final TransactionOperations transactions;
 
+    void checkStorage() {
+        if (!storage.isOn()) {
+            throw new FilesOffException();
+        }
+    }
+
     /**
      * Takes seconds for a large file. Do not call it inside a transaction.
      *

@@ -8,6 +8,7 @@ import com.veryplace.export.ExportFiles;
 import com.veryplace.export.ExportName;
 import com.veryplace.export.ExportPages;
 import com.veryplace.export.ExportPart;
+import com.veryplace.files.PictureNotFoundException;
 import com.veryplace.notes.internal.format.NoteMarkdown;
 import com.veryplace.notes.internal.persistence.NoteEntity;
 import com.veryplace.notes.internal.persistence.NoteRepository;
@@ -17,6 +18,7 @@ import com.veryplace.notes.internal.persistence.OldNoteText;
 import com.veryplace.sharing.ShareLink;
 import com.veryplace.tags.TagNames;
 import com.veryplace.tags.UserTags;
+import java.io.ByteArrayInputStream;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -36,6 +38,9 @@ class NoteExport implements ExportPart {
     /** A note can be long, so only a few are in our memory at the same moment. */
     private static final Limit AT_ONCE = Limit.of(50);
 
+    /** The folder next to the notes. */
+    private static final String PICTURES = "pictures";
+
     private static final DateTimeFormatter VERSION_TIME =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm").withZone(ZoneOffset.UTC);
 
@@ -44,6 +49,7 @@ class NoteExport implements ExportPart {
     private final UserTags tags;
     private final NoteShareService shares;
     private final NoteVersionRepository versions;
+    private final StoredNotePictures pictures;
 
     @Override
     public void write(UUID accountId, ExportFiles files) {
@@ -51,6 +57,7 @@ class NoteExport implements ExportPart {
         Map<UUID, List<CollectionName>> inCollections = collections.findCollections(accountId, ThingKind.NOTE);
 
         ExportPages.read(after -> notes.findAfter(accountId, after, AT_ONCE), NoteEntity::getId)
+                .peek(note -> writePictures(note, files))
                 .forEach(note -> write(
                         note,
                         inCollections.getOrDefault(note.getId(), List.of()).stream()
@@ -66,6 +73,16 @@ class NoteExport implements ExportPart {
                 .forEach(old -> write(old, files));
     }
 
+    /** The text of the note says where each one is, so the name is its ID. */
+    private void writePictures(NoteEntity note, ExportFiles files) {
+        for (UUID pictureId : pictures.findIn(note.getId())) {
+            files.addFile(
+                    new ExportName(List.of("notes", PICTURES), pictureId.toString(), ".jpg"),
+                    () -> new ByteArrayInputStream(pictures.openForExport(note.getAccountId(), pictureId)
+                            .orElseThrow(PictureNotFoundException::new)));
+        }
+    }
+
     /** The time is in the name, because a note can have many old versions. */
     private static void write(OldNoteText old, ExportFiles files) {
         NoteVersion version = old.version();
@@ -74,7 +91,7 @@ class NoteExport implements ExportPart {
 
         files.addText(
                 new ExportName(List.of("notes", "old versions"), name, ".md"),
-                NoteMarkdown.from(old.content().json()));
+                NoteMarkdown.from(old.content().json(), "../" + PICTURES + "/"));
     }
 
     private static String nameOf(String title, String text) {
@@ -92,7 +109,8 @@ class NoteExport implements ExportPart {
 
                 %s
                 """.formatted(
-                String.join("\n", describe(note, collections, tags, link)), NoteMarkdown.from(note.getContent())));
+                        String.join("\n", describe(note, collections, tags, link)),
+                        NoteMarkdown.from(note.getContent(), PICTURES + "/")));
     }
 
     private static List<String> describe(NoteEntity note, List<String> collections, List<String> tags, ShareLink link) {

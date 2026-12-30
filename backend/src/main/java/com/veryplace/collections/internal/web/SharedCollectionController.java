@@ -69,7 +69,7 @@ class SharedCollectionController {
     })
     @GetMapping("/notes/{noteId}")
     OpenedNoteResponse showSharedNote(@PathVariable UUID noteId, @RequestHeader(VISIT_KEY) String visitKey) {
-        return OpenedNoteResponse.from(shared.findNote(visitKey, noteId));
+        return shared.findNote(visitKey, noteId);
     }
 
     @Operation(

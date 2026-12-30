@@ -37,23 +37,31 @@ class NoteThings extends TableThings {
 
     private final JdbcClient jdbc;
     private final SharingService sharing;
+    private final StoredNotePictures pictures;
 
-    NoteThings(JdbcClient jdbc, SharingService sharing) {
+    NoteThings(JdbcClient jdbc, SharingService sharing, StoredNotePictures pictures) {
         super(jdbc, ThingKind.NOTE, "notes", THINGS);
         this.jdbc = jdbc;
 
         this.sharing = sharing;
+        this.pictures = pictures;
     }
 
     @Override
     @Transactional
     public void copy(UUID accountId, UUID noteId, UUID ownerId, Consumer<UUID> afterCopy) {
-        copyRow(COPY, accountId, noteId, ownerId, afterCopy);
+        copyRow(COPY, accountId, noteId, ownerId, copyId -> {
+            pictures.copy(accountId, noteId, ownerId, copyId);
+            afterCopy.accept(copyId);
+        });
     }
 
     @Override
     public Map<UUID, UUID> save(UUID ownerId, Collection<UUID> noteIds, UUID accountId) {
-        return saveRows("title, content, text", ownerId, noteIds, accountId);
+        Map<UUID, UUID> copies = saveRows("title, content, text", ownerId, noteIds, accountId);
+        copies.forEach((noteId, copyId) -> pictures.copy(ownerId, noteId, accountId, copyId));
+
+        return copies;
     }
 
     @Override

@@ -31,7 +31,7 @@ public class WaitingFileService implements WaitingFiles {
 
     @Override
     public void receive(UUID ownerId, UUID personId, MultipartFile content, Consumer<WaitingFile> afterSaving) {
-        uploads.checkStorage();
+        saver.checkStorage();
 
         UUID uploaderId = personId == null ? AccountDataRemover.SOMEBODY_WHO_LEFT : personId;
         FileEntity file = uploads.check(ownerId, uploaderId, content).thatWaits();

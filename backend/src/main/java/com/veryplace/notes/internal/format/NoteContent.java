@@ -1,5 +1,8 @@
 package com.veryplace.notes.internal.format;
 
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -28,6 +31,15 @@ public record NoteContent(String json, String text) {
     /** PostgreSQL saves JSON with other spaces and in another order, so comparing the letters is not enough. */
     public boolean isSameAs(String savedJson) {
         return JsonMapper.shared().readTree(json).equals(JsonMapper.shared().readTree(savedJson));
+    }
+
+    /** The IDs of all pictures in a note. */
+    public static Set<UUID> findPictures(String json) {
+        return !json.contains(NoteReader.PICTURE_ID)
+                ? Set.of()
+                : JsonMapper.shared().readTree(json).findValues(NoteReader.PICTURE_ID).stream()
+                        .map(id -> UUID.fromString(id.asString()))
+                        .collect(Collectors.toSet());
     }
 
     /** Leaves out the text, because this could appear in the logs. */

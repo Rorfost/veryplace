@@ -30,6 +30,7 @@ import com.veryplace.feedback.internal.messages.FeedbackItem;
 import com.veryplace.files.internal.web.FileItem;
 import com.veryplace.files.internal.web.WaitingFileItem;
 import com.veryplace.notes.internal.web.NoteItem;
+import com.veryplace.notes.internal.web.NotePictureItem;
 import com.veryplace.notes.internal.web.NoteVersionItem;
 import com.veryplace.profiles.internal.web.ProfileThingItem;
 import com.veryplace.sharing.internal.links.LinkItem;
@@ -89,6 +90,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     OpenDoorItem.class,
     NoteItem.class,
     NoteVersionItem.class,
+    NotePictureItem.class,
     PhotoItem.class,
     TagItem.class,
     TaskItem.class,
@@ -125,6 +127,7 @@ class OwnershipTests {
             "POST /api/v1/shared-items/{code}/opens",
             "POST /api/v1/shared-items/{username}/{name}/opens",
             "GET /api/v1/shared-files/{downloadKey}",
+            "GET /api/v1/shared-pictures/{pictureKey}/notes/{noteId}/pictures/{pictureId}",
             "GET /api/v1/shared-collection",
             "GET /api/v1/shared-collection/notes/{noteId}",
             "GET /api/v1/shared-collection/votes",
@@ -227,7 +230,7 @@ class OwnershipTests {
     /** With one more right, a person reaches more addresses. When the access ends, all of them are closed at once. */
     @Test
     void everyRightOpensOnlyItsOwnAddresses() throws Exception {
-        assertThat(sharedItems.stream()).hasSize(14);
+        assertThat(sharedItems.stream()).hasSize(15);
 
         for (SharedPrivateItem item : sharedItems) {
             roles.check(item);

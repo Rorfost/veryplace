@@ -258,8 +258,8 @@ class NoteShareTests {
                 .andExpect(jsonPath("$.note.content.content[0].content[0].text").value("Meet at 9")));
 
         assertThat(JsonPath.<Map<String, Object>>read(answer, "$.note"))
-                .containsOnlyKeys("title", "content", "changedAt");
-        assertThat(answer).doesNotContain(noteId, raj.id().toString());
+                .containsOnlyKeys("title", "content", "changedAt", "picturesAddress");
+        assertThat(answer).doesNotContain(raj.id().toString());
         showNote().andExpect(jsonPath("$.share.openCount").value(1));
     }
 

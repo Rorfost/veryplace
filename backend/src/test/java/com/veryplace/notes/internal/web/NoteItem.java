@@ -66,6 +66,7 @@ public class NoteItem implements SharedPrivateItem {
     public Map<String, Right> rights() {
         return Map.of(
                 "GET /api/v1/notes/{noteId}", Right.VIEW,
+                "POST /api/v1/notes/{noteId}/pictures", Right.EDIT,
                 "PATCH /api/v1/notes/{noteId}/text", Right.EDIT);
     }
 

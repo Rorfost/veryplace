@@ -9,6 +9,7 @@ import java.time.Instant;
  *
  * @param title empty when the note has no title
  * @param changedAt the last new title or text
+ * @param picturesAddress put the ID of a picture behind it. It works for this visitor, for 24 hours
  */
 public record OpenedNoteResponse(
         @Schema(nullable = true) String title,
@@ -20,9 +21,10 @@ public record OpenedNoteResponse(
                 description = "The text with its format, in the same form as for the owner of the note.")
         String content,
 
-        Instant changedAt) {
+        Instant changedAt,
+        String picturesAddress) {
 
-    public static OpenedNoteResponse from(SharedNote note) {
-        return new OpenedNoteResponse(note.title(), note.content(), note.changedAt());
+    public static OpenedNoteResponse from(SharedNote note, String picturesAddress) {
+        return new OpenedNoteResponse(note.title(), note.content(), note.changedAt(), picturesAddress);
     }
 }

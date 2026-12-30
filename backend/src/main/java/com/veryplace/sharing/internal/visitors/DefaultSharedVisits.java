@@ -32,6 +32,10 @@ class DefaultSharedVisits implements SharedVisits {
     /** Each part that the visitor opens is one request. Stops a program that loads the same thing all the time. */
     private static final RateLimit PARTS_PER_VISIT = new RateLimit("shared-visit", 600, Duration.ofMinutes(10));
 
+    /** A collection can have hundreds of pictures, and one page shows all of them. */
+    private static final RateLimit PICTURES_PER_VISIT =
+            new RateLimit("shared-visit-picture", 2000, Duration.ofMinutes(10));
+
     private static final int KEY_BYTES = 32;
     private static final StringKeyGenerator KEYS =
             new Base64StringKeyGenerator(Base64.getUrlEncoder().withoutPadding(), KEY_BYTES);
@@ -48,9 +52,28 @@ class DefaultSharedVisits implements SharedVisits {
      */
     String start(UUID itemId) {
         String key = KEYS.generateKey();
-        visits.save(Sha256.hash(key), itemId, Instant.now().plus(LONGEST_VISIT));
+        visits.save(
+                Sha256.hash(key),
+                Sha256.hash(pictureKeyOf(key)),
+                itemId,
+                Instant.now().plus(LONGEST_VISIT));
 
         return key;
+    }
+
+    /** Nobody can find the key of a visit with the one for its pictures. */
+    static String pictureKeyOf(String key) {
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(Sha256.hash("pictures of " + key));
+    }
+
+    @Override
+    public Visit checkPictures(String pictureKey) {
+        byte[] keyHash = Sha256.hash(pictureKey);
+        UUID itemId = visits.findItemIdForPictures(keyHash, Instant.now()).orElseThrow(VisitEndedException::new);
+
+        rateLimiter.check(PICTURES_PER_VISIT, HexFormat.of().formatHex(keyHash));
+
+        return find(itemId, false, pictureKey);
     }
 
     @Override
@@ -68,6 +91,11 @@ class DefaultSharedVisits implements SharedVisits {
         UUID itemId = visits.findItemId(keyHash, Instant.now()).orElseThrow(VisitEndedException::new);
 
         rateLimiter.check(PARTS_PER_VISIT, HexFormat.of().formatHex(keyHash));
+
+        return find(itemId, collects, pictureKeyOf(key));
+    }
+
+    private Visit find(UUID itemId, boolean collects, String pictureKey) {
         sharing.checkStillOpen(itemId);
 
         return items.findById(itemId)
@@ -78,7 +106,8 @@ class DefaultSharedVisits implements SharedVisits {
                         item.getKind(),
                         item.getAccountId(),
                         item.getContentId(),
-                        item.isVisitorsCanEdit()))
+                        item.isVisitorsCanEdit(),
+                        pictureKey))
                 .orElseThrow(VisitEndedException::new);
     }
 

@@ -12,6 +12,7 @@
             "collections",
             "common",
             "export",
+            "files",
             "search",
             "sharing",
             "sharing :: errors",

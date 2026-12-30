@@ -117,6 +117,7 @@ class BackgroundJobsTests {
                         "delete-old-website-checks",
                         "delete-old-work",
                         "delete-unused-photos",
+                        "delete-unused-pictures",
                         "empty-expired-secrets",
                         "end-votes",
                         "handle-failed-events",
