@@ -19,3 +19,7 @@ veryplace:
         imagekit:
             private-key: ""
             url-endpoint: ""
+    guest-sharing:
+        enabled: true
+    health:
+        version: 0123456789abcdef

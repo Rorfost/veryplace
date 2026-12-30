@@ -11,8 +11,8 @@ import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
 import com.veryplace.common.TestPictures;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.storage.FileKey;
 import com.veryplace.storage.FileStorageTestConfiguration.FakeFileStorage;
 import java.awt.Color;
@@ -58,7 +58,7 @@ class ScreenshotControllerTests {
     ScreenshotCleanup cleanup;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     TestUser asha;
     String feedbackId;
@@ -161,9 +161,7 @@ class ScreenshotControllerTests {
     @Test
     void oneUserCanSend10PicturesInOneHour() throws Exception {
         RateLimit limit = new RateLimit("feedback-screenshot", 10, Duration.ofHours(1));
-        while (rateLimiter.tryOnce(limit, asha.id().toString())) {
-            // Until there are no tries left.
-        }
+        limits.useUp(limit, asha.id().toString());
 
         add(BLUE).andExpect(status().isTooManyRequests());
     }

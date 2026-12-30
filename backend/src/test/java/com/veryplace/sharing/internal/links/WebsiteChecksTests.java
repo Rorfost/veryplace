@@ -1,6 +1,7 @@
 package com.veryplace.sharing.internal.links;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -13,6 +14,8 @@ import com.jayway.jsonpath.JsonPath;
 import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
+import com.veryplace.collections.TestCollections;
+import com.veryplace.collections.ThingKind;
 import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.SharingService;
 import java.time.Duration;
@@ -49,6 +52,9 @@ class WebsiteChecksTests {
 
     @Autowired
     SharingService sharing;
+
+    @Autowired
+    TestCollections collections;
 
     @Autowired
     JdbcClient jdbc;
@@ -283,6 +289,58 @@ class WebsiteChecksTests {
     }
 
     /** @param rules such as {@code , "password": "goa2026"} */
+    // A bookmark leads directly to its website, without our own page in between. So a shared collection checks it.
+
+    @Test
+    void visitorsOfACollectionNeverGetADangerousWebsite() throws Exception {
+        String trip = collections.create(asha, "Trip to Goa");
+        collections.addNew(asha, trip, ThingKind.NOTE, "Hotel");
+        collections.addNew(asha, trip, ThingKind.BOOKMARK, "Free tickets");
+        GOOGLE.sayDangerous(Instant.now().plus(Duration.ofHours(1)));
+
+        assertVisitorsSee(trip, "Hotel");
+        collections
+                .open(asha, trip)
+                .andExpect(jsonPath("$.things[1].hiddenBecause").value("DANGEROUS_WEBSITE"));
+    }
+
+    /** Otherwise nobody could use a collection while Google is down. */
+    @Test
+    void aCollectionShowsTheWebsiteWhenGoogleDoesNotAnswer() throws Exception {
+        String trip = collections.create(asha, "Trip to Goa");
+        collections.addNew(asha, trip, ThingKind.BOOKMARK, "Tickets");
+        GOOGLE.fail(503);
+
+        assertVisitorsSee(trip, "Tickets");
+    }
+
+    private void assertVisitorsSee(String trip, String name) throws Exception {
+        String shared = mvc.perform(post("/api/v1/collections/" + trip + "/share")
+                        .with(asha)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        String url = JsonPath.read(shared, "$.url");
+
+        String opened = mvc.perform(post("/api/v1/shared-items/" + url.substring(url.indexOf("/s/") + 3) + "/opens")
+                        .with(csrf().asHeader())
+                        .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0) Chrome/140.0.0.0")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        mvc.perform(get("/api/v1/shared-collection")
+                        .header("X-Visit-Key", JsonPath.<String>read(opened, "$.collection.visitKey")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.things[*].name", contains(name)));
+    }
+
     private ResultActions create(String rules) throws Exception {
         return mvc.perform(post("/api/v1/links")
                 .with(asha)

@@ -19,8 +19,8 @@ import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.collections.TestCollections;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
 import com.veryplace.common.TestPictures;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.email.EmailMessage;
 import java.awt.Color;
 import java.time.Duration;
@@ -60,7 +60,7 @@ class InvitationTests {
     OldInvitations oldInvitations;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     TestUser asha;
     TestUser ravi;
@@ -189,9 +189,7 @@ class InvitationTests {
     void allUsersTogetherHaveALimit() throws Exception {
         var all = new RateLimit("invitation-all", 100, Duration.ofDays(1));
 
-        while (rateLimiter.tryOnce(all, "all")) {
-            // Until nothing is left.
-        }
+        limits.useUp(all, "all");
 
         invite(ravi.email()).andExpect(status().isTooManyRequests());
         jdbc.sql("DELETE FROM rate_limits").update();

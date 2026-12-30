@@ -7,8 +7,11 @@ import com.veryplace.account.internal.emailchange.EmailChangeSteps;
 import com.veryplace.account.internal.shared.NewPasswords;
 import com.veryplace.account.internal.shared.SecurityHistory;
 import com.veryplace.admin.TestAdmin;
+import com.veryplace.bookmarks.internal.website.WebsiteVisitor;
 import com.veryplace.collections.TestCollections;
 import com.veryplace.common.LoginSessions;
+import com.veryplace.common.internal.ratelimit.TestLimits;
+import com.veryplace.files.internal.scan.VirusScanner;
 import com.veryplace.sharing.internal.persistence.SharedTextRepository;
 import com.veryplace.sharing.internal.persistence.ShortLinkRepository;
 import com.veryplace.storage.FileStorageTestConfiguration;
@@ -37,6 +40,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
     TestUsers.class,
     TestAdmin.class,
     TestCollections.class,
+    TestLimits.class,
     DeletionSteps.class,
     EmailChangeSteps.class
 })
@@ -44,6 +48,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 @MockitoSpyBean(
         types = {
             PasswordEncoder.class,
+            VirusScanner.class,
+            WebsiteVisitor.class,
             NewPasswords.class,
             LoginSessions.class,
             SecurityHistory.class,

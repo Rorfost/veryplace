@@ -11,8 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.bookmarks.internal.website.WebsiteVisitor;
@@ -20,18 +19,12 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /** Bookmarks from the file of a browser. */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class BookmarkImportTests {
 
     private static final String ADDRESS = "/api/v1/bookmarks";
@@ -43,7 +36,7 @@ class BookmarkImportTests {
     TestUsers users;
 
     /** An import must never open the websites. */
-    @MockitoBean
+    @Autowired
     WebsiteVisitor visitor;
 
     TestUser asha;

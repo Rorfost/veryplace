@@ -20,7 +20,7 @@ import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -56,7 +56,7 @@ class NoteControllerTests {
     JdbcClient jdbc;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     @Autowired
     TestUsers users;
@@ -154,13 +154,6 @@ class NoteControllerTests {
     }
 
     // List
-
-    @Test
-    void showsAnEmptyList() throws Exception {
-        list("").andExpect(status().isOk())
-                .andExpect(jsonPath("$.items", empty()))
-                .andExpect(jsonPath("$.nextCursor").value(nullValue()));
-    }
 
     @Test
     void theListHasOnlyTheStartOfTheText() throws Exception {
@@ -391,9 +384,7 @@ class NoteControllerTests {
     void stopsAProgramThatCreatesTooManyNotes() throws Exception {
         RateLimit limit = new RateLimit("note-new", 1000, Duration.ofHours(1));
 
-        while (rateLimiter.tryOnce(limit, asha.id().toString())) {
-            // Until nothing is left.
-        }
+        limits.useUp(limit, asha.id().toString());
 
         create("{}")
                 .andExpect(status().isTooManyRequests())

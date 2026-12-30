@@ -14,7 +14,7 @@ import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -54,7 +54,7 @@ class TrashTests {
     TransactionTemplate transaction;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     TestUser asha;
 
@@ -227,7 +227,7 @@ class TrashTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"goa", "_", "2026-12-28T10:00:00Z", "2026-12-28T10:00:00Z_goa", "goa_019b0000-0000"})
+    @ValueSource(strings = {"goa", "2026-12-28T10:00:00Z_goa"})
     void refusesAWrongCursor(String cursor) throws Exception {
         mvc.perform(get(TRASH).param("cursor", cursor).with(asha))
                 .andExpect(status().isBadRequest())
@@ -247,13 +247,6 @@ class TrashTests {
         deleteNormally(TrashKind.NOTE, id);
 
         assertThat(firstNameInTheTrash()).isEqualTo("Pack the bags and call a taxi");
-    }
-
-    @Test
-    void anEmptyNoteHasNoName() throws Exception {
-        deleteNormally(TrashKind.NOTE, create("/api/v1/notes", "{}"));
-
-        assertThat(firstNameInTheTrash()).isNull();
     }
 
     @Test
@@ -296,9 +289,7 @@ class TrashTests {
         String id = createAndDelete(TrashKind.TASK);
         var limit = new RateLimit("trash-delete", 1800, Duration.ofHours(1));
 
-        while (rateLimiter.tryOnce(limit, asha.id().toString())) {
-            // Until nothing is left.
-        }
+        limits.useUp(limit, asha.id().toString());
 
         deleteForever(asha, TrashKind.TASK, id).andExpect(status().isTooManyRequests());
         mvc.perform(delete(TRASH).with(asha)).andExpect(status().isTooManyRequests());

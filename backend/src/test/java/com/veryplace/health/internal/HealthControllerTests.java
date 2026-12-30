@@ -4,35 +4,28 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.not;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.health.internal.ServiceHealth.ServiceName;
 import com.veryplace.health.internal.ServiceHealth.Status;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 /** Nobody is logged in here, because the login itself needs the database. */
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest(properties = "veryplace.health.version=0123456789abcdef")
-@AutoConfigureMockMvc
+@AppTest
 class HealthControllerTests {
 
     @Autowired
     MockMvc mvc;
-
-    @MockitoSpyBean
-    ServiceChecks checks;
 
     @Test
     void showsHowTheServerIsDoing() throws Exception {
@@ -54,7 +47,7 @@ class HealthControllerTests {
                 .andExpect(jsonPath("$.status").value("UP"))
                 .andExpect(jsonPath("$.checkedAt").exists())
                 .andExpect(jsonPath("$.services[*].name").value(contains("DATABASE", "FILE_STORAGE")))
-                .andExpect(jsonPath("$.services[*].status").value(contains("UP", "OFF")))
+                .andExpect(jsonPath("$.services[*].status").value(contains("UP", "UP")))
                 .andExpect(jsonPath("$.services[0].milliseconds").value(greaterThanOrEqualTo(0)));
     }
 
@@ -62,9 +55,12 @@ class HealthControllerTests {
     @Test
     void aServiceThatIsDownIsAnErrorWithoutDetails() throws Exception {
         var down = new ServiceHealth(ServiceName.DATABASE, Status.DOWN, 5000L);
+        ServiceChecks checks = mock();
         when(checks.checkAll()).thenReturn(new ServicesHealthResponse(Status.DOWN, Instant.now(), List.of(down)));
 
-        mvc.perform(get("/api/v1/health/services"))
+        MockMvcBuilders.standaloneSetup(new HealthController(null, checks))
+                .build()
+                .perform(get("/api/v1/health/services"))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.status").value("DOWN"))
                 .andExpect(jsonPath("$.services[0]").value(not(hasKey("error"))));

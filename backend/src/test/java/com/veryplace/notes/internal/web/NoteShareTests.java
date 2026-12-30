@@ -20,7 +20,7 @@ import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.SharingService;
 import java.time.Duration;
@@ -57,7 +57,7 @@ class NoteShareTests {
     SharingService sharing;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     TestUser raj;
     String noteId;
@@ -226,7 +226,7 @@ class NoteShareTests {
     @Test
     void notesCountForTheSameLimitAsLinks() throws Exception {
         RateLimit limit = new RateLimit("share-hour", 100, Duration.ofHours(1));
-        IntStream.range(0, 100).forEach(_ -> rateLimiter.check(limit, raj.id().toString()));
+        limits.useUp(limit, raj.id().toString());
 
         share("{}").andExpect(status().isTooManyRequests());
     }

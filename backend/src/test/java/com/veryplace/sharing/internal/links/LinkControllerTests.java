@@ -21,6 +21,8 @@ import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.ApiException;
+import com.veryplace.common.RateLimit;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.sharing.Device;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.Visitor;
@@ -70,6 +72,9 @@ class LinkControllerTests {
 
     @Autowired
     JdbcClient jdbc;
+
+    @Autowired
+    TestLimits limits;
 
     @Autowired
     JsonMapper json;
@@ -339,12 +344,14 @@ class LinkControllerTests {
                 .param(asha.id())
                 .update();
 
-        for (int i = 0; i < 100; i++) {
-            create(asha, WEBSITE).andExpect(status().isCreated());
-        }
+        limits.leave(
+                1,
+                new RateLimit("share-hour", 100, Duration.ofHours(1)),
+                asha.id().toString());
 
+        create(asha, WEBSITE).andExpect(status().isCreated());
         create(asha, WEBSITE).andExpect(status().isTooManyRequests()).andExpect(header().exists("Retry-After"));
-        assertThat(linksOf(asha)).hasSize(100);
+        assertThat(linksOf(asha)).hasSize(1);
 
         create(ravi, WEBSITE).andExpect(status().isCreated());
     }

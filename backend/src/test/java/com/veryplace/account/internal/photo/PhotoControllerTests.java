@@ -17,8 +17,8 @@ import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
 import com.veryplace.common.TestPictures;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.storage.FileKey;
 import com.veryplace.storage.FileStorageTestConfiguration.FakeFileStorage;
 import java.awt.Color;
@@ -59,7 +59,7 @@ class PhotoControllerTests {
     PhotoCleanup cleanup;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     TestUser asha;
 
@@ -336,8 +336,6 @@ class PhotoControllerTests {
     }
 
     private void useUp(RateLimit limit) {
-        while (rateLimiter.tryOnce(limit, asha.id().toString())) {
-            // Until there are no tries left.
-        }
+        limits.useUp(limit, asha.id().toString());
     }
 }

@@ -9,7 +9,7 @@ import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +44,7 @@ class FeedbackControllerTests {
     JsonMapper json;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     @Autowired
     FeedbackCleanup cleanup;
@@ -195,8 +195,6 @@ class FeedbackControllerTests {
     }
 
     private void useUp(RateLimit limit) {
-        while (rateLimiter.tryOnce(limit, asha.id().toString())) {
-            // Until there are no tries left.
-        }
+        limits.useUp(limit, asha.id().toString());
     }
 }

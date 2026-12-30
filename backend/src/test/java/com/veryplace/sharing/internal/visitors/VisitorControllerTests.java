@@ -18,7 +18,7 @@ import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.SharingService;
 import java.time.Duration;
@@ -48,6 +48,7 @@ class VisitorControllerTests {
 
     private static final String WEBSITE = "https://example.com/goa-trip?day=2";
     private static final String PASSWORD = "goa2026";
+    private static final RateLimit UNKNOWN_LINKS = new RateLimit("unknown-link", 100, Duration.ofMinutes(10));
 
     // A new network for each test, because the limits really save their numbers.
     private String visitor = AccountTestConfiguration.newAddress();
@@ -65,7 +66,7 @@ class VisitorControllerTests {
     SharingService sharing;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     @Autowired
     JdbcClient jdbc;
@@ -285,9 +286,7 @@ class VisitorControllerTests {
     void someoneWhoGuessesLinksMustWait() throws Exception {
         var link = createLink(Map.of());
 
-        for (int i = 0; i < 98; i++) {
-            rateLimiter.check(new RateLimit("unknown-link", 100, Duration.ofMinutes(10)), visitor);
-        }
+        limits.leave(2, UNKNOWN_LINKS, visitor);
 
         assertRefused(look("guess"), 404, "SHARED_ITEM_NOT_FOUND");
         assertRefused(open("nobody/guess", null), 404, "SHARED_ITEM_NOT_FOUND");
@@ -305,9 +304,10 @@ class VisitorControllerTests {
     void linksThatExistDoNotCountAsGuesses() throws Exception {
         var link = createLink(Map.of());
 
-        for (int i = 0; i < 101; i++) {
-            look(link).andExpect(status().isOk());
-        }
+        limits.leave(1, UNKNOWN_LINKS, visitor);
+
+        look(link).andExpect(status().isOk());
+        look(link).andExpect(status().isOk());
     }
 
     // Numbers for the owner

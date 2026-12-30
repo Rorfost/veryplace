@@ -2,9 +2,7 @@ package com.veryplace.common.internal.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.common.ClientAddress;
-import jakarta.servlet.http.HttpServletRequest;
+import com.veryplace.ServerTest;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -12,28 +10,13 @@ import java.net.http.HttpResponse.BodyHandlers;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Import;
-import org.springframework.core.annotation.Order;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 /**
  * The setting for the real site, where every request comes through a proxy. A proxy adds the address it sees at the end
  * of the list, so everything before it can be a lie. Uses a real server, because it reads this header.
  */
-@Import({
-    TestcontainersConfiguration.class,
-    ForwardedAddressTests.TestController.class,
-    ForwardedAddressTests.TestSecurityConfiguration.class
-})
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = "FORWARD_HEADERS_STRATEGY=native")
+@ServerTest
 class ForwardedAddressTests {
 
     private final HttpClient client = HttpClient.newHttpClient();
@@ -74,27 +57,5 @@ class ForwardedAddressTests {
                 .build();
 
         return client.send(request, BodyHandlers.ofString()).body();
-    }
-
-    @RestController
-    static class TestController {
-
-        @GetMapping("/test/address")
-        String address(HttpServletRequest request) {
-            return ClientAddress.of(request);
-        }
-    }
-
-    @TestConfiguration(proxyBeanMethods = false)
-    static class TestSecurityConfiguration {
-
-        // Opens only the address of this test. Every other address uses the real rules.
-        @Bean
-        @Order(0)
-        SecurityFilterChain testAddress(HttpSecurity http) {
-            return http.securityMatcher("/test/address")
-                    .authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
-                    .build();
-        }
     }
 }

@@ -6,7 +6,9 @@ import static org.awaitility.Awaitility.await;
 import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.AccountTestConfiguration.FakeEmailSender;
+import com.veryplace.common.RateLimit;
 import com.veryplace.common.TestPictures;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.storage.FileStorageTestConfiguration;
 import java.awt.Color;
 import java.net.URI;
@@ -58,6 +60,7 @@ import org.springframework.web.bind.annotation.RestController;
     TestcontainersConfiguration.class,
     AccountTestConfiguration.class,
     FileStorageTestConfiguration.class,
+    TestLimits.class,
     GoogleLoginTests.WhoAmIController.class
 })
 // Lets each test choose its own network address.
@@ -89,6 +92,9 @@ class GoogleLoginTests {
 
     @Autowired
     JdbcClient jdbc;
+
+    @Autowired
+    TestLimits limits;
 
     @Autowired
     TransactionTemplate transaction;
@@ -631,13 +637,13 @@ class GoogleLoginTests {
     // Rate limits
 
     @ParameterizedTest
-    @ValueSource(strings = {START, CALLBACK})
-    void limitsTriesFromOneAddress(String path) throws Exception {
+    @CsvSource({START + ", google-login", CALLBACK + ", google-login-callback"})
+    void limitsTriesFromOneAddress(String path, String limit) throws Exception {
         var address = AccountTestConfiguration.newAddress();
 
-        for (int i = 0; i < 100; i++) {
-            assertThat(location(get(path, "", address))).asString().doesNotContain("TOO_MANY_REQUESTS");
-        }
+        limits.leave(1, new RateLimit(limit, 100, Duration.ofHours(1)), address);
+
+        assertThat(location(get(path, "", address))).asString().doesNotContain("TOO_MANY_REQUESTS");
 
         assertRefused(get(path, "", address), "TOO_MANY_REQUESTS");
         assertThat(location(get(path, ""))).asString().doesNotContain("TOO_MANY_REQUESTS");

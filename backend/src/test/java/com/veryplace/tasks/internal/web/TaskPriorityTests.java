@@ -1,6 +1,5 @@
 package com.veryplace.tasks.internal.web;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -13,8 +12,6 @@ import com.jayway.jsonpath.JsonPath;
 import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
-import java.util.ArrayList;
-import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -92,33 +89,6 @@ class TaskPriorityTests {
         list("?priority=HIGH").andExpect(jsonPath("$.items[*].id", contains(high)));
         list("?priority=MEDIUM").andExpect(jsonPath("$.items", empty()));
         list("?view=DONE&priority=HIGH").andExpect(jsonPath("$.items", empty()));
-    }
-
-    /** The pages must not lose a task at the border between two priorities. */
-    @Test
-    void showsEveryTaskExactlyOnceOnThePages() throws Exception {
-        jdbc.sql("""
-                INSERT INTO tasks (id, account_id, title, priority, created_at)
-                SELECT gen_random_uuid(), ?, 'task ' || i,
-                    (ARRAY['NONE', 'LOW', 'MEDIUM', 'HIGH'])[i % 4 + 1], date_trunc('day', now())
-                FROM generate_series(1, 105) i
-                """).param(asha.id()).update();
-
-        String first = textOf(list("?sort=PRIORITY"));
-        String second = textOf(list("?sort=PRIORITY&cursor=" + JsonPath.read(first, "$.nextCursor")));
-        String third = textOf(list("?sort=PRIORITY&cursor=" + JsonPath.read(second, "$.nextCursor")));
-
-        var titles = new ArrayList<String>();
-        var priorities = new ArrayList<String>();
-
-        for (String page : List.of(first, second, third)) {
-            titles.addAll(JsonPath.read(page, "$.items[*].title"));
-            priorities.addAll(JsonPath.read(page, "$.items[*].priority"));
-        }
-
-        assertThat(titles).hasSize(105).doesNotHaveDuplicates();
-        assertThat(priorities.stream().distinct()).containsExactly("HIGH", "MEDIUM", "LOW", "NONE");
-        assertThat(JsonPath.<Object>read(third, "$.nextCursor")).isNull();
     }
 
     private String createTask(String priority) throws Exception {

@@ -2,24 +2,23 @@ package com.veryplace.files.internal.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
 import com.veryplace.common.Sha256;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.files.internal.scan.VirusScanner;
 import com.veryplace.storage.FileKey;
-import com.veryplace.storage.FileStorageTestConfiguration;
 import com.veryplace.storage.FileStorageTestConfiguration.FakeFileStorage;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -33,23 +32,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-@Import({
-    TestcontainersConfiguration.class,
-    AccountTestConfiguration.class,
-    FileStorageTestConfiguration.class,
-    TestUsers.class
-})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class FileUploadTests {
 
     private static final String WEB_PAGE = "<!doctype html><title>Hi</title>";
@@ -68,11 +56,11 @@ class FileUploadTests {
     FakeFileStorage storage;
 
     /** Off, unless a test says something else. VirusScannerTests looks at the real one. */
-    @MockitoBean
+    @Autowired
     VirusScanner scanner;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     TestUser asha;
 
@@ -116,8 +104,8 @@ class FileUploadTests {
 
     @Test
     void keepsNothingOfAVirus() throws Exception {
-        when(scanner.isOn()).thenReturn(true);
-        when(scanner.findsVirus(any())).thenReturn(true);
+        doReturn(true).when(scanner).isOn();
+        doReturn(true).when(scanner).findsVirus(any());
         int savedBefore = storage.size();
 
         upload("a.txt", "text/plain", "hello")
@@ -130,7 +118,8 @@ class FileUploadTests {
 
     @Test
     void acceptsAGoodFileWhileTheScannerIsOn() throws Exception {
-        when(scanner.isOn()).thenReturn(true);
+        doReturn(true).when(scanner).isOn();
+        doReturn(false).when(scanner).findsVirus(any());
 
         upload("a.txt", "text/plain", "hello").andExpect(status().isCreated());
 
@@ -140,8 +129,10 @@ class FileUploadTests {
     /** The user can try again later. An unchecked file would be worse. */
     @Test
     void keepsNothingWhileTheScannerIsBroken() throws Exception {
-        when(scanner.isOn()).thenReturn(true);
-        when(scanner.findsVirus(any())).thenThrow(new IllegalStateException("ClamAV did not answer"));
+        doReturn(true).when(scanner).isOn();
+        doThrow(new IllegalStateException("ClamAV did not answer"))
+                .when(scanner)
+                .findsVirus(any());
 
         upload("a.txt", "text/plain", "hello")
                 .andExpect(status().isInternalServerError())
@@ -332,9 +323,7 @@ class FileUploadTests {
         var limit = new RateLimit("file-upload", 300, Duration.ofHours(1));
 
         // Not with 300 real uploads. On a slow computer, they take so long that one more is allowed again.
-        while (rateLimiter.tryOnce(limit, asha.id().toString())) {
-            // Until nothing is left.
-        }
+        limits.useUp(limit, asha.id().toString());
 
         upload("a.txt", "text/plain", "hello")
                 .andExpect(status().isTooManyRequests())

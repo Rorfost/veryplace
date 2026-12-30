@@ -9,7 +9,7 @@ import static org.awaitility.Awaitility.await;
 import com.veryplace.AppTest;
 import com.veryplace.common.ApiException;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.sharing.internal.analytics.OpenCounts;
 import java.sql.Timestamp;
 import java.time.Duration;
@@ -67,7 +67,7 @@ class SharingServiceTests {
     OpenCounts openCounts;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     @Autowired
     JdbcClient jdbc;
@@ -560,9 +560,7 @@ class SharingServiceTests {
     void oneUserCanShare500TimesInOneDay() {
         var perDay = new RateLimit("share-day", 500, Duration.ofDays(1));
 
-        for (int i = 0; i < 499; i++) {
-            rateLimiter.check(perDay, owner.toString());
-        }
+        limits.leave(1, perDay, owner.toString());
 
         sharing.checkLimits(owner);
         assertRefused(TOO_MANY_TRIES, () -> sharing.checkLimits(owner));

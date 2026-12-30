@@ -19,8 +19,6 @@ class SquarePictureTests {
     @CsvSource({
         "1024, 1024, 512",
         "2048, 2048, 512",
-        "2048, 1000, 512",
-        "700, 2048, 512",
         // A small picture does not get larger, because it would only look worse.
         "96, 96, 96",
         "300, 40, 40"

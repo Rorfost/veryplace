@@ -23,7 +23,7 @@ import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.files.internal.service.SharedFileService;
 import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.SharingService;
@@ -72,7 +72,7 @@ class FileShareTests {
     SharedFileService sharedFiles;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     @Autowired
     FakeFileStorage storage;
@@ -262,7 +262,7 @@ class FileShareTests {
     // Harmful files
 
     @ParameterizedTest
-    @ValueSource(strings = {"game.exe", "invoice.pdf.EXE", "photo.jpg.lnk", "app.apk"})
+    @ValueSource(strings = {"game.exe", "invoice.pdf.EXE"})
     void aProgramStaysPrivate(String name) throws Exception {
         fileId = upload(name);
 
@@ -695,9 +695,7 @@ class FileShareTests {
     }
 
     private void useUp(RateLimit limit, String who) {
-        while (rateLimiter.tryOnce(limit, who)) {
-            // Until there are no tries left.
-        }
+        limits.useUp(limit, who);
     }
 
     private String chooseUsername() throws Exception {

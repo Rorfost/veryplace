@@ -19,7 +19,7 @@ class GuestServiceTests {
 
     @Test
     void nobodySharesWithoutAnAccountWhileItIsOff() {
-        var guests = new GuestService(new GuestSharingProperties(false), items, links, texts, mock());
+        var guests = new GuestService(new GuestSharingProperties(false), items, links, texts, mock(), mock());
         var link = new CreateGuestLinkRequest("example.com", null, null, null, null);
         var text = new CreateGuestTextRequest(null, "Hello", TextFormat.PLAIN, null, null, null, null);
 

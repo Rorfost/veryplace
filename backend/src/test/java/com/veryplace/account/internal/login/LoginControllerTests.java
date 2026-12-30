@@ -3,15 +3,15 @@ package com.veryplace.account.internal.login;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.clearInvocations;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.ServerTest;
 import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.common.RateLimit;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -19,6 +19,7 @@ import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -28,25 +29,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Uses a real server, because simulated requests skip the cookies. */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, LoginControllerTests.WhoAmIController.class
-})
-// Lets each test choose its own network address.
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = "FORWARD_HEADERS_STRATEGY=native")
+@ServerTest
 @ExtendWith(OutputCaptureExtension.class)
 class LoginControllerTests {
 
@@ -74,9 +65,12 @@ class LoginControllerTests {
     JdbcClient jdbc;
 
     @Autowired
+    TestLimits limits;
+
+    @Autowired
     JsonMapper json;
 
-    @MockitoSpyBean
+    @Autowired
     PasswordEncoder passwordEncoder;
 
     // Login
@@ -351,12 +345,9 @@ class LoginControllerTests {
     void limitsLoginsFromOneAddress() throws Exception {
         createAccount(email);
 
-        // Skips the slow password check, so 100 tries are quick.
-        doReturn(false).when(passwordEncoder).matches(any(), any());
-        for (int i = 0; i < 100; i++) {
-            assertProblem(logInFrom(address, i + "-" + email, "wrong password"), 400, "WRONG_LOGIN");
-        }
-        reset(passwordEncoder);
+        limits.leave(1, new RateLimit("login", 100, Duration.ofHours(1)), address);
+
+        assertProblem(logInFrom(address, "other-" + email, "wrong password"), 400, "WRONG_LOGIN");
 
         assertProblem(logInFrom(address, email, PASSWORD), 429, "TOO_MANY_REQUESTS");
         assertThat(logInFrom(newAddress(), email, PASSWORD).statusCode()).isEqualTo(204);
@@ -461,14 +452,5 @@ class LoginControllerTests {
     private static void assertProblem(HttpResponse<String> response, int status, String code) {
         assertThat(response.statusCode()).isEqualTo(status);
         assertThat(JsonPath.<String>read(response.body(), "$.code")).isEqualTo(code);
-    }
-
-    @RestController
-    static class WhoAmIController {
-
-        @GetMapping("/test/who-am-i")
-        UUID whoAmI(@AuthenticationPrincipal UUID accountId) {
-            return accountId;
-        }
     }
 }

@@ -28,4 +28,5 @@ jobs:
                   distribution: temurin
                   java-version: 25
                   cache: maven
-            - run: ./mvnw -B -ntp verify
+            # The computer of GitHub has more free memory than ours, so two groups of tests run at the same time.
+            - run: ./mvnw -B -ntp verify "-Dtest.forks=2" "-Dtest.open-apps=6"

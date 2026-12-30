@@ -13,7 +13,7 @@ import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.sharing.AccessRules;
 import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.RuleChanges;
@@ -69,7 +69,7 @@ class ReportControllerTests {
     JsonMapper json;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     @Autowired
     ReportCleanup cleanup;
@@ -384,8 +384,6 @@ class ReportControllerTests {
     }
 
     private void useUp(RateLimit limit) {
-        while (rateLimiter.tryOnce(limit, visitor)) {
-            // Until there are no tries left.
-        }
+        limits.useUp(limit, visitor);
     }
 }

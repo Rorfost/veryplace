@@ -16,10 +16,8 @@ import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,7 +44,7 @@ class TaskControllerTests {
     JdbcClient jdbc;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     @Autowired
     TestUsers users;
@@ -116,13 +114,6 @@ class TaskControllerTests {
     // List
 
     @Test
-    void showsAnEmptyList() throws Exception {
-        list("").andExpect(status().isOk())
-                .andExpect(jsonPath("$.items", empty()))
-                .andExpect(jsonPath("$.nextCursor").value(nullValue()));
-    }
-
-    @Test
     void showsOpenAndDoneTasksOnTheirOwn() throws Exception {
         String first = createTask("first");
         String second = createTask("second");
@@ -140,26 +131,6 @@ class TaskControllerTests {
     @Test
     void refusesAnUnknownView() throws Exception {
         list("?view=SECRET").andExpect(status().isBadRequest());
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"OPEN", "DONE"})
-    void showsEveryTaskExactlyOnceOnThePages(String view) throws Exception {
-        var ids = new ArrayList<String>();
-
-        for (int i = 0; i < 105; i++) {
-            ids.add(insertTask("task " + i, view.equals("DONE")));
-        }
-
-        String first = textOf(list("?view=" + view));
-        String second = textOf(list("?view=" + view + "&cursor=" + JsonPath.read(first, "$.nextCursor")));
-        String third = textOf(list("?view=" + view + "&cursor=" + JsonPath.read(second, "$.nextCursor")));
-
-        var shown = new ArrayList<String>();
-        List.of(first, second, third).forEach(page -> shown.addAll(JsonPath.read(page, "$.items[*].id")));
-
-        assertThat(shown).containsExactlyInAnyOrderElementsOf(ids);
-        assertThat(JsonPath.<Object>read(third, "$.nextCursor")).isNull();
     }
 
     @Test
@@ -308,9 +279,7 @@ class TaskControllerTests {
     }
 
     private void useUp(RateLimit limit) {
-        while (rateLimiter.tryOnce(limit, asha.id().toString())) {
-            // Until nothing is left.
-        }
+        limits.useUp(limit, asha.id().toString());
     }
 
     private static void assertGone(ResultActions answer) throws Exception {

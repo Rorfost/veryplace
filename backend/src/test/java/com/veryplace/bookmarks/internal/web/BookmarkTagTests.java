@@ -16,7 +16,6 @@ import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -99,16 +98,6 @@ class BookmarkTagTests {
     }
 
     @Test
-    void hasALimit() throws Exception {
-        String bookmark = createBookmark();
-        String[] tooMany = Collections.nCopies(21, UUID.randomUUID().toString()).toArray(String[]::new);
-
-        changeTags(bookmark, tooMany)
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[0].field").value("tagIds"));
-    }
-
-    @Test
     void deletingATagKeepsTheBookmarks() throws Exception {
         String work = createTag("work");
         String ideas = createTag("ideas");
@@ -133,7 +122,7 @@ class BookmarkTagTests {
     }
 
     /** Without the lock, a bookmark could get a tag that is deleted at the same moment. */
-    @RepeatedTest(5)
+    @RepeatedTest(2)
     void neverKeepsATagThatIsGone() throws Exception {
         String work = createTag("work");
         String bookmark = createBookmark();

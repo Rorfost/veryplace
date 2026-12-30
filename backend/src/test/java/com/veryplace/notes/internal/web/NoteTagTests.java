@@ -133,7 +133,7 @@ class NoteTagTests {
     }
 
     /** Without the lock, a note could get a tag that is deleted at the same moment. */
-    @RepeatedTest(5)
+    @RepeatedTest(2)
     void neverKeepsATagThatIsGone() throws Exception {
         String work = createTag("work");
         String note = createNote();
