@@ -9,7 +9,7 @@ import { useCollection } from "@/features/collections/queries";
 import { usePeople } from "../mutations";
 import type { OwnThing, PersonWithAccess } from "../queries";
 import { RemovePersonDialog } from "./remove-person-dialog";
-import { RightMenu } from "./right-menu";
+import { RightMenu, toGivenRight } from "./right-menu";
 
 type PersonRowProps = {
     thing: OwnThing;
@@ -97,7 +97,7 @@ export function PersonRow({
         >
             <RightMenu
                 kind={thing.kind}
-                right={right === "EDIT" ? "EDIT" : "VIEW"}
+                right={toGivenRight(right)}
                 label={name}
                 isLoading={change.isPending || remove.isPending}
                 onChoose={(right) =>

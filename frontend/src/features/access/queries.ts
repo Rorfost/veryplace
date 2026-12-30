@@ -14,7 +14,7 @@ export type ThingAccess = ApiAnswer<"get", "/access/{kind}/{itemId}">;
 export type PersonWithAccess = ThingAccess["people"][number];
 
 /** What the owner can give to somebody. */
-export type GivenRight = "VIEW" | "EDIT";
+export type GivenRight = "VIEW" | "ADD" | "EDIT";
 
 /** Only these can be shared with people. Everything else can go into a collection. */
 export type AccessKind = "COLLECTION" | "NOTE" | "FILE";

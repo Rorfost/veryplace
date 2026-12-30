@@ -1,16 +1,22 @@
+import type { UseQueryResult } from "@tanstack/react-query";
 import { TimerIcon } from "lucide-react";
 import { Message } from "@/components/message";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { LoadingIndicator } from "@/components/ui/spinner";
+import type { ApiError } from "@/lib/api-client";
 import type { SharedLink } from "../../shared-link";
 import { ClosedItem, isClosed } from "../closed-item";
+import { AddPage } from "../collecting/add-page";
+import { useCollectingPage } from "../collecting/queries";
 import { OpenedCollection } from "./opened-collection";
 import { useSharedCollection } from "./queries";
 import { forgetVisit, useVisit } from "./visit";
 
 type CollectionVisitProps = {
     link: SharedLink;
+    /** True for a link that only collects things. */
+    collects: boolean;
     /** The visitor wants to open it again, after a long time. */
     onOpenAgain: () => void;
     /** Before the collection opens. */
@@ -20,6 +26,7 @@ type CollectionVisitProps = {
 /** A shared collection. It opens one time, and then stays open in this tab, also after a reload. */
 export function CollectionVisit({
     link,
+    collects,
     onOpenAgain,
     children,
 }: CollectionVisitProps) {
@@ -33,6 +40,8 @@ export function CollectionVisit({
         return children;
     }
 
+    const Visit = collects ? AddingVisit : ReadingVisit;
+
     return (
         <Visit
             key={visitKey}
@@ -43,11 +52,52 @@ export function CollectionVisit({
     );
 }
 
-type VisitProps = Omit<CollectionVisitProps, "children"> & { visitKey: string };
+type VisitProps = Pick<CollectionVisitProps, "link" | "onOpenAgain"> & {
+    visitKey: string;
+};
 
-function Visit({ link, visitKey, onOpenAgain }: VisitProps) {
-    const { data, error, refetch, isFetching } = useSharedCollection(visitKey);
+function ReadingVisit({ link, visitKey, onOpenAgain }: VisitProps) {
+    return (
+        <VisitFrame
+            link={link}
+            onOpenAgain={onOpenAgain}
+            visit={useSharedCollection(visitKey)}
+        >
+            {(collection) => (
+                <OpenedCollection
+                    link={link}
+                    visitKey={visitKey}
+                    collection={collection}
+                />
+            )}
+        </VisitFrame>
+    );
+}
 
+function AddingVisit({ link, visitKey, onOpenAgain }: VisitProps) {
+    return (
+        <VisitFrame
+            link={link}
+            onOpenAgain={onOpenAgain}
+            visit={useCollectingPage(visitKey)}
+        >
+            {(page) => <AddPage visitKey={visitKey} page={page} />}
+        </VisitFrame>
+    );
+}
+
+type VisitFrameProps<Data> = Pick<VisitProps, "link" | "onOpenAgain"> & {
+    visit: UseQueryResult<Data, ApiError>;
+    children: (data: Data) => React.ReactNode;
+};
+
+/** Everything that can happen before or in place of the page. */
+function VisitFrame<Data>({
+    link,
+    onOpenAgain,
+    visit: { data, error, refetch, isFetching },
+    children,
+}: VisitFrameProps<Data>) {
     if (error?.code === "VISIT_ENDED") {
         return (
             <Message
@@ -77,13 +127,7 @@ function Visit({ link, visitKey, onOpenAgain }: VisitProps) {
     }
 
     if (data) {
-        return (
-            <OpenedCollection
-                link={link}
-                visitKey={visitKey}
-                collection={data}
-            />
-        );
+        return children(data);
     }
 
     if (error) {

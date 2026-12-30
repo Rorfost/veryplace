@@ -12,5 +12,8 @@ export const toAnOwnThing: MyAccess = {
 
 export const isMine = ({ right }: MyAccess) => right === "OWNER";
 
+/** Puts new things into a collection, and changes only these. */
+export const canOnlyAdd = ({ right }: MyAccess) => right === "ADD";
+
 export const canEdit = ({ right }: MyAccess) =>
     right === "OWNER" || right === "EDIT";

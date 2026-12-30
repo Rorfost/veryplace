@@ -278,7 +278,8 @@ VeryPlace is for friends, families and group projects with up to 50 people in on
 - A link where other people can add files, websites and notes to a collection.
 - When the owner switches it on, this also works without an account: a few things in one day, and smaller files. The owner accepts each thing first.
 - Looking and adding are the only things that work without an account. To vote, to take work or to change something, people log in.
-- More than one link for the same thing, such as one for friends and one with a password for a client.
+- Everybody sees only what they sent, and can take it back until the owner keeps it.
+- More than one link for the same thing, such as one for friends and one with a password for a client. Each has a label, its own rules and its own numbers.
 
 ### 17. Decide and Work Together
 

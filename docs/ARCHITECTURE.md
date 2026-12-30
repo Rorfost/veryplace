@@ -432,8 +432,9 @@ The rights go from low to high, and each one includes the ones before it.
 | `access_invitations` | `access` | an email without an account yet. Its right starts after the sign-up |
 | `shared_items` | `sharing` | one link, as today. `content_id` is the thing that it opens, such as a note or a collection |
 
-- **A link knows its thing, and the thing does not know its links.** So one thing can have several links later, for example one to view and one to add. Until then, the index `shared_items_content_unique` allows only one.
-- **Files keep `files.shared_item_id` for now.** They move to `content_id` together with several links for one thing.
+- **A link knows its thing, and the thing does not know its links.** So one thing has up to 10 links (No. 124). `role` says which one is in the share box (`MAIN`), which ones the owner added (`EXTRA`), and which one only collects (`COLLECT`).
+- **Files keep `files.shared_item_id`** for the link in the share box. The other links to a file have only `content_id`.
+- **What people send waits in its own table,** `collection_waiting_things`. So nothing of a stranger is in a list, in the search or in the numbers before the owner keeps it. A waiting file is already in `files`, because it uses the space of the owner, and `is_waiting` keeps it out of every list.
 - **No foreign key between modules,** as everywhere. When a thing is deleted for good, its module publishes an event, and `collections`, `access` and `sharing` clean up.
 
 ### Checking Websites

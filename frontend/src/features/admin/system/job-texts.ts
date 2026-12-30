@@ -130,6 +130,12 @@ const jobTexts: Partial<Record<string, JobText>> = {
         title: "Delete old tries",
         description: "Removes notes about failed things that are done now.",
     },
+    "delete-old-waiting-things": {
+        title: "Delete old waiting things",
+        description:
+            "Removes what people sent for a collection when its owner did not decide within 30 days.",
+        thing: "thing",
+    },
     "delete-unused-photos": {
         title: "Delete unused photos",
         description: "Removes profile photos that nobody uses anymore.",
@@ -150,6 +156,12 @@ const jobTexts: Partial<Record<string, JobText>> = {
     "send-task-reminders": {
         title: "Send reminders for tasks",
         description: "Sends the emails that users asked for in their tasks.",
+        thing: "user",
+    },
+    "send-waiting-things": {
+        title: "Tell owners what waits",
+        description:
+            "Sends one email a day to owners whose collections got new things from other people.",
         thing: "user",
     },
     "tell-the-team": {

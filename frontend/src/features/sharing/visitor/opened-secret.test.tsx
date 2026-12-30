@@ -12,6 +12,7 @@ const secret = {
     kind: "SECRET",
     needsPassword: false,
     hasOpenLimit: true,
+    collects: false,
     website: null,
     targetUrl: null,
     file: null,

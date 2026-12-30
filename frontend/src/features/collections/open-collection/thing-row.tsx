@@ -27,7 +27,7 @@ import {
     MenuTrigger,
 } from "@/components/ui/menu";
 import { toast } from "@/components/ui/toast";
-import { canEdit, isMine } from "@/features/access/own-thing";
+import { canEdit, canOnlyAdd, isMine } from "@/features/access/own-thing";
 import { useEditBookmark } from "@/features/bookmarks/use-edit-bookmark";
 import { useChangeTask } from "@/features/tasks/mutations";
 import { DoneBox } from "@/features/tasks/task-checkbox";
@@ -80,7 +80,8 @@ export function ThingRow({
     onDrop,
     renderStep,
 }: ThingRowProps) {
-    const { placeId, isPrivate, hiddenBecause, addedBy } = thing;
+    const { placeId, isPrivate, hiddenBecause, addedBy, addedByName } = thing;
+    const addedByWhom = addedBy ? nameOfPerson(addedBy) : addedByName;
     const drag = useDragControls();
     const { kind, name, details, href, isWebsite } = describeThing(
         thing,
@@ -88,7 +89,9 @@ export function ThingRow({
         today,
         isMine(collection.access),
     );
-    const mayEdit = canEdit(collection.access);
+    const mayMove = canEdit(collection.access);
+    const mayEdit =
+        mayMove || (canOnlyAdd(collection.access) && addedBy?.isMe === true);
     const isDone = thing.task?.isDone ?? false;
 
     function moveWithKeys(event: React.KeyboardEvent) {
@@ -135,16 +138,16 @@ export function ThingRow({
                     </span>
                 </RowLink>
 
-                {(details || addedBy) && (
+                {(details || addedByWhom) && (
                     <p className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">
                         {details && (
                             <span dir="auto" className="max-w-full truncate">
                                 {details}
                             </span>
                         )}
-                        {addedBy && (
+                        {addedByWhom && (
                             <span className="max-w-full truncate">
-                                Added by {nameOfPerson(addedBy)}
+                                Added by {addedByWhom}
                             </span>
                         )}
                     </p>
@@ -168,31 +171,28 @@ export function ThingRow({
                 )}
             </div>
 
-            {mayEdit && (
-                <>
-                    <button
-                        aria-label={`Move ${name}. Use the up and down arrow keys.`}
-                        title="Drag to move"
-                        onPointerDown={(event) => drag.start(event)}
-                        onKeyDown={moveWithKeys}
-                        // "touch-none", so the page does not scroll while a finger moves the thing.
-                        className="relative z-10 -mr-2 flex h-10 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100"
-                    >
-                        <GripVerticalIcon
-                            aria-hidden="true"
-                            className="size-5"
-                        />
-                    </button>
+            {mayMove && (
+                <button
+                    aria-label={`Move ${name}. Use the up and down arrow keys.`}
+                    title="Drag to move"
+                    onPointerDown={(event) => drag.start(event)}
+                    onKeyDown={moveWithKeys}
+                    // "touch-none", so the page does not scroll while a finger moves the thing.
+                    className="relative z-10 -mr-2 flex h-10 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100"
+                >
+                    <GripVerticalIcon aria-hidden="true" className="size-5" />
+                </button>
+            )}
 
-                    <ThingActions
-                        thing={thing}
-                        name={name}
-                        collection={collection}
-                        isFirst={isFirst}
-                        isLast={isLast}
-                        onMove={onMove}
-                    />
-                </>
+            {mayEdit && (
+                <ThingActions
+                    thing={thing}
+                    name={name}
+                    collection={collection}
+                    isFirst={isFirst}
+                    isLast={isLast}
+                    onMove={onMove}
+                />
             )}
         </Reorder.Item>
     );
@@ -287,28 +287,32 @@ function ThingActions({
                 </MenuTrigger>
 
                 <MenuContent align="end">
-                    <MenuItem
-                        disabled={isFirst}
-                        onClick={() => onMove(placeId, -1)}
-                    >
-                        <ArrowUpIcon aria-hidden="true" />
-                        Move up
-                    </MenuItem>
-                    <MenuItem
-                        disabled={isLast}
-                        onClick={() => onMove(placeId, 1)}
-                    >
-                        <ArrowDownIcon aria-hidden="true" />
-                        Move down
-                    </MenuItem>
-                    {sections.length > 0 && (
-                        <MenuItem onClick={() => setIsMoving(true)}>
-                            <ArrowUpDownIcon aria-hidden="true" />
-                            Move to section
-                        </MenuItem>
-                    )}
+                    {canEdit(access) && (
+                        <>
+                            <MenuItem
+                                disabled={isFirst}
+                                onClick={() => onMove(placeId, -1)}
+                            >
+                                <ArrowUpIcon aria-hidden="true" />
+                                Move up
+                            </MenuItem>
+                            <MenuItem
+                                disabled={isLast}
+                                onClick={() => onMove(placeId, 1)}
+                            >
+                                <ArrowDownIcon aria-hidden="true" />
+                                Move down
+                            </MenuItem>
+                            {sections.length > 0 && (
+                                <MenuItem onClick={() => setIsMoving(true)}>
+                                    <ArrowUpDownIcon aria-hidden="true" />
+                                    Move to section
+                                </MenuItem>
+                            )}
 
-                    <MenuSeparator />
+                            <MenuSeparator />
+                        </>
+                    )}
 
                     {thing.kind === "BOOKMARK" && (
                         <MenuItem onClick={() => bookmark.editById(thing.id)}>

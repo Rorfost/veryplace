@@ -12,15 +12,22 @@ import type { AccessKind, GivenRight } from "../queries";
 
 const names: Record<GivenRight, string> = {
     VIEW: "Can view",
+    ADD: "Can add",
     EDIT: "Can edit",
 };
 
-export const nameOfRight = (right: string) =>
-    right === "EDIT" ? names.EDIT : names.VIEW;
+/** The owner has a right without a name here, and is never in a list. */
+export const toGivenRight = (right: string): GivenRight =>
+    right === "EDIT" || right === "ADD" ? right : "VIEW";
 
-/** Nobody can change a file, so people can only view it. */
-const rightsFor = (kind: AccessKind): GivenRight[] =>
-    kind === "FILE" ? ["VIEW"] : ["VIEW", "EDIT"];
+export const nameOfRight = (right: string) => names[toGivenRight(right)];
+
+/** Nobody can change a file, and only into a collection people can put something. */
+const rightsFor: Record<AccessKind, GivenRight[]> = {
+    COLLECTION: ["VIEW", "ADD", "EDIT"],
+    NOTE: ["VIEW", "EDIT"],
+    FILE: ["VIEW"],
+};
 
 type RightMenuProps = {
     kind: AccessKind;
@@ -59,7 +66,7 @@ export function RightMenu({
             </MenuTrigger>
 
             <MenuContent align="end">
-                {rightsFor(kind).map((choice) => (
+                {rightsFor[kind].map((choice) => (
                     <MenuChoiceItem
                         key={choice}
                         checked={choice === right}

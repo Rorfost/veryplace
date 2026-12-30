@@ -18,7 +18,7 @@ import { RightMenu } from "./right-menu";
 
 const schema = z.object({
     person: z.string().trim().min(1, "Enter a username or an email."),
-    right: z.enum(["VIEW", "EDIT"]),
+    right: z.enum(["VIEW", "ADD", "EDIT"]),
 });
 
 type Values = z.infer<typeof schema>;

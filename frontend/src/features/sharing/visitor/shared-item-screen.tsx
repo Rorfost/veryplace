@@ -114,7 +114,11 @@ export function SharedItemScreen({ link, item }: SharedItemScreenProps) {
             {/* It takes all free space, so the button is always at the bottom of the page. */}
             <div className="flex w-full flex-1 flex-col items-center">
                 {item.kind === "COLLECTION" ? (
-                    <CollectionVisit link={link} onOpenAgain={opening.reset}>
+                    <CollectionVisit
+                        link={link}
+                        collects={item.collects}
+                        onOpenAgain={opening.reset}
+                    >
                         <ReadyItem item={item} opening={opening} />
                     </CollectionVisit>
                 ) : (

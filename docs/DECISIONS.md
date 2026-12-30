@@ -134,6 +134,8 @@ This file lists our important choices, in short form.
 | 120 | The public profile: the address, and who sees it | Accepted |
 | 121 | Only open links come on a public profile | Accepted |
 | 122 | How we stop a bad profile or a bad photo | Accepted |
+| 123 | Collect from others: things wait for a yes of the owner | Accepted |
+| 124 | Several links to the same thing | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 98 were made on 2026-12-28.
 
@@ -1400,6 +1402,30 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **A bad photo** can be anywhere, not only on a profile. So the admin takes it away from the account, and the user can choose another one.
 - **Names that look official:** "veryplace" cannot be in a username. When it is in the name of a person, the profile shows the username in its place. The page also says that VeryPlace did not check who this person is.
 - **Other options:** Check every page before it is public (nobody has the time, and honest people wait). Real names only (we would have to ask for papers).
+- **Date:** 2026-12-30
+
+### 123. Collect from others: things wait for a yes of the owner
+
+- **What:** A collection can have one link that only collects. People add notes, websites and files with it, also without an account. Everything waits, and only the owner sees it. "Keep" puts it into the collection, "Delete" removes it for good.
+- **Why a second link:** Looking and adding are two different wishes. A guest at a party sends photos, and does not need to see what others sent.
+- **People with the right "Can add" do not wait.** The owner knows them, and can take their right away. They change and take out only what they added.
+- **Without an account:** 10 things in one day, files up to 10 MB, a note up to 10,000 characters, and a name that the person writes. The page says "no account" next to the name, because nobody checked it. The owner can also ask for a login.
+- **The browser makes a random key.** With it, somebody without an account sees and takes back the own things, until the owner keeps them. We save only a hash of the key.
+- **Nobody sees what others sent.** The owner can show the names of what is in the collection already, never what waits.
+- **Everything belongs to the owner** and uses the space of the owner, from the first moment (No. 101). At most 100 things wait in one collection, and each one is deleted after 30 days.
+- **One email a day at most** tells the owner that something waits. It has the number and a link, and no words of a stranger.
+- **Other options:** Put everything into the collection at once (a stranger could fill it with bad pictures). A form with own fields (another product). An upload without a name (the owner would not know from whom a photo is).
+- **Date:** 2026-12-30
+
+### 124. Several links to the same thing
+
+- **What:** A collection, a note and a file can have up to 10 links. Each one has a label that only the owner sees, its own rules, its own numbers and its own "Turn off". "Turn off all links" stops all of them with one click.
+- **Why:** One link for the family and one with a password for a client. When one goes to the wrong person, only this one stops.
+- **The share box still shows one link.** "New link" is a small button below it, because most people never need a second one. When the first link is deleted, the oldest other one takes its place.
+- **A block counts for the thing.** When VeryPlace blocks one link, all links to the same thing are blocked, and there is no new one.
+- **"Close for others"** closes all links, and opens the same ones again.
+- **Short links and texts have one link.** They are their link, and a second one is a second short link.
+- **Other options:** One link with several passwords (nobody can see which one is used). Links with rights for single things (that is what a second collection is for).
 - **Date:** 2026-12-30
 
 ## Add a New Decision

@@ -65,6 +65,7 @@ export function describeAccess(
     kind: BoxKind,
     share: ShareInBox | null,
     hasPeople = false,
+    hasOtherLink = false,
 ) {
     const { can, alone, more = "" } = uses[kind];
 
@@ -75,6 +76,14 @@ export function describeAccess(
                 ? "Anyone with the link and the password"
                 : "Anyone with the link",
             text: `They can ${can} without an account. ${more}`.trim(),
+        };
+    }
+
+    if (hasOtherLink) {
+        return {
+            isShared: true,
+            who: "Anyone with one of your other links",
+            text: `They can ${can} without an account. This link does not work now.`,
         };
     }
 

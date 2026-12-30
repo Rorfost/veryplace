@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useHasOpenLink } from "@/features/access/links/queries";
 import { isOpenForPeople, useThingAccess } from "@/features/access/queries";
 import { ShareButton } from "@/features/access/share-button";
 import { ThingShareBox } from "@/features/access/thing-share-box";
@@ -13,8 +14,9 @@ import { useNoteSharing } from "./use-note-sharing";
 /** The button in an open note. It always says if other people can read the note. */
 export function ShareNote({ note }: { note: Note }) {
     const [isOpen, setIsOpen] = useState(false);
-    const access = useThingAccess({ kind: "NOTE", itemId: note.id });
-    const hasLink = note.share?.status === "ACTIVE";
+    const thing = { kind: "NOTE" as const, itemId: note.id };
+    const access = useThingAccess(thing);
+    const hasLink = useHasOpenLink(thing, note.share);
 
     return (
         <>

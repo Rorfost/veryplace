@@ -9,6 +9,7 @@ const item = {
     kind: "NOTE",
     needsPassword: false,
     hasOpenLimit: false,
+    collects: false,
     website: null,
     targetUrl: null,
     file: null,

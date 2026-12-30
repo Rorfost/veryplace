@@ -36,6 +36,8 @@ export type ShareBoxProps = {
     people?: React.ReactNode;
     /** True when somebody in this list can open it now. */
     hasPeople?: boolean;
+    /** True when another link to the same thing works now. */
+    hasOtherLink?: boolean;
     /** Below everything else: what counts for the people and for the link. */
     forEverybody?: React.ReactNode;
     /** More about the link, such as how often people opened it. */
@@ -52,6 +54,7 @@ export function ShareBox({
     actions,
     people,
     hasPeople = false,
+    hasOtherLink = false,
     forEverybody,
     ...linkProps
 }: ShareBoxProps) {
@@ -71,7 +74,12 @@ export function ShareBox({
 
     return (
         <div className="flex max-w-xl flex-col gap-6">
-            <WhoCanSee kind={kind} share={share} hasPeople={hasPeople} />
+            <WhoCanSee
+                kind={kind}
+                share={share}
+                hasPeople={hasPeople}
+                hasOtherLink={hasOtherLink}
+            />
 
             {people && (
                 <>
@@ -111,7 +119,7 @@ export function ShareBox({
     );
 }
 
-function BoxPart({
+export function BoxPart({
     title,
     children,
 }: {
@@ -131,9 +139,18 @@ function WhoCanSee({
     kind,
     share,
     hasPeople,
-}: Pick<ShareBoxProps, "kind" | "share"> & { hasPeople: boolean }) {
-    const { isShared, who, text } = describeAccess(kind, share, hasPeople);
-    const isOnlyForPeople = isShared && share?.status !== "ACTIVE";
+    hasOtherLink,
+}: Required<
+    Pick<ShareBoxProps, "kind" | "share" | "hasPeople" | "hasOtherLink">
+>) {
+    const { isShared, who, text } = describeAccess(
+        kind,
+        share,
+        hasPeople,
+        hasOtherLink,
+    );
+    const isOnlyForPeople =
+        isShared && !hasOtherLink && share?.status !== "ACTIVE";
 
     return (
         <div role="status" className="flex items-start gap-3.5">
@@ -156,7 +173,10 @@ function WhoCanSee({
     );
 }
 
-type ShareLinkProps = Omit<ShareBoxProps, "share" | "actions" | "people"> &
+type ShareLinkProps = Omit<
+    ShareBoxProps,
+    "share" | "actions" | "people" | "hasOtherLink"
+> &
     Pick<ShareActions, "change" | "remove"> & {
         share: ShareInBox;
         hasPeople: boolean;

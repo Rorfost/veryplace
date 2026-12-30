@@ -71,6 +71,13 @@ export type UploadOptions = {
     onProgress: (sent: number) => void;
 };
 
+type UploadExtras = {
+    /** Such as the key of a visit. */
+    headers: Record<string, string>;
+    /** What the form has next to the file. */
+    fields: Record<string, string>;
+};
+
 /**
  * Sends requests to our backend, from the browser only. The address has no website name, so the
  * browser sends the login cookie by itself. "next.config.ts" passes the request on to the backend.
@@ -106,7 +113,7 @@ export const api = {
     upload: <Path extends UploadPath>(
         path: Path,
         file: File,
-        options?: Partial<UploadOptions> & { query?: Query },
+        options?: Partial<UploadOptions & UploadExtras> & { query?: Query },
     ) =>
         sendFile<ApiAnswer<"post", Path>>(
             withQuery(path, options?.query),
@@ -187,7 +194,12 @@ async function fetchFromApi(path: string, options: RequestInit) {
 async function sendFile<T>(
     path: string,
     file: File,
-    { signal, onProgress }: Partial<UploadOptions> = {},
+    {
+        signal,
+        onProgress,
+        headers,
+        fields,
+    }: Partial<UploadOptions & UploadExtras> = {},
 ): Promise<T> {
     const csrfToken = await getCsrfToken();
 
@@ -195,6 +207,9 @@ async function sendFile<T>(
 
     const form = new FormData();
     form.append("file", file);
+    Object.entries(fields ?? {}).forEach(([name, value]) =>
+        form.append(name, value),
+    );
 
     const response = await new Promise<Response>((resolve, reject) => {
         const request = new XMLHttpRequest();
@@ -210,6 +225,9 @@ async function sendFile<T>(
         request.open("POST", `/api/v1${path}`);
         request.setRequestHeader("Accept", "application/json");
         request.setRequestHeader("X-XSRF-TOKEN", csrfToken);
+        Object.entries(headers ?? {}).forEach(([name, value]) =>
+            request.setRequestHeader(name, value),
+        );
         request.send(form);
     });
 

@@ -2,6 +2,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { showProblem } from "@/components/show-problem";
 import { SwitchRow } from "@/components/switch-row";
+import { useHasOpenLink } from "@/features/access/links/queries";
 import { useThingAccess, isOpenForPeople } from "@/features/access/queries";
 import { ShareButton } from "@/features/access/share-button";
 import { ThingShareBox } from "@/features/access/thing-share-box";
@@ -9,18 +10,22 @@ import { useAccount } from "@/features/account/session/login-watcher";
 import { OpensDetails } from "@/features/sharing/analytics/opens-section";
 import { ShareWindow } from "@/features/sharing/box/share-window";
 import { withIds } from "@/lib/api-path";
+import { CollectPart } from "../collecting/collect-part";
 import { useChangeCollection } from "../mutations";
 import { type Collection, collectionKey } from "../queries";
 import { useCollectionSharing } from "./use-collection-sharing";
 
+/** The one in the share box, because only this one is on the page. */
 export const hasOpenLink = ({ share }: Pick<Collection, "share">) =>
     share?.status === "ACTIVE";
 
 /** With its link, or because the owner added somebody. */
 export function useIsOpenForOthers(collection: Collection) {
-    const access = useThingAccess(toAccessThing(collection));
+    const thing = toAccessThing(collection);
+    const access = useThingAccess(thing);
+    const hasLink = useHasOpenLink(thing, collection.share);
 
-    return hasOpenLink(collection) || isOpenForPeople(access.data);
+    return hasLink || isOpenForPeople(access.data);
 }
 
 export const toAccessThing = ({ id }: Collection) => ({
@@ -31,12 +36,13 @@ export const toAccessThing = ({ id }: Collection) => ({
 /** The button on the page of a collection. It always says if other people can see it. */
 export function ShareCollection({ collection }: { collection: Collection }) {
     const [isOpen, setIsOpen] = useState(false);
+    const hasLink = useHasOpenLink(toAccessThing(collection), collection.share);
 
     return (
         <>
             <ShareButton
                 isShared={useIsOpenForOthers(collection)}
-                hasLink={hasOpenLink(collection)}
+                hasLink={hasLink}
                 onClick={() => setIsOpen(true)}
             />
 
@@ -70,6 +76,7 @@ export function CollectionShareBox({ collection }: { collection: Collection }) {
             qrCodePath={withIds("/collections/{collectionId}/qr-code", {
                 collectionId,
             })}
+            more={<CollectPart collectionId={collectionId} />}
         >
             {share && (
                 <>

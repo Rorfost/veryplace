@@ -162,7 +162,8 @@ type EndFieldProps = {
     isSaved: boolean;
 };
 
-function EndField({ canBeForever, isSaved }: EndFieldProps) {
+/** Also for a form that has only "end" of all options. */
+export function EndField({ canBeForever, isSaved }: EndFieldProps) {
     const { control, register, formState } =
         useFormContext<ShareOptionsValues>();
     const error = formState.errors.end?.date;

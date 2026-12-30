@@ -17,6 +17,7 @@ const file = {
     kind: "FILE",
     needsPassword: false,
     hasOpenLimit: false,
+    collects: false,
     website: null,
     targetUrl: null,
     file: photo,

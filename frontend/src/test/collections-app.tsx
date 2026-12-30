@@ -60,6 +60,7 @@ export const thingOf = (
     isPrivate: false,
     hiddenBecause: null,
     addedBy: null,
+    addedByName: null,
     ...details,
 });
 
@@ -80,6 +81,7 @@ const collectionOf = (
     sections: [],
     things,
     tickedPlaceIds: [],
+    waiting: 0,
 });
 
 type Others = NonNullable<ReturnType<typeof useOthers>["data"]>;

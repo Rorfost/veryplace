@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { DoorClosedIcon } from "lucide-react";
 import { IconBox } from "@/components/icon-box";
 import { showProblem } from "@/components/show-problem";
@@ -6,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { ProfileSwitch } from "@/features/public-profile/profile-switch";
 import { ShareBox, type ShareBoxProps } from "@/features/sharing/box/share-box";
 import { useAllowCopies, useCloseForOthers } from "./mutations";
+import { MoreLinks } from "./links/more-links";
+import { reloadLinks, useHasOpenLink } from "./links/queries";
 import { PeopleList } from "./people/people-list";
 import { isOpenForPeople, type OwnThing, useThingAccess } from "./queries";
 
@@ -14,25 +17,47 @@ type ThingShareBoxProps = Omit<
     "people" | "hasPeople" | "forEverybody"
 > & {
     thing: OwnThing;
+    /** One more way to share, such as a link that collects things. */
+    more?: React.ReactNode;
 };
 
 /** The share box of something that the user can also share with people: they come first, then the link. */
-export function ThingShareBox({ thing, ...props }: ThingShareBoxProps) {
+export function ThingShareBox({ thing, more, ...props }: ThingShareBoxProps) {
+    const queryClient = useQueryClient();
     const access = useThingAccess(thing);
+    const hasLink = useHasOpenLink(thing, props.share);
 
     if (access.data?.isClosed) {
         return <Closed thing={thing} />;
     }
 
     const hasPeople = isOpenForPeople(access.data);
-    const isShared = hasPeople || props.share?.status === "ACTIVE";
+    const isShared = hasPeople || hasLink;
+    const { create, change, remove } = props.actions;
+
+    /** Another link can take the place of the one that is gone, and the list of links changes. */
+    async function withReload<Result>(action: Promise<Result>) {
+        const result = await action;
+        await reloadLinks(queryClient, thing);
+
+        return result;
+    }
 
     return (
         <ShareBox
             {...props}
+            actions={{
+                change,
+                create: create && ((rules) => withReload(create(rules))),
+                remove: remove && (() => withReload(remove())),
+            }}
             hasPeople={hasPeople}
+            hasOtherLink={hasLink && props.share?.status !== "ACTIVE"}
             forEverybody={
                 <>
+                    {props.share && (
+                        <MoreLinks thing={thing} kind={props.kind} />
+                    )}
                     {access.data && isShared && (
                         <CopySwitch
                             thing={thing}
@@ -44,6 +69,7 @@ export function ThingShareBox({ thing, ...props }: ThingShareBoxProps) {
                         thingId={thing.itemId}
                         share={props.share}
                     />
+                    {more}
                 </>
             }
             people={

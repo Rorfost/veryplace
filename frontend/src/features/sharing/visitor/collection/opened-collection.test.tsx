@@ -10,6 +10,7 @@ const item = {
     kind: "COLLECTION",
     needsPassword: false,
     hasOpenLimit: false,
+    collects: false,
     website: null,
     targetUrl: null,
     file: null,

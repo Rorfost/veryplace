@@ -3,7 +3,7 @@ import { ReportThingButton } from "@/features/sharing/report/report-thing-button
 import type { ReportedThing } from "@/features/sharing/report/use-report";
 import { SaveButton } from "@/features/saving/save-button";
 import type { SavedCopy } from "@/features/saving/use-save-copy";
-import { canEdit, type MyAccess } from "./own-thing";
+import { canEdit, canOnlyAdd, type MyAccess } from "./own-thing";
 
 type SharedByProps = {
     access: MyAccess;
@@ -30,7 +30,11 @@ export function SharedBy({ access, thing }: SharedByProps) {
                 <p className="min-w-0 wrap-anywhere">
                     Shared by {owner.name}
                     {owner.username && ` (@${owner.username})`}.{" "}
-                    {canEdit(access) ? "You can edit it." : "You can view it."}
+                    {canEdit(access)
+                        ? "You can edit it."
+                        : canOnlyAdd(access)
+                          ? "You can add things."
+                          : "You can view it."}
                 </p>
                 {reported && <ReportThingButton thing={reported} />}
             </div>

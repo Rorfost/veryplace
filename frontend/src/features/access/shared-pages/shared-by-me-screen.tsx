@@ -70,7 +70,7 @@ function OpenThings({ shared }: { shared: SharedByMe }) {
 }
 
 function OpenThingRow({ item }: { item: OpenThing }) {
-    const { itemId, people, hasLink, canVisitorsEdit, isClosed } = item;
+    const { itemId, people, hasLink, canVisitorsEdit, isClosed, links } = item;
     const close = useCloseForOthers();
     const kind = toItemKind(item.kind);
     const name = item.name || `Empty ${kind}`;
@@ -107,6 +107,8 @@ function OpenThingRow({ item }: { item: OpenThing }) {
             {hasLink && canVisitorsEdit && !isClosed && (
                 <span>With the link, people can edit it</span>
             )}
+            {links > 1 && !isClosed && <span>{countOf(links, "link")}</span>}
+            {item.collects && !isClosed && <span>People can add things</span>}
         </ListRow>
     );
 }

@@ -25,6 +25,7 @@ const withLimit = {
     kind: "LINK",
     needsPassword: false,
     hasOpenLimit: true,
+    collects: false,
     website: null,
     targetUrl: null,
     file: null,

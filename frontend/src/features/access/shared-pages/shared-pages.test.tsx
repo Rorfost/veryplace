@@ -119,6 +119,8 @@ const goa = {
     name: "Goa",
     hasLink: true,
     canVisitorsEdit: true,
+    links: 1,
+    collects: false,
     people: 2,
     isClosed: false,
 };

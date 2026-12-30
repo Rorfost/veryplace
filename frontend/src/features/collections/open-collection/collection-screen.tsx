@@ -2,7 +2,7 @@
 
 import { GlobeIcon, type LucideIcon, UsersIcon } from "lucide-react";
 import { BackLink } from "@/components/back-link";
-import { canEdit, isMine } from "@/features/access/own-thing";
+import { canEdit, canOnlyAdd, isMine } from "@/features/access/own-thing";
 import { OthersButton } from "@/features/access/people/others-button";
 import { SharedBy } from "@/features/access/shared-by";
 import { MainHeading } from "@/components/main-heading";
@@ -11,6 +11,7 @@ import { ItemProblem } from "@/features/sharing/owner/item-problem";
 import { OneBox } from "@/features/one-box/one-box";
 import { countOf } from "@/lib/count-of";
 import { type Collection, useCollection } from "../queries";
+import { WaitingNotice } from "../collecting/waiting-notice";
 import { ShareCollection, useIsOpenForOthers } from "../share/share-collection";
 import { StepProgress } from "../steps/step-progress";
 import { AddMenu } from "./add-menu";
@@ -97,7 +98,9 @@ function OpenCollection({ collection }: { collection: Collection }) {
                 </div>
             )}
 
-            {canEdit(access) && (
+            {isOwner && <WaitingNotice collection={collection} />}
+
+            {(canEdit(access) || canOnlyAdd(access)) && (
                 <div className={isOwner ? "mt-6" : "mt-4"}>
                     <AddThings collection={collection} />
                 </div>
@@ -139,7 +142,7 @@ function AddThings({ collection }: { collection: Collection }) {
     return (
         <>
             <OneBox collectionId={id} isOthers={!isOwner}>
-                <AddMenu collection={collection} />
+                {canEdit(access) && <AddMenu collection={collection} />}
             </OneBox>
             {isOwner ? (
                 <SeenAtOnce collection={collection} />
