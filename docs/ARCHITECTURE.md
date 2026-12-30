@@ -58,7 +58,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `collections`, `access`, `profiles`, `votes`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `admin`, `health` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user. `collections` puts things of all kinds together, and shares them with one link. `access` knows which people can view or edit a thing of somebody else. `profiles` has the public page of a user. `votes` has the questions in a collection and their results. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. `health` has the two addresses that show where a problem is. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `collections`, `access`, `profiles`, `votes`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `admin`, `health` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user. `collections` puts things of all kinds together, and shares them with one link. `access` knows which people can view or edit a thing of somebody else. `profiles` has the public page of a user. `votes` has the questions in a collection and their results. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. `health` has the two addresses that show where a problem is.
 
 A module starts with this shape:
 
@@ -189,140 +189,13 @@ Each item has a random code for its link, such as `/s/k7m2xq9r`. The code never 
 
 The module `files` uses `sharing`, so `sharing` must not use `files` back. It has the interface `SharedFiles` for what a visitor needs from a file, and `files` answers it. `SharedNotes` is the same for `notes`. It gives only the title, the text and the time of the last change, never the folder, the tags or the pin.
 
-A bookmark has no kind of its own (No. 105 in [DECISIONS.md](DECISIONS.md)). "Share" makes a normal short link to its website, or shows the one that the user already has. The website finds it with `GET /api/v1/links?targetUrl=…`.
+A bookmark has no kind of its own (No. 105 in [DECISIONS](DECISIONS/README.md)). "Share" makes a normal short link to its website, or shows the one that the user already has. The website finds it with `GET /api/v1/links?targetUrl=…`.
 
 A secret is locked in the browser (`secret-lock.ts`), and the key is only in the link, after `#`. So the backend saves something that it cannot read. The first open deletes the content, and a job deletes the content of expired secrets every hour. The row stays with its label and the time of the open, so the owner can see what happened. 30 days after the secret was opened or expired, a job deletes the row too.
 
 ### API Addresses
 
-Every address starts with `/api/v1`. There are two kinds. The rules for new addresses are in [CODE_RULES.md](CODE_RULES.md#api).
-
-**Login and sign-up are actions.** They are all under `/auth`, and they all work today:
-
-| Address | What it does |
-|---|---|
-| `POST /api/v1/auth/signup` | creates an account and sends a link to confirm the email |
-| `POST /api/v1/auth/verify-email` | confirms the email with the code from the link and the password |
-| `POST /api/v1/auth/resend-verification` | sends a new link |
-| `POST /api/v1/auth/login` | logs in |
-| `POST /api/v1/auth/logout` | logs out on this browser |
-| `POST /api/v1/auth/forgot-password` | sends a link to choose a new password |
-| `POST /api/v1/auth/reset-password` | saves the new password |
-| `POST /api/v1/auth/confirm-email-change` | gives the account its new email, with the code from the link. The only action here that needs a login |
-| `POST /api/v1/auth/undo-email-change` | brings the old email back, with the code from the link and a new password |
-| `POST /api/v1/auth/restore-account` | brings a deleted account back, with the code from the link |
-| `GET /api/v1/auth/google` | opens the login page of Google |
-| `GET /api/v1/auth/google/callback` | Google sends the user back here |
-
-The exact fields, answers and errors are in the API contract, `backend/openapi.json`. Only `/auth/google/callback` is missing there, because only Google uses it.
-
-`GET /api/v1/csrf-token` also works today. It gives the browser its CSRF token. `GET /api/v1/status` tells a watching service if everything works. See [Background Jobs](#background-jobs). `GET /api/v1/health` and `GET /api/v1/health/services` show where a problem is. See [Health](#health).
-
-**Everything else is a thing.** These work today:
-
-| Address | What it is |
-|---|---|
-| `/api/v1/accounts/me` | the account of the user who is logged in. `GET` reads it and `PATCH` changes the name |
-| `/api/v1/accounts/me/photo` | the profile photo of that user. `POST` saves a new one and `DELETE` removes it |
-| `GET /api/v1/accounts/me/google-photo` | the photo of the Google account, after a login with Google. It is only for a look and saves nothing |
-| `GET /api/v1/profile-photos/{photoId}` | a profile photo, for its owner and for people who share something with them |
-| `/api/v1/accounts/me/username` | the username of that user. `GET` also gives a suggestion before the first choice, and `PATCH` chooses or changes it |
-| `/api/v1/accounts/me/settings` | the settings of that user. `GET` reads them and `PATCH` changes only the ones you send. Today it is only the theme |
-| `PATCH /api/v1/accounts/me/password` | changes the password of that user and logs out all other devices |
-| `/api/v1/accounts/me/email-change` | a new email that is not confirmed yet. `GET` reads it, `POST` sends the link and `DELETE` cancels it |
-| `POST /api/v1/accounts/me/export` | confirms the download of all data with the password, or with the username when there is no password. It counts for 10 minutes and only on this device |
-| `GET /api/v1/accounts/me/export` | downloads all data as a ZIP file |
-| `POST /api/v1/accounts/me/deletion` | deletes that account. The owner can restore it for 30 days |
-| `GET /api/v1/accounts/me/security-events` | what happened with the security of that account in the last 90 days, the newest first |
-| `/api/v1/sessions` | the devices where that user is logged in |
-| `DELETE /api/v1/sessions/{sessionId}` | logs out one device |
-| `DELETE /api/v1/sessions/others` | logs out all other devices |
-| `GET /api/v1/username-availability?username=raj` | says if a username is free |
-| `POST /api/v1/links` | creates a short link for that user. The answer has the address to share, such as `https://veryplace.example/s/k7m2xq9r`, or `/s/raj/my-trip` with a name |
-| `GET /api/v1/links?search=goa&working=true` | the short links of that user, 20 at a time. `search` looks in the long address, the code and the name. `working` shows only links that people can open, or only the others. `targetUrl` shows only the links to exactly this address |
-| `/api/v1/links/{linkId}` | one of these links. `GET` reads it, `PATCH` changes only the fields that you send or turns it off and on, and `DELETE` deletes it for good |
-| `GET /api/v1/links/{linkId}/analytics?days=30&timeZone=Asia/Kolkata` | how often people opened this link in the last days: each day, the websites they came from, and their kinds of devices |
-| `/api/v1/texts`, `/api/v1/texts/{textId}` and `/api/v1/texts/{textId}/analytics` | the same for shared texts. The list has only the first 200 characters of each text |
-| `GET /api/v1/links/{linkId}/qr-code?format=SVG` and `GET /api/v1/texts/{textId}/qr-code?format=SVG` | a picture that opens the link when somebody scans it, as SVG or PNG |
-| `/api/v1/files` and `/api/v1/files/{fileId}` | the files of that user. See [Downloading and Deleting a File](#downloading-and-deleting-a-file) |
-| `/api/v1/file-storage` | how much space the files of that user need, and if files are on |
-| `/api/v1/files/{fileId}/share` | the link to a file. `POST` makes it, `PATCH` changes its rules, and `DELETE` deletes it, so the file is private again. The file itself shows the link in `share` |
-| `/api/v1/files/{fileId}/analytics` and `/qr-code` | the same as for links |
-| `/api/v1/secrets` and `/api/v1/secrets/{secretId}` | the secrets of that user. `POST` saves a locked secret, `GET` says if and when somebody opened it, and `DELETE` deletes it for good. No answer has the content |
-| `/api/v1/notes` and `/api/v1/notes/{noteId}` | the notes of that user. The list has only the first 200 characters of each note. `collectionId`, `tagId` and `search` choose which ones. `DELETE` puts a note into the trash. See [Notes](#notes) |
-| `PATCH /api/v1/notes/{noteId}/text` | saves a new title or text, with the version that the user saw |
-| `/api/v1/notes/{noteId}/share`, `/analytics` and `/qr-code` | the link to a note, the same as for files. The note shows it in `share`, and the list has `isShared` |
-| `POST /api/v1/notes/{noteId}/restore` | takes a note out of the trash, for 30 days. Its link works again |
-| `/api/v1/tasks` and `/api/v1/tasks/{taskId}` | the tasks of that user, 50 on each page. `view`, `priority` and `tagId` choose which ones, and `sort` the order. `PATCH` changes only the fields that it has, and `DELETE` puts a task into the trash. See [Tasks](#tasks) |
-| `POST /api/v1/tasks/{taskId}/restore` | takes a task out of the trash, for 30 days |
-| `/api/v1/bookmarks` and `/api/v1/bookmarks/{bookmarkId}` | the bookmarks of that user, 50 on each page. `collectionId` and `tagId` choose which ones, and `collectionIds` in the answer says where each one is. `POST` also answers when the user has this website already: `isNew` is then false. `DELETE` puts a bookmark into the trash. See [Bookmarks](#bookmarks) |
-| `POST /api/v1/bookmarks/{bookmarkId}/restore` | takes a bookmark out of the trash, for 30 days |
-| `/api/v1/collections` and `/api/v1/collections/{collectionId}` | the collections of that user. The list says how many things of each kind are in each one, the last changed first. One collection has all its things in their order. `DELETE` moves it to the trash, and its things stay. `PATCH` also switches on steps and the name of the owner |
-| `POST /api/v1/collections/{collectionId}/restore` | takes a collection out of the trash, for 30 days, with its things and their order |
-| `GET /api/v1/collections/{collectionId}/history` | who added, changed or took out something in the last 90 days. Only for the owner |
-| `/api/v1/collections/{collectionId}/things` and `/{placeId}` | `POST` adds up to 100 things. `PATCH` moves one behind another place, or to the start of a section, or keeps it private. `DELETE` takes it out, and `POST /{placeId}/put-back` brings it back to the same place |
-| `DELETE /api/v1/collections/{collectionId}/people/{personId}/things` | puts everything that one person added into the trash of the owner |
-| `/api/v1/collections/{collectionId}/sections` and `/{sectionId}` | the headings between the things. `DELETE` keeps the things |
-| `PUT /api/v1/collections/{collectionId}/ticks` | the own progress in a collection with steps |
-| `/api/v1/collections/{collectionId}/share`, `/analytics` and `/qr-code` | the link of the collection, as for a file or a note |
-| `GET /api/v1/collection-places?kind=NOTE&thingId=` | in which collections one thing is |
-| `/api/v1/my-profile` | the public profile of that user, also when it is off. `PATCH` changes only the fields that it gets. See [Public Profiles](#public-profiles) |
-| `PUT /api/v1/my-profile/links` | saves all links of the profile, in their order |
-| `PUT` and `DELETE /api/v1/my-profile/things/{kind}/{thingId}` | shows a thing on the profile, or takes it off. `PUT /api/v1/my-profile/things` saves the order |
-| `GET /api/v1/my-profile/qr-code?format=SVG` | the QR code with the address of the profile |
-| `POST /api/v1/files/{fileId}/restore` | takes a file out of the trash, for 30 days. Its link works again |
-| `GET /api/v1/trash` | the deleted notes, tasks, bookmarks, files and collections of that user, 20 on each page, the last deleted first. Only their names. `DELETE` empties the trash. See [Trash](#trash) |
-| `DELETE /api/v1/trash/{kind}/{itemId}` | deletes one item in the trash forever |
-| `POST /api/v1/search` | finds everything of that user that has all `words`, 20 on each page. Empty `words` show the newest things. `kind` and `period` choose which ones. It is a `POST` that changes nothing, so the words are not in an address. See [Search](#search) |
-| `GET /api/v1/dashboard` | at most 5 items of each kind: tasks that are due soon, the last notes and bookmarks, and links that work. See [Dashboard](#dashboard) |
-| `/api/v1/tags` and `/api/v1/tags/{tagId}` | the tags of that user. `DELETE` takes the tag off everything |
-| `POST /api/v1/feedback` | tells us about a problem or an idea. See [Feedback](#feedback) |
-| `POST /api/v1/feedback/{feedbackId}/screenshot` | adds a picture to that message, for one hour. The user cannot open the message or the picture again |
-
-People without an account can share links and texts too. Only the last address here needs a login:
-
-| Address | What it is |
-|---|---|
-| `GET /api/v1/guest-sharing` | says if sharing without an account is on |
-| `POST /api/v1/guest-links` and `POST /api/v1/guest-texts` | shares something for 30 days. The answer has the link, and a secret key that only this browser gets |
-| `DELETE /api/v1/guest-items/{itemId}` | deletes it, with the key in the header `X-Item-Key` |
-| `POST /api/v1/accounts/me/guest-items` | moves such items into the account of the user who is logged in, with their keys |
-
-These are open to everyone who has a link, without a login. They are only for visitors, and show nothing about the owner, except the name in a collection when the owner wants it:
-
-| Address | What it is |
-|---|---|
-| `GET /api/v1/shared-items/{code}` or `/{username}/{name}` | the kind of the item, and what the visitor needs: a password, a click or nothing. If it is nothing, a link opens with this request. Our page then opens every other kind by itself |
-| `POST /api/v1/shared-items/{code}/opens` or `/{username}/{name}/opens` | opens the item, with the password if it needs one. The answer has the address of the website, the text, the locked secret or the address of a download |
-| `GET /api/v1/shared-files/{downloadKey}` | the file that this visitor just opened |
-| `GET /api/v1/shared-collection`, `/notes/{noteId}`, `POST /files/{fileId}/downloads` and `PUT /ticks` | the collection that this visitor opened, one note in it, the address of a download, and the own progress with a login. Each one needs the header `X-Visit-Key` |
-| `GET /api/v1/profiles/{username}` | a public profile that is on. For an old username, the answer has the new one |
-| `GET /api/v1/profiles/{username}/photos/{photoId}` | the photo on that profile |
-| `POST /api/v1/content-reports` | tells us that something is spam or harmful. See [Reports About Shared Content](#reports-about-shared-content) |
-| `POST /api/v1/content-reports/things` | the same for a collection, a note or a file that somebody shares with me, also without a link. Needs a login |
-
-The addresses for the admin all start with `/api/v1/admin/`. See [The Admin Area](#the-admin-area) for their lock:
-
-| Address | What it is |
-|---|---|
-| `/api/v1/admin/access` | if the area is open. `POST` opens it and `DELETE` locks it |
-| `GET /api/v1/admin/overview` | the numbers of the whole app |
-| `GET /api/v1/admin/daily-numbers?days=30` | the totals of each day, up to one year. See [Numbers of Each Day](#numbers-of-each-day) |
-| `GET /api/v1/admin/jobs` | how each background job is doing, and which emails failed. See [Background Jobs](#background-jobs) |
-| `POST /api/v1/admin/jobs/{name}/runs` | starts a job now. The answer 202 does not wait for its end |
-| `POST /api/v1/admin/failed-events/tries` | tries all failed emails again |
-| `GET /api/v1/admin/database` | the size of the database and of each table |
-| `/api/v1/admin/report-cases?status=NEW` and `/{caseId}` | shared items that people reported. `PATCH` says if the admin works on it. See [Deciding About Reports](#deciding-about-reports) |
-| `GET /api/v1/admin/report-cases/{caseId}/reports` | what each person wrote about that item |
-| `POST /api/v1/admin/report-cases/{caseId}/decisions` | turns the item off, turns it on again, or says that nothing is wrong |
-| `/api/v1/admin/feedback?status=NEW&kind=IDEA` and `/{feedbackId}` | the messages of users. `PATCH` changes the status |
-| `GET /api/v1/admin/feedback/{feedbackId}/screenshot` | the picture of a message |
-| `/api/v1/admin/users?status=ACTIVE&search=raj` and `/{userId}` | all users, and everything that the admin may know about one of them. See [One User for the Admin](#one-user-for-the-admin) |
-| `GET /api/v1/admin/users/{userId}/security-events` | what happened with the security of this account |
-| `GET /api/v1/admin/users/{userId}/report-cases` | what people reported of this user |
-| `POST /api/v1/admin/users/{userId}/actions` | does something with the account, such as `BLOCK`. See [What the Admin Does With an Account](#what-the-admin-does-with-an-account) |
-| `GET /api/v1/admin/top-users?by=SPACE` | the 50 users with the most space, or with the most opens |
-| `GET /api/v1/admin/actions?group=CHANGES&userId=` | the history: what the admin did. `VIEWS` lists whose page the admin opened |
+All addresses are in [API.md](API.md), and the rules for new ones in [CODE_RULES.md](CODE_RULES.md#api).
 
 ### Sharing Without an Account
 
@@ -339,7 +212,7 @@ It works only with `GUEST_SHARING_ENABLED=true`. Without it, the error is 403 `G
 
 ### Access for Other People
 
-The module `access` knows which person can do what with a thing of somebody else (No. 100 and 109 in [DECISIONS.md](DECISIONS.md)). Every other module asks it, and has no rule of its own:
+The module `access` knows which person can do what with a thing of somebody else (No. 100 and 109 in [DECISIONS](DECISIONS/README.md)). Every other module asks it, and has no rule of its own:
 
 ```java
 NoteEntity note = access.open(accountId, notes.findOfAnybody(noteId), Right.EDIT)
@@ -364,10 +237,10 @@ NoteEntity note = access.open(accountId, notes.findOfAnybody(noteId), Right.EDIT
 - **"People with the link can edit"** is `shared_items.visitors_can_edit`. The page of the visitor gets the key of the visit, and sends it to `POST /api/v1/joined-things` in the header `X-Visit-Key` after the login. This makes a normal row in `access_people`, with `came_with_link`.
 - **`/shared-by-me` is in `collections`,** because it needs the people and the links together. `access` does not know links.
 
-**When several people change one collection** (No. 114 to 116 in [DECISIONS.md](DECISIONS.md)):
+**When several people change one collection** (No. 114 to 116 in [DECISIONS](DECISIONS/README.md)):
 
 - **A new thing goes directly into the collection.** `POST /notes`, `/tasks`, `/bookmarks` and `/files` take `?collectionId=`. The module asks `NewThings` of `collections` who the owner will be, saves the thing for this owner, and puts it in. All of it is one transaction.
-- **"Save to my VeryPlace" copies a whole collection.** `SaveCopyService` finds what the person can see, `AllThings.save` lets each module copy its own kind, and `FullCollections` puts the copies into a new collection. The switch of the owner is in `CopyRules`. Several rows in `files` can have the same `storage_key`, and `FileCleanup` deletes the content with the last one (No. 118 in [DECISIONS.md](DECISIONS.md)).
+- **"Save to my VeryPlace" copies a whole collection.** `SaveCopyService` finds what the person can see, `AllThings.save` lets each module copy its own kind, and `FullCollections` puts the copies into a new collection. The switch of the owner is in `CopyRules`. Several rows in `files` can have the same `storage_key`, and `FileCleanup` deletes the content with the last one (No. 118 in [DECISIONS](DECISIONS/README.md)).
 - **The examples to start with** are in the enum `ReadyStart`. A new entry there is enough on the server. The website needs only its icon, in `ready-start-list.tsx`.
 - **An own thing goes in as a copy.** `ThingAdder` asks the interface `Things`, and each module copies its own kind. `ThingWithoutCopyException` means that this kind has no copy.
 - **`collection_things.added_by`** is the person who added a thing, and empty for the owner. `files.added_by` counts how much space of the owner this person uses.
@@ -378,7 +251,7 @@ NoteEntity note = access.open(accountId, notes.findOfAnybody(noteId), Right.EDIT
 
 ### Votes, Work and Surprises
 
-The module `votes` has questions and their results. Who takes which thing is in `collections`, because it belongs to the place in the collection. The reasons are in No. 125 to 129 in [DECISIONS.md](DECISIONS.md).
+The module `votes` has questions and their results. Who takes which thing is in `collections`, because it belongs to the place in the collection. The reasons are in No. 125 to 129 in [DECISIONS](DECISIONS/README.md).
 
 ```mermaid
 flowchart TD
@@ -416,21 +289,7 @@ The rights go from low to high, and each one includes the ones before it.
 - **Voting and taking a thing are not rights.** `votes` and `collections` ask two questions: can this account open the thing, and did the owner allow it here?
 - **A private thing in a shared collection** is only for the owner. No other right opens it, not even "edit".
 
-#### The Most Important Tables
-
-| Table | Module | What a row says |
-|---|---|---|
-| `collections` | `collections` | one collection: owner, name, text, look, closed for all, in the trash |
-| `collection_things` | `collections` | one place in a collection: the kind and the ID of the thing, the order, private or not, who added it |
-| `collection_work` | `collections` | one person takes one thing, or got it: open, waiting or done |
-| `votes`, `vote_answers`, `vote_ballots` | `votes` | one question, its answers, and what one person chose |
-| `access_people` | `access` | one person can view, add or edit one thing. A thing is a kind and an ID. Before the sign-up, the row has an email |
-| `shared_items` | `sharing` | one link, as today. `content_id` is the thing that it opens, such as a note or a collection |
-
-- **A link knows its thing, and the thing does not know its links.** So one thing has up to 10 links (No. 124). `role` says which one is in the share box (`MAIN`), which ones the owner added (`EXTRA`), and which one only collects (`COLLECT`).
-- **Files keep `files.shared_item_id`** for the link in the share box. The other links to a file have only `content_id`.
-- **What people send waits in its own table,** `collection_waiting_things`. So nothing of a stranger is in a list, in the search or in the numbers before the owner keeps it. A waiting file is already in `files`, because it uses the space of the owner, and `is_waiting` keeps it out of every list.
-- **No foreign key between modules,** as everywhere. When a thing is deleted for good, its module publishes an event, and `collections`, `access` and `sharing` clean up.
+The tables are in [DATABASE.md](DATABASE.md).
 
 ### Checking Websites
 
@@ -448,7 +307,7 @@ The rights go from low to high, and each one includes the ones before it.
 
 ### The Admin Area
 
-One account is the admin (No. 70 in [DECISIONS.md](DECISIONS.md)). Everything for the admin has an address below `/api/v1/admin/`.
+One account is the admin (No. 70 in [DECISIONS](DECISIONS/README.md)). Everything for the admin has an address below `/api/v1/admin/`.
 
 - **One rule protects all of them.** `AdminAreaFilter` in `common` checks every request below this address before it reaches a controller. So a controller for the admin needs no check of its own, and nobody can forget it.
 - **It asks the interface `AdminAccess`.** The module `admin` answers it, because `common` must not know about accounts.
@@ -462,13 +321,13 @@ One account is the admin (No. 70 in [DECISIONS.md](DECISIONS.md)). Everything fo
 
 - **The login remembers that the area is open.** It is saved in the session of this browser, so every logout locks the area too.
 - **`isAdmin` in `/accounts/me`** tells the website if it should show the link. It is not a protection.
-- **Each module counts its own data.** `AccountStatistics`, `SharingStatistics`, `FileStatistics`, `NoteStatistics`, `TaskStatistics` and `FeedbackStatistics` give the numbers for the start page, `GET /api/v1/admin/overview`. They are only totals, with nothing about one user (No. 71 in [DECISIONS.md](DECISIONS.md)).
+- **Each module counts its own data.** `AccountStatistics`, `SharingStatistics`, `FileStatistics`, `NoteStatistics`, `TaskStatistics` and `FeedbackStatistics` give the numbers for the start page, `GET /api/v1/admin/overview`. They are only totals, with nothing about one user (No. 71 in [DECISIONS](DECISIONS/README.md)).
 
 To add something for the admin, put its controller in `admin` with an address below `/api/v1/admin/`. The tests in `OwnershipTests` check the new address by themselves.
 
 ### Numbers of Each Day
 
-`DailyNumbers` in `admin/internal/numbers` shows how the app grows (No. 71 in [DECISIONS.md](DECISIONS.md)).
+`DailyNumbers` in `admin/internal/numbers` shows how the app grows (No. 71 in [DECISIONS](DECISIONS/README.md)).
 
 - **The table `daily_numbers` has one row for each day in UTC, only with totals.** A job saves the day after it ended. Rows are never deleted.
 - **After a break, the job also saves the missing days**, up to 30 days back. Only the space is empty for them, because nobody can count it later.
@@ -482,7 +341,7 @@ To add something for the admin, put its controller in `admin` with an address be
 
 ### One User for the Admin
 
-The admin finds an account and sees how it uses the app, but nothing private (No. 75 in [DECISIONS.md](DECISIONS.md)).
+The admin finds an account and sees how it uses the app, but nothing private (No. 75 in [DECISIONS](DECISIONS/README.md)).
 
 - **`UserDirectory` in `account` finds users**, also deleted and blocked ones. It is only for what the admin sees, in `admin` and `feedback`. Everything else uses `AccountService`, which does not find them.
 - **Each module adds only numbers.** `SharingStatistics`, `FileStatistics`, `NoteStatistics` and `TaskStatistics` count for one user or for a list of users. The module `admin` puts them together.
@@ -492,7 +351,7 @@ The admin finds an account and sees how it uses the app, but nothing private (No
 
 ### What the Admin Does With an Account
 
-`UserActions` in `account` has one method for each action, and `UserActionService` in `admin` decides if the admin may do it now (No. 76 in [DECISIONS.md](DECISIONS.md)).
+`UserActions` in `account` has one method for each action, and `UserActionService` in `admin` decides if the admin may do it now (No. 76 in [DECISIONS](DECISIONS/README.md)).
 
 | Action | What happens | Needs |
 |---|---|---|
@@ -515,7 +374,7 @@ The admin finds an account and sees how it uses the app, but nothing private (No
 
 ### Feedback
 
-Users tell us about a problem or an idea with `POST /api/v1/feedback` (No. 72 in [DECISIONS.md](DECISIONS.md)). The message is saved in the table `feedback`. How the admin works on it is in [Deciding About Reports](#deciding-about-reports).
+Users tell us about a problem or an idea with `POST /api/v1/feedback` (No. 72 in [DECISIONS](DECISIONS/README.md)). The message is saved in the table `feedback`. How the admin works on it is in [Deciding About Reports](#deciding-about-reports).
 
 | What we save | Where it comes from |
 |---|---|
@@ -538,7 +397,7 @@ Users tell us about a problem or an idea with `POST /api/v1/feedback` (No. 72 in
 
 ### Reports About Shared Content
 
-Anyone can report a link, a text, a secret or a file with `POST /api/v1/content-reports`, also without an account (No. 73 in [DECISIONS.md](DECISIONS.md)). The report is saved in the table `content_reports`, and all reports about one item belong to one row in `report_cases`.
+Anyone can report a link, a text, a secret or a file with `POST /api/v1/content-reports`, also without an account (No. 73 in [DECISIONS](DECISIONS/README.md)). The report is saved in the table `content_reports`, and all reports about one item belong to one row in `report_cases`.
 
 | What we save | Where it comes from |
 |---|---|
@@ -559,17 +418,17 @@ Anyone can report a link, a text, a secret or a file with `POST /api/v1/content-
 
 `feedback` finds the item with `ReportedItems`, a small public service of `sharing`. `sharing` does not know that reports exist, so there is no circle.
 
-**Something without a link** (No. 117 in [DECISIONS.md](DECISIONS.md)): people who have access to a collection, a note or a file report the thing itself. `ReportedThings` in `collections` finds its owner, and only for somebody who can open it. For everybody else, the answer is 404, so nobody finds out what exists.
+**Something without a link** (No. 117 in [DECISIONS](DECISIONS/README.md)): people who have access to a collection, a note or a file report the thing itself. `ReportedThings` in `collections` finds its owner, and only for somebody who can open it. For everybody else, the answer is 404, so nobody finds out what exists.
 
 - The case has a `thing_id` and no link. The admin sees the owner, the kind and the words of the reports, and never the name or the content. If the thing also has a link that works, the admin can open this link like every visitor.
 - To stop the thing, we block its link. A thing without one gets a link that is turned off, only for this. So there is one rule for "VeryPlace stopped it", and `access` asks it before it lets somebody in. The people stay in the list, and get in again when the admin undoes it.
 - A stopped collection also gives nobody the things in it.
 
-**A public profile** (No. 122 in [DECISIONS.md](DECISIONS.md)): the report has the link `/u/username`. `ReportedProfiles` in `profiles` finds the page, also with an old username. The case belongs to the account, so a new username does not start a new case. "Turn off" sets `block_reason` in `profiles`, and nothing else of the account changes.
+**A public profile** (No. 122 in [DECISIONS](DECISIONS/README.md)): the report has the link `/u/username`. `ReportedProfiles` in `profiles` finds the page, also with an old username. The case belongs to the account, so a new username does not start a new case. "Turn off" sets `block_reason` in `profiles`, and nothing else of the account changes.
 
 ### Deciding About Reports
 
-Everybody who reports the same item adds to the same case, so the admin decides only one time (No. 74 in [DECISIONS.md](DECISIONS.md)). `ReportCases` in `feedback` does the work, and the addresses are in `admin`.
+Everybody who reports the same item adds to the same case, so the admin decides only one time (No. 74 in [DECISIONS](DECISIONS/README.md)). `ReportCases` in `feedback` does the work, and the addresses are in `admin`.
 
 | Status of a case | When |
 |---|---|
@@ -594,7 +453,7 @@ A message from a user has the same three statuses in `feedback.status`, and the 
 
 ### Emails About Reports
 
-Three groups of people get emails about reports (No. 74 in [DECISIONS.md](DECISIONS.md)). All the code is in `feedback`:
+Three groups of people get emails about reports (No. 74 in [DECISIONS](DECISIONS/README.md)). All the code is in `feedback`:
 
 | Who | When | How |
 |---|---|---|
@@ -610,7 +469,7 @@ Three groups of people get emails about reports (No. 74 in [DECISIONS.md](DECISI
 
 ### Background Jobs
 
-A job is a method with our annotation `@BackgroundJob("name")`. It runs in every copy of the backend, a minute after the start and then once an hour, or more often with `everyMinutes`. We need no extra library for it (No. 67 in [DECISIONS.md](DECISIONS.md)). Do not use `@Scheduled`, because then the admin does not see the job.
+A job is a method with our annotation `@BackgroundJob("name")`. It runs in every copy of the backend, a minute after the start and then once an hour, or more often with `everyMinutes`. We need no extra library for it (No. 67 in [DECISIONS](DECISIONS/README.md)). Do not use `@Scheduled`, because then the admin does not see the job.
 
 There are two kinds:
 
@@ -636,7 +495,7 @@ There are two kinds:
 - an email waits for more than one hour
 - the app gave up an email in the last day
 
-UptimeRobot opens the address every 5 minutes and writes to the team (No. 95 in [DECISIONS.md](DECISIONS.md)). An email from our own app is not enough, because the emails can be the problem.
+UptimeRobot opens the address every 5 minutes and writes to the team (No. 95 in [DECISIONS](DECISIONS/README.md)). An email from our own app is not enough, because the emails can be the problem.
 
 **The admin sees all jobs on `/admin/system`.** `BackgroundJobs` in `common` finds them by their annotation, and saves the last run of each one in the table `job_runs`:
 
@@ -654,7 +513,7 @@ To add a job, write the method with its annotation, and give it a title and a sh
 
 **Failed events:** `DefaultFailedEvents` handles them again every 5 minutes, with the same waits. The first new try comes after 2 minutes at the earliest, because we never create two links for one account in the same minute. An earlier try would send nothing. So an email that could not go out is sent when the email service works again. After one day it is too late for the email. Then the event is deleted, and the log has an error. The table `given_up_events` remembers its kind and the time for 30 days, but never an address. An event that is still not handled after 10 minutes has failed too, for example because the server stopped.
 
-**When the server sleeps, no job runs.** Some free hosts stop a server that has no visitors. The jobs go on when it wakes up, so nothing is lost, but a reminder would come too late. So the server of the real site must stay awake (No. 91 in [DECISIONS.md](DECISIONS.md)).
+**When the server sleeps, no job runs.** Some free hosts stop a server that has no visitors. The jobs go on when it wakes up, so nothing is lost, but a reminder would come too late. So the server of the real site must stay awake (No. 91 in [DECISIONS](DECISIONS/README.md)).
 
 ### Health
 
@@ -672,7 +531,7 @@ Two addresses show where a problem is. Everybody can open them, because the logi
 
 ### Trash
 
-Notes, tasks, files, bookmarks and collections have a trash (No. 59 in [DECISIONS.md](DECISIONS.md)). The user sees all of them on one page, see [The page for the trash](#the-page-for-the-trash). Each module with a trash follows the same rules:
+Notes, tasks, files, bookmarks and collections have a trash (No. 59 in [DECISIONS](DECISIONS/README.md)). The user sees all of them on one page, see [The page for the trash](#the-page-for-the-trash). Each module with a trash follows the same rules:
 
 - **`deleted_at`:** It is empty for a normal item. "Delete" fills it in, and "Restore" makes it empty again. "Delete forever" deletes the row. A file is different, see below.
 - **Normal queries never return a deleted item.** Its normal address answers 404, also for the owner. Only the trash reads deleted items. One shared test tries this for every kind of item, like `OwnershipTests`.
@@ -688,7 +547,7 @@ Notes, tasks, files, bookmarks and collections have a trash (No. 59 in [DECISION
 
 ### Removing an Account for Good
 
-`AccountRemovalService` has the job `delete-old-accounts` (No. 89 in [DECISIONS.md](DECISIONS.md)). It removes an account that was deleted 30 days ago, and one whose email nobody confirmed for 7 days. The admin can remove a deleted account at once.
+`AccountRemovalService` has the job `delete-old-accounts` (No. 89 in [DECISIONS](DECISIONS/README.md)). It removes an account that was deleted 30 days ago, and one whose email nobody confirmed for 7 days. The admin can remove a deleted account at once.
 
 - **Each module deletes its own data** through the interface `AccountDataRemover` in `account`. Most of them extend `TableRemover` and only name their tables. So `account` knows no other module.
 - **All of it is one transaction**, together with the account itself. When one module has a problem, nothing is gone, and `DueWork` tries again later. So a username is never free while an old link with it still works.
@@ -734,7 +593,7 @@ The privacy policy on `/privacy` tells our users the same. When you change a tim
 
 ### Search
 
-One search finds everything that a user has (No. 87 in [DECISIONS.md](DECISIONS.md)):
+One search finds everything that a user has (No. 87 in [DECISIONS](DECISIONS/README.md)):
 
 - **Each module searches its own items**, and gives them to the module `search` through the interface `Search`. `search` knows no other module, so there is no circle.
 - **`TableSearch` has the rules for every kind:** only the items of this user, all words, the order, and the part of the text around the found word. A module only says in SQL which items it has.
@@ -748,7 +607,7 @@ One search finds everything that a user has (No. 87 in [DECISIONS.md](DECISIONS.
 
 ### Download of All Data
 
-A user can download everything as one ZIP file (No. 88 in [DECISIONS.md](DECISIONS.md)):
+A user can download everything as one ZIP file (No. 88 in [DECISIONS](DECISIONS/README.md)):
 
 - **Each module writes its own part** through the interface `ExportPart`. `export` knows only `account`, so there is no circle. When you build something new that belongs to a user, write its part in the same task. `ExportTests` has the list of all files.
 - **`ExportFiles` is what a part can do:** add a text, a list as JSON, or a file from the storage. It makes every name safe and unique, so the ZIP opens on Windows, macOS and Linux.
@@ -782,7 +641,7 @@ The module `notes` keeps a note two times: `content` has the text with its forma
 - **Lock the tags first, and then the note.** Every change follows this order, so two requests never wait for each other.
 - **The module `tags` knows nothing about notes.** `notes` has the table `note_tags`, and asks `UserTags` which tags belong to the user. When a tag is deleted, the event `TagDeleted` takes it off the notes in the same transaction. `tasks` and `bookmarks` do the same.
 
-**Old versions** let the owner bring a text back (No. 110 in [DECISIONS.md](DECISIONS.md)):
+**Old versions** let the owner bring a text back (No. 110 in [DECISIONS](DECISIONS/README.md)):
 
 - **`NoteVersionService` keeps the text before a change**, in `note_versions`: when the last version is 10 minutes old, when somebody else wrote it, or when a large part of a long note disappears at once.
 - **Up to 50 for each note, and 30 days.** When there are too many, a text that another person replaced goes last. So nobody can push it out with many small changes.
@@ -790,7 +649,7 @@ The module `notes` keeps a note two times: `content` has the text with its forma
 - **Only the owner can see, use and delete them**, because an old text can hold words that were deleted on purpose.
 - **`notes.written_by`** says who wrote the text. It is empty for the owner.
 
-**The search** is a part of the list (No. 80 in [DECISIONS.md](DECISIONS.md)):
+**The search** is a part of the list (No. 80 in [DECISIONS](DECISIONS/README.md)):
 
 - **PostgreSQL makes `notes.search_words` by itself** after each change. The words of the title have the weight A.
 - **`SearchWords` makes the query out of what the user typed**, see [Search](#search).
@@ -838,7 +697,7 @@ A bookmark is a website that a user wants to find again: an address, and maybe a
 - **After a crash, the title stays empty.** `looking_up_since` counts for one minute only, so the page does not wait forever. Removing the title asks the website again.
 - **Tags and the filter for a collection work like in notes**, with the table `bookmark_tags`.
 
-`WebsiteVisitor` opens websites that users typed. Without care, our server could be used to reach computers that only the server can reach. So these rules must stay (No. 84 in [DECISIONS.md](DECISIONS.md)):
+`WebsiteVisitor` opens websites that users typed. Without care, our server could be used to reach computers that only the server can reach. So these rules must stay (No. 84 in [DECISIONS](DECISIONS/README.md)):
 
 - **Only public websites.** `PublicAddresses` answers the question which computer belongs to a domain, and leaves out all private ones. The connection goes to exactly this answer. A check before the visit would not be enough, because the answer can change in between.
 - **Every redirect is checked like the first address**, and there can be at most 5.
@@ -849,7 +708,7 @@ A bookmark is a website that a user wants to find again: an address, and maybe a
 
 ### Collections
 
-A collection holds things of all kinds that belong together (No. 99 in [DECISIONS.md](DECISIONS.md)): notes, files, bookmarks, tasks, short links and texts. A secret cannot be in one.
+A collection holds things of all kinds that belong together (No. 99 in [DECISIONS](DECISIONS/README.md)): notes, files, bookmarks, tasks, short links and texts. A secret cannot be in one.
 
 - **`collections` never reads the content of a thing.** It saves only the kind and the ID in `collection_things`. Each kind has a class with the interface `Things`, which gives the name and a short text. Most of them extend `TableThings` and only name their table. Links and texts come from `SharedContents` in `sharing`.
 - **One question for each kind**, never one for each thing. So a large collection is as fast as a small one.
@@ -903,7 +762,7 @@ On the website, the code is in `features/collections`. Two rules hold everywhere
 
 ### Public Profiles
 
-The page at `/u/username` (No. 120 and 121 in [DECISIONS.md](DECISIONS.md)). The module `profiles` has three tables: `profiles` with one row for each account, `profile_links`, and `profile_things`. The row comes with the first change, so an account without one has a normal, empty profile that is off.
+The page at `/u/username` (No. 120 and 121 in [DECISIONS](DECISIONS/README.md)). The module `profiles` has three tables: `profiles` with one row for each account, `profile_links`, and `profile_things`. The row comes with the first change, so an account without one has a normal, empty profile that is off.
 
 - **`profile_things` remembers the link of the thing, not only the thing.** So a new link of the same thing does not bring it back to the profile. When a thing is deleted for good, `ItemsDeleted` removes its row.
 - **`ThingsWithLink` in `collections` gives the names and the links.** `profiles` asks it on every visit, so a link that was turned off or got a password is gone from the page at once. `WhyHidden` tells the owner the reason.
@@ -914,7 +773,7 @@ On the website, the code is in `features/public-profile`. `ProfileView` draws th
 
 ### Messages to Users
 
-The module `notification` sends every message about the things of a user (No. 83 in [DECISIONS.md](DECISIONS.md)). A module gives it a `Notification` with the things, and `Notifications` does the rest. Emails about the account itself, such as a new password, do not go through it.
+The module `notification` sends every message about the things of a user (No. 83 in [DECISIONS](DECISIONS/README.md)). A module gives it a `Notification` with the things, and `Notifications` does the rest. Emails about the account itself, such as a new password, do not go through it.
 
 - **`NotificationEmails` has the words.** For a new kind of message, add it to `NotificationKind`, to the list in the database, and there.
 - **Nobody gets the same message two times.** The table `notifications` remembers each thing with its moment, for 90 days. It never has the words of a message, because a title is private.
@@ -1037,7 +896,7 @@ The code is in `features/notes`. `/notes` is the list, `/notes/new` a new note, 
 
 ### The text editor
 
-The code is in `features/notes/editor`, and `styles/note-text.css` has the look of a text (No. 77 in [DECISIONS.md](DECISIONS.md)).
+The code is in `features/notes/editor`, and `styles/note-text.css` has the look of a text (No. 77 in [DECISIONS](DECISIONS/README.md)).
 
 - **`note-extensions.ts` has every part that a note can have.** `NoteReader` in the backend has the same list, and `note-reader.tsx` in `features/sharing/visitor` shows a shared note without the editor. Change all three together.
 - **`useTextEditor` makes the editor.** `EditorTools` shows its buttons, and `EditorText` the text. `tools.ts` has the list of all buttons.
@@ -1046,7 +905,7 @@ The code is in `features/notes/editor`, and `styles/note-text.css` has the look 
 
 ### Saving while the user writes
 
-The code is in `features/notes/saving` (No. 78 in [DECISIONS.md](DECISIONS.md)).
+The code is in `features/notes/saving` (No. 78 in [DECISIONS](DECISIONS/README.md)).
 
 | File | What it does |
 |---|---|
@@ -1069,7 +928,7 @@ The code is in `features/tasks`. `/tasks` is the list, and `/tasks/{id}` is the 
 - **A done task keeps its place** until the list loads again. So nothing moves under the finger, and a click by mistake is easy to undo.
 - **The title and the description save by themselves** after a short pause, and when the user leaves them. `useTaskText` does this. It is much smaller than the saver for notes, because a task is short.
 
-**Days and times** (No. 82 in [DECISIONS.md](DECISIONS.md)):
+**Days and times** (No. 82 in [DECISIONS](DECISIONS/README.md)):
 
 - **`lib/calendar-day.ts` works with days as texts**, such as `2027-01-31`. A `Date` has a time zone, and then a day can become the day before.
 - **`useTimeZone` says where the user is.** Use it for "today", and never the clock of the device.
@@ -1084,7 +943,7 @@ The code is in `features/bookmarks`. There is only one page, `/bookmarks`, becau
 - **The title comes a moment later.** While `lookingUp` is true for one bookmark in the list, `useBookmarks` asks again every 1.5 seconds.
 - **For the same website again, a message shows the old bookmark**, with a button to edit it.
 - **Everything else is in the menu of a row**: edit, copy the address and delete. The page has one `EditBookmarkDialog` for all rows.
-- **A row shows the first letter of the website**, and not its icon. Loading icons would tell others what our users save (No. 84 in [DECISIONS.md](DECISIONS.md)).
+- **A row shows the first letter of the website**, and not its icon. Loading icons would tell others what our users save (No. 84 in [DECISIONS](DECISIONS/README.md)).
 
 ### The one box
 
@@ -1143,7 +1002,7 @@ The code is in `features/trash`. There is one page, `/trash`, for every kind of 
 
 ### Pages to leave
 
-The settings have the download of all data, and the way to `/settings/delete-account` (No. 90 in [DECISIONS.md](DECISIONS.md)).
+The settings have the download of all data, and the way to `/settings/delete-account` (No. 90 in [DECISIONS](DECISIONS/README.md)).
 
 - **`OwnerProofForm` asks for the proof** before both: the password, or the username when the account has none.
 - **The download is a normal link.** `POST` checks the password first, and then `startDownload` lets the browser save the file. So even a large file needs no memory of the page. `download` on the link keeps our page open when the server answers with an error.
@@ -1169,7 +1028,7 @@ The code is in `features/sharing/report`. A simple short link opens the website 
 
 ### The privacy policy and the terms
 
-The code is in `features/legal` (No. 93 in [DECISIONS.md](DECISIONS.md)). `LegalPage` is the layout, and `privacy-policy.tsx` and `terms.tsx` have the words.
+The code is in `features/legal` (No. 93 in [DECISIONS](DECISIONS/README.md)). `LegalPage` is the layout, and `privacy-policy.tsx` and `terms.tsx` have the words.
 
 - **Change the words together with the app:** what we save, how long, and which company works for us. Change the date too.
 - **`AgreementNote`** belongs next to every button that makes an account or shares something without one.
@@ -1285,7 +1144,7 @@ We use ImageKit and can move to another service later, such as Cloudflare R2. Th
 - The code for one service is one class in `storage/internal/provider/`, such as `ImageKitStorage`. Another service is another class with the same interface.
 - The database stores our own file key and the storage name, never an address of the service. ImageKit deletes a file only by its own ID, so the small table `stored_files` remembers it. Only `storage` uses this table.
 - `storage` does not know who owns a file. The module that uses it checks the owner, or the rules of a shared link, before it opens a file.
-- Uploads and downloads go through our backend (No. 60 in [DECISIONS.md](DECISIONS.md)). An address of the storage service never leaves it, also not in an error.
+- Uploads and downloads go through our backend (No. 60 in [DECISIONS](DECISIONS/README.md)). An address of the storage service never leaves it, also not in an error.
 - A file goes through in small parts. It never sits in our memory as a whole.
 - `save` tries again after a short problem, such as no answer. When it still fails, a part of the file can be there, so the module that called it must delete the key.
 - Save the key in the database first, then the file. After a crash, we still know the key and can delete the file. Deleting goes the other way: first the file, then the row.
@@ -1321,7 +1180,7 @@ When the storage does not answer in step 4, the row stays without `uploaded_at`,
 
 ### Limits for Space and Traffic
 
-Our storage service allows only some space, and some traffic in one month (No. 64 in [DECISIONS.md](DECISIONS.md)):
+Our storage service allows only some space, and some traffic in one month (No. 64 in [DECISIONS](DECISIONS/README.md)):
 
 - **Space** is the sum of `files.size_bytes`, also for files in the trash. There is no second counter that could be wrong. A file that is deleted forever does not count for its user anymore, but for the whole app until its content is gone. For the whole app, the photos of the users count too: a module that keeps something in the storage says how much with `StorageUsage`.
 - **Uploads of one day** (200 MB for each user) also count files that are gone already. Before the job deletes a young row, it writes its size into `deleted_uploads` and keeps it there for one day. Otherwise somebody could upload and delete all day long.
@@ -1333,7 +1192,7 @@ Our storage service allows only some space, and some traffic in one month (No. 6
 
 ### Profile Photos
 
-The photo of a user belongs to `account`, not to the file library (No. 69 in [DECISIONS.md](DECISIONS.md)):
+The photo of a user belongs to `account`, not to the file library (No. 69 in [DECISIONS](DECISIONS/README.md)):
 
 1. The user chooses a picture and moves it inside a square. The browser cuts it out and sends a JPEG. So every kind of picture works that the device can open.
 2. `SquarePicture` checks the content, with `Pictures` in `common`. Only a real JPEG or PNG with at most 2048 x 2048 pixels passes, and we look at the size before we open the picture. Then it draws a new JPEG with at most 512 x 512 pixels. Nothing else from the file stays, such as the place where a photo was taken.
@@ -1355,7 +1214,7 @@ The photo of a user belongs to `account`, not to the file library (No. 69 in [DE
 3. The browser loads the file from this address. It works for 10 minutes and 10 downloads. Each time, `checkStillOpen` looks if the owner stopped the link.
 4. A job deletes old keys every hour.
 
-Two kinds of files cannot have a link (No. 63 in [DECISIONS.md](DECISIONS.md)):
+Two kinds of files cannot have a link (No. 63 in [DECISIONS](DECISIONS/README.md)):
 
 - A program. `ProgramNames` has the list of endings. A shared file cannot get such a name later.
 - A file with the same content as one that VeryPlace blocked. `files.sha256` finds it.
@@ -1364,7 +1223,7 @@ A file in the trash keeps its `shared_item_id`, but nobody finds it, so the visi
 
 ### Deleting Files for Good
 
-`FileCleanup` has two jobs that run once an hour (No. 68 in [DECISIONS.md](DECISIONS.md)). They do nothing while no storage service is connected:
+`FileCleanup` has two jobs that run once an hour (No. 68 in [DECISIONS](DECISIONS/README.md)). They do nothing while no storage service is connected:
 
 | Job | What it deletes |
 |---|---|
@@ -1432,14 +1291,13 @@ All of this works today. The rules are mostly in `common/internal/security` and 
 |---|---|---|
 | `backend.yml` | backend files change | builds and tests with a real PostgreSQL |
 | `frontend.yml` | frontend files or the API contract change | checks code, types and tests, then builds |
-| `docker.yml` | Docker files or backend app files change | builds and starts the whole app |
-| `e2e.yml` (planned) | push to `main` | tests full user flows |
+| `docker.yml` | Docker files or app files change | builds and starts the whole app, and walks through it in a real browser |
 | `deploy.yml` (planned) | not decided | puts the app online |
 
-**The real site (Planned):** The website runs on Vercel, the backend on Render, the database at Aiven and the files at ImageKit, all with free plans. The limits and what we change before are in No. 91 in [DECISIONS.md](DECISIONS.md).
+**The real site:** The website runs on Vercel, the backend on Render, the database at Aiven and the files at ImageKit, all with free plans. The limits and what we change before are in No. 91 in [DECISIONS](DECISIONS/README.md).
 
 ## Not Decided Yet
 
 - The detailed database design
 
-The reasons for our choices are in [DECISIONS.md](DECISIONS.md).
+The reasons for our choices are in [DECISIONS](DECISIONS/README.md).

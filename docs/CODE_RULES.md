@@ -320,7 +320,7 @@ Never put private data, the wrong value or internal details in an error message.
 | Backend unit | JUnit, Mockito | business rules |
 | Backend integration | Testcontainers | code that uses the database |
 | Frontend unit | Vitest, Testing Library | components and helper code |
-| Full user flow (planned) | Playwright | for example: sign up, then create a note |
+| Full user flow | Playwright | for example: sign up, then create a note |
 
 ## Commit Messages
 

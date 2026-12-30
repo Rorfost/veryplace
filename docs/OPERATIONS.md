@@ -1,6 +1,6 @@
 # Running the Real Site
 
-This guide is for the person who runs VeryPlace for real users. To run it on your own computer, read [SETUP.md](SETUP.md). Why we chose these services is in No. 91 of [DECISIONS.md](DECISIONS.md).
+This guide is for the person who runs VeryPlace for real users. To run it on your own computer, read [SETUP.md](SETUP.md). Why we chose these services is in No. 91 of [DECISIONS](DECISIONS/README.md).
 
 ## The Parts
 

@@ -2,7 +2,7 @@
 
 A PRD (Product Requirements Document) explains what we are building, for whom, and why.
 
-**Status:** the first release is built. The next release is planned, and the reasons are in No. 99 to 102 in [DECISIONS.md](DECISIONS.md). We design and build one feature at a time, so small details may still change.
+**Status:** the first release and the parts 11 to 19 are built. The reasons are in No. 99 to 102 in [DECISIONS](DECISIONS/README.md). We design and build one feature at a time, so small details may still change.
 
 ## The Problem
 
@@ -186,13 +186,11 @@ Rules:
 | Devices | Mobile, tablet and desktop |
 | Safety | Limits, reports and a way to turn off bad links are ready before public sharing opens |
 
-## Next Release
+## Collections and Access
 
-Everything in this part is **Planned**, except where it says "This part works". We build it in this order.
+Everything in this part works.
 
 ### 11. One Way to Share
-
-This part works.
 
 - Share a note or a bookmark too, not only files, links and texts. A shared bookmark is a short link to its website.
 - One share box for everything. It always answers the question: who can see this?
@@ -359,7 +357,7 @@ We will measure these after launch, and set target numbers when we have real dat
 
 The admin panel shows all four under "Over time", without a tracking tool.
 
-With the next release, we also measure (**Planned**):
+Later, we also want to know (**Planned**):
 
 - How many users make a collection with three or more things
 - How many collections are shared, and how many of these are opened

@@ -10,7 +10,7 @@ declare global {
 
 /**
  * How much code a page may load, in kilobytes. A slow phone needs about 1 second for 200 kB. When a
- * page needs more, first look for something that it can load later. See No. 97 in docs/DECISIONS.md.
+ * page needs more, first look for something that it can load later. See No. 97 in docs/DECISIONS.
  */
 const CODE_OF_PUBLIC_PAGES = 470;
 const CODE_OF_PRIVATE_PAGES = 640;

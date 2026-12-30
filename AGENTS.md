@@ -5,7 +5,8 @@ VeryPlace is one repo with a Spring Boot backend (`backend/`) and a Next.js fron
 ## Read Before You Work
 
 - Before writing or changing any code: [docs/CODE_RULES.md](docs/CODE_RULES.md)
-- Before adding a module, folder, dependency or service: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DECISIONS.md](docs/DECISIONS.md)
+- Before adding a module, folder, dependency or service: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DECISIONS](docs/DECISIONS/README.md)
+- Before changing a table: [docs/DATABASE.md](docs/DATABASE.md). To find an address of the API: [docs/API.md](docs/API.md)
 - Before building a feature: its section in [docs/PRD.md](docs/PRD.md)
 - Before building or changing UI: [branding/README.md](branding/README.md). Use the colors and fonts in `branding/tokens.css` and the logo files in `branding/`.
 - When a command or the local setup fails: [docs/SETUP.md](docs/SETUP.md)
@@ -46,6 +47,6 @@ If a check cannot run, say which one and why.
 
 ## Ask First
 
-Stop and ask before you delete data, choose a new technology, or change a decision in `docs/DECISIONS.md`.
+Stop and ask before you delete data, choose a new technology, or change a decision in `docs/DECISIONS`.
 
-When a decision changes, update `docs/DECISIONS.md` in the same piece of work.
+When a decision changes, update `docs/DECISIONS` in the same piece of work.

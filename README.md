@@ -11,21 +11,18 @@ Put anything together. Share it with one link.
 
 VeryPlace is a web app for your notes, files, websites, tasks and links. Everything about one topic stands in one collection. Keep it private, or send one link.
 
-> **Status:** early development. You can already sign up with email or Google, choose a username, change your profile and settings, see the security activity of your account, write notes, plan your tasks with reminders, save bookmarks, keep your files, put all of these together in collections, bring back what you deleted, share a whole collection or a single link, text, secret, file or note, find everything again with one search, and download all your data.
+> **Status:** early development. Everything in the list below works. The next steps come from the people who use it.
 
 ## What You Can Do Today
 
-- **Save:** notes, tasks, bookmarks and files
-- **Put together:** collections with notes, files, websites, tasks, links and texts about one topic, with sections and with steps to tick off
-- **Share:** a whole collection with one link, or single links, texts, secrets, files and notes. With end dates, passwords, open limits and QR codes
+- **Save:** notes with pictures, tasks with reminders, bookmarks and files. Save from any website, or import what you have
+- **Put together:** collections about one topic, with sections, steps to tick off, a cover, and a list or a gallery
+- **Share:** a whole collection or one thing, with one link. With end dates, passwords, open limits, a first day and QR codes
+- **Choose who:** only you, people you add, or anyone with the link. They can view, add or edit
+- **Do it together:** collect things from others, vote, and take or give work
+- **Come back:** follow a collection, see what is new, save your own copy, and print it as a PDF
+- **Show yourself:** a public profile with the collections that you want to show
 - **Find:** one search for everything you save
-
-## What Comes Next
-
-- **Access:** choose who can open something: only you, people you add, or anyone with the link. Choose if they can view or edit
-- **Together:** vote on things, take a task from a shared list, or give one to somebody. For friends, families and group projects
-- **Save a copy:** keep a collection that somebody shared with you
-- **Public profile:** your own page, with the collections that you want to show
 
 The full plan is in the [product requirements](docs/PRD.md).
 
@@ -71,12 +68,15 @@ veryplace/
 
 | Document | What it tells you |
 |---|---|
+| [User guide](docs/USER_GUIDE.md) | How to use VeryPlace, for everybody |
 | [Setup](docs/SETUP.md) | How to run and test the project |
 | [Product requirements](docs/PRD.md) | What we are building, and for whom |
 | [Operations](docs/OPERATIONS.md) | How to run the real site, and what to do when something breaks |
 | [Architecture](docs/ARCHITECTURE.md) | How the parts fit together |
+| [Database](docs/DATABASE.md) | All tables, and how to change them |
+| [API](docs/API.md) | The addresses of the backend |
 | [Code rules](docs/CODE_RULES.md) | How we write code |
-| [Decisions](docs/DECISIONS.md) | What we chose, and why |
+| [Decisions](docs/DECISIONS/README.md) | What we chose, and why |
 | [Brand guide](branding/README.md) | How to use the logo, colors and fonts |
 
 ## Contributing
