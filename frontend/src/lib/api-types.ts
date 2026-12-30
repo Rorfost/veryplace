@@ -35,7 +35,7 @@ export interface paths {
         put?: never;
         /**
          * Give somebody access to my thing
-         * @description Up to 50 people for each thing. Somebody who has access already gets the new right. In a collection, the right also counts for the things in it, except private ones.
+         * @description Up to 50 people for each thing. Somebody who has access already gets the new right. In a collection, the right also counts for the things in it, except private ones. An invitation by email works for an account with exactly this confirmed email, and ends after 30 days when nobody opens the thing. The answer never shows if this account exists.
          */
         post: operations["addPerson"];
         delete?: never;
@@ -66,6 +66,26 @@ export interface paths {
          * @description It counts at once.
          */
         patch: operations["changePerson"];
+        trace?: never;
+    };
+    "/api/v1/access/{kind}/{itemId}/people/{personId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give access back to somebody
+         * @description For a click by mistake. The person has the same right as before, and gets no new email.
+         */
+        post: operations["bringPersonBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/accounts/me": {
@@ -966,6 +986,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/blocked-people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the people who I blocked
+         * @description The newest is first. Somebody whose account does not work now is missing.
+         */
+        get: operations["showBlockedPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blocked-people/{blockId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Unblock a person
+         * @description What this person shares with me is in my list again.
+         */
+        delete: operations["unblockPerson"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bookmarks": {
         parameters: {
             query?: never;
@@ -1703,6 +1763,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/joined-things": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Edit the shared thing that I opened
+         * @description Needs a login, and the key that came from opening the link. From then on, the thing is in "Shared with me", and the owner sees me in the list of people. Somebody who the owner removed cannot come back like this. Also works when I have access already.
+         */
+        post: operations["join"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/links": {
         parameters: {
             query?: never;
@@ -2025,8 +2105,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Show my profile photo
-         * @description A JPEG. Only the user can see it.
+         * Show a profile photo
+         * @description A JPEG. The user can see it, and people who share something with this user.
          */
         get: operations["showPhoto"];
         put?: never;
@@ -2048,7 +2128,7 @@ export interface paths {
         put?: never;
         /**
          * Search in everything I have
-         * @description Finds notes, tasks, bookmarks, files, links, texts and secrets. Items with all words in their name come first, then the newest. Files are found only by their name, and secrets only by their label. Collections are found by their name and their description, and have a list of their own. Items in the trash are never found. Without words, it shows the newest items.
+         * @description Finds notes, tasks, bookmarks, files, links, texts and secrets. Items with all words in their name come first, then the newest. Files are found only by their name, and secrets only by their label. Collections are found by their name and their description, and have a list of their own, and so do the things of other people. Items in the trash are never found. Without words, it shows the newest items.
          */
         post: operations["search"];
         delete?: never;
@@ -2157,6 +2237,50 @@ export interface paths {
          * @description The device needs a new login for its next request.
          */
         delete: operations["logOutDevice"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-by-me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show everything of mine that other people can open
+         * @description Collections, notes and files with an open link or with people, and the ones that I closed. For short links and texts, it has only how many there are.
+         */
+        get: operations["showSharedByMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-by-me/{kind}/{itemId}/closed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Close my thing for everybody else
+         * @description Its link and its people stop at once, and nothing is lost. For a note or a file, people can still open it through a shared collection.
+         */
+        put: operations["closeForOthers"];
+        post?: never;
+        /**
+         * Open my thing for others again
+         * @description The same people have access again, and the link works when it was on before.
+         */
+        delete: operations["openForOthers"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2333,6 +2457,103 @@ export interface paths {
          * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, file for a file, note for a note as it is now, and collection for a collection, with the key to everything in it. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait. A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.
          */
         post: operations["openWithName"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-with-me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show what other people share with me
+         * @description The newest is first. A page has up to 30 things, and can have less when the owner deleted some.
+         */
+        get: operations["showSharedWithMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-with-me/new": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count what is new in the things that other people share with me */
+        get: operations["countNewSharedThings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-with-me/{sharedId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a thing from my list
+         * @description I cannot open it anymore, and the owner keeps it. The owner can add me again.
+         */
+        delete: operations["removeFromMyList"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-with-me/{sharedId}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Block the person who shares this with me
+         * @description Everything from this person leaves my list, and nothing new comes. The person does not see it. What I share with this person stays as it is.
+         */
+        post: operations["blockOwner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-with-me/{sharedId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bring back a thing that I removed from my list
+         * @description Does nothing when the owner ended my access.
+         */
+        post: operations["bringBackToMyList"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2660,9 +2881,14 @@ export interface components {
             username: string | null;
         };
         AddPersonRequest: {
+            /**
+             * Format: email
+             * @example asha@example.com
+             */
+            email?: string | null;
             /** @enum {string} */
             right: "VIEW" | "ADD" | "EDIT" | "OWNER";
-            username: string;
+            username?: string | null;
         };
         AddThingsRequest: {
             things: components["schemas"]["AddedThing"][];
@@ -2722,6 +2948,14 @@ export interface components {
             nextTryAt: string | null;
             /** @enum {string} */
             status: "NEW" | "RUNNING" | "WORKED" | "FAILED" | "LATE";
+        };
+        Block: {
+            /** Format: uuid */
+            id: string;
+            person: components["schemas"]["Person"];
+        };
+        BlockedPeopleResponse: {
+            people: components["schemas"]["Block"][];
         };
         BookmarkResponse: {
             access: components["schemas"]["MyAccess"];
@@ -3155,6 +3389,7 @@ export interface components {
             /** @enum {string} */
             kind: "COLLECTION" | "NOTE" | "TASK" | "BOOKMARK" | "FILE" | "LINK" | "TEXT" | "SECRET";
             name: string | null;
+            owner: string | null;
             /** Format: date-time */
             savedAt: string;
             url: string | null;
@@ -3198,6 +3433,12 @@ export interface components {
             givenUpEvents: components["schemas"]["GivenUpEvents"][];
             jobs: components["schemas"]["BackgroundJobState"][];
             waitingEvents: components["schemas"]["WaitingEvents"][];
+        };
+        JoinedThingResponse: {
+            /** Format: uuid */
+            itemId: string;
+            /** @enum {string} */
+            kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
         };
         JsonNode: unknown;
         KeepGuestItemsRequest: {
@@ -3250,6 +3491,10 @@ export interface components {
             owner: components["schemas"]["Person"] | null;
             /** @enum {string} */
             right: "VIEW" | "ADD" | "EDIT" | "OWNER";
+        };
+        NewSharedThingsResponse: {
+            /** Format: int32 */
+            count: number;
         };
         NotePreviewResponse: {
             /** Format: date-time */
@@ -3323,6 +3568,18 @@ export interface components {
             /** @description The address of the page before ours. We save only its domain, such as instagram.com. */
             referrer?: string;
         };
+        OpenThing: {
+            canVisitorsEdit: boolean;
+            hasLink: boolean;
+            isClosed: boolean;
+            /** Format: uuid */
+            itemId: string;
+            /** @enum {string} */
+            kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+            name: string;
+            /** Format: int32 */
+            people: number;
+        };
         OpenedCollectionResponse: {
             visitKey: string;
         };
@@ -3335,6 +3592,7 @@ export interface components {
         };
         OpenedItemResponse: {
             collection: components["schemas"]["OpenedCollectionResponse"] | null;
+            editKey: string | null;
             encryptedText: string | null;
             file: components["schemas"]["OpenedFileResponse"] | null;
             note: components["schemas"]["OpenedNoteResponse"] | null;
@@ -3391,11 +3649,13 @@ export interface components {
             username: string | null;
         };
         PersonWithAccess: {
+            cameWithLink: boolean;
+            email: string | null;
             /** Format: date-time */
             givenAt: string;
             /** Format: uuid */
             id: string;
-            person: components["schemas"]["Person"];
+            person: components["schemas"]["Person"] | null;
             /** @enum {string} */
             right: "VIEW" | "ADD" | "EDIT" | "OWNER";
         };
@@ -3417,7 +3677,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_NOT_FOUND" | "COLLECTION_ALREADY_SHARED" | "COLLECTION_FULL" | "COLLECTION_NAME_TAKEN" | "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOTE_VERSION_NOT_FOUND" | "NOT_FOUND" | "NO_ACCOUNT" | "NO_PASSWORD" | "OWN_ACCESS" | "OWN_ACCOUNT" | "PERSON_NOT_IN_LIST" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PLACE_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "RIGHT_NOT_POSSIBLE" | "RIGHT_TOO_LOW" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SECTION_NOT_FOUND" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARED_THING_NOT_FOUND" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TASK_NOT_FOUND" | "THING_NOT_FOUND" | "TOO_MANY_COLLECTIONS" | "TOO_MANY_PEOPLE" | "TOO_MANY_PLACES" | "TOO_MANY_REQUESTS" | "TOO_MANY_SECTIONS" | "TOO_MANY_TAGS" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_NOT_FOUND" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "VISIT_ENDED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
+            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_NOT_FOUND" | "CANNOT_JOIN" | "COLLECTION_ALREADY_SHARED" | "COLLECTION_FULL" | "COLLECTION_NAME_TAKEN" | "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EDITING_NOT_POSSIBLE" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOTE_VERSION_NOT_FOUND" | "NOT_FOUND" | "NOT_SHARED_WITH_ME" | "NO_ACCOUNT" | "NO_PASSWORD" | "OWN_ACCESS" | "OWN_ACCOUNT" | "PERSON_NOT_BLOCKED" | "PERSON_NOT_IN_LIST" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PLACE_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "RIGHT_NOT_POSSIBLE" | "RIGHT_TOO_LOW" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SECTION_NOT_FOUND" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARED_THING_NOT_FOUND" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TASK_NOT_FOUND" | "THING_NOT_FOUND" | "TOO_MANY_COLLECTIONS" | "TOO_MANY_PEOPLE" | "TOO_MANY_PLACES" | "TOO_MANY_REQUESTS" | "TOO_MANY_SECTIONS" | "TOO_MANY_TAGS" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_NOT_FOUND" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "VISIT_ENDED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -3540,6 +3800,7 @@ export interface components {
             collections: components["schemas"]["FoundItemResponse"][];
             items: components["schemas"]["FoundItemResponse"][];
             nextCursor: string | null;
+            shared: components["schemas"]["FoundItemResponse"][];
         };
         SecretResponse: {
             /** @enum {string|null} */
@@ -3667,8 +3928,17 @@ export interface components {
             /** @enum {string} */
             status: "ACTIVE" | "TURNED_OFF" | "EXPIRED" | "USED_UP" | "BLOCKED";
             url: string;
+            visitorsCanEdit: boolean;
+        };
+        SharedByMeResponse: {
+            items: components["schemas"]["OpenThing"][];
+            /** Format: int32 */
+            openLinks: number;
+            /** Format: int32 */
+            openTexts: number;
         };
         SharedCollectionResponse: {
+            canEdit: boolean;
             /** Format: date-time */
             changedAt: string;
             description: string | null;
@@ -3723,6 +3993,11 @@ export interface components {
             task: components["schemas"]["TaskInfoResponse"] | null;
             text: string | null;
             url: string | null;
+        };
+        SharedWithMeResponse: {
+            items: components["schemas"]["ThingOfSomebody"][];
+            /** Format: uuid */
+            nextCursor: string | null;
         };
         SharingNumbers: {
             /** Format: int64 */
@@ -3844,7 +4119,24 @@ export interface components {
             nextCursor: string | null;
         };
         ThingAccessResponse: {
+            isClosed: boolean;
             people: components["schemas"]["PersonWithAccess"][];
+            through: components["schemas"]["ThroughCollection"][];
+        };
+        ThingOfSomebody: {
+            /** Format: uuid */
+            id: string;
+            isNew: boolean;
+            /** Format: uuid */
+            itemId: string;
+            /** @enum {string} */
+            kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+            name: string;
+            owner: components["schemas"]["Person"];
+            /** @enum {string} */
+            right: "VIEW" | "ADD" | "EDIT" | "OWNER";
+            /** Format: date-time */
+            sharedAt: string;
         };
         ThingResponse: {
             file: components["schemas"]["FileInfoResponse"] | null;
@@ -3863,6 +4155,14 @@ export interface components {
             task: components["schemas"]["TaskInfoResponse"] | null;
             text: string | null;
             url: string | null;
+        };
+        ThroughCollection: {
+            hasLink: boolean;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            people: number;
         };
         TickRequest: {
             isTicked: boolean;
@@ -3950,6 +4250,7 @@ export interface components {
             name?: string | null;
             password?: string | null;
             turnedOff?: boolean;
+            visitorsCanEdit?: boolean;
         };
         UpdateTaskRequest: {
             description?: string | null;
@@ -4361,6 +4662,18 @@ export interface components {
                 };
             };
         };
+        /** @description NOT_SHARED_WITH_ME: Nobody shares this with you anymore. */
+        NOT_SHARED_WITH_ME: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "NOT_SHARED_WITH_ME";
+                };
+            };
+        };
         /** @description NO_ACCOUNT: There is no VeryPlace account with this email. */
         NO_ACCOUNT: {
             headers: {
@@ -4382,6 +4695,18 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "NO_PASSWORD";
+                };
+            };
+        };
+        /** @description PERSON_NOT_BLOCKED: You have not blocked this person. */
+        PERSON_NOT_BLOCKED: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "PERSON_NOT_BLOCKED";
                 };
             };
         };
@@ -4813,6 +5138,48 @@ export interface operations {
             };
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    bringPersonBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+                personId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description PERSON_NOT_IN_LIST: This person has no access anymore.
+             *     SHARED_THING_NOT_FOUND: This does not exist. Maybe it was deleted.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "PERSON_NOT_IN_LIST" | "SHARED_THING_NOT_FOUND";
+                    };
+                };
+            };
+            409: components["responses"]["TOO_MANY_PEOPLE"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
@@ -6976,6 +7343,53 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    showBlockedPeople: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockedPeopleResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    unblockPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                blockId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["PERSON_NOT_BLOCKED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     showMyBookmarks: {
         parameters: {
             query?: {
@@ -8879,6 +9293,7 @@ export interface operations {
             };
             /**
              * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     EDITING_NOT_POSSIBLE: Other people can only view this, not edit it.
              *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
              *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
              *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
@@ -8890,7 +9305,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
+                        code?: "BAD_REQUEST" | "EDITING_NOT_POSSIBLE" | "INVALID_END_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
                     };
                 };
             };
@@ -9162,6 +9577,78 @@ export interface operations {
                     "application/json": components["schemas"]["ServicesHealthResponse"];
                 };
             };
+        };
+    };
+    join: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinedThingResponse"];
+                };
+            };
+            /**
+             * @description EDITING_NOT_POSSIBLE: Other people can only view this, not edit it.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "EDITING_NOT_POSSIBLE" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description CANNOT_JOIN: You can view this, but not edit it. Ask its owner.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "CANNOT_JOIN" | "FORBIDDEN";
+                    };
+                };
+            };
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
     showMyLinks: {
@@ -10539,6 +11026,82 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    showSharedByMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedByMeResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    closeForOthers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["THING_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    openForOthers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["THING_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     showSharedCollection: {
         parameters: {
             query?: never;
@@ -11040,6 +11603,131 @@ export interface operations {
                 };
             };
             413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showSharedWithMe: {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedWithMeResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    countNewSharedThings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewSharedThingsResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    removeFromMyList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sharedId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["NOT_SHARED_WITH_ME"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    blockOwner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sharedId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["NOT_SHARED_WITH_ME"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    bringBackToMyList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sharedId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["NOT_SHARED_WITH_ME"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };

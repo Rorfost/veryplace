@@ -11,6 +11,7 @@ import java.util.Optional;
  * one is {@code null} and the second one is an empty {@link Optional}.
  *
  * @param turnedOff true stops the link, and false starts it again
+ * @param visitorsCanEdit true lets everybody edit who has the link and a login. Only for notes and collections
  */
 public record UpdateShareRequest(
         @Schema(nullable = true)
@@ -19,7 +20,8 @@ public record UpdateShareRequest(
         @Schema(nullable = true) Optional<Instant> expiresAt,
         @Schema(nullable = true) Optional<@ValidPassword(optional = true) String> password,
         @Schema(nullable = true) Optional<Integer> maxOpens,
-        Boolean turnedOff) {
+        Boolean turnedOff,
+        Boolean visitorsCanEdit) {
 
     public UpdateShareRequest {
         if (name != null) {
@@ -28,7 +30,7 @@ public record UpdateShareRequest(
     }
 
     public RuleChanges toRuleChanges() {
-        return new RuleChanges(name, expiresAt, password, maxOpens, turnedOff);
+        return new RuleChanges(name, expiresAt, password, maxOpens, turnedOff, visitorsCanEdit);
     }
 
     /** Leaves out the password, because this could appear in the logs. */

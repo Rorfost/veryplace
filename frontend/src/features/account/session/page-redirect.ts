@@ -16,6 +16,7 @@ export const PRIVATE_PAGES = [
     "/search",
     "/secrets",
     "/settings",
+    "/shared",
     "/tasks",
     "/texts",
     "/trash",

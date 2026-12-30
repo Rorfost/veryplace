@@ -2,13 +2,15 @@
 
 import { GlobeIcon } from "lucide-react";
 import { BackLink } from "@/components/back-link";
+import { isMine } from "@/features/access/own-thing";
+import { SharedBy } from "@/features/access/shared-by";
 import { MainHeading } from "@/components/main-heading";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { ItemProblem } from "@/features/sharing/owner/item-problem";
 import { OneBox } from "@/features/one-box/one-box";
 import { countOf } from "@/lib/count-of";
 import { type Collection, useCollection } from "../queries";
-import { isOpenForOthers, ShareCollection } from "../share/share-collection";
+import { ShareCollection, useIsOpenForOthers } from "../share/share-collection";
 import { StepProgress } from "../steps/step-progress";
 import { AddMenu } from "./add-menu";
 import { CollectionActions } from "./collection-actions";
@@ -20,7 +22,11 @@ export function CollectionScreen({ collectionId }: { collectionId: string }) {
 
     return (
         <div className="@container max-w-3xl">
-            <BackLink href="/collections">Collections</BackLink>
+            {collection.data && !isMine(collection.data.access) ? (
+                <BackLink href="/shared">Shared</BackLink>
+            ) : (
+                <BackLink href="/collections">Collections</BackLink>
+            )}
 
             {collection.isPending && (
                 <LoadingIndicator>Loading your collection…</LoadingIndicator>
@@ -42,8 +48,9 @@ export function CollectionScreen({ collectionId }: { collectionId: string }) {
 }
 
 function OpenCollection({ collection }: { collection: Collection }) {
-    const { id, name, description, things, hasSteps, tickedPlaceIds } =
+    const { access, name, description, things, hasSteps, tickedPlaceIds } =
         collection;
+    const isOwner = isMine(access);
 
     return (
         <>
@@ -51,10 +58,12 @@ function OpenCollection({ collection }: { collection: Collection }) {
                 <MainHeading className="min-w-0 text-3xl wrap-anywhere md:text-4xl">
                     {name}
                 </MainHeading>
-                <div className="flex shrink-0 items-center gap-1">
-                    <ShareCollection collection={collection} />
-                    <CollectionActions collection={collection} />
-                </div>
+                {isOwner && (
+                    <div className="flex shrink-0 items-center gap-1">
+                        <ShareCollection collection={collection} />
+                        <CollectionActions collection={collection} />
+                    </div>
+                )}
             </div>
 
             {description && (
@@ -67,18 +76,10 @@ function OpenCollection({ collection }: { collection: Collection }) {
             )}
 
             <div className="mt-6">
-                <OneBox collectionId={id}>
-                    <AddMenu collection={collection} />
-                </OneBox>
-                {isOpenForOthers(collection) && (
-                    <p className="mt-2.5 flex items-start gap-2 text-sm text-pretty text-muted-foreground">
-                        <GlobeIcon
-                            aria-hidden="true"
-                            className="mt-0.5 size-4 shrink-0"
-                        />
-                        People with the link see what you add at once. To hide
-                        one thing, choose “Keep private” in its menu.
-                    </p>
+                {isOwner ? (
+                    <AddThings collection={collection} />
+                ) : (
+                    <SharedBy access={access} />
                 )}
             </div>
 
@@ -93,7 +94,11 @@ function OpenCollection({ collection }: { collection: Collection }) {
                                     ).length
                                 }
                                 all={things.length}
-                                text="Only you see your ticks. Everybody who has the link ticks alone, too."
+                                text={
+                                    isOwner
+                                        ? "Only you see your ticks. Everybody else ticks alone, too."
+                                        : "Only you see your ticks."
+                                }
                             />
                         </div>
                     ) : (
@@ -103,6 +108,26 @@ function OpenCollection({ collection }: { collection: Collection }) {
                     ))}
                 <ThingList collection={collection} />
             </div>
+        </>
+    );
+}
+
+function AddThings({ collection }: { collection: Collection }) {
+    return (
+        <>
+            <OneBox collectionId={collection.id}>
+                <AddMenu collection={collection} />
+            </OneBox>
+            {useIsOpenForOthers(collection) && (
+                <p className="mt-2.5 flex items-start gap-2 text-sm text-pretty text-muted-foreground">
+                    <GlobeIcon
+                        aria-hidden="true"
+                        className="mt-0.5 size-4 shrink-0"
+                    />
+                    Other people see what you add at once. To hide one thing,
+                    choose “Keep private” in its menu.
+                </p>
+            )}
         </>
     );
 }

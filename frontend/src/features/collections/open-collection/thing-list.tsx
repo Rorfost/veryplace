@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Reorder } from "motion/react";
 import { useTimeZone } from "@/features/account/time-zone/use-time-zone";
+import { isMine } from "@/features/access/own-thing";
 import { NoItemsYet } from "@/features/sharing/owner/no-items-yet";
 import { momentIn } from "@/lib/calendar-day";
 import { useMoveThing, useTickSteps } from "../mutations";
@@ -10,7 +11,7 @@ import { type Row, toRows } from "./rows";
 import { SectionRow } from "./section-row";
 import { ThingRow } from "./thing-row";
 
-/** Everything in a collection, in the order of the user. */
+/** Everything in a collection, in its order. */
 export function ThingList({ collection }: { collection: Collection }) {
     const { id, hasSteps, tickedPlaceIds } = collection;
     const move = useMoveThing(id);
@@ -36,7 +37,13 @@ export function ThingList({ collection }: { collection: Collection }) {
 
     if (allRows.length === 0) {
         return (
-            <NoItemsYet text="Nothing is in this collection yet. Paste a website, write a note or drop files in the box above. “Add” also has everything that you already have." />
+            <NoItemsYet
+                text={
+                    isMine(collection.access)
+                        ? "Nothing is in this collection yet. Paste a website, write a note or drop files in the box above. “Add” also has everything that you already have."
+                        : "Nothing is in this collection yet. You see new things as soon as somebody adds them."
+                }
+            />
         );
     }
 

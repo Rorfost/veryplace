@@ -19,6 +19,13 @@ public interface AccountService {
      */
     boolean hasConfirmedEmail(UUID accountId, String email);
 
+    /**
+     * Never tell a user what this finds. Nobody may learn which email has an account here.
+     *
+     * @param email in any letter case
+     */
+    Optional<UUID> findIdByConfirmedEmail(String email);
+
     /** The time zone of the user. UTC as long as we do not know it. */
     ZoneId findTimeZone(UUID accountId);
 

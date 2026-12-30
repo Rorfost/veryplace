@@ -2,12 +2,16 @@ package com.veryplace.collections.internal.service;
 
 import com.veryplace.access.AccessKind;
 import com.veryplace.access.ThingDirectory;
+import com.veryplace.access.ThingDirectory.CollectionWithThing;
 import com.veryplace.collections.Thing;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.internal.persistence.CollectionEntity;
 import com.veryplace.collections.internal.persistence.CollectionRepository;
 import com.veryplace.collections.internal.persistence.Place;
 import com.veryplace.collections.internal.persistence.PlaceRepository;
+import com.veryplace.sharing.SharedItem;
+import com.veryplace.sharing.SharedItemStatus;
+import com.veryplace.sharing.SharingService;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +32,7 @@ class DefaultThingDirectory implements ThingDirectory {
     private final CollectionRepository collections;
     private final PlaceRepository places;
     private final AllThings things;
+    private final SharingService sharing;
 
     @Override
     public Map<UUID, String> findNames(UUID ownerId, AccessKind kind, Collection<UUID> ids) {
@@ -46,6 +51,21 @@ class DefaultThingDirectory implements ThingDirectory {
                 .filter(place -> !place.isPrivate())
                 .map(Place::collectionId)
                 .collect(Collectors.toSet());
+    }
+
+    @Override
+    public List<CollectionWithThing> describeCollectionsWith(UUID ownerId, AccessKind kind, UUID id) {
+        Set<UUID> collectionIds = findCollectionsWith(ownerId, kind, id);
+        Map<UUID, SharedItem> links = sharing.findLinksTo(ownerId, collectionIds);
+
+        return collections.findAllByIds(ownerId, collectionIds).stream()
+                .map(collection -> new CollectionWithThing(
+                        collection.getId(), collection.getName(), isOpen(links.get(collection.getId()))))
+                .toList();
+    }
+
+    private static boolean isOpen(SharedItem link) {
+        return link != null && link.status() == SharedItemStatus.ACTIVE;
     }
 
     @Override

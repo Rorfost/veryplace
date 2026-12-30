@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+import { answerWithoutAccess } from "./no-access";
 
 type Answer = "no connection" | "no answer yet" | NormalAnswer;
 
@@ -11,7 +12,7 @@ type NormalAnswer = {
 
 /**
  * Answers the requests of the page in place of the real backend, one answer after the other.
- * Many pages ask for the collections of a thing. That has its own answer: there are none.
+ * Many pages ask for the collections of a thing and who has access. That has its own answer: there are none.
  * Returns the requests that the page sent.
  */
 export function fakeBackend(...answers: Answer[]) {
@@ -24,6 +25,13 @@ export function fakeBackend(...answers: Answer[]) {
                 return Response.json({ items: [] });
             }
 
+            const path = address.replace("/api/v1", "");
+            const withoutAccess = answerWithoutAccess(path);
+
+            if (withoutAccess) {
+                return withoutAccess;
+            }
+
             const answer = answers.shift();
 
             if (!answer) {
@@ -31,7 +39,7 @@ export function fakeBackend(...answers: Answer[]) {
             }
 
             requests.push({
-                path: address.replace("/api/v1", ""),
+                path,
                 body: options?.body ? JSON.parse(String(options.body)) : null,
             });
 

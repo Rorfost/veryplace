@@ -22,5 +22,6 @@ export const someShare: FileShare = {
     hasPassword: false,
     maxOpens: null,
     openCount: 0,
+    visitorsCanEdit: false,
     createdAt: "2027-01-03T10:00:00Z",
 };

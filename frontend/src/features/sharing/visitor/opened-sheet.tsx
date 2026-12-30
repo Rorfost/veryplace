@@ -8,6 +8,8 @@ type OpenedSheetProps = {
     copyLabel: string;
     /** Below the title, when the visitor has to know it first. */
     warning?: string;
+    /** Before the button that copies. */
+    action?: React.ReactNode;
     /** The content in its own look. */
     children: React.ReactNode;
 };
@@ -18,6 +20,7 @@ export function OpenedSheet({
     content,
     copyLabel,
     warning,
+    action,
     children,
 }: OpenedSheetProps) {
     return (
@@ -31,7 +34,10 @@ export function OpenedSheet({
                         {title}
                     </MainHeading>
 
-                    <CopyButton text={content} label={copyLabel} />
+                    <div className="flex flex-wrap gap-3">
+                        {action}
+                        <CopyButton text={content} label={copyLabel} />
+                    </div>
                 </div>
 
                 {warning && (

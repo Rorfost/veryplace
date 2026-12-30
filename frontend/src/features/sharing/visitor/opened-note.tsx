@@ -1,3 +1,4 @@
+import { EditButton } from "@/features/access/join/edit-button";
 import {
     type NoteContent,
     plainTextOf,
@@ -7,10 +8,14 @@ import { NoteReader } from "./note-reader";
 import type { OpenedItem } from "./open-shared-item";
 import { OpenedSheet } from "./opened-sheet";
 
-type OpenedNoteProps = { note: NonNullable<OpenedItem["note"]> };
+type OpenedNoteProps = {
+    note: NonNullable<OpenedItem["note"]>;
+    /** Only when everybody with the link can edit the note. */
+    editKey: string | null;
+};
 
 /** A note that somebody shared, with the format of its owner. */
-export function OpenedNote({ note }: OpenedNoteProps) {
+export function OpenedNote({ note, editKey }: OpenedNoteProps) {
     // The backend checks each part of the text, so it is always the text of a note.
     const content: NoteContent = note.content;
     const text = plainTextOf(content);
@@ -20,6 +25,7 @@ export function OpenedNote({ note }: OpenedNoteProps) {
             title={note.title ?? "Shared note"}
             content={text}
             copyLabel="Copy text"
+            action={editKey && <EditButton visitKey={editKey} />}
         >
             <div className="flex flex-col gap-3">
                 <div className="rounded-xl border bg-card p-5 sm:p-7">

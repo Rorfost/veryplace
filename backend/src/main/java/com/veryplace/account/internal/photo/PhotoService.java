@@ -1,5 +1,6 @@
 package com.veryplace.account.internal.photo;
 
+import com.veryplace.account.PhotoViewers;
 import com.veryplace.account.internal.google.GooglePhotos;
 import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountPhotoEntity;
@@ -40,6 +41,7 @@ public class PhotoService implements StorageUsage {
     private final AccountPhotoRepository photos;
     private final FileStorage storage;
     private final GooglePhotos googlePhotos;
+    private final PhotoViewers viewers;
     private final RateLimiter rateLimiter;
     private final TransactionOperations transactions;
 
@@ -81,13 +83,18 @@ public class PhotoService implements StorageUsage {
         use(accountId, null);
     }
 
-    /** Only the owner sees the photo. Do not call it inside a transaction, because the content comes from the storage. */
+    /**
+     * For the user, and for people who share something with this user. Do not call it inside a transaction, because the
+     * content comes from the storage.
+     */
     public InputStream open(UUID accountId, UUID photoId) {
         checkIsOn();
         rateLimiter.check(VIEWS_PER_HOUR, accountId.toString());
 
-        AccountPhotoEntity photo =
-                photos.findByIdAndAccountId(photoId, accountId).orElseThrow(PhotoNotFoundException::new);
+        AccountPhotoEntity photo = photos.findUserOf(photoId)
+                .filter(ownerId -> ownerId.equals(accountId) || viewers.canSeePhotoOf(accountId, ownerId))
+                .flatMap(ownerId -> photos.findByIdAndAccountId(photoId, ownerId))
+                .orElseThrow(PhotoNotFoundException::new);
 
         return storage.open(photo.getStorageKey());
     }

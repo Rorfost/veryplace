@@ -58,6 +58,17 @@ public class PlaceRepository {
                 .list();
     }
 
+    /** What everybody sees who can open these collections of one owner. In no order. */
+    public List<Place> findPublicIn(UUID ownerId, Collection<UUID> collectionIds) {
+        return jdbc.sql("""
+                        SELECT %s FROM collection_things p JOIN collections c ON c.id = p.collection_id
+                        WHERE c.account_id = ? AND c.id = ANY(?) AND c.deleted_at IS NULL AND NOT p.is_private
+                        """.formatted(COLUMNS))
+                .params(ownerId, new SqlArrayValue("uuid", collectionIds.toArray()))
+                .query(Place.class)
+                .list();
+    }
+
     /** At the end of the collection. */
     public void add(UUID collectionId, ThingKind kind, UUID thingId) {
         jdbc.sql("""

@@ -72,7 +72,7 @@
         },
         "/api/v1/access/{kind}/{itemId}/people": {
             "post": {
-                "description": "Up to 50 people for each thing. Somebody who has access already gets the new right. In a collection, the right also counts for the things in it, except private ones.",
+                "description": "Up to 50 people for each thing. Somebody who has access already gets the new right. In a collection, the right also counts for the things in it, except private ones. An invitation by email works for an account with exactly this confirmed email, and ends after 30 days when nobody opens the thing. The answer never shows if this account exists.",
                 "operationId": "addPerson",
                 "parameters": [
                     {
@@ -402,6 +402,96 @@
                     }
                 },
                 "summary": "Change what somebody can do with my thing"
+            }
+        },
+        "/api/v1/access/{kind}/{itemId}/people/{personId}/restore": {
+            "post": {
+                "description": "For a click by mistake. The person has the same right as before, and gets no new email.",
+                "operationId": "bringPersonBack",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "COLLECTION",
+                                "NOTE",
+                                "FILE",
+                                "TASK",
+                                "BOOKMARK",
+                                "LINK",
+                                "TEXT"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "itemId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "personId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "PERSON_NOT_IN_LIST",
+                                                        "SHARED_THING_NOT_FOUND"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "PERSON_NOT_IN_LIST: This person has no access anymore.\nSHARED_THING_NOT_FOUND: This does not exist. Maybe it was deleted."
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/TOO_MANY_PEOPLE"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Give access back to somebody"
             }
         },
         "/api/v1/accounts/me": {
@@ -3774,6 +3864,69 @@
                 "summary": "Confirm the email"
             }
         },
+        "/api/v1/blocked-people": {
+            "get": {
+                "description": "The newest is first. Somebody whose account does not work now is missing.",
+                "operationId": "showBlockedPeople",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BlockedPeopleResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show the people who I blocked"
+            }
+        },
+        "/api/v1/blocked-people/{blockId}": {
+            "delete": {
+                "description": "What this person shares with me is in my list again.",
+                "operationId": "unblockPerson",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "blockId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/PERSON_NOT_BLOCKED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Unblock a person"
+            }
+        },
         "/api/v1/bookmarks": {
             "get": {
                 "description": "The newest ones come first. Bookmarks in the trash are not in the list.",
@@ -6833,6 +6986,7 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "BAD_REQUEST",
+                                                        "EDITING_NOT_POSSIBLE",
                                                         "INVALID_END_DATE",
                                                         "INVALID_OPEN_LIMIT",
                                                         "VALIDATION_FAILED"
@@ -6844,7 +6998,7 @@
                                 }
                             }
                         },
-                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nINVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.\nINVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nEDITING_NOT_POSSIBLE: Other people can only view this, not edit it.\nINVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.\nINVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
                     },
                     "401": {
                         "$ref": "#/components/responses/UNAUTHORIZED"
@@ -7415,6 +7569,124 @@
                     }
                 },
                 "summary": "See if the database and the file storage work"
+            }
+        },
+        "/api/v1/joined-things": {
+            "post": {
+                "description": "Needs a login, and the key that came from opening the link. From then on, the thing is in \"Shared with me\", and the owner sees me in the list of people. Somebody who the owner removed cannot come back like this. Also works when I have access already.",
+                "operationId": "join",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Visit-Key",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JoinedThingResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "EDITING_NOT_POSSIBLE",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "EDITING_NOT_POSSIBLE: Other people can only view this, not edit it.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "CANNOT_JOIN",
+                                                        "FORBIDDEN"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "CANNOT_JOIN: You can view this, but not edit it. Ask its owner.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this."
+                    },
+                    "410": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_EXPIRED",
+                                                        "SHARED_ITEM_TURNED_OFF",
+                                                        "VISIT_ENDED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nVISIT_ENDED: Too much time has passed. Open the link again."
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Edit the shared thing that I opened"
             }
         },
         "/api/v1/links": {
@@ -9309,7 +9581,7 @@
         },
         "/api/v1/profile-photos/{photoId}": {
             "get": {
-                "description": "A JPEG. Only the user can see it.",
+                "description": "A JPEG. The user can see it, and people who share something with this user.",
                 "operationId": "showPhoto",
                 "parameters": [
                     {
@@ -9353,12 +9625,12 @@
                         "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
                     }
                 },
-                "summary": "Show my profile photo"
+                "summary": "Show a profile photo"
             }
         },
         "/api/v1/search": {
             "post": {
-                "description": "Finds notes, tasks, bookmarks, files, links, texts and secrets. Items with all words in their name come first, then the newest. Files are found only by their name, and secrets only by their label. Collections are found by their name and their description, and have a list of their own. Items in the trash are never found. Without words, it shows the newest items.",
+                "description": "Finds notes, tasks, bookmarks, files, links, texts and secrets. Items with all words in their name come first, then the newest. Files are found only by their name, and secrets only by their label. Collections are found by their name and their description, and have a list of their own, and so do the things of other people. Items in the trash are never found. Without words, it shows the newest items.",
                 "operationId": "search",
                 "requestBody": {
                     "content": {
@@ -9753,6 +10025,145 @@
                     }
                 },
                 "summary": "Log out one device"
+            }
+        },
+        "/api/v1/shared-by-me": {
+            "get": {
+                "description": "Collections, notes and files with an open link or with people, and the ones that I closed. For short links and texts, it has only how many there are.",
+                "operationId": "showSharedByMe",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SharedByMeResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show everything of mine that other people can open"
+            }
+        },
+        "/api/v1/shared-by-me/{kind}/{itemId}/closed": {
+            "delete": {
+                "description": "The same people have access again, and the link works when it was on before.",
+                "operationId": "openForOthers",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "COLLECTION",
+                                "NOTE",
+                                "FILE",
+                                "TASK",
+                                "BOOKMARK",
+                                "LINK",
+                                "TEXT"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "itemId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/THING_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Open my thing for others again"
+            },
+            "put": {
+                "description": "Its link and its people stop at once, and nothing is lost. For a note or a file, people can still open it through a shared collection.",
+                "operationId": "closeForOthers",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "COLLECTION",
+                                "NOTE",
+                                "FILE",
+                                "TASK",
+                                "BOOKMARK",
+                                "LINK",
+                                "TEXT"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "itemId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/THING_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Close my thing for everybody else"
             }
         },
         "/api/v1/shared-collection": {
@@ -10610,6 +11021,192 @@
                     }
                 },
                 "summary": "Open a shared item, with its own name"
+            }
+        },
+        "/api/v1/shared-with-me": {
+            "get": {
+                "description": "The newest is first. A page has up to 30 things, and can have less when the owner deleted some.",
+                "operationId": "showSharedWithMe",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SharedWithMeResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Show what other people share with me"
+            }
+        },
+        "/api/v1/shared-with-me/new": {
+            "get": {
+                "operationId": "countNewSharedThings",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NewSharedThingsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Count what is new in the things that other people share with me"
+            }
+        },
+        "/api/v1/shared-with-me/{sharedId}": {
+            "delete": {
+                "description": "I cannot open it anymore, and the owner keeps it. The owner can add me again.",
+                "operationId": "removeFromMyList",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "sharedId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NOT_SHARED_WITH_ME"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Remove a thing from my list"
+            }
+        },
+        "/api/v1/shared-with-me/{sharedId}/block": {
+            "post": {
+                "description": "Everything from this person leaves my list, and nothing new comes. The person does not see it. What I share with this person stays as it is.",
+                "operationId": "blockOwner",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "sharedId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NOT_SHARED_WITH_ME"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Block the person who shares this with me"
+            }
+        },
+        "/api/v1/shared-with-me/{sharedId}/restore": {
+            "post": {
+                "description": "Does nothing when the owner ended my access.",
+                "operationId": "bringBackToMyList",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "sharedId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NOT_SHARED_WITH_ME"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "summary": "Bring back a thing that I removed from my list"
             }
         },
         "/api/v1/status": {
@@ -12462,6 +13059,31 @@
                 },
                 "description": "NOT_FOUND: This address does not exist."
             },
+            "NOT_SHARED_WITH_ME": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "NOT_SHARED_WITH_ME"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "NOT_SHARED_WITH_ME: Nobody shares this with you anymore."
+            },
             "NO_ACCOUNT": {
                 "content": {
                     "application/problem+json": {
@@ -12511,6 +13133,31 @@
                     }
                 },
                 "description": "NO_PASSWORD: You have no password yet. We can send you a link to choose one."
+            },
+            "PERSON_NOT_BLOCKED": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "PERSON_NOT_BLOCKED"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "PERSON_NOT_BLOCKED: You have not blocked this person."
             },
             "PHOTOS_OFF": {
                 "content": {
@@ -13088,6 +13735,15 @@
             "AddPersonRequest": {
                 "type": "object",
                 "properties": {
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "email",
+                        "example": "asha@example.com",
+                        "maxLength": 254
+                    },
                     "right": {
                         "type": "string",
                         "enum": [
@@ -13098,14 +13754,15 @@
                         ]
                     },
                     "username": {
-                        "type": "string",
-                        "maxLength": 100,
-                        "minLength": 1
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
                     }
                 },
                 "required": [
-                    "right",
-                    "username"
+                    "right"
                 ]
             },
             "AddThingsRequest": {
@@ -13385,6 +14042,36 @@
                     "name",
                     "nextTryAt",
                     "status"
+                ]
+            },
+            "Block": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "person": {
+                        "$ref": "#/components/schemas/Person"
+                    }
+                },
+                "required": [
+                    "id",
+                    "person"
+                ]
+            },
+            "BlockedPeopleResponse": {
+                "type": "object",
+                "properties": {
+                    "people": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Block"
+                        }
+                    }
+                },
+                "required": [
+                    "people"
                 ]
             },
             "BookmarkResponse": {
@@ -14923,6 +15610,12 @@
                             "null"
                         ]
                     },
+                    "owner": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "savedAt": {
                         "type": "string",
                         "format": "date-time"
@@ -14939,6 +15632,7 @@
                     "id",
                     "kind",
                     "name",
+                    "owner",
                     "savedAt",
                     "url"
                 ]
@@ -15080,6 +15774,31 @@
                     "givenUpEvents",
                     "jobs",
                     "waitingEvents"
+                ]
+            },
+            "JoinedThingResponse": {
+                "type": "object",
+                "properties": {
+                    "itemId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "COLLECTION",
+                            "NOTE",
+                            "FILE",
+                            "TASK",
+                            "BOOKMARK",
+                            "LINK",
+                            "TEXT"
+                        ]
+                    }
+                },
+                "required": [
+                    "itemId",
+                    "kind"
                 ]
             },
             "JsonNode": { },
@@ -15291,6 +16010,18 @@
                 "required": [
                     "owner",
                     "right"
+                ]
+            },
+            "NewSharedThingsResponse": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "count"
                 ]
             },
             "NotePreviewResponse": {
@@ -15557,6 +16288,52 @@
                     }
                 }
             },
+            "OpenThing": {
+                "type": "object",
+                "properties": {
+                    "canVisitorsEdit": {
+                        "type": "boolean"
+                    },
+                    "hasLink": {
+                        "type": "boolean"
+                    },
+                    "isClosed": {
+                        "type": "boolean"
+                    },
+                    "itemId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "COLLECTION",
+                            "NOTE",
+                            "FILE",
+                            "TASK",
+                            "BOOKMARK",
+                            "LINK",
+                            "TEXT"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "people": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "canVisitorsEdit",
+                    "hasLink",
+                    "isClosed",
+                    "itemId",
+                    "kind",
+                    "name",
+                    "people"
+                ]
+            },
             "OpenedCollectionResponse": {
                 "type": "object",
                 "properties": {
@@ -15605,6 +16382,12 @@
                             }
                         ]
                     },
+                    "editKey": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "encryptedText": {
                         "type": [
                             "string",
@@ -15650,6 +16433,7 @@
                 },
                 "required": [
                     "collection",
+                    "editKey",
                     "encryptedText",
                     "file",
                     "note",
@@ -15845,6 +16629,15 @@
             "PersonWithAccess": {
                 "type": "object",
                 "properties": {
+                    "cameWithLink": {
+                        "type": "boolean"
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "givenAt": {
                         "type": "string",
                         "format": "date-time"
@@ -15854,7 +16647,14 @@
                         "format": "uuid"
                     },
                     "person": {
-                        "$ref": "#/components/schemas/Person"
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Person"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
                     },
                     "right": {
                         "type": "string",
@@ -15867,6 +16667,8 @@
                     }
                 },
                 "required": [
+                    "cameWithLink",
+                    "email",
                     "givenAt",
                     "id",
                     "person",
@@ -15935,6 +16737,7 @@
                             "BOOKMARK_ADDRESS_TOO_LONG",
                             "BOOKMARK_EXISTS",
                             "BOOKMARK_NOT_FOUND",
+                            "CANNOT_JOIN",
                             "COLLECTION_ALREADY_SHARED",
                             "COLLECTION_FULL",
                             "COLLECTION_NAME_TAKEN",
@@ -15942,6 +16745,7 @@
                             "COLLECTION_NOT_SHARED",
                             "DOWNLOAD_ENDED",
                             "DOWNLOAD_LIMIT_REACHED",
+                            "EDITING_NOT_POSSIBLE",
                             "EMAIL_CHANGED_RECENTLY",
                             "EMAIL_NOT_CONFIRMED",
                             "EMAIL_USED",
@@ -15990,10 +16794,12 @@
                             "NOTE_TOO_LONG",
                             "NOTE_VERSION_NOT_FOUND",
                             "NOT_FOUND",
+                            "NOT_SHARED_WITH_ME",
                             "NO_ACCOUNT",
                             "NO_PASSWORD",
                             "OWN_ACCESS",
                             "OWN_ACCOUNT",
+                            "PERSON_NOT_BLOCKED",
                             "PERSON_NOT_IN_LIST",
                             "PHOTOS_OFF",
                             "PHOTO_NOT_FOUND",
@@ -16511,12 +17317,19 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "shared": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FoundItemResponse"
+                        }
                     }
                 },
                 "required": [
                     "collections",
                     "items",
-                    "nextCursor"
+                    "nextCursor",
+                    "shared"
                 ]
             },
             "SecretResponse": {
@@ -16972,6 +17785,9 @@
                     },
                     "url": {
                         "type": "string"
+                    },
+                    "visitorsCanEdit": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
@@ -16983,12 +17799,40 @@
                     "name",
                     "openCount",
                     "status",
-                    "url"
+                    "url",
+                    "visitorsCanEdit"
+                ]
+            },
+            "SharedByMeResponse": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OpenThing"
+                        }
+                    },
+                    "openLinks": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "openTexts": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "items",
+                    "openLinks",
+                    "openTexts"
                 ]
             },
             "SharedCollectionResponse": {
                 "type": "object",
                 "properties": {
+                    "canEdit": {
+                        "type": "boolean"
+                    },
                     "changedAt": {
                         "type": "string",
                         "format": "date-time"
@@ -17039,6 +17883,7 @@
                     }
                 },
                 "required": [
+                    "canEdit",
                     "changedAt",
                     "description",
                     "hasSteps",
@@ -17249,6 +18094,28 @@
                     "task",
                     "text",
                     "url"
+                ]
+            },
+            "SharedWithMeResponse": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ThingOfSomebody"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "items",
+                    "nextCursor"
                 ]
             },
             "SharingNumbers": {
@@ -17731,15 +18598,83 @@
             "ThingAccessResponse": {
                 "type": "object",
                 "properties": {
+                    "isClosed": {
+                        "type": "boolean"
+                    },
                     "people": {
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/PersonWithAccess"
                         }
+                    },
+                    "through": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ThroughCollection"
+                        }
                     }
                 },
                 "required": [
-                    "people"
+                    "isClosed",
+                    "people",
+                    "through"
+                ]
+            },
+            "ThingOfSomebody": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "isNew": {
+                        "type": "boolean"
+                    },
+                    "itemId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "COLLECTION",
+                            "NOTE",
+                            "FILE",
+                            "TASK",
+                            "BOOKMARK",
+                            "LINK",
+                            "TEXT"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "owner": {
+                        "$ref": "#/components/schemas/Person"
+                    },
+                    "right": {
+                        "type": "string",
+                        "enum": [
+                            "VIEW",
+                            "ADD",
+                            "EDIT",
+                            "OWNER"
+                        ]
+                    },
+                    "sharedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "isNew",
+                    "itemId",
+                    "kind",
+                    "name",
+                    "owner",
+                    "right",
+                    "sharedAt"
                 ]
             },
             "ThingResponse": {
@@ -17839,6 +18774,31 @@
                     "task",
                     "text",
                     "url"
+                ]
+            },
+            "ThroughCollection": {
+                "type": "object",
+                "properties": {
+                    "hasLink": {
+                        "type": "boolean"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "people": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "hasLink",
+                    "id",
+                    "name",
+                    "people"
                 ]
             },
             "TickRequest": {
@@ -18172,6 +19132,9 @@
                         ]
                     },
                     "turnedOff": {
+                        "type": "boolean"
+                    },
+                    "visitorsCanEdit": {
                         "type": "boolean"
                     }
                 }

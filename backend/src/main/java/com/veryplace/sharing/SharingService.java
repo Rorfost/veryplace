@@ -82,6 +82,9 @@ public interface SharingService {
      */
     SharedItemPage findPage(UUID accountId, SharedItemKind kind, UUID cursor);
 
+    /** Every link of these kinds that works now. The newest is first. */
+    List<OpenLink> findOpen(UUID accountId, Collection<SharedItemKind> kinds);
+
     /** For a kind that searches its own content. Leaves out what does not belong to the user. */
     List<SharedItem> findAll(UUID accountId, Collection<UUID> itemIds);
 

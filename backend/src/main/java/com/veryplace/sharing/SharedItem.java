@@ -14,6 +14,7 @@ import java.util.UUID;
  * @param blockReason empty when VeryPlace did not block it
  * @param expiresAt empty when it has no end
  * @param maxOpens empty when there is no limit
+ * @param visitorsCanEdit true when everybody can edit who has the link and a login
  */
 public record SharedItem(
         UUID id,
@@ -26,4 +27,5 @@ public record SharedItem(
         boolean hasPassword,
         Integer maxOpens,
         long openCount,
+        boolean visitorsCanEdit,
         Instant createdAt) {}

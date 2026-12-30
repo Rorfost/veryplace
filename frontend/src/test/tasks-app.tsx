@@ -8,6 +8,7 @@ import type { Group } from "@/features/groups/group-kinds";
 import type { Task } from "@/features/tasks/queries";
 import { TasksScreen } from "@/features/tasks/tasks-screen";
 import { momentIn } from "@/lib/calendar-day";
+import { answerWithoutAccess } from "./no-access";
 import { asha } from "./asha";
 import { toAnOwnThing } from "@/features/access/own-thing";
 
@@ -84,7 +85,7 @@ export function installTasksApp() {
                 };
                 backend.requests.push(request);
 
-                return answer(request);
+                return answerWithoutAccess(request.path) ?? answer(request);
             }),
         );
     });

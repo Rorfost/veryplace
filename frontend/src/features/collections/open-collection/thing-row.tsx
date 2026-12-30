@@ -12,6 +12,7 @@ import {
     EyeOffIcon,
     GripVerticalIcon,
     LockIcon,
+    PencilIcon,
 } from "lucide-react";
 import { IconBox } from "@/components/icon-box";
 import { itemIcons } from "@/components/item-kinds";
@@ -26,6 +27,8 @@ import {
     MenuTrigger,
 } from "@/components/ui/menu";
 import { toast } from "@/components/ui/toast";
+import { canEdit, isMine } from "@/features/access/own-thing";
+import { useEditBookmark } from "@/features/bookmarks/use-edit-bookmark";
 import { useChangeTask } from "@/features/tasks/mutations";
 import { DoneBox } from "@/features/tasks/task-checkbox";
 import { AddToCollectionDialog } from "../add-to-collection-dialog";
@@ -57,15 +60,15 @@ type ThingRowProps = {
     renderStep?: (name: string) => React.ReactNode;
 };
 
-/** Why visitors do not get something that the owner wants to show. */
+/** Why others do not get something that the owner wants to show. */
 const reasons: Record<NonNullable<PlacedThing["hiddenBecause"]>, string> = {
-    PROGRAM: "Hidden from visitors, because a program can harm a device.",
-    BLOCKED: "Hidden from visitors, because VeryPlace blocked it.",
+    PROGRAM: "Hidden from others, because a program can harm a device.",
+    BLOCKED: "Hidden from others, because VeryPlace blocked it.",
     DANGEROUS_WEBSITE:
-        "Hidden from visitors, because Google warns about this website.",
-    LINK_CLOSED: "Hidden from visitors, because its link does not work now.",
+        "Hidden from others, because Google warns about this website.",
+    LINK_CLOSED: "Hidden from others, because its link does not work now.",
     NEW_ACCOUNT:
-        "Hidden from visitors for now. A new account can show only 20 websites in a collection.",
+        "Hidden from others for now. A new account can show only 20 websites in a collection.",
 };
 
 /** One thing in a collection. A click on any place of the row opens it. */
@@ -86,7 +89,9 @@ export function ThingRow({
         thing,
         collection.id,
         today,
+        isMine(collection.access),
     );
+    const mayEdit = canEdit(collection.access);
     const isDone = thing.task?.isDone ?? false;
 
     function moveWithKeys(event: React.KeyboardEvent) {
@@ -109,11 +114,12 @@ export function ThingRow({
             className="group relative flex items-start gap-3 rounded-lg bg-background px-3 py-3 transition-colors duration-150 hover:bg-muted motion-reduce:transition-none"
         >
             {renderStep?.(name)}
-            {thing.kind === "TASK" ? (
+            {thing.kind === "TASK" && mayEdit ? (
                 <TaskBox taskId={thing.id} name={name} isDone={isDone} />
             ) : (
                 <IconBox
                     icon={itemIcons[kind]}
+                    tone={isDone ? "quiet" : "soft"}
                     // The number of the step needs the space on a phone.
                     className={cn(renderStep && "max-sm:hidden")}
                 />
@@ -159,26 +165,33 @@ export function ThingRow({
                 )}
             </div>
 
-            <button
-                aria-label={`Move ${name}. Use the up and down arrow keys.`}
-                title="Drag to move"
-                onPointerDown={(event) => drag.start(event)}
-                onKeyDown={moveWithKeys}
-                // "touch-none", so the page does not scroll while a finger moves the thing.
-                className="relative z-10 -mr-2 flex h-10 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100"
-            >
-                <GripVerticalIcon aria-hidden="true" className="size-5" />
-            </button>
+            {mayEdit && (
+                <>
+                    <button
+                        aria-label={`Move ${name}. Use the up and down arrow keys.`}
+                        title="Drag to move"
+                        onPointerDown={(event) => drag.start(event)}
+                        onKeyDown={moveWithKeys}
+                        // "touch-none", so the page does not scroll while a finger moves the thing.
+                        className="relative z-10 -mr-2 flex h-10 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100"
+                    >
+                        <GripVerticalIcon
+                            aria-hidden="true"
+                            className="size-5"
+                        />
+                    </button>
 
-            <ThingActions
-                thing={thing}
-                rowAbove={rowAbove}
-                name={name}
-                collection={collection}
-                isFirst={isFirst}
-                isLast={isLast}
-                onMove={onMove}
-            />
+                    <ThingActions
+                        thing={thing}
+                        rowAbove={rowAbove}
+                        name={name}
+                        collection={collection}
+                        isFirst={isFirst}
+                        isLast={isLast}
+                        onMove={onMove}
+                    />
+                </>
+            )}
         </Reorder.Item>
     );
 }
@@ -225,7 +238,9 @@ function ThingActions({
     onMove,
 }: ThingActionsProps) {
     const { placeId, isPrivate } = thing;
-    const { id: collectionId, sections } = collection;
+    const { id: collectionId, sections, access } = collection;
+    const isOwner = isMine(access);
+    const bookmark = useEditBookmark();
     const [isAdding, setIsAdding] = useState(false);
     const [isMoving, setIsMoving] = useState(false);
     const privacy = useChangePrivacy();
@@ -244,13 +259,16 @@ function ThingActions({
             type: "success",
             title: "Taken out of this collection",
             description: `“${name}” is not deleted.`,
-            actionProps: {
-                children: "Undo",
-                onClick: () =>
-                    putBack
-                        .mutateAsync({ thing, after: rowAbove })
-                        .catch(showProblem),
-            },
+            // Only the owner can put a thing of the owner into a collection.
+            actionProps: isOwner
+                ? {
+                      children: "Undo",
+                      onClick: () =>
+                          putBack
+                              .mutateAsync({ thing, after: rowAbove })
+                              .catch(showProblem),
+                  }
+                : undefined,
         });
     }
 
@@ -295,30 +313,41 @@ function ThingActions({
 
                     <MenuSeparator />
 
-                    <MenuItem
-                        onClick={() =>
-                            privacy.mutate(
-                                {
-                                    collectionId,
-                                    placeId,
-                                    isPrivate: !isPrivate,
-                                },
-                                { onError: showProblem },
-                            )
-                        }
-                    >
-                        {isPrivate ? (
-                            <EyeIcon aria-hidden="true" />
-                        ) : (
-                            <LockIcon aria-hidden="true" />
-                        )}
-                        {isPrivate ? "Show to visitors" : "Keep private"}
-                    </MenuItem>
+                    {thing.kind === "BOOKMARK" && (
+                        <MenuItem onClick={() => bookmark.editById(thing.id)}>
+                            <PencilIcon aria-hidden="true" />
+                            Edit
+                        </MenuItem>
+                    )}
 
-                    <MenuItem onClick={() => setIsAdding(true)}>
-                        <CollectionIcon aria-hidden="true" />
-                        Add to collection
-                    </MenuItem>
+                    {isOwner && (
+                        <>
+                            <MenuItem
+                                onClick={() =>
+                                    privacy.mutate(
+                                        {
+                                            collectionId,
+                                            placeId,
+                                            isPrivate: !isPrivate,
+                                        },
+                                        { onError: showProblem },
+                                    )
+                                }
+                            >
+                                {isPrivate ? (
+                                    <EyeIcon aria-hidden="true" />
+                                ) : (
+                                    <LockIcon aria-hidden="true" />
+                                )}
+                                {isPrivate ? "Show to others" : "Keep private"}
+                            </MenuItem>
+
+                            <MenuItem onClick={() => setIsAdding(true)}>
+                                <CollectionIcon aria-hidden="true" />
+                                Add to collection
+                            </MenuItem>
+                        </>
+                    )}
                     <MenuItem onClick={takeOut} disabled={remove.isPending}>
                         <CircleMinusIcon aria-hidden="true" />
                         Take out of this collection
@@ -326,6 +355,7 @@ function ThingActions({
                 </MenuContent>
             </Menu>
 
+            {bookmark.dialog}
             <AddToCollectionDialog
                 things={[thing]}
                 isOpen={isAdding}

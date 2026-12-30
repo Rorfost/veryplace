@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { GlobeIcon, LockIcon } from "lucide-react";
+import { GlobeIcon, LockIcon, UsersRoundIcon } from "lucide-react";
 import { IconBox } from "@/components/icon-box";
 import { MoreDetails } from "@/components/more-details";
+import { SwitchRow } from "@/components/switch-row";
+import { showProblem } from "@/components/show-problem";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -14,21 +16,26 @@ import { QrCodeButton, type QrCodePath } from "../qr-code/qr-code-button";
 import { NewShareForm } from "./new-share-form";
 import {
     type BoxKind,
+    canBeEdited,
     describeAccess,
-    type Share,
+    type ShareInBox,
     type ShareActions,
 } from "./share";
 import { ShareRulesForm } from "./share-rules-form";
 
-type ShareBoxProps = {
+export type ShareBoxProps = {
     kind: BoxKind;
     /** Null for something private that has no link yet. */
-    share: Share | null;
+    share: ShareInBox | null;
     actions: ShareActions;
     /** The address of the picture. Missing only while there is no link. */
     qrCodePath?: QrCodePath;
     /** On a page that has the address of the link as its title. */
     hidesAddress?: boolean;
+    /** The list of people, for something that the user can also share with some of them. */
+    people?: React.ReactNode;
+    /** True when somebody in this list can open it now. */
+    hasPeople?: boolean;
     /** More about the link, such as how often people opened it. */
     children?: React.ReactNode;
 };
@@ -41,6 +48,8 @@ export function ShareBox({
     kind,
     share,
     actions,
+    people,
+    hasPeople = false,
     ...linkProps
 }: ShareBoxProps) {
     // The button that the user pressed goes away, so the focus moves to what takes its place.
@@ -59,12 +68,22 @@ export function ShareBox({
 
     return (
         <div className="flex max-w-xl flex-col gap-6">
-            <WhoCanSee kind={kind} share={share} />
+            <WhoCanSee kind={kind} share={share} hasPeople={hasPeople} />
+
+            {people && (
+                <>
+                    <BoxPart title="People">{people}</BoxPart>
+                    <h3 className="-mb-2 border-t pt-6 text-lg font-semibold">
+                        Link
+                    </h3>
+                </>
+            )}
 
             {share ? (
                 <ShareLink
                     kind={kind}
                     share={share}
+                    hasPeople={hasPeople}
                     change={withFocus(actions.change)}
                     remove={actions.remove && withFocus(actions.remove)}
                     takesFocus={takesFocus}
@@ -83,14 +102,40 @@ export function ShareBox({
     );
 }
 
+function BoxPart({
+    title,
+    children,
+}: {
+    title: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <section aria-label={title} className="border-t pt-6">
+            <h3 className="mb-4 text-lg font-semibold">{title}</h3>
+            {children}
+        </section>
+    );
+}
+
 /** The first thing in the box, so nobody has to guess it. A screen reader says it again after a change. */
-function WhoCanSee({ kind, share }: Pick<ShareBoxProps, "kind" | "share">) {
-    const { isShared, who, text } = describeAccess(kind, share);
+function WhoCanSee({
+    kind,
+    share,
+    hasPeople,
+}: Pick<ShareBoxProps, "kind" | "share"> & { hasPeople: boolean }) {
+    const { isShared, who, text } = describeAccess(kind, share, hasPeople);
+    const isOnlyForPeople = isShared && share?.status !== "ACTIVE";
 
     return (
         <div role="status" className="flex items-start gap-3.5">
             <IconBox
-                icon={isShared ? GlobeIcon : LockIcon}
+                icon={
+                    isOnlyForPeople
+                        ? UsersRoundIcon
+                        : isShared
+                          ? GlobeIcon
+                          : LockIcon
+                }
                 tone={isShared ? "strong" : "soft"}
                 className="mt-0.5"
             />
@@ -102,15 +147,17 @@ function WhoCanSee({ kind, share }: Pick<ShareBoxProps, "kind" | "share">) {
     );
 }
 
-type ShareLinkProps = Omit<ShareBoxProps, "share" | "actions"> &
+type ShareLinkProps = Omit<ShareBoxProps, "share" | "actions" | "people"> &
     Pick<ShareActions, "change" | "remove"> & {
-        share: Share;
+        share: ShareInBox;
+        hasPeople: boolean;
         takesFocus: boolean;
     };
 
 function ShareLink({
     kind,
     share,
+    hasPeople,
     change,
     remove,
     takesFocus,
@@ -135,6 +182,7 @@ function ShareLink({
                 <>
                     <SwitchButtons
                         share={share}
+                        offLabel={hasPeople ? "Turn off link" : "Only me"}
                         change={change}
                         takesFocus={takesFocus}
                     >
@@ -153,6 +201,10 @@ function ShareLink({
                         )}
                     </SwitchButtons>
 
+                    {canBeEdited(kind) && share.status === "ACTIVE" && (
+                        <EditSwitch share={share} change={change} />
+                    )}
+
                     <div className="flex flex-col">
                         {/* It opens by itself when only a new option can help. */}
                         <MoreDetails title="Options" isOpen={isStopped}>
@@ -168,24 +220,61 @@ function ShareLink({
                         {children}
                     </div>
 
-                    {remove && <DeleteLink kind={kind} remove={remove} />}
+                    {remove && (
+                        <DeleteLink
+                            kind={kind}
+                            offLabel={hasPeople ? "Turn off link" : "Only me"}
+                            remove={remove}
+                        />
+                    )}
                 </>
             )}
         </>
     );
 }
 
+/** Off for every new link. Only somebody with an account can edit, so the owner always knows who it was. */
+function EditSwitch({
+    share,
+    change,
+}: Pick<ShareLinkProps, "share" | "change">) {
+    const [isTurningOn, setIsTurningOn] = useState<boolean>();
+
+    async function turn(visitorsCanEdit: boolean) {
+        setIsTurningOn(visitorsCanEdit);
+
+        try {
+            await change({ visitorsCanEdit });
+        } catch (error) {
+            showProblem(error as ApiError);
+        } finally {
+            setIsTurningOn(undefined);
+        }
+    }
+
+    return (
+        <SwitchRow
+            title="People with the link can edit"
+            text="They have to log in first. Then they are in the list of people, and you can remove them."
+            isOn={isTurningOn ?? share.visitorsCanEdit ?? false}
+            onChange={turn}
+        />
+    );
+}
+
 type SwitchButtonsProps = {
-    share: Share;
+    share: ShareInBox;
+    offLabel: string;
     change: ShareActions["change"];
     takesFocus: boolean;
     /** What the user can do with a link that works. */
     children: React.ReactNode;
 };
 
-/** "Only me" keeps the link, so the same one works again later, also on a printed card. */
+/** Turning it off keeps the link, so the same one works again later, also on a printed card. */
 function SwitchButtons({
     share: { status },
+    offLabel,
     change,
     takesFocus,
     children,
@@ -226,7 +315,7 @@ function SwitchButtons({
                         onClick={() => turnOff(true)}
                     >
                         <LockIcon aria-hidden="true" />
-                        Only me
+                        {offLabel}
                     </Button>
                 </div>
             ) : (
@@ -246,10 +335,11 @@ function SwitchButtons({
 
 type DeleteLinkProps = {
     kind: BoxKind;
+    offLabel: string;
     remove: NonNullable<ShareActions["remove"]>;
 };
 
-function DeleteLink({ kind, remove }: DeleteLinkProps) {
+function DeleteLink({ kind, offLabel, remove }: DeleteLinkProps) {
     return (
         <ConfirmDialog
             trigger={
@@ -258,7 +348,7 @@ function DeleteLink({ kind, remove }: DeleteLinkProps) {
                 </Button>
             }
             title="Delete this link for good?"
-            description={`Nobody can open it anymore, and its numbers are gone too. You cannot undo this. To stop it only for some time, choose “Only me”. Your ${kind} stays.`}
+            description={`Nobody can open it anymore, and its numbers are gone too. You cannot undo this. To stop it only for some time, choose “${offLabel}”. Your ${kind} stays.`}
             confirmLabel="Delete link"
             destructive
             onConfirm={async () => {

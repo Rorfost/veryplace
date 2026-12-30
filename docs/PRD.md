@@ -234,7 +234,9 @@ And what they can do:
 | Delete for good, give access to others | | | yes |
 
 - It works for a collection and for a single note. A single file can only be viewed and downloaded.
-- "Shared with me" shows what other people share with me. "Shared by me" shows everything that others can see, and I can stop each one there.
+- Somebody without an account gets one email. After the sign-up with this email, the thing is there. I never learn if an email has an account.
+- "Anyone with the link can edit" works only with a login. I see everybody who came this way, and can remove them.
+- "Shared with me" shows what other people share with me. "Shared by me" shows everything that others can see, and I can close each one there, and open it again.
 - Everything in a collection belongs to its owner, also what other people add. So nothing disappears when somebody leaves.
 - The owner can bring back an older version of a note, up to 30 days old.
 - When two people change the same note, nobody loses a text.

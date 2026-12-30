@@ -3,6 +3,7 @@ import { BellIcon, CalendarIcon, FlagIcon } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { useTimeZone } from "@/features/account/time-zone/use-time-zone";
+import { isMine } from "@/features/access/own-thing";
 import { quietButton } from "@/features/groups/tag-picker";
 import { momentIn, nameOfMoment } from "@/lib/calendar-day";
 import { DuePicker } from "../fields/due-picker";
@@ -55,29 +56,37 @@ export function TaskFields({ task, today }: TaskFieldsProps) {
                 }
             />
 
-            <ReminderPicker
-                task={task}
-                onChoose={(reminder) => change.mutate({ reminder })}
-                trigger={
-                    <Button
-                        variant="ghost"
-                        aria-label={
-                            reminderName
-                                ? `Reminder: ${reminderName}`
-                                : "Add a reminder"
+            {/* The emails go to the owner, so only the owner decides about them. */}
+            {isMine(task.access) && (
+                <>
+                    <ReminderPicker
+                        task={task}
+                        onChoose={(reminder) => change.mutate({ reminder })}
+                        trigger={
+                            <Button
+                                variant="ghost"
+                                aria-label={
+                                    reminderName
+                                        ? `Reminder: ${reminderName}`
+                                        : "Add a reminder"
+                                }
+                                className={cn(
+                                    quietButton,
+                                    reminder && "text-foreground",
+                                )}
+                            >
+                                <BellIcon
+                                    aria-hidden="true"
+                                    className="size-4"
+                                />
+                                {reminderName ?? "Reminder"}
+                            </Button>
                         }
-                        className={cn(
-                            quietButton,
-                            reminder && "text-foreground",
-                        )}
-                    >
-                        <BellIcon aria-hidden="true" className="size-4" />
-                        {reminderName ?? "Reminder"}
-                    </Button>
-                }
-            />
+                    />
 
-            <ReminderNote task={task} today={today} />
+                    <ReminderNote task={task} today={today} />
+                </>
+            )}
 
             <PriorityMenu
                 chosen={priority}

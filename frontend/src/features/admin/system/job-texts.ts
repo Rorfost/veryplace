@@ -63,6 +63,11 @@ const jobTexts: Partial<Record<string, JobText>> = {
         description:
             "Removes what people shared without an account, 30 days after it ended.",
     },
+    "delete-old-invitations": {
+        title: "Delete old invitations",
+        description:
+            "Forgets the email addresses of invited people who did not come within 30 days.",
+    },
     "delete-old-limits": {
         title: "Delete old limits",
         description:

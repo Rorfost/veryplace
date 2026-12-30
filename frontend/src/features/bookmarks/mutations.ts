@@ -16,10 +16,8 @@ export type NewBookmark = Pick<Bookmark, "url" | "tagIds"> & {
     collectionId?: string;
 };
 
-export type BookmarkChange = Pick<
-    Bookmark,
-    "url" | "title" | "description" | "tagIds"
->;
+export type BookmarkChange = Pick<Bookmark, "title" | "description"> &
+    Partial<Pick<Bookmark, "url" | "tagIds">>;
 
 /** Only the backend knows which lists have the bookmark now. */
 function reload(queryClient: QueryClient) {

@@ -1,39 +1,43 @@
 import { useState } from "react";
-import { GlobeIcon, Share2Icon } from "lucide-react";
 import { showProblem } from "@/components/show-problem";
 import { SwitchRow } from "@/components/switch-row";
-import { Button } from "@/components/ui/button";
+import { useThingAccess, isOpenForPeople } from "@/features/access/queries";
+import { ShareButton } from "@/features/access/share-button";
+import { ThingShareBox } from "@/features/access/thing-share-box";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { OpensDetails } from "@/features/sharing/analytics/opens-section";
-import { ShareBox } from "@/features/sharing/box/share-box";
 import { ShareWindow } from "@/features/sharing/box/share-window";
 import { withIds } from "@/lib/api-path";
 import { useChangeCollection } from "../mutations";
 import { type Collection, collectionKey } from "../queries";
 import { useCollectionSharing } from "./use-collection-sharing";
 
-export const isOpenForOthers = ({ share }: Pick<Collection, "share">) =>
+export const hasOpenLink = ({ share }: Pick<Collection, "share">) =>
     share?.status === "ACTIVE";
+
+/** With its link, or because the owner added somebody. */
+export function useIsOpenForOthers(collection: Collection) {
+    const access = useThingAccess(toAccessThing(collection));
+
+    return hasOpenLink(collection) || isOpenForPeople(access.data);
+}
+
+const toAccessThing = ({ id }: Collection) => ({
+    kind: "COLLECTION" as const,
+    itemId: id,
+});
 
 /** The button on the page of a collection. It always says if other people can see it. */
 export function ShareCollection({ collection }: { collection: Collection }) {
     const [isOpen, setIsOpen] = useState(false);
-    const isShared = isOpenForOthers(collection);
 
     return (
         <>
-            <Button
-                variant={isShared ? "secondary" : "default"}
-                aria-haspopup="dialog"
+            <ShareButton
+                isShared={useIsOpenForOthers(collection)}
+                hasLink={hasOpenLink(collection)}
                 onClick={() => setIsOpen(true)}
-            >
-                {isShared ? (
-                    <GlobeIcon aria-hidden="true" />
-                ) : (
-                    <Share2Icon aria-hidden="true" />
-                )}
-                {isShared ? "Shared" : "Share"}
-            </Button>
+            />
 
             <ShareWindow
                 name={collection.name}
@@ -51,7 +55,8 @@ function CollectionShareBox({ collection }: { collection: Collection }) {
     const actions = useCollectionSharing(collectionId);
 
     return (
-        <ShareBox
+        <ThingShareBox
+            thing={toAccessThing(collection)}
             kind="collection"
             share={share}
             actions={actions}
@@ -74,7 +79,7 @@ function CollectionShareBox({ collection }: { collection: Collection }) {
                     </div>
                 </>
             )}
-        </ShareBox>
+        </ThingShareBox>
     );
 }
 

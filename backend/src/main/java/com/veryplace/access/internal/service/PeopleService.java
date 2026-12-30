@@ -7,8 +7,12 @@ import com.veryplace.access.internal.persistence.AccessPeopleRepository;
 import com.veryplace.access.internal.persistence.AccessPerson;
 import com.veryplace.account.AccountService;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +26,7 @@ public class PeopleService {
     private final AccessPeopleRepository people;
     private final ThingDirectory things;
     private final AccountService accounts;
+    private final ApplicationEventPublisher events;
 
     /** @param username in small letters */
     @Transactional
@@ -40,38 +45,94 @@ public class PeopleService {
     @Transactional
     public void give(UUID ownerId, AccessKind kind, UUID itemId, UUID accountId, Right right) {
         checkOwner(ownerId, kind, itemId);
-        checkRight(kind, right);
 
         if (accountId.equals(ownerId)) {
             throw new OwnAccessException();
         }
 
+        save(
+                ownerId,
+                kind,
+                itemId,
+                right,
+                person -> accountId.equals(person.accountId()),
+                () -> people.savePerson(accountId, ownerId, kind, itemId, right));
+    }
+
+    /**
+     * Works in the same way with and without an account, so the owner never learns which one it is. The right waits for
+     * somebody who logs in with exactly this email.
+     */
+    @Transactional
+    public void invite(UUID ownerId, AccessKind kind, UUID itemId, String email, Right right) {
+        checkOwner(ownerId, kind, itemId);
+
+        if (accounts.hasConfirmedEmail(ownerId, email)) {
+            throw new OwnAccessException();
+        }
+
+        String address = email.toLowerCase(Locale.ROOT);
+        save(
+                ownerId,
+                kind,
+                itemId,
+                right,
+                person -> address.equals(person.email()),
+                () -> people.saveEmail(address, ownerId, kind, itemId, right));
+    }
+
+    private void save(
+            UUID ownerId,
+            AccessKind kind,
+            UUID itemId,
+            Right right,
+            Predicate<AccessPerson> isSame,
+            Supplier<UUID> insert) {
+        checkRight(kind, right);
+
         people.lock(itemId);
         List<AccessPerson> before = people.findPeople(ownerId, kind, itemId);
+        boolean isIn = before.stream().anyMatch(isSame);
 
-        if (before.size() >= MAX_PEOPLE
-                && before.stream().noneMatch(person -> person.accountId().equals(accountId))) {
+        if (!isIn && before.size() >= MAX_PEOPLE) {
             throw new TooManyPeopleException();
         }
 
-        people.save(accountId, ownerId, kind, itemId, right);
+        UUID id = insert.get();
+
+        if (!isIn) {
+            events.publishEvent(new PersonInvited(id));
+        }
     }
 
     /** @param personId the place in the list */
     @Transactional
     public void change(UUID ownerId, AccessKind kind, UUID itemId, UUID personId, Right right) {
-        UUID accountId = findPerson(ownerId, kind, itemId, personId).accountId();
+        AccessPerson person = findPerson(ownerId, kind, itemId, personId);
         checkRight(kind, right);
 
-        people.save(accountId, ownerId, kind, itemId, right);
+        people.changeRight(person.id(), right);
     }
 
     /** From now on, every request of this person looks like the thing does not exist. */
     @Transactional
     public void takeAway(UUID ownerId, AccessKind kind, UUID itemId, UUID personId) {
-        UUID accountId = findPerson(ownerId, kind, itemId, personId).accountId();
+        people.endByOwner(findPerson(ownerId, kind, itemId, personId).id());
+    }
 
-        people.delete(accountId, ownerId, kind, itemId);
+    /** For a click by mistake. The person has the same right as before, and gets no email. */
+    @Transactional
+    public void bringBack(UUID ownerId, AccessKind kind, UUID itemId, UUID personId) {
+        checkOwner(ownerId, kind, itemId);
+        people.lock(itemId);
+
+        if (people.findPeople(ownerId, kind, itemId).size() >= MAX_PEOPLE) {
+            throw new TooManyPeopleException();
+        }
+
+        if (!people.bringBackByOwner(ownerId, kind, itemId, personId)) {
+            throw new PersonNotInListException();
+        }
     }
 
     /** In the order in which they came. */

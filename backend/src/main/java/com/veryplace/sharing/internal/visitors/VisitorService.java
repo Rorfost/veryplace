@@ -106,15 +106,23 @@ class VisitorService {
             case SECRET -> OpenedItemResponse.secret(secrets.takeEncryptedText(item.getId()));
             case FILE ->
                 OpenedItemResponse.file(OpenedFileResponse.from(findFile(item), files.allowDownload(item.getId())));
-            case NOTE -> OpenedItemResponse.note(OpenedNoteResponse.from(findNote(item)));
-            case COLLECTION -> OpenedItemResponse.collection(startVisit(item));
+            case NOTE -> openNote(item);
+            case COLLECTION -> openCollection(item);
         };
     }
 
-    private OpenedCollectionResponse startVisit(SharedItemEntity item) {
-        checkCollection(item);
+    private OpenedItemResponse openNote(SharedItemEntity item) {
+        OpenedNoteResponse note = OpenedNoteResponse.from(findNote(item));
 
-        return new OpenedCollectionResponse(visits.start(item.getId()));
+        // A note has only one part, so a visitor needs the key only to edit it.
+        return OpenedItemResponse.note(note, item.isVisitorsCanEdit() ? visits.start(item.getId()) : null);
+    }
+
+    private OpenedItemResponse openCollection(SharedItemEntity item) {
+        checkCollection(item);
+        String key = visits.start(item.getId());
+
+        return OpenedItemResponse.collection(new OpenedCollectionResponse(key), item.isVisitorsCanEdit() ? key : null);
     }
 
     /** It can be in the trash too. */

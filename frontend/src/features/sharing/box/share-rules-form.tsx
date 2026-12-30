@@ -15,11 +15,11 @@ import {
     toShareOptions,
 } from "../options/share-options-values";
 import { rememberSent } from "../owner/remember-sent";
-import type { BoxKind, Share, ShareActions } from "./share";
+import type { BoxKind, ShareInBox, ShareActions } from "./share";
 
 type ShareRulesFormProps = {
     kind: BoxKind;
-    share: Share;
+    share: ShareInBox;
     change: ShareActions["change"];
 };
 

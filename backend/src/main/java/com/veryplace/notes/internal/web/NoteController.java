@@ -1,5 +1,6 @@
 package com.veryplace.notes.internal.web;
 
+import com.veryplace.access.AccessKind;
 import com.veryplace.access.AccessService;
 import com.veryplace.access.MyAccess;
 import com.veryplace.access.RightTooLowException;
@@ -21,7 +22,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -179,7 +182,9 @@ class NoteController {
 
     private NotesResponse describe(UUID accountId, NotePage page) {
         List<UUID> noteIds = page.notes().stream().map(NotePreview::id).toList();
+        Set<UUID> shared = new HashSet<>(shares.findShared(accountId, noteIds));
+        shared.addAll(access.findOpenForPeople(accountId, AccessKind.NOTE));
 
-        return NotesResponse.from(page, shares.findShared(accountId, noteIds));
+        return NotesResponse.from(page, shared);
     }
 }

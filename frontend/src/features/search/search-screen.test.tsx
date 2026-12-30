@@ -21,6 +21,7 @@ const itemOf = (
     name,
     found: null,
     url: null,
+    owner: null,
     savedAt: "2027-01-01T10:00:00Z",
     ...details,
 });

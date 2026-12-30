@@ -19,8 +19,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.keygen.Base64StringKeyGenerator;
 import org.springframework.security.crypto.keygen.StringKeyGenerator;
@@ -59,6 +61,13 @@ public class SharedFileService implements SharedFiles {
     public Optional<SharedFile> find(UUID itemId) {
         return files.findBySharedItemId(itemId)
                 .map(file -> new SharedFile(file.getName(), file.getContentType(), file.getSizeBytes()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, UUID> findFilesWithLink(UUID ownerId) {
+        return files.findWithLink(ownerId).stream()
+                .collect(Collectors.toMap(FileEntity::getSharedItemId, FileEntity::getId));
     }
 
     @Override

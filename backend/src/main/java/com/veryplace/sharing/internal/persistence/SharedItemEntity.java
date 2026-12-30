@@ -73,6 +73,10 @@ public class SharedItemEntity {
     @Column(nullable = false)
     private long openCount;
 
+    /** Everybody can edit who has the link and a login. Only for notes and collections. */
+    @Column(nullable = false)
+    private boolean visitorsCanEdit;
+
     /** The owner turned it off. */
     private Instant turnedOffAt;
 
@@ -177,6 +181,10 @@ public class SharedItemEntity {
     /** @param newLimit {@code null} when there is no limit */
     public void changeOpenLimit(Integer newLimit) {
         maxOpens = newLimit;
+    }
+
+    public void changeVisitorsCanEdit(boolean canEdit) {
+        visitorsCanEdit = canEdit;
     }
 
     public void block(BlockReason reason) {

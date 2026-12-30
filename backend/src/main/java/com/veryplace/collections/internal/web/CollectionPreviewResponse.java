@@ -13,7 +13,7 @@ import java.util.UUID;
  * What the list shows of one collection.
  *
  * @param things how many things of each kind are in it. A kind without a thing is missing
- * @param isShared other people can open it now, with its link
+ * @param isShared other people can open it now, with its link or because they are in its list
  */
 record CollectionPreviewResponse(
         UUID id,

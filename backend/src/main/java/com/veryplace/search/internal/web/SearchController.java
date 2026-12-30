@@ -30,7 +30,7 @@ class SearchController {
                     "Finds notes, tasks, bookmarks, files, links, texts and secrets. Items with all words in their name"
                             + " come first, then the newest. Files are found only by their name, and secrets only by their"
                             + " label. Collections are found by their name and their description, and have a list of their"
-                            + " own. Items in the trash are never found. Without words, it shows the newest items.")
+                            + " own, and so do the things of other people. Items in the trash are never found. Without words, it shows the newest items.")
     @ApiErrors(TooManyRequestsException.class)
     @PostMapping
     SearchResponse search(@AuthenticationPrincipal UUID accountId, @Valid @RequestBody SearchRequest request) {
@@ -38,6 +38,6 @@ class SearchController {
                 request.collectionId() == null ? null : collections.findThings(accountId, request.collectionId());
 
         return SearchResponse.from(
-                search.find(request.filterFor(accountId, itemIds), request.kind(), request.cursor()));
+                search.find(accountId, request.filterFor(accountId, itemIds), request.kind(), request.cursor()));
     }
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { MainHeading } from "@/components/main-heading";
 import { Alert } from "@/components/ui/alert";
 import { ButtonLink } from "@/components/ui/button-link";
+import { EditButton } from "@/features/access/join/edit-button";
 import { type Row, toRows } from "@/features/collections/open-collection/rows";
 import { SectionHeading } from "@/features/collections/open-collection/section-heading";
 import { StepMark } from "@/features/collections/steps/step-mark";
@@ -26,7 +27,7 @@ export function OpenedCollection({
     visitKey,
     collection,
 }: OpenedCollectionProps) {
-    const { name, description, owner, changedAt, things, hasSteps } =
+    const { name, description, owner, changedAt, things, hasSteps, canEdit } =
         collection;
     const steps = useSharedSteps(link, visitKey, collection);
 
@@ -58,6 +59,12 @@ export function OpenedCollection({
                     )}
                     <p>Last changed on {toLongDate(changedAt)}</p>
                 </div>
+
+                {canEdit && (
+                    <div className="mt-1">
+                        <EditButton visitKey={visitKey} />
+                    </div>
+                )}
             </header>
 
             {hasSteps && things.length > 0 && (

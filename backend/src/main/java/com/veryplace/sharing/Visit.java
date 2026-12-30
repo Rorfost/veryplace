@@ -7,5 +7,6 @@ import java.util.UUID;
  *
  * @param itemId the shared item, so the link
  * @param contentId what the link opens, such as a collection
+ * @param canEdit true when the owner lets everybody edit who has the link and a login
  */
-public record Visit(UUID itemId, UUID ownerId, UUID contentId) {}
+public record Visit(UUID itemId, SharedItemKind kind, UUID ownerId, UUID contentId, boolean canEdit) {}

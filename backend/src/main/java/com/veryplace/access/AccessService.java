@@ -1,6 +1,8 @@
 package com.veryplace.access;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -20,4 +22,21 @@ public interface AccessService {
 
     /** For the answer to somebody who may open the thing. */
     MyAccess describe(UUID accountId, OwnedThing thing);
+
+    /** What other people gave to this person directly, the newest first. At most 200, so the search stays fast. */
+    List<SharedReference> findSharedWith(UUID accountId);
+
+    /** The things of this owner that have people in their list. In no order. */
+    List<SharedByOwner> findSharedBy(UUID ownerId);
+
+    /** The things of this kind that somebody in their list can open now. A closed one is not in it. */
+    Set<UUID> findOpenForPeople(UUID ownerId, AccessKind kind);
+
+    /**
+     * For somebody who opened a link with "Can edit". Check all rules of the link before. The owner sees this person in the
+     * list from now on.
+     *
+     * @throws CannotJoinException for example when the owner removed this person
+     */
+    void joinWithLink(UUID accountId, AccessKind kind, UUID itemId, UUID ownerId);
 }

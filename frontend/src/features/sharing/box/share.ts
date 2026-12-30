@@ -10,6 +10,10 @@ export type SharePath = Extract<ApiPath<"post">, `${string}/share`>;
 /** A link with its rules, the way its owner sees it. */
 export type Share = ApiAnswer<"post", SharePath>;
 
+/** The same for every kind of thing. Visitors never edit a text or a short link. */
+export type ShareInBox = Omit<Share, "visitorsCanEdit"> &
+    Partial<Pick<Share, "visitorsCanEdit">>;
+
 export type NewRules = BodyAndOptions<"post", SharePath, never>[0];
 
 export type RuleChanges = BodyAndOptions<"patch", SharePath, never>[0];
@@ -18,7 +22,7 @@ export type RuleChanges = BodyAndOptions<"patch", SharePath, never>[0];
 export type ShareActions = {
     /** Missing for something that always has a link, such as a text. */
     create?: (rules: NewRules) => Promise<unknown>;
-    change: (changes: RuleChanges) => Promise<Share>;
+    change: (changes: RuleChanges) => Promise<ShareInBox>;
     /** Deletes only the link. Missing when the page has another place for it. */
     remove?: () => Promise<unknown>;
 };
@@ -45,6 +49,10 @@ const uses: Record<BoxKind, { can: string; alone: string; more?: string }> = {
     },
 };
 
+/** Everything else has one owner, and people with the link only look at it. */
+export const canBeEdited = (kind: BoxKind) =>
+    kind === "note" || kind === "collection";
+
 /** What happens when the user makes a link. The box says it before the click. */
 export function describeSharing(kind: BoxKind) {
     const { can, more = "" } = uses[kind];
@@ -53,7 +61,11 @@ export function describeSharing(kind: BoxKind) {
 }
 
 /** The answer to "Who can see this?" */
-export function describeAccess(kind: BoxKind, share: Share | null) {
+export function describeAccess(
+    kind: BoxKind,
+    share: ShareInBox | null,
+    hasPeople = false,
+) {
     const { can, alone, more = "" } = uses[kind];
 
     if (share?.status === "ACTIVE") {
@@ -63,6 +75,16 @@ export function describeAccess(kind: BoxKind, share: Share | null) {
                 ? "Anyone with the link and the password"
                 : "Anyone with the link",
             text: `They can ${can} without an account. ${more}`.trim(),
+        };
+    }
+
+    if (hasPeople) {
+        return {
+            isShared: true,
+            who: "Only people in the list",
+            text: share
+                ? "The link does not work now."
+                : "There is no link, so nobody else can open it.",
         };
     }
 

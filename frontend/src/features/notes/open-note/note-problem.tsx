@@ -4,6 +4,8 @@ import type { SaveState } from "../saving/note-saver";
 
 type NoteProblemProps = {
     state: SaveState;
+    /** True for a note of another person. */
+    isOthers: boolean;
     onUseNewest: () => void;
     onKeepBoth: () => void;
     onBringBack: () => void;
@@ -13,6 +15,7 @@ type NoteProblemProps = {
 /** Says why a text is not saved, and what the user can do. When all is fine, it shows nothing. */
 export function NoteProblem({
     state,
+    isOthers,
     onUseNewest,
     onKeepBoth,
     onBringBack,
@@ -67,6 +70,22 @@ export function NoteProblem({
             );
 
         case "deleted":
+            if (isOthers) {
+                return (
+                    <Problem
+                        title="You cannot open this note anymore"
+                        actions={
+                            <Button size="sm" onClick={onKeepBoth}>
+                                Keep it as my own note
+                            </Button>
+                        }
+                    >
+                        Its owner deleted it or ended your access. What you see
+                        here is only in this browser.
+                    </Problem>
+                );
+            }
+
             return (
                 <Problem
                     title="This note was deleted"

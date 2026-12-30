@@ -4,6 +4,7 @@ import com.veryplace.access.AccessKind;
 import com.veryplace.access.Right;
 import com.veryplace.access.internal.service.PeopleService;
 import com.veryplace.ownership.SharedPrivateItem;
+import com.veryplace.ownership.SharedPrivateItem.Shared;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -35,6 +36,20 @@ public class PersonItem implements SharedPrivateItem {
                 .id();
 
         return collection + "/people/" + personId;
+    }
+
+    /** Only somebody who was removed can come back. */
+    @Override
+    public String createFor(String address, UUID ownerId) {
+        String created = create(ownerId);
+
+        if (address.endsWith("/restore")) {
+            String[] parts = created.split("/");
+            people.takeAway(
+                    ownerId, AccessKind.COLLECTION, UUID.fromString(parts[5]), SharedPrivateItem.lastIdOf(created));
+        }
+
+        return created;
     }
 
     @Override

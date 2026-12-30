@@ -1,8 +1,11 @@
 package com.veryplace.access.internal.web;
 
 import com.veryplace.access.AccessKind;
+import com.veryplace.access.ClosedThings;
+import com.veryplace.access.ThingDirectory;
 import com.veryplace.access.internal.persistence.AccessPerson;
 import com.veryplace.access.internal.service.AccessLimits;
+import com.veryplace.access.internal.service.InvitationLimits;
 import com.veryplace.access.internal.service.OwnAccessException;
 import com.veryplace.access.internal.service.PeopleService;
 import com.veryplace.access.internal.service.PersonNotInListException;
@@ -10,12 +13,14 @@ import com.veryplace.access.internal.service.RightNotPossibleException;
 import com.veryplace.access.internal.service.SharedThingNotFoundException;
 import com.veryplace.access.internal.service.TooManyPeopleException;
 import com.veryplace.access.internal.service.UsernameNotFoundException;
+import com.veryplace.access.internal.web.ThingAccessResponse.ThroughCollection;
 import com.veryplace.account.AccountService;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.TooManyRequestsException;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -39,6 +44,9 @@ class SharedThingController {
     private final PeopleService people;
     private final AccountService accounts;
     private final AccessLimits limits;
+    private final InvitationLimits invitations;
+    private final ClosedThings closedThings;
+    private final ThingDirectory things;
 
     @Operation(summary = "Show who has access to my thing", description = "Only its owner can see this.")
     @ApiErrors(SharedThingNotFoundException.class)
@@ -46,17 +54,25 @@ class SharedThingController {
     ThingAccessResponse showPeople(
             @AuthenticationPrincipal UUID accountId, @PathVariable AccessKind kind, @PathVariable UUID itemId) {
         List<AccessPerson> found = people.findPeople(accountId, kind, itemId);
+        List<UUID> accountIds = found.stream()
+                .map(AccessPerson::accountId)
+                .filter(Objects::nonNull)
+                .toList();
 
         return ThingAccessResponse.from(
                 found,
-                accounts.findPeople(found.stream().map(AccessPerson::accountId).toList()));
+                accounts.findPeople(accountIds),
+                closedThings.find(accountId, kind).contains(itemId),
+                findCollectionsWith(accountId, kind, itemId));
     }
 
     @Operation(
             summary = "Give somebody access to my thing",
             description =
                     "Up to 50 people for each thing. Somebody who has access already gets the new right. In a collection, the"
-                            + " right also counts for the things in it, except private ones.")
+                            + " right also counts for the things in it, except private ones. An invitation by email works for"
+                            + " an account with exactly this confirmed email, and ends after 30 days when nobody opens the"
+                            + " thing. The answer never shows if this account exists.")
     @ApiErrors({
         SharedThingNotFoundException.class,
         UsernameNotFoundException.class,
@@ -74,7 +90,12 @@ class SharedThingController {
             @Valid @RequestBody AddPersonRequest request) {
         limits.checkNew(accountId);
 
-        people.add(accountId, kind, itemId, request.username(), request.right());
+        if (request.email() == null) {
+            people.add(accountId, kind, itemId, request.username(), request.right());
+        } else {
+            accounts.findById(accountId).ifPresent(invitations::check);
+            people.invite(accountId, kind, itemId, request.email(), request.right());
+        }
     }
 
     @Operation(summary = "Change what somebody can do with my thing", description = "It counts at once.")
@@ -109,5 +130,34 @@ class SharedThingController {
             @PathVariable UUID itemId,
             @PathVariable UUID personId) {
         people.takeAway(accountId, kind, itemId, personId);
+    }
+
+    @Operation(
+            summary = "Give access back to somebody",
+            description = "For a click by mistake. The person has the same right as before, and gets no new email.")
+    @ApiErrors({SharedThingNotFoundException.class, PersonNotInListException.class, TooManyPeopleException.class})
+    @PostMapping("/people/{personId}/restore")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void bringPersonBack(
+            @AuthenticationPrincipal UUID accountId,
+            @PathVariable AccessKind kind,
+            @PathVariable UUID itemId,
+            @PathVariable UUID personId) {
+        people.bringBack(accountId, kind, itemId, personId);
+    }
+
+    /** Only the collections that somebody else can open. */
+    private List<ThroughCollection> findCollectionsWith(UUID accountId, AccessKind kind, UUID itemId) {
+        if (kind == AccessKind.COLLECTION) {
+            return List.of();
+        }
+
+        return things.describeCollectionsWith(accountId, kind, itemId).stream()
+                .map(collection -> ThroughCollection.from(
+                        collection,
+                        people.findPeople(accountId, AccessKind.COLLECTION, collection.id())
+                                .size()))
+                .filter(collection -> collection.people() > 0 || collection.hasLink())
+                .toList();
     }
 }

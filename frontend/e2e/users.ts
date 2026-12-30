@@ -13,9 +13,7 @@ export function newUser(): User {
 }
 
 /** Makes a user without the pages, for a journey that is about something else. */
-export async function logInAsNewUser(page: Page) {
-    const user = newUser();
-
+export async function logInAsNewUser(page: Page, user = newUser()) {
     await page.request.get("/api/v1/csrf-token");
     await change(page, "POST", "/auth/signup", {
         name: user.name,

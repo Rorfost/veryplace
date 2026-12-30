@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { GlobeIcon, Share2Icon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { isOpenForPeople, useThingAccess } from "@/features/access/queries";
+import { ShareButton } from "@/features/access/share-button";
+import { ThingShareBox } from "@/features/access/thing-share-box";
 import { OpensDetails } from "@/features/sharing/analytics/opens-section";
-import { ShareBox } from "@/features/sharing/box/share-box";
 import { ShareWindow } from "@/features/sharing/box/share-window";
 import { withIds } from "@/lib/api-path";
 import { plainTextOf } from "../editor/note-content";
@@ -13,24 +13,17 @@ import { useNoteSharing } from "./use-note-sharing";
 /** The button in an open note. It always says if other people can read the note. */
 export function ShareNote({ note }: { note: Note }) {
     const [isOpen, setIsOpen] = useState(false);
-    const isShared = note.share?.status === "ACTIVE";
+    const access = useThingAccess({ kind: "NOTE", itemId: note.id });
+    const hasLink = note.share?.status === "ACTIVE";
 
     return (
         <>
-            <Button
-                variant={isShared ? "secondary" : "ghost"}
-                size="sm"
-                aria-haspopup="dialog"
+            <ShareButton
+                isInToolbar
+                isShared={hasLink || isOpenForPeople(access.data)}
+                hasLink={hasLink}
                 onClick={() => setIsOpen(true)}
-                className="mr-1"
-            >
-                {isShared ? (
-                    <GlobeIcon aria-hidden="true" />
-                ) : (
-                    <Share2Icon aria-hidden="true" />
-                )}
-                {isShared ? "Shared" : "Share"}
-            </Button>
+            />
 
             <ShareWindow
                 name={nameOf(note)}
@@ -50,7 +43,8 @@ function NoteShareBox({ note: { id: noteId, share } }: { note: Note }) {
     const actions = useNoteSharing(noteId);
 
     return (
-        <ShareBox
+        <ThingShareBox
+            thing={{ kind: "NOTE", itemId: noteId }}
             kind="note"
             share={share}
             actions={actions}
@@ -64,6 +58,6 @@ function NoteShareBox({ note: { id: noteId, share } }: { note: Note }) {
                     path={withIds("/notes/{noteId}/analytics", { noteId })}
                 />
             )}
-        </ShareBox>
+        </ThingShareBox>
     );
 }

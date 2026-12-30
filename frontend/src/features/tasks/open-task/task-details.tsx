@@ -5,6 +5,8 @@ import { TitleInput } from "@/components/title-input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useTimeZone } from "@/features/account/time-zone/use-time-zone";
+import { isMine } from "@/features/access/own-thing";
+import { SharedBy } from "@/features/access/shared-by";
 import { ThingCollections } from "@/features/collections/add-to-collection-button";
 import { BackInToolbar } from "@/features/collections/back-to-collection";
 import { TagPicker } from "@/features/groups/tag-picker";
@@ -31,19 +33,27 @@ type TaskDetailsProps = {
 export function TaskDetails({ task, now }: TaskDetailsProps) {
     const change = useChangeTask(task.id);
     const text = useTaskText(task);
+    const isOwner = isMine(task.access);
     const today = momentIn(useTimeZone(), now).date;
     const description = useRef<HTMLTextAreaElement>(null);
 
     return (
         <>
             <div className="sticky top-0 z-20 flex items-center border-b bg-card px-2 lg:px-3 lg:py-1.5">
-                <BackInToolbar PlaceLink={PlaceLink}>Tasks</BackInToolbar>
+                <BackInToolbar PlaceLink={PlaceLink} isFromOthers={!isOwner}>
+                    Tasks
+                </BackInToolbar>
 
                 <div className="ml-auto flex min-h-11 items-center lg:ml-0 lg:w-full">
                     <SaveStatus status={text.status} />
 
                     <div className="flex items-center lg:ml-auto">
-                        <TaskActions taskId={task.id} onDelete={text.saveNow} />
+                        {isOwner && (
+                            <TaskActions
+                                taskId={task.id}
+                                onDelete={text.saveNow}
+                            />
+                        )}
 
                         <Button
                             variant="ghost"
@@ -80,12 +90,24 @@ export function TaskDetails({ task, now }: TaskDetailsProps) {
 
                 <div className="mt-4 -ml-2.5 flex flex-col items-start">
                     <TaskFields task={task} today={today} />
-                    <ThingCollections thing={{ kind: "TASK", id: task.id }} />
-                    <TagPicker
-                        tagIds={task.tagIds}
-                        onChoose={(tagIds) => change.mutate({ tagIds })}
-                    />
+                    {isOwner && (
+                        <>
+                            <ThingCollections
+                                thing={{ kind: "TASK", id: task.id }}
+                            />
+                            <TagPicker
+                                tagIds={task.tagIds}
+                                onChoose={(tagIds) => change.mutate({ tagIds })}
+                            />
+                        </>
+                    )}
                 </div>
+
+                {!isOwner && (
+                    <div className="mt-3 text-sm">
+                        <SharedBy access={task.access} />
+                    </div>
+                )}
 
                 <Textarea
                     ref={description}

@@ -67,6 +67,7 @@ public class SharedCollectionService {
                         .filter(section -> usedSections.contains(section.id()))
                         .toList(),
                 visible,
+                visit.canEdit(),
                 accountId == null ? null : ticks.findIn(collection.getId(), accountId));
     }
 

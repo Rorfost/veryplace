@@ -8,6 +8,7 @@ import { BookmarksScreen } from "@/features/bookmarks/bookmarks-screen";
 import type { Bookmark } from "@/features/bookmarks/queries";
 import type { Group } from "@/features/groups/group-kinds";
 import type { Link } from "@/features/sharing/links/queries";
+import { answerWithoutAccess } from "./no-access";
 import { asha } from "./asha";
 import {
     answerCollections,
@@ -98,7 +99,7 @@ export function installBookmarksApp() {
                 };
                 backend.requests.push(request);
 
-                return answer(request);
+                return answerWithoutAccess(request.path) ?? answer(request);
             }),
         );
     });

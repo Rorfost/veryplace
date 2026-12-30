@@ -1,6 +1,6 @@
 import { PageSection } from "@/components/page-section";
 import { OpensSection } from "@/features/sharing/analytics/opens-section";
-import { ShareBox } from "@/features/sharing/box/share-box";
+import { ThingShareBox } from "@/features/access/thing-share-box";
 import { withIds } from "@/lib/api-path";
 import { fileKey, type SavedFile } from "../queries";
 import { useFileSharing } from "./use-file-sharing";
@@ -16,7 +16,8 @@ export function FileSharing({ file }: { file: SavedFile }) {
                 title="Share"
                 help="Who can download this file, and how."
             >
-                <ShareBox
+                <ThingShareBox
+                    thing={{ kind: "FILE", itemId: fileId }}
                     kind="file"
                     share={share}
                     actions={actions}

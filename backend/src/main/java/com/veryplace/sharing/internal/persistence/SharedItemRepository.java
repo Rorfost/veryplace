@@ -93,6 +93,8 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
 
     List<SharedItemEntity> findAllByAccountIdAndIdIn(UUID accountId, Collection<UUID> ids);
 
+    List<SharedItemEntity> findAllByAccountIdAndKindInOrderByIdDesc(UUID accountId, Collection<SharedItemKind> kinds);
+
     List<SharedItemEntity> findAllByAccountIdAndContentIdIn(UUID accountId, Collection<UUID> contentIds);
 
     /** Blocked ones stay. */

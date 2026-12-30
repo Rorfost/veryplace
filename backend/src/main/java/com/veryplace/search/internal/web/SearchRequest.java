@@ -28,7 +28,7 @@ record SearchRequest(
     /** @param itemIds what is in the collection. {@code null} without one */
     SearchFilter filterFor(UUID accountId, Set<UUID> itemIds) {
         return new SearchFilter(
-                accountId,
+                Set.of(accountId),
                 words.isBlank() ? null : SearchWords.of(words),
                 period == null ? null : period.start(),
                 itemIds);

@@ -37,6 +37,9 @@ public interface FileRepository extends JpaRepository<FileEntity, UUID> {
     /** For visitors. The sharing service checks if they may see the file. */
     Optional<FileEntity> findBySharedItemId(UUID sharedItemId);
 
+    @Query("SELECT f FROM FileEntity f WHERE f.accountId = :accountId AND f.sharedItemId IS NOT NULL")
+    List<FileEntity> findWithLink(UUID accountId);
+
     @Query("SELECT f FROM FileEntity f WHERE f.accountId = :accountId ORDER BY f.id DESC")
     List<FileEntity> findNewest(UUID accountId, Limit limit);
 

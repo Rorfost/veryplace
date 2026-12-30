@@ -1,5 +1,6 @@
 package com.veryplace.sharing;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -11,6 +12,9 @@ public interface SharedFiles {
 
     /** Empty when nobody can have the file now, for example because it is in the trash. Then its link is turned off. */
     Optional<SharedFile> find(UUID itemId);
+
+    /** The files of a user that have a link, not the ones in the trash. The keys are the IDs of the links. */
+    Map<UUID, UUID> findFilesWithLink(UUID ownerId);
 
     /**
      * Lets one visitor download the file in the next minutes. Only {@link SharingService#open} may run this, because it

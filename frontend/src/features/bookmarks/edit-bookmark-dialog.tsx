@@ -17,6 +17,7 @@ import {
 import { Form, FormError } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { isMine } from "@/features/access/own-thing";
 import { TagPicker } from "@/features/groups/tag-picker";
 import { showServerError } from "@/lib/form-errors";
 import { useChangeBookmark } from "./mutations";
@@ -37,7 +38,7 @@ type EditBookmarkDialogProps = {
     onClose: () => void;
 };
 
-/** Changes everything about one bookmark. */
+/** Changes everything about one bookmark. In a collection of somebody else, only its words. */
 export function EditBookmarkDialog({
     bookmark,
     isOpen,
@@ -70,9 +71,10 @@ function EditForm({ bookmark, onClose }: EditFormProps) {
         defaultValues: toBookmarkValues(bookmark),
     });
     const { errors } = form.formState;
+    const isOwner = isMine(bookmark.access);
 
     const save = form.handleSubmit((values) =>
-        change.mutate(toBookmarkChange(values), {
+        change.mutate(toBookmarkChange(values, isOwner), {
             onSuccess: onClose,
             onError: (error) => showServerError(form, error, urlErrors),
         }),
@@ -96,19 +98,21 @@ function EditForm({ bookmark, onClose }: EditFormProps) {
                 </FieldDescription>
             </Field>
 
-            <Field invalid={errors.url !== undefined}>
-                <FieldLabel>Address</FieldLabel>
-                <Input
-                    type="text"
-                    inputMode="url"
-                    autoComplete="off"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    {...form.register("url")}
-                />
-                <FieldError>{errors.url?.message}</FieldError>
-            </Field>
+            {isOwner && (
+                <Field invalid={errors.url !== undefined}>
+                    <FieldLabel>Address</FieldLabel>
+                    <Input
+                        type="text"
+                        inputMode="url"
+                        autoComplete="off"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        {...form.register("url")}
+                    />
+                    <FieldError>{errors.url?.message}</FieldError>
+                </Field>
+            )}
 
             <Field invalid={errors.description !== undefined}>
                 <FieldLabel>Description</FieldLabel>
@@ -121,18 +125,20 @@ function EditForm({ bookmark, onClose }: EditFormProps) {
                 <FieldError>{errors.description?.message}</FieldError>
             </Field>
 
-            <div className="-mt-1 -ml-2.5 flex flex-col items-start">
-                <Controller
-                    control={form.control}
-                    name="tagIds"
-                    render={({ field }) => (
-                        <TagPicker
-                            tagIds={field.value}
-                            onChoose={field.onChange}
-                        />
-                    )}
-                />
-            </div>
+            {isOwner && (
+                <div className="-mt-1 -ml-2.5 flex flex-col items-start">
+                    <Controller
+                        control={form.control}
+                        name="tagIds"
+                        render={({ field }) => (
+                            <TagPicker
+                                tagIds={field.value}
+                                onChoose={field.onChange}
+                            />
+                        )}
+                    />
+                </div>
+            )}
 
             <DialogFooter>
                 <Button type="button" variant="outline" onClick={onClose}>

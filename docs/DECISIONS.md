@@ -122,6 +122,9 @@ This file lists our important choices, in short form.
 | 108 | Steps, and the words of the website | Accepted |
 | 109 | One place decides what a person can do | Accepted |
 | 110 | Old versions of a note | Accepted |
+| 111 | Invitations by username and email | Accepted |
+| 112 | A link that lets people edit | Accepted |
+| 113 | "Shared by me" shows everything that is open | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 98 were made on 2026-12-28.
 
@@ -1261,6 +1264,35 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **A text that somebody else replaced is thrown away last.**
 - **Only the owner sees them.** An old text can hold words that were deleted before the note was shared. The window says this too.
 - **Other options:** Only the changes between two texts (less space, but one mistake breaks all later texts). Versions for ever (more space, and people do not expect that deleted words stay).
+- **Date:** 2026-12-30
+
+### 111. Invitations by username and email
+
+- **What:** The owner adds people by username or by email. A person with an account sees the thing on the page "Shared" at once. Everybody else gets one email, and can open the thing after a login with exactly this email.
+- **The owner never learns if an email has an account here.** The list, the answer and the email are the same in both cases. The name appears after the person opened the thing.
+- **An invitation by email waits 30 days.** Then we delete the address. Nobody gets a second email from the same person in this time, also not for another thing.
+- **The email has no words of the owner:** no message, no name of the thing, and the username in place of the name. Otherwise people could send advertising with our emails.
+- **Limits for each day:** 20 emails for each user, 5 in the first week of an account, 3 for each inbox, and 100 for all users together. Our email service sends 300 a day, and reminders and new passwords need them too. For somebody with a username, a missing email is no problem, because the thing is on their page.
+- **A person can remove a thing from the own list, and block the owner.** From then on, nothing of this owner arrives, and the owner does not learn it.
+- **Other options:** A list of contacts (people would see who uses VeryPlace). A yes from the person before a thing appears (one more step for friends, and blocking already helps against strangers).
+- **Date:** 2026-12-30
+
+### 112. A link that lets people edit
+
+- **What:** The owner of a note or a collection can switch on "People with the link can edit". It is never on by itself.
+- **Only with a login.** After "Edit", the person is in the list of the owner, with the words "came with the link". So the owner always knows who can change something.
+- **Removed is removed.** Somebody whom the owner removed cannot come back with the same link.
+- **When the owner switches it off,** people who came in this way still have access. The owner sees them in the list and can remove them there.
+- **How:** The shared page gives the browser a key for this visit. The browser sends it once after the login, in a header and never in an address.
+- **Other options:** Edit without an account (nobody would know who deleted something). A second link only for editing (two links are easy to mix up, and then the wrong one is in a group chat).
+- **Date:** 2026-12-30
+
+### 113. "Shared by me" shows everything that is open
+
+- **What:** One page shows every collection, note and file that somebody else can open, and how: through people, through a link, or both. "Close" ends it for everybody with one click.
+- **Closing deletes nothing.** The people and the link stay, and "Open again" brings back exactly what was open before.
+- **Short links and texts** are only a number there. They are public from the start and have own pages.
+- **Why:** People forget what they shared one year ago. Nobody should have to open every thing to find out.
 - **Date:** 2026-12-30
 
 ## Add a New Decision

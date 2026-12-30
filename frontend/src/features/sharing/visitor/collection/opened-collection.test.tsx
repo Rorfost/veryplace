@@ -53,6 +53,7 @@ beforeEach(() => {
         changedAt: "2027-01-03T10:00:00Z",
         owner: null,
         hasSteps: false,
+        canEdit: false,
         sections: [{ id: "d1", title: "Day 1" }],
         things: [
             thingOf("NOTE", "n1", { name: "Plan", text: "Beach first" }),

@@ -18,5 +18,11 @@ class AccessRemover implements AccountDataRemover {
         jdbc.sql("DELETE FROM access_people WHERE owner_id = :id OR account_id = :id")
                 .param("id", accountId)
                 .update();
+        jdbc.sql("DELETE FROM access_blocks WHERE account_id = :id OR blocked_id = :id")
+                .param("id", accountId)
+                .update();
+        jdbc.sql("DELETE FROM access_closed WHERE owner_id = :id")
+                .param("id", accountId)
+                .update();
     }
 }

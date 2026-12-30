@@ -7,6 +7,8 @@ import { showProblem } from "@/components/show-problem";
 import { Button } from "@/components/ui/button";
 import { DownloadLink } from "@/components/ui/download-link";
 import { LoadingIndicator } from "@/components/ui/spinner";
+import { isMine } from "@/features/access/own-thing";
+import { SharedBy } from "@/features/access/shared-by";
 import { ThingCollections } from "@/features/collections/add-to-collection-button";
 import { BackToList } from "@/features/collections/back-to-collection";
 import { toast } from "@/components/ui/toast";
@@ -26,7 +28,12 @@ export function FileScreen({ fileId }: { fileId: string }) {
 
     return (
         <>
-            <BackToList href="/files">Files</BackToList>
+            <BackToList
+                href="/files"
+                isFromOthers={file.data && !isMine(file.data.access)}
+            >
+                Files
+            </BackToList>
 
             {file.isPending && (
                 <LoadingIndicator>Loading your file…</LoadingIndicator>
@@ -57,6 +64,7 @@ type FileDetailsProps = {
 
 function FileDetails({ file, now }: FileDetailsProps) {
     const areFilesOff = useFileStorage().data?.enabled === false;
+    const isOwner = isMine(file.access);
 
     return (
         <div className="flex flex-col gap-10">
@@ -72,10 +80,14 @@ function FileDetails({ file, now }: FileDetailsProps) {
                     </p>
                 </div>
 
-                <ThingCollections
-                    thing={{ kind: "FILE", id: file.id }}
-                    className="-ml-2.5 self-start"
-                />
+                {isOwner ? (
+                    <ThingCollections
+                        thing={{ kind: "FILE", id: file.id }}
+                        className="-ml-2.5 self-start"
+                    />
+                ) : (
+                    <SharedBy access={file.access} />
+                )}
                 {areFilesOff ? (
                     <FilesOff />
                 ) : (
@@ -87,6 +99,15 @@ function FileDetails({ file, now }: FileDetailsProps) {
                 )}
             </div>
 
+            {isOwner && <OwnerSections file={file} />}
+        </div>
+    );
+}
+
+/** Only the owner can share, rename and delete the file. */
+function OwnerSections({ file }: { file: SavedFile }) {
+    return (
+        <>
             <FileSharing file={file} />
 
             <PageSection
@@ -97,7 +118,7 @@ function FileDetails({ file, now }: FileDetailsProps) {
             </PageSection>
 
             <DeleteSection fileId={file.id} isShared={file.share !== null} />
-        </div>
+        </>
     );
 }
 

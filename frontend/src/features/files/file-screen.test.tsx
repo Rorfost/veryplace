@@ -4,6 +4,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui/toast";
 import { LoginWatcher } from "@/features/account/session/login-watcher";
+import { fromMia } from "@/test/access-app";
 import { asha } from "@/test/asha";
 import { fakeBackend } from "@/test/fake-backend";
 import { fillIn } from "@/test/fill-in";
@@ -106,8 +107,8 @@ test("deletes the file, and brings it back", async () => {
         { status: 204 },
         space(),
         answer(),
-        space(),
         answer(),
+        space(),
     );
     const user = await openFile();
 
@@ -168,4 +169,14 @@ test("a file that does not exist says so", async () => {
         "href",
         "/files",
     );
+});
+
+test("a file of somebody else has only a download", async () => {
+    fakeBackend(answer({ access: fromMia("VIEW") }), space());
+    await openFile();
+
+    expect(screen.getByText(/^Shared by Mia/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Download" })).toBeVisible();
+    expect(screen.queryByLabelText("File name")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
 });

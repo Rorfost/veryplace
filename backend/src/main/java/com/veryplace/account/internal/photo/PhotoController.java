@@ -80,7 +80,9 @@ class PhotoController {
         return photos.loadFromGoogle(accountId, session);
     }
 
-    @Operation(summary = "Show my profile photo", description = "A JPEG. Only the user can see it.")
+    @Operation(
+            summary = "Show a profile photo",
+            description = "A JPEG. The user can see it, and people who share something with this user.")
     @ApiErrors({PhotoNotFoundException.class, PhotosOffException.class, TooManyRequestsException.class})
     @GetMapping(path = "/profile-photos/{photoId}", produces = MediaType.IMAGE_JPEG_VALUE)
     ResponseEntity<ByteArrayResource> showPhoto(@AuthenticationPrincipal UUID accountId, @PathVariable UUID photoId)

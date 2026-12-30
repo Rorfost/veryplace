@@ -11,6 +11,7 @@ import java.util.UUID;
  *
  * @param owner {@code null} when the owner does not want to show a name
  * @param sections only the ones that have something for visitors
+ * @param canEdit true when the visitor can edit with an own account
  * @param tickedPlaces the own progress of the visitor. {@code null} without an account, because then the browser has it
  */
 public record SharedCollection(
@@ -18,6 +19,7 @@ public record SharedCollection(
         Owner owner,
         List<Section> sections,
         List<PlacedThing> things,
+        boolean canEdit,
         Set<UUID> tickedPlaces) {
 
     /** @param username {@code null} for somebody who did not choose one yet */

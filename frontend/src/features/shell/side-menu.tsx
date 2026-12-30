@@ -4,10 +4,11 @@ import Link from "next/link";
 import { cn } from "cn";
 import { Logo, LogoSymbol } from "@/components/logo";
 import { type MenuPage, useCurrentMark } from "./menu-pages";
+import { News } from "./news";
 
 /** A link or a button in this menu, always with an icon in front. */
 export const sideMenuItem = cn(
-    "flex w-full cursor-pointer items-center rounded-lg font-medium text-muted-foreground transition-colors not-aria-current:hover:bg-muted not-aria-current:hover:text-foreground aria-current:bg-leaf-4 aria-current:text-leaf-4-foreground motion-reduce:transition-none",
+    "relative flex w-full cursor-pointer items-center rounded-lg font-medium text-muted-foreground transition-colors not-aria-current:hover:bg-muted not-aria-current:hover:text-foreground aria-current:bg-leaf-4 aria-current:text-leaf-4-foreground motion-reduce:transition-none",
     "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
     // Tablet
     "max-lg:min-h-15.5 max-lg:flex-col max-lg:justify-center max-lg:gap-1 max-lg:text-sm",
@@ -77,6 +78,11 @@ export function SideMenu({
                                     className="size-5"
                                 />
                                 {page.name}
+                                <News
+                                    count={page.news}
+                                    // On a tablet, there is no space next to the word.
+                                    className="max-lg:absolute max-lg:top-1 max-lg:right-1 max-lg:h-5 max-lg:min-w-5 lg:ml-auto"
+                                />
                             </Link>
                         </li>
                     ))}

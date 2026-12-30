@@ -1,5 +1,6 @@
 package com.veryplace.collections.internal.service;
 
+import com.veryplace.access.AccessKind;
 import com.veryplace.access.AccessService;
 import com.veryplace.access.Right;
 import com.veryplace.collections.ThingKind;
@@ -53,12 +54,13 @@ public class CollectionService {
         List<CollectionEntity> all = collections.findAllOf(accountId);
         Set<UUID> shared = shares.findShared(
                 accountId, all.stream().map(CollectionEntity::getId).toList());
+        Set<UUID> openForPeople = access.findOpenForPeople(accountId, AccessKind.COLLECTION);
 
         return all.stream()
                 .map(collection -> new CollectionSummary(
                         collection,
                         counts.getOrDefault(collection.getId(), Map.of()),
-                        shared.contains(collection.getId())))
+                        shared.contains(collection.getId()) || openForPeople.contains(collection.getId())))
                 .toList();
     }
 
@@ -145,6 +147,8 @@ public class CollectionService {
         UUID ownerId = collection.getAccountId();
         List<PlacedThing> found = things.find(ownerId, places.findIn(collection.getId()));
         ShareLink share = shares.findLink(ownerId, collection.getId()).orElse(null);
+        boolean hasPeople =
+                access.findOpenForPeople(ownerId, AccessKind.COLLECTION).contains(collection.getId());
 
         return new CollectionDetails(
                 collection,
@@ -152,7 +156,7 @@ public class CollectionService {
                 found,
                 collection.isHasSteps() ? ticks.findIn(collection.getId(), ownerId) : Set.of(),
                 share,
-                share == null ? Map.of() : hiddenThings.find(ownerId, publicPlaces(found)));
+                share != null || hasPeople ? hiddenThings.find(ownerId, publicPlaces(found)) : Map.of());
     }
 
     private static List<Place> publicPlaces(List<PlacedThing> things) {

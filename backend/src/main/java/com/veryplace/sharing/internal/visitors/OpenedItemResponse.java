@@ -12,6 +12,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param file where the browser gets the file
  * @param note the title and the text of a note, as they are now
  * @param collection the key to everything in a collection
+ * @param editKey send it in the header "X-Visit-Key" to "/joined-things", to edit a note or a collection with an own
+ *     account. Empty when visitors can only view it
  */
 record OpenedItemResponse(
         @Schema(nullable = true) String targetUrl,
@@ -19,29 +21,30 @@ record OpenedItemResponse(
         @Schema(nullable = true) String encryptedText,
         @Schema(nullable = true) OpenedFileResponse file,
         @Schema(nullable = true) OpenedNoteResponse note,
-        @Schema(nullable = true) OpenedCollectionResponse collection) {
+        @Schema(nullable = true) OpenedCollectionResponse collection,
+        @Schema(nullable = true) String editKey) {
 
     static OpenedItemResponse link(String targetUrl) {
-        return new OpenedItemResponse(targetUrl, null, null, null, null, null);
+        return new OpenedItemResponse(targetUrl, null, null, null, null, null, null);
     }
 
     static OpenedItemResponse text(OpenedTextResponse text) {
-        return new OpenedItemResponse(null, text, null, null, null, null);
+        return new OpenedItemResponse(null, text, null, null, null, null, null);
     }
 
     static OpenedItemResponse secret(String encryptedText) {
-        return new OpenedItemResponse(null, null, encryptedText, null, null, null);
+        return new OpenedItemResponse(null, null, encryptedText, null, null, null, null);
     }
 
     static OpenedItemResponse file(OpenedFileResponse file) {
-        return new OpenedItemResponse(null, null, null, file, null, null);
+        return new OpenedItemResponse(null, null, null, file, null, null, null);
     }
 
-    static OpenedItemResponse note(OpenedNoteResponse note) {
-        return new OpenedItemResponse(null, null, null, null, note, null);
+    static OpenedItemResponse note(OpenedNoteResponse note, String editKey) {
+        return new OpenedItemResponse(null, null, null, null, note, null, editKey);
     }
 
-    static OpenedItemResponse collection(OpenedCollectionResponse collection) {
-        return new OpenedItemResponse(null, null, null, null, null, collection);
+    static OpenedItemResponse collection(OpenedCollectionResponse collection, String editKey) {
+        return new OpenedItemResponse(null, null, null, null, null, collection, editKey);
     }
 }

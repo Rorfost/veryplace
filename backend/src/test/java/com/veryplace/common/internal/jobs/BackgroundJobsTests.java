@@ -101,6 +101,7 @@ class BackgroundJobsTests {
                         "delete-old-feedback",
                         "delete-old-files",
                         "delete-old-guest-items",
+                        "delete-old-invitations",
                         "delete-old-limits",
                         "delete-old-note-versions",
                         "delete-old-notes",

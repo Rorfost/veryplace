@@ -9,6 +9,7 @@ import { NotesScreen } from "@/features/notes/notes-screen";
 import type { NoteContent } from "@/features/notes/editor/note-content";
 import type { Note } from "@/features/notes/queries";
 import type { OldVersion } from "@/features/notes/versions/use-old-versions";
+import { answerWithoutAccess } from "./no-access";
 import { asha } from "./asha";
 import {
     answerCollections,
@@ -97,7 +98,7 @@ export function installNotesApp() {
                 };
                 backend.requests.push(request);
 
-                return answer(request);
+                return answerWithoutAccess(request.path) ?? answer(request);
             }),
         );
     });

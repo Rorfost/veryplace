@@ -5,6 +5,7 @@ import com.veryplace.access.Right;
 import com.veryplace.access.internal.service.PeopleService;
 import com.veryplace.collections.TestCollections;
 import com.veryplace.ownership.SharedPrivateItem;
+import com.veryplace.ownership.SharedPrivateItem.Shared;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.boot.test.context.TestComponent;
@@ -41,7 +42,7 @@ public class SharedThingItem implements SharedPrivateItem {
         return "/api/v1/access/COLLECTION/" + collectionId;
     }
 
-    private static UUID insertPerson(JdbcClient jdbc) {
+    static UUID insertPerson(JdbcClient jdbc) {
         UUID id = jdbc.sql("INSERT INTO accounts (email, name) VALUES (?, 'Ravi') RETURNING id")
                 .param(UUID.randomUUID() + "@example.com")
                 .query(UUID.class)

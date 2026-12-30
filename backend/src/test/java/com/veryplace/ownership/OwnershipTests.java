@@ -7,14 +7,17 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import com.jayway.jsonpath.JsonPath;
 import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.access.internal.web.BlockedPersonItem;
 import com.veryplace.access.internal.web.PersonItem;
 import com.veryplace.access.internal.web.SharedThingItem;
+import com.veryplace.access.internal.web.SharedWithMeItem;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.account.internal.photo.PhotoItem;
 import com.veryplace.account.internal.sessions.SessionItem;
 import com.veryplace.bookmarks.internal.web.BookmarkItem;
+import com.veryplace.collections.internal.OpenDoorItem;
 import com.veryplace.collections.internal.web.CollectionItem;
 import com.veryplace.collections.internal.web.PlaceItem;
 import com.veryplace.collections.internal.web.SectionItem;
@@ -64,6 +67,9 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     SectionItem.class,
     SharedThingItem.class,
     PersonItem.class,
+    SharedWithMeItem.class,
+    BlockedPersonItem.class,
+    OpenDoorItem.class,
     NoteItem.class,
     NoteVersionItem.class,
     PhotoItem.class,
@@ -193,7 +199,7 @@ class OwnershipTests {
     /** With one more right, a person reaches more addresses. When the access ends, all of them are closed at once. */
     @Test
     void everyRightOpensOnlyItsOwnAddresses() throws Exception {
-        assertThat(sharedItems.stream()).hasSize(9);
+        assertThat(sharedItems.stream()).hasSize(10);
 
         for (SharedPrivateItem item : sharedItems) {
             roles.check(item);

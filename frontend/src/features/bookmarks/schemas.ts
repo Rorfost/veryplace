@@ -30,8 +30,12 @@ export const toBookmarkValues = (bookmark: Bookmark): BookmarkValues => ({
     tagIds: bookmark.tagIds,
 });
 
-export const toBookmarkChange = (values: BookmarkValues): BookmarkChange => ({
-    ...values,
-    title: values.title || null,
-    description: values.description || null,
+/** @param isOwner somebody else can change only the words, and not where the bookmark goes */
+export const toBookmarkChange = (
+    { url, tagIds, title, description }: BookmarkValues,
+    isOwner: boolean,
+): BookmarkChange => ({
+    title: title || null,
+    description: description || null,
+    ...(isOwner && { url, tagIds }),
 });

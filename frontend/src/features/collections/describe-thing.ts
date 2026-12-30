@@ -19,18 +19,26 @@ type Description = {
     /** One line below the name. It can be empty. */
     details: string;
     href: string;
-    /** A bookmark opens its website, and everything else has a page. */
+    /** A bookmark opens its website, and almost everything else has a page. */
     isWebsite: boolean;
 };
 
-/** @param today the day where the user is */
+/** Only their owner has a page for them. Everybody else opens their address, like a visitor. */
+const PAGES_OF_THE_OWNER: ItemKind[] = ["link", "text"];
+
+/**
+ * @param today the day where the user is
+ * @param isMine false in a collection of somebody else
+ */
 export function describeThing(
     thing: PlacedThing,
     collectionId: string,
     today: string,
+    isMine: boolean,
 ): Description {
     const kind = toItemKind(thing.kind);
-    const isWebsite = kind === "bookmark";
+    const isWebsite =
+        kind === "bookmark" || (!isMine && PAGES_OF_THE_OWNER.includes(kind));
 
     return {
         kind,

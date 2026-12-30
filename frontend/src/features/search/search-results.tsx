@@ -6,7 +6,7 @@ import { NothingHere } from "@/components/nothing-here";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { countOf } from "@/lib/count-of";
 import { FoundItemRow } from "./found-item-row";
-import { type SearchFilter, useSearch } from "./queries";
+import { type FoundItem, type SearchFilter, useSearch } from "./queries";
 
 type SearchResultsProps = {
     /** What the user looks for. Empty before the search. */
@@ -58,7 +58,9 @@ export function SearchResults({
         );
     }
 
-    if (items.length === 0) {
+    const shared = pages[0]?.shared ?? [];
+
+    if (items.length === 0 && shared.length === 0) {
         return (
             <NothingHere
                 text={
@@ -74,6 +76,15 @@ export function SearchResults({
 
     const count = countOf(items.length, "result");
 
+    const toRow = (item: FoundItem) => (
+        <FoundItemRow
+            key={item.id}
+            item={item}
+            words={toWords(words)}
+            now={results.dataUpdatedAt}
+        />
+    );
+
     return (
         <div
             aria-busy={results.isPlaceholderData}
@@ -82,26 +93,30 @@ export function SearchResults({
                 results.isPlaceholderData && "opacity-60",
             )}
         >
-            <ul>
-                {items.map((item) => (
-                    <FoundItemRow
-                        key={item.id}
-                        item={item}
-                        words={toWords(words)}
-                        now={results.dataUpdatedAt}
-                    />
-                ))}
-            </ul>
+            {items.length > 0 && (
+                <>
+                    <ul>{items.map(toRow)}</ul>
 
-            <ListEnd
-                className="mt-4"
-                query={results}
-                shown={`${count} shown`}
-                problem="We could not load more results"
-                more="Show more"
-            >
-                {!results.hasNextPage && count}
-            </ListEnd>
+                    <ListEnd
+                        className="mt-4"
+                        query={results}
+                        shown={`${count} shown`}
+                        problem="We could not load more results"
+                        more="Show more"
+                    >
+                        {!results.hasNextPage && count}
+                    </ListEnd>
+                </>
+            )}
+
+            {shared.length > 0 && (
+                <section
+                    className={cn(items.length > 0 && "mt-8 border-t pt-5")}
+                >
+                    <h2 className="font-semibold">Shared with you</h2>
+                    <ul>{shared.map(toRow)}</ul>
+                </section>
+            )}
         </div>
     );
 }

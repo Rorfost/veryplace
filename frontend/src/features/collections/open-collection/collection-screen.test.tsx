@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
+import { fromMia } from "@/test/access-app";
 import {
     backend,
     installCollectionsApp,
@@ -309,7 +310,7 @@ test("shares the collection, and shows the name only when the owner wants it", a
     await waitFor(() => expect(backend.collections[0].showsOwner).toBe(true));
     await user.click(box.getByRole("button", { name: "Close" }));
     expect(
-        await screen.findByText(/^People with the link see what you add/),
+        await screen.findByText(/^Other people see what you add/),
     ).toBeVisible();
 });
 
@@ -321,13 +322,13 @@ test("keeps one thing private", async () => {
     expect(
         await within(await row("Plan")).findByText("Only you can see this"),
     ).toBeVisible();
-    await choose(user, "More for Plan", "Show to visitors");
+    await choose(user, "More for Plan", "Show to others");
     await waitFor(() =>
         expect(screen.queryByText("Only you can see this")).toBeNull(),
     );
 });
 
-test("says why visitors do not get something", async () => {
+test("says why others do not get something", async () => {
     backend.collections[0].things[1].hiddenBecause = "PROGRAM";
     open();
 
@@ -390,4 +391,70 @@ test("deletes the collection, and brings it back", async () => {
 
     await user.click(screen.getByRole("button", { name: "Undo" }));
     await waitFor(() => expect(namesIn("goa")).toHaveLength(3));
+});
+
+// Somebody else's collection
+
+/** Mia shares "Goa", so it is not in the own list. */
+function shareGoa(right: "VIEW" | "EDIT") {
+    const goa = backend.collections[0];
+    goa.access = fromMia(right);
+    goa.sections = [{ id: "d1", title: "Day 1" }];
+    goa.things = [
+        ...goa.things,
+        thingOf("LINK", "l1", {
+            name: "Map",
+            url: "https://veryplace.example/s/k7m2xq9r",
+        }),
+        thingOf("TASK", "t1", {
+            name: "Pack",
+            task: { isDone: false, dueDate: null, dueTime: null },
+        }),
+    ];
+}
+
+test("shows a collection to a person who can only view it", async () => {
+    shareGoa("VIEW");
+    open();
+
+    expect(await row("Plan")).toBeVisible();
+    expect(screen.getByText(/^Shared by Mia/)).toHaveTextContent(
+        "You can view it.",
+    );
+    expect(screen.getByRole("link", { name: "Shared" })).toHaveAttribute(
+        "href",
+        "/shared",
+    );
+    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^(More|Move)/ })).toBeNull();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
+});
+
+test("opens a short link of somebody else, not its page", async () => {
+    shareGoa("VIEW");
+    open();
+
+    await row("Plan");
+    expect(
+        await screen.findByRole("link", { name: /k7m2xq9r|Map/ }),
+    ).toHaveAttribute("href", "https://veryplace.example/s/k7m2xq9r");
+});
+
+test("lets an editor change the order and tick tasks, but not decide who sees it", async () => {
+    shareGoa("EDIT");
+    const user = open();
+
+    expect(await screen.findByRole("checkbox", { name: /Pack/ })).toBeVisible();
+    expect(screen.getByText(/^Shared by Mia/)).toHaveTextContent(
+        "You can edit it.",
+    );
+    await user.click(screen.getByRole("button", { name: "More for Trains" }));
+
+    expect(await screen.findByRole("menuitem", { name: "Edit" })).toBeVisible();
+    expect(screen.queryByRole("menuitem", { name: "Keep private" })).toBeNull();
+    expect(
+        screen.queryByRole("menuitem", { name: "Add to collection" }),
+    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
 });

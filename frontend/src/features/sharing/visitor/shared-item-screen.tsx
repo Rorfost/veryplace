@@ -253,13 +253,20 @@ function ReadyItem({ item, opening }: WorkingItemProps) {
 }
 
 /** Only the field of its kind has a value. */
-function Opened({ targetUrl, text, note, encryptedText, file }: OpenedItem) {
+function Opened({
+    targetUrl,
+    text,
+    note,
+    editKey,
+    encryptedText,
+    file,
+}: OpenedItem) {
     if (text) {
         return <OpenedText text={text} />;
     }
 
     if (note) {
-        return <OpenedNote note={note} />;
+        return <OpenedNote note={note} editKey={editKey} />;
     }
 
     if (encryptedText) {

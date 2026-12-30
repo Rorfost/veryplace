@@ -18,9 +18,10 @@ import {
     MenuTrigger,
 } from "@/components/ui/menu";
 import { toast } from "@/components/ui/toast";
+import { canEdit } from "@/features/access/own-thing";
 import { useSections } from "../mutations";
 import type { Collection, Section } from "../queries";
-import { isOpenForOthers } from "../share/share-collection";
+import { hasOpenLink } from "../share/share-collection";
 import { SectionDialog } from "./section-dialogs";
 import { SectionHeading } from "./section-heading";
 
@@ -31,7 +32,7 @@ type SectionRowProps = {
     onToggle: () => void;
 };
 
-/** A heading in the list of the owner. Things can move over it, but it moves only with its menu. */
+/** A heading in the list. Things can move over it, but it moves only with its menu. */
 export function SectionRow({
     collection,
     section,
@@ -56,7 +57,9 @@ export function SectionRow({
                 isOpen={isOpen}
                 onToggle={onToggle}
             />
-            <SectionActions collection={collection} section={section} />
+            {canEdit(collection.access) && (
+                <SectionActions collection={collection} section={section} />
+            )}
         </Reorder.Item>
     );
 }
@@ -104,7 +107,7 @@ function SectionActions({
                 </MenuTrigger>
 
                 <MenuContent align="end">
-                    {isOpenForOthers(collection) && (
+                    {hasOpenLink(collection) && (
                         <>
                             <MenuItem onClick={copyLink}>
                                 <LinkIcon aria-hidden="true" />

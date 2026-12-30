@@ -343,13 +343,21 @@ NoteEntity note = access.open(accountId, notes.findOfAnybody(noteId), Right.EDIT
 - **A thing in the trash, a deleted or a blocked owner** ends the access of everybody else at once. After a restore it works again.
 - **The field `access` in an answer** says what this user can do, and whose thing it is. Data that is only for the owner, such as tags, reminders and the link, is empty for others.
 
-`access_people` has the people of a thing: up to 50, added by username at `/api/v1/access/{kind}/{itemId}`. Only the owner sees them. The right `ADD` is in the database already, but nobody can choose it yet.
+`access_people` has the people of a thing, up to 50. The owner adds them at `/api/v1/access/{kind}/{itemId}`, and only the owner sees them. The right `ADD` is in the database already, but nobody can choose it yet.
+
+- **A row has an account or an email.** Somebody with this confirmed email sees the thing on "Shared with me". When this person opens it for the first time, the row gets the account and forgets the email. The job `delete-old-invitations` deletes the others after 30 days.
+- **A row stays when the access ends**, with `ended_by`. So "Undo" works, and a removed person cannot come back with a link.
+- **`InvitationEmails` sends after the transaction**, and `InvitationLimits` counts. Without an email left, an invitation by email is refused, because nobody would know about it.
+- **`access_blocks`** has who blocked whom. A blocked owner can still add the person, and gets the same answer as always, but nothing arrives.
+- **`access_closed`** has the things that the owner closed for all others. Every question for access looks at it. `had_link` remembers if the link opens again too.
+- **"People with the link can edit"** is `shared_items.visitors_can_edit`. The page of the visitor gets the key of the visit, and sends it to `POST /api/v1/joined-things` in the header `X-Visit-Key` after the login. This makes a normal row in `access_people`, with `came_with_link`.
+- **`/shared-by-me` is in `collections`,** because it needs the people and the links together. `access` does not know links.
 
 **`OwnershipTests` tries every address with every right.** For a new kind of thing that people can share, write a `SharedPrivateItem`. It says which address needs which right. The test then tries all of them as somebody who can view, somebody who can edit, and after the access ended: taken away, in the trash, and with a blocked or deleted owner.
 
 ### More for Groups (Planned)
 
-The module `votes` is not built yet, and the people get no invitation by email. This part shows where the new code belongs. The reasons are in No. 99 to 105 in [DECISIONS.md](DECISIONS.md).
+The module `votes` is not built yet. This part shows where the new code belongs. The reasons are in No. 99 to 105 in [DECISIONS.md](DECISIONS.md).
 
 | Module | What it will do | What it does not do |
 |---|---|---|
@@ -676,6 +684,7 @@ The privacy policy on `/privacy` tells our users the same. When you change a tim
 | Notes, tasks, bookmarks, files, collections, links and texts | until the user deletes them. Notes, tasks, bookmarks, files and collections stay 30 days in the trash |
 | Old versions of a note | 30 days, and at most 50 for each note. The owner can delete them at any time |
 | Who has access to a thing | until the owner takes it away, or one of the two accounts is gone |
+| The email of an invited person without an account | 30 days |
 | A secret | its text until it was opened or its time is over. Its label and its rules 30 days longer |
 | Things shared without an account | 30 days after they end |
 | An old email address after a change | 7 days, so the owner can undo it |

@@ -20,11 +20,12 @@ import { useAccount } from "@/features/account/session/login-watcher";
 import { useOpenFeedback } from "@/features/feedback/feedback-provider";
 import { chooseTheme, useTheme } from "@/lib/theme";
 import {
-    menuPages,
     trashPage,
     useCurrentMark,
+    useMenuPages,
     useUserPages,
 } from "./menu-pages";
+import { News } from "./news";
 import { phoneBarItem } from "./phone-bar-item";
 
 const row =
@@ -34,6 +35,8 @@ const row =
 export function PhoneMenu() {
     const pathname = usePathname();
     const currentMark = useCurrentMark();
+    const menuPages = useMenuPages();
+    const hasNews = menuPages.some(({ news = 0 }) => news > 0);
 
     // The page where the user opened the menu. It closes with this page, for example when the user
     // goes back in the browser.
@@ -53,6 +56,11 @@ export function PhoneMenu() {
                 <button className={phoneBarItem}>
                     <MenuIcon aria-hidden="true" className="size-5" />
                     Menu
+                    {hasNews && (
+                        <span className="absolute top-2.5 left-1/2 ml-2.5 size-2.5 rounded-full bg-mark">
+                            <span className="sr-only">Something is new</span>
+                        </span>
+                    )}
                 </button>
             }
         >
@@ -70,6 +78,10 @@ export function PhoneMenu() {
                                 )}
                             >
                                 {page.name}
+                                <News
+                                    count={page.news}
+                                    className="ml-3 inline-grid align-middle"
+                                />
                             </Link>
                         </li>
                     ))}

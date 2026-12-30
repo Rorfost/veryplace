@@ -37,7 +37,7 @@ export function SeenByOthers({ thing, collectionId }: SeenByOthersProps) {
             )}
             {isPrivate
                 ? "Only you can see this here."
-                : "People with the link can see this."}
+                : "Other people can see this."}
             <Button
                 variant="ghost"
                 size="sm"
@@ -52,7 +52,7 @@ export function SeenByOthers({ thing, collectionId }: SeenByOthersProps) {
                     )
                 }
             >
-                {isPrivate ? "Show to visitors" : "Keep private"}
+                {isPrivate ? "Show to others" : "Keep private"}
             </Button>
         </p>
     );

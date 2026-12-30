@@ -11,6 +11,7 @@ import type {
 } from "@/features/collections/queries";
 import { UploadsProvider } from "@/features/files/upload/uploads-provider";
 import type { FoundItem } from "@/features/search/queries";
+import { answerWithoutAccess } from "./no-access";
 import { asha } from "./asha";
 import { someShare } from "./some-file";
 import { toAnOwnThing } from "@/features/access/own-thing";
@@ -133,7 +134,7 @@ export function installCollectionsApp() {
                 };
                 backend.requests.push(request);
 
-                return answer(request);
+                return answerWithoutAccess(request.path) ?? answer(request);
             }),
         );
     });
@@ -377,11 +378,11 @@ const search = (words: string): FoundItem[] =>
                     kind,
                     id,
                     name,
-                    text: null,
                     url,
                     found: null,
+                    owner: null,
                     savedAt: "2027-01-01T10:00:00Z",
-                }) as FoundItem,
+                }) satisfies FoundItem,
         );
 
 /** Shows a page, or a part of one. */

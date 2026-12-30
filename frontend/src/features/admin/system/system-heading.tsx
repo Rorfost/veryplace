@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { TabsHeading } from "../shell/tabs-heading";
+import { TabsHeading } from "@/components/tabs-heading";
 
 const tabs = [
     { address: "/admin/system", name: "Background jobs" },

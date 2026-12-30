@@ -1,6 +1,7 @@
 package com.veryplace.access;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -16,6 +17,12 @@ public interface ThingDirectory {
 
     /** The collections of this owner that show the thing to others. So not where it is private, and not in the trash. */
     Set<UUID> findCollectionsWith(UUID ownerId, AccessKind kind, UUID id);
+
+    /** The same collections with their names, for the owner who asks why somebody can open the thing. */
+    List<CollectionWithThing> describeCollectionsWith(UUID ownerId, AccessKind kind, UUID id);
+
+    /** @param hasLink true when everybody with the link can open the collection */
+    record CollectionWithThing(UUID id, String name, boolean hasLink) {}
 
     /** True when nobody but the owner gets the thing, such as a file that VeryPlace stopped. */
     boolean isHidden(UUID ownerId, AccessKind kind, UUID id);

@@ -3,6 +3,8 @@ import { SaveStatus } from "@/components/save-status";
 import { TitleInput } from "@/components/title-input";
 import { toast } from "@/components/ui/toast";
 import { useAccount } from "@/features/account/session/login-watcher";
+import { isMine } from "@/features/access/own-thing";
+import { SharedBy } from "@/features/access/shared-by";
 import { BackInToolbar } from "@/features/collections/back-to-collection";
 import { EditorText } from "../editor/editor-text";
 import { EditorTools } from "../editor/editor-tools";
@@ -78,7 +80,7 @@ export function NoteEditor({
             ...saver.text,
             noteId: secondId,
             version: null,
-            groups: note ?? start.groups,
+            groups: note && isMine(note.access) ? note : start.groups,
         });
         saver.stop();
         openPlace(secondId, { replace: isGone });
@@ -109,6 +111,8 @@ export function NoteEditor({
         }
     }
 
+    // A new note is always an own one.
+    const isOthers = note !== undefined && !isMine(note.access);
     const editLink = () => setIsLinkOpen(true);
     const isFine = state.status === "saved" || state.status === "saving";
 
@@ -119,7 +123,9 @@ export function NoteEditor({
             className="@container flex flex-1 flex-col"
         >
             <div className="sticky top-0 z-20 flex flex-wrap items-center border-b bg-card px-2 @min-[50rem]:flex-nowrap @min-[50rem]:px-3 @min-[50rem]:py-1.5">
-                <BackInToolbar PlaceLink={PlaceLink}>Notes</BackInToolbar>
+                <BackInToolbar PlaceLink={PlaceLink} isFromOthers={isOthers}>
+                    Notes
+                </BackInToolbar>
 
                 <EditorTools
                     editor={editor}
@@ -134,7 +140,9 @@ export function NoteEditor({
                             <SaveStatus
                                 status={isFine ? state.status : "not saved"}
                             />
-                            <NoteActions note={note} saver={saver} />
+                            {!isOthers && (
+                                <NoteActions note={note} saver={saver} />
+                            )}
                         </>
                     )}
                 </div>
@@ -143,6 +151,7 @@ export function NoteEditor({
             <div className="mx-auto flex w-full max-w-184 flex-1 flex-col px-5 pt-6 md:px-8 md:pt-8">
                 <NoteProblem
                     state={isGone ? { status: "deleted" } : state}
+                    isOthers={isOthers}
                     onUseNewest={() =>
                         state.status === "changed" && takeNewest(state.newest)
                     }
@@ -160,7 +169,12 @@ export function NoteEditor({
 
                 {/* It keeps its place, so the text does not move after the first letters. */}
                 <div className="mt-1 -ml-2.5 flex min-h-11 flex-wrap items-center gap-x-1 pointer-fine:min-h-9">
-                    {note && <NoteGroups note={note} />}
+                    {note && !isOthers && <NoteGroups note={note} />}
+                    {note && isOthers && (
+                        <div className="ml-2.5 text-sm">
+                            <SharedBy access={note.access} />
+                        </div>
+                    )}
                 </div>
 
                 <EditorText

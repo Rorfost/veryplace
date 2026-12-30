@@ -1,7 +1,7 @@
 "use client";
 
 import { FeedbackProvider } from "@/features/feedback/feedback-provider";
-import { menuPages, trashPage } from "./menu-pages";
+import { trashPage, useMenuPages } from "./menu-pages";
 import { PageFrame } from "./page-frame";
 import { PhoneBar } from "./phone-bar";
 import { PhoneMenu } from "./phone-menu";
@@ -18,6 +18,7 @@ const LINKS_IN_THE_BAR = 4;
 /** Around every page after the login. */
 export function AppShell({ children }: { children: React.ReactNode }) {
     useSearchShortcut();
+    const menuPages = useMenuPages();
 
     return (
         <FeedbackProvider>

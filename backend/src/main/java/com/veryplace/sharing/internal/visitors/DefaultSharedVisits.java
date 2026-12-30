@@ -62,7 +62,12 @@ class DefaultSharedVisits implements SharedVisits {
         sharing.checkStillOpen(itemId);
 
         return items.findById(itemId)
-                .map(item -> new Visit(item.getId(), item.getAccountId(), item.getContentId()))
+                .map(item -> new Visit(
+                        item.getId(),
+                        item.getKind(),
+                        item.getAccountId(),
+                        item.getContentId(),
+                        item.isVisitorsCanEdit()))
                 .orElseThrow(VisitEndedException::new);
     }
 

@@ -48,6 +48,14 @@ class DefaultAccountService implements AccountService {
 
     @Override
     @Transactional(readOnly = true)
+    public Optional<UUID> findIdByConfirmedEmail(String email) {
+        return accounts.findByEmail(email)
+                .map(AccountEntity::getId)
+                .filter(id -> accounts.hasConfirmedEmail(id, email));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public ZoneId findTimeZone(UUID accountId) {
         return settings.findById(accountId)
                 .map(AccountSettingsEntity::getTimeZone)

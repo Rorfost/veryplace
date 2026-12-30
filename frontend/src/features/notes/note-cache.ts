@@ -1,4 +1,6 @@
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
+import { isMine } from "@/features/access/own-thing";
+import { wasOpenForPeople } from "@/features/access/queries";
 import { plainTextOf } from "./editor/note-content";
 import {
     type Note,
@@ -16,19 +18,29 @@ const PREVIEW_LENGTH = 200;
 export function showNote(queryClient: QueryClient, note: Note) {
     queryClient.setQueryData(noteKey(note.id), note);
 
+    // The lists have only the own notes.
+    if (!isMine(note.access)) {
+        return;
+    }
+
+    const isShared =
+        note.share?.status === "ACTIVE" ||
+        wasOpenForPeople(queryClient, { kind: "NOTE", itemId: note.id });
+    const preview = toPreview(note, isShared);
+
     changeLists(queryClient, (list, filter) => {
         if (filter.tagId && !note.tagIds.includes(filter.tagId)) {
             return takeOutOfList(list, note.id);
         }
 
         if (filter.search) {
-            return changeInList(list, toPreview(note));
+            return changeInList(list, preview);
         }
 
         // Only the backend knows if another note is in this collection too.
         return filter.collectionId && !hasNote(list, note.id)
             ? list
-            : putIntoList(list, toPreview(note));
+            : putIntoList(list, preview);
     });
 }
 
@@ -43,10 +55,18 @@ export function forgetNote(queryClient: QueryClient, noteId: string) {
     void queryClient.invalidateQueries({ queryKey: NOTE_LISTS_KEY });
 }
 
-function toPreview({ content, share, ...note }: Note): NotePreview {
+function toPreview(
+    { id, title, content, tagIds, pinned, createdAt, changedAt }: Note,
+    isShared: boolean,
+): NotePreview {
     return {
-        ...note,
-        isShared: share?.status === "ACTIVE",
+        id,
+        title,
+        tagIds,
+        pinned,
+        createdAt,
+        changedAt,
+        isShared,
         preview: plainTextOf(content).slice(0, PREVIEW_LENGTH),
         found: null,
     };

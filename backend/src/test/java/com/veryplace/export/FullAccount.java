@@ -127,12 +127,22 @@ public class FullAccount {
         }
     }
 
-    /** Somebody else shared a note with this user. */
+    /** Somebody else shared a note with this user, and this user shares one, blocked a person and closed a note. */
     private void fillAccess(TestUser user) {
         jdbc.sql("""
                 INSERT INTO access_people (kind, item_id, owner_id, account_id, access_right)
                 VALUES ('NOTE', uuidv7(), uuidv7(), ?, 'VIEW')
                 """).param(user.id()).update();
+        jdbc.sql("""
+                INSERT INTO access_people (kind, item_id, owner_id, email, access_right)
+                VALUES ('NOTE', uuidv7(), ?, 'friend@example.com', 'VIEW')
+                """).param(user.id()).update();
+        jdbc.sql("INSERT INTO access_blocks (account_id, blocked_id) VALUES (?, uuidv7())")
+                .param(user.id())
+                .update();
+        jdbc.sql("INSERT INTO access_closed (owner_id, kind, item_id, had_link) VALUES (?, 'NOTE', uuidv7(), TRUE)")
+                .param(user.id())
+                .update();
     }
 
     /** @param start only small letters */

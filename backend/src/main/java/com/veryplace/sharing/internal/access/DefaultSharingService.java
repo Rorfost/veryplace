@@ -6,6 +6,7 @@ import com.veryplace.common.ItemsDeleted;
 import com.veryplace.sharing.AccessRules;
 import com.veryplace.sharing.AnalyticsResponse;
 import com.veryplace.sharing.BlockReason;
+import com.veryplace.sharing.OpenLink;
 import com.veryplace.sharing.OpenRules;
 import com.veryplace.sharing.RuleChanges;
 import com.veryplace.sharing.SharedItem;
@@ -14,6 +15,7 @@ import com.veryplace.sharing.SharedItemPage;
 import com.veryplace.sharing.SharedItemStatus;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.Visitor;
+import com.veryplace.sharing.errors.EditingNotPossibleException;
 import com.veryplace.sharing.errors.SecretAlreadyOpenedException;
 import com.veryplace.sharing.errors.ShareNameTakenException;
 import com.veryplace.sharing.errors.SharedItemBlockedException;
@@ -151,6 +153,17 @@ class DefaultSharingService implements SharingService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<OpenLink> findOpen(UUID accountId, Collection<SharedItemKind> kinds) {
+        String username = accounts.findUsername(accountId).orElse(null);
+
+        return items.findAllByAccountIdAndKindInOrderByIdDesc(accountId, kinds).stream()
+                .filter(item -> item.getStatus() == SharedItemStatus.ACTIVE)
+                .map(item -> new OpenLink(describe(item, username), item.getKind(), item.getContentId()))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<SharedItem> findAll(UUID accountId, Collection<UUID> itemIds) {
         return describeAll(accountId, items.findAllByAccountIdAndIdIn(accountId, itemIds).stream());
     }
@@ -245,6 +258,10 @@ class DefaultSharingService implements SharingService {
             item.changeOpenLimit(maxOpens);
         }
 
+        if (changes.visitorsCanEdit() != null) {
+            changeVisitorsCanEdit(item, changes.visitorsCanEdit());
+        }
+
         if (changes.turnedOff() != null) {
             if (changes.turnedOff()) {
                 item.turnOff();
@@ -295,6 +312,16 @@ class DefaultSharingService implements SharingService {
         }
     }
 
+    private static void changeVisitorsCanEdit(SharedItemEntity item, boolean canEdit) {
+        boolean isPossible = item.getKind() == SharedItemKind.NOTE || item.getKind() == SharedItemKind.COLLECTION;
+
+        if (canEdit && !isPossible) {
+            throw new EditingNotPossibleException();
+        }
+
+        item.changeVisitorsCanEdit(canEdit);
+    }
+
     private void rename(SharedItemEntity item, String name) {
         if (name != null && !name.equals(item.getName())) {
             checkNewName(item.getAccountId(), name);
@@ -338,6 +365,7 @@ class DefaultSharingService implements SharingService {
                 item.getPasswordHash() != null,
                 item.getMaxOpens(),
                 item.getOpenCount(),
+                item.isVisitorsCanEdit(),
                 item.getCreatedAt());
     }
 

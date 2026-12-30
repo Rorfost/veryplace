@@ -14,6 +14,7 @@ import java.time.Instant;
  * @param hasPassword true when people need a password
  * @param maxOpens how often people can open the link, or download the file behind it. Empty when there is no limit
  * @param openCount how often people opened the link, or downloaded the file behind it
+ * @param visitorsCanEdit true when everybody can edit who has the link and a login. False means that they can view
  */
 public record ShareResponse(
         String url,
@@ -24,6 +25,7 @@ public record ShareResponse(
         boolean hasPassword,
         @Schema(nullable = true) Integer maxOpens,
         long openCount,
+        boolean visitorsCanEdit,
         Instant createdAt) {
 
     /** @param share {@code null} for something without a link */
@@ -43,6 +45,7 @@ public record ShareResponse(
                 item.hasPassword(),
                 item.maxOpens(),
                 item.openCount(),
+                item.visitorsCanEdit(),
                 item.createdAt());
     }
 }
