@@ -88,6 +88,14 @@ public class CollectingRepository {
                 .single();
     }
 
+    /** How many different people added something, also when the owner kept it already. */
+    public int countPeople(UUID collectionId) {
+        return jdbc.sql("""
+                        SELECT count(DISTINCT coalesce(person_id::text, lower(person_name)))
+                        FROM collection_waiting_things WHERE collection_id = ?
+                        """).param(collectionId).query(Integer.class).single();
+    }
+
     /** Everything that this person sent, also what the owner kept already. The newest is first. */
     public List<WaitingThing> findFrom(UUID collectionId, Sender sender) {
         return jdbc.sql(

@@ -62,7 +62,7 @@ class LinkAnalyticsTests {
     @BeforeEach
     void createALink() throws Exception {
         asha = users.createAndLogIn();
-        link = links.create(asha.id(), new CreateLinkRequest("https://example.com", null, null, null, null))
+        link = links.create(asha.id(), new CreateLinkRequest("https://example.com", null, null, null, null, null))
                 .id();
     }
 

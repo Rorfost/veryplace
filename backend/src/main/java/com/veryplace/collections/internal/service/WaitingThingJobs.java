@@ -6,10 +6,15 @@ import com.veryplace.common.DueWork;
 import com.veryplace.notification.Notification;
 import com.veryplace.notification.NotificationKind;
 import com.veryplace.notification.Notifications;
+import com.veryplace.sharing.SharedItemKind;
+import com.veryplace.sharing.SharingService;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -19,9 +24,13 @@ import org.springframework.stereotype.Component;
 class WaitingThingJobs {
 
     private static final String SEND = "send-waiting-things";
+    private static final String SURPRISE = "send-surprises";
 
     /** The website says it too. */
     private static final Duration KEPT_FOR = Duration.ofDays(30);
+
+    /** Before the day of a surprise. */
+    private static final Duration TIME_TO_LOOK = Duration.ofDays(2);
 
     private static final Duration ONE_DAY = Duration.ofDays(1);
 
@@ -31,6 +40,7 @@ class WaitingThingJobs {
     private static final int OWNERS_AT_ONCE = 500;
 
     private final CollectingRepository collecting;
+    private final SharingService sharing;
     private final Notifications notifications;
     private final DueWork dueWork;
 
@@ -62,6 +72,36 @@ class WaitingThingJobs {
         return waiting == 1
                 ? "1 thing waits in one of your collections."
                 : "%d things wait in one of your collections.".formatted(waiting);
+    }
+
+    /** The last chance to keep something for a surprise. The module "notification" sends the same message only once. */
+    @BackgroundJob(SURPRISE)
+    void tellAboutSurprises() {
+        Map<UUID, SharingService.OpeningLink> surprises =
+                sharing
+                        .findOpeningBefore(
+                                SharedItemKind.COLLECTION, Instant.now().plus(TIME_TO_LOOK))
+                        .stream()
+                        .filter(link -> collecting.countPeople(link.contentId()) > 0)
+                        .collect(Collectors.toMap(
+                                SharingService.OpeningLink::contentId, Function.identity(), (first, _) -> first));
+
+        dueWork.run(SURPRISE, List.copyOf(surprises.keySet()), id -> tellAboutSurprise(surprises.get(id)));
+    }
+
+    private void tellAboutSurprise(SharingService.OpeningLink link) {
+        int people = collecting.countPeople(link.contentId());
+        int waiting = collecting.countWaiting(link.contentId());
+        String title = "%s added something. %s for you."
+                .formatted(
+                        people == 1 ? "1 person" : people + " people",
+                        waiting == 1 ? "1 thing waits" : waiting + " things wait");
+
+        notifications.send(new Notification(
+                link.ownerId(),
+                NotificationKind.SURPRISE_SOON,
+                List.of(new Notification.Item(
+                        link.itemId(), link.opensAt(), title, null, "/collections/" + link.contentId()))));
     }
 
     @BackgroundJob("delete-old-waiting-things")

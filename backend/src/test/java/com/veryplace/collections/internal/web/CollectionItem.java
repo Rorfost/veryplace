@@ -1,5 +1,7 @@
 package com.veryplace.collections.internal.web;
 
+import static java.util.Map.entry;
+
 import com.veryplace.access.AccessKind;
 import com.veryplace.access.Right;
 import com.veryplace.collections.internal.service.CollectionService;
@@ -7,8 +9,10 @@ import com.veryplace.collections.internal.service.CollectionShareService;
 import com.veryplace.ownership.SharedPrivateItem;
 import com.veryplace.ownership.SharedPrivateItem.Shared;
 import com.veryplace.sharing.AccessRules;
+import com.veryplace.votes.internal.web.VoteItem;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.springframework.boot.test.context.TestComponent;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
@@ -21,6 +25,9 @@ public class CollectionItem implements SharedPrivateItem {
 
     /** A thing of the last owner that is in no collection yet. */
     private UUID noteId;
+
+    /** The place of the only thing in the last collection. */
+    private UUID placeId;
 
     /** Somebody sent it for the last collection. */
     private UUID waitingId;
@@ -38,18 +45,21 @@ public class CollectionItem implements SharedPrivateItem {
 
     @Override
     public String create(UUID ownerId) {
-        UUID collectionId = createWithoutALink(ownerId);
-        shares.share(ownerId, collectionId, null, new AccessRules(null, null, null));
-
-        return "/api/v1/collections/" + collectionId;
+        return "/api/v1/collections/" + createWithoutALink(ownerId);
     }
 
-    /** Only a collection without a link can get one. */
+    /** Only a collection without a link can get one. All other addresses about sharing need one. */
     @Override
     public String createFor(String address, UUID ownerId) {
-        return address.endsWith("/share") && address.startsWith("POST ")
-                ? "/api/v1/collections/" + createWithoutALink(ownerId)
-                : create(ownerId);
+        UUID collectionId = createWithoutALink(ownerId);
+
+        boolean isAboutTheLink = Stream.of("/share", "/analytics", "/qr-code").anyMatch(address::contains);
+
+        if (isAboutTheLink && !address.startsWith("POST ")) {
+            shares.share(ownerId, collectionId, null, new AccessRules(null, null, null));
+        }
+
+        return "/api/v1/collections/" + collectionId;
     }
 
     /** Each one has another name, because a user can have a name only once. */
@@ -61,31 +71,40 @@ public class CollectionItem implements SharedPrivateItem {
                 .collection()
                 .getId();
         waitingId = insertWaitingNote(jdbc, collectionId);
+        placeId = insertPlace(jdbc, collectionId, insertNote(jdbc, ownerId));
 
         return collectionId;
     }
 
     @Override
     public Map<String, String> bodies() {
-        return Map.of(
-                "PATCH /api/v1/collections/{collectionId}",
-                "{\"name\": \"Work\"}",
-                "POST /api/v1/collections/{collectionId}/things",
-                "{\"things\": [{\"kind\": \"NOTE\", \"id\": \"%s\"}]}".formatted(noteId),
-                "POST /api/v1/collections/{collectionId}/sections",
-                "{\"title\": \"Day 1\"}",
-                "PUT /api/v1/collections/{collectionId}/ticks",
-                "{\"placeIds\": [\"%s\"], \"isTicked\": true}".formatted(UUID.randomUUID()),
-                "POST /api/v1/collections/{collectionId}/share",
-                "{}",
-                "PATCH /api/v1/collections/{collectionId}/share",
-                "{\"maxOpens\": 5}",
-                "PUT /api/v1/collections/{collectionId}/collecting",
-                "{\"needsLogin\": false, \"showsThings\": false, \"maxThings\": 5}",
-                "POST /api/v1/collections/{collectionId}/waiting-things/keep",
-                "{\"ids\": [\"%s\"]}".formatted(waitingId),
-                "POST /api/v1/collections/{collectionId}/waiting-things/delete",
-                "{\"ids\": [\"%s\"]}".formatted(waitingId));
+        return Map.ofEntries(
+                entry("PATCH /api/v1/collections/{collectionId}", "{\"name\": \"Work\"}"),
+                entry(
+                        "POST /api/v1/collections/{collectionId}/things",
+                        "{\"things\": [{\"kind\": \"NOTE\", \"id\": \"%s\"}]}".formatted(noteId)),
+                entry("POST /api/v1/collections/{collectionId}/sections", "{\"title\": \"Day 1\"}"),
+                entry(
+                        "PUT /api/v1/collections/{collectionId}/ticks",
+                        "{\"placeIds\": [\"%s\"], \"isTicked\": true}".formatted(UUID.randomUUID())),
+                entry("POST /api/v1/collections/{collectionId}/share", "{}"),
+                entry("PATCH /api/v1/collections/{collectionId}/share", "{\"maxOpens\": 5}"),
+                entry(
+                        "PUT /api/v1/collections/{collectionId}/collecting",
+                        "{\"needsLogin\": false, \"showsThings\": false, \"maxThings\": 5}"),
+                entry(
+                        "POST /api/v1/collections/{collectionId}/waiting-things/keep",
+                        "{\"ids\": [\"%s\"]}".formatted(waitingId)),
+                entry(
+                        "POST /api/v1/collections/{collectionId}/waiting-things/delete",
+                        "{\"ids\": [\"%s\"]}".formatted(waitingId)),
+                entry("POST /api/v1/collections/{collectionId}/votes", VoteItem.NEW_VOTE),
+                entry(
+                        "PUT /api/v1/collections/{collectionId}/work-rules",
+                        "{\"taking\": \"OPEN\", \"checksWork\": false, \"tellsDone\": false}"),
+                entry(
+                        "POST /api/v1/collections/{collectionId}/given-work",
+                        "{\"placeIds\": [\"%s\"]}".formatted(placeId)));
     }
 
     private static UUID insertWaitingNote(JdbcClient jdbc, UUID collectionId) {
@@ -93,6 +112,13 @@ public class CollectionItem implements SharedPrivateItem {
                         INSERT INTO collection_waiting_things (collection_id, kind, text, person_name, key_hash)
                         VALUES (?, 'NOTE', 'Bring water', 'Ravi', '\\x01') RETURNING id
                         """).param(collectionId).query(UUID.class).single();
+    }
+
+    static UUID insertPlace(JdbcClient jdbc, UUID collectionId, UUID noteId) {
+        return jdbc.sql("""
+                        INSERT INTO collection_things (collection_id, kind, thing_id, position)
+                        VALUES (?, 'NOTE', ?, 1) RETURNING id
+                        """).params(collectionId, noteId).query(UUID.class).single();
     }
 
     static UUID insertNote(JdbcClient jdbc, UUID ownerId) {
@@ -108,6 +134,10 @@ public class CollectionItem implements SharedPrivateItem {
         return Map.of(
                 "GET /api/v1/collections/{collectionId}", Right.VIEW,
                 "PUT /api/v1/collections/{collectionId}/ticks", Right.VIEW,
+                "GET /api/v1/collections/{collectionId}/votes", Right.VIEW,
+                "GET /api/v1/collections/{collectionId}/work", Right.VIEW,
+                "POST /api/v1/collections/{collectionId}/votes", Right.EDIT,
+                "POST /api/v1/collections/{collectionId}/given-work", Right.EDIT,
                 "POST /api/v1/collections/{collectionId}/sections", Right.EDIT);
     }
 

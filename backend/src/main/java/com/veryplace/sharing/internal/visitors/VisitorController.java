@@ -9,6 +9,7 @@ import com.veryplace.sharing.errors.SharedItemBlockedException;
 import com.veryplace.sharing.errors.SharedItemDangerousException;
 import com.veryplace.sharing.errors.SharedItemExpiredException;
 import com.veryplace.sharing.errors.SharedItemNotFoundException;
+import com.veryplace.sharing.errors.SharedItemNotOpenYetException;
 import com.veryplace.sharing.errors.SharedItemTurnedOffException;
 import com.veryplace.sharing.errors.SharedItemUsedUpException;
 import com.veryplace.sharing.errors.WrongSharePasswordException;
@@ -39,7 +40,7 @@ class VisitorController {
                     + " this counts as one open. A bot, such as the preview of a chat app, does not count. A link that somebody"
                     + " made without an account does not open at once: website says where it goes. Everything else"
                     + " says only what it is and what the visitor needs, and nothing counts. A file without a password also"
-                    + " shows its name and size. Capital letters are fine."
+                    + " shows its name and size. A link that opens later says only when. Capital letters are fine."
                     + " After 100 links that do not exist in 10 minutes, the visitor must wait.";
 
     private static final String OPEN_DESCRIPTION =
@@ -58,6 +59,7 @@ class VisitorController {
         SharedItemBlockedException.class,
         SharedItemDangerousException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         SharedItemUsedUpException.class,
         SecretAlreadyOpenedException.class,
@@ -78,6 +80,7 @@ class VisitorController {
         SharedItemBlockedException.class,
         SharedItemDangerousException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         SharedItemUsedUpException.class,
         SecretAlreadyOpenedException.class,
@@ -97,6 +100,7 @@ class VisitorController {
         SharedItemBlockedException.class,
         SharedItemDangerousException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         SharedItemUsedUpException.class,
         SecretAlreadyOpenedException.class,
@@ -119,6 +123,7 @@ class VisitorController {
         SharedItemBlockedException.class,
         SharedItemDangerousException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         SharedItemUsedUpException.class,
         SecretAlreadyOpenedException.class,

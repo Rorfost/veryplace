@@ -236,9 +236,9 @@ class TextControllerTests {
         change(asha, text, Map.of("content", "privateText", "format", "HTML"));
 
         assertThat(output).doesNotContain("privateTitle", "privateText", "privatePassword");
-        assertThat(new CreateTextRequest("private", "private", null, null, null, "private", null).toString())
+        assertThat(new CreateTextRequest("private", "private", null, null, null, null, "private", null).toString())
                 .doesNotContain("private");
-        assertThat(new UpdateTextRequest(null, "private", null, null, null, null, null, null).toString())
+        assertThat(new UpdateTextRequest(null, "private", null, null, null, null, null, null, null).toString())
                 .doesNotContain("private");
     }
 

@@ -5,6 +5,7 @@ import com.veryplace.collections.TableThings;
 import com.veryplace.collections.Thing;
 import com.veryplace.collections.Thing.TaskInfo;
 import com.veryplace.collections.ThingKind;
+import com.veryplace.tasks.internal.persistence.TaskRepository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -38,10 +39,12 @@ class TaskThings extends TableThings {
             """;
 
     private final JdbcClient jdbc;
+    private final TaskRepository tasks;
 
-    TaskThings(JdbcClient jdbc) {
+    TaskThings(JdbcClient jdbc, TaskRepository tasks) {
         super(jdbc, ThingKind.TASK, "tasks", THINGS);
         this.jdbc = jdbc;
+        this.tasks = tasks;
     }
 
     @Override
@@ -72,6 +75,18 @@ class TaskThings extends TableThings {
 
             return new Thing(
                     task.kind(), task.id(), task.name(), row.getString("description"), null, null, task.task());
+        });
+    }
+
+    @Override
+    @Transactional
+    public void finish(UUID ownerId, UUID taskId, boolean isDone) {
+        tasks.findAndLockByIdAndAccountId(taskId, ownerId).ifPresent(task -> {
+            if (isDone) {
+                task.finish();
+            } else {
+                task.reopen();
+            }
         });
     }
 

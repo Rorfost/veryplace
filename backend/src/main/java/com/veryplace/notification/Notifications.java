@@ -4,7 +4,7 @@ package com.veryplace.notification;
 public interface Notifications {
 
     /**
-     * Sends one message. Things that the user got already are left out. A user whose account is deleted or blocked gets
+     * Sends one message. Things that the user got already are left out. A user whose account is deleted or blocked, or who turned these messages off, gets
      * nothing, and this is no error.
      *
      * <p>Do not call it inside a transaction, because sending an email can take some seconds.

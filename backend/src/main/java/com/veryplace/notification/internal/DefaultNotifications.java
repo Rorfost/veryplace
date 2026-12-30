@@ -5,9 +5,11 @@ import com.veryplace.account.AccountService;
 import com.veryplace.email.EmailSender;
 import com.veryplace.notification.Notification;
 import com.veryplace.notification.Notification.Item;
+import com.veryplace.notification.NotificationKind;
 import com.veryplace.notification.Notifications;
 import com.veryplace.notification.internal.persistence.NotificationEntity;
 import com.veryplace.notification.internal.persistence.NotificationRepository;
+import com.veryplace.notification.internal.persistence.TopicRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -33,6 +35,7 @@ class DefaultNotifications implements Notifications {
     private static final Duration DAY = Duration.ofDays(1);
 
     private final NotificationRepository notifications;
+    private final TopicRepository topics;
     private final NotificationEmails emails;
     private final AccountService accounts;
     private final EmailSender emailSender;
@@ -41,7 +44,7 @@ class DefaultNotifications implements Notifications {
     public boolean send(Notification notification) {
         Account account = accounts.findById(notification.accountId()).orElse(null);
 
-        if (account == null) {
+        if (account == null || isUnwanted(account.id(), notification.kind())) {
             return true;
         }
 
@@ -59,6 +62,12 @@ class DefaultNotifications implements Notifications {
         remember(notification, newItems);
 
         return true;
+    }
+
+    private boolean isUnwanted(UUID accountId, NotificationKind kind) {
+        return kind.topic()
+                .filter(topic -> topics.findOff(accountId).contains(topic))
+                .isPresent();
     }
 
     /** We sent these before, but the other module could not save that. */

@@ -79,6 +79,15 @@ class ReadyStartTests {
                 .andExpect(jsonPath("$.content.content[0].content", hasSize(5)));
     }
 
+    @Test
+    void aSignUpListIsReadyForPeople() throws Exception {
+        String list = use(ReadyStart.SIGN_UP_LIST);
+
+        mvc.perform(get("/api/v1/collections/" + list + "/work").with(asha))
+                .andExpect(jsonPath("$.taking").value("OPEN"))
+                .andExpect(jsonPath("$.places[*].places", contains(1, 3, 2, 1, 1, 3, 3)));
+    }
+
     private String use(ReadyStart start) throws Exception {
         String answer = mvc.perform(post("/api/v1/ready-starts")
                         .with(asha)

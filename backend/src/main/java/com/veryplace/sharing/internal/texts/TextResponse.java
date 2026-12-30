@@ -17,6 +17,7 @@ import java.util.UUID;
  * @param title empty when the text has no title
  * @param status ACTIVE when the link works. Otherwise the first thing that stops it
  * @param blockReason why VeryPlace blocked it. Empty for all other texts
+ * @param opensAt nobody can open the link before this time. Empty when it works at once
  * @param expiresAt when the link stops working. Empty when it has no end
  * @param hasPassword true when people need a password to open the link
  * @param maxOpens how often the link can be opened. Empty when there is no limit
@@ -31,6 +32,7 @@ record TextResponse(
         TextFormat format,
         SharedItemStatus status,
         @Schema(nullable = true) BlockReason blockReason,
+        @Schema(nullable = true) Instant opensAt,
         @Schema(nullable = true) Instant expiresAt,
         boolean hasPassword,
         @Schema(nullable = true) Integer maxOpens,
@@ -47,6 +49,7 @@ record TextResponse(
                 text.getFormat(),
                 item.status(),
                 item.blockReason(),
+                item.opensAt(),
                 item.expiresAt(),
                 item.hasPassword(),
                 item.maxOpens(),

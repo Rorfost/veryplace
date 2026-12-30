@@ -24,6 +24,7 @@ import com.veryplace.sharing.errors.SharedItemDangerousException;
 import com.veryplace.sharing.errors.SharedItemExpiredException;
 import com.veryplace.sharing.errors.SharedItemLockedException;
 import com.veryplace.sharing.errors.SharedItemNotFoundException;
+import com.veryplace.sharing.errors.SharedItemNotOpenYetException;
 import com.veryplace.sharing.errors.SharedItemTurnedOffException;
 import com.veryplace.sharing.errors.SharedItemUsedUpException;
 import com.veryplace.sharing.errors.TooManyLinksException;
@@ -118,6 +119,7 @@ class DefaultSharingService implements SharingService {
             String name,
             AccessRules rules) {
         RuleLimits.checkEndDate(rules.expiresAt());
+        RuleLimits.checkOpeningDate(rules.opensAt(), rules.expiresAt());
         RuleLimits.checkOpenLimit(rules.maxOpens());
         limits.checkNewAccount(accountId);
 
@@ -130,7 +132,8 @@ class DefaultSharingService implements SharingService {
 
         SharedItemEntity item = save(new SharedItemEntity(
                         accountId, kind, contentId, code, name, rules.expiresAt(), passwordHash, rules.maxOpens())
-                .withRole(role, label));
+                .withRole(role, label)
+                .opensAt(rules.opensAt()));
 
         return describe(item);
     }
@@ -148,9 +151,13 @@ class DefaultSharingService implements SharingService {
     public OpenRules look(UUID itemId) {
         SharedItemEntity item = find(itemId);
 
+        if (item.getStatus() == SharedItemStatus.NOT_OPEN_YET && !isOwnerGone(item)) {
+            return new OpenRules(item.getOpensAt(), false, false);
+        }
+
         refuseClosedItem(item);
 
-        return new OpenRules(item.getPasswordHash() != null, item.getMaxOpens() != null);
+        return new OpenRules(null, item.getPasswordHash() != null, item.getMaxOpens() != null);
     }
 
     @Override
@@ -249,6 +256,14 @@ class DefaultSharingService implements SharingService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<OpeningLink> findOpeningBefore(SharedItemKind kind, Instant time) {
+        return items.findOpeningBetween(kind, Instant.now(), time).stream()
+                .map(item -> new OpeningLink(item.getId(), item.getAccountId(), item.getContentId(), item.getOpensAt()))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Optional<UUID> findThingOf(UUID itemId) {
         return items.findById(itemId).map(SharedItemEntity::getContentId);
     }
@@ -258,7 +273,8 @@ class DefaultSharingService implements SharingService {
     public boolean closeLinksTo(UUID accountId, UUID contentId) {
         List<SharedItemEntity> open =
                 items.findAllByAccountIdAndContentIdInOrderById(accountId, List.of(contentId)).stream()
-                        .filter(item -> item.getStatus() == SharedItemStatus.ACTIVE)
+                        .filter(item -> item.getStatus() == SharedItemStatus.ACTIVE
+                                || item.getStatus() == SharedItemStatus.NOT_OPEN_YET)
                         .toList();
         open.forEach(SharedItemEntity::closeWithThing);
 
@@ -334,6 +350,14 @@ class DefaultSharingService implements SharingService {
 
             RuleLimits.checkEndDate(expiresAt);
             item.changeEndDate(expiresAt);
+        }
+
+        if (changes.opensAt() != null) {
+            item.changeOpeningDate(changes.opensAt().orElse(null));
+        }
+
+        if (changes.opensAt() != null || changes.expiresAt() != null) {
+            RuleLimits.checkOpeningDate(item.getOpensAt(), item.getExpiresAt());
         }
 
         if (changes.password() != null) {
@@ -476,6 +500,7 @@ class DefaultSharingService implements SharingService {
                 name,
                 item.getStatus(),
                 item.getBlockReason(),
+                item.getOpensAt(),
                 item.getExpiresAt(),
                 item.getPasswordHash() != null,
                 item.getMaxOpens(),
@@ -539,6 +564,7 @@ class DefaultSharingService implements SharingService {
                         ? new SharedItemDangerousException()
                         : new SharedItemBlockedException();
             case TURNED_OFF -> throw new SharedItemTurnedOffException();
+            case NOT_OPEN_YET -> throw new SharedItemNotOpenYetException();
             case EXPIRED -> throw new SharedItemExpiredException();
         }
     }

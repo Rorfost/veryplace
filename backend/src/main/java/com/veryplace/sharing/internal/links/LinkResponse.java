@@ -15,6 +15,7 @@ import java.util.UUID;
  * @param targetUrl the page that it opens
  * @param status ACTIVE when it works. Otherwise the first thing that stops it
  * @param blockReason why VeryPlace blocked it. Empty for all other links
+ * @param opensAt nobody can open the link before this time. Empty when it works at once
  * @param expiresAt when it stops working. Empty when it has no end
  * @param hasPassword true when people need a password to open it
  * @param maxOpens how often it can be opened. Empty when there is no limit
@@ -27,6 +28,7 @@ record LinkResponse(
         String targetUrl,
         SharedItemStatus status,
         @Schema(nullable = true) BlockReason blockReason,
+        @Schema(nullable = true) Instant opensAt,
         @Schema(nullable = true) Instant expiresAt,
         boolean hasPassword,
         @Schema(nullable = true) Integer maxOpens,
@@ -41,6 +43,7 @@ record LinkResponse(
                 targetUrl,
                 item.status(),
                 item.blockReason(),
+                item.opensAt(),
                 item.expiresAt(),
                 item.hasPassword(),
                 item.maxOpens(),

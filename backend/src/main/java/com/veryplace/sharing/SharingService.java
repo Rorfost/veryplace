@@ -1,5 +1,6 @@
 package com.veryplace.sharing;
 
+import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
@@ -71,6 +72,11 @@ public interface SharingService {
 
     /** The ones of these things that people can open now, with any link. A link that only collects does not count. */
     Set<UUID> findOpenAmong(UUID accountId, Collection<UUID> contentIds);
+
+    /** Links to things of this kind that open between now and this time, without the ones that are off. */
+    List<OpeningLink> findOpeningBefore(SharedItemKind kind, Instant time);
+
+    record OpeningLink(UUID itemId, UUID ownerId, UUID contentId, Instant opensAt) {}
 
     /** What a link opens, such as a file. Empty for a kind that exists only with its link. */
     Optional<UUID> findThingOf(UUID itemId);

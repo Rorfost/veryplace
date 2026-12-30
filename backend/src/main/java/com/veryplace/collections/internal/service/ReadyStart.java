@@ -3,6 +3,7 @@ package com.veryplace.collections.internal.service;
 import static com.veryplace.collections.NewThing.Format.SIMPLE;
 
 import com.veryplace.collections.NewThing;
+import com.veryplace.collections.internal.persistence.Taking;
 import java.util.List;
 import lombok.Getter;
 
@@ -179,7 +180,32 @@ public enum ReadyStart {
             new Part("In the new home", task("Register the new address"), note("What we still need", """
                             [ ] Lamps
                             [ ] Curtains
-                            """)));
+                            """))),
+    SIGN_UP_LIST(
+            Taking.OPEN,
+            "Sign-up list",
+            "Who brings what, and who helps when. Everybody takes something with one tap.",
+            new Part(null, note("About the day", """
+                            - Date and time:
+                            - Place:
+                            - How many people come:
+                            """)),
+            new Part(
+                    "Bring something",
+                    several(3, "A salad"),
+                    several(2, "A cake"),
+                    task("Drinks"),
+                    task("Plates and cups")),
+            new Part("Help", several(3, "Get everything ready"), several(3, "Clean up at the end"))),
+    WISH_LIST(
+            Taking.SECRET,
+            "Wish list",
+            "For a birthday or a wedding. Your guests see what is taken, and you do not.",
+            new Part(
+                    null,
+                    task("A book that you love"),
+                    task("Something for the kitchen"),
+                    task("An evening together")));
 
     /** The name of the new collection. */
     private final String title;
@@ -188,25 +214,41 @@ public enum ReadyStart {
 
     private final List<Part> parts;
 
+    /** If people can take the things. */
+    private final Taking taking;
+
     ReadyStart(String title, String description, Part... parts) {
+        this(Taking.OFF, title, description, parts);
+    }
+
+    ReadyStart(Taking taking, String title, String description, Part... parts) {
+        this.taking = taking;
         this.title = title;
         this.description = description;
         this.parts = List.of(parts);
     }
 
-    private static NewThing note(String title, String text) {
-        return NewThing.note(title, text, SIMPLE);
+    private static Entry note(String title, String text) {
+        return new Entry(NewThing.note(title, text, SIMPLE), 1);
     }
 
-    private static NewThing task(String title) {
-        return NewThing.task(title, null);
+    private static Entry task(String title) {
+        return several(1, title);
+    }
+
+    /** A task that several people can take. */
+    private static Entry several(int places, String title) {
+        return new Entry(NewThing.task(title, null), places);
     }
 
     /** @param title the heading, or {@code null} for the things above the first one */
-    public record Part(String title, List<NewThing> things) {
+    public record Part(String title, List<Entry> things) {
 
-        Part(String title, NewThing... things) {
+        Part(String title, Entry... things) {
             this(title, List.of(things));
         }
     }
+
+    /** @param places how many people can take the thing */
+    public record Entry(NewThing thing, int places) {}
 }

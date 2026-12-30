@@ -24,6 +24,7 @@ record UpdateThingLinkRequest(
         @Schema(nullable = true)
         Optional<@Pattern(regexp = ShareName.FORMAT, message = ShareName.FORMAT_MESSAGE) String> name,
 
+        @Schema(nullable = true) Optional<Instant> opensAt,
         @Schema(nullable = true) Optional<Instant> expiresAt,
         @Schema(nullable = true) Optional<@ValidPassword(optional = true) String> password,
         @Schema(nullable = true) Optional<Integer> maxOpens,
@@ -41,7 +42,7 @@ record UpdateThingLinkRequest(
     }
 
     RuleChanges toRuleChanges() {
-        return new RuleChanges(name, expiresAt, password, maxOpens, turnedOff, visitorsCanEdit, label);
+        return new RuleChanges(name, opensAt, expiresAt, password, maxOpens, turnedOff, visitorsCanEdit, label);
     }
 
     /** Leaves out the password, because this could appear in the logs. */

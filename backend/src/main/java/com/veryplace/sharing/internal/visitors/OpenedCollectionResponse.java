@@ -5,5 +5,6 @@ package com.veryplace.sharing.internal.visitors;
  *
  * @param visitKey send it in the header "X-Visit-Key" to "/shared-collection", to see what is in the collection
  * @param collects send the key to "/collecting" instead, because this link is only for adding something
+ * @param isSurprise the owner chose the day on which it opened
  */
-record OpenedCollectionResponse(String visitKey, boolean collects) {}
+record OpenedCollectionResponse(String visitKey, boolean collects, boolean isSurprise) {}

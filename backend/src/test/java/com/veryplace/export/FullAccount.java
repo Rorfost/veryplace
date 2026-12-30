@@ -94,6 +94,7 @@ public class FullAccount {
         create(user, post("/api/v1/files/{fileId}/share", file), "{}");
         fillSections(user, collection);
         fillProfile(user, word, note);
+        fillVoteAndWork(user, word, collection);
 
         String feedback = create(
                 user, post("/api/v1/feedback"), "{\"kind\": \"IDEA\", \"message\": \"%s idea\"}".formatted(word));
@@ -101,6 +102,32 @@ public class FullAccount {
                 user,
                 "/api/v1/feedback/" + feedback + "/screenshot",
                 new MockMultipartFile("file", TestPictures.draw("png", 300, 200, Color.BLUE)));
+    }
+
+    private void fillVoteAndWork(TestUser user, String word, String collection) throws Exception {
+        String vote = create(user, post("/api/v1/collections/{collectionId}/votes", collection), """
+                {"about": "ANSWERS", "way": "CHOOSE", "answers": [{"text": "Friday"}, {"text": "Sunday"}], "rules": {
+                    "question": "%s day?", "showsNames": true, "showsResult": "ALWAYS",
+                    "visitorsSeeResult": false, "onlyPeople": false, "peopleAddAnswers": false}}
+                """.formatted(word));
+        String answer = jdbc.sql("SELECT id FROM vote_answers WHERE vote_id = ? AND text = 'Friday'")
+                .param(UUID.fromString(vote))
+                .query(String.class)
+                .single();
+        create(
+                user,
+                put("/api/v1/votes/{voteId}/my-vote", vote),
+                "{\"choices\": [{\"answerId\": \"%s\", \"choice\": \"YES\"}]}".formatted(answer));
+
+        String place = jdbc.sql("SELECT id FROM collection_things WHERE collection_id = ? ORDER BY position LIMIT 1")
+                .param(UUID.fromString(collection))
+                .query(String.class)
+                .single();
+        create(
+                user,
+                post("/api/v1/collections/{collectionId}/given-work", collection),
+                "{\"placeIds\": [\"%s\"]}".formatted(place));
+        create(user, put("/api/v1/email-settings"), "{\"work\": false, \"votes\": true, \"waitingThings\": true}");
     }
 
     private void fillProfile(TestUser user, String word, String note) throws Exception {

@@ -411,13 +411,36 @@ class SharingServiceTests {
 
     @Test
     void lookingSaysWhatAVisitorNeedsAndCountsNothing() {
-        assertThat(sharing.look(share(null, NO_PASSWORD, null))).isEqualTo(new OpenRules(false, false));
-        assertThat(sharing.look(share(null, PASSWORD, null))).isEqualTo(new OpenRules(true, false));
+        assertThat(sharing.look(share(null, NO_PASSWORD, null))).isEqualTo(new OpenRules(null, false, false));
+        assertThat(sharing.look(share(null, PASSWORD, null))).isEqualTo(new OpenRules(null, true, false));
 
         var item = share(null, NO_PASSWORD, 1);
 
-        assertThat(sharing.look(item)).isEqualTo(new OpenRules(false, true));
+        assertThat(sharing.look(item)).isEqualTo(new OpenRules(null, false, true));
         assertThat(openCountOf(item)).isZero();
+    }
+
+    @Test
+    void nobodyOpensAnItemBeforeItsDay() {
+        var opensAt = Instant.now().plus(Duration.ofDays(2)).truncatedTo(ChronoUnit.MICROS);
+        var item = sharing.share(owner, SharedItemKind.LINK, NO_NAME, new AccessRules(opensAt, null, PASSWORD, null))
+                .id();
+
+        // Not even that it has a password.
+        assertThat(sharing.look(item)).isEqualTo(new OpenRules(opensAt, false, false));
+        assertThat(open(item, PASSWORD)).isEqualTo("SHARED_ITEM_NOT_OPEN_YET");
+
+        sharing.change(owner, item, new RuleChanges(null, Optional.empty(), null, null, null, null, null, null));
+        assertThat(open(item, PASSWORD)).isEqualTo(OPENED);
+    }
+
+    @Test
+    void anItemOpensBeforeItEnds() {
+        var end = Instant.now().plus(Duration.ofDays(2));
+
+        assertRefused(
+                "INVALID_OPENING_DATE",
+                () -> sharing.share(owner, SharedItemKind.LINK, NO_NAME, new AccessRules(end, end, NO_PASSWORD, null)));
     }
 
     @Test

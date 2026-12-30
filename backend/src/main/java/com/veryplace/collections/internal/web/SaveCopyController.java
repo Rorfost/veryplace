@@ -12,6 +12,7 @@ import com.veryplace.common.ApiErrors;
 import com.veryplace.common.TooManyRequestsException;
 import com.veryplace.sharing.errors.SharedItemBlockedException;
 import com.veryplace.sharing.errors.SharedItemExpiredException;
+import com.veryplace.sharing.errors.SharedItemNotOpenYetException;
 import com.veryplace.sharing.errors.SharedItemTurnedOffException;
 import com.veryplace.sharing.errors.VisitEndedException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -70,6 +71,7 @@ class SaveCopyController {
         VisitEndedException.class,
         SharedItemBlockedException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         ThingNotFoundException.class,
         CollectionNotFoundException.class,

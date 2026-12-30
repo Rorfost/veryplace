@@ -1,6 +1,7 @@
 package com.veryplace.collections.internal.service;
 
 import com.veryplace.account.TableRemover;
+import com.veryplace.collections.internal.persistence.WorkRepository;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -12,8 +13,11 @@ import org.springframework.stereotype.Component;
 @Component
 class CollectionRemover extends TableRemover {
 
-    CollectionRemover(JdbcClient jdbc) {
+    private final WorkRepository work;
+
+    CollectionRemover(JdbcClient jdbc, WorkRepository work) {
         super(jdbc, "collection_ticks", "collections");
+        this.work = work;
     }
 
     @Override
@@ -24,5 +28,7 @@ class CollectionRemover extends TableRemover {
         forgetPerson(accountId, "collection_history", "added_by");
         forgetPerson(accountId, "collection_history", "person_id");
         forgetPerson(accountId, "collection_waiting_things", "person_id");
+        work.forgetPerson(accountId);
+        forgetPerson(accountId, "collection_work", "given_by");
     }
 }

@@ -24,7 +24,9 @@ record ReadyStartsResponse(List<ReadyStartResponse> starts) {
                     start.getParts().stream()
                             .map(part -> new ReadyPart(
                                     part.title(),
-                                    part.things().stream().map(ReadyThing::from).toList()))
+                                    part.things().stream()
+                                            .map(entry -> ReadyThing.from(entry.thing()))
+                                            .toList()))
                             .toList());
         }
     }

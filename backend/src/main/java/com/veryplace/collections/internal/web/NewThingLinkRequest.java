@@ -15,6 +15,7 @@ record NewThingLinkRequest(
         @Pattern(regexp = ShareName.FORMAT, message = ShareName.FORMAT_MESSAGE)
         String name,
 
+        Instant opensAt,
         Instant expiresAt,
         @ValidPassword(optional = true) String password,
         Integer maxOpens) {
@@ -31,7 +32,7 @@ record NewThingLinkRequest(
     }
 
     AccessRules toRules() {
-        return new AccessRules(expiresAt, password, maxOpens);
+        return new AccessRules(opensAt, expiresAt, password, maxOpens);
     }
 
     /** Leaves out the password, because this could appear in the logs. */

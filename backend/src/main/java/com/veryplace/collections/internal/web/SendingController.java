@@ -18,6 +18,7 @@ import com.veryplace.common.TooManyRequestsException;
 import com.veryplace.common.UserInput;
 import com.veryplace.sharing.errors.SharedItemBlockedException;
 import com.veryplace.sharing.errors.SharedItemExpiredException;
+import com.veryplace.sharing.errors.SharedItemNotOpenYetException;
 import com.veryplace.sharing.errors.SharedItemTurnedOffException;
 import com.veryplace.sharing.errors.VisitEndedException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -72,6 +73,7 @@ class SendingController {
         VisitEndedException.class,
         SharedItemBlockedException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         TooManyRequestsException.class
     })
@@ -94,6 +96,7 @@ class SendingController {
         VisitEndedException.class,
         SharedItemBlockedException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         AddingNeedsLoginException.class,
         SenderNameNeededException.class,
@@ -130,6 +133,7 @@ class SendingController {
         VisitEndedException.class,
         SharedItemBlockedException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         AddingNeedsLoginException.class,
         SenderNameNeededException.class,
@@ -164,6 +168,7 @@ class SendingController {
         VisitEndedException.class,
         SharedItemBlockedException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         WaitingThingNotFoundException.class,
         TooManyRequestsException.class

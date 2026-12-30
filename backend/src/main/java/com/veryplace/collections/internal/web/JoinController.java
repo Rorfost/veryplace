@@ -10,6 +10,7 @@ import com.veryplace.sharing.Visit;
 import com.veryplace.sharing.errors.EditingNotPossibleException;
 import com.veryplace.sharing.errors.SharedItemBlockedException;
 import com.veryplace.sharing.errors.SharedItemExpiredException;
+import com.veryplace.sharing.errors.SharedItemNotOpenYetException;
 import com.veryplace.sharing.errors.SharedItemTurnedOffException;
 import com.veryplace.sharing.errors.VisitEndedException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -40,6 +41,7 @@ class JoinController {
         VisitEndedException.class,
         SharedItemBlockedException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         EditingNotPossibleException.class,
         CannotJoinException.class,

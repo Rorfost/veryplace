@@ -2,6 +2,7 @@ package com.veryplace.access;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -41,6 +42,15 @@ public interface AccessService {
      * that nobody opened yet.
      */
     Optional<UUID> findAccountInList(UUID ownerId, AccessKind kind, UUID itemId, UUID personId);
+
+    /**
+     * The accounts that can open the thing now because they are in its list, without its owner. The values are their places in
+     * the list.
+     */
+    Map<UUID, UUID> findPeopleIn(UUID ownerId, AccessKind kind, UUID itemId);
+
+    /** Whom the owner removed. With an open link, they can still look like everybody, but not take part. */
+    Set<UUID> findRemoved(UUID ownerId, AccessKind kind, UUID itemId);
 
     /** The things of this kind that somebody in their list can open now. A closed one is not in it. */
     Set<UUID> findOpenForPeople(UUID ownerId, AccessKind kind);

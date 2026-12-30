@@ -12,6 +12,7 @@ import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.errors.EditingNotPossibleException;
 import com.veryplace.sharing.errors.InvalidEndDateException;
 import com.veryplace.sharing.errors.InvalidOpenLimitException;
+import com.veryplace.sharing.errors.InvalidOpeningDateException;
 import com.veryplace.sharing.errors.NewAccountLimitException;
 import com.veryplace.sharing.errors.ShareNameTakenException;
 import com.veryplace.sharing.errors.SharedItemLockedException;
@@ -77,6 +78,7 @@ class ThingLinkController {
         TooManyLinksException.class,
         SharedItemLockedException.class,
         InvalidEndDateException.class,
+        InvalidOpeningDateException.class,
         InvalidOpenLimitException.class,
         ShareNameTakenException.class,
         UsernameNeededException.class,
@@ -117,6 +119,7 @@ class ThingLinkController {
         SharedItemLockedException.class,
         EditingNotPossibleException.class,
         InvalidEndDateException.class,
+        InvalidOpeningDateException.class,
         InvalidOpenLimitException.class,
         ShareNameTakenException.class,
         UsernameNeededException.class,

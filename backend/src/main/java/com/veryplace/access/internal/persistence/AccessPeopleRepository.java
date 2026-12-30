@@ -7,9 +7,11 @@ import com.veryplace.account.Account;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.SqlArrayValue;
@@ -110,6 +112,40 @@ public class AccessPeopleRepository {
                 .param("max", max)
                 .query(AccessPerson.class)
                 .list();
+    }
+
+    /**
+     * The accounts with their places in the list. Without somebody who blocked the owner, and nobody at all for a closed
+     * thing.
+     */
+    public Map<UUID, UUID> findAccountsIn(UUID ownerId, AccessKind kind, UUID itemId) {
+        return start("""
+                        SELECT account_id, id FROM access_people p
+                        WHERE %s
+                            AND account_id IS NOT NULL
+                            AND ended_by IS NULL
+                            AND NOT EXISTS (
+                                SELECT 1 FROM access_blocks b
+                                WHERE b.account_id = p.account_id AND b.blocked_id = p.owner_id)
+                            AND NOT EXISTS (
+                                SELECT 1 FROM access_closed c
+                                WHERE c.owner_id = p.owner_id AND c.kind = p.kind AND c.item_id = p.item_id)
+                        """.formatted(THING), ownerId, kind, itemId)
+                .query((row, _) -> Map.entry(row.getObject(1, UUID.class), row.getObject(2, UUID.class)))
+                .list()
+                .stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    public Set<UUID> findRemoved(UUID ownerId, AccessKind kind, UUID itemId) {
+        return start(
+                        "SELECT account_id FROM access_people WHERE account_id IS NOT NULL AND ended_by = 'OWNER' AND "
+                                + THING,
+                        ownerId,
+                        kind,
+                        itemId)
+                .query(UUID.class)
+                .set();
     }
 
     /** What this person has to exactly this thing, and not through a collection. */

@@ -5,5 +5,6 @@ public enum TrashKind {
     TASK,
     BOOKMARK,
     FILE,
-    COLLECTION
+    COLLECTION,
+    VOTE
 }

@@ -16,6 +16,7 @@ import com.veryplace.sharing.UpdateShareRequest;
 import com.veryplace.sharing.errors.EditingNotPossibleException;
 import com.veryplace.sharing.errors.InvalidEndDateException;
 import com.veryplace.sharing.errors.InvalidOpenLimitException;
+import com.veryplace.sharing.errors.InvalidOpeningDateException;
 import com.veryplace.sharing.errors.NewAccountLimitException;
 import com.veryplace.sharing.errors.ShareNameTakenException;
 import com.veryplace.sharing.errors.SharedItemLockedException;
@@ -69,6 +70,7 @@ class FileShareController {
         ProgramNotShareableException.class,
         FileBlockedException.class,
         InvalidEndDateException.class,
+        InvalidOpeningDateException.class,
         InvalidOpenLimitException.class,
         ShareNameTakenException.class,
         UsernameNeededException.class,
@@ -97,6 +99,7 @@ class FileShareController {
         SharedItemLockedException.class,
         EditingNotPossibleException.class,
         InvalidEndDateException.class,
+        InvalidOpeningDateException.class,
         InvalidOpenLimitException.class,
         ShareNameTakenException.class,
         UsernameNeededException.class,

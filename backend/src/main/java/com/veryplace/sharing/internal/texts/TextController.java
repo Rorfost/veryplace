@@ -6,6 +6,7 @@ import com.veryplace.sharing.AnalyticsResponse;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.errors.InvalidEndDateException;
 import com.veryplace.sharing.errors.InvalidOpenLimitException;
+import com.veryplace.sharing.errors.InvalidOpeningDateException;
 import com.veryplace.sharing.errors.NewAccountLimitException;
 import com.veryplace.sharing.errors.ShareNameTakenException;
 import com.veryplace.sharing.errors.SharedItemLockedException;
@@ -54,6 +55,7 @@ class TextController {
                             + " long code that nobody can guess. The answer never contains the password.")
     @ApiErrors({
         InvalidEndDateException.class,
+        InvalidOpeningDateException.class,
         InvalidOpenLimitException.class,
         ShareNameTakenException.class,
         UsernameNeededException.class,
@@ -134,6 +136,7 @@ class TextController {
         SharedItemNotFoundException.class,
         SharedItemLockedException.class,
         InvalidEndDateException.class,
+        InvalidOpeningDateException.class,
         InvalidOpenLimitException.class,
         ShareNameTakenException.class,
         UsernameNeededException.class,

@@ -8,6 +8,7 @@ import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.collections.TestCollections;
 import com.veryplace.collections.internal.persistence.CollectingRules;
+import com.veryplace.sharing.AccessRules;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
@@ -25,6 +26,9 @@ class WaitingThingJobsTests {
 
     @Autowired
     CollectingService collecting;
+
+    @Autowired
+    CollectionShareService shares;
 
     @Autowired
     FakeEmailSender emails;
@@ -78,6 +82,27 @@ class WaitingThingJobsTests {
         jobs.tellOwners();
 
         assertThat(emails.sentTo(asha.email())).isEmpty();
+    }
+
+    /** Two days before the surprise, and only once. */
+    @Test
+    void remindsTheOwnerOfASurprise() {
+        insert(Duration.ofHours(1));
+        shares.share(
+                asha.id(), photos, null, new AccessRules(Instant.now().plus(Duration.ofDays(3)), null, null, null));
+        jobs.tellAboutSurprises();
+        assertThat(emails.sentTo(asha.email())).isEmpty();
+
+        jdbc.sql("UPDATE shared_items SET opens_at = opens_at - INTERVAL '30 hours' WHERE content_id = ?")
+                .param(photos)
+                .update();
+        jobs.tellAboutSurprises();
+        jobs.tellAboutSurprises();
+
+        assertThat(emails.sentTo(asha.email()))
+                .singleElement()
+                .satisfies(email -> assertThat(email.paragraphs().getFirst())
+                        .isEqualTo("1 person added something. 1 thing waits for you."));
     }
 
     @Test

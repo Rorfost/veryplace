@@ -32,6 +32,7 @@ record UpdateTextRequest(
         @Schema(nullable = true)
         Optional<@Pattern(regexp = ShareName.FORMAT, message = ShareName.FORMAT_MESSAGE) String> name,
 
+        @Schema(nullable = true) Optional<Instant> opensAt,
         @Schema(nullable = true) Optional<Instant> expiresAt,
         @Schema(nullable = true) Optional<@ValidPassword(optional = true) String> password,
         @Schema(nullable = true) Optional<Integer> maxOpens,
@@ -50,7 +51,7 @@ record UpdateTextRequest(
     }
 
     RuleChanges toRuleChanges() {
-        return new RuleChanges(name, expiresAt, password, maxOpens, turnedOff);
+        return new RuleChanges(name, opensAt, expiresAt, password, maxOpens, turnedOff, null, null);
     }
 
     /** Leaves out the password and the text, because this could appear in the logs. */

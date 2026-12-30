@@ -112,12 +112,23 @@ class BackgroundJobsTests {
                         "delete-old-tasks",
                         "delete-old-tries",
                         "delete-old-visits",
+                        "delete-old-votes",
+                        "delete-old-waiting-things",
                         "delete-old-website-checks",
+                        "delete-old-work",
                         "delete-unused-photos",
                         "empty-expired-secrets",
+                        "end-votes",
                         "handle-failed-events",
                         "save-daily-numbers",
+                        "send-finished-work",
+                        "send-given-work",
+                        "send-surprises",
                         "send-task-reminders",
+                        "send-vote-reminders",
+                        "send-vote-results",
+                        "send-waiting-things",
+                        "send-work-reminders",
                         "tell-the-team");
     }
 
@@ -135,10 +146,11 @@ class BackgroundJobsTests {
         Map<Long, List<FixedDelayTask>> byMinutes = planned.stream()
                 .collect(groupingBy(task -> task.getIntervalDuration().toMinutes(), mapping(task -> task, toList())));
 
-        assertThat(byMinutes).containsOnlyKeys(1L, 5L, 60L);
-        assertThat(byMinutes.get(1L)).hasSize(2);
-        assertThat(byMinutes.get(5L)).hasSize(2);
-        assertThat(byMinutes.get(60L)).hasSize(realJobs.findAll().size() - 4);
+        assertThat(byMinutes).containsOnlyKeys(1L, 5L, 10L, 60L);
+        assertThat(byMinutes.get(1L)).hasSize(4);
+        assertThat(byMinutes.get(5L)).hasSize(4);
+        assertThat(byMinutes.get(10L)).hasSize(1);
+        assertThat(byMinutes.get(60L)).hasSize(realJobs.findAll().size() - 9);
     }
 
     /** Otherwise only one of them would run. */

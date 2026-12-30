@@ -18,6 +18,7 @@ import com.veryplace.account.AccountService;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -116,6 +117,18 @@ class DefaultAccessService implements AccessService {
                         && person.kind() == kind
                         && person.itemId().equals(itemId))
                 .map(AccessPerson::accountId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, UUID> findPeopleIn(UUID ownerId, AccessKind kind, UUID itemId) {
+        return people.findAccountsIn(ownerId, kind, itemId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<UUID> findRemoved(UUID ownerId, AccessKind kind, UUID itemId) {
+        return people.findRemoved(ownerId, kind, itemId);
     }
 
     @Override

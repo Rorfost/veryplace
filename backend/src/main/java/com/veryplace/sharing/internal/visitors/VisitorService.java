@@ -54,6 +54,11 @@ class VisitorService {
         checkWebsite(item);
 
         OpenRules rules = sharing.look(item.getId());
+
+        if (rules.opensAt() != null) {
+            return SharedItemResponse.notOpenYet(item.getKind(), rules.opensAt());
+        }
+
         boolean isLink = item.getKind() == SharedItemKind.LINK;
         String website = isLink && item.isFromGuest() ? links.findWebsite(item.getId()) : null;
         boolean opensAtOnce = isLink && website == null && !rules.hasPassword() && !rules.hasOpenLimit();
@@ -72,6 +77,7 @@ class VisitorService {
 
         return new SharedItemResponse(
                 item.getKind(),
+                null,
                 rules.hasPassword(),
                 rules.hasOpenLimit(),
                 website,
@@ -134,7 +140,8 @@ class VisitorService {
         String key = visits.start(item.getId());
 
         return OpenedItemResponse.collection(
-                new OpenedCollectionResponse(key, collects(item)), item.isVisitorsCanEdit() ? key : null);
+                new OpenedCollectionResponse(key, collects(item), item.getOpensAt() != null),
+                item.isVisitorsCanEdit() ? key : null);
     }
 
     private static boolean collects(SharedItemEntity item) {

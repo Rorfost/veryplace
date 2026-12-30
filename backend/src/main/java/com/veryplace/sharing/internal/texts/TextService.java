@@ -39,7 +39,8 @@ public class TextService {
 
     @Transactional
     TextResponse create(UUID accountId, CreateTextRequest request) {
-        AccessRules rules = new AccessRules(request.expiresAt(), request.password(), request.maxOpens());
+        AccessRules rules =
+                new AccessRules(request.opensAt(), request.expiresAt(), request.password(), request.maxOpens());
         SharedItem item = sharing.share(accountId, SharedItemKind.TEXT, request.name(), rules);
 
         SharedTextEntity text =

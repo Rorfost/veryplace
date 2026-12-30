@@ -426,6 +426,7 @@ class TrashTests {
             case BOOKMARK -> "bookmarks";
             case FILE -> "files";
             case COLLECTION -> "collections";
+            case VOTE -> "votes";
         };
     }
 
@@ -435,7 +436,18 @@ class TrashTests {
             case BOOKMARK -> createBookmark("\"tagIds\": []");
             case FILE -> uploadFile();
             case COLLECTION -> create(addressOf(kind), "{\"name\": \"Trip to Goa\"}");
+            case VOTE -> createVote();
         };
+    }
+
+    private String createVote() throws Exception {
+        String collectionId = create("/api/v1/collections", "{\"name\": \"Votes %s\"}".formatted(UUID.randomUUID()));
+
+        return create("/api/v1/collections/" + collectionId + "/votes", """
+                {"about": "THINGS", "way": "HEARTS", "rules": {
+                    "question": "Trip to Goa", "showsNames": true, "showsResult": "ALWAYS",
+                    "visitorsSeeResult": false, "onlyPeople": false, "peopleAddAnswers": false}}
+                """);
     }
 
     /** With a title, so nobody opens the website. */

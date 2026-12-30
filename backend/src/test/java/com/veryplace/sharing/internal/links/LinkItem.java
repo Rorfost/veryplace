@@ -22,7 +22,7 @@ public class LinkItem implements PrivateItem {
 
     @Override
     public String create(UUID ownerId) {
-        var request = new CreateLinkRequest("https://example.com", null, null, null, null);
+        var request = new CreateLinkRequest("https://example.com", null, null, null, null, null);
 
         return "/api/v1/links/" + links.create(ownerId, request).id();
     }

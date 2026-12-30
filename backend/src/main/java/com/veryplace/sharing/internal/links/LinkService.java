@@ -48,7 +48,8 @@ public class LinkService {
     LinkResponse create(UUID accountId, CreateLinkRequest request) {
         String targetUrl = targetUrls.clean(request.targetUrl());
         Instant checkAgainAt = websites.refuseDangerous(targetUrl);
-        AccessRules rules = new AccessRules(request.expiresAt(), request.password(), request.maxOpens());
+        AccessRules rules =
+                new AccessRules(request.opensAt(), request.expiresAt(), request.password(), request.maxOpens());
 
         return transaction.execute(_ -> {
             SharedItem item = sharing.share(accountId, SharedItemKind.LINK, request.name(), rules);

@@ -1,5 +1,6 @@
 package com.veryplace.collections;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -119,6 +120,18 @@ public class TestCollections {
                 JsonPath.read(textOf(open(user, collectionId)), "$.things[?(@.id == '%s')].placeId".formatted(thingId));
 
         return found.getFirst();
+    }
+
+    /** Shares it with a link and opens this link. Returns the key of the visit. */
+    public String visit(TestUser owner, String collectionId) throws Exception {
+        String url = JsonPath.read(send(owner, post(COLLECTIONS + "/" + collectionId + "/share"), "{}"), "$.url");
+        String answer = textOf(mvc.perform(post("/api/v1/shared-items" + url.substring(url.lastIndexOf('/')) + "/opens")
+                        .with(csrf().asHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk()));
+
+        return JsonPath.read(answer, "$.collection.visitKey");
     }
 
     private String send(TestUser user, MockHttpServletRequestBuilder request, String body) throws Exception {

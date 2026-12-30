@@ -9,6 +9,7 @@ import java.util.Optional;
  * rule.
  *
  * @param name the new end of the link. The old one stops at once. Clean it with {@link ShareName} first
+ * @param opensAt before the end date
  * @param password check it with {@link ValidPassword} first
  * @param maxOpens the opens from before still count
  * @param turnedOff true stops the item at once. The other rules still count after the owner turns it on again
@@ -17,6 +18,7 @@ import java.util.Optional;
  */
 public record RuleChanges(
         Optional<String> name,
+        Optional<Instant> opensAt,
         Optional<Instant> expiresAt,
         Optional<String> password,
         Optional<Integer> maxOpens,
@@ -36,7 +38,7 @@ public record RuleChanges(
             Optional<String> password,
             Optional<Integer> maxOpens,
             Boolean turnedOff) {
-        this(name, expiresAt, password, maxOpens, turnedOff, null, null);
+        this(name, null, expiresAt, password, maxOpens, turnedOff, null, null);
     }
 
     /** Leaves the password out, so it can never appear in the logs. */

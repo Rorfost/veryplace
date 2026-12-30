@@ -47,6 +47,10 @@ public class PlaceItem implements SharedPrivateItem {
         UUID placeId =
                 places.findPlacesOf(ownerId, ThingKind.NOTE, noteId).getFirst().id();
 
+        jdbc.sql("UPDATE collections SET taking = 'OPEN' WHERE id = ?")
+                .param(collectionId)
+                .update();
+
         return "/api/v1/collections/%s/things/%s".formatted(collectionId, placeId);
     }
 
@@ -65,7 +69,9 @@ public class PlaceItem implements SharedPrivateItem {
 
     @Override
     public Map<String, String> bodies() {
-        return Map.of("PATCH /api/v1/collections/{collectionId}/things/{placeId}", "{\"afterPlaceId\": null}");
+        return Map.of(
+                "PATCH /api/v1/collections/{collectionId}/things/{placeId}", "{\"afterPlaceId\": null}",
+                "PUT /api/v1/collections/{collectionId}/things/{placeId}/work-place", "{\"places\": 3}");
     }
 
     @Override
@@ -82,6 +88,8 @@ public class PlaceItem implements SharedPrivateItem {
     @Override
     public Map<String, Right> rights() {
         return Map.of(
+                "POST /api/v1/collections/{collectionId}/things/{placeId}/take", Right.VIEW,
+                "PUT /api/v1/collections/{collectionId}/things/{placeId}/work-place", Right.EDIT,
                 "PATCH /api/v1/collections/{collectionId}/things/{placeId}", Right.EDIT,
                 "DELETE /api/v1/collections/{collectionId}/things/{placeId}", Right.EDIT);
     }

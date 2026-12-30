@@ -124,6 +124,10 @@ class ExportTests {
                         "collections.json",
                         "waiting-things.json",
                         "sent-things.json",
+                        "votes.json",
+                        "my-choices.json",
+                        "my-work.json",
+                        "work-of-others.json",
                         "tasks.json",
                         "bookmarks.html",
                         "links.json",
@@ -151,6 +155,12 @@ class ExportTests {
                 .isEqualTo("goa collection");
         assertThat(JsonPath.<List<String>>read(text(files, "collections.json"), "$[0].things[*].name"))
                 .containsExactly("goa plan", "goa tickets.txt", "goa hotel");
+        assertThat(JsonPath.<Integer>read(text(files, "votes.json"), "$[0].results[0].numbers.YES"))
+                .isEqualTo(1);
+        assertThat(JsonPath.<String>read(text(files, "my-choices.json"), "$[0].choices.Friday"))
+                .isEqualTo("YES");
+        assertThat(JsonPath.<String>read(text(files, "my-work.json"), "$[0].name"))
+                .isEqualTo("goa plan");
         assertThat(JsonPath.<Map<String, Object>>read(text(files, "tasks.json"), "$[0]"))
                 .containsEntry("title", "goa task")
                 .containsEntry("description", "Ask Ravi")
@@ -197,6 +207,10 @@ class ExportTests {
                         "collections.json",
                         "waiting-things.json",
                         "sent-things.json",
+                        "votes.json",
+                        "my-choices.json",
+                        "my-work.json",
+                        "work-of-others.json",
                         "tasks.json",
                         "bookmarks.html",
                         "links.json",

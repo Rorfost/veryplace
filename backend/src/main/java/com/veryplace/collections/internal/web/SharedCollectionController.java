@@ -8,6 +8,7 @@ import com.veryplace.sharing.OpenedNoteResponse;
 import com.veryplace.sharing.Visitor;
 import com.veryplace.sharing.errors.SharedItemBlockedException;
 import com.veryplace.sharing.errors.SharedItemExpiredException;
+import com.veryplace.sharing.errors.SharedItemNotOpenYetException;
 import com.veryplace.sharing.errors.SharedItemTurnedOffException;
 import com.veryplace.sharing.errors.VisitEndedException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -46,6 +47,7 @@ class SharedCollectionController {
         VisitEndedException.class,
         SharedItemBlockedException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         TooManyRequestsException.class
     })
@@ -60,6 +62,7 @@ class SharedCollectionController {
         VisitEndedException.class,
         SharedItemBlockedException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         ThingNotFoundException.class,
         TooManyRequestsException.class
@@ -78,6 +81,7 @@ class SharedCollectionController {
         VisitEndedException.class,
         SharedItemBlockedException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         ThingNotFoundException.class,
         TooManyRequestsException.class

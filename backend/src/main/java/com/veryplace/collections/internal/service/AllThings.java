@@ -125,6 +125,11 @@ class AllThings {
         return new ThingReference(thing.kind(), modules.get(thing.kind()).make(accountId, thing));
     }
 
+    /** See {@link Things#finish}. */
+    void finish(UUID ownerId, ThingReference thing, boolean isDone) {
+        modules.get(thing.kind()).finish(ownerId, thing.id(), isDone);
+    }
+
     void moveToTrash(UUID ownerId, Collection<ThingReference> things) {
         idsOfEachKind(things).forEach((kind, ids) -> modules.get(kind).moveToTrash(ownerId, ids));
     }

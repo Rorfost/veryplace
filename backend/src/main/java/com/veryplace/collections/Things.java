@@ -73,6 +73,12 @@ public interface Things {
         throw new UnsupportedOperationException("No words make " + kind());
     }
 
+    /**
+     * Everybody who has the thing in a collection finished it, or somebody has to go on. Only a task knows that it is done, so
+     * for every other kind this does nothing.
+     */
+    default void finish(UUID ownerId, UUID thingId, boolean isDone) {}
+
     /** For the kinds that another person can add. Leaves out what it does not find. */
     default void moveToTrash(UUID ownerId, Collection<UUID> thingIds) {
         throw new UnsupportedOperationException("Nobody else adds " + kind());

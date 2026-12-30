@@ -13,6 +13,7 @@ import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.UpdateShareRequest;
 import com.veryplace.sharing.errors.InvalidEndDateException;
 import com.veryplace.sharing.errors.InvalidOpenLimitException;
+import com.veryplace.sharing.errors.InvalidOpeningDateException;
 import com.veryplace.sharing.errors.NewAccountLimitException;
 import com.veryplace.sharing.errors.ShareNameTakenException;
 import com.veryplace.sharing.errors.SharedItemLockedException;
@@ -64,6 +65,7 @@ class NoteShareController {
         NoteNotFoundException.class,
         NoteAlreadySharedException.class,
         InvalidEndDateException.class,
+        InvalidOpeningDateException.class,
         InvalidOpenLimitException.class,
         ShareNameTakenException.class,
         UsernameNeededException.class,
@@ -92,6 +94,7 @@ class NoteShareController {
         NoteNotSharedException.class,
         SharedItemLockedException.class,
         InvalidEndDateException.class,
+        InvalidOpeningDateException.class,
         InvalidOpenLimitException.class,
         ShareNameTakenException.class,
         UsernameNeededException.class,

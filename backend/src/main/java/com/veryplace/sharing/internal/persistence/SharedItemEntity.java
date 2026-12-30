@@ -61,6 +61,9 @@ public class SharedItemEntity {
     /** Only the browser of the guest knows the key. Empty when the item belongs to an account. */
     private byte[] guestKeyHash;
 
+    /** Nobody can open the item before this time. Empty when it works at once. */
+    private Instant opensAt;
+
     /** Empty when the item has no end date. */
     private Instant expiresAt;
 
@@ -130,6 +133,12 @@ public class SharedItemEntity {
         return this;
     }
 
+    /** @param time {@code null} when it works at once */
+    public SharedItemEntity opensAt(Instant time) {
+        opensAt = time;
+        return this;
+    }
+
     /** Something without an owner. It has only the basic rules, and always an end. */
     public static SharedItemEntity ofGuest(
             SharedItemKind kind, String code, String guestName, byte[] guestKeyHash, Instant expiresAt) {
@@ -172,6 +181,10 @@ public class SharedItemEntity {
             return SharedItemStatus.TURNED_OFF;
         }
 
+        if (opensAt != null && Instant.now().isBefore(opensAt)) {
+            return SharedItemStatus.NOT_OPEN_YET;
+        }
+
         if (expiresAt != null && !Instant.now().isBefore(expiresAt)) {
             return SharedItemStatus.EXPIRED;
         }
@@ -186,6 +199,11 @@ public class SharedItemEntity {
     /** @param newName {@code null} removes the name, so only the code is left */
     public void rename(String newName) {
         name = newName;
+    }
+
+    /** @param newOpeningDate {@code null} when the item works at once */
+    public void changeOpeningDate(Instant newOpeningDate) {
+        opensAt = newOpeningDate;
     }
 
     /** @param newEndDate {@code null} when the item has no end */

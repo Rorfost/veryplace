@@ -34,6 +34,8 @@ class SecurityConfiguration {
         "/api/v1/shared-files/{downloadKey}",
         "/api/v1/shared-collection",
         "/api/v1/shared-collection/notes/{noteId}",
+        "/api/v1/shared-collection/votes",
+        "/api/v1/shared-collection/work",
         "/api/v1/collecting",
         "/api/v1/profiles/{username}",
         "/api/v1/profiles/{username}/photos/{photoId}",

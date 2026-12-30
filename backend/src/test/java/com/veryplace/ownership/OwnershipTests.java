@@ -20,10 +20,12 @@ import com.veryplace.bookmarks.internal.web.BookmarkItem;
 import com.veryplace.collections.internal.OpenDoorItem;
 import com.veryplace.collections.internal.web.AddedThingsItem;
 import com.veryplace.collections.internal.web.CollectionItem;
+import com.veryplace.collections.internal.web.MyWorkItem;
 import com.veryplace.collections.internal.web.PlaceItem;
 import com.veryplace.collections.internal.web.SectionItem;
 import com.veryplace.collections.internal.web.ThingLinkItem;
 import com.veryplace.collections.internal.web.ThingLinksItem;
+import com.veryplace.collections.internal.web.WorkItem;
 import com.veryplace.feedback.internal.messages.FeedbackItem;
 import com.veryplace.files.internal.web.FileItem;
 import com.veryplace.files.internal.web.WaitingFileItem;
@@ -37,6 +39,8 @@ import com.veryplace.storage.FileStorageTestConfiguration;
 import com.veryplace.tags.internal.web.TagItem;
 import com.veryplace.tasks.internal.web.TaskItem;
 import com.veryplace.trash.internal.web.TrashedNoteItem;
+import com.veryplace.votes.internal.web.VoteAnswerItem;
+import com.veryplace.votes.internal.web.VoteItem;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -69,6 +73,10 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     FileItem.class,
     CollectionItem.class,
     PlaceItem.class,
+    WorkItem.class,
+    MyWorkItem.class,
+    VoteItem.class,
+    VoteAnswerItem.class,
     AddedThingsItem.class,
     SectionItem.class,
     ThingLinksItem.class,
@@ -119,6 +127,8 @@ class OwnershipTests {
             "GET /api/v1/shared-files/{downloadKey}",
             "GET /api/v1/shared-collection",
             "GET /api/v1/shared-collection/notes/{noteId}",
+            "GET /api/v1/shared-collection/votes",
+            "GET /api/v1/shared-collection/work",
             "POST /api/v1/shared-collection/files/{fileId}/downloads",
             // Everybody can add something to a collection whose owner wants it.
             "GET /api/v1/collecting",
@@ -217,7 +227,7 @@ class OwnershipTests {
     /** With one more right, a person reaches more addresses. When the access ends, all of them are closed at once. */
     @Test
     void everyRightOpensOnlyItsOwnAddresses() throws Exception {
-        assertThat(sharedItems.stream()).hasSize(11);
+        assertThat(sharedItems.stream()).hasSize(14);
 
         for (SharedPrivateItem item : sharedItems) {
             roles.check(item);
