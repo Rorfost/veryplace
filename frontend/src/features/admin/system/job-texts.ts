@@ -130,11 +130,30 @@ const jobTexts: Partial<Record<string, JobText>> = {
         title: "Delete old tries",
         description: "Removes notes about failed things that are done now.",
     },
+    "delete-old-visits": {
+        title: "Forget old visits",
+        description:
+            "Closes the pages of visitors who opened a link more than a day ago.",
+    },
+    "delete-old-votes": {
+        title: "Empty the trash of votes",
+        description: "Deletes votes that were in the trash for 30 days.",
+        thing: "vote",
+    },
     "delete-old-waiting-things": {
         title: "Delete old waiting things",
         description:
             "Removes what people sent for a collection when its owner did not decide within 30 days.",
         thing: "thing",
+    },
+    "delete-old-website-checks": {
+        title: "Forget old checks of websites",
+        description: "Deletes what we learned about websites long ago.",
+    },
+    "delete-old-work": {
+        title: "Delete old work",
+        description:
+            "Forgets who took something in a collection when the thing is gone.",
     },
     "delete-unused-photos": {
         title: "Delete unused photos",
@@ -145,6 +164,11 @@ const jobTexts: Partial<Record<string, JobText>> = {
         title: "Empty ended secrets",
         description: "Removes the text of a secret when its time is over.",
     },
+    "end-votes": {
+        title: "End votes",
+        description: "Closes votes whose day is over.",
+        thing: "vote",
+    },
     "handle-failed-events": {
         title: "Try failed emails again",
         description: "Sends emails again that could not go out.",
@@ -153,15 +177,50 @@ const jobTexts: Partial<Record<string, JobText>> = {
         title: "Save the numbers of each day",
         description: "Keeps the totals for the charts.",
     },
+    "send-finished-work": {
+        title: "Tell owners what is done",
+        description: "Sends one email a day to owners who asked for it.",
+        thing: "user",
+    },
+    "send-given-work": {
+        title: "Tell people what they got",
+        description:
+            "Sends one email about everything that somebody gave to a person in the last minutes.",
+        thing: "user",
+    },
+    "send-surprises": {
+        title: "Remind of a surprise",
+        description:
+            "Sends an email to the owner two days before a surprise opens.",
+        thing: "collection",
+    },
     "send-task-reminders": {
         title: "Send reminders for tasks",
         description: "Sends the emails that users asked for in their tasks.",
         thing: "user",
     },
+    "send-vote-reminders": {
+        title: "Ask for missing votes",
+        description:
+            "Sends the reminder that somebody asked for, one time for each vote.",
+        thing: "user",
+    },
+    "send-vote-results": {
+        title: "Tell who won",
+        description:
+            "Sends an email to the person who started a vote when it ended.",
+        thing: "vote",
+    },
     "send-waiting-things": {
         title: "Tell owners what waits",
         description:
             "Sends one email a day to owners whose collections got new things from other people.",
+        thing: "user",
+    },
+    "send-work-reminders": {
+        title: "Send reminders for collections",
+        description:
+            "Sends the reminders that people set for something they took.",
         thing: "user",
     },
     "tell-the-team": {

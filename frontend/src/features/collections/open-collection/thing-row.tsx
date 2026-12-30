@@ -31,6 +31,9 @@ import { canEdit, canOnlyAdd, isMine } from "@/features/access/own-thing";
 import { useEditBookmark } from "@/features/bookmarks/use-edit-bookmark";
 import { useChangeTask } from "@/features/tasks/mutations";
 import { DoneBox } from "@/features/tasks/task-checkbox";
+import type { Work } from "@/features/work/queries";
+import { useWorkMenu } from "@/features/work/work-menu";
+import { WorkOnThing } from "@/features/work/work-on-thing";
 import { AddToCollectionDialog } from "../add-to-collection-dialog";
 import { describeThing } from "../describe-thing";
 import {
@@ -48,6 +51,8 @@ const CollectionIcon = itemIcons.collection;
 type ThingRowProps = {
     thing: PlacedThing;
     collection: Collection;
+    /** Who does what. Undefined while it loads. */
+    work: Work | undefined;
     /** The day where the user is. */
     today: string;
     isFirst: boolean;
@@ -73,6 +78,7 @@ const reasons: Record<NonNullable<PlacedThing["hiddenBecause"]>, string> = {
 export function ThingRow({
     thing,
     collection,
+    work,
     today,
     isFirst,
     isLast,
@@ -169,6 +175,16 @@ export function ThingRow({
                         {reasons[hiddenBecause]}
                     </p>
                 )}
+
+                {work && (
+                    <WorkOnThing
+                        place={{ collectionId: collection.id }}
+                        work={work}
+                        placeId={placeId}
+                        name={name}
+                        today={today}
+                    />
+                )}
             </div>
 
             {mayMove && (
@@ -189,6 +205,7 @@ export function ThingRow({
                     thing={thing}
                     name={name}
                     collection={collection}
+                    work={work}
                     isFirst={isFirst}
                     isLast={isLast}
                     onMove={onMove}
@@ -227,13 +244,14 @@ function TaskBox({ taskId, name, isDone }: TaskBoxProps) {
 
 type ThingActionsProps = Pick<
     ThingRowProps,
-    "thing" | "collection" | "isFirst" | "isLast" | "onMove"
+    "thing" | "collection" | "work" | "isFirst" | "isLast" | "onMove"
 > & { name: string };
 
 function ThingActions({
     thing,
     name,
     collection,
+    work,
     isFirst,
     isLast,
     onMove,
@@ -242,6 +260,11 @@ function ThingActions({
     const { id: collectionId, sections, access } = collection;
     const isOwner = isMine(access);
     const bookmark = useEditBookmark();
+    const workMenu = useWorkMenu(collectionId, work, {
+        placeId,
+        name,
+        isTask: thing.kind === "TASK",
+    });
     const [isAdding, setIsAdding] = useState(false);
     const [isMoving, setIsMoving] = useState(false);
     const privacy = useChangePrivacy();
@@ -314,6 +337,8 @@ function ThingActions({
                         </>
                     )}
 
+                    {workMenu.items}
+
                     {thing.kind === "BOOKMARK" && (
                         <MenuItem onClick={() => bookmark.editById(thing.id)}>
                             <PencilIcon aria-hidden="true" />
@@ -356,6 +381,7 @@ function ThingActions({
                 </MenuContent>
             </Menu>
 
+            {workMenu.windows}
             {bookmark.dialog}
             <AddToCollectionDialog
                 things={[thing]}

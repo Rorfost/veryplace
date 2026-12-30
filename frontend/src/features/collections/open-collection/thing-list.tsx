@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Reorder } from "motion/react";
 import { useTimeZone } from "@/features/account/time-zone/use-time-zone";
-import { canEdit } from "@/features/access/own-thing";
+import { canEdit, isMine } from "@/features/access/own-thing";
 import { NoItemsYet } from "@/features/sharing/owner/no-items-yet";
+import { useWork } from "@/features/work/queries";
+import { WorkSummary } from "@/features/work/work-summary";
 import { momentIn } from "@/lib/calendar-day";
 import { useMoveThing, useTickSteps } from "../mutations";
 import type { Collection } from "../queries";
@@ -18,6 +20,7 @@ export function ThingList({ collection }: { collection: Collection }) {
     const tick = useTickSteps(id);
     const [now] = useState(Date.now);
     const today = momentIn(useTimeZone(), now).date;
+    const work = useWork({ collectionId: id }).data;
 
     /** The sections that show only their heading. */
     const [closed, setClosed] = useState<string[]>([]);
@@ -83,6 +86,17 @@ export function ThingList({ collection }: { collection: Collection }) {
 
     return (
         <>
+            <WorkSummary
+                place={{ collectionId: id }}
+                work={work}
+                nameOf={(placeId) =>
+                    collection.things.find((thing) => thing.placeId === placeId)
+                        ?.name ?? "Without a name"
+                }
+                today={today}
+                isOwner={isMine(collection.access)}
+            />
+
             <Reorder.Group
                 axis="y"
                 values={order}
@@ -112,6 +126,7 @@ export function ThingList({ collection }: { collection: Collection }) {
                                 key={rowId}
                                 thing={thing}
                                 collection={collection}
+                                work={work}
                                 today={today}
                                 isFirst={index === 0}
                                 isLast={index === rows.length - 1}

@@ -1,6 +1,7 @@
 import type { SharedByMe } from "@/features/access/queries";
 import type { Collecting } from "@/features/collections/collecting/queries";
 import type { MyProfile } from "@/features/public-profile/queries";
+import type { Work } from "@/features/work/queries";
 
 export const nothingShared: SharedByMe = {
     items: [],
@@ -30,6 +31,18 @@ export const notCollecting: Collecting = {
     waiting: 0,
 };
 
+/** A collection where nobody takes something. */
+export const nobodyWorks: Work = {
+    taking: "OFF",
+    checksWork: false,
+    tellsDone: false,
+    canTake: false,
+    canManage: false,
+    isHidden: false,
+    people: [],
+    places: [],
+};
+
 /** Almost every page asks who has access and what is new. In most tests, nobody shares anything. */
 export function answerWithoutAccess(path: string) {
     if (path === "/shared-with-me/new") {
@@ -38,6 +51,22 @@ export function answerWithoutAccess(path: string) {
 
     if (path === "/shared-by-me") {
         return Response.json(nothingShared);
+    }
+
+    if (path === "/email-settings") {
+        return Response.json({ work: true, votes: true, waitingThings: true });
+    }
+
+    if (path === "/my-work") {
+        return Response.json({ work: [] });
+    }
+
+    if (/collection(s\/[^/]+)?\/votes$/.test(path)) {
+        return Response.json({ votes: [] });
+    }
+
+    if (/collection(s\/[^/]+)?\/work$/.test(path)) {
+        return Response.json(nobodyWorks);
     }
 
     if (path === "/my-profile") {

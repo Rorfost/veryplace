@@ -128,6 +128,7 @@ export function MoreLinks({ thing, kind }: MoreLinksProps) {
 
 const states: Record<ThingLink["share"]["status"], string | null> = {
     ACTIVE: null,
+    NOT_OPEN_YET: "Not open yet",
     TURNED_OFF: "Turned off",
     EXPIRED: "Expired",
     USED_UP: "Used up",

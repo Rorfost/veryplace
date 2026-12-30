@@ -9,6 +9,7 @@ import { MainHeading } from "@/components/main-heading";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { ItemProblem } from "@/features/sharing/owner/item-problem";
 import { OneBox } from "@/features/one-box/one-box";
+import { VoteList } from "@/features/votes/vote-list";
 import { countOf } from "@/lib/count-of";
 import { type Collection, useCollection } from "../queries";
 import { WaitingNotice } from "../collecting/waiting-notice";
@@ -105,6 +106,11 @@ function OpenCollection({ collection }: { collection: Collection }) {
                     <AddThings collection={collection} />
                 </div>
             )}
+
+            <VoteList
+                place={{ collectionId: collection.id }}
+                className="mt-6"
+            />
 
             <div className="mt-6">
                 {things.length > 0 &&

@@ -1,7 +1,9 @@
 import {
     CakeIcon,
     ChevronRightIcon,
+    ClipboardListIcon,
     CookingPotIcon,
+    GiftIcon,
     GraduationCapIcon,
     type LucideIcon,
     PackageOpenIcon,
@@ -20,6 +22,8 @@ const icons: Record<ReadyStart["id"], LucideIcon> = {
     RECIPES: CookingPotIcon,
     EVENT: CakeIcon,
     MOVING_HOME: PackageOpenIcon,
+    SIGN_UP_LIST: ClipboardListIcon,
+    WISH_LIST: GiftIcon,
 };
 
 /** The examples to choose from. A click only shows what is in one of them. */

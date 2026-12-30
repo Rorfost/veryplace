@@ -39,6 +39,17 @@ const endSchema = z
         path: ["date"],
     });
 
+const startSchema = z
+    .object({
+        choice: z.enum(["now", "own date"]),
+        /** In the time of the user, such as "2027-01-31T18:30". Only for an own date. */
+        date: z.string(),
+    })
+    .refine(({ choice, date }) => choice === "now" || date !== "", {
+        error: "Choose a day and a time.",
+        path: ["date"],
+    });
+
 /**
  * The options in a form. Spread them into the schema of the form, so all of them are next to its own
  * fields. An empty field means that the user did not choose this option.
@@ -54,6 +65,7 @@ export const shareOptionsShape = {
             /^([a-z0-9]([a-z0-9_-]{0,48}[a-z0-9])?)?$/,
             "Use 1 to 50 letters, numbers, - or _. Start and end with a letter or number.",
         ),
+    start: startSchema,
     end: endSchema,
     password: z.string().superRefine((typed, context) => {
         const problem = typed && newPasswordSchema.safeParse(typed).error;
@@ -85,6 +97,7 @@ export type ShareOptionsValues = z.infer<typeof shareOptionsSchema>;
 /** The codes of the backend that belong to an option, for "showServerError". */
 export const shareOptionErrors = {
     SHARE_NAME_TAKEN: "name",
+    INVALID_OPENING_DATE: "start.date",
     INVALID_END_DATE: "end.date",
     INVALID_SECRET_END_DATE: "end.date",
     INVALID_OPEN_LIMIT: "maxOpens",
@@ -92,6 +105,7 @@ export const shareOptionErrors = {
 
 export const noShareOptions: ShareOptionsValues = {
     name: "",
+    start: { choice: "now", date: "" },
     end: { choice: "always", date: "" },
     password: "",
     removesPassword: false,
@@ -102,6 +116,7 @@ export const noShareOptions: ShareOptionsValues = {
 export function toNewRules(values: ShareOptionsValues) {
     return {
         name: values.name || undefined,
+        opensAt: toStartDate(values.start) ?? undefined,
         expiresAt: toEndDate(values.end) ?? undefined,
         password: values.password || undefined,
         maxOpens: toLimit(values.maxOpens) ?? undefined,
@@ -111,6 +126,7 @@ export function toNewRules(values: ShareOptionsValues) {
 /** The options that something has now. */
 export type SavedRules = {
     name: string | null;
+    opensAt: string | null;
     expiresAt: string | null;
     maxOpens: number | null;
 };
@@ -119,6 +135,9 @@ export function toShareOptions(saved: SavedRules): ShareOptionsValues {
     return {
         ...noShareOptions,
         name: saved.name ?? "",
+        start: saved.opensAt
+            ? { choice: "own date", date: toLocalInput(saved.opensAt) }
+            : noShareOptions.start,
         end: saved.expiresAt
             ? { choice: "own date", date: toLocalInput(saved.expiresAt) }
             : noShareOptions.end,
@@ -127,17 +146,17 @@ export function toShareOptions(saved: SavedRules): ShareOptionsValues {
 }
 
 /**
- * Only what the user changed. The backend keeps the rest, and null removes a rule. An end date that
- * is already over would be an error, so it must not go back when the user changes only the name.
+ * Only what the user changed. The backend keeps the rest, and null removes a rule. A date that is
+ * already over would be an error, so it must not go back when the user changes only the name.
  */
 export function toChangedRules(values: ShareOptionsValues, saved: SavedRules) {
     const before = toShareOptions(saved);
-    const hasNewEnd =
-        values.end.choice !== before.end.choice ||
-        values.end.date !== before.end.date;
+    const hasNewStart = isOther(values.start, before.start);
+    const hasNewEnd = isOther(values.end, before.end);
 
     return {
         name: values.name === before.name ? undefined : values.name || null,
+        opensAt: hasNewStart ? toStartDate(values.start) : undefined,
         expiresAt: hasNewEnd ? toEndDate(values.end) : undefined,
         password: values.removesPassword ? null : values.password || undefined,
         maxOpens:
@@ -146,6 +165,14 @@ export function toChangedRules(values: ShareOptionsValues, saved: SavedRules) {
                 : toLimit(values.maxOpens),
     };
 }
+
+type Moment = { choice: string; date: string };
+
+const isOther = (now: Moment, before: Moment) =>
+    now.choice !== before.choice || now.date !== before.date;
+
+const toStartDate = ({ choice, date }: ShareOptionsValues["start"]) =>
+    choice === "now" ? null : new Date(date).toISOString();
 
 function toEndDate({ choice, date }: ShareOptionsValues["end"]) {
     switch (choice) {

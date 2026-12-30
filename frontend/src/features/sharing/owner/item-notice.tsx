@@ -1,6 +1,6 @@
 import { GoogleAdvisory } from "@/components/google-advisory";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { toLongDate } from "@/lib/long-date";
+import { toDateAndTime, toLongDate } from "@/lib/long-date";
 import type { Counted, SharedItem } from "./item-state";
 
 type ItemNoticeProps = {
@@ -15,7 +15,7 @@ const blockReasons = {
 };
 
 /**
- * Says why a link stopped, and what the owner can do now. Shows nothing when it works, or when the
+ * Says why a link does not work now, and what the owner can do now. Shows nothing when it works, or when the
  * owner turned it off.
  */
 export function ItemNotice({ item, counted = "open" }: ItemNoticeProps) {
@@ -23,6 +23,19 @@ export function ItemNotice({ item, counted = "open" }: ItemNoticeProps) {
         case "ACTIVE":
         case "TURNED_OFF":
             return null;
+
+        case "NOT_OPEN_YET":
+            return (
+                <Alert variant="info">
+                    <AlertTitle>
+                        It opens on {toDateAndTime(item.opensAt ?? "")}
+                    </AlertTitle>
+                    <AlertDescription>
+                        You can send the link now. Before this moment, it shows
+                        only when it opens, and not what it is.
+                    </AlertDescription>
+                </Alert>
+            );
 
         case "BLOCKED":
             if (item.blockReason === "DANGEROUS_WEBSITE") {

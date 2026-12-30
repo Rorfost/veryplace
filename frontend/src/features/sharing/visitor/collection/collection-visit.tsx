@@ -11,6 +11,7 @@ import { AddPage } from "../collecting/add-page";
 import { useCollectingPage } from "../collecting/queries";
 import { OpenedCollection } from "./opened-collection";
 import { useSharedCollection } from "./queries";
+import { SurpriseOpening } from "./surprise-opening";
 import { forgetVisit, useVisit } from "./visit";
 
 type CollectionVisitProps = {
@@ -64,11 +65,13 @@ function ReadingVisit({ link, visitKey, onOpenAgain }: VisitProps) {
             visit={useSharedCollection(visitKey)}
         >
             {(collection) => (
-                <OpenedCollection
-                    link={link}
-                    visitKey={visitKey}
-                    collection={collection}
-                />
+                <SurpriseOpening visitKey={visitKey}>
+                    <OpenedCollection
+                        link={link}
+                        visitKey={visitKey}
+                        collection={collection}
+                    />
+                </SurpriseOpening>
             )}
         </VisitFrame>
     );

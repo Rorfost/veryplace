@@ -15,6 +15,7 @@ const secret = {
     collects: false,
     website: null,
     targetUrl: null,
+    opensAt: null,
     file: null,
 } as const;
 

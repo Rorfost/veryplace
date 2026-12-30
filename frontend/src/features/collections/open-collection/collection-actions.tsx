@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
     EllipsisIcon,
+    HandIcon,
     ListChecksIcon,
     PencilIcon,
     SearchIcon,
@@ -18,6 +19,7 @@ import {
     MenuTrigger,
 } from "@/components/ui/menu";
 import { toast } from "@/components/ui/toast";
+import { WorkRulesDialog } from "@/features/work/work-rules-dialog";
 import { EditCollectionDialog } from "../collection-dialog";
 import { inCollection } from "../describe-thing";
 import {
@@ -31,6 +33,7 @@ import type { Collection } from "../queries";
 export function CollectionActions({ collection }: { collection: Collection }) {
     const router = useRouter();
     const [isEditing, setIsEditing] = useState(false);
+    const [isLetting, setIsLetting] = useState(false);
     const change = useChangeCollection(collection.id);
     const remove = useDeleteCollection(collection.id);
     const restore = useRestoreCollection(collection.id);
@@ -94,6 +97,10 @@ export function CollectionActions({ collection }: { collection: Collection }) {
                             ? "Turn off steps"
                             : "Turn into steps"}
                     </MenuItem>
+                    <MenuItem onClick={() => setIsLetting(true)}>
+                        <HandIcon aria-hidden="true" />
+                        Let people take things
+                    </MenuItem>
                     <MenuLinkItem href={inCollection("/search", collection.id)}>
                         <SearchIcon aria-hidden="true" />
                         Search in this collection
@@ -108,6 +115,11 @@ export function CollectionActions({ collection }: { collection: Collection }) {
                 </MenuContent>
             </Menu>
 
+            <WorkRulesDialog
+                collectionId={collection.id}
+                isOpen={isLetting}
+                onClose={() => setIsLetting(false)}
+            />
             <EditCollectionDialog
                 collection={collection}
                 isOpen={isEditing}

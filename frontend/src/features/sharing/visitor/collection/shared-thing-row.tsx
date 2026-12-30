@@ -15,6 +15,8 @@ import { LoadingIndicator } from "@/components/ui/spinner";
 import { detailsOf } from "@/features/collections/describe-thing";
 import type { NoteContent } from "@/features/notes/editor/note-content";
 import { SaveButton } from "@/features/saving/save-button";
+import type { Work } from "@/features/work/queries";
+import { WorkOnThing } from "@/features/work/work-on-thing";
 import { NoteReader } from "../note-reader";
 import { type SharedThing, useDownload, useSharedNote } from "./queries";
 
@@ -31,6 +33,8 @@ type SharedThingRowProps = {
     today: string;
     /** Only in a collection with steps. */
     step?: React.ReactNode;
+    /** Who does what. Undefined while it loads. */
+    work: Work | undefined;
 };
 
 /** One thing for a visitor. A note opens right here, and everything else as people know it. */
@@ -40,6 +44,7 @@ export function SharedThingRow({
     canSaveCopy,
     today,
     step,
+    work,
 }: SharedThingRowProps) {
     const { kind, id, url, task } = thing;
     const [isNoteOpen, setIsNoteOpen] = useState(false);
@@ -129,6 +134,16 @@ export function SharedThingRow({
                         >
                             {thing.text}
                         </p>
+                    )}
+
+                    {work && (
+                        <WorkOnThing
+                            place={{ visitKey }}
+                            work={work}
+                            placeId={thing.placeId}
+                            name={name}
+                            today={today}
+                        />
                     )}
                 </div>
 

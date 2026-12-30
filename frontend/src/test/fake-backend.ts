@@ -21,15 +21,15 @@ export function fakeBackend(...answers: Answer[]) {
     vi.stubGlobal(
         "fetch",
         vi.fn(async (address: string, options?: RequestInit) => {
-            if (/\/(collections|collection-places)\b/.test(address)) {
-                return Response.json({ items: [] });
-            }
-
             const path = address.replace("/api/v1", "");
             const withoutAccess = answerWithoutAccess(path);
 
             if (withoutAccess) {
                 return withoutAccess;
+            }
+
+            if (/\/(collections|collection-places)\b/.test(address)) {
+                return Response.json({ items: [] });
             }
 
             const answer = answers.shift();

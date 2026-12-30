@@ -55,6 +55,7 @@ test("an own end date needs a day and a time, also when another field is wrong",
 test("sends only the options that the user chose", () => {
     const rules = toNewRules({
         name: "my-trip",
+        start: noShareOptions.start,
         end: { choice: "7 days", date: "" },
         password: "goa 2026",
         removesPassword: false,
@@ -80,10 +81,22 @@ test("an own end date is in the time zone of the user", () => {
 
 const saved = {
     name: "my-trip",
+    opensAt: null,
     // The seconds are not in the field.
     expiresAt: "2027-01-01T10:30:45.123Z",
     maxOpens: 10,
 };
+
+test("an opening day goes away again", () => {
+    const withDay = { ...saved, opensAt: "2027-01-05T10:00:00.000Z" };
+
+    expect(
+        toChangedRules(
+            { ...toShareOptions(withDay), start: noShareOptions.start },
+            withDay,
+        ),
+    ).toEqual({ opensAt: null });
+});
 
 test("a change has nothing in it when the user changed nothing", () => {
     expect(toChangedRules(toShareOptions(saved), saved)).toEqual({});

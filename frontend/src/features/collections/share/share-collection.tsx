@@ -11,6 +11,7 @@ import { OpensDetails } from "@/features/sharing/analytics/opens-section";
 import { ShareWindow } from "@/features/sharing/box/share-window";
 import { withIds } from "@/lib/api-path";
 import { CollectPart } from "../collecting/collect-part";
+import { SurprisePart } from "../collecting/surprise-part";
 import { useChangeCollection } from "../mutations";
 import { type Collection, collectionKey } from "../queries";
 import { useCollectionSharing } from "./use-collection-sharing";
@@ -76,7 +77,16 @@ export function CollectionShareBox({ collection }: { collection: Collection }) {
             qrCodePath={withIds("/collections/{collectionId}/qr-code", {
                 collectionId,
             })}
-            more={<CollectPart collectionId={collectionId} />}
+            more={
+                <>
+                    <CollectPart collectionId={collectionId} />
+                    <SurprisePart
+                        collectionId={collectionId}
+                        share={share}
+                        actions={actions}
+                    />
+                </>
+            }
         >
             {share && (
                 <>

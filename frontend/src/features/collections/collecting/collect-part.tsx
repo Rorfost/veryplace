@@ -76,7 +76,11 @@ export function CollectPart({ collectionId }: { collectionId: string }) {
     );
 }
 
-const rulesOf = ({ needsLogin, showsThings, maxThings }: Collecting) => ({
+export const rulesOf = ({
+    needsLogin,
+    showsThings,
+    maxThings,
+}: Collecting) => ({
     needsLogin,
     showsThings,
     maxThings,

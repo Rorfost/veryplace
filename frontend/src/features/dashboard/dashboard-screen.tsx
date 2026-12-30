@@ -5,6 +5,7 @@ import { LoadingIndicator } from "@/components/ui/spinner";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { SaveWantedCopy } from "@/features/saving/save-wanted-copy";
 import { KeepGuestItems } from "@/features/sharing/guests/keep-guest-items";
+import { GoBackToTap } from "@/features/wanted-tap/go-back-to-tap";
 import { DashboardBox } from "./dashboard-box";
 import { DashboardLists } from "./dashboard-lists";
 import { FirstCollection } from "./first-collection";
@@ -21,6 +22,7 @@ export function DashboardScreen() {
                 {`Hello, ${firstName}`}
             </h1>
 
+            <GoBackToTap />
             <SaveWantedCopy className="mt-6" />
 
             {dashboard.data && (

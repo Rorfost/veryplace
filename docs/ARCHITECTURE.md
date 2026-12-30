@@ -44,6 +44,7 @@ backend/src/main/java/com/veryplace/
 ├── collections/     things of all kinds that belong together, and their order
 ├── access/          which person can view or edit which thing
 ├── profiles/        the public page of a user
+├── votes/           questions in a collection, votes and results
 ├── trash/           deleted items of all modules, to restore or delete forever
 ├── search/          one search for the items of all modules
 ├── dashboard/       a few items of each kind for the first page
@@ -57,7 +58,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `collections`, `access`, `profiles`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `admin`, `health` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user. `collections` puts things of all kinds together, and shares them with one link. `access` knows which people can view or edit a thing of somebody else. `profiles` has the public page of a user. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. `health` has the two addresses that show where a problem is. The other modules are **Planned**. We create each one when we start its feature.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `collections`, `access`, `profiles`, `votes`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `admin`, `health` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user. `collections` puts things of all kinds together, and shares them with one link. `access` knows which people can view or edit a thing of somebody else. `profiles` has the public page of a user. `votes` has the questions in a collection and their results. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. `health` has the two addresses that show where a problem is. The other modules are **Planned**. We create each one when we start its feature.
 
 A module starts with this shape:
 
@@ -375,37 +376,30 @@ NoteEntity note = access.open(accountId, notes.findOfAnybody(noteId), Right.EDIT
 
 **`OwnershipTests` tries every address with every right.** For a new kind of thing that people can share, write a `SharedPrivateItem`. It says which address needs which right. The test then tries all of them as somebody who can view, somebody who can edit, and after the access ended: taken away, in the trash, and with a blocked or deleted owner.
 
-### More for Groups (Planned)
+### Votes, Work and Surprises
 
-The module `votes` is not built yet. This part shows where the new code belongs. The reasons are in No. 99 to 105 in [DECISIONS.md](DECISIONS.md).
-
-| Module | What it will do | What it does not do |
-|---|---|---|
-| `collections` | the collections of a user, which things are in them, the order, and who takes which thing | read the content of a thing. Each module answers for its own kind |
-| `access` | which person can view or edit which thing, and the invitations | rules for links |
-| `votes` | questions, votes and their results | decide who may take part. It asks `access` and `sharing`. Every vote needs a login |
-| `sharing` | links with their rules, as today | know people, notes or collections |
+The module `votes` has questions and their results. Who takes which thing is in `collections`, because it belongs to the place in the collection. The reasons are in No. 125 to 129 in [DECISIONS.md](DECISIONS.md).
 
 ```mermaid
 flowchart TD
-    CONTENT[notes, tasks, bookmarks, files] --> COL[collections]
-    COL --> VO[votes]
+    VO[votes] --> COL[collections]
     COL --> ACC[access]
     COL --> SH[sharing]
-    VO --> ACC
-    VO --> SH
-    CONTENT --> SH
-    CONTENT --> ACC
+    COL --> CONTENT[notes, tasks, bookmarks, files]
     ACC --> A[account]
     SH --> A
 ```
 
-The arrows go only down, so no two modules need each other.
-
-- **One interface for the things in a collection.** `notes`, `tasks`, `bookmarks` and `files` implement it, as they do for the search and the trash. Links and texts come from `SharingService`.
-- **A visitor gets a thing only through the server.** For each note and each download, the server checks again that the link is open and that the thing is in this collection, not private and not in the trash.
-- **Taking a thing belongs to its place in the collection**, not to `tasks`, because every kind of thing can be taken. A task keeps its own due date and "done" in `tasks`, so nothing is saved two times.
-- **When the access of somebody ends, others must know.** `access` publishes an event, and `votes` and `collections` clean up: open votes go away, and open work is open again. In a vote without names, the vote stays, or the owner could read it from the numbers.
+- **`OpenCollections` is the door.** It answers for a login or for the key of a visit: which collection, with which right, and if this person can take part. `votes` and the work use it, and have no rule of their own.
+- **The same thing has two addresses.** People with access use `/collections/{id}/votes`. A visitor uses `/shared-collection/votes` with the key of the visit, and never sees an ID of the collection.
+- **`VoteViews` decides what one person may see** of a vote, and says why something is hidden. No other class puts a result into an answer.
+- **`WorkService.find` does the same for work.** In a wish list, the numbers are `null` for the owner, and not 0. Keep every new address on this one method.
+- **Votes without names:** `vote_ballots` has who voted what as long as the vote is open. At the end, the numbers go to the vote and these rows are deleted.
+- **When an access ends,** nothing has to be cleaned up at once. `findStillWelcome` leaves out what does not count anymore, each time somebody reads.
+- **A task and its work change together.** `WorkService.changeState` ticks the task when everybody finished, but never in a wish list.
+- **`notification_topics`** has the kinds of emails that a user does not want. Each `NotificationKind` belongs to one `NotificationTopic`, or to none when it always comes.
+- **`shared_items.opens_at`** is the opening day. `sharing` checks it before the password, and the answer has only this day.
+- **In the browser,** `features/wanted-tap` keeps a tap until after the login. `CollectionPlace` is the one type for "my collection" and "a visit", so votes and work have one component for both.
 
 #### Who Can Do What
 
@@ -422,14 +416,15 @@ The rights go from low to high, and each one includes the ones before it.
 - **Voting and taking a thing are not rights.** `votes` and `collections` ask two questions: can this account open the thing, and did the owner allow it here?
 - **A private thing in a shared collection** is only for the owner. No other right opens it, not even "edit".
 
-#### The Planned Tables
+#### The Most Important Tables
 
 | Table | Module | What a row says |
 |---|---|---|
 | `collections` | `collections` | one collection: owner, name, text, look, closed for all, in the trash |
-| `collection_things` | `collections` | one place in a collection: the kind and the ID of the thing, the order, private or not, who added it, who takes it |
-| `access_people` | `access` | one person can view, add or edit one thing. A thing is a kind and an ID |
-| `access_invitations` | `access` | an email without an account yet. Its right starts after the sign-up |
+| `collection_things` | `collections` | one place in a collection: the kind and the ID of the thing, the order, private or not, who added it |
+| `collection_work` | `collections` | one person takes one thing, or got it: open, waiting or done |
+| `votes`, `vote_answers`, `vote_ballots` | `votes` | one question, its answers, and what one person chose |
+| `access_people` | `access` | one person can view, add or edit one thing. A thing is a kind and an ID. Before the sign-up, the row has an email |
 | `shared_items` | `sharing` | one link, as today. `content_id` is the thing that it opens, such as a note or a collection |
 
 - **A link knows its thing, and the thing does not know its links.** So one thing has up to 10 links (No. 124). `role` says which one is in the share box (`MAIN`), which ones the owner added (`EXTRA`), and which one only collects (`COLLECT`).

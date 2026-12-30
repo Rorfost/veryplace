@@ -1,4 +1,5 @@
 import {
+    CalendarClockIcon,
     CalendarXIcon,
     LockOpenIcon,
     type LucideIcon,
@@ -37,6 +38,11 @@ const closedReasons: Partial<Record<ApiErrorCode, Reason>> = {
         icon: ShieldAlertIcon,
         title: "This link may be dangerous",
         text: "The website behind it may try to steal your data or harm your device. Nobody can open the link as long as Google warns about this website.",
+    },
+    SHARED_ITEM_NOT_OPEN_YET: {
+        icon: CalendarClockIcon,
+        title: "This link is not open yet",
+        text: "Its owner chose another day. Load the page again to see when it opens.",
     },
     SHARED_ITEM_EXPIRED: {
         icon: CalendarXIcon,

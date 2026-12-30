@@ -20,6 +20,7 @@ const file = {
     collects: false,
     website: null,
     targetUrl: null,
+    opensAt: null,
     file: photo,
 } as const;
 

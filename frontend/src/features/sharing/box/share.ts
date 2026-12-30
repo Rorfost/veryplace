@@ -1,4 +1,5 @@
 import type { ApiAnswer, ApiPath, BodyAndOptions } from "@/lib/api-contract";
+import { toDateAndTime } from "@/lib/long-date";
 import type { ShareKind } from "../options/share-options-values";
 
 /** A secret has a page of its own, because it opens only one time and nobody can change it. */
@@ -60,6 +61,10 @@ export function describeSharing(kind: BoxKind) {
     return `Everyone who has the link can ${can}, without an account. ${more}`.trim();
 }
 
+/** It works now, or later on the day that the owner chose. */
+export const isTurnedOn = ({ status }: Pick<ShareInBox, "status">) =>
+    status === "ACTIVE" || status === "NOT_OPEN_YET";
+
 /** The answer to "Who can see this?" */
 export function describeAccess(
     kind: BoxKind,
@@ -76,6 +81,14 @@ export function describeAccess(
                 ? "Anyone with the link and the password"
                 : "Anyone with the link",
             text: `They can ${can} without an account. ${more}`.trim(),
+        };
+    }
+
+    if (share?.status === "NOT_OPEN_YET") {
+        return {
+            isShared: true,
+            who: "Anyone with the link, but not yet",
+            text: `From ${toDateAndTime(share.opensAt ?? "")}, they can ${can} without an account.`,
         };
     }
 

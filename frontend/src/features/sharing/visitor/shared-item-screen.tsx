@@ -8,11 +8,13 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { LoadingIndicator } from "@/components/ui/spinner";
+import { Toaster } from "@/components/ui/toast";
 import { ReportButton } from "../report/report-button";
 import { useSecretKey } from "../secret-lock";
 import type { SharedLink } from "../shared-link";
 import { ClosedItem, isClosed } from "./closed-item";
 import { CollectionVisit } from "./collection/collection-visit";
+import { NotOpenYet } from "./not-open-yet";
 import { FileFacts } from "./file-facts";
 import type { FoundItem } from "./find-shared-item";
 import { type OpenedItem, useOpenSharedItem } from "./open-shared-item";
@@ -105,6 +107,10 @@ export function SharedItemScreen({ link, item }: SharedItemScreenProps) {
         return <ClosedItem problem={item.problem} />;
     }
 
+    if (item.opensAt) {
+        return <NotOpenYet opensAt={item.opensAt} />;
+    }
+
     if (opening.error && isClosed(opening.error.code)) {
         return <ClosedItem problem={opening.error.code} takesFocus />;
     }
@@ -126,6 +132,7 @@ export function SharedItemScreen({ link, item }: SharedItemScreenProps) {
                 )}
             </div>
             <ReportButton />
+            <Toaster />
         </>
     );
 }

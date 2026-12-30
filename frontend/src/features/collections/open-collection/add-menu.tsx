@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { HeadingIcon, PlusIcon, SearchIcon } from "lucide-react";
+import { HeadingIcon, PlusIcon, SearchIcon, VoteIcon } from "lucide-react";
 import { FreshVisit } from "@/components/fresh-visit";
 import { itemIcons } from "@/components/item-kinds";
 import { showProblem } from "@/components/show-problem";
@@ -25,6 +25,7 @@ import { useEditBookmark } from "@/features/bookmarks/use-edit-bookmark";
 import { quietButton } from "@/features/groups/tag-picker";
 import { NewLink } from "@/features/sharing/links/new-link";
 import { NewTask } from "@/features/tasks/list/new-task";
+import { NewVoteDialog } from "@/features/votes/new-vote-dialog";
 import { ExistingThingsDialog } from "../existing-things-dialog";
 import { inCollection } from "../describe-thing";
 import { useAddThings } from "../mutations";
@@ -53,6 +54,7 @@ export function AddMenu({ collection }: { collection: Collection }) {
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [isChoosing, setIsChoosing] = useState(false);
     const [isNamingSection, setIsNamingSection] = useState(false);
+    const [isAsking, setIsAsking] = useState(false);
     const add = useAddThings();
     const close = () => setIsFormOpen(false);
 
@@ -108,6 +110,10 @@ export function AddMenu({ collection }: { collection: Collection }) {
                         <SearchIcon aria-hidden="true" />
                         Something that I have
                     </MenuItem>
+                    <MenuItem onClick={() => setIsAsking(true)}>
+                        <VoteIcon aria-hidden="true" />
+                        Question or vote
+                    </MenuItem>
                     <MenuItem onClick={() => setIsNamingSection(true)}>
                         <HeadingIcon aria-hidden="true" />
                         New section
@@ -157,6 +163,11 @@ export function AddMenu({ collection }: { collection: Collection }) {
                 collection={collection}
                 isOpen={isChoosing}
                 onOpenChange={setIsChoosing}
+            />
+            <NewVoteDialog
+                collection={collection}
+                isOpen={isAsking}
+                onClose={() => setIsAsking(false)}
             />
             <SectionDialog
                 collectionId={collection.id}

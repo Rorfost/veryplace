@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { startDownload } from "@/lib/start-download";
+import { answerWithoutAccess } from "@/test/no-access";
 import { SharedItemScreen } from "../shared-item-screen";
 import type { SharedCollection, SharedThing } from "./queries";
 
@@ -13,6 +14,7 @@ const item = {
     collects: false,
     website: null,
     targetUrl: null,
+    opensAt: null,
     file: null,
 } as const;
 
@@ -82,6 +84,12 @@ beforeEach(() => {
         vi.fn(async (address: string, options: RequestInit) => {
             const path = address.replace("/api/v1", "");
             const method = options.method ?? "GET";
+            const withoutAccess = answerWithoutAccess(path);
+
+            if (withoutAccess) {
+                return withoutAccess;
+            }
+
             requests.push({
                 method,
                 path,

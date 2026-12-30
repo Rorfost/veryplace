@@ -18,6 +18,7 @@ import {
     type BoxKind,
     canBeEdited,
     describeAccess,
+    isTurnedOn,
     type ShareInBox,
     type ShareActions,
 } from "./share";
@@ -111,7 +112,7 @@ export function ShareBox({
             )}
 
             {forEverybody && (
-                <div className="flex flex-col gap-6 border-t pt-6 empty:hidden">
+                <div className="flex flex-col gap-6 border-t pt-6 empty:hidden *:first:border-t-0 *:first:pt-0">
                     {forEverybody}
                 </div>
             )}
@@ -150,7 +151,7 @@ function WhoCanSee({
         hasOtherLink,
     );
     const isOnlyForPeople =
-        isShared && !hasOtherLink && share?.status !== "ACTIVE";
+        isShared && !hasOtherLink && !(share && isTurnedOn(share));
 
     return (
         <div role="status" className="flex items-start gap-3.5">
@@ -230,7 +231,7 @@ function ShareLink({
                         )}
                     </SwitchButtons>
 
-                    {canBeEdited(kind) && share.status === "ACTIVE" && (
+                    {canBeEdited(kind) && isTurnedOn(share) && (
                         <EditSwitch share={share} change={change} />
                     )}
 
@@ -302,7 +303,7 @@ type SwitchButtonsProps = {
 
 /** Turning it off keeps the link, so the same one works again later, also on a printed card. */
 function SwitchButtons({
-    share: { status },
+    share,
     offLabel,
     change,
     takesFocus,
@@ -324,6 +325,8 @@ function SwitchButtons({
         }
     }
 
+    const { status } = share;
+
     // The options below bring it back.
     if (status === "EXPIRED" || status === "USED_UP") {
         return null;
@@ -333,7 +336,7 @@ function SwitchButtons({
         <div className="flex flex-col gap-4">
             <FormError>{problem}</FormError>
 
-            {status === "ACTIVE" ? (
+            {isTurnedOn(share) ? (
                 // On a phone, the button that most people need has a line of its own.
                 <div className="grid grid-cols-2 gap-3 *:first:col-span-2 sm:flex">
                     {children}

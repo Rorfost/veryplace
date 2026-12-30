@@ -8,6 +8,10 @@ import { SectionHeading } from "@/features/collections/open-collection/section-h
 import { StepMark } from "@/features/collections/steps/step-mark";
 import { StepProgress } from "@/features/collections/steps/step-progress";
 import { SaveButton } from "@/features/saving/save-button";
+import { VoteList } from "@/features/votes/vote-list";
+import { useWantedTap } from "@/features/wanted-tap/use-wanted-tap";
+import { useWork } from "@/features/work/queries";
+import { WorkSummary } from "@/features/work/work-summary";
 import { momentIn } from "@/lib/calendar-day";
 import { toLongDate } from "@/lib/long-date";
 import type { SharedLink } from "../../shared-link";
@@ -39,6 +43,7 @@ export function OpenedCollection({
         canSaveCopy,
     } = collection;
     const steps = useSharedSteps(link, visitKey, collection);
+    useWantedTap(visitKey, steps.isLoggedIn);
 
     return (
         <article className="flex w-full max-w-3xl flex-col gap-8">
@@ -99,6 +104,8 @@ export function OpenedCollection({
                 <Alert variant="error">{steps.error.message}</Alert>
             )}
 
+            <VoteList place={{ visitKey }} />
+
             {things.length === 0 ? (
                 <p className="text-lg text-muted-foreground">
                     Nothing is in this collection yet.
@@ -131,6 +138,7 @@ type SharedThingsProps = Pick<
 function SharedThings({ visitKey, collection, steps }: SharedThingsProps) {
     const { things, hasSteps } = collection;
     const rows = toRows(collection);
+    const work = useWork({ visitKey }).data;
     const order = rows.flatMap(({ thing }) => thing?.placeId ?? []);
 
     /** The sections that show only their heading. */
@@ -191,6 +199,7 @@ function SharedThings({ visitKey, collection, steps }: SharedThingsProps) {
                 thing={thing}
                 canSaveCopy={collection.canSaveCopy}
                 today={today}
+                work={work}
                 step={
                     hasSteps && (
                         <StepMark
@@ -205,5 +214,22 @@ function SharedThings({ visitKey, collection, steps }: SharedThingsProps) {
         );
     }
 
-    return <ul className="-mx-3 flex flex-col">{rows.map(toRow)}</ul>;
+    return (
+        <div>
+            <WorkSummary
+                place={{ visitKey }}
+                work={work}
+                nameOf={(placeId) => {
+                    const thing = things.find(
+                        (other) => other.placeId === placeId,
+                    );
+
+                    return thing ? nameOfShared(thing) : "Without a name";
+                }}
+                today={today}
+                isOwner={false}
+            />
+            <ul className="-mx-3 flex flex-col">{rows.map(toRow)}</ul>
+        </div>
+    );
 }

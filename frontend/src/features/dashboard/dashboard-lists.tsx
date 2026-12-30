@@ -9,7 +9,9 @@ import {
     toShortMoment,
 } from "@/features/notes/list/describe-note";
 import { describeOpens } from "@/features/sharing/owner/item-state";
-import { momentIn } from "@/lib/calendar-day";
+import { GivenRow } from "@/features/work/given-row";
+import { type MyWork, useMyWork } from "@/features/work/queries";
+import { addDays, momentIn } from "@/lib/calendar-day";
 import { toDayName } from "@/lib/day-name";
 import { withoutScheme } from "@/lib/short-address";
 import { DashboardPart } from "./dashboard-part";
@@ -26,6 +28,7 @@ type DashboardListsProps = {
 /** What to do next, and the newest things of the user. */
 export function DashboardLists({ dashboard, now }: DashboardListsProps) {
     const today = momentIn(useTimeZone(), now).date;
+    const due = useDueSoon(dashboard, today);
 
     return (
         <div className="grid max-w-5xl gap-x-14 gap-y-10 motion-safe:animate-appear @3xl:grid-cols-2">
@@ -34,14 +37,23 @@ export function DashboardLists({ dashboard, now }: DashboardListsProps) {
                 title="Due soon"
                 emptyText="Nothing is due in the next 7 days."
             >
-                {dashboard.tasks.map((task) => (
-                    <DueTaskRow
-                        key={task.id}
-                        task={task}
-                        today={today}
-                        now={now}
-                    />
-                ))}
+                {due.map(({ task, given }) =>
+                    task ? (
+                        <DueTaskRow
+                            key={task.id}
+                            task={task}
+                            today={today}
+                            now={now}
+                        />
+                    ) : (
+                        <GivenRow
+                            key={given.id}
+                            item={given}
+                            today={today}
+                            isShort
+                        />
+                    ),
+                )}
             </DashboardPart>
 
             <RecentCollections now={now} />
@@ -119,6 +131,36 @@ export function DashboardLists({ dashboard, now }: DashboardListsProps) {
             </DashboardPart>
         </div>
     );
+}
+
+const MOST_DUE = 6;
+
+type DueSoon =
+    | { task: Dashboard["tasks"][number]; given?: undefined }
+    | { task?: undefined; given: MyWork };
+
+const dayOf = ({ task, given }: DueSoon) =>
+    task ? task.due.date : (given.untilDay ?? "");
+
+/** The own tasks and what the user does in collections, with the nearest day first. */
+function useDueSoon({ tasks }: Dashboard, today: string): DueSoon[] {
+    const work = useMyWork().data?.work ?? [];
+    const lastDay = addDays(today, 7);
+
+    return [
+        ...tasks.map((task) => ({ task })),
+        ...work
+            .filter(
+                ({ untilDay, isDone, state }) =>
+                    untilDay &&
+                    untilDay <= lastDay &&
+                    !isDone &&
+                    state === "TAKEN",
+            )
+            .map((given) => ({ given })),
+    ]
+        .toSorted((a, b) => dayOf(a).localeCompare(dayOf(b)))
+        .slice(0, MOST_DUE);
 }
 
 const MAX_COLLECTIONS = 5;

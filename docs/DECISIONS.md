@@ -130,12 +130,17 @@ This file lists our important choices, in short form.
 | 116 | One page for the owner of a collection | Accepted |
 | 117 | Reports about things that only some people can open | Accepted |
 | 118 | Save a copy: what comes along, and one content for all copies of a file | Accepted |
-| 119 | Six examples to start with | Accepted |
+| 119 | A few examples to start with | Accepted |
 | 120 | The public profile: the address, and who sees it | Accepted |
 | 121 | Only open links come on a public profile | Accepted |
 | 122 | How we stop a bad profile or a bad photo | Accepted |
 | 123 | Collect from others: things wait for a yes of the owner | Accepted |
 | 124 | Several links to the same thing | Accepted |
+| 125 | Votes live in a collection | Accepted |
+| 126 | Taking things, and what the owner of a wish list never learns | Accepted |
+| 127 | A tap before the login is not lost | Accepted |
+| 128 | Emails about groups, and one switch for each kind | Accepted |
+| 129 | A link that opens on a day, and surprises | Accepted |
 
 Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-12-24. Decisions 39 to 52 were made on 2026-12-25. Decisions 53 to 72 were made on 2026-12-26. Decisions 73 to 80 were made on 2026-12-27. Decisions 81 to 98 were made on 2026-12-28.
 
@@ -1361,13 +1366,13 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **Other options:** A copy that follows the original (then the owner can change what somebody else has). A second upload for each copy (fills the storage). Off for everything new (then almost nobody would find it).
 - **Date:** 2026-12-30
 
-### 119. Six examples to start with
+### 119. A few examples to start with
 
 - **What:** Trip, course, group project, recipes, event and new home. Each one makes a normal, private collection with a few notes and tasks. The user can change or delete everything.
 - **Why:** An empty page is hard to begin with, and an example shows better than words what a collection is for.
 - **They live in the code** (`ReadyStart`), and the server makes the things. So a new example is one more entry, with a test for it by itself, and the admin needs no editor.
 - **A look before it starts:** The page first shows everything that is in an example. Without this, somebody who only looks would have notes and tasks to clean up.
-- **At most six,** and for everybody. A long list is again something that people have to read.
+- **At most eight,** and for everybody. A long list is again something that people have to read. First there were six. The sign-up list and the wish list came later (No. 126), because they show something that no other example has: people take things.
 - **Other options:** Collections of other users as examples (somebody has to check them). Examples in the database (an editor and more tables for six short texts).
 - **Date:** 2026-12-30
 
@@ -1426,6 +1431,59 @@ Decisions 1 to 24 were made on 2026-12-23. Decisions 25 to 38 were made on 2026-
 - **"Close for others"** closes all links, and opens the same ones again.
 - **Short links and texts have one link.** They are their link, and a second one is a second short link.
 - **Other options:** One link with several passwords (nobody can see which one is used). Links with rights for single things (that is what a second collection is for).
+- **Date:** 2026-12-30
+
+### 125. Votes live in a collection
+
+- **What:** Every question belongs to one collection, and everybody who can open the collection sees it. People vote on the things in it, on own answers, or on days. A question alone is a collection with only this question.
+- **Why:** The answer is nearly always about something in the collection, and the people are already there. A second place for questions would need its own link, its own people and its own rules.
+- **One tap is the vote.** There is no "Send" button. Another tap changes it until the end.
+- **The three ways** are hearts, choose one or up to a number, and yes, maybe or no. For days, yes, maybe and no is the first choice, because it finds a day more often than one vote for each person.
+- **Who counts:** With names, a vote counts as long as the person can open the collection. Without names, it always counts. Otherwise the owner could remove somebody and read the vote from the numbers.
+- **Without names is for good.** The result appears from 3 voters on. At the end, we delete who voted, so nobody can open the vote again.
+- **The owner decides, not the numbers.** The chosen answer goes to the top and the vote ends. A task for it, or taking the other things out, is one more click. Nothing happens by itself.
+- **Limits:** 20 votes in a collection, 30 answers in a question, and 500 voters.
+- **Other options:** A question with its own link and no collection (a second kind of shared page for the same thing). Comments below each answer (a chat, No. 102).
+- **Date:** 2026-12-30
+
+### 126. Taking things, and what the owner of a wish list never learns
+
+- **What:** The owner chooses for a collection: nobody takes something, everybody can, or it is a wish list. The owner and the editors can also give things to people, with one sentence. One thing can have several places and a day.
+- **It belongs to the place in the collection,** not to the thing. So a website or a file can be taken too. A task keeps its own date and its own "done", and both change together.
+- **"I can't" is one click** and gives the thing back. When somebody loses the access, the open things are free again, and finished ones stay finished.
+- **A wish list keeps its secret on the server.** The owner gets no names, no numbers, no email and no error that says something is taken. A visitor without a login gets no numbers either, or the owner could look with a private window. The owner can choose to see the numbers.
+- **We say what we cannot stop:** Somebody with a second account can look into the own wish list. The page says so.
+- **When a wish list becomes a normal list,** everything that people took is free again, because they took it as a secret.
+- **Two new examples** (No. 119): a sign-up list and a wish list.
+- **Other options:** A new kind of task that belongs to two people (every place with tasks would have to know it). A hidden list with only a promise in the text (one mistake in one address, and the secret is gone).
+- **Date:** 2026-12-30
+
+### 127. A tap before the login is not lost
+
+- **What:** Everybody with the link sees the buttons to vote and to take something. A tap without a login says why it needs one. The browser remembers the tap for one hour, and after the login or the sign-up it counts and the person is back on the page.
+- **Why:** An empty page with "Please log in" stops people. A button that they already used brings them back.
+- **How:** The tap is only in the browser, together with the address of the page. The server knows nothing about it, and refuses every vote without a login.
+- **Other options:** Votes without an account that become real later (somebody could vote again in every browser). The tap in the address of the login page (it would be in the history and in our logs).
+- **Date:** 2026-12-30
+
+### 128. Emails about groups, and one switch for each kind
+
+- **What:** There are few emails: somebody got something to do, an own reminder, a reminder to vote, the end of an own vote, what waits for a yes, and a surprise that opens soon. In the settings, there is one switch for work, one for votes and one for collected things.
+- **Things that somebody gives come in one email.** The server waits 10 minutes, so ten clicks are not ten emails.
+- **No words of other people.** An email has the number and a link, and never a title or a sentence. So nobody can send bad words through us.
+- **Finished work** comes only when the owner switched it on, and at most one time a day.
+- **Emails about the account** cannot be switched off.
+- **Other options:** One switch for everything (somebody who does not want votes would miss own reminders). A bell with a list on the website (one more place to look at, and nobody comes back for it).
+- **Date:** 2026-12-30
+
+### 129. A link that opens on a day, and surprises
+
+- **What:** Every link can have a day when it opens. Before it, a visitor sees only "Something is waiting for you" and the day in the own time zone: no name, no kind and no person.
+- **A surprise uses what is there:** the link to collect (No. 123), and the normal link with an opening day. The share box makes both with one click, and says for each one who gets it.
+- **People in the list can look earlier,** because they work on it. The page says so.
+- **Two days before,** the owner gets one email to look at what still waits.
+- **The fan of our logo opens** when a surprise opens, one time and for less than two seconds. Somebody who does not want movement sees everything at once.
+- **Other options:** A clock that counts the seconds (nice for a minute, and noisy for a week). Hiding only the content and showing the name (the name is the surprise).
 - **Date:** 2026-12-30
 
 ## Add a New Decision

@@ -9,4 +9,5 @@ export const itemNames: Record<ItemKind, string> = {
     link: "Link",
     text: "Text",
     secret: "Secret",
+    vote: "Vote",
 };

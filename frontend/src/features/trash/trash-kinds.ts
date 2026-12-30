@@ -4,6 +4,7 @@ import { reloadCollections } from "@/features/collections/mutations";
 import { FILES_KEY } from "@/features/files/queries";
 import { NOTES_KEY } from "@/features/notes/queries";
 import { TASKS_KEY } from "@/features/tasks/queries";
+import { VOTES_KEY } from "@/features/votes/queries";
 import { api } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
 import type { TrashedItem } from "./queries";
@@ -57,5 +58,11 @@ export const trashKinds: Record<TrashedItem["kind"], TrashKind> = {
                 }),
             ),
         reload: (queryClient) => void reloadCollections(queryClient),
+    },
+    VOTE: {
+        restore: (voteId) =>
+            api.post(withIds("/votes/{voteId}/restore", { voteId })),
+        reload: (queryClient) =>
+            void queryClient.invalidateQueries({ queryKey: VOTES_KEY }),
     },
 };

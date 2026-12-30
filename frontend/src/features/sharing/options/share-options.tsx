@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { countOf } from "@/lib/count-of";
+import { deviceTimeZone } from "@/lib/time-zones";
 import type { Counted } from "../owner/item-state";
 import { NameInput } from "./name-input";
 import type {
@@ -54,6 +55,8 @@ export function ShareOptions({ kind, username, saved }: ShareOptionsProps) {
                 <NameField username={username} savedName={saved?.name} />
             )}
 
+            {!isSecret && username !== undefined && <StartField />}
+
             <EndField canBeForever={!isSecret} isSaved={saved !== undefined} />
 
             <PasswordField kind={kind} hasPassword={saved?.hasPassword} />
@@ -83,7 +86,11 @@ export function HiddenShareOptions({
     const id = useId();
 
     const hasError = Boolean(
-        errors.name || errors.end || errors.password || errors.maxOpens,
+        errors.name ||
+        errors.start ||
+        errors.end ||
+        errors.password ||
+        errors.maxOpens,
     );
     const isOpen = wasOpened || hasError;
 
@@ -154,6 +161,61 @@ function NameField({ username, savedName }: NameFieldProps) {
                 </FieldDescription>
             )}
         </Field>
+    );
+}
+
+const starts: {
+    value: ShareOptionsValues["start"]["choice"];
+    label: string;
+}[] = [
+    { value: "now", label: "At once" },
+    { value: "own date", label: "On a day" },
+];
+
+/** Before this day, visitors see only when it opens. */
+function StartField() {
+    const { control, register, formState } =
+        useFormContext<ShareOptionsValues>();
+    const error = formState.errors.start?.date;
+    const choice = useWatch<ShareOptionsValues, "start.choice">({
+        name: "start.choice",
+    });
+
+    return (
+        <div className="flex flex-col gap-3">
+            <Field>
+                <FieldLabel>When it opens</FieldLabel>
+                <Controller
+                    control={control}
+                    name="start.choice"
+                    render={({ field }) => (
+                        <ChoiceGroup
+                            options={starts}
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            className="grid grid-cols-2 @xl:flex"
+                        />
+                    )}
+                />
+            </Field>
+
+            {choice === "own date" && (
+                <Field invalid={error !== undefined}>
+                    <FieldLabel>Opens on</FieldLabel>
+                    <Input
+                        type="datetime-local"
+                        className="max-w-xs"
+                        {...register("start.date")}
+                    />
+                    <FieldError>{error?.message}</FieldError>
+                    <FieldDescription>
+                        In your time zone ({deviceTimeZone()}). Before this
+                        moment, visitors see only when it opens. People in your
+                        list can open it earlier.
+                    </FieldDescription>
+                </Field>
+            )}
+        </div>
     );
 }
 

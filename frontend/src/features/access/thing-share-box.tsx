@@ -6,6 +6,7 @@ import { SwitchRow } from "@/components/switch-row";
 import { Button } from "@/components/ui/button";
 import { ProfileSwitch } from "@/features/public-profile/profile-switch";
 import { ShareBox, type ShareBoxProps } from "@/features/sharing/box/share-box";
+import { isTurnedOn } from "@/features/sharing/box/share";
 import { useAllowCopies, useCloseForOthers } from "./mutations";
 import { MoreLinks } from "./links/more-links";
 import { reloadLinks, useHasOpenLink } from "./links/queries";
@@ -76,7 +77,7 @@ export function ThingShareBox({ thing, more, ...props }: ThingShareBoxProps) {
                 <PeopleList
                     thing={thing}
                     turnOffLink={
-                        props.share?.status === "ACTIVE"
+                        props.share && isTurnedOn(props.share)
                             ? () => props.actions.change({ turnedOff: true })
                             : undefined
                     }

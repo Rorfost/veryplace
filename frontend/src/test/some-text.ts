@@ -10,6 +10,7 @@ export const someText: SharedText = {
     name: null,
     status: "ACTIVE",
     blockReason: null,
+    opensAt: null,
     expiresAt: null,
     hasPassword: false,
     maxOpens: null,
