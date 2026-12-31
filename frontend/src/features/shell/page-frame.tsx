@@ -67,11 +67,11 @@ export function PageFrame({
                 >
                     {children}
                 </main>
+
+                <XRay />
             </div>
 
             {phoneBar}
-
-            <XRay />
 
             {/* On a phone, above the bar. */}
             <Toaster className="bottom-20 sm:bottom-20 md:bottom-6" />

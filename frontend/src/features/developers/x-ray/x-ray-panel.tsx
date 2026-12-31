@@ -36,61 +36,73 @@ export default function XRayPanel() {
     );
 
     return (
-        <aside
-            aria-label="X-ray"
-            className="fixed right-3 bottom-19 z-30 flex w-[min(26rem,calc(100vw-1.5rem))] flex-col rounded-xl border bg-popover text-popover-foreground shadow-lg md:right-5 md:bottom-5 print:hidden"
-        >
-            <div className="flex items-center gap-1 py-1.5 pr-1.5 pl-3.5">
-                <ScanEyeIcon aria-hidden="true" className="size-5" />
-                <p className="mr-auto pl-1.5 font-semibold">
-                    X-ray{" "}
-                    <span className="font-normal text-muted-foreground tabular-nums">
-                        {countOf(requests.length, "request")}
-                    </span>
-                </p>
-                <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="Empty the list"
-                    onClick={() => setRequests([])}
-                >
-                    <Trash2Icon aria-hidden="true" />
-                </Button>
-                <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={isOpen ? "Make it small" : "Show the requests"}
-                    aria-expanded={isOpen}
-                    onClick={() => setIsOpen(!isOpen)}
-                >
-                    <ChevronDownIcon
-                        aria-hidden="true"
-                        className={cn(!isOpen && "rotate-180")}
-                    />
-                </Button>
-                <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="Turn X-ray off"
-                    onClick={() => setXRay(false)}
-                >
-                    <XIcon aria-hidden="true" />
-                </Button>
-            </div>
-
+        <>
+            {/* The window covers the end of the page, so the page can scroll further. */}
             {isOpen && (
-                <ul className="max-h-64 overflow-y-auto border-t">
-                    {requests.length === 0 && (
-                        <li className="px-4 py-3 text-muted-foreground">
-                            Nothing yet. Open a page or change something.
-                        </li>
-                    )}
-                    {requests.map((request) => (
-                        <RequestRow key={request.id} request={request} />
-                    ))}
-                </ul>
+                <div
+                    aria-hidden="true"
+                    className="h-84 shrink-0 print:hidden"
+                />
             )}
-        </aside>
+
+            <aside
+                aria-label="X-ray"
+                className="fixed right-3 bottom-19 z-30 flex w-[min(26rem,calc(100vw-1.5rem))] flex-col rounded-xl border bg-popover text-popover-foreground shadow-lg md:right-5 md:bottom-5 print:hidden"
+            >
+                <div className="flex items-center gap-1 py-1.5 pr-1.5 pl-3.5">
+                    <ScanEyeIcon aria-hidden="true" className="size-5" />
+                    <p className="mr-auto pl-1.5 font-semibold">
+                        X-ray{" "}
+                        <span className="font-normal text-muted-foreground tabular-nums">
+                            {countOf(requests.length, "request")}
+                        </span>
+                    </p>
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="Empty the list"
+                        onClick={() => setRequests([])}
+                    >
+                        <Trash2Icon aria-hidden="true" />
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={
+                            isOpen ? "Make it small" : "Show the requests"
+                        }
+                        aria-expanded={isOpen}
+                        onClick={() => setIsOpen(!isOpen)}
+                    >
+                        <ChevronDownIcon
+                            aria-hidden="true"
+                            className={cn(!isOpen && "rotate-180")}
+                        />
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="Turn X-ray off"
+                        onClick={() => setXRay(false)}
+                    >
+                        <XIcon aria-hidden="true" />
+                    </Button>
+                </div>
+
+                {isOpen && (
+                    <ul className="max-h-64 overflow-y-auto border-t">
+                        {requests.length === 0 && (
+                            <li className="px-4 py-3 text-muted-foreground">
+                                Nothing yet. Open a page or change something.
+                            </li>
+                        )}
+                        {requests.map((request) => (
+                            <RequestRow key={request.id} request={request} />
+                        ))}
+                    </ul>
+                )}
+            </aside>
+        </>
     );
 }
 
