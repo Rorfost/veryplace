@@ -310,6 +310,7 @@ The tools, the shape of the code, the look, and how the real site runs. The list
 - **What is missing:** The files of the users have no second copy. They would need 3 GB at another service, and the download would use up the traffic of a whole month. We look again when we pay for the storage.
 - **At most one day is lost.** For less, we would need a paid database.
 - **Other options:** Only the backups of the database host (they are gone together with the account). A backup on the computer of the team (somebody has to think of it).
+- **Changed on 2026-12-31:** `make backup` also saves a copy on the computer of the team, for the moment before an update. It is not locked, so it stays on this computer and for at most 30 days. The nightly copy is still the main one.
 - **Date:** 2026-12-28
 
 ## 97. Fast pages that work for everybody
