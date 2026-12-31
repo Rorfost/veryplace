@@ -39,6 +39,25 @@ export async function logInAsNewUser(page: Page, user = newUser()) {
     return user;
 }
 
+type Cookies = Awaited<ReturnType<ReturnType<Page["context"]>["cookies"]>>;
+
+let sharedLogin: Cookies | undefined;
+
+/**
+ * For a journey that does not mind what is already in the account. The journeys of one worker share
+ * this user, because one address can sign up only 30 times in an hour. After a failure, Playwright
+ * starts a new worker, so the next try has a new user.
+ */
+export async function logInAsSharedUser(page: Page) {
+    if (sharedLogin) {
+        await page.context().addCookies(sharedLogin);
+        return;
+    }
+
+    await logInAsNewUser(page);
+    sharedLogin = await page.context().cookies();
+}
+
 export async function logIn(page: Page, email: string, password = PASSWORD) {
     await page.goto("/login");
     await page.getByRole("textbox", { name: "Email" }).fill(email);

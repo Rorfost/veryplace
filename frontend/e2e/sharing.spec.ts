@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { logInAsNewUser } from "./users";
+import { logInAsNewUser, logInAsSharedUser } from "./users";
 
 /** Copies the new link, like a user who sends it to a friend. */
 async function copyLink(page: Page) {
@@ -16,7 +16,7 @@ test("a short link opens for everybody, until its owner stops it", async ({
     page,
     browser,
 }) => {
-    await logInAsNewUser(page);
+    await logInAsSharedUser(page);
     const target = "https://example.com/goa";
 
     await page.goto("/links");
@@ -41,7 +41,7 @@ test("a short link opens for everybody, until its owner stops it", async ({
 });
 
 test("a secret opens only one time", async ({ page, browser }) => {
-    await logInAsNewUser(page);
+    await logInAsSharedUser(page);
 
     await page.goto("/secrets/new");
     await page.getByLabel("Your secret").fill("mango-lassi-42");
@@ -61,7 +61,7 @@ test("a secret opens only one time", async ({ page, browser }) => {
 });
 
 test("a shared text needs its password", async ({ page, browser }) => {
-    await logInAsNewUser(page);
+    await logInAsSharedUser(page);
 
     await page.goto("/texts/new");
     await page
@@ -89,7 +89,7 @@ test("a shared note always shows its latest text", async ({
     page,
     browser,
 }) => {
-    await logInAsNewUser(page);
+    await logInAsSharedUser(page);
 
     await page.goto("/notes");
     await page.getByRole("textbox", { name: "Title" }).fill("Goa trip");

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { logInAsNewUser } from "./users";
+import { logInAsNewUser, logInAsSharedUser } from "./users";
 
 test("a note saves by itself, and comes back from the trash", async ({
     page,
@@ -36,7 +36,7 @@ test("a note saves by itself, and comes back from the trash", async ({
 
 test("an old version of a note comes back", async ({ page }) => {
     const plan = "Take the early train, and meet at the station. ".repeat(6);
-    await logInAsNewUser(page);
+    await logInAsSharedUser(page);
 
     await page.goto("/notes");
     const text = page.getByRole("textbox", { name: "Text of the note" });
@@ -60,7 +60,7 @@ test("an old version of a note comes back", async ({ page }) => {
 });
 
 test("a task is done, and a bookmark is saved", async ({ page }) => {
-    await logInAsNewUser(page);
+    await logInAsSharedUser(page);
 
     await page.goto("/tasks");
     await page.getByLabel("Add a task").first().fill("Renew passport");

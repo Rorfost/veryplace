@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { logInAsNewUser } from "./users";
+import { logInAsNewUser, logInAsSharedUser } from "./users";
 
 test("nobody else can open a private note", async ({ page, browser }) => {
     await logInAsNewUser(page);
@@ -13,7 +13,7 @@ test("nobody else can open a private note", async ({ page, browser }) => {
     await expect(visitor).toHaveURL(/\/login/);
 
     const other = await browser.newPage();
-    await logInAsNewUser(other);
+    await logInAsSharedUser(other);
     await other.goto(page.url());
     await expect(other.getByRole("main")).toBeVisible();
     await expect(other.getByText("Only for me")).toHaveCount(0);

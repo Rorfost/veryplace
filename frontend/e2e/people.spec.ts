@@ -143,7 +143,7 @@ test("a friend adds things, and the owner sees and undoes it", async ({
     await expect(page.getByText("Added by Asha")).toBeVisible();
     await page.getByRole("button", { name: "More", exact: true }).click();
     await page.getByRole("menuitem", { name: "People and history" }).click();
-    await expect(page.getByText(/took out/)).toBeVisible();
+    await expect(page.getByText("took out Beach first")).toBeVisible();
     await page.getByRole("button", { name: "Put back" }).click();
     await expect(page.getByRole("button", { name: "Put back" })).toBeHidden();
 
@@ -159,7 +159,10 @@ test("a friend adds things, and the owner sees and undoes it", async ({
         .click();
     await expect(page.getByText("1 thing went to your trash.")).toBeVisible();
     await page.getByRole("link", { name: "Trip to Goa" }).click();
-    await expect(page.getByRole("link", { name: /Beach first/ })).toBeVisible();
+    // The history before this page has the same link two times.
+    await expect(
+        page.getByRole("button", { name: "More for Beach first" }),
+    ).toBeVisible();
     await expect(page.getByText("Rent a scooter")).toBeHidden();
 
     await friendPage.reload();
