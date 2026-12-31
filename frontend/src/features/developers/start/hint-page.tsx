@@ -1,6 +1,7 @@
 import { CodeXmlIcon } from "lucide-react";
 import { Message, MessagePage } from "@/components/message";
 import { ButtonLink } from "@/components/ui/button-link";
+import { buttonVariants } from "@/components/ui/button-variants";
 
 export const SOURCE_CODE = "https://github.com/Rorfost/veryplace";
 
@@ -14,13 +15,17 @@ export function HintPage() {
                 text="VeryPlace has a developer mode. It opens a guide to our whole API, every part of our design, and an X-ray that shows what the app does while you use it."
             >
                 <p className="mb-3 max-w-prose text-lg text-pretty">
-                    We do not say exactly how to turn it on. But it is in your
-                    settings, near the version. If you ever opened the developer
-                    options of an Android phone, your finger knows what to do.
+                    You need an account. Go to the end of your settings, and tap
+                    the version until something happens, like for the developer
+                    options of an Android phone.
                 </p>
-                <ButtonLink href="/settings#about" size="lg">
+                {/* Not a Link, because only the browser keeps "#about" on the way over the login. */}
+                <a
+                    href="/settings#about"
+                    className={buttonVariants({ size: "lg" })}
+                >
                     Look for it
-                </ButtonLink>
+                </a>
                 <ButtonLink href={SOURCE_CODE} variant="outline" size="lg">
                     Source code
                 </ButtonLink>

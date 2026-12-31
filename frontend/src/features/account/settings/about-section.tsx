@@ -38,7 +38,7 @@ export function AboutSection() {
         <PageSection
             id="about"
             title="About"
-            help="VeryPlace is open source, and anybody can read how it works."
+            help="VeryPlace is open source, and anybody can read how it works. Developers tap the version a few times."
         >
             <div className="flex flex-col items-start gap-4">
                 <button
