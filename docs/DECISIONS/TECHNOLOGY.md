@@ -69,7 +69,8 @@ The tools, the shape of the code, the look, and how the real site runs. The list
 
 - **What:** GitHub builds and tests the code after each push, on every branch. A pull request starts no checks of its own. It shows the checks of the last push.
 - **Why:** We find problems early.
-- **How:** The backend and frontend have separate checks. Each one runs only when its files change.
+- **How:** The backend and the frontend have separate checks, and both run after every push. The check of the whole app in Docker runs only when its files change.
+- **Changed on 2026-12-31:** Before, the first two also ran only when their files changed. Now `main` is protected and needs both results. A check that does not start would stop a pull request forever.
 - **Limits:** A pull request from a copy of the repo (a fork) shows no checks here. Run them on your own computer before you merge it.
 - **Other options:** Checks on pull requests too (each push to an open pull request ran everything two times).
 

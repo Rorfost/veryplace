@@ -1,9 +1,9 @@
 name: Frontend
 
+# After every push, because "main" takes a pull request only with the result of this check.
 on:
     push:
         branches: ["**"]
-        paths: ["frontend/**", "branding/**", "backend/openapi.json", ".github/workflows/frontend.yml"]
 
 permissions:
     contents: read
