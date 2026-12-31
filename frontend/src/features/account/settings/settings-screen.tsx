@@ -1,6 +1,7 @@
 "use client";
 
 import { PageHeading } from "@/components/page-heading";
+import { useOpenPart } from "@/lib/use-open-part";
 import { AboutSection } from "./about-section";
 import { DataSection } from "./data-section";
 import { DeletionSection } from "./deletion-section";
@@ -15,6 +16,8 @@ import { TimeZoneSection } from "../time-zone/time-zone-section";
 
 /** What the user prefers, who can open the account, and how to leave with everything. The name and username are in the profile. */
 export function SettingsScreen() {
+    useOpenPart();
+
     return (
         <>
             <PageHeading>Settings</PageHeading>

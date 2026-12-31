@@ -7,8 +7,10 @@ test("developer mode is hidden until somebody finds it", async ({ page }) => {
     const hidden = await page.goto("/developers/start");
     expect(hidden?.status()).toBe(404);
 
-    await page.goto("/settings");
+    await page.goto("/developers");
+    await page.getByRole("link", { name: "Look for it" }).click();
     const version = page.getByRole("button", { name: /^Version/ });
+    await expect(version).toBeInViewport();
 
     for (let tap = 0; tap < 7; tap++) {
         await version.click();
