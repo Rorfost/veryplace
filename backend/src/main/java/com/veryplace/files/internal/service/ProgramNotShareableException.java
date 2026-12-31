@@ -3,7 +3,7 @@ package com.veryplace.files.internal.service;
 import com.veryplace.common.ApiException;
 import org.springframework.http.HttpStatus;
 
-/** Many attacks start with a link to a program. See No. 63 in docs/DECISIONS.md. */
+/** Many attacks start with a link to a program. See No. 63 in docs/DECISIONS. */
 public class ProgramNotShareableException extends ApiException {
 
     ProgramNotShareableException() {

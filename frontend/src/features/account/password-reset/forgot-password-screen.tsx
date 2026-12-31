@@ -3,9 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MailIcon } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { AuthFrame } from "../auth-frame";
+import { newPasswordLeaves } from "../auth-leaves";
 import { CheckEmail } from "../check-email";
 import { EmailLinkForm } from "../email-link-form";
 import { FormHeading } from "../form-heading";
@@ -29,20 +29,19 @@ export function ForgotPasswordScreen() {
             side="left"
             words={sentTo === undefined ? "No problem" : "Almost there"}
             text="It happens to everyone. Your things stay where they are."
-            leaves={[
-                {
-                    name: "email",
-                    thing: <MailIcon />,
-                    isFilled: emailSchema.safeParse(email).success,
-                },
-            ]}
-            leafUp={sentTo && "email"}
+            leaves={newPasswordLeaves({
+                hasEmail: emailSchema.safeParse(email).success,
+                hasLink: sentTo !== undefined,
+                hasPassword: false,
+                isSaved: false,
+            })}
+            leafUp={sentTo && "link"}
         >
             {sentTo === undefined ? (
                 <>
                     <FormHeading title="Forgot your password?">
-                        Enter your email. We send you a link to choose a new
-                        password.
+                        Enter the email of your account. Only this address gets
+                        the link to choose a new password.
                     </FormHeading>
 
                     <EmailLinkForm
@@ -56,18 +55,22 @@ export function ForgotPasswordScreen() {
                         <Link href="/login" className={textLink}>
                             Log in
                         </Link>
+                        <br />
+                        No account yet?{" "}
+                        <Link href="/signup" className={textLink}>
+                            Create one
+                        </Link>
                     </p>
                 </>
             ) : (
                 <CheckEmail
                     email={sentTo}
                     sendLink={sendLink}
-                    sentAgain="If there is an account with this email, we sent a new link."
+                    sentAgain="We sent a new link."
                     onUseOtherEmail={() => setSentTo(undefined)}
                 >
-                    If you have an account with{" "}
-                    <EmailAddress>{sentTo}</EmailAddress>, we sent you a link.
-                    It works for 1 hour.
+                    We sent a link to <EmailAddress>{sentTo}</EmailAddress>. It
+                    works for 1 hour, and only for this account.
                 </CheckEmail>
             )}
         </AuthFrame>

@@ -8,12 +8,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.sharing.AccessRules;
 import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.RuleChanges;
@@ -34,9 +34,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
@@ -44,9 +41,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class ReportControllerTests {
 
     private static final String WEBSITE = "https://example.com/win-a-prize?id=7";
@@ -74,7 +69,7 @@ class ReportControllerTests {
     JsonMapper json;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     @Autowired
     ReportCleanup cleanup;
@@ -389,8 +384,6 @@ class ReportControllerTests {
     }
 
     private void useUp(RateLimit limit) {
-        while (rateLimiter.tryOnce(limit, visitor)) {
-            // Until there are no tries left.
-        }
+        limits.useUp(limit, visitor);
     }
 }

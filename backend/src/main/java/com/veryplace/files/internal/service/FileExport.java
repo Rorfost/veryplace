@@ -1,12 +1,17 @@
 package com.veryplace.files.internal.service;
 
+import com.veryplace.collections.Covers;
 import com.veryplace.export.ExportFiles;
 import com.veryplace.export.ExportName;
 import com.veryplace.export.ExportPages;
 import com.veryplace.export.ExportPart;
+import com.veryplace.files.PartPictures;
+import com.veryplace.files.PictureNotFoundException;
 import com.veryplace.files.internal.persistence.FileEntity;
+import com.veryplace.sharing.ShareLink;
 import com.veryplace.sharing.SharedItem;
 import com.veryplace.sharing.SharedItemStatus;
+import java.io.ByteArrayInputStream;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -20,6 +25,8 @@ class FileExport implements ExportPart {
 
     private final FileService files;
     private final FileDownloads downloads;
+    private final Covers covers;
+    private final PartPictures pictures;
 
     @Override
     public void write(UUID accountId, ExportFiles export) {
@@ -29,6 +36,15 @@ class FileExport implements ExportPart {
                 .toList();
 
         export.addJsonList("files", written.stream());
+        covers.findAllOf(accountId)
+                .forEach((pictureId, collection) -> writeCover(accountId, pictureId, collection, export));
+    }
+
+    private void writeCover(UUID accountId, UUID pictureId, String collection, ExportFiles export) {
+        export.addFile(
+                ExportName.ofFile("covers", collection + ".jpg"),
+                () -> new ByteArrayInputStream(
+                        pictures.open(accountId, pictureId, accountId).orElseThrow(PictureNotFoundException::new)));
     }
 
     private ExportedFile write(FileDetails details, ExportFiles export) {
@@ -65,7 +81,7 @@ class FileExport implements ExportPart {
             long openCount,
             Instant createdAt) {
 
-        static ExportedLink from(FileShare share) {
+        static ExportedLink from(ShareLink share) {
             SharedItem item = share.item();
 
             return new ExportedLink(

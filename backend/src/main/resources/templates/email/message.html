@@ -23,9 +23,9 @@
                             <td
                                 style="
                                     padding: 24px 32px;
-                                    background-color: #1a2360;
+                                    background-color: #d9e2ff;
                                     border-radius: 14px 14px 0 0;
-                                    color: #f4f6ff;
+                                    color: #141b41;
                                     font-size: 22px;
                                     font-weight: 700;
                                 "
@@ -105,8 +105,25 @@
                         </tr>
 
                         <tr>
-                            <td style="padding: 20px 32px 0; color: #525b80; font-size: 14px; line-height: 21px">
-                                The very place for everything.
+                            <td
+                                style="
+                                    padding: 20px 32px 0;
+                                    color: #525b80;
+                                    font-size: 14px;
+                                    line-height: 21px;
+                                    word-break: break-word;
+                                "
+                            >
+                                <p th:if="${message.stop() != null}" style="margin: 0 0 8px">
+                                    <a
+                                        th:href="${message.stop().address()}"
+                                        th:text="${message.stop().label()}"
+                                        style="color: #2a3fc9"
+                                        >Stop these emails</a
+                                    >
+                                </p>
+                                <p th:text="${reason}" style="margin: 0 0 8px">Why this person gets it</p>
+                                <p th:text="${contact}" style="margin: 0">Who sends it</p>
                             </td>
                         </tr>
                     </table>

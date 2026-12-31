@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Form, FormError } from "@/components/ui/form";
 import { Toaster } from "@/components/ui/toast";
 import { AuthFrame } from "../auth-frame";
-import type { FanLeaf } from "@/components/fan";
+import type { FanLeaf, FanLeaves } from "@/components/fan";
 import { FormHeading } from "../form-heading";
 import { EmailAddress, textLink } from "../form-parts";
 import {
@@ -17,8 +17,6 @@ import { useLogOut } from "../session/log-out";
 import { useAccount } from "../session/login-watcher";
 import { useUsernameForm } from "./use-username-form";
 import { UsernameField } from "./username-field";
-
-const LETTERS_ON_THE_FAN = 3;
 
 /** The last step of a new account. Most users only need one click, because we suggest a free name. */
 export function ChooseUsernameScreen() {
@@ -85,12 +83,16 @@ export function ChooseUsernameScreen() {
 }
 
 /** The first letters of the username. Each one gets its own leaf while the user types. */
-function firstLetters(typed: string): FanLeaf[] {
+function firstLetters(typed: string): FanLeaves {
     const letters = typed.toLowerCase().replace(/[^a-z0-9_]/g, "");
 
-    return Array.from({ length: LETTERS_ON_THE_FAN }, (_, index) => ({
-        name: `letter ${index + 1}`,
-        thing: letters[index],
-        isFilled: index < letters.length,
-    }));
+    function leafAt(index: number): FanLeaf {
+        return {
+            name: `letter ${index + 1}`,
+            thing: letters[index],
+            isFilled: index < letters.length,
+        };
+    }
+
+    return [leafAt(0), leafAt(1), leafAt(2), leafAt(3)];
 }

@@ -15,11 +15,18 @@ import org.springframework.transaction.annotation.Transactional;
 /** Reads and changes what a user chose in the settings. */
 @Service
 @RequiredArgsConstructor
-class SettingsService {
+public class SettingsService {
 
     private final AccountRepository accounts;
     private final AccountSettingsRepository settings;
     private final ApplicationEventPublisher events;
+
+    @Transactional(readOnly = true)
+    public boolean hasDeveloperMode(UUID accountId) {
+        return settings.findById(accountId)
+                .filter(AccountSettingsEntity::isDeveloperMode)
+                .isPresent();
+    }
 
     @Transactional(readOnly = true)
     public SettingsResponse show(UUID accountId) {
@@ -46,10 +53,14 @@ class SettingsService {
             events.publishEvent(new TimeZoneChanged(accountId, request.timeZone()));
         }
 
+        if (request.developerMode() != null) {
+            saved.changeDeveloperMode(request.developerMode());
+        }
+
         return toResponse(saved);
     }
 
     private static SettingsResponse toResponse(AccountSettingsEntity settings) {
-        return new SettingsResponse(settings.getTheme(), settings.getTimeZone());
+        return new SettingsResponse(settings.getTheme(), settings.getTimeZone(), settings.isDeveloperMode());
     }
 }

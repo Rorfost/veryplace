@@ -12,11 +12,23 @@ import { Textarea } from "@/components/ui/textarea";
 import { reportReasons } from "./reasons";
 import type { ReportValues } from "./schemas";
 
+type ReportFieldsProps = {
+    asksForLink: boolean;
+    isAboutThing: boolean;
+    /** Such as "link" or "note". */
+    name: string;
+};
+
 /** The questions of a report, inside a Form. */
-export function ReportFields({ asksForLink }: { asksForLink: boolean }) {
+export function ReportFields({
+    asksForLink,
+    isAboutThing,
+    name,
+}: ReportFieldsProps) {
     const { control, register, formState } = useFormContext<ReportValues>();
     const { errors } = formState;
-    const needsDetails = useWatch({ control, name: "reason" }) === "OTHER";
+    const isOther = useWatch({ control, name: "reason" }) === "OTHER";
+    const needsDetails = isOther || isAboutThing;
 
     return (
         <>
@@ -65,7 +77,9 @@ export function ReportFields({ asksForLink }: { asksForLink: boolean }) {
                 <Textarea dir="auto" {...register("details")} />
                 <FieldError>{errors.details?.message}</FieldError>
                 <FieldDescription>
-                    What did you see, and where did you find the link?
+                    {isAboutThing
+                        ? "What did you see?"
+                        : "What did you see, and where did you find the link?"}
                 </FieldDescription>
             </Field>
 
@@ -84,9 +98,9 @@ export function ReportFields({ asksForLink }: { asksForLink: boolean }) {
             </Field>
 
             <p className="border-t pt-5 text-sm text-pretty text-muted-foreground">
-                We save the link, your answers and the time, but not who you
-                are. The person who shared it never learns who reported it. We
-                delete your report after one year.
+                We save which {name} it is, your answers and the time, but not
+                who you are. The person who shared it never learns who reported
+                it. We delete your report after one year.
             </p>
         </>
     );

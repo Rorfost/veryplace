@@ -19,7 +19,7 @@ export function UserScreen({ userId }: { userId: string }) {
         >
             {(details, now) => (
                 <div className="flex flex-col gap-10">
-                    <UserFacts account={details.account} now={now} />
+                    <UserFacts details={details} now={now} />
                     <ActionSection details={details} />
                     <NumberSection details={details} />
                     <DeviceSection details={details} now={now} />

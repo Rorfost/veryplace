@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { LoginWatcher } from "@/features/account/session/login-watcher";
 import { asha } from "@/test/asha";
@@ -8,6 +8,8 @@ import { fakeBackend } from "@/test/fake-backend";
 import { fillIn } from "@/test/fill-in";
 import { someText } from "@/test/some-text";
 import { NewTextScreen } from "./new-text-screen";
+
+vi.mock("next/navigation", () => import("@/test/next-address"));
 
 function openPage() {
     render(

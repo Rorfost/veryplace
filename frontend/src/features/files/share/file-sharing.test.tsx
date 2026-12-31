@@ -10,7 +10,10 @@ import { someFile, someShare } from "@/test/some-file";
 import { FileScreen } from "../file-screen";
 import type { FileShare } from "../queries";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
+vi.mock("next/navigation", async () => ({
+    ...(await import("@/test/next-address")),
+    useRouter: () => ({}),
+}));
 
 const file = (share: Partial<FileShare> | null) => ({
     status: 200,
@@ -47,8 +50,8 @@ test("shares a private file, and then shows its link", async () => {
     const requests = fakeBackend(file(null), space, link({}, 201));
     const user = await openFile();
 
-    expect(screen.getByText(/^Only you can open this file/)).toBeVisible();
-    expect(heading("Link")).not.toBeInTheDocument();
+    expect(screen.getByText("Only you")).toBeVisible();
+    expect(screen.getByText(/^Everyone who has the link can/)).toBeVisible();
 
     await user.click(press("Create link"));
 
@@ -58,7 +61,7 @@ test("shares a private file, and then shows its link", async () => {
     expect(press("Copy link")).toHaveFocus();
     expect(press("QR code")).toBeVisible();
     expect(screen.getByText(/^Nobody downloaded this file yet/)).toBeVisible();
-    expect(heading("Share")).not.toBeInTheDocument();
+    expect(screen.getByText("Anyone with the link")).toBeVisible();
     expect(requests[2]).toEqual({
         path: `/files/${someFile.id}/share`,
         body: {},
@@ -81,7 +84,7 @@ test("shares a file with all options", async () => {
     await user.click(press("Create link"));
 
     expect(
-        await screen.findByText(/^People need this link and the password/),
+        await screen.findByText("Anyone with the link and the password"),
     ).toBeVisible();
     expect(requests[2].body).toEqual({
         name: "goa",
@@ -190,10 +193,10 @@ test("turns the link off, and the owner still gets the file", async () => {
     );
     const user = await openFile();
 
-    await user.click(press("Turn off"));
+    await user.click(press("Only me"));
 
-    expect(await screen.findByText("This link is turned off")).toBeVisible();
-    expect(press("Turn on")).toBeVisible();
+    expect(await screen.findByText("Only you")).toBeVisible();
+    expect(press("Share again")).toBeVisible();
     expect(screen.getByRole("link", { name: "Download" })).toBeVisible();
     expect(requests[2].body).toEqual({ turnedOff: true });
 });
@@ -209,9 +212,9 @@ test("deletes the link, and keeps the file", async () => {
         within(dialog).getByRole("button", { name: "Delete link" }),
     );
 
-    await waitFor(() => expect(heading("Share")).toHaveFocus());
+    await waitFor(() => expect(press("Create link")).toHaveFocus());
     expect(heading("Trip to Goa.pdf")).toBeVisible();
-    expect(heading("Link")).not.toBeInTheDocument();
+    expect(screen.getByText("Only you")).toBeVisible();
     expect(requests[2]).toEqual({
         path: `/files/${someFile.id}/share`,
         body: null,
@@ -235,7 +238,7 @@ test("nobody can change a blocked link, but the file stays", async () => {
     await openFile();
 
     expect(screen.getByText("VeryPlace blocked this link")).toBeVisible();
-    for (const name of ["Copy link", "QR code", "Save options", "Turn off"]) {
+    for (const name of ["Copy link", "QR code", "Save options", "Only me"]) {
         expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
     }
     expect(screen.getByRole("link", { name: "Download" })).toBeVisible();

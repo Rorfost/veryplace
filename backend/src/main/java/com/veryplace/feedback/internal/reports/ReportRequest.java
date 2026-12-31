@@ -14,7 +14,10 @@ import java.util.Locale;
  * @param email only when the person wants an answer
  */
 record ReportRequest(
-        @Schema(description = "The public link without the domain.", example = "/s/raj/my-trip") @NotBlank
+        @Schema(
+                description = "The public link without the domain. For a profile, such as /u/raj.",
+                example = "/s/raj/my-trip")
+        @NotBlank
         String link,
 
         @NotNull ReportReason reason,
@@ -26,8 +29,16 @@ record ReportRequest(
 
     ReportRequest {
         link = onlyThePath(UserInput.onOneLine(link));
-        details = emptyToNull(UserInput.removeSpacesAround(UserInput.removeBrokenCharacters(details)));
-        email = UserInput.onOneLine(email);
+        details = cleanDetails(details);
+        email = cleanEmail(email);
+    }
+
+    static String cleanDetails(String details) {
+        return emptyToNull(UserInput.removeSpacesAround(UserInput.removeBrokenCharacters(details)));
+    }
+
+    static String cleanEmail(String email) {
+        return UserInput.onOneLine(email);
     }
 
     /** The key of a secret comes after "#", and we must never have it. */

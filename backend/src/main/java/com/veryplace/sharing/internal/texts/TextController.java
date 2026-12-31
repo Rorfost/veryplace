@@ -6,6 +6,7 @@ import com.veryplace.sharing.AnalyticsResponse;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.errors.InvalidEndDateException;
 import com.veryplace.sharing.errors.InvalidOpenLimitException;
+import com.veryplace.sharing.errors.InvalidOpeningDateException;
 import com.veryplace.sharing.errors.NewAccountLimitException;
 import com.veryplace.sharing.errors.ShareNameTakenException;
 import com.veryplace.sharing.errors.SharedItemLockedException;
@@ -54,6 +55,7 @@ class TextController {
                             + " long code that nobody can guess. The answer never contains the password.")
     @ApiErrors({
         InvalidEndDateException.class,
+        InvalidOpeningDateException.class,
         InvalidOpenLimitException.class,
         ShareNameTakenException.class,
         UsernameNeededException.class,
@@ -80,7 +82,9 @@ class TextController {
         return texts.findPage(accountId, cursor);
     }
 
-    @Operation(summary = "Show one of my shared texts")
+    @Operation(
+            summary = "Show one of my shared texts",
+            description = "With the text, the link, the rules, and how often people opened it.")
     @ApiErrors(SharedItemNotFoundException.class)
     @GetMapping("/{textId}")
     TextResponse showText(@AuthenticationPrincipal UUID accountId, @PathVariable UUID textId) {
@@ -92,7 +96,7 @@ class TextController {
             description = "The same numbers as for a short link. We save nothing about the visitors.")
     @ApiErrors(SharedItemNotFoundException.class)
     @GetMapping("/{textId}/analytics")
-    AnalyticsResponse showAnalytics(
+    AnalyticsResponse showTextAnalytics(
             @AuthenticationPrincipal UUID accountId,
             @PathVariable UUID textId,
             @Parameter(description = "How many days, together with today.")
@@ -117,7 +121,7 @@ class TextController {
     @GetMapping(
             path = "/{textId}/qr-code",
             produces = {"image/svg+xml", MediaType.IMAGE_PNG_VALUE})
-    ResponseEntity<Resource> showQrCode(
+    ResponseEntity<Resource> showTextQrCode(
             @AuthenticationPrincipal UUID accountId,
             @PathVariable UUID textId,
             @RequestParam(defaultValue = "SVG") QrCodeFormat format) {
@@ -134,6 +138,7 @@ class TextController {
         SharedItemNotFoundException.class,
         SharedItemLockedException.class,
         InvalidEndDateException.class,
+        InvalidOpeningDateException.class,
         InvalidOpenLimitException.class,
         ShareNameTakenException.class,
         UsernameNeededException.class,

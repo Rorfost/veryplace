@@ -12,8 +12,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.AccountTestConfiguration.FakeEmailSender;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
@@ -24,9 +23,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -36,9 +32,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import tools.jackson.databind.json.JsonMapper;
 
 /** What each feature of the account saves in the history. The logins with Google are in GoogleLoginTests. */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class SecurityHistoryTests {
 
     private static final String CHROME_ON_WINDOWS =

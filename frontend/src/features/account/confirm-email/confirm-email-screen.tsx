@@ -3,11 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { KeyRoundIcon, MailIcon } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { ButtonLink } from "@/components/ui/button-link";
 import { showServerError } from "@/lib/form-errors";
 import { AuthFrame } from "../auth-frame";
+import { newAccountLeaves } from "../auth-leaves";
 import { FormHeading } from "../form-heading";
 import { textLink } from "../form-parts";
 import { FreshVisit } from "@/components/fresh-visit";
@@ -73,14 +73,12 @@ function ConfirmEmail({ token, isConfirmed, onConfirmed }: ConfirmEmailProps) {
             side="right"
             words={isConfirmed ? "All set" : "Almost there"}
             text="This shows us that the email is really yours. Nobody can use it without you."
-            leaves={[
-                { name: "email", thing: <MailIcon />, isFilled: isConfirmed },
-                {
-                    name: "password",
-                    thing: <KeyRoundIcon />,
-                    isFilled: isConfirmed || password !== "",
-                },
-            ]}
+            leaves={newAccountLeaves({
+                hasName: true,
+                hasEmail: true,
+                hasPassword: isConfirmed || password !== "",
+                isConfirmed,
+            })}
             problem={
                 confirmEmail.isError ? confirmEmail.submittedAt : undefined
             }

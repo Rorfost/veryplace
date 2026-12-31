@@ -29,16 +29,17 @@ export function NewPasswordField({
 }: NewPasswordFieldProps) {
     return (
         <Field invalid={error !== undefined}>
-            <FieldLabel>{label}</FieldLabel>
-            <PasswordInput autoComplete="new-password" {...input} />
+            <div className="flex items-baseline justify-between gap-4">
+                <FieldLabel>{label}</FieldLabel>
 
-            {error ? (
-                <FieldError>{error.message}</FieldError>
-            ) : (
-                <PasswordRule
-                    isMet={newPasswordSchema.safeParse(password).success}
-                />
-            )}
+                {!error && (
+                    <PasswordRule
+                        isMet={newPasswordSchema.safeParse(password).success}
+                    />
+                )}
+            </div>
+            <PasswordInput autoComplete="new-password" {...input} />
+            <FieldError>{error?.message}</FieldError>
         </Field>
     );
 }

@@ -1,7 +1,12 @@
 package com.veryplace.tasks.internal.web;
 
+import com.veryplace.access.AccessService;
+import com.veryplace.access.RightTooLowException;
+import com.veryplace.collections.CollectionFullException;
+import com.veryplace.collections.CollectionNotFoundException;
 import com.veryplace.common.ApiErrors;
 import com.veryplace.common.TooManyRequestsException;
+import com.veryplace.tasks.internal.persistence.TaskEntity;
 import com.veryplace.tasks.internal.persistence.TaskFilter;
 import com.veryplace.tasks.internal.persistence.TaskPriority;
 import com.veryplace.tasks.internal.persistence.TaskSort;
@@ -35,17 +40,31 @@ class TaskController {
 
     private final TaskService tasks;
     private final TaskLimits limits;
+    private final AccessService access;
 
     @Operation(
             summary = "Create a task",
-            description = "Only the title is required. A task is private: only its owner can read it.")
-    @ApiErrors({InvalidReminderException.class, TooManyRequestsException.class})
+            description =
+                    "Only the title is required. A task is private: only its owner can read it. With a collection, the task"
+                            + " goes into it at once and belongs to its owner. Then tags and a reminder of somebody else are"
+                            + " left out.")
+    @ApiErrors({
+        InvalidReminderException.class,
+        CollectionNotFoundException.class,
+        CollectionFullException.class,
+        RightTooLowException.class,
+        TooManyRequestsException.class
+    })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    TaskResponse createTask(@AuthenticationPrincipal UUID accountId, @Valid @RequestBody CreateTaskRequest request) {
+    TaskResponse createTask(
+            @AuthenticationPrincipal UUID accountId,
+            @RequestParam(required = false) UUID collectionId,
+            @Valid @RequestBody CreateTaskRequest request) {
+
         limits.checkNew(accountId);
 
-        return TaskResponse.from(tasks.create(accountId, request.toNewTask()));
+        return describe(accountId, tasks.create(accountId, request.toNewTask(), collectionId));
     }
 
     @Operation(
@@ -71,19 +90,25 @@ class TaskController {
         return TasksResponse.from(tasks.findPage(accountId, filter, sort, cursor));
     }
 
-    @Operation(summary = "Show one of my tasks")
+    @Operation(summary = "Show a task", description = "Mine, or one in a collection that somebody shared with me.")
     @ApiErrors(TaskNotFoundException.class)
     @GetMapping("/{taskId}")
     TaskResponse showTask(@AuthenticationPrincipal UUID accountId, @PathVariable UUID taskId) {
-        return TaskResponse.from(tasks.find(accountId, taskId));
+        return describe(accountId, tasks.find(accountId, taskId));
     }
 
     @Operation(
             summary = "Change, finish or reopen a task",
             description =
                     "A field that the request does not have stays the same. The tags replace all tags of the task, and"
-                            + " tags that are gone are left out.")
-    @ApiErrors({TaskNotFoundException.class, InvalidReminderException.class, TooManyRequestsException.class})
+                            + " tags that are gone are left out. Somebody with the right to edit can change everything"
+                            + " except the tags and the reminder.")
+    @ApiErrors({
+        TaskNotFoundException.class,
+        RightTooLowException.class,
+        InvalidReminderException.class,
+        TooManyRequestsException.class
+    })
     @PatchMapping("/{taskId}")
     TaskResponse updateTask(
             @AuthenticationPrincipal UUID accountId,
@@ -91,7 +116,11 @@ class TaskController {
             @Valid @RequestBody UpdateTaskRequest request) {
         limits.checkChange(accountId);
 
-        return TaskResponse.from(tasks.update(accountId, taskId, request.toChanges()));
+        return describe(accountId, tasks.update(accountId, taskId, request.toChanges()));
+    }
+
+    private TaskResponse describe(UUID accountId, TaskEntity task) {
+        return TaskResponse.from(task, access.describe(accountId, task));
     }
 
     @Operation(

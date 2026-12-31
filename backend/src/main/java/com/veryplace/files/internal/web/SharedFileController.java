@@ -10,6 +10,7 @@ import com.veryplace.files.internal.service.SharedFileService;
 import com.veryplace.sharing.errors.SharedItemBlockedException;
 import com.veryplace.sharing.errors.SharedItemExpiredException;
 import com.veryplace.sharing.errors.SharedItemNotFoundException;
+import com.veryplace.sharing.errors.SharedItemNotOpenYetException;
 import com.veryplace.sharing.errors.SharedItemTurnedOffException;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +41,7 @@ class SharedFileController {
         SharedItemNotFoundException.class,
         SharedItemBlockedException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         FilesOffException.class,
         DownloadLimitException.class,

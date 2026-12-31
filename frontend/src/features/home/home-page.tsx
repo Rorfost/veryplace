@@ -9,6 +9,7 @@ import { OverviewSection } from "./overview-section";
 import { PrivacySection } from "./privacy-section";
 import { SaveSection } from "./save/save-section";
 import { ShareSection } from "./share/share-section";
+import { TogetherSection } from "./together/together-section";
 
 type HomePageProps = {
     // Not awaited here, because only a few small parts of the page need the answers.
@@ -32,6 +33,7 @@ export function HomePage({ isLoggedIn, isGuestSharingOn }: HomePageProps) {
                     isGuestSharingOn={isGuestSharingOn}
                 />
                 <OverviewSection />
+                <TogetherSection />
                 <SaveSection />
                 <FindSection />
                 <ShareSection />

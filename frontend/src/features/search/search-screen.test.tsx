@@ -6,6 +6,7 @@ import { QueryProvider } from "@/components/query-provider";
 import type { FoundItem } from "./queries";
 import { SearchScreen } from "./search-screen";
 
+vi.mock("next/navigation", () => import("@/test/next-address"));
 vi.mock("next/link", () => import("@/test/next-link"));
 
 const PAGE_SIZE = 3;
@@ -20,6 +21,7 @@ const itemOf = (
     name,
     found: null,
     url: null,
+    owner: null,
     savedAt: "2027-01-01T10:00:00Z",
     ...details,
 });
@@ -29,15 +31,18 @@ type Request = {
     kind?: string;
     period?: string;
     cursor?: string;
+    collectionId?: string;
 };
 
 let items: FoundItem[];
+let collections: FoundItem[];
 let requests: Request[];
 let isBroken: boolean;
 
 /** A small backend for the search. */
 beforeEach(() => {
     items = [itemOf("NOTE", "Goa trip")];
+    collections = [];
     requests = [];
     isBroken = false;
     document.cookie = "XSRF-TOKEN=token; path=/";
@@ -46,6 +51,10 @@ beforeEach(() => {
     vi.stubGlobal(
         "fetch",
         vi.fn(async (address: string, options: RequestInit) => {
+            if (address === "/api/v1/collections") {
+                return Response.json({ items: [{ id: "c1", name: "Trips" }] });
+            }
+
             // The words are private, so they must not be in an address.
             expect(address).toBe("/api/v1/search");
 
@@ -66,6 +75,7 @@ beforeEach(() => {
             );
 
             return Response.json({
+                collections: start === 0 && !request.kind ? collections : [],
                 items: found.slice(start, end),
                 nextCursor: found.length > end ? String(end) : null,
             });
@@ -85,7 +95,7 @@ const box = () =>
 test("the user can write at once, and one search has the whole word", async () => {
     const user = openSearch();
     expect(box()).toHaveFocus();
-    expect(screen.getByText(/^Find your notes, tasks,/)).toBeVisible();
+    expect(screen.getByText(/^Find your collections, notes,/)).toBeVisible();
 
     await user.keyboard("goa ");
 
@@ -153,7 +163,9 @@ test("without a result, one click starts again", async () => {
 
     expect(box()).toHaveValue("");
     expect(box()).toHaveFocus();
-    expect(await screen.findByText(/^Find your notes, tasks,/)).toBeVisible();
+    expect(
+        await screen.findByText(/^Find your collections, notes,/),
+    ).toBeVisible();
 });
 
 test("shows only one kind, and only from the last days", async () => {
@@ -268,3 +280,30 @@ test.each([
         expect(document.activeElement === box()).toBe(hasFocus);
     },
 );
+
+test("shows collections first, and they cannot go into another one", async () => {
+    collections = [itemOf("COLLECTION", "Goa 2027")];
+    const user = openSearch();
+    await user.keyboard("goa");
+
+    const rows = await screen.findAllByRole("listitem");
+    expect(within(rows[0]).getByRole("link")).toHaveAttribute(
+        "href",
+        "/collections/COLLECTION-1",
+    );
+    expect(within(rows[0]).queryByRole("button")).toBeNull();
+    expect(within(rows[1]).getByRole("button")).toBeVisible();
+});
+
+test("the page of a collection leads to a search only in it", async () => {
+    window.history.replaceState(null, "", "/search?collection=c1");
+    const user = openSearch();
+    await user.keyboard("goa");
+
+    await screen.findByRole("link", { name: /Goa trip/ });
+    expect(requests.at(-1)).toEqual({ words: "goa", collectionId: "c1" });
+    expect(
+        screen.getByRole("combobox", { name: "Show collection: Trips" }),
+    ).toBeVisible();
+    window.history.replaceState(null, "", "/search");
+});

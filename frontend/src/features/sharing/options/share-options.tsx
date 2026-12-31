@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { countOf } from "@/lib/count-of";
+import { deviceTimeZone } from "@/lib/time-zones";
 import type { Counted } from "../owner/item-state";
 import { NameInput } from "./name-input";
 import type {
@@ -54,6 +55,8 @@ export function ShareOptions({ kind, username, saved }: ShareOptionsProps) {
                 <NameField username={username} savedName={saved?.name} />
             )}
 
+            {!isSecret && username !== undefined && <StartField />}
+
             <EndField canBeForever={!isSecret} isSaved={saved !== undefined} />
 
             <PasswordField kind={kind} hasPassword={saved?.hasPassword} />
@@ -71,14 +74,11 @@ export function ShareOptions({ kind, username, saved }: ShareOptionsProps) {
 type HiddenShareOptionsProps = ShareOptionsProps & {
     /** The button that sends the form. It stands next to "Options", and below them when they are open. */
     children: React.ReactNode;
-    /** For a page where all buttons are on the left. The button then always stands below "Options". */
-    isStacked?: boolean;
 };
 
 /** The options behind a button, because most people need none of them. */
 export function HiddenShareOptions({
     children,
-    isStacked = false,
     ...options
 }: HiddenShareOptionsProps) {
     const { errors } = useFormContext<ShareOptionsValues>().formState;
@@ -86,7 +86,11 @@ export function HiddenShareOptions({
     const id = useId();
 
     const hasError = Boolean(
-        errors.name || errors.end || errors.password || errors.maxOpens,
+        errors.name ||
+        errors.start ||
+        errors.end ||
+        errors.password ||
+        errors.maxOpens,
     );
     const isOpen = wasOpened || hasError;
 
@@ -118,9 +122,7 @@ export function HiddenShareOptions({
                 <ShareOptions {...options} />
             </div>
 
-            <div className={isStacked ? "col-span-full" : "col-start-2"}>
-                {children}
-            </div>
+            <div className="col-start-2">{children}</div>
         </div>
     );
 }
@@ -162,12 +164,68 @@ function NameField({ username, savedName }: NameFieldProps) {
     );
 }
 
+const starts: {
+    value: ShareOptionsValues["start"]["choice"];
+    label: string;
+}[] = [
+    { value: "now", label: "At once" },
+    { value: "own date", label: "On a day" },
+];
+
+/** Before this day, visitors see only when it opens. */
+function StartField() {
+    const { control, register, formState } =
+        useFormContext<ShareOptionsValues>();
+    const error = formState.errors.start?.date;
+    const choice = useWatch<ShareOptionsValues, "start.choice">({
+        name: "start.choice",
+    });
+
+    return (
+        <div className="flex flex-col gap-3">
+            <Field>
+                <FieldLabel>When it opens</FieldLabel>
+                <Controller
+                    control={control}
+                    name="start.choice"
+                    render={({ field }) => (
+                        <ChoiceGroup
+                            options={starts}
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            className="grid grid-cols-2 @xl:flex"
+                        />
+                    )}
+                />
+            </Field>
+
+            {choice === "own date" && (
+                <Field invalid={error !== undefined}>
+                    <FieldLabel>Opens on</FieldLabel>
+                    <Input
+                        type="datetime-local"
+                        className="max-w-xs"
+                        {...register("start.date")}
+                    />
+                    <FieldError>{error?.message}</FieldError>
+                    <FieldDescription>
+                        In your time zone ({deviceTimeZone()}). Before this
+                        moment, visitors see only when it opens. People in your
+                        list can open it earlier.
+                    </FieldDescription>
+                </Field>
+            )}
+        </div>
+    );
+}
+
 type EndFieldProps = {
     canBeForever: boolean;
     isSaved: boolean;
 };
 
-function EndField({ canBeForever, isSaved }: EndFieldProps) {
+/** Also for a form that has only "end" of all options. */
+export function EndField({ canBeForever, isSaved }: EndFieldProps) {
     const { control, register, formState } =
         useFormContext<ShareOptionsValues>();
     const error = formState.errors.end?.date;
@@ -227,6 +285,8 @@ const passwordHelp: Record<ShareKind, string> = {
     text: "People need it to see the text.",
     secret: "People need it together with the link. Do not send both in the same message.",
     file: "Without it, people cannot download the file or see its name.",
+    note: "People need it to read the note.",
+    collection: "People need it to see what is in the collection.",
 };
 
 function PasswordField({ kind, hasPassword }: PasswordFieldProps) {

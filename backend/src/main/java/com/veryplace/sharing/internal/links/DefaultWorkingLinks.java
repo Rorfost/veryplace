@@ -15,7 +15,7 @@ class DefaultWorkingLinks implements WorkingLinks {
 
     @Override
     public List<WorkingLink> findNewest(UUID accountId, int max) {
-        return links.findPage(accountId, null, true, null).items().stream()
+        return links.findPage(accountId, null, null, true, null).items().stream()
                 .limit(max)
                 .map(DefaultWorkingLinks::toWorkingLink)
                 .toList();

@@ -2,6 +2,7 @@ package com.veryplace.common;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Arrays;
+import java.util.regex.Pattern;
 import org.springframework.http.HttpHeaders;
 
 /**
@@ -32,8 +33,24 @@ public record Browser(String name, String system) {
         new Mark("Linux", "Linux")
     };
 
+    /** Every browser starts with one of these words. "Opera/" is Opera Mini. */
+    private static final Pattern BROWSER = Pattern.compile("^(Mozilla|Opera)/");
+
+    /** Bots that also start like a browser. "Cubot" makes phones. */
+    private static final Pattern BOT =
+            Pattern.compile("(?<!cu)bot\\b|crawler|spider|preview|headless|\\+https?://", Pattern.CASE_INSENSITIVE);
+
     public static Browser of(HttpServletRequest request) {
         return from(request.getHeader(HttpHeaders.USER_AGENT));
+    }
+
+    /** A program that opens pages by itself, such as the preview of a chat app or a search engine. */
+    public static boolean isBot(HttpServletRequest request) {
+        String userAgent = request.getHeader(HttpHeaders.USER_AGENT);
+
+        return userAgent == null
+                || !BROWSER.matcher(userAgent).find()
+                || BOT.matcher(userAgent).find();
     }
 
     /** @param userAgent the text that a browser sends about itself. May be null */

@@ -23,4 +23,11 @@ public abstract class TableRemover implements AccountDataRemover {
                     .update();
         }
     }
+
+    /** The row stays, but nothing says anymore who it was. */
+    protected final void forgetPerson(UUID accountId, String table, String column) {
+        jdbc.sql("UPDATE %1$s SET %2$s = ? WHERE %2$s = ?".formatted(table, column))
+                .params(SOMEBODY_WHO_LEFT, accountId)
+                .update();
+    }
 }

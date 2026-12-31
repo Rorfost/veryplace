@@ -1,5 +1,6 @@
 package com.veryplace.files;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -21,4 +22,7 @@ public interface FileStatistics {
 
     /** The users whose files take the most space, together with the trash. */
     List<UUID> findLargestUsers(int max);
+
+    /** The files from this time that still exist, without the trash. */
+    long countNew(Instant from, Instant to);
 }

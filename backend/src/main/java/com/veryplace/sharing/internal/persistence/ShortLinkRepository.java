@@ -15,6 +15,7 @@ public interface ShortLinkRepository extends JpaRepository<ShortLinkEntity, UUID
      * Searches the links of one user. The newest is first.
      *
      * @param search a part of the address, the name or the code, in small letters. An empty text finds everything
+     * @param targetUrl the whole address behind the link. {@code null} finds all
      * @param working {@code true} finds the links that people can open now, {@code false} the others. The list can have
      *     both
      * @param before finds only links that are older than this one
@@ -23,6 +24,7 @@ public interface ShortLinkRepository extends JpaRepository<ShortLinkEntity, UUID
             SELECT l FROM ShortLinkEntity l JOIN SharedItemEntity i ON i.id = l.sharedItemId
             WHERE i.accountId = :accountId
                 AND i.id < :before
+                AND (:targetUrl IS NULL OR l.targetUrl = :targetUrl)
                 AND (LOCATE(:search, LOWER(l.targetUrl)) > 0
                     OR LOCATE(:search, i.name) > 0
                     OR LOCATE(:search, i.guestName) > 0
@@ -37,7 +39,13 @@ public interface ShortLinkRepository extends JpaRepository<ShortLinkEntity, UUID
             ORDER BY i.id DESC
             """)
     List<ShortLinkEntity> search(
-            UUID accountId, String search, Collection<Boolean> working, UUID before, Instant now, Limit limit);
+            UUID accountId,
+            String search,
+            String targetUrl,
+            Collection<Boolean> working,
+            UUID before,
+            Instant now,
+            Limit limit);
 
     /**
      * Starts a new check of the website when the last answer is too old. Returns 0 when it is not, or when somebody else

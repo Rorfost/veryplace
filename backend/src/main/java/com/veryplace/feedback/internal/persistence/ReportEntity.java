@@ -30,7 +30,7 @@ public class ReportEntity {
     @Column(nullable = false)
     private UUID caseId;
 
-    @Column(nullable = false)
+    /** Empty for a report about a thing, see {@link ReportCaseEntity}. */
     private String link;
 
     /** The proof for a short link, because the owner can send it to another website later. */

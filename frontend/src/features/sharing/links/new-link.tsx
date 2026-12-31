@@ -7,7 +7,13 @@ import { LinkQrCode } from "./link-qr-code";
 import type { Link } from "./queries";
 
 /** Makes a short link, and then shows it in the same place. */
-export function NewLink({ username }: { username?: string }) {
+export function NewLink({
+    username,
+    onCreated,
+}: {
+    username?: string;
+    onCreated?: (link: Link) => void;
+}) {
     const [created, setCreated] = useState<Link | null>(null);
     const [madeOne, setMadeOne] = useState(false);
 
@@ -20,6 +26,7 @@ export function NewLink({ username }: { username?: string }) {
                 onCreated={(link) => {
                     setCreated(link);
                     setMadeOne(true);
+                    onCreated?.(link);
                 }}
             />
         );

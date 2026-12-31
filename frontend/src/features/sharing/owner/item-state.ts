@@ -1,5 +1,5 @@
 import { countOf } from "@/lib/count-of";
-import { toDayInSentence, toEndInSentence } from "@/lib/day-name";
+import { toDayAndTime, toDayInSentence, toEndInSentence } from "@/lib/day-name";
 import type { Link } from "../links/queries";
 
 /** What a link and a text have in common for their owner. */
@@ -7,6 +7,7 @@ export type SharedItem = Pick<
     Link,
     | "status"
     | "blockReason"
+    | "opensAt"
     | "expiresAt"
     | "maxOpens"
     | "openCount"
@@ -29,6 +30,9 @@ export function describeState(item: SharedItem, now: number) {
             return item.expiresAt
                 ? `Works until ${toEndInSentence(item.expiresAt, now)}`
                 : `Created ${toDayInSentence(item.createdAt, now)}`;
+
+        case "NOT_OPEN_YET":
+            return `Opens ${toDayAndTime(item.opensAt ?? "", now)}`;
 
         case "TURNED_OFF":
             return "Turned off";

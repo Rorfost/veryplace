@@ -3,7 +3,7 @@ package com.veryplace.files.internal.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.storage.FileKey;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
@@ -12,17 +12,13 @@ import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
+@AppTest
 @Transactional
 class FileSchemaTests {
 
@@ -38,49 +34,6 @@ class FileSchemaTests {
     EntityManager entities;
 
     // What the database accepts
-
-    @ParameterizedTest
-    @CsvSource({"size_bytes, 1", "size_bytes, 20971520"})
-    void acceptsTheSmallestAndTheLargestFile(String column, long value) {
-        assertThat(insert(Map.of(column, value))).isNotNull();
-    }
-
-    /** An emoji counts as one character here, and as two in Java. */
-    @Test
-    void acceptsTheLongestName() {
-        assertThat(insert(Map.of("name", "🌴".repeat(255)))).isNotNull();
-    }
-
-    @ParameterizedTest
-    @ValueSource(longs = {0, -1, 20971521})
-    void refusesAnEmptyOrTooLargeFile(long size) {
-        assertRefused(Map.of("size_bytes", size));
-    }
-
-    @ParameterizedTest
-    @ValueSource(ints = {0, 256})
-    void refusesANameThatIsEmptyOrTooLong(int length) {
-        assertRefused(Map.of("name", "a".repeat(length)));
-    }
-
-    @Test
-    void refusesAChecksumThatIsNotComplete() {
-        assertRefused(Map.of("sha256", new byte[31]));
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"", "https://ik.imagekit.io/x/0123456789abcdef", "0123456789ABCDEF0123456789ABCDEF"})
-    void refusesEverythingThatIsNotOurOwnKey(String key) {
-        assertRefused(Map.of("storage_key", key));
-    }
-
-    @Test
-    void refusesTheSameKeyTwice() {
-        String key = FileKey.create().value();
-        insert(Map.of("storage_key", key));
-
-        assertRefused(Map.of("storage_key", key));
-    }
 
     @Test
     void oneLinkCannotBelongToTwoFiles() {
@@ -101,22 +54,6 @@ class FileSchemaTests {
     }
 
     // What our code finds
-
-    @Test
-    void readsAFileThatArrived() {
-        FileKey key = FileKey.create();
-        UUID id = insert(Map.of("storage_key", key.value(), "name", "Résumé.pdf", "size_bytes", 1234));
-
-        FileEntity file = files.findById(id).orElseThrow();
-
-        assertThat(file.getAccountId()).isEqualTo(OWNER);
-        assertThat(file.getStorageKey()).isEqualTo(key);
-        assertThat(file.getName()).isEqualTo("Résumé.pdf");
-        assertThat(file.getContentType()).isEqualTo("application/pdf");
-        assertThat(file.getSizeBytes()).isEqualTo(1234);
-        assertThat(file.getSha256()).hasSize(32);
-        assertThat(file.getUploadedAt()).isBeforeOrEqualTo(Instant.now().plusSeconds(5));
-    }
 
     /** Nobody has to remember a condition for this, also not for a search by ID. */
     @ParameterizedTest

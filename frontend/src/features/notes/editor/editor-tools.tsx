@@ -19,11 +19,14 @@ import {
     MenuChoiceItem,
     MenuTrigger,
 } from "@/components/ui/menu";
+import { PictureButton } from "./pictures/picture-button";
+import type { NotePictures } from "./pictures/use-note-pictures";
 import { lineTools, listTools, moreTools, type Tool, wordTools } from "./tools";
 
 type EditorToolsProps = {
     editor: Editor;
     onEditLink: () => void;
+    pictures?: NotePictures;
     className?: string;
 };
 
@@ -31,6 +34,7 @@ type EditorToolsProps = {
 export function EditorTools({
     editor,
     onEditLink,
+    pictures,
     className,
 }: EditorToolsProps) {
     const { canUndo, canRedo, isLink } = useEditorState({
@@ -70,6 +74,7 @@ export function EditorTools({
                 isOn={isLink}
                 onClick={onEditLink}
             />
+            {pictures && <PictureButton editor={editor} pictures={pictures} />}
 
             <Divider />
             {listTools.map((tool) => (
@@ -115,7 +120,8 @@ type ToolButtonProps = {
     onClick: () => void;
 };
 
-function ToolButton({
+/** One button in "EditorTools". */
+export function ToolButton({
     name,
     keys,
     icon: Icon,

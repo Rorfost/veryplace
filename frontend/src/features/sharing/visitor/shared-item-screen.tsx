@@ -8,14 +8,18 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { LoadingIndicator } from "@/components/ui/spinner";
+import { Toaster } from "@/components/ui/toast";
 import { ReportButton } from "../report/report-button";
 import { useSecretKey } from "../secret-lock";
 import type { SharedLink } from "../shared-link";
 import { ClosedItem, isClosed } from "./closed-item";
+import { CollectionVisit } from "./collection/collection-visit";
+import { NotOpenYet } from "./not-open-yet";
 import { FileFacts } from "./file-facts";
 import type { FoundItem } from "./find-shared-item";
 import { type OpenedItem, useOpenSharedItem } from "./open-shared-item";
 import { OpenedFile } from "./opened-file";
+import { OpenedNote } from "./opened-note";
 import { MissingKey, OpenedSecret } from "./opened-secret";
 import { OpenedText } from "./opened-text";
 import { SharePasswordForm } from "./share-password-form";
@@ -48,6 +52,15 @@ const kinds = {
         whatAClickDoes: ONE_FOR_EACH_CLICK,
         withoutLimit: NO_LIMIT,
     },
+    NOTE: {
+        name: "note",
+        icon: itemIcons.note,
+        button: "Open note",
+        ready: "This note is ready to open",
+        limit: LIMITED_OPENS,
+        whatAClickDoes: ONE_FOR_EACH_CLICK,
+        withoutLimit: NO_LIMIT,
+    },
     SECRET: {
         name: "secret",
         icon: itemIcons.secret,
@@ -65,6 +78,15 @@ const kinds = {
         limit: "People can download it only a limited number of times.",
         whatAClickDoes: ONE_FOR_EACH_CLICK,
         withoutLimit: TRUST_THE_SENDER,
+    },
+    COLLECTION: {
+        name: "collection",
+        icon: itemIcons.collection,
+        button: "Open collection",
+        ready: "This collection is ready to open",
+        limit: LIMITED_OPENS,
+        whatAClickDoes: ONE_FOR_EACH_CLICK,
+        withoutLimit: NO_LIMIT,
     },
 } satisfies Record<ClosedOrOpenItem["kind"], unknown>;
 
@@ -85,6 +107,10 @@ export function SharedItemScreen({ link, item }: SharedItemScreenProps) {
         return <ClosedItem problem={item.problem} />;
     }
 
+    if (item.opensAt) {
+        return <NotOpenYet opensAt={item.opensAt} />;
+    }
+
     if (opening.error && isClosed(opening.error.code)) {
         return <ClosedItem problem={opening.error.code} takesFocus />;
     }
@@ -93,9 +119,20 @@ export function SharedItemScreen({ link, item }: SharedItemScreenProps) {
         <>
             {/* It takes all free space, so the button is always at the bottom of the page. */}
             <div className="flex w-full flex-1 flex-col items-center">
-                <WorkingItem item={item} opening={opening} />
+                {item.kind === "COLLECTION" ? (
+                    <CollectionVisit
+                        link={link}
+                        collects={item.collects}
+                        onOpenAgain={opening.reset}
+                    >
+                        <ReadyItem item={item} opening={opening} />
+                    </CollectionVisit>
+                ) : (
+                    <WorkingItem item={item} opening={opening} />
+                )}
             </div>
             <ReportButton />
+            <Toaster />
         </>
     );
 }
@@ -227,9 +264,21 @@ function ReadyItem({ item, opening }: WorkingItemProps) {
 }
 
 /** Only the field of its kind has a value. */
-function Opened({ targetUrl, text, encryptedText, file }: OpenedItem) {
+function Opened({
+    targetUrl,
+    text,
+    note,
+    editKey,
+    saveKey,
+    encryptedText,
+    file,
+}: OpenedItem) {
     if (text) {
         return <OpenedText text={text} />;
+    }
+
+    if (note) {
+        return <OpenedNote note={note} editKey={editKey} saveKey={saveKey} />;
     }
 
     if (encryptedText) {
@@ -237,7 +286,7 @@ function Opened({ targetUrl, text, encryptedText, file }: OpenedItem) {
     }
 
     if (file) {
-        return <OpenedFile file={file} />;
+        return <OpenedFile file={file} saveKey={saveKey} />;
     }
 
     return targetUrl && <OpenedLink targetUrl={targetUrl} />;

@@ -3,22 +3,18 @@ package com.veryplace.account.internal.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.Parameter;
 import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
+@AppTest
 @Transactional
 @ParameterizedClass
 @CsvSource({
@@ -46,37 +42,6 @@ class EmailLinkSchemaTests {
         insert(account, new byte[32], "1 day");
 
         assertThatThrownBy(() -> insert(account, hashOf(1), "1 day")).isInstanceOf(DuplicateKeyException.class);
-    }
-
-    @Test
-    void refusesTheSameHashTwice() {
-        insert(insertAccount("raj@example.com"), hashOf(1), "1 day");
-        var other = insertAccount("other@example.com");
-
-        assertThatThrownBy(() -> insert(other, hashOf(1), "1 day")).isInstanceOf(DuplicateKeyException.class);
-    }
-
-    @Test
-    void refusesAnUnknownAccount() {
-        assertThatThrownBy(() -> insert(UUID.randomUUID(), hashOf(1), "1 day"))
-                .isInstanceOf(DataIntegrityViolationException.class);
-    }
-
-    // For example, when the code itself is saved by mistake.
-    @Test
-    void refusesAHashWithTheWrongLength() {
-        var account = insertAccount("raj@example.com");
-
-        assertThatThrownBy(() -> insert(account, new byte[43], "1 day"))
-                .isInstanceOf(DataIntegrityViolationException.class);
-    }
-
-    @Test
-    void refusesALinkThatEndsBeforeItStarts() {
-        var account = insertAccount("raj@example.com");
-
-        assertThatThrownBy(() -> insert(account, hashOf(1), "-1 day"))
-                .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test

@@ -1,11 +1,29 @@
+"use client";
+
 import { ChevronRightIcon } from "lucide-react";
 
-type MoreDetailsProps = { title: string; children: React.ReactNode };
+type MoreDetailsProps = {
+    title: string;
+    /** Opens it from the start, when the user needs it now. */
+    isOpen?: boolean;
+    /** For something that loads only when the user wants to see it. */
+    onOpen?: () => void;
+    children: React.ReactNode;
+};
 
 /** Something that only a few people need, behind its title. */
-export function MoreDetails({ title, children }: MoreDetailsProps) {
+export function MoreDetails({
+    title,
+    isOpen,
+    onOpen,
+    children,
+}: MoreDetailsProps) {
     return (
-        <details className="group">
+        <details
+            open={isOpen}
+            onToggle={({ currentTarget }) => currentTarget.open && onOpen?.()}
+            className="group"
+        >
             <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1 rounded-sm text-link select-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                 <ChevronRightIcon
                     aria-hidden="true"

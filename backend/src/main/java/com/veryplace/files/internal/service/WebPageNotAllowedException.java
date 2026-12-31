@@ -3,7 +3,7 @@ package com.veryplace.files.internal.service;
 import com.veryplace.common.ApiException;
 import org.springframework.http.HttpStatus;
 
-/** Our storage service saves a web page but never gives it back. See No. 61 in docs/DECISIONS.md. */
+/** Our storage service saves a web page but never gives it back. See No. 61 in docs/DECISIONS. */
 public class WebPageNotAllowedException extends ApiException {
 
     WebPageNotAllowedException() {

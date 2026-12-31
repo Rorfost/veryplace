@@ -32,6 +32,8 @@ class EmailSenderTests {
     private static final EmailButton BUTTON =
             new EmailButton("Confirm email", "http://localhost:3000/confirm#code=abc&x=1");
 
+    // Testcontainers stops it after the tests.
+    @SuppressWarnings("resource")
     @Container
     static final GenericContainer<?> MAILPIT = new GenericContainer<>("axllent/mailpit:v1.35.1")
             .withExposedPorts(1025, 8025)
@@ -89,6 +91,21 @@ class EmailSenderTests {
         assertThat(JsonPath.<String>read(receivedEmail(), "$.HTML"))
                 .contains("Hello.")
                 .doesNotContain("href=");
+    }
+
+    // Honest emails say this, and spam filters look for it.
+    @Test
+    void saysWhoSendsTheEmailAndWhyThisPersonGetsIt() {
+        emailSender.send(new EmailMessage(to, "Welcome", List.of("Hello."), null));
+
+        var email = receivedEmail();
+
+        for (String version : List.of("$.HTML", "$.Text")) {
+            assertThat(JsonPath.<String>read(email, version).replaceAll("\\s+", " "))
+                    .contains("because someone used the address " + to + " on VeryPlace")
+                    .contains("http://localhost:3000")
+                    .contains("Questions? Write to help@example.com");
+        }
     }
 
     @Test

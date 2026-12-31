@@ -7,6 +7,14 @@ export const reasonNames = Object.fromEntries(
     reportReasons.map(({ value, label }) => [value, label]),
 ) as Record<Reason, string>;
 
+/** What the case is about: the link, or something that somebody with access reported. */
+export const nameOfCase = ({ link, kind }: ReportCase) =>
+    link ?? `A ${kind.toLowerCase()} without a public link`;
+
+/** What the admin turns off, such as "link", "profile" or "note". */
+export const wordFor = ({ link, kind }: ReportCase) =>
+    link === null || kind === "PROFILE" ? kind.toLowerCase() : "link";
+
 /** Such as "Phishing (3), Spam". */
 export function describeReasons(reasons: ReportCase["reasons"]) {
     return reasons
@@ -45,7 +53,9 @@ export function describeNow({ item, owner }: CaseDetails) {
             return "People can open it";
 
         case "TURNED_OFF":
-            return whyOff(owner);
+            return item?.path === null && owner?.status === "ACTIVE"
+                ? "Only the people whom its owner chose can open it"
+                : whyOff(owner);
 
         case "EXPIRED":
             return "Expired";

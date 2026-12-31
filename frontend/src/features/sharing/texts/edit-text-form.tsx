@@ -3,27 +3,24 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Form, FormError } from "@/components/ui/form";
 import { toast } from "@/components/ui/toast";
-import { useAccount } from "@/features/account/session/login-watcher";
 import { showServerError } from "@/lib/form-errors";
-import { ShareOptions } from "../options/share-options";
-import { shareOptionErrors } from "../options/share-options-values";
 import { rememberSent } from "../owner/remember-sent";
 import { useUpdateText } from "./mutations";
 import type { SharedText } from "./queries";
 import {
-    textSchema,
-    type TextValues,
+    textFieldsSchema,
+    type TextFieldsValues,
     toTextChanges,
     toTextValues,
 } from "./schemas";
 import { TextFields } from "./text-fields";
 
+/** Changes the words, the title and the look of a text. */
 export function EditTextForm({ text }: { text: SharedText }) {
-    const { username } = useAccount();
     const update = useUpdateText(text.id);
 
-    const form = useForm<TextValues>({
-        resolver: zodResolver(textSchema),
+    const form = useForm<TextFieldsValues>({
+        resolver: zodResolver(textFieldsSchema),
         // Follows a change on another device, but never replaces what the user types.
         values: toTextValues(text),
         resetOptions: { keepDirtyValues: true },
@@ -38,7 +35,7 @@ export function EditTextForm({ text }: { text: SharedText }) {
                 showSaved(toTextValues(changed));
                 toast.add({ type: "success", title: "Text saved" });
             },
-            onError: (error) => showServerError(form, error, shareOptionErrors),
+            onError: (error) => showServerError(form, error),
         });
     });
 
@@ -47,12 +44,6 @@ export function EditTextForm({ text }: { text: SharedText }) {
             <FormError>{errors.root?.server?.message}</FormError>
 
             <TextFields />
-
-            <ShareOptions
-                kind="text"
-                username={username ?? undefined}
-                saved={text}
-            />
 
             <Button
                 type="submit"

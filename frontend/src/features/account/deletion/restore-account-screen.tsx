@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { RotateCcwIcon } from "lucide-react";
+import { thingLeaves } from "@/components/fan";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { FormError } from "@/components/ui/form";
@@ -25,13 +25,7 @@ export function RestoreAccountScreen() {
             side="left"
             words={restore.isSuccess ? "All set" : "Welcome back"}
             text="We kept everything for you."
-            leaves={[
-                {
-                    name: "account",
-                    thing: <RotateCcwIcon />,
-                    isFilled: restore.isSuccess,
-                },
-            ]}
+            leaves={thingLeaves(restore.isSuccess)}
             problem={restore.isError ? restore.submittedAt : undefined}
         >
             {restore.isSuccess ? (

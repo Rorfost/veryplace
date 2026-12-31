@@ -51,7 +51,9 @@ class AdminFeedbackController {
         return messages.find(feedbackId);
     }
 
-    @Operation(summary = "Change how far the admin is with a message")
+    @Operation(
+            summary = "Change how far the admin is with a message",
+            description = "The person who wrote it does not get an email.")
     @ApiErrors(FeedbackNotFoundException.class)
     @PatchMapping("/{feedbackId}")
     FeedbackMessageDetails changeFeedback(

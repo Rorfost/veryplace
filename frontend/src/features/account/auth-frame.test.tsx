@@ -10,6 +10,8 @@ function openFrame(leafUp?: string) {
             words="Welcome back"
             text="Everything is here."
             leaves={[
+                { name: "note", thing: "N", isFilled: false },
+                { name: "task", thing: "T", isFilled: false },
                 { name: "email", thing: "E", isFilled: false },
                 { name: "password", thing: "P", isFilled: false },
             ]}

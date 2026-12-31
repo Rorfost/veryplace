@@ -6,7 +6,8 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willAnswer;
+import static org.mockito.BDDMockito.willReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -17,14 +18,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.bookmarks.internal.website.PageDetails;
 import com.veryplace.bookmarks.internal.website.WebsiteVisitor;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,20 +37,14 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** {@link com.veryplace.ownership.OwnershipTests} checks that nobody reaches a bookmark of another user. */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class BookmarkControllerTests {
 
     private static final String ADDRESS = "/api/v1/bookmarks";
@@ -64,13 +58,13 @@ class BookmarkControllerTests {
     JdbcClient jdbc;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     @Autowired
     TestUsers users;
 
     /** No test opens a real website. */
-    @MockitoBean
+    @Autowired
     WebsiteVisitor visitor;
 
     TestUser asha;
@@ -78,6 +72,9 @@ class BookmarkControllerTests {
     @BeforeEach
     void createUser() throws Exception {
         asha = users.createAndLogIn();
+
+        // So no test opens a real website.
+        willReturn(Optional.empty()).given(visitor).visit(any());
     }
 
     // Save
@@ -169,23 +166,19 @@ class BookmarkControllerTests {
         list("").andExpect(jsonPath("$.items[*].id", contains(id)));
     }
 
-    /** The user chose the folder of the old one on purpose. */
+    /** The user chose the tags of the old one on purpose. */
     @Test
-    void savingTheSameWebsiteAgainKeepsItsFolderAndTags() throws Exception {
+    void savingTheSameWebsiteAgainKeepsItsTags() throws Exception {
         String id = saveWithTitle(URL, "Trains");
-        String folder = JsonPath.read(
-                textOf(mvc.perform(json(post("/api/v1/bookmark-folders"), "{\"name\": \"Trips\"}")
-                        .with(asha))),
-                "$.id");
         String tag = JsonPath.read(
                 textOf(mvc.perform(
                         json(post("/api/v1/tags"), "{\"name\": \"goa\"}").with(asha))),
                 "$.id");
 
-        save("{\"url\": \"%s\", \"folderId\": \"%s\", \"tagIds\": [\"%s\"]}".formatted(URL, folder, tag))
+        save("{\"url\": \"%s\", \"tagIds\": [\"%s\"]}".formatted(URL, tag))
                 .andExpect(jsonPath("$.isNew").value(false));
 
-        show(id).andExpect(jsonPath("$.folderId").value(nullValue())).andExpect(jsonPath("$.tagIds", empty()));
+        show(id).andExpect(jsonPath("$.tagIds", empty()));
     }
 
     @Test
@@ -219,7 +212,7 @@ class BookmarkControllerTests {
     @Test
     void fillsInTheTitleOfTheWebsiteALittleLater() throws Exception {
         var website = new CompletableFuture<Optional<PageDetails>>();
-        given(visitor.visit(URL)).willAnswer(_ -> website.join());
+        willAnswer(_ -> website.join()).given(visitor).visit(URL);
 
         // The website did not answer yet, and nobody waits for it.
         String id = idOf(save("{\"url\": \"%s\"}".formatted(URL))
@@ -237,7 +230,7 @@ class BookmarkControllerTests {
 
     @Test
     void staysWithoutATitleWhenTheWebsiteHasNone() throws Exception {
-        given(visitor.visit(any())).willReturn(Optional.empty());
+        willReturn(Optional.empty()).given(visitor).visit(any());
 
         String id = idOf(save("{\"url\": \"%s\"}".formatted(URL)));
         waitForTheWebsite(id);
@@ -249,7 +242,7 @@ class BookmarkControllerTests {
     @Test
     void neverReplacesTheWordsOfTheUser() throws Exception {
         var website = new CompletableFuture<Optional<PageDetails>>();
-        given(visitor.visit(URL)).willAnswer(_ -> website.join());
+        willAnswer(_ -> website.join()).given(visitor).visit(URL);
 
         String id = idOf(save("{\"url\": \"%s\", \"description\": \"For the trip\"}".formatted(URL)));
         update(id, "{\"title\": \"My trains\"}").andExpect(status().isOk());
@@ -265,8 +258,8 @@ class BookmarkControllerTests {
     void forgetsTheAnswerOfAnOldAddress() throws Exception {
         String other = "https://buses.example/";
         var trains = new CompletableFuture<Optional<PageDetails>>();
-        given(visitor.visit(URL)).willAnswer(_ -> trains.join());
-        given(visitor.visit(other)).willReturn(Optional.of(new PageDetails("Buses", null)));
+        willAnswer(_ -> trains.join()).given(visitor).visit(URL);
+        willReturn(Optional.of(new PageDetails("Buses", null))).given(visitor).visit(other);
 
         String id = idOf(save("{\"url\": \"%s\"}".formatted(URL)));
         update(id, "{\"url\": \"%s\"}".formatted(other))
@@ -283,7 +276,7 @@ class BookmarkControllerTests {
 
     @Test
     void asksAgainWhenTheUserRemovesTheTitle() throws Exception {
-        given(visitor.visit(URL)).willReturn(Optional.of(DETAILS));
+        willReturn(Optional.of(DETAILS)).given(visitor).visit(URL);
         String id = saveWithTitle(URL, "My trains");
 
         update(id, "{\"title\": \"  \"}")
@@ -318,13 +311,6 @@ class BookmarkControllerTests {
     }
 
     // List
-
-    @Test
-    void showsAnEmptyList() throws Exception {
-        list("").andExpect(status().isOk())
-                .andExpect(jsonPath("$.items", empty()))
-                .andExpect(jsonPath("$.nextCursor").value(nullValue()));
-    }
 
     @Test
     void showsTheNewestFirst() throws Exception {
@@ -509,9 +495,7 @@ class BookmarkControllerTests {
     }
 
     private void useUp(RateLimit limit) {
-        while (rateLimiter.tryOnce(limit, asha.id().toString())) {
-            // Until nothing is left.
-        }
+        limits.useUp(limit, asha.id().toString());
     }
 
     private static void assertGone(ResultActions answer) throws Exception {

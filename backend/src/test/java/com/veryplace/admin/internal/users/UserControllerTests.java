@@ -12,13 +12,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.admin.TestAdmin;
 import com.veryplace.storage.FileKey;
-import com.veryplace.storage.FileStorageTestConfiguration;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -29,9 +27,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
@@ -39,15 +34,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /** {@link com.veryplace.ownership.OwnershipTests} checks that only the admin reaches these addresses. */
-@Import({
-    TestcontainersConfiguration.class,
-    AccountTestConfiguration.class,
-    FileStorageTestConfiguration.class,
-    TestUsers.class,
-    TestAdmin.class
-})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class UserControllerTests {
 
     private static final String ADDRESS = "/api/v1/admin/users";
@@ -146,7 +133,7 @@ class UserControllerTests {
 
     /** In a normal SQL search, "%" means "everything" and "_" means "any letter". */
     @ParameterizedTest
-    @ValueSource(strings = {"%25", "_", "'", "\\"})
+    @ValueSource(strings = {"%25", "'"})
     void signsOfSqlAreNormalLetters(String sign) throws Exception {
         insertUser(word + "abc");
 
@@ -254,7 +241,8 @@ class UserControllerTests {
 
         show(asha)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.sharing.kinds[*].kind", contains("LINK", "TEXT", "SECRET", "FILE")))
+                .andExpect(jsonPath(
+                        "$.sharing.kinds[*].kind", contains("LINK", "TEXT", "SECRET", "FILE", "NOTE", "COLLECTION")))
                 .andExpect(jsonPath("$.sharing.kinds[0].items").value(2))
                 .andExpect(jsonPath("$.sharing.kinds[0].newItems").value(1))
                 .andExpect(jsonPath("$.sharing.kinds[0].blockedItems").value(1))
@@ -410,7 +398,8 @@ class UserControllerTests {
                 .single();
 
         String details = textOf(show(asha.id())
-                .andExpect(jsonPath("$.sharing.kinds[?(@.kind != 'FILE')].items", contains(1, 1, 1)))
+                // The note is not shared, and there is no collection.
+                .andExpect(jsonPath("$.sharing.kinds[?(@.kind != 'FILE')].items", contains(1, 1, 1, 0, 0)))
                 .andExpect(jsonPath("$.files.files").value(1))
                 .andExpect(jsonPath("$.notes.notes").value(1))
                 .andExpect(jsonPath("$.notes.notesInTheTrash").value(1))

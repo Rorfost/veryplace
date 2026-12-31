@@ -75,11 +75,11 @@ test("the page is in the main part, and one link jumps to it", () => {
 });
 
 test.each(["/dashboard", "/dashboard/week"])(
-    "both menus mark the dashboard on %s",
+    "both menus mark the start page on %s",
     (address) => {
         openApp(address);
 
-        const links = linksInTheMenus("Dashboard");
+        const links = linksInTheMenus("Home");
         expect(links).toHaveLength(2);
 
         links.forEach((link) =>
@@ -91,7 +91,7 @@ test.each(["/dashboard", "/dashboard/week"])(
 test("the menus mark nothing on a page that they do not have", () => {
     openApp("/dashboard-old");
 
-    linksInTheMenus("Dashboard").forEach((link) =>
+    linksInTheMenus("Home").forEach((link) =>
         expect(link).not.toHaveAttribute("aria-current"),
     );
 });
@@ -269,9 +269,10 @@ test("the phone menu has all pages, the user and the theme", async () => {
             address,
         ),
     );
-    expect(
-        within(menu).getByRole("link", { name: "Dashboard" }),
-    ).toHaveAttribute("aria-current", "page");
+    expect(within(menu).getByRole("link", { name: "Home" })).toHaveAttribute(
+        "aria-current",
+        "page",
+    );
     expect(within(menu).getByText("asha@example.com")).toBeInTheDocument();
 
     const darkTheme = within(menu).getByRole("switch", { name: "Dark theme" });

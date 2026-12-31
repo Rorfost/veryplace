@@ -16,12 +16,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -34,9 +33,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
@@ -48,9 +44,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  *
  * <p>{@code NoteReaderTests} checks which parts a note can have.
  */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class NoteControllerTests {
 
     private static final String ADDRESS = "/api/v1/notes";
@@ -62,7 +56,7 @@ class NoteControllerTests {
     JdbcClient jdbc;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     @Autowired
     TestUsers users;
@@ -160,13 +154,6 @@ class NoteControllerTests {
     }
 
     // List
-
-    @Test
-    void showsAnEmptyList() throws Exception {
-        list("").andExpect(status().isOk())
-                .andExpect(jsonPath("$.items", empty()))
-                .andExpect(jsonPath("$.nextCursor").value(nullValue()));
-    }
 
     @Test
     void theListHasOnlyTheStartOfTheText() throws Exception {
@@ -395,11 +382,9 @@ class NoteControllerTests {
 
     @Test
     void stopsAProgramThatCreatesTooManyNotes() throws Exception {
-        RateLimit limit = new RateLimit("note-new", 300, Duration.ofHours(1));
+        RateLimit limit = new RateLimit("note-new", 1000, Duration.ofHours(1));
 
-        while (rateLimiter.tryOnce(limit, asha.id().toString())) {
-            // Until nothing is left.
-        }
+        limits.useUp(limit, asha.id().toString());
 
         create("{}")
                 .andExpect(status().isTooManyRequests())

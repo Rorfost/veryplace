@@ -1,17 +1,16 @@
 import { z } from "zod";
-import {
-    shareOptionsShape,
-    toChangedRules,
-    toNewRules,
-    toShareOptions,
-} from "../options/share-options-values";
-import type { Link } from "./queries";
+import { shareOptionsShape, toNewRules } from "../options/share-options-values";
 
 /** Only the backend knows which addresses are good, and it adds "https://" when it is missing. */
 const targetUrlSchema = z.string().trim().min(1, "Enter a web address.");
 
+/** For a link that exists. The share box changes its options. */
+export const targetSchema = z.object({ targetUrl: targetUrlSchema });
+
+export type TargetValues = z.infer<typeof targetSchema>;
+
 export const linkSchema = z.object({
-    targetUrl: targetUrlSchema,
+    ...targetSchema.shape,
     ...shareOptionsShape,
 });
 
@@ -27,19 +26,4 @@ export const targetUrlErrors = {
 
 export function toNewLink({ targetUrl, ...options }: LinkValues) {
     return { targetUrl, ...toNewRules(options) };
-}
-
-export function toLinkValues(link: Link): LinkValues {
-    return { targetUrl: link.targetUrl, ...toShareOptions(link) };
-}
-
-/** Only what the user changed. */
-export function toLinkChanges(
-    { targetUrl, ...options }: LinkValues,
-    link: Link,
-) {
-    return {
-        targetUrl: targetUrl === link.targetUrl ? undefined : targetUrl,
-        ...toChangedRules(options, link),
-    };
 }

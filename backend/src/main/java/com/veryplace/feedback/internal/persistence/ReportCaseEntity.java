@@ -1,8 +1,7 @@
 package com.veryplace.feedback.internal.persistence;
 
+import com.veryplace.feedback.ReportedKind;
 import com.veryplace.feedback.WorkStatus;
-import com.veryplace.sharing.ReportedItem;
-import com.veryplace.sharing.SharedItemKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -15,7 +14,10 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** One shared item that people reported. {@link ReportCaseRepository#createIfMissing} makes a new one. */
+/**
+ * One shared item that people reported. {@link ReportCaseRepository} makes a new one. It is about a public link, or about
+ * a thing that somebody with access reported.
+ */
 @Entity
 @Table(name = "report_cases")
 @Getter
@@ -26,18 +28,25 @@ public class ReportCaseEntity {
     @Id
     private UUID id;
 
-    @Column(nullable = false, updatable = false)
+    /** Empty when the case is about a thing. */
+    @Column(updatable = false)
     private UUID sharedItemId;
+
+    /** A collection, a note or a file, or the account of a profile. Empty when the case is about a public link. */
+    @Column(updatable = false)
+    private UUID thingId;
+
+    /** The link that we blocked to stop the thing. Empty until then. */
+    private UUID thingLinkId;
 
     /** Empty when a guest shared the item. */
     private UUID itemOwnerId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, updatable = false)
-    private SharedItemKind itemKind;
+    private ReportedKind itemKind;
 
-    /** The link in the newest report. */
-    @Column(nullable = false)
+    /** The link in the newest report. Empty when the case is about a thing. */
     private String link;
 
     @Enumerated(EnumType.STRING)
@@ -47,12 +56,28 @@ public class ReportCaseEntity {
     @Column(nullable = false)
     private Instant lastReportAt;
 
-    /** @param reportedLink what the person saw, such as "/s/raj/my-trip" */
-    public ReportEntity addReport(ReportedItem item, String reportedLink, ReportEntity.Message message) {
-        ReportEntity report = new ReportEntity(id, reportedLink, item.targetUrl(), message);
+    /** Somebody with access reported it, so it may have no public link. */
+    public boolean isAboutThing() {
+        return thingId != null && !isAboutProfile();
+    }
 
-        // A guest may have an account by now.
-        itemOwnerId = item.ownerId();
+    public boolean isAboutProfile() {
+        return itemKind == ReportedKind.PROFILE;
+    }
+
+    public void rememberBlockedLink(UUID linkId) {
+        thingLinkId = linkId;
+    }
+
+    /**
+     * @param ownerId a guest who shared the item may have an account by now
+     * @param targetUrl where a short link goes now. {@code null} for every other kind
+     * @param reportedLink what the person saw, such as "/s/raj/my-trip". {@code null} for a thing
+     */
+    public ReportEntity addReport(UUID ownerId, String targetUrl, String reportedLink, ReportEntity.Message message) {
+        ReportEntity report = new ReportEntity(id, reportedLink, targetUrl, message);
+
+        itemOwnerId = ownerId;
         link = reportedLink;
         lastReportAt = report.getCreatedAt();
 

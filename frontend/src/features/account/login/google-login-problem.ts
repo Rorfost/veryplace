@@ -12,6 +12,8 @@ const messages: Record<GoogleLoginProblem, string> = {
         "The login with Google did not work. Try again in a moment.",
     GOOGLE_EMAIL_NOT_VERIFIED:
         "Google has not confirmed the email of this account yet. Confirm it at Google first, or sign up with your email.",
+    SIGN_UP_OFF:
+        "New accounts are turned off for a short time. Try again later. If you already have an account, log in with it.",
     PASSWORD_LOGIN_NEEDED:
         "There is already an account with this email. Log in with your password.",
     OTHER_GOOGLE_ACCOUNT:

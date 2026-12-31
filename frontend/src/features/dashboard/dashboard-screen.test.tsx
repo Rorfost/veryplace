@@ -4,11 +4,18 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui/toast";
 import { LoginWatcher } from "@/features/account/session/login-watcher";
+import type { CollectionPreview } from "@/features/collections/queries";
+import { UploadsProvider } from "@/features/files/upload/uploads-provider";
 import { asha } from "@/test/asha";
 import { DashboardScreen } from "./dashboard-screen";
 import type { Dashboard } from "./queries";
 
-vi.mock("next/navigation", () => import("@/test/next-address"));
+const push = vi.fn();
+
+vi.mock("next/navigation", async () => ({
+    ...(await import("@/test/next-address")),
+    useRouter: () => ({ push }),
+}));
 vi.mock("next/link", () => import("@/test/next-link"));
 
 /** It is already Thursday in India, and still Wednesday in Europe. */
@@ -41,6 +48,7 @@ const taskOf = (id: string, title: string, date: string, time?: string) => ({
 });
 
 let dashboard: Dashboard;
+let collections: CollectionPreview[];
 let isBroken: boolean;
 let requests: { method: string; path: string; body?: unknown }[];
 
@@ -48,6 +56,16 @@ beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"], now: new Date(NOW) });
     document.cookie = "XSRF-TOKEN=token; path=/";
     dashboard = empty;
+    collections = [
+        {
+            id: "c1",
+            name: "Goa",
+            description: null,
+            changedAt: NOW,
+            isShared: false,
+            things: [{ kind: "NOTE", count: 2 }],
+        },
+    ];
     isBroken = false;
     requests = [];
 
@@ -83,6 +101,14 @@ beforeEach(() => {
                 return Response.json({ bookmark, isNew: true });
             }
 
+            if (path === "/collections") {
+                if (method === "POST") {
+                    return Response.json({ id: "c2", ...body });
+                }
+
+                return Response.json({ items: collections });
+            }
+
             return Response.json(path === "/dashboard" ? dashboard : {});
         }),
     );
@@ -91,14 +117,16 @@ beforeEach(() => {
 function open() {
     render(
         <LoginWatcher account={asha}>
-            <DashboardScreen />
-            <Toaster />
+            <UploadsProvider>
+                <DashboardScreen />
+                <Toaster />
+            </UploadsProvider>
         </LoginWatcher>,
         { wrapper: QueryProvider },
     );
 }
 
-/** One of the four lists, after it is there. */
+/** One of the five lists, after it is there. */
 const part = async (name: string) =>
     within(await screen.findByRole("region", { name }));
 
@@ -111,6 +139,48 @@ test("greets the user with the first name", () => {
     open();
 
     expect(screen.getByRole("heading", { name: "Hello, Asha" })).toBeVisible();
+});
+
+test("shows the collections of the user", async () => {
+    open();
+    const list = await part("Recent collections");
+
+    expect(await list.findByRole("link", { name: "Goa" })).toHaveAttribute(
+        "href",
+        "/collections/c1",
+    );
+    expect(list.getByText("2 notes")).toBeVisible();
+    expect(screen.queryByText(/^What do you want to put/)).toBeNull();
+});
+
+test("somebody new starts with a collection", async () => {
+    collections = [];
+    const user = userEvent.setup();
+    open();
+    const start = await part("What do you want to put together?");
+
+    await user.type(start.getByRole("textbox", { name: "Name" }), "My move");
+    await user.click(start.getByRole("button", { name: "Create collection" }));
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/collections/c2"));
+    expect(requests).toContainEqual({
+        method: "POST",
+        path: "/collections",
+        body: { name: "My move" },
+    });
+});
+
+test("the first step does not come back after a skip", async () => {
+    collections = [];
+    const user = userEvent.setup();
+    open();
+    const start = await part("What do you want to put together?");
+
+    await user.click(start.getByRole("button", { name: "Skip" }));
+
+    expect(screen.queryByText(/^What do you want to put/)).toBeNull();
+    expect(localStorage.length).toBe(1);
+    localStorage.clear();
 });
 
 test("shows what is due, with the day where the user is", async () => {
@@ -245,13 +315,13 @@ test("a newer dashboard knows better if a task is done", async () => {
     await waitFor(() => expect(box).not.toBeChecked());
 });
 
-test("can try again when the dashboard does not load", async () => {
+test("can try again when the page does not load", async () => {
     isBroken = true;
     const user = userEvent.setup();
     open();
 
     expect(
-        await screen.findByText("We could not load your dashboard"),
+        await screen.findByText("We could not load your things"),
     ).toBeVisible();
 
     isBroken = false;
@@ -260,73 +330,40 @@ test("can try again when the dashboard does not load", async () => {
     expect(await part("Due soon")).toBeDefined();
 });
 
-test("adds a task that is due today, and shows it in the list", async () => {
-    const user = userEvent.setup();
-    open();
-    await part("Due soon");
-
-    await user.click(screen.getByRole("button", { name: "New task" }));
-    expect(screen.getByRole("textbox", { name: "Add a task" })).toHaveFocus();
-
-    dashboard = {
-        ...empty,
-        tasks: [taskOf("t1", "Buy milk", "2027-01-07")],
-    };
-    await user.keyboard("Buy milk{Enter}");
-
-    expect(await screen.findByText("It is due today.")).toBeVisible();
-    expect(await screen.findByRole("link", { name: /Buy milk/ })).toBeVisible();
-    expect(requests.find(({ path }) => path === "/tasks")?.body).toMatchObject({
-        title: "Buy milk",
-        due: { date: "2027-01-07", time: null },
-    });
-});
-
-test("saves a bookmark, and shows it in the list", async () => {
+test("saves a website from the box, and shows it in the list", async () => {
     const user = userEvent.setup();
     open();
     await part("Recent bookmarks");
 
-    await user.click(screen.getByRole("button", { name: "New bookmark" }));
     dashboard = { ...empty, bookmarks: [bookmark] };
-    await user.keyboard("example.com/goa{Enter}");
+    await user.type(
+        screen.getByRole("textbox", { name: "Paste, type or drop anything" }),
+        "example.com/goa{Enter}",
+    );
 
     expect(
         await screen.findByRole("link", { name: /Hotels in Goa/ }),
     ).toBeVisible();
     expect(requests.find(({ path }) => path === "/bookmarks")?.body).toEqual({
         url: "example.com/goa",
-        tagIds: [],
     });
 });
 
-test("opens one form at a time, and closes it again", async () => {
+test("puts everything into the chosen collection", async () => {
     const user = userEvent.setup();
     open();
-    const newLink = screen.getByRole("button", { name: "New link" });
 
-    await user.click(screen.getByRole("button", { name: "New task" }));
-    await user.click(newLink);
+    await user.click(
+        await screen.findByRole("combobox", { name: "Collection: none" }),
+    );
+    await user.click(await screen.findByRole("option", { name: "Goa" }));
+    await user.type(
+        screen.getByRole("textbox", { name: "Paste, type or drop anything" }),
+        "Pack the bag{Enter}",
+    );
 
-    expect(newLink).toHaveAttribute("aria-expanded", "true");
-    expect(
-        screen.getByRole("button", { name: "Create short link" }),
-    ).toBeVisible();
-    expect(screen.queryByRole("textbox", { name: "Add a task" })).toBeNull();
-
-    await user.click(newLink);
-
-    expect(newLink).toHaveAttribute("aria-expanded", "false");
-    expect(
-        screen.queryByRole("button", { name: "Create short link" }),
-    ).toBeNull();
-});
-
-test("a new note opens in the editor", () => {
-    open();
-
-    expect(screen.getByRole("link", { name: "New note" })).toHaveAttribute(
-        "href",
-        "/notes/new",
+    expect(await screen.findByText("Note saved:")).toBeVisible();
+    expect(requests.map(({ path }) => path)).toContain(
+        "/notes?collectionId=c1",
     );
 });

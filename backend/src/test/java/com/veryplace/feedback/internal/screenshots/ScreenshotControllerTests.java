@@ -7,15 +7,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
 import com.veryplace.common.TestPictures;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.storage.FileKey;
-import com.veryplace.storage.FileStorageTestConfiguration;
 import com.veryplace.storage.FileStorageTestConfiguration.FakeFileStorage;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
@@ -28,9 +26,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
@@ -38,14 +33,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /** {@link com.veryplace.ownership.OwnershipTests} checks that nobody can add a picture to the message of another user. */
-@Import({
-    TestcontainersConfiguration.class,
-    AccountTestConfiguration.class,
-    FileStorageTestConfiguration.class,
-    TestUsers.class
-})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class ScreenshotControllerTests {
 
     private static final byte[] BLUE = TestPictures.draw("png", 800, 600, Color.BLUE);
@@ -70,7 +58,7 @@ class ScreenshotControllerTests {
     ScreenshotCleanup cleanup;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     TestUser asha;
     String feedbackId;
@@ -173,9 +161,7 @@ class ScreenshotControllerTests {
     @Test
     void oneUserCanSend10PicturesInOneHour() throws Exception {
         RateLimit limit = new RateLimit("feedback-screenshot", 10, Duration.ofHours(1));
-        while (rateLimiter.tryOnce(limit, asha.id().toString())) {
-            // Until there are no tries left.
-        }
+        limits.useUp(limit, asha.id().toString());
 
         add(BLUE).andExpect(status().isTooManyRequests());
     }

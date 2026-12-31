@@ -27,6 +27,15 @@ public interface TaskRepository extends JpaRepository<TaskEntity, UUID> {
     @Query("SELECT t FROM TaskEntity t WHERE t.id = :id AND t.accountId = :accountId")
     Optional<TaskEntity> findAndLockByIdAndAccountId(UUID id, UUID accountId);
 
+    /** Also a task of somebody else. Only {@link com.veryplace.access.AccessService} decides who gets it. */
+    @Query("SELECT t FROM TaskEntity t WHERE t.id = :id")
+    Optional<TaskEntity> findOfAnybody(UUID id);
+
+    /** The same for a change. Other changes to this task wait until our transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT t FROM TaskEntity t WHERE t.id = :id")
+    Optional<TaskEntity> findAndLockOfAnybody(UUID id);
+
     long countByAccountId(UUID accountId);
 
     @NativeQuery("SELECT count(*) FROM tasks WHERE account_id = :accountId AND deleted_at IS NOT NULL")
@@ -84,13 +93,9 @@ public interface TaskRepository extends JpaRepository<TaskEntity, UUID> {
     @NativeQuery("SELECT id FROM tasks WHERE deleted_at < :deletedBefore ORDER BY deleted_at LIMIT :max")
     List<UUID> findOldInTheTrash(Instant deletedBefore, int max);
 
-    /** Looks at the time again, because the owner may take the task out of the trash at the same moment. */
-    @Modifying
-    @Transactional
-    @NativeQuery("DELETE FROM tasks WHERE id = :id AND deleted_at < :deletedBefore")
-    void deleteOldInTheTrash(UUID id, Instant deletedBefore);
-
     /** For the export. In the order of the IDs, so an item that changes meanwhile never comes two times. */
     @Query("SELECT x FROM TaskEntity x WHERE x.accountId = :accountId AND x.id > :after ORDER BY x.id")
     List<TaskEntity> findAfter(UUID accountId, UUID after, Limit limit);
+
+    long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(Instant from, Instant to);
 }

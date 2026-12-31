@@ -6,9 +6,11 @@ import com.veryplace.account.internal.block.AccountBlockService;
 import com.veryplace.account.internal.deletion.AccountDeletionService;
 import com.veryplace.account.internal.deletion.AccountRestoreService;
 import com.veryplace.account.internal.passwordreset.PasswordResetService;
+import com.veryplace.account.internal.photo.PhotoService;
 import com.veryplace.account.internal.removal.AccountRemovalService;
 import com.veryplace.account.internal.sessions.SessionService;
 import com.veryplace.account.internal.username.UsernameService;
+import com.veryplace.account.internal.verification.EmailVerificationService;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,8 +22,10 @@ class DefaultUserActions implements UserActions {
 
     private final SessionService sessions;
     private final PasswordResetService passwordResets;
+    private final EmailVerificationService verifications;
     private final AccountBlockService blocks;
     private final UsernameService usernames;
+    private final PhotoService photos;
     private final AccountDeletionService deletions;
     private final AccountRestoreService restores;
     private final AccountRemovalService removals;
@@ -42,6 +46,11 @@ class DefaultUserActions implements UserActions {
     }
 
     @Override
+    public void sendConfirmation(UUID accountId) {
+        verifications.sendLinkByUs(accountId);
+    }
+
+    @Override
     public void block(UUID accountId, AccountBlockReason reason) {
         blocks.block(accountId, reason);
     }
@@ -54,6 +63,11 @@ class DefaultUserActions implements UserActions {
     @Override
     public void banUsername(UUID accountId, String username) {
         usernames.ban(accountId, username);
+    }
+
+    @Override
+    public void removePhoto(UUID accountId) {
+        photos.removeByUs(accountId);
     }
 
     @Override

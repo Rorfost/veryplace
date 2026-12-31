@@ -73,7 +73,7 @@ class DefaultRateLimiter implements RateLimiter {
         return bucketOf(limit, who).tryConsumeAndReturnRemaining(1);
     }
 
-    private BucketProxy bucketOf(RateLimit limit, String who) {
+    BucketProxy bucketOf(RateLimit limit, String who) {
         // The limit is part of the ID with its numbers, so changed numbers work at once.
         byte[] id = Sha256.hash(limit + " " + who);
 

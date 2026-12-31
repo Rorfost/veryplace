@@ -45,9 +45,9 @@ class EmailVerificationEmails {
     private EmailMessage confirmEmail(EmailLink link) {
         return new EmailMessage(
                 link.email(),
-                "Confirm your email",
+                "Confirm your email for VeryPlace",
                 List.of(
-                        "Someone signed up for VeryPlace with this email address. If it was you, open the link and enter the password that you chose.",
+                        "Someone signed up for VeryPlace with this email address. If it was you, open the link to finish your account.",
                         "The link works once, and only for 24 hours.",
                         "If it was not you, you can ignore this email."),
                 new EmailButton("Confirm email", frontend.addressOf(CONFIRM_PAGE + link.token())));

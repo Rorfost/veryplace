@@ -17,6 +17,8 @@ import { useCreateSecret } from "./mutations";
 import { emptySecret, secretSchema, type SecretValues } from "./schemas";
 
 type CreateSecretFormProps = {
+    /** The start of the form. */
+    secret?: string;
     autoFocus?: boolean;
     /** Gets the complete link. Nobody can make it again later. */
     onCreated: (link: string) => void;
@@ -24,6 +26,7 @@ type CreateSecretFormProps = {
 
 /** It also works for somebody without an account. */
 export function CreateSecretForm({
+    secret = "",
     autoFocus,
     onCreated,
 }: CreateSecretFormProps) {
@@ -31,7 +34,7 @@ export function CreateSecretForm({
 
     const form = useForm<SecretValues>({
         resolver: zodResolver(secretSchema),
-        defaultValues: emptySecret,
+        defaultValues: { ...emptySecret, secret },
     });
     const { errors } = form.formState;
 

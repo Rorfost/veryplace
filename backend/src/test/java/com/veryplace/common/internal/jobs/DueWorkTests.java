@@ -2,7 +2,7 @@ package com.veryplace.common.internal.jobs;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.common.DueWork;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,15 +17,12 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
+@AppTest
 @ExtendWith(OutputCaptureExtension.class)
 class DueWorkTests {
 

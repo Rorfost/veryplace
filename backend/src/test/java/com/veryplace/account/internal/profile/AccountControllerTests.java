@@ -4,9 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.entry;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
-import com.veryplace.storage.FileStorageTestConfiguration;
+import com.veryplace.ServerTest;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -22,16 +20,12 @@ import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 /** Uses a real server, because simulated requests skip the session cookie. */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, FileStorageTestConfiguration.class})
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@ServerTest
 class AccountControllerTests {
 
     private static final String ME = "/api/v1/accounts/me";
@@ -69,7 +63,8 @@ class AccountControllerTests {
                         entry("photoUrl", null),
                         entry("photosEnabled", true),
                         entry("hasGooglePhoto", false),
-                        entry("isAdmin", false));
+                        entry("isAdmin", false),
+                        entry("isDeveloper", false));
     }
 
     /** The page asks for this again and again, so an old answer would show a user who already logged out. */
@@ -154,7 +149,8 @@ class AccountControllerTests {
                         entry("photoUrl", null),
                         entry("photosEnabled", true),
                         entry("hasGooglePhoto", false),
-                        entry("isAdmin", false));
+                        entry("isAdmin", false),
+                        entry("isDeveloper", false));
         assertThat(JsonPath.<String>read(getMe(otherDevice).body(), "$.name")).isEqualTo("Asha Rao");
     }
 

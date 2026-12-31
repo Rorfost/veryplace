@@ -4,6 +4,114 @@
  */
 
 export interface paths {
+    "/api/v1/access/{kind}/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show who has access to my thing
+         * @description Only its owner can see this.
+         */
+        get: operations["showPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Decide what others can do with my thing
+         * @description canBeCopied is the button "Save to my VeryPlace". In a collection, it also counts for the things in it. Copies that people saved before stay with them.
+         */
+        patch: operations["changeThing"];
+        trace?: never;
+    };
+    "/api/v1/access/{kind}/{itemId}/others": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show who works on a thing of somebody else
+         * @description Only for somebody in the list who can edit the thing. It shows names, and never the email of an invitation.
+         */
+        get: operations["showOthers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/access/{kind}/{itemId}/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give somebody access to my thing
+         * @description Up to 50 people for each thing. Somebody who has access already gets the new right. In a collection, the right also counts for the things in it, except private ones. An invitation by email works for an account with exactly this confirmed email, and ends after 30 days when nobody opens the thing. The answer never shows if this account exists.
+         */
+        post: operations["addPerson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/access/{kind}/{itemId}/people/{personId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Take access away from somebody
+         * @description It counts at once, also in a page that is open. The person hears nothing.
+         */
+        delete: operations["removePerson"];
+        options?: never;
+        head?: never;
+        /**
+         * Change what somebody can do with my thing
+         * @description It counts at once.
+         */
+        patch: operations["changePerson"];
+        trace?: never;
+    };
+    "/api/v1/access/{kind}/{itemId}/people/{personId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give access back to somebody
+         * @description For a click by mistake. The person has the same right as before, and gets no new email.
+         */
+        post: operations["bringPersonBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounts/me": {
         parameters: {
             query?: never;
@@ -300,6 +408,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/banned-usernames": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the usernames that nobody can choose
+         * @description At most 500, the newest is first. Our own names, such as "admin", are not in the list.
+         */
+        get: operations["listBannedUsernames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/banned-usernames/{username}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Ban a username
+         * @description For a name that belongs to nobody. To take away the name of a user, use the action REMOVE_USERNAME.
+         */
+        put: operations["banUsername"];
+        post?: never;
+        /**
+         * Allow a username again
+         * @description Everybody can choose it again. The change is in the history.
+         */
+        delete: operations["allowUsername"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/controls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show what is on, and the message to everybody
+         * @description Sharing without an account must also be on in the settings of the server.
+         */
+        get: operations["showControls"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/controls/announcement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Show a message to everybody
+         * @description At the top of every page, also for visitors. It takes the place of the message before.
+         */
+        put: operations["showAnnouncement"];
+        post?: never;
+        /**
+         * Remove the message to everybody
+         * @description Nobody sees it anymore. Without a message, nothing changes.
+         */
+        delete: operations["removeAnnouncement"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/controls/switches/{part}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Turn a part of the app on or off
+         * @description It counts at once. What people already have stays and still works.
+         */
+        put: operations["changeSwitch"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/daily-numbers": {
         parameters: {
             query?: never;
@@ -327,7 +543,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show the size of the database and of each table */
+        /**
+         * Show the size of the database and of each table
+         * @description The largest table is first. It shows only numbers, never what is in a table.
+         */
         get: operations["showDatabase"];
         put?: never;
         post?: never;
@@ -394,7 +613,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change how far the admin is with a message */
+        /**
+         * Change how far the admin is with a message
+         * @description The person who wrote it does not get an email.
+         */
         patch: operations["changeFeedback"];
         trace?: never;
     };
@@ -642,6 +864,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{userId}/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the photo of a user with a public profile
+         * @description A JPEG. The photo of a private profile is private for the admin too.
+         */
+        get: operations["showPhotoOfUser"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users/{userId}/report-cases": {
         parameters: {
             query?: never;
@@ -682,6 +924,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/announcement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the message to everybody
+         * @description Needs no login. Our team writes it, for example before the app is away for a short time.
+         */
+        get: operations["showCurrentAnnouncement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/confirm-email-change": {
         parameters: {
             query?: never;
@@ -713,7 +975,7 @@ export interface paths {
         put?: never;
         /**
          * Send a link to choose a new password
-         * @description Sends at most one link per minute. The answer is the same when there is no account.
+         * @description Sends the link only to the email of the account, and at most one per minute.
          */
         post: operations["forgotPassword"];
         delete?: never;
@@ -902,7 +1164,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/bookmark-folders": {
+    "/api/v1/blocked-people": {
         parameters: {
             query?: never;
             header?: never;
@@ -910,23 +1172,19 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Show my folders for bookmarks
-         * @description All of them, from A to Z.
+         * Show the people who I blocked
+         * @description The newest is first. Somebody whose account does not work now is missing.
          */
-        get: operations["showMyFolders_1"];
+        get: operations["showBlockedPeople"];
         put?: never;
-        /**
-         * Create a folder for bookmarks
-         * @description Each name exists only once. A folder is never inside another one. A user can have up to 200.
-         */
-        post: operations["createFolder_1"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/bookmark-folders/{folderId}": {
+    "/api/v1/blocked-people/{blockId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -937,14 +1195,13 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Delete a folder for bookmarks
-         * @description The bookmarks in it are not deleted. They are in no folder after that.
+         * Unblock a person
+         * @description What this person shares with me is in my list again.
          */
-        delete: operations["deleteFolder_1"];
+        delete: operations["unblockPerson"];
         options?: never;
         head?: never;
-        /** Rename a folder for bookmarks */
-        patch: operations["renameFolder_1"];
+        patch?: never;
         trace?: never;
     };
     "/api/v1/bookmarks": {
@@ -962,9 +1219,49 @@ export interface paths {
         put?: never;
         /**
          * Save a website as a bookmark
-         * @description Only the address is required. Without a title, we open the website in the background and use its title and description. A user has each website only once: for the same address again, the answer has the bookmark that is there already. A bookmark is private: only its owner can read it.
+         * @description Only the address is required. Without a title, we open the website in the background and use its title and description. A user has each website only once: for the same address again, the answer has the bookmark that is there already. A bookmark is private: only its owner can read it. With a collection, the bookmark goes into it at once and belongs to its owner.
          */
         post: operations["saveBookmark"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookmarks/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import bookmarks
+         * @description For the bookmarks of a browser, at most 200 at once. The website reads the file, so we never get the file itself. We do not open the websites. The answer has the ID of each bookmark in the same order, also for one that the user had already. It has nothing for an address that is not a website. To put them into a collection, add them after that.
+         */
+        post: operations["importBookmarks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookmarks/import/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find out which websites I have
+         * @description Before an import, at most 1,000 at once. The answer says for each address if the user has a bookmark of it, in the same order. Bookmarks in the trash do not count.
+         */
+        post: operations["checkBookmarks"];
         delete?: never;
         options?: never;
         head?: never;
@@ -978,7 +1275,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show one of my bookmarks */
+        /**
+         * Show a bookmark
+         * @description Mine, or one in a collection that somebody shared with me.
+         */
         get: operations["showBookmark"];
         put?: never;
         post?: never;
@@ -991,7 +1291,7 @@ export interface paths {
         head?: never;
         /**
          * Change a bookmark
-         * @description A field that the request does not have stays the same. When the title is empty after a change of the address or the title, we ask the website for it.
+         * @description A field that the request does not have stays the same. When the title is empty after a change of the address or the title, we ask the website for it. Somebody with the right to edit can change the title and the description.
          */
         patch: operations["updateBookmark"];
         trace?: never;
@@ -1016,6 +1316,698 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/collecting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the collection to which I can add something
+         * @description Needs no login, but the key that came from opening the link. The browser makes its own random key and keeps it. Only with this key or the same account, a person sees and takes back what they sent.
+         */
+        get: operations["showCollectingPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collecting/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a file to the collection that I opened
+         * @description The same rules as for a note. A file can have up to 10 MB without an account, and up to 20 MB with one. It uses the space of the owner. A web page (HTML) and a program do not work.
+         */
+        post: operations["sendFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collecting/things": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a note or a website to the collection that I opened
+         * @description It waits until the owner keeps it, and only the owner sees it. Without an account, one browser can add 10 things in one day.
+         */
+        post: operations["sendThing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collecting/things/{sentThingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Take back something that I sent
+         * @description Works from the same browser or the same account, until the owner keeps it.
+         */
+        delete: operations["takeBackThing"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collection-places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show in which of my collections a thing is
+         * @description Also answers when the thing is in no collection.
+         */
+        get: operations["showPlacesOfThing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show my collections
+         * @description All of them. The one that changed last comes first. Collections in the trash are not in the list.
+         */
+        get: operations["showMyCollections"];
+        put?: never;
+        /**
+         * Create a collection
+         * @description Each name exists only once. A user can have up to 200 collections. A new collection is private, until its owner makes a link to it.
+         */
+        post: operations["createCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show a collection with everything in it
+         * @description Mine, or one that somebody shared with me. Then private things are missing.
+         */
+        get: operations["showCollection"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a collection
+         * @description The collection goes to the trash. The owner can restore it for 30 days. Its things stay.
+         */
+        delete: operations["deleteCollection"];
+        options?: never;
+        head?: never;
+        /**
+         * Change the name, the description or a switch of a collection
+         * @description A field that the request does not have stays the same.
+         */
+        patch: operations["updateCollection"];
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show how often people opened my shared collection
+         * @description The same numbers as for a short link. We save nothing about the visitors.
+         */
+        get: operations["showCollectionAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/collecting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show how people can add things to my collection
+         * @description Shows the link that only collects, and its rules. Only the owner sees them.
+         */
+        get: operations["showCollecting"];
+        /**
+         * Let people add things to my collection
+         * @description Makes a link that only collects, or changes its rules and turns it on again. Everything that people send waits until I keep it, and only I see it. It uses my space.
+         */
+        put: operations["startCollecting"];
+        post?: never;
+        /**
+         * Stop collecting
+         * @description Turns the link off. What waits already stays, and I can still keep it.
+         */
+        delete: operations["stopCollecting"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the picture on a collection
+         * @description Mine, or one that somebody shared with me.
+         */
+        get: operations["showCover"];
+        put?: never;
+        /**
+         * Use an own picture as the cover of my collection
+         * @description Send a form with one field "file": a JPEG or a PNG with at most 4 million pixels. We draw it again and do not keep the file. It uses my space, so it can also answer everything that an upload of a file answers. For one of our patterns, change the collection.
+         */
+        post: operations["changeCover"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Follow a collection that somebody shared with me
+         * @description For somebody in the list of people. For the owner, it does nothing.
+         */
+        put: operations["follow"];
+        post?: never;
+        /**
+         * Stop following a collection that somebody shared with me
+         * @description I get no more emails about new things in it. It is still shared with me.
+         */
+        delete: operations["stopFollowing"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/given-work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give things to somebody
+         * @description For the owner and the people who can edit. All of the things or none.
+         */
+        post: operations["giveWork"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show what happened in my collection
+         * @description Who added, changed or took out something in the last 90 days. Only the owner can see it.
+         */
+        get: operations["showHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/people/{personId}/things": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete what one person added to my collection
+         * @description The things go to the trash of the owner. It also works after the owner removed this person from the list. What the person changed in other things stays.
+         */
+        delete: operations["deleteThingsOfPerson"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/qr-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a QR code for my shared collection
+         * @description A picture in the look of VeryPlace that opens the link with the code, so a printed one still works after a new name. SVG is best for printing, and PNG has 1024 x 1024 pixels.
+         */
+        get: operations["showCollectionQrCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore a deleted collection
+         * @description Works for 30 days after the collection was deleted. It has the same things in the same order. It fails when the user made a new collection with the same name in the meantime.
+         */
+        post: operations["restoreCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a section to a collection
+         * @description At the end, and without things. A collection can have up to 50 sections.
+         */
+        post: operations["createSection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/sections/{sectionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a section
+         * @description Only the heading goes. Its things come to the end of the section before it. Without one, they come above the first heading.
+         */
+        delete: operations["deleteSection"];
+        options?: never;
+        head?: never;
+        /**
+         * Rename or move a section
+         * @description A field that the request does not have stays the same. The things move with their section.
+         */
+        patch: operations["updateSection"];
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Share a collection
+         * @description Makes a link that everyone can use without a login. Visitors see everything in the collection as it is now, also after a change, only not the private things. One visit counts as one open. The links of single things stay as they are. All rules are optional, and they are the same as for a short link. Without a name, the link ends with a long code that nobody can guess. The answer never contains the password.
+         */
+        post: operations["shareCollection"];
+        /**
+         * Delete the link to a collection
+         * @description Deletes the link and its numbers, and nobody can undo this. The collection stays and is private again. A link that VeryPlace blocked cannot be deleted.
+         */
+        delete: operations["stopSharingCollection"];
+        options?: never;
+        head?: never;
+        /**
+         * Change the link to a collection
+         * @description Changes only the fields that the request has. null removes the name, the end date, the password or the limit. turnedOff closes the link, and the same link works again later. A link that VeryPlace blocked cannot be changed.
+         */
+        patch: operations["changeCollectionShare"];
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/things": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put things into a collection
+         * @description Up to 100 at once. They come to the end of the things without a section, and what is there already stays at its place. In a shared collection, visitors see them at once. A collection can have up to 500 things, and one thing can be in up to 20 collections. If one of them cannot go in, none does. In a collection of somebody else, a copy of each thing goes in and belongs to the owner, and the original stays private.
+         */
+        post: operations["addThings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/things/{placeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Take a thing out of a collection
+         * @description The thing itself is not deleted.
+         */
+        delete: operations["removeThing"];
+        options?: never;
+        head?: never;
+        /**
+         * Move a thing in a collection, or keep it private
+         * @description A field that the request does not have stays the same.
+         */
+        patch: operations["updatePlace"];
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/things/{placeId}/put-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put a thing back that somebody took out of a collection
+         * @description It gets the same place as before. The owner can put back everything, and an editor only what this person took out. After 90 days it is not possible anymore.
+         */
+        post: operations["putThingBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/things/{placeId}/take": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take a thing
+         * @description When two people take the last place at the same moment, only one gets it.
+         */
+        post: operations["takeThing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/things/{placeId}/work-place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Decide how many people can take a thing, and until when
+         * @description 1 to 50 people. A task has its own date, so the day here is only for other things.
+         */
+        put: operations["changeWorkPlace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/ticks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Tick off things in my collection
+         * @description The ticks are only for me. They are not the same as a task that is done.
+         */
+        put: operations["tickMySteps"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/votes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the votes in a collection
+         * @description The newest is first.
+         */
+        get: operations["showVotes"];
+        put?: never;
+        /**
+         * Start a vote
+         * @description For the owner and the people who can edit. A collection can have up to 20 votes.
+         */
+        post: operations["startVote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/waiting-things": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show what people sent for my collection
+         * @description Only what waits. After 30 days, a waiting thing is deleted.
+         */
+        get: operations["showWaitingThings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/waiting-things/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete waiting things
+         * @description Nobody can bring them back.
+         */
+        post: operations["deleteWaitingThings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/waiting-things/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep waiting things
+         * @description They go to the end of the collection and belong to me. All of them or none.
+         */
+        post: operations["keepWaitingThings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show who does what in a collection
+         * @description Things that only the owner sees are missing. In a wish list, the owner learns nothing.
+         */
+        get: operations["showWork"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/work-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Decide if people can take things
+         * @description Only for the owner. After a secret list, everything that people took is free again, because they took it as a secret.
+         */
+        put: operations["changeWorkRules"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/work/{workId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Tick or check the work of somebody
+         * @description For the owner and the people who can edit.
+         */
+        put: operations["changeWork"];
+        post?: never;
+        /**
+         * Take work away from somebody
+         * @description Then the thing is free again.
+         */
+        delete: operations["takeWorkAway"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/content-reports": {
         parameters: {
             query?: never;
@@ -1027,9 +2019,29 @@ export interface paths {
         put?: never;
         /**
          * Report something that people share
-         * @description Needs no login. For a link, a text, a secret or a file that is spam or harmful. We do not save who sent the report, only the email if there is one, and the owner never learns who it was. OTHER needs details. One network can send 20 reports in one hour and 50 in one day. Everything goes away after one year.
+         * @description Needs no login. For a public link or a public profile that is spam or harmful. We do not save who sent the report, only the email if there is one, and the owner never learns who it was. OTHER needs details. One network can send 20 reports in one hour and 50 in one day. Everything goes away after one year.
          */
         post: operations["sendReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content-reports/things": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a collection, a note or a file that somebody shares with me
+         * @description For everybody who can open it, also when it has no public link. We do not save who sent the report, and the owner never learns who it was. The admin sees the owner, the kind and this report, and never the content, so it always needs details. The limits are the same as for a public link.
+         */
+        post: operations["reportThing"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1069,6 +2081,30 @@ export interface paths {
          */
         get: operations["showMyDashboard"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/email-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show which emails I get
+         * @description Emails about my account and the reminders that I chose always come.
+         */
+        get: operations["showEmailSettings"];
+        /**
+         * Turn some emails on or off
+         * @description Send all four switches. Emails about the login and the safety of the account always come.
+         */
+        put: operations["changeEmailSettings"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1151,7 +2187,7 @@ export interface paths {
         put?: never;
         /**
          * Upload a file
-         * @description Send a form with one field "file". A file can have up to 20 MB, and one user can upload 200 MB in one day. Every type works, only a web page (HTML) must be in a ZIP file. The file is private: only its owner can open it.
+         * @description Send a form with one field "file". A file can have up to 20 MB, and one user can upload 200 MB in one day. Every type works, only a web page (HTML) must be in a ZIP file. The file is private: only its owner can open it. With a collection, the file goes into it at once, belongs to its owner and uses the space of the owner. One person can use up to a quarter of the space of somebody else.
          */
         post: operations["uploadFile"];
         delete?: never;
@@ -1168,8 +2204,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Show one of my files
-         * @description Only the facts, such as the name. Not the content.
+         * Show a file
+         * @description Mine, or one that somebody shared with me. Only the facts, such as the name. Not the content.
          */
         get: operations["showFile"];
         put?: never;
@@ -1216,10 +2252,30 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Download one of my files
-         * @description Gives the file back exactly as it was. The browser saves it under its name and never shows it.
+         * Download a file
+         * @description Mine, or one that somebody shared with me. Gives the file back exactly as it was. The browser saves it under its name and never shows it.
          */
         get: operations["downloadFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/{fileId}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show a small picture of a file
+         * @description Only for a JPEG and a PNG. Mine, or one that somebody shared with me. We make it once and never send the large file for it. Another kind of file, and a picture that we cannot read, has none.
+         */
+        get: operations["showPreview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1416,6 +2472,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/joined-things": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Edit the shared thing that I opened
+         * @description Needs a login, and the key that came from opening the link. From then on, the thing is in "Shared with me", and the owner sees me in the list of people. Somebody who the owner removed cannot come back like this. Also works when I have access already.
+         */
+        post: operations["join"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/links": {
         parameters: {
             query?: never;
@@ -1447,7 +2523,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show one of my short links */
+        /**
+         * Show one of my short links
+         * @description With the short address, the rules, and how often people opened it.
+         */
         get: operations["showLink"];
         put?: never;
         post?: never;
@@ -1476,7 +2555,7 @@ export interface paths {
          * Show how often people opened my short link
          * @description The numbers of the last days, for each day, website and kind of device. We save only numbers and nothing about the visitors, so the answer cannot say how many different people came. Bots count only when the link has a limit. We keep the numbers for one year.
          */
-        get: operations["showAnalytics_1"];
+        get: operations["showLinkAnalytics"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1496,7 +2575,7 @@ export interface paths {
          * Get a QR code for my short link
          * @description A picture in the look of VeryPlace that opens the link with the code, so a printed one still works after a new name. SVG is best for printing, and PNG has 1024 x 1024 pixels.
          */
-        get: operations["showQrCode_1"];
+        get: operations["showLinkQrCode"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1505,7 +2584,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/note-folders": {
+    "/api/v1/my-profile": {
         parameters: {
             query?: never;
             header?: never;
@@ -1513,23 +2592,23 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Show my folders for notes
-         * @description All of them, from A to Z.
+         * Show my public profile
+         * @description Also works before I turn it on.
          */
-        get: operations["showMyFolders"];
+        get: operations["showMyProfile"];
         put?: never;
-        /**
-         * Create a folder for notes
-         * @description Each name exists only once. A folder is never inside another one. A user can have up to 200.
-         */
-        post: operations["createFolder"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Change my public profile
+         * @description Changes only the fields that the request has. isOn shows the page at /u/username to everybody, or hides everything on it at once. The links of the things on it still work after that.
+         */
+        patch: operations["changeMyProfile"];
         trace?: never;
     };
-    "/api/v1/note-folders/{folderId}": {
+    "/api/v1/my-profile/links": {
         parameters: {
             query?: never;
             header?: never;
@@ -1537,17 +2616,144 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
-        post?: never;
         /**
-         * Delete a folder for notes
-         * @description The notes in it are not deleted. They are in no folder after that.
+         * Change the links on my public profile
+         * @description Websites and email addresses, up to 10, in the order of the page. They take the place of all links before. Visitors do not get a website that is dangerous.
          */
-        delete: operations["deleteFolder"];
+        put: operations["changeMyProfileLinks"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
-        /** Rename a folder for notes */
-        patch: operations["renameFolder"];
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-profile/qr-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a QR code for my public profile
+         * @description A picture in the look of VeryPlace that opens the page. A printed one still works after a new username. SVG is best for printing, and PNG has 1024 x 1024 pixels.
+         */
+        get: operations["showProfileQrCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-profile/things": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Sort the things on my public profile
+         * @description Things that are missing in the request come last, in their old order.
+         */
+        put: operations["sortThings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-profile/things/{kind}/{thingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Show one of my things on my public profile
+         * @description A collection, a note, a file, a short link or a text, up to 24. Everybody must be able to open its link: it is on, and has no password, no end date and no limit. When this changes later, the page hides the thing. When the link is deleted, the thing leaves the page.
+         */
+        put: operations["showThing"];
+        post?: never;
+        /**
+         * Take one of my things off my public profile
+         * @description The thing and its link stay as they are.
+         */
+        delete: operations["hideThing"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show what I have to do in collections
+         * @description Without things that are gone, and without collections that I cannot open anymore.
+         */
+        get: operations["showMyWork"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-work/{workId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Tick something that I have
+         * @description When the owner checks the work first, it waits for the owner.
+         */
+        put: operations["changeMyWork"];
+        post?: never;
+        /**
+         * Give something back
+         * @description "I can't." Then the thing is free again.
+         */
+        delete: operations["giveBack"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-work/{workId}/reminder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Remind me
+         * @description One email at this time. Nobody else sees it.
+         */
+        put: operations["remindMe"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/notes": {
@@ -1565,7 +2771,7 @@ export interface paths {
         put?: never;
         /**
          * Create a note
-         * @description Everything is optional. A note is private: only its owner can read it. It can have up to 100,000 characters.
+         * @description Everything is optional. A new note is private: only its owner can read it. It can have up to 100,000 characters. With a collection, the note goes into it at once and belongs to its owner.
          */
         post: operations["createNote"];
         delete?: never;
@@ -1581,7 +2787,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show one of my notes */
+        /**
+         * Show a note
+         * @description Mine, or one that somebody shared with me.
+         */
         get: operations["showNote"];
         put?: never;
         post?: never;
@@ -1593,10 +2802,90 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Pin a note, move it to a folder or change its tags
-         * @description A pinned note stays at the top of the list. A field that the request does not have stays the same. null as the folder takes the note out of its folder. The tags replace all tags of the note, and tags that are gone are left out.
+         * Pin a note or change its tags
+         * @description A pinned note stays at the top of the list. A field that the request does not have stays the same. The tags replace all tags of the note, and tags that are gone are left out.
          */
         patch: operations["updateNote"];
+        trace?: never;
+    };
+    "/api/v1/notes/{noteId}/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show how often people opened my shared note
+         * @description The same numbers as for a short link. We save nothing about the visitors.
+         */
+        get: operations["showNoteAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{noteId}/pictures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a picture to a note
+         * @description Send a form with one field "file": a JPEG or a PNG with at most 4 million pixels. We draw it again as a JPEG and do not keep the file. After that, put the ID into the text of the note. A picture that no text has after one day is deleted. It uses the space of the owner of the note, so it can also answer everything that an upload of a file answers.
+         */
+        post: operations["addPicture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{noteId}/pictures/{pictureId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show a picture of a note
+         * @description A JPEG. Everybody who can read the note can see it. The owner also sees the ones in old versions.
+         */
+        get: operations["showPicture"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{noteId}/qr-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a QR code for my shared note
+         * @description A picture in the look of VeryPlace that opens the link with the code, so a printed one still works after a new name. SVG is best for printing, and PNG has 1024 x 1024 pixels.
+         */
+        get: operations["showNoteQrCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/notes/{noteId}/restore": {
@@ -1619,6 +2908,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notes/{noteId}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Share a note
+         * @description Makes a link that everyone can use without a login. Visitors see the title and the text as they are now, also after a change, and never the folder, the tags or the pin. All rules are optional, and they are the same as for a short link. Without a name, the link ends with a long code that nobody can guess. The answer never contains the password.
+         */
+        post: operations["shareNote"];
+        /**
+         * Delete the link to a note
+         * @description Deletes the link and its numbers, and nobody can undo this. The note stays and is private again. A link that VeryPlace blocked cannot be deleted.
+         */
+        delete: operations["stopSharingNote"];
+        options?: never;
+        head?: never;
+        /**
+         * Change the link to a note
+         * @description Changes only the fields that the request has. null removes the name, the end date, the password or the limit. turnedOff closes the link, and the same link works again later. A link that VeryPlace blocked cannot be changed.
+         */
+        patch: operations["changeNoteShare"];
+        trace?: never;
+    };
     "/api/v1/notes/{noteId}/text": {
         parameters: {
             query?: never;
@@ -1634,9 +2951,77 @@ export interface paths {
         head?: never;
         /**
          * Save a new title or text of a note
-         * @description Send the version that you got with the note. When the note has a newer text by now, for example from another device, nothing is saved and the error is NOTE_CHANGED. So no text is lost. Sending the same text again is fine.
+         * @description Send the version that you got with the note. When the note has a newer text by now, for example from another device, nothing is saved and the error is NOTE_CHANGED. So no text is lost. Sending the same text again is fine. Somebody with the right to edit can write too.
          */
         patch: operations["writeNote"];
+        trace?: never;
+    };
+    "/api/v1/notes/{noteId}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the old versions of my note
+         * @description We keep about one text for each 10 minutes of writing, up to 50, for 30 days. Also the text before somebody else changed it, and before most of it was deleted. The newest is first. Only the owner of the note sees them.
+         */
+        get: operations["showVersions"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete all old versions of a note
+         * @description They are gone at once. The note stays as it is.
+         */
+        delete: operations["deleteAllVersions"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{noteId}/versions/{versionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the whole text of an old version
+         * @description The list of versions shows only when each one was made.
+         */
+        get: operations["showVersion"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete an old version
+         * @description It is gone at once. The note stays as it is.
+         */
+        delete: operations["deleteVersion"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{noteId}/versions/{versionId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bring an old version back
+         * @description Its title and text take the place of the ones now, and those become an old version.
+         */
+        post: operations["bringVersionBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/profile-photos/{photoId}": {
@@ -1647,12 +3032,116 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Show my profile photo
-         * @description A JPEG. Only the user can see it.
+         * Show a profile photo
+         * @description A JPEG. The user can see it, and people who share something with this user.
          */
         get: operations["showPhoto"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/{username}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the public profile of a user
+         * @description Needs no login. An old username works too. The answer is the same when nobody has the username, and when the profile is off or stopped. After 100 of these in 10 minutes, the visitor must wait.
+         */
+        get: operations["showProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/{username}/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the photo on a public profile
+         * @description Needs no login. A JPEG. Only the photo that the profile shows now.
+         */
+        get: operations["showProfilePhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ready-starts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the ready collections
+         * @description With the names of everything in them.
+         */
+        get: operations["showReadyStarts"];
+        put?: never;
+        /**
+         * Start with a ready collection
+         * @description Makes a private collection with a few notes and tasks. After that, it is like every other one. The name gets a number when I have it already, such as "Trip (2)". At most 20 in one hour, together with saved copies.
+         */
+        post: operations["useReadyStart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saved-copies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save a copy of something that somebody shares with me
+         * @description For a collection, a note or a file, and for a thing in a shared collection. The copy is private and has no connection to the original. It has only what I can see: no tags, no dates and no people. A task is open again, a short link becomes a bookmark, and a shared text becomes a note. leftOut says which things of a collection have no copy, such as files that need too much space. At most 20 in one hour.
+         */
+        post: operations["saveShared"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saved-copies/from-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save a copy of the link that I opened
+         * @description Needs a login, and the key that came from opening the link: saveKey, or visitKey for a collection. With "inside", only this thing of the collection. The copy is private and has no connection to the original. It has only what I can see: no tags, no dates and no people. A task is open again, a short link becomes a bookmark, and a shared text becomes a note. leftOut says which things of a collection have no copy, such as files that need too much space. At most 20 in one hour.
+         */
+        post: operations["saveFromLink"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1670,7 +3159,7 @@ export interface paths {
         put?: never;
         /**
          * Search in everything I have
-         * @description Finds notes, tasks, bookmarks, files, links, texts and secrets. Items with all words in their name come first, then the newest. Files are found only by their name, and secrets only by their label. Items in the trash are never found.
+         * @description Finds notes, tasks, bookmarks, files, links, texts and secrets. Items with all words in their name come first, then the newest. Files are found only by their name, and secrets only by their label. Collections are found by their name and their description, and have a list of their own, and so do the things of other people. Items in the trash are never found. Without words, it shows the newest items.
          */
         post: operations["search"];
         delete?: never;
@@ -1710,7 +3199,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show one of my secrets, without the content */
+        /**
+         * Show one of my secrets, without the content
+         * @description Nobody can read the content here, not even the owner. It opens only with the link.
+         */
         get: operations["showSecret"];
         put?: never;
         post?: never;
@@ -1784,6 +3276,274 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shared-by-me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show everything of mine that other people can open
+         * @description Collections, notes and files with an open link or with people, and the ones that I closed. For short links and texts, it has only how many there are.
+         */
+        get: operations["showSharedByMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-by-me/{kind}/{itemId}/closed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Close my thing for everybody else
+         * @description Its link and its people stop at once, and nothing is lost. For a note or a file, people can still open it through a shared collection.
+         */
+        put: operations["closeForOthers"];
+        post?: never;
+        /**
+         * Open my thing for others again
+         * @description The same people have access again, and the link works when it was on before.
+         */
+        delete: operations["openForOthers"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-collection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the shared collection that I opened
+         * @description Needs no login, but the key that came from opening the link. It shows what is in the collection now. It counts nothing, so a visitor can load it again. It stops at once when the owner closes the link, and after 24 hours.
+         */
+        get: operations["showSharedCollection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-collection/files/{fileId}/downloads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start the download of a file in the shared collection that I opened
+         * @description Gives the address of the content for the next 10 minutes. The download counts for the traffic of the owner. It can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.
+         */
+        post: operations["startSharedDownload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-collection/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Follow the shared collection that I opened
+         * @description Needs a login, and the key that came from opening the link. The emails stop when the link is off.
+         */
+        put: operations["followShared"];
+        post?: never;
+        /**
+         * Stop following the shared collection that I opened
+         * @description I get no more emails about new things in it. The link still works.
+         */
+        delete: operations["stopFollowingShared"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-collection/my-vote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Vote in the collection that I opened
+         * @description Needs a login. Nobody can vote twice, also not with a second browser.
+         */
+        put: operations["voteAsVisitor"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-collection/notes/{noteId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a note in the shared collection that I opened
+         * @description Needs the key that I got when I opened the link.
+         */
+        get: operations["showSharedNote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-collection/taken-things": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take a thing in the collection that I opened
+         * @description Needs a login.
+         */
+        post: operations["takeSharedThing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-collection/ticks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Tick off things in a collection that somebody shared with me
+         * @description Needs a login, so the progress is the same on all devices. Its owner never sees it.
+         */
+        put: operations["tickSharedSteps"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-collection/vote-answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add an answer to a question in the collection that I opened
+         * @description Needs a login.
+         */
+        post: operations["addVoteAnswerAsVisitor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-collection/votes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the votes in the collection that I opened
+         * @description Needs no login, but the key that came from opening the link.
+         */
+        get: operations["showSharedVotes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-collection/work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show what is taken in the collection that I opened
+         * @description Needs no login, but the key that came from opening the link. Names are only for people with a login, and so is everything in a wish list.
+         */
+        get: operations["showSharedWork"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-covers/{pictureId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the picture on a collection in the preview of a chat
+         * @description Needs no login. Works only while the collection has a link that opens at once: without a password, a limit or a day when it opens.
+         */
+        get: operations["showPublicCover"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/shared-files/{downloadKey}": {
         parameters: {
             query?: never;
@@ -1813,7 +3573,7 @@ export interface paths {
         };
         /**
          * Look at a shared item, with its code or the name of a guest
-         * @description Needs no login. A short link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. A link that somebody made without an account does not open at once: website says where it goes. Everything else says only what it is and what the visitor needs, and nothing counts. A file without a password also shows its name and size. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait.
+         * @description Needs no login. A short link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. A link that somebody made without an account does not open at once: website says where it goes. Everything else says only what it is and what the visitor needs, and nothing counts. A file without a password also shows its name and size. A link that opens later says only when. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait.
          */
         get: operations["lookWithCode"];
         put?: never;
@@ -1835,7 +3595,7 @@ export interface paths {
         put?: never;
         /**
          * Open a shared item, with its code or the name of a guest
-         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, and file for a file. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait. A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.
+         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, file for a file, note for a note as it is now, and collection for a collection, with the key to everything in it. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait. A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.
          */
         post: operations["openWithCode"];
         delete?: never;
@@ -1853,7 +3613,7 @@ export interface paths {
         };
         /**
          * Look at a shared item, with its own name
-         * @description Needs no login. A short link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. A link that somebody made without an account does not open at once: website says where it goes. Everything else says only what it is and what the visitor needs, and nothing counts. A file without a password also shows its name and size. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait. An old username of the owner works too.
+         * @description Needs no login. A short link without a password and without a limit opens at once: targetUrl is the page, and this counts as one open. A bot, such as the preview of a chat app, does not count. A link that somebody made without an account does not open at once: website says where it goes. Everything else says only what it is and what the visitor needs, and nothing counts. A file without a password also shows its name and size. A link that opens later says only when. Capital letters are fine. After 100 links that do not exist in 10 minutes, the visitor must wait. An old username of the owner works too.
          */
         get: operations["lookWithName"];
         put?: never;
@@ -1875,9 +3635,189 @@ export interface paths {
         put?: never;
         /**
          * Open a shared item, with its own name
-         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, and file for a file. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait. A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.
+         * @description Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link, text for a text, encryptedText for a secret, file for a file, note for a note as it is now, and collection for a collection, with the key to everything in it. A secret is deleted with this. A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait. A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.
          */
         post: operations["openWithName"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-pictures/{pictureKey}/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the picture on a shared collection
+         * @description Needs no login. The key comes with the opened collection, and opens only pictures.
+         */
+        get: operations["showSharedCover"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-pictures/{pictureKey}/files/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show a small picture of a file in a shared collection
+         * @description Needs no login. The key comes with the opened collection, and opens only pictures.
+         */
+        get: operations["showSharedPreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-pictures/{pictureKey}/notes/{noteId}/pictures/{pictureId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show a picture of a shared note
+         * @description Needs no login. The key comes with the opened note, and opens only pictures. It works for 24 hours, and stops at once when the owner turns the link off.
+         */
+        get: operations["showSharedPicture"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-pictures/{pictureKey}/qr-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a QR code for the shared collection that I opened
+         * @description Leads back to the link, for example on a printed page. Needs no login. The key comes with the opened collection, and opens only pictures.
+         */
+        get: operations["showSharedCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-with-me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show what other people share with me
+         * @description The newest is first. A page has up to 30 things, and can have less when the owner deleted some.
+         */
+        get: operations["showSharedWithMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-with-me/new": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count what is new in the things that other people share with me
+         * @description For the small number in the menu. It counts at most one page of things.
+         */
+        get: operations["countNewSharedThings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-with-me/{sharedId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a thing from my list
+         * @description I cannot open it anymore, and the owner keeps it. The owner can add me again.
+         */
+        delete: operations["removeFromMyList"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-with-me/{sharedId}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Block the person who shares this with me
+         * @description Everything from this person leaves my list, and nothing new comes. The person does not see it. What I share with this person stays as it is.
+         */
+        post: operations["blockOwner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-with-me/{sharedId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bring back a thing that I removed from my list
+         * @description Does nothing when the owner ended my access.
+         */
+        post: operations["bringBackToMyList"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1898,6 +3838,26 @@ export interface paths {
         get: operations["findStatus"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stopped-follows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop following with the link in an email
+         * @description Needs no login. Answers the same for a key that does not exist.
+         */
+        post: operations["stopWithKey"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1945,7 +3905,10 @@ export interface paths {
         delete: operations["deleteTag"];
         options?: never;
         head?: never;
-        /** Rename a tag */
+        /**
+         * Rename a tag
+         * @description The new name shows at everything that has this tag.
+         */
         patch: operations["renameTag"];
         trace?: never;
     };
@@ -1964,7 +3927,7 @@ export interface paths {
         put?: never;
         /**
          * Create a task
-         * @description Only the title is required. A task is private: only its owner can read it.
+         * @description Only the title is required. A task is private: only its owner can read it. With a collection, the task goes into it at once and belongs to its owner. Then tags and a reminder of somebody else are left out.
          */
         post: operations["createTask"];
         delete?: never;
@@ -1980,7 +3943,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show one of my tasks */
+        /**
+         * Show a task
+         * @description Mine, or one in a collection that somebody shared with me.
+         */
         get: operations["showTask"];
         put?: never;
         post?: never;
@@ -1993,7 +3959,7 @@ export interface paths {
         head?: never;
         /**
          * Change, finish or reopen a task
-         * @description A field that the request does not have stays the same. The tags replace all tags of the task, and tags that are gone are left out.
+         * @description A field that the request does not have stays the same. The tags replace all tags of the task, and tags that are gone are left out. Somebody with the right to edit can change everything except the tags and the reminder.
          */
         patch: operations["updateTask"];
         trace?: never;
@@ -2049,7 +4015,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Show one of my shared texts */
+        /**
+         * Show one of my shared texts
+         * @description With the text, the link, the rules, and how often people opened it.
+         */
         get: operations["showText"];
         put?: never;
         post?: never;
@@ -2078,7 +4047,7 @@ export interface paths {
          * Show how often people opened my shared text
          * @description The same numbers as for a short link. We save nothing about the visitors.
          */
-        get: operations["showAnalytics"];
+        get: operations["showTextAnalytics"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2098,7 +4067,115 @@ export interface paths {
          * Get a QR code for my shared text
          * @description A picture in the look of VeryPlace that opens the link with the code, so a printed one still works after a new name. SVG is best for printing, and PNG has 1024 x 1024 pixels.
          */
-        get: operations["showQrCode"];
+        get: operations["showTextQrCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/thing-links/{kind}/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show all links to my thing
+         * @description Works for a collection, a note and a file. The link of the share box is first. A link that only collects has the role COLLECT.
+         */
+        get: operations["showThingLinks"];
+        put?: never;
+        /**
+         * Make one more link to my thing
+         * @description Up to 10 for one thing. It has its own rules and its own numbers, so I can give one to each group of people. Only I see its label.
+         */
+        post: operations["addThingLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/thing-links/{kind}/{itemId}/turn-off": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn off all links to my thing
+         * @description Also the one that collects. People in the list keep their access.
+         */
+        post: operations["turnOffThingLinks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/thing-links/{kind}/{itemId}/{linkId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete one link to my thing
+         * @description Deletes the link and its numbers, and nobody can undo this. When it was the one in the share box, the oldest other one takes its place.
+         */
+        delete: operations["deleteThingLink"];
+        options?: never;
+        head?: never;
+        /**
+         * Change one link to my thing
+         * @description Changes only the fields that the request has. null removes the label, the name or a rule.
+         */
+        patch: operations["changeThingLink"];
+        trace?: never;
+    };
+    "/api/v1/thing-links/{kind}/{itemId}/{linkId}/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show how often people opened one link to my thing
+         * @description Per day, with the kind of device and the websites where people came from. It never says who opened it.
+         */
+        get: operations["showThingLinkAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/thing-links/{kind}/{itemId}/{linkId}/qr-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a QR code for one link to my thing
+         * @description As SVG for a page or PNG for printing. The code opens the link.
+         */
+        get: operations["showThingLinkQrCode"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2171,11 +4248,245 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count a visit
+         * @description Needs no login and no CSRF token. The website sends it once when a tab opens VeryPlace, and not for the next pages. We save only how many visits a day had. Programs that open pages do not count.
+         */
+        post: operations["countVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/votes/{voteId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show one vote
+         * @description With everything that this person may know about it now.
+         */
+        get: operations["showVote"];
+        /**
+         * Change the question and the rules of an open vote
+         * @description A vote with names can become one without names, but never the other way.
+         */
+        put: operations["changeVote"];
+        post?: never;
+        /**
+         * Delete a vote
+         * @description It goes to the trash of the owner for 30 days.
+         */
+        delete: operations["deleteVote"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/votes/{voteId}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add an answer to a question
+         * @description Until the vote ends. People who do not manage it need a vote that lets them add answers.
+         */
+        post: operations["addVoteAnswer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/votes/{voteId}/answers/{answerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete an answer of a question
+         * @description What people said about it goes too.
+         */
+        delete: operations["deleteVoteAnswer"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/votes/{voteId}/chosen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Decide
+         * @description Marks one answer as chosen. It can be another one than the one with the most votes.
+         */
+        put: operations["chooseVoteAnswer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/votes/{voteId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End a vote now
+         * @description Without names, we delete who chose what and keep only the numbers. So nobody can open it again.
+         */
+        post: operations["endVote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/votes/{voteId}/my-vote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Vote
+         * @description Everybody has one vote and can change it until the end. The new one takes the place of the one before.
+         */
+        put: operations["vote"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/votes/{voteId}/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remind everybody who did not vote yet
+         * @description Works once for each vote, and only with names. The people in the list get an email.
+         */
+        post: operations["remindVoters"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/votes/{voteId}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open a vote with names again
+         * @description People can vote and change their vote again. A vote without names stays closed.
+         */
+        post: operations["reopenVote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/votes/{voteId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore a deleted vote
+         * @description Only for the owner of the collection.
+         */
+        post: operations["restoreVote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/waiting-files/{fileId}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download a file that waits for me
+         * @description Somebody sent it for one of my collections. So I can look at it before I keep it.
+         */
+        get: operations["downloadWaitingFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         AccountNumbers: {
+            /** Format: int64 */
+            activeInSevenDays: number;
+            /** Format: int64 */
+            activeInThirtyDays: number;
+            /** Format: int64 */
+            activeToday: number;
             /** Format: int64 */
             blocked: number;
             /** Format: int64 */
@@ -2196,10 +4507,30 @@ export interface components {
             /** Format: uuid */
             id: string;
             isAdmin: boolean;
+            isDeveloper: boolean;
             name: string;
             photoUrl: string | null;
             photosEnabled: boolean;
             username: string | null;
+        };
+        AddPersonRequest: {
+            /**
+             * Format: email
+             * @example asha@example.com
+             */
+            email?: string | null;
+            /** @enum {string} */
+            right: "VIEW" | "ADD" | "EDIT" | "OWNER";
+            username?: string | null;
+        };
+        AddThingsRequest: {
+            things: components["schemas"]["AddedThing"][];
+        };
+        AddedThing: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "NOTE" | "FILE" | "BOOKMARK" | "TASK" | "LINK" | "TEXT";
         };
         AdminAccessResponse: {
             /** Format: date-time */
@@ -2213,7 +4544,7 @@ export interface components {
             id: string;
             job: string | null;
             /** @enum {string} */
-            kind: "USER_OPENED" | "DEVICE_LOGGED_OUT" | "ALL_DEVICES_LOGGED_OUT" | "PASSWORD_RESET_SENT" | "USER_BLOCKED" | "USER_UNBLOCKED" | "USERNAME_REMOVED" | "USER_DELETED" | "USER_RESTORED" | "USER_DELETED_FOR_GOOD" | "ITEM_TURNED_OFF" | "ITEM_TURNED_ON" | "REPORT_CLOSED" | "JOB_STARTED" | "FAILED_EVENTS_TRIED";
+            kind: "USER_OPENED" | "DEVICE_LOGGED_OUT" | "ALL_DEVICES_LOGGED_OUT" | "PASSWORD_RESET_SENT" | "USER_BLOCKED" | "USER_UNBLOCKED" | "USERNAME_REMOVED" | "PHOTO_REMOVED" | "CONFIRMATION_SENT" | "PROFILE_STOPPED" | "PROFILE_ALLOWED" | "STORAGE_LIMIT_CHANGED" | "USER_DELETED" | "USER_RESTORED" | "USER_DELETED_FOR_GOOD" | "ITEM_TURNED_OFF" | "ITEM_TURNED_ON" | "REPORT_CLOSED" | "JOB_STARTED" | "FAILED_EVENTS_TRIED" | "SWITCHED_OFF" | "SWITCHED_ON" | "ANNOUNCEMENT_SHOWN" | "ANNOUNCEMENT_REMOVED" | "USERNAME_BANNED" | "USERNAME_ALLOWED";
             note: string | null;
             /** @enum {string|null} */
             reason: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER" | null;
@@ -2234,9 +4565,46 @@ export interface components {
             opens: number;
             websites: components["schemas"]["WebsiteOpensResponse"][];
         };
+        Announcement: {
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            kind: "INFO" | "WARNING";
+            /** Format: date-time */
+            shownUntil: string | null;
+            text: string;
+        };
+        AnnouncementResponse: {
+            announcement: components["schemas"]["Announcement"] | null;
+        };
+        AnswerNumbersResponse: {
+            /** Format: int32 */
+            maybe: number;
+            /** Format: int32 */
+            no: number;
+            people: components["schemas"]["VoterResponse"][];
+            /** Format: int32 */
+            yes: number;
+        };
+        AnswerResponse: {
+            /** Format: date */
+            day: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string|null} */
+            mine: "YES" | "MAYBE" | "NO" | null;
+            result: components["schemas"]["AnswerNumbersResponse"] | null;
+            text: string | null;
+        };
         AppStatusResponse: {
             /** @enum {string} */
             status: "OK" | "PROBLEM";
+        };
+        AreaVisits: {
+            /** @enum {string} */
+            area: "HOME" | "SHARED" | "PROFILE" | "LOGIN" | "APP" | "OTHER";
+            /** Format: int64 */
+            visits: number;
         };
         BackgroundJobState: {
             /** Format: int64 */
@@ -2251,30 +4619,25 @@ export interface components {
             /** @enum {string} */
             status: "NEW" | "RUNNING" | "WORKED" | "FAILED" | "LATE";
         };
-        BookmarkFolderPreviewResponse: {
-            /** Format: int64 */
-            bookmarks: number;
+        BannedUsername: {
+            /** Format: date-time */
+            bannedAt: string;
+            username: string;
+        };
+        Block: {
             /** Format: uuid */
             id: string;
-            name: string;
+            person: components["schemas"]["Person"];
         };
-        BookmarkFolderRequest: {
-            name: string;
-        };
-        BookmarkFolderResponse: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-        };
-        BookmarkFoldersResponse: {
-            items: components["schemas"]["BookmarkFolderPreviewResponse"][];
+        BlockedPeopleResponse: {
+            people: components["schemas"]["Block"][];
         };
         BookmarkResponse: {
+            access: components["schemas"]["MyAccess"];
+            collectionIds: string[];
             /** Format: date-time */
             createdAt: string;
             description: string | null;
-            /** Format: uuid */
-            folderId: string | null;
             /** Format: uuid */
             id: string;
             lookingUp: boolean;
@@ -2286,6 +4649,12 @@ export interface components {
             items: components["schemas"]["BookmarkResponse"][];
             /** Format: uuid */
             nextCursor: string | null;
+        };
+        CandidateResponse: {
+            isMe: boolean;
+            person: components["schemas"]["Person"];
+            /** Format: uuid */
+            personId: string | null;
         };
         ChangeEmailRequest: {
             currentPassword: string;
@@ -2299,6 +4668,102 @@ export interface components {
             currentPassword: string;
             /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
             newPassword: string;
+        };
+        ChangePersonRequest: {
+            /** @enum {string} */
+            right: "VIEW" | "ADD" | "EDIT" | "OWNER";
+        };
+        ChangeSwitchRequest: {
+            isOn: boolean;
+        };
+        ChangeThingAccessRequest: {
+            canBeCopied: boolean;
+        };
+        ChangeWorkRequest: {
+            answer?: string;
+            isDone: boolean;
+        };
+        CheckBookmarksRequest: {
+            urls: string[];
+        };
+        ChoiceRequest: {
+            /** Format: uuid */
+            answerId: string;
+            /** @enum {string} */
+            choice: "YES" | "MAYBE" | "NO";
+        };
+        ChosenAnswerRequest: {
+            /** Format: uuid */
+            answerId?: string;
+        };
+        CollectingPageResponse: {
+            description: string | null;
+            isLoggedIn: boolean;
+            /** Format: int32 */
+            left: number;
+            /** Format: int32 */
+            maxThings: number;
+            mine: components["schemas"]["SentThingResponse"][];
+            name: string;
+            needsLogin: boolean;
+            owner: components["schemas"]["OwnerResponse"] | null;
+            showsThings: boolean;
+            things: components["schemas"]["NameResponse"][];
+        };
+        CollectingRequest: {
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: int32 */
+            maxThings: number;
+            needsLogin: boolean;
+            showsThings: boolean;
+        };
+        CollectingResponse: {
+            link: components["schemas"]["ThingLinkResponse"] | null;
+            /** Format: int32 */
+            maxThings: number;
+            needsLogin: boolean;
+            showsThings: boolean;
+            /** Format: int32 */
+            waiting: number;
+        };
+        CollectionPreviewResponse: {
+            /** Format: date-time */
+            changedAt: string;
+            description: string | null;
+            /** Format: uuid */
+            id: string;
+            isShared: boolean;
+            name: string;
+            things: components["schemas"]["KindCount"][];
+        };
+        CollectionResponse: {
+            access: components["schemas"]["MyAccess"];
+            /** Format: date-time */
+            changedAt: string;
+            cover: components["schemas"]["CoverResponse"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            description: string | null;
+            /** Format: int32 */
+            followers: number;
+            hasSteps: boolean;
+            /** Format: uuid */
+            id: string;
+            isFollowing: boolean;
+            /** @enum {string} */
+            look: "LIST" | "GALLERY";
+            name: string;
+            sections: components["schemas"]["SectionResponse"][];
+            share: components["schemas"]["ShareResponse"] | null;
+            showsOwner: boolean;
+            things: components["schemas"]["ThingResponse"][];
+            tickedPlaceIds: string[];
+            /** Format: int32 */
+            waiting: number;
+        };
+        CollectionsResponse: {
+            items: components["schemas"]["CollectionPreviewResponse"][];
         };
         ConfirmEmailChangeRequest: {
             token: string;
@@ -2330,6 +4795,27 @@ export interface components {
             /** Format: uuid */
             nextCursor: string | null;
         };
+        ControlsResponse: {
+            announcement: components["schemas"]["Announcement"] | null;
+            switches: components["schemas"]["SwitchResponse"][];
+        };
+        CountVisitRequest: {
+            /** @enum {string} */
+            area: "HOME" | "SHARED" | "PROFILE" | "LOGIN" | "APP" | "OTHER";
+            /** @enum {string} */
+            device: "PHONE" | "COMPUTER";
+            /** @enum {string} */
+            source: "DIRECT" | "SEARCH" | "SOCIAL" | "OTHER_WEBSITE";
+        };
+        CoverResponse: {
+            /** @enum {string|null} */
+            pattern: "FAN" | "FALLING" | "ROW" | "CIRCLE" | "WAVES" | "LEAF" | null;
+            pictureAddress: string | null;
+        };
+        CreateCollectionRequest: {
+            description?: string;
+            name: string;
+        };
         CreateDecisionRequest: {
             /** @enum {string} */
             decision: "TURNED_OFF" | "NOTHING_WRONG" | "TURNED_ON" | "ITEM_GONE";
@@ -2359,6 +4845,8 @@ export interface components {
             /** Format: int32 */
             maxOpens?: number;
             name?: string;
+            /** Format: date-time */
+            opensAt?: string;
             /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
             password?: string;
             targetUrl: string;
@@ -2366,8 +4854,6 @@ export interface components {
         CreateNoteRequest: {
             /** @description The text with its format, as JSON of the Tiptap editor. It can have paragraphs, headings (level 1 to 3), lists, checklists, quotes, code, lines and links. */
             content?: components["schemas"]["JsonNode"];
-            /** Format: uuid */
-            folderId?: string;
             /** Format: uuid */
             id?: string;
             tagIds?: string[];
@@ -2381,6 +4867,9 @@ export interface components {
             label?: string;
             /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
             password?: string;
+        };
+        CreateSectionRequest: {
+            title: string;
         };
         CreateTaskRequest: {
             description?: string;
@@ -2403,13 +4892,15 @@ export interface components {
             /** Format: int32 */
             maxOpens?: number;
             name?: string;
+            /** Format: date-time */
+            opensAt?: string;
             /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
             password?: string;
             title?: string;
         };
         CreateUserActionRequest: {
             /** @enum {string} */
-            action: "LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE" | "DELETE_FOR_GOOD";
+            action: "LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "REMOVE_PHOTO" | "SEND_CONFIRMATION" | "STOP_PROFILE" | "ALLOW_PROFILE" | "CHANGE_STORAGE_LIMIT" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE" | "DELETE_FOR_GOOD";
             /** @description The password of the admin. Only for BLOCK and DELETE. */
             currentPassword?: string;
             /**
@@ -2420,10 +4911,15 @@ export interface components {
             /** @description Why, for the history. DELETE needs it, and BLOCK with OTHER. Users never see it. */
             note?: string;
             /**
-             * @description Only for BLOCK. The user reads it.
+             * @description Only for BLOCK and STOP_PROFILE. The user reads it.
              * @enum {string}
              */
             reason?: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER";
+            /**
+             * Format: int64
+             * @description Only for CHANGE_STORAGE_LIMIT. Leave it out for the same limit as everybody else.
+             */
+            storageLimitBytes?: number;
             /** @description Only for REMOVE_USERNAME: the current one or an old one. */
             username?: string;
         };
@@ -2432,14 +4928,15 @@ export interface components {
             blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
             hasPassword: boolean;
             /** @example /s/k7m2xq9r */
-            path: string;
+            path: string | null;
             /** @enum {string} */
-            status: "ACTIVE" | "TURNED_OFF" | "EXPIRED" | "USED_UP" | "BLOCKED";
+            status: "ACTIVE" | "TURNED_OFF" | "NOT_OPEN_YET" | "EXPIRED" | "USED_UP" | "BLOCKED";
             website: string | null;
         };
         DailyNumbersResponse: {
             days: components["schemas"]["DayNumbersResponse"][];
             reports: components["schemas"]["HandledReports"];
+            visits: components["schemas"]["VisitParts"];
         };
         DashboardBookmark: {
             /** Format: date-time */
@@ -2499,11 +4996,23 @@ export interface components {
         };
         DayNumbersResponse: {
             /** Format: int64 */
+            activeUsers: number | null;
+            /** Format: int64 */
             databaseBytes: number | null;
             /** Format: date */
             day: string;
             /** Format: int64 */
+            newBookmarks: number | null;
+            /** Format: int64 */
+            newCollections: number | null;
+            /** Format: int64 */
+            newFiles: number | null;
+            /** Format: int64 */
             newItems: number | null;
+            /** Format: int64 */
+            newNotes: number | null;
+            /** Format: int64 */
+            newTasks: number | null;
             /** Format: int64 */
             newUsers: number | null;
             /** Format: int64 */
@@ -2516,6 +5025,8 @@ export interface components {
             storageBytes: number | null;
             /** Format: int64 */
             trafficBytes: number | null;
+            /** Format: int64 */
+            visits: number | null;
         };
         DayOpensResponse: {
             /** Format: date */
@@ -2533,6 +5044,12 @@ export interface components {
             /** Format: int64 */
             opens: number;
         };
+        DeviceVisits: {
+            /** @enum {string} */
+            device: "PHONE" | "COMPUTER";
+            /** Format: int64 */
+            visits: number;
+        };
         DueDate: {
             /** Format: date */
             date: string;
@@ -2543,6 +5060,18 @@ export interface components {
             newEmail: string | null;
             /** Format: date-time */
             nextChangeAt: string | null;
+        };
+        EmailSettingsRequest: {
+            follows: boolean;
+            votes: boolean;
+            waitingThings: boolean;
+            work: boolean;
+        };
+        EmailSettingsResponse: {
+            follows: boolean;
+            votes: boolean;
+            waitingThings: boolean;
+            work: boolean;
         };
         FeedbackMessage: {
             /** @example Chrome */
@@ -2603,6 +5132,11 @@ export interface components {
             /** Format: uuid */
             id: string;
         };
+        FileInfoResponse: {
+            contentType: string;
+            /** Format: int64 */
+            sizeBytes: number;
+        };
         FileNumbers: {
             /** Format: int64 */
             bytesInTheTrash: number;
@@ -2615,32 +5149,16 @@ export interface components {
             traffic: components["schemas"]["Space"];
         };
         FileResponse: {
+            access: components["schemas"]["MyAccess"];
             contentType: string;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
             id: string;
             name: string;
-            share: components["schemas"]["FileShareResponse"] | null;
+            share: components["schemas"]["ShareResponse"] | null;
             /** Format: int64 */
             sizeBytes: number;
-        };
-        FileShareResponse: {
-            /** @enum {string|null} */
-            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            expiresAt: string | null;
-            hasPassword: boolean;
-            /** Format: int32 */
-            maxOpens: number | null;
-            name: string | null;
-            /** Format: int64 */
-            openCount: number;
-            /** @enum {string} */
-            status: "ACTIVE" | "TURNED_OFF" | "EXPIRED" | "USED_UP" | "BLOCKED";
-            url: string;
         };
         FileStorageResponse: {
             enabled: boolean;
@@ -2671,11 +5189,18 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "NOTE" | "TASK" | "BOOKMARK" | "FILE" | "LINK" | "TEXT" | "SECRET";
+            kind: "COLLECTION" | "NOTE" | "TASK" | "BOOKMARK" | "FILE" | "LINK" | "TEXT" | "SECRET";
             name: string | null;
+            owner: string | null;
             /** Format: date-time */
             savedAt: string;
             url: string | null;
+        };
+        GiveWorkRequest: {
+            note?: string;
+            /** Format: uuid */
+            personId?: string;
+            placeIds: string[];
         };
         GivenUpEvents: {
             /** Format: int64 */
@@ -2688,7 +5213,7 @@ export interface components {
          * @description Why a login with Google did not work. The login page gets it as ?error=...
          * @enum {string}
          */
-        GoogleLoginProblem: "GOOGLE_LOGIN_OFF" | "GOOGLE_LOGIN_CANCELLED" | "GOOGLE_LOGIN_FAILED" | "GOOGLE_EMAIL_NOT_VERIFIED" | "PASSWORD_LOGIN_NEEDED" | "OTHER_GOOGLE_ACCOUNT" | "ACCOUNT_DELETED" | "ACCOUNT_BLOCKED" | "TOO_MANY_REQUESTS";
+        GoogleLoginProblem: "GOOGLE_LOGIN_OFF" | "GOOGLE_LOGIN_CANCELLED" | "GOOGLE_LOGIN_FAILED" | "GOOGLE_EMAIL_NOT_VERIFIED" | "PASSWORD_LOGIN_NEEDED" | "OTHER_GOOGLE_ACCOUNT" | "ACCOUNT_DELETED" | "ACCOUNT_BLOCKED" | "SIGN_UP_OFF" | "TOO_MANY_REQUESTS";
         GuestItemResponse: {
             /** Format: date-time */
             expiresAt: string;
@@ -2707,6 +5232,37 @@ export interface components {
             /** Format: int64 */
             typicalMinutes: number | null;
         };
+        HistoryEntry: {
+            /** @enum {string} */
+            action: "ADDED" | "CHANGED" | "TAKEN_OUT";
+            by: components["schemas"]["PersonHereResponse"];
+            canPutBack: boolean;
+            exists: boolean;
+            /** Format: date-time */
+            happenedAt: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "NOTE" | "FILE" | "BOOKMARK" | "TASK" | "LINK" | "TEXT";
+            name: string | null;
+            /** Format: uuid */
+            placeId: string | null;
+            /** Format: uuid */
+            thingId: string;
+        };
+        HistoryResponse: {
+            /** Format: int64 */
+            daysKept: number;
+            items: components["schemas"]["HistoryEntry"][];
+            /** Format: uuid */
+            nextCursor: string | null;
+        };
+        ImportBookmarksRequest: {
+            bookmarks: components["schemas"]["SaveBookmarkRequest"][];
+        };
+        ImportedBookmarksResponse: {
+            bookmarkIds: string[];
+        };
         Item: {
             /** Format: uuid */
             id: string;
@@ -2717,12 +5273,40 @@ export interface components {
             jobs: components["schemas"]["BackgroundJobState"][];
             waitingEvents: components["schemas"]["WaitingEvents"][];
         };
+        JoinedThingResponse: {
+            /** Format: uuid */
+            itemId: string;
+            /** @enum {string} */
+            kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+        };
         JsonNode: unknown;
         KeepGuestItemsRequest: {
             items: components["schemas"]["Item"][];
         };
         KeptGuestItemsResponse: {
             keptIds: string[];
+        };
+        KindCount: {
+            /** Format: int64 */
+            count: number;
+            /** @enum {string} */
+            kind: "NOTE" | "FILE" | "BOOKMARK" | "TASK" | "LINK" | "TEXT";
+        };
+        KnownBookmarksResponse: {
+            known: boolean[];
+        };
+        LinkPreviewResponse: {
+            coverAddress: string | null;
+            coverPattern: string | null;
+            name: string;
+        };
+        LinkRequest: {
+            label?: string;
+            /**
+             * @description A website or an email address.
+             * @example github.com/raj
+             */
+            url: string;
         };
         LinkResponse: {
             /** @enum {string|null} */
@@ -2739,9 +5323,11 @@ export interface components {
             name: string | null;
             /** Format: int64 */
             openCount: number;
+            /** Format: date-time */
+            opensAt: string | null;
             shortUrl: string;
             /** @enum {string} */
-            status: "ACTIVE" | "TURNED_OFF" | "EXPIRED" | "USED_UP" | "BLOCKED";
+            status: "ACTIVE" | "TURNED_OFF" | "NOT_OPEN_YET" | "EXPIRED" | "USED_UP" | "BLOCKED";
             targetUrl: string;
         };
         LinksResponse: {
@@ -2758,40 +5344,130 @@ export interface components {
             keepLoggedIn?: boolean;
             password: string;
         };
-        NoteFolderPreviewResponse: {
+        MyAccess: {
+            canSaveCopy: boolean;
+            owner: components["schemas"]["Person"] | null;
+            /** @enum {string} */
+            right: "VIEW" | "ADD" | "EDIT" | "OWNER";
+        };
+        MyProfileResponse: {
+            about: string | null;
+            /** @enum {string|null} */
+            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
+            isOn: boolean;
+            /** @enum {string} */
+            layout: "LIST" | "CARDS";
+            links: components["schemas"]["ProfileLinkResponse"][];
+            showsPhoto: boolean;
+            things: components["schemas"]["MyThing"][];
+            thingsFirst: boolean;
+        };
+        MyThing: {
             /** Format: uuid */
             id: string;
-            name: string;
-            /** Format: int64 */
-            notes: number;
+            /** @enum {string} */
+            kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE" | "COLLECTION";
+            name: string | null;
+            path: string;
+            text: string | null;
+            /** Format: int32 */
+            things: number | null;
+            /** @enum {string|null} */
+            whyHidden: "LINK_OFF" | "PROTECTED" | "STOPPED" | null;
         };
-        NoteFolderRequest: {
-            name: string;
+        MyVoteRequest: {
+            choices: components["schemas"]["ChoiceRequest"][];
         };
-        NoteFolderResponse: {
+        MyWorkItemResponse: {
+            answer: string | null;
+            collectionName: string;
+            collectionOwner: components["schemas"]["Person"] | null;
+            givenBy: components["schemas"]["Person"] | null;
             /** Format: uuid */
             id: string;
-            name: string;
+            isDone: boolean;
+            /** @enum {string} */
+            kind: "NOTE" | "FILE" | "BOOKMARK" | "TASK" | "LINK" | "TEXT";
+            name: string | null;
+            note: string | null;
+            path: string;
+            /** Format: date-time */
+            remindAt: string | null;
+            /** @enum {string} */
+            state: "TAKEN" | "WAITING" | "DONE";
+            /** Format: date-time */
+            takenAt: string;
+            /** Format: date */
+            untilDay: string | null;
         };
-        NoteFoldersResponse: {
-            items: components["schemas"]["NoteFolderPreviewResponse"][];
+        MyWorkRequest: {
+            isDone: boolean;
+        };
+        MyWorkResponse: {
+            work: components["schemas"]["MyWorkItemResponse"][];
+        };
+        NameResponse: {
+            /** @enum {string} */
+            kind: "NOTE" | "FILE" | "BOOKMARK" | "TASK" | "LINK" | "TEXT";
+            name: string | null;
+        };
+        NewAnswerRequest: {
+            /** Format: date */
+            day?: string;
+            text?: string;
+        };
+        NewSharedThingsResponse: {
+            /** Format: int32 */
+            count: number;
+        };
+        NewThingLinkRequest: {
+            /** Format: date-time */
+            expiresAt?: string;
+            label?: string;
+            /** Format: int32 */
+            maxOpens?: number;
+            name?: string;
+            /** Format: date-time */
+            opensAt?: string;
+            /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
+            password?: string;
+        };
+        NewVoteRequest: {
+            /** @enum {string} */
+            about: "THINGS" | "ANSWERS";
+            answers?: components["schemas"]["NewAnswerRequest"][];
+            /** Format: int32 */
+            maxChoices?: number;
+            rules: components["schemas"]["VoteRulesRequest"];
+            /** Format: uuid */
+            sectionId?: string;
+            /** @enum {string} */
+            way: "HEARTS" | "CHOOSE" | "YES_MAYBE_NO";
+        };
+        NotePictureResponse: {
+            /** Format: int32 */
+            height: number;
+            /** Format: uuid */
+            pictureId: string;
+            /** Format: int32 */
+            width: number;
         };
         NotePreviewResponse: {
             /** Format: date-time */
             changedAt: string;
             /** Format: date-time */
             createdAt: string;
-            /** Format: uuid */
-            folderId: string | null;
             found: string | null;
             /** Format: uuid */
             id: string;
+            isShared: boolean;
             pinned: boolean;
             preview: string;
             tagIds: string[];
             title: string | null;
         };
         NoteResponse: {
+            access: components["schemas"]["MyAccess"];
             /** Format: date-time */
             changedAt: string;
             /** @description The text with its format, as JSON of the Tiptap editor. It can have paragraphs, headings (level 1 to 3), lists, checklists, quotes, code, lines and links. */
@@ -2801,19 +5477,44 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
-            folderId: string | null;
-            /** Format: uuid */
             id: string;
+            isWrittenByMe: boolean;
             pinned: boolean;
+            share: components["schemas"]["ShareResponse"] | null;
             tagIds: string[];
             title: string | null;
             /** Format: int32 */
             version: number;
+            writtenBy: components["schemas"]["Person"] | null;
+        };
+        NoteVersion: {
+            /** Format: uuid */
+            id: string;
+            isMine: boolean;
+            text: string;
+            title: string | null;
+            /** Format: date-time */
+            writtenAt: string;
+            writtenBy: components["schemas"]["Person"] | null;
+        };
+        NoteVersionsResponse: {
+            /** Format: int64 */
+            daysKept: number;
+            items: components["schemas"]["NoteVersion"][];
         };
         NotesResponse: {
             items: components["schemas"]["NotePreviewResponse"][];
             /** Format: uuid */
             nextCursor: string | null;
+        };
+        OldNoteTextResponse: {
+            /** @description The text with its format, as JSON of the Tiptap editor. It can have paragraphs, headings (level 1 to 3), lists, checklists, quotes, code, lines and links. */
+            content: {
+                [key: string]: unknown;
+            };
+            title: string | null;
+            /** Format: date-time */
+            writtenAt: string;
         };
         OpenAdminAreaRequest: {
             /** @example 123456 */
@@ -2825,6 +5526,26 @@ export interface components {
             /** @description The address of the page before ours. We save only its domain, such as instagram.com. */
             referrer?: string;
         };
+        OpenThing: {
+            canVisitorsEdit: boolean;
+            collects: boolean;
+            hasLink: boolean;
+            isClosed: boolean;
+            /** Format: uuid */
+            itemId: string;
+            /** @enum {string} */
+            kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+            /** Format: int32 */
+            links: number;
+            name: string;
+            /** Format: int32 */
+            people: number;
+        };
+        OpenedCollectionResponse: {
+            collects: boolean;
+            isSurprise: boolean;
+            visitKey: string;
+        };
         OpenedFileResponse: {
             contentType: string;
             downloadUrl: string;
@@ -2833,10 +5554,24 @@ export interface components {
             sizeBytes: number;
         };
         OpenedItemResponse: {
+            collection: components["schemas"]["OpenedCollectionResponse"] | null;
+            editKey: string | null;
             encryptedText: string | null;
             file: components["schemas"]["OpenedFileResponse"] | null;
+            note: components["schemas"]["OpenedNoteResponse"] | null;
+            saveKey: string | null;
             targetUrl: string | null;
             text: components["schemas"]["OpenedTextResponse"] | null;
+        };
+        OpenedNoteResponse: {
+            /** Format: date-time */
+            changedAt: string;
+            /** @description The text with its format, in the same form as for the owner of the note. */
+            content: {
+                [key: string]: unknown;
+            };
+            picturesAddress: string;
+            title: string | null;
         };
         OpenedTextResponse: {
             content: string;
@@ -2844,10 +5579,22 @@ export interface components {
             format: "PLAIN" | "CODE";
             title: string | null;
         };
+        OtherPeopleResponse: {
+            owner: components["schemas"]["Person"];
+            people: components["schemas"]["OtherPerson"][];
+        };
+        OtherPerson: {
+            isMe: boolean;
+            person: components["schemas"]["Person"];
+            /** @enum {string} */
+            right: "VIEW" | "ADD" | "EDIT" | "OWNER";
+        };
         OverviewResponse: {
             accounts: components["schemas"]["AccountNumbers"];
             /** Format: int64 */
             bookmarks: number;
+            /** Format: int64 */
+            collections: number;
             feedback: components["schemas"]["FeedbackNumbers"];
             files: components["schemas"]["FileNumbers"];
             /** Format: int64 */
@@ -2858,6 +5605,11 @@ export interface components {
             sharing: components["schemas"]["SharingNumbers"];
             /** Format: int64 */
             tasks: number;
+            visits: components["schemas"]["VisitNumbers"];
+        };
+        OwnerResponse: {
+            name: string;
+            username: string | null;
         };
         PastDecision: {
             /** Format: date-time */
@@ -2867,15 +5619,45 @@ export interface components {
             /** @enum {string|null} */
             reason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
         };
+        Person: {
+            name: string;
+            photoUrl: string | null;
+            username: string | null;
+        };
+        PersonHereResponse: {
+            isMe: boolean;
+            person: components["schemas"]["Person"] | null;
+        };
+        PersonWithAccess: {
+            cameWithLink: boolean;
+            email: string | null;
+            /** Format: date-time */
+            givenAt: string;
+            /** Format: uuid */
+            id: string;
+            person: components["schemas"]["Person"] | null;
+            /** @enum {string} */
+            right: "VIEW" | "ADD" | "EDIT" | "OWNER";
+        };
         PhotoResponse: {
             url: string;
+        };
+        PlaceResponse: {
+            /** Format: uuid */
+            collectionId: string;
+            isPrivate: boolean;
+            /** Format: uuid */
+            placeId: string;
+        };
+        PlacesResponse: {
+            items: components["schemas"]["PlaceResponse"][];
         };
         Problem: {
             /**
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADMIN_LOCKED" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_FOLDER_NAME_TAKEN" | "BOOKMARK_FOLDER_NOT_FOUND" | "BOOKMARK_NOT_FOUND" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_FOLDER_NAME_TAKEN" | "NOTE_FOLDER_NOT_FOUND" | "NOTE_NOT_FOUND" | "NOTE_TOO_LONG" | "NOT_FOUND" | "NO_PASSWORD" | "OWN_ACCOUNT" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TASK_NOT_FOUND" | "TOO_MANY_BOOKMARK_FOLDERS" | "TOO_MANY_NOTE_FOLDERS" | "TOO_MANY_REQUESTS" | "TOO_MANY_TAGS" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_NEEDED" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
+            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADDING_NEEDS_LOGIN" | "ADMIN_LOCKED" | "ALREADY_TAKEN" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_NOT_FOUND" | "CANNOT_JOIN" | "COLLECTION_ALREADY_SHARED" | "COLLECTION_FULL" | "COLLECTION_NAME_TAKEN" | "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED" | "COPIES_OFF" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EDITING_NOT_POSSIBLE" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FILE_TOO_LARGE_WITHOUT_ACCOUNT" | "FOLLOW_NOT_POSSIBLE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_PICTURE" | "INVALID_PROFILE_LINK" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "INVALID_VOTE" | "INVALID_VOTE_RULES" | "INVALID_WEBSITE" | "INVALID_WORK_REMINDER" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOTE_VERSION_NOT_FOUND" | "NOT_FOUND" | "NOT_MY_VOTE" | "NOT_SHARED_WITH_ME" | "NO_ACCOUNT" | "NO_LINK_YET" | "NO_PASSWORD" | "NO_SPACE_FOR_COPY" | "OWNER_STORAGE_FULL" | "OWN_ACCESS" | "OWN_ACCOUNT" | "PERSON_NOT_BLOCKED" | "PERSON_NOT_IN_LIST" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PICTURE_NOT_FOUND" | "PLACE_NOT_FOUND" | "PROFILE_NOT_FOUND" | "PROFILE_THING_CLOSED" | "PROFILE_THING_NOT_FOUND" | "PROGRAM_NOT_ACCEPTED" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "RIGHT_NOT_POSSIBLE" | "RIGHT_TOO_LOW" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SECTION_NOT_FOUND" | "SENDER_LIMIT_REACHED" | "SENDER_NAME_NEEDED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_NOT_OPEN_YET" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARED_THING_NOT_FOUND" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "SWITCHED_OFF" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TAKING_NOT_POSSIBLE" | "TASK_NOT_FOUND" | "THING_NOT_FOUND" | "THING_WITHOUT_COPY" | "TOO_MANY_COLLECTIONS" | "TOO_MANY_LINKS" | "TOO_MANY_PEOPLE" | "TOO_MANY_PLACES" | "TOO_MANY_PROFILE_THINGS" | "TOO_MANY_REQUESTS" | "TOO_MANY_SECTIONS" | "TOO_MANY_TAGS" | "TOO_MANY_VOTERS" | "TOO_MANY_VOTES" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_IN_USE" | "USERNAME_NEEDED" | "USERNAME_NOT_FOUND" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "USER_PHOTO_NOT_FOUND" | "VALIDATION_FAILED" | "VISIT_ENDED" | "VOTE_ANSWER_NOT_POSSIBLE" | "VOTE_ENDED" | "VOTE_NAMES_STAY_HIDDEN" | "VOTE_NOT_FOUND" | "VOTE_NOT_POSSIBLE" | "VOTE_REMINDER_NOT_POSSIBLE" | "WAITING_LIST_FULL" | "WAITING_THING_NOT_FOUND" | "WEB_PAGE_NOT_ALLOWED" | "WORK_IS_SECRET" | "WORK_NOT_FOUND" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -2894,6 +5676,52 @@ export interface components {
             /** Format: int32 */
             status: number;
             title: string;
+        };
+        ProfileLinkResponse: {
+            label: string | null;
+            url: string;
+        };
+        ProfileLinksRequest: {
+            links: components["schemas"]["LinkRequest"][];
+        };
+        PublicProfileResponse: {
+            about: string | null;
+            /** @enum {string} */
+            layout: "LIST" | "CARDS";
+            links: components["schemas"]["ProfileLinkResponse"][];
+            name: string;
+            photoUrl: string | null;
+            things: components["schemas"]["PublicThing"][];
+            thingsFirst: boolean;
+            username: string;
+        };
+        PublicThing: {
+            /** @enum {string} */
+            kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE" | "COLLECTION";
+            name: string | null;
+            path: string;
+            text: string | null;
+            /** Format: int32 */
+            things: number | null;
+        };
+        ReadyPart: {
+            things: components["schemas"]["ReadyThing"][];
+            title: string | null;
+        };
+        ReadyStartResponse: {
+            description: string;
+            /** @enum {string} */
+            id: "TRIP" | "COURSE" | "GROUP_PROJECT" | "RECIPES" | "EVENT" | "MOVING_HOME" | "SIGN_UP_LIST" | "WISH_LIST";
+            name: string;
+            parts: components["schemas"]["ReadyPart"][];
+        };
+        ReadyStartsResponse: {
+            starts: components["schemas"]["ReadyStartResponse"][];
+        };
+        ReadyThing: {
+            /** @enum {string} */
+            kind: "NOTE" | "FILE" | "BOOKMARK" | "TASK" | "LINK" | "TEXT";
+            name: string;
         };
         ReasonCount: {
             /** @enum {string} */
@@ -2922,11 +5750,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "LINK" | "TEXT" | "SECRET" | "FILE";
+            kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE" | "COLLECTION" | "PROFILE";
             /** Format: date-time */
             lastReportAt: string;
             /** @example /s/raj/my-trip */
-            link: string;
+            link: string | null;
             reasons: components["schemas"]["ReasonCount"][];
             /** @enum {string} */
             status: "NEW" | "IN_PROGRESS" | "RESOLVED";
@@ -2952,7 +5780,7 @@ export interface components {
              */
             email?: string;
             /**
-             * @description The public link without the domain.
+             * @description The public link without the domain. For a profile, such as /u/raj.
              * @example /s/raj/my-trip
              */
             link: string;
@@ -2974,29 +5802,57 @@ export interface components {
         RestoreAccountRequest: {
             token: string;
         };
+        RestoredVoteResponse: {
+            /** Format: uuid */
+            collectionId: string;
+        };
         SaveBookmarkRequest: {
             description?: string;
-            /** Format: uuid */
-            folderId?: string;
             tagIds?: string[];
             title?: string;
             url: string;
+        };
+        SaveCopyRequest: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+        };
+        SaveFromLinkRequest: {
+            inside?: components["schemas"]["SavedThing"] | null;
         };
         SavedBookmarkResponse: {
             bookmark: components["schemas"]["BookmarkResponse"];
             isNew: boolean;
         };
+        SavedCopyResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+            leftOut: components["schemas"]["ThingWithoutCopy"][];
+        };
+        SavedThing: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "NOTE" | "FILE" | "BOOKMARK" | "TASK" | "LINK" | "TEXT";
+        };
         SearchRequest: {
+            /** Format: uuid */
+            collectionId?: string;
             cursor?: string;
             /** @enum {string} */
-            kind?: "NOTE" | "TASK" | "BOOKMARK" | "FILE" | "LINK" | "TEXT" | "SECRET";
+            kind?: "COLLECTION" | "NOTE" | "TASK" | "BOOKMARK" | "FILE" | "LINK" | "TEXT" | "SECRET";
             /** @enum {string} */
             period?: "WEEK" | "MONTH" | "YEAR";
             words: string;
         };
         SearchResponse: {
+            collections: components["schemas"]["FoundItemResponse"][];
             items: components["schemas"]["FoundItemResponse"][];
             nextCursor: string | null;
+            shared: components["schemas"]["FoundItemResponse"][];
         };
         SecretResponse: {
             /** @enum {string|null} */
@@ -3012,13 +5868,18 @@ export interface components {
             /** Format: date-time */
             openedAt: string | null;
             /** @enum {string} */
-            status: "ACTIVE" | "TURNED_OFF" | "EXPIRED" | "USED_UP" | "BLOCKED";
+            status: "ACTIVE" | "TURNED_OFF" | "NOT_OPEN_YET" | "EXPIRED" | "USED_UP" | "BLOCKED";
             url: string;
         };
         SecretsResponse: {
             items: components["schemas"]["SecretResponse"][];
             /** Format: uuid */
             nextCursor: string | null;
+        };
+        SectionResponse: {
+            /** Format: uuid */
+            id: string;
+            title: string;
         };
         SecurityEventResponse: {
             /** @example Chrome */
@@ -3028,7 +5889,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "LOGGED_IN_WITH_PASSWORD" | "LOGGED_IN_WITH_GOOGLE" | "LOGGED_OUT" | "DEVICE_LOGGED_OUT" | "OTHER_DEVICES_LOGGED_OUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "EMAIL_CHANGE_REQUESTED" | "EMAIL_CHANGED" | "EMAIL_CHANGE_UNDONE" | "GOOGLE_CONNECTED" | "USERNAME_CHANGED" | "DATA_DOWNLOADED" | "ACCOUNT_DELETED" | "ACCOUNT_RESTORED" | "DEVICE_LOGGED_OUT_BY_US" | "ALL_DEVICES_LOGGED_OUT_BY_US" | "ACCOUNT_BLOCKED" | "ACCOUNT_UNBLOCKED" | "USERNAME_REMOVED" | "ACCOUNT_DELETED_BY_US" | "ACCOUNT_RESTORED_BY_US" | "ADMIN_AREA_OPENED";
+            kind: "LOGGED_IN_WITH_PASSWORD" | "LOGGED_IN_WITH_GOOGLE" | "LOGGED_OUT" | "DEVICE_LOGGED_OUT" | "OTHER_DEVICES_LOGGED_OUT" | "PASSWORD_CHANGED" | "PASSWORD_RESET" | "EMAIL_CHANGE_REQUESTED" | "EMAIL_CHANGED" | "EMAIL_CHANGE_UNDONE" | "GOOGLE_CONNECTED" | "USERNAME_CHANGED" | "DATA_DOWNLOADED" | "ACCESS_GIVEN" | "ACCESS_CHANGED" | "ACCESS_TAKEN_AWAY" | "ACCOUNT_DELETED" | "ACCOUNT_RESTORED" | "DEVICE_LOGGED_OUT_BY_US" | "ALL_DEVICES_LOGGED_OUT_BY_US" | "ACCOUNT_BLOCKED" | "ACCOUNT_UNBLOCKED" | "USERNAME_REMOVED" | "PHOTO_REMOVED" | "ACCOUNT_DELETED_BY_US" | "ACCOUNT_RESTORED_BY_US" | "ADMIN_AREA_OPENED";
             /** @example Windows */
             system: string | null;
         };
@@ -3036,6 +5897,33 @@ export interface components {
             items: components["schemas"]["SecurityEventResponse"][];
             /** Format: uuid */
             nextCursor: string | null;
+        };
+        SendThingRequest: {
+            senderName?: string;
+            text?: string;
+            title?: string;
+            url?: string;
+        };
+        SentFileResponse: {
+            contentType: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int64 */
+            sizeBytes: number;
+        };
+        SentThingResponse: {
+            /** Format: date-time */
+            addedAt: string;
+            file: components["schemas"]["SentFileResponse"] | null;
+            /** Format: uuid */
+            id: string;
+            isKept: boolean;
+            /** @enum {string} */
+            kind: "NOTE" | "FILE" | "BOOKMARK" | "TASK" | "LINK" | "TEXT";
+            text: string | null;
+            title: string | null;
+            url: string | null;
         };
         ServerHealthResponse: {
             /**
@@ -3089,19 +5977,77 @@ export interface components {
             system: string | null;
         };
         SettingsResponse: {
+            developerMode: boolean;
             /** @enum {string|null} */
             theme: "light" | "dark" | null;
             /** @example Asia/Kolkata */
             timeZone: string | null;
         };
-        ShareFileRequest: {
+        ShareRequest: {
             /** Format: date-time */
             expiresAt?: string;
             /** Format: int32 */
             maxOpens?: number;
             name?: string;
+            /** Format: date-time */
+            opensAt?: string;
             /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
             password?: string;
+        };
+        ShareResponse: {
+            /** @enum {string|null} */
+            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string | null;
+            hasPassword: boolean;
+            /** Format: int32 */
+            maxOpens: number | null;
+            name: string | null;
+            /** Format: int64 */
+            openCount: number;
+            /** Format: date-time */
+            opensAt: string | null;
+            /** @enum {string} */
+            status: "ACTIVE" | "TURNED_OFF" | "NOT_OPEN_YET" | "EXPIRED" | "USED_UP" | "BLOCKED";
+            url: string;
+            visitorsCanEdit: boolean;
+        };
+        SharedAnswerRequest: {
+            answer: components["schemas"]["NewAnswerRequest"];
+            /** Format: uuid */
+            voteId: string;
+        };
+        SharedByMeResponse: {
+            items: components["schemas"]["OpenThing"][];
+            /** Format: int32 */
+            openLinks: number;
+            /** Format: int32 */
+            openTexts: number;
+            /** Format: int32 */
+            people: number;
+        };
+        SharedCollectionResponse: {
+            canEdit: boolean;
+            canSaveCopy: boolean;
+            /** Format: date-time */
+            changedAt: string;
+            cover: components["schemas"]["CoverResponse"] | null;
+            description: string | null;
+            hasSteps: boolean;
+            isFollowing: boolean;
+            /** @enum {string} */
+            look: "LIST" | "GALLERY";
+            name: string;
+            owner: components["schemas"]["OwnerResponse"] | null;
+            picturesAddress: string;
+            sections: components["schemas"]["SectionResponse"][];
+            things: components["schemas"]["SharedThingResponse"][];
+            tickedPlaceIds: string[] | null;
+        };
+        SharedDownloadResponse: {
+            downloadUrl: string;
         };
         SharedFileResponse: {
             contentType: string;
@@ -3110,11 +6056,15 @@ export interface components {
             sizeBytes: number;
         };
         SharedItemResponse: {
+            collects: boolean;
             file: components["schemas"]["SharedFileResponse"] | null;
             hasOpenLimit: boolean;
             /** @enum {string} */
-            kind: "LINK" | "TEXT" | "SECRET" | "FILE";
+            kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE" | "COLLECTION";
             needsPassword: boolean;
+            /** Format: date-time */
+            opensAt: string | null;
+            preview: components["schemas"]["LinkPreviewResponse"] | null;
             targetUrl: string | null;
             website: string | null;
         };
@@ -3124,11 +6074,38 @@ export interface components {
             /** Format: int64 */
             items: number;
             /** @enum {string} */
-            kind: "LINK" | "TEXT" | "SECRET" | "FILE";
+            kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE" | "COLLECTION";
             /** Format: int64 */
             newItems: number;
             /** Format: int64 */
             opens: number;
+        };
+        SharedThingResponse: {
+            file: components["schemas"]["FileInfoResponse"] | null;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "NOTE" | "FILE" | "BOOKMARK" | "TASK" | "LINK" | "TEXT";
+            name: string | null;
+            /** Format: date-time */
+            newsAt: string;
+            /** Format: uuid */
+            placeId: string;
+            /** Format: uuid */
+            sectionId: string | null;
+            task: components["schemas"]["TaskInfoResponse"] | null;
+            text: string | null;
+            url: string | null;
+        };
+        SharedVoteRequest: {
+            vote: components["schemas"]["MyVoteRequest"];
+            /** Format: uuid */
+            voteId: string;
+        };
+        SharedWithMeResponse: {
+            items: components["schemas"]["ThingOfSomebody"][];
+            /** Format: uuid */
+            nextCursor: string | null;
         };
         SharingNumbers: {
             /** Format: int64 */
@@ -3136,6 +6113,16 @@ export interface components {
             kinds: components["schemas"]["SharedKindNumbers"][];
             /** Format: int64 */
             newOpens: number;
+        };
+        ShowAnnouncementRequest: {
+            /** @enum {string} */
+            kind: "INFO" | "WARNING";
+            /**
+             * Format: date-time
+             * @description Leave it out when the message stays until somebody removes it.
+             */
+            shownUntil?: string;
+            text: string;
         };
         SignUpRequest: {
             /**
@@ -3147,11 +6134,32 @@ export interface components {
             /** @description The upper limit counts bytes. Most letters need 1 byte, but Hindi letters need 3. */
             password: string;
         };
+        SortThingsRequest: {
+            thingIds: string[];
+        };
+        SourceVisits: {
+            /** @enum {string} */
+            source: "DIRECT" | "SEARCH" | "SOCIAL" | "OTHER_WEBSITE";
+            /** Format: int64 */
+            visits: number;
+        };
         Space: {
             /** Format: int64 */
             maxBytes: number;
             /** Format: int64 */
             usedBytes: number;
+        };
+        StartedCollectionResponse: {
+            /** Format: uuid */
+            id: string;
+        };
+        StopFollowingRequest: {
+            key: string;
+        };
+        SwitchResponse: {
+            isOn: boolean;
+            /** @enum {string} */
+            part: "SIGN_UP" | "GUEST_SHARING" | "UPLOADS";
         };
         TableSize: {
             /** Format: int64 */
@@ -3171,7 +6179,18 @@ export interface components {
         TagsResponse: {
             items: components["schemas"]["TagResponse"][];
         };
+        TakeThingRequest: {
+            /** Format: uuid */
+            placeId: string;
+        };
+        TaskInfoResponse: {
+            /** Format: date */
+            dueDate: string | null;
+            dueTime: string | null;
+            isDone: boolean;
+        };
         TaskResponse: {
+            access: components["schemas"]["MyAccess"];
             /** Format: date-time */
             createdAt: string;
             description: string | null;
@@ -3208,9 +6227,11 @@ export interface components {
             name: string | null;
             /** Format: int64 */
             openCount: number;
+            /** Format: date-time */
+            opensAt: string | null;
             preview: string;
             /** @enum {string} */
-            status: "ACTIVE" | "TURNED_OFF" | "EXPIRED" | "USED_UP" | "BLOCKED";
+            status: "ACTIVE" | "TURNED_OFF" | "NOT_OPEN_YET" | "EXPIRED" | "USED_UP" | "BLOCKED";
             title: string | null;
             url: string;
         };
@@ -3232,8 +6253,10 @@ export interface components {
             name: string | null;
             /** Format: int64 */
             openCount: number;
+            /** Format: date-time */
+            opensAt: string | null;
             /** @enum {string} */
-            status: "ACTIVE" | "TURNED_OFF" | "EXPIRED" | "USED_UP" | "BLOCKED";
+            status: "ACTIVE" | "TURNED_OFF" | "NOT_OPEN_YET" | "EXPIRED" | "USED_UP" | "BLOCKED";
             title: string | null;
             url: string;
         };
@@ -3241,6 +6264,96 @@ export interface components {
             items: components["schemas"]["TextPreviewResponse"][];
             /** Format: uuid */
             nextCursor: string | null;
+        };
+        ThingAccessResponse: {
+            canBeCopied: boolean;
+            isClosed: boolean;
+            people: components["schemas"]["PersonWithAccess"][];
+            through: components["schemas"]["ThroughCollection"][];
+        };
+        ThingLinkResponse: {
+            /** Format: uuid */
+            id: string;
+            label: string | null;
+            /** @enum {string} */
+            role: "MAIN" | "EXTRA" | "COLLECT";
+            share: components["schemas"]["ShareResponse"];
+        };
+        ThingLinksResponse: {
+            links: components["schemas"]["ThingLinkResponse"][];
+            /** Format: int32 */
+            maxLinks: number;
+        };
+        ThingOfSomebody: {
+            /** Format: uuid */
+            id: string;
+            isNew: boolean;
+            /** Format: uuid */
+            itemId: string;
+            /** @enum {string} */
+            kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+            name: string;
+            owner: components["schemas"]["Person"];
+            /** @enum {string} */
+            right: "VIEW" | "ADD" | "EDIT" | "OWNER";
+            /** Format: date-time */
+            sharedAt: string;
+        };
+        ThingReportRequest: {
+            details?: string;
+            /**
+             * Format: email
+             * @example asha@example.com
+             */
+            email?: string;
+            /** Format: uuid */
+            itemId: string;
+            /**
+             * @description COLLECTION, NOTE or FILE.
+             * @enum {string}
+             */
+            kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE" | "COLLECTION";
+            /** @enum {string} */
+            reason: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER";
+        };
+        ThingResponse: {
+            addedBy: components["schemas"]["PersonHereResponse"] | null;
+            addedByName: string | null;
+            file: components["schemas"]["FileInfoResponse"] | null;
+            /** @enum {string|null} */
+            hiddenBecause: "PROGRAM" | "BLOCKED" | "DANGEROUS_WEBSITE" | "LINK_CLOSED" | "NEW_ACCOUNT" | null;
+            /** Format: uuid */
+            id: string;
+            isPrivate: boolean;
+            /** @enum {string} */
+            kind: "NOTE" | "FILE" | "BOOKMARK" | "TASK" | "LINK" | "TEXT";
+            name: string | null;
+            /** Format: date-time */
+            newsAt: string | null;
+            /** Format: uuid */
+            placeId: string;
+            /** Format: uuid */
+            sectionId: string | null;
+            task: components["schemas"]["TaskInfoResponse"] | null;
+            text: string | null;
+            url: string | null;
+        };
+        ThingWithoutCopy: {
+            name: string | null;
+            /** @enum {string} */
+            reason: "NO_SPACE" | "PROTECTED" | "COPIES_OFF";
+        };
+        ThroughCollection: {
+            hasLink: boolean;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            people: number;
+        };
+        TickRequest: {
+            isTicked: boolean;
+            placeIds: string[];
         };
         TrashResponse: {
             items: components["schemas"]["TrashedItemResponse"][];
@@ -3252,7 +6365,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "NOTE" | "TASK" | "BOOKMARK" | "FILE";
+            kind: "NOTE" | "TASK" | "BOOKMARK" | "FILE" | "COLLECTION" | "VOTE";
             name: string | null;
             /** Format: date-time */
             restoreUntil: string;
@@ -3267,24 +6380,23 @@ export interface components {
         };
         UpdateBookmarkRequest: {
             description?: string | null;
-            /** Format: uuid */
-            folderId?: string | null;
             tagIds?: string[];
             title?: string | null;
             url?: string;
         };
+        UpdateCollectionRequest: {
+            /** @enum {string|null} */
+            coverPattern?: "FAN" | "FALLING" | "ROW" | "CIRCLE" | "WAVES" | "LEAF" | null;
+            description?: string | null;
+            hasSteps?: boolean;
+            /** @enum {string} */
+            look?: "LIST" | "GALLERY";
+            name?: string;
+            showsOwner?: boolean;
+        };
         UpdateFeedbackRequest: {
             /** @enum {string} */
             status: "NEW" | "IN_PROGRESS" | "RESOLVED";
-        };
-        UpdateFileShareRequest: {
-            /** Format: date-time */
-            expiresAt?: string | null;
-            /** Format: int32 */
-            maxOpens?: number | null;
-            name?: string | null;
-            password?: string | null;
-            turnedOff?: boolean;
         };
         UpdateLinkRequest: {
             /** Format: date-time */
@@ -3292,24 +6404,57 @@ export interface components {
             /** Format: int32 */
             maxOpens?: number | null;
             name?: string | null;
+            /** Format: date-time */
+            opensAt?: string | null;
             password?: string | null;
             targetUrl?: string;
             turnedOff?: boolean;
         };
         UpdateNoteRequest: {
-            /** Format: uuid */
-            folderId?: string | null;
             pinned?: boolean;
             tagIds?: string[];
+        };
+        UpdatePlaceRequest: {
+            /** Format: uuid */
+            afterPlaceId?: string | null;
+            isPrivate?: boolean;
+            /** Format: uuid */
+            sectionId?: string | null;
+        };
+        UpdateProfileRequest: {
+            about?: string | null;
+            isOn?: boolean;
+            /** @enum {string} */
+            layout?: "LIST" | "CARDS";
+            showsPhoto?: boolean;
+            thingsFirst?: boolean;
         };
         UpdateReportCaseRequest: {
             inProgress: boolean;
         };
+        UpdateSectionRequest: {
+            /** Format: uuid */
+            afterSectionId?: string | null;
+            title?: string;
+        };
         UpdateSettingsRequest: {
+            developerMode?: boolean;
             /** @enum {string} */
             theme?: "light" | "dark";
             /** @example Asia/Kolkata */
             timeZone?: string;
+        };
+        UpdateShareRequest: {
+            /** Format: date-time */
+            expiresAt?: string | null;
+            /** Format: int32 */
+            maxOpens?: number | null;
+            name?: string | null;
+            /** Format: date-time */
+            opensAt?: string | null;
+            password?: string | null;
+            turnedOff?: boolean;
+            visitorsCanEdit?: boolean;
         };
         UpdateTaskRequest: {
             description?: string | null;
@@ -3330,9 +6475,28 @@ export interface components {
             /** Format: int32 */
             maxOpens?: number | null;
             name?: string | null;
+            /** Format: date-time */
+            opensAt?: string | null;
             password?: string | null;
             title?: string | null;
             turnedOff?: boolean;
+        };
+        UpdateThingLinkRequest: {
+            /** Format: date-time */
+            expiresAt?: string | null;
+            label?: string | null;
+            /** Format: int32 */
+            maxOpens?: number | null;
+            name?: string | null;
+            /** Format: date-time */
+            opensAt?: string | null;
+            password?: string | null;
+            turnedOff?: boolean;
+            visitorsCanEdit?: boolean;
+        };
+        UseReadyStartRequest: {
+            /** @enum {string} */
+            start: "TRIP" | "COURSE" | "GROUP_PROJECT" | "RECIPES" | "EVENT" | "MOVING_HOME" | "SIGN_UP_LIST" | "WISH_LIST";
         };
         User: {
             email: string;
@@ -3360,6 +6524,7 @@ export interface components {
             deletedAt: string | null;
             hasGoogleLogin: boolean;
             hasPassword: boolean;
+            hasPhoto: boolean;
             isEmailConfirmed: boolean;
             /** Format: date-time */
             lastLoginAt: string | null;
@@ -3374,7 +6539,8 @@ export interface components {
             devices: components["schemas"]["UserDeviceResponse"][];
             files: components["schemas"]["UserFileNumbers"];
             notes: components["schemas"]["UserNoteNumbers"];
-            possibleActions: ("LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE" | "DELETE_FOR_GOOD")[];
+            possibleActions: ("LOG_OUT_DEVICE" | "LOG_OUT_EVERYWHERE" | "SEND_PASSWORD_RESET" | "REMOVE_USERNAME" | "REMOVE_PHOTO" | "SEND_CONFIRMATION" | "STOP_PROFILE" | "ALLOW_PROFILE" | "CHANGE_STORAGE_LIMIT" | "BLOCK" | "UNBLOCK" | "DELETE" | "RESTORE" | "DELETE_FOR_GOOD")[];
+            profile: components["schemas"]["UserProfileResponse"];
             sharing: components["schemas"]["UserSharingNumbers"];
             tasks: components["schemas"]["UserTaskNumbers"];
         };
@@ -3393,6 +6559,9 @@ export interface components {
             files: number;
             /** Format: int64 */
             filesInTheTrash: number;
+            hasOwnLimit: boolean;
+            /** Format: int64 */
+            maxBytes: number | null;
             /** Format: int64 */
             trafficBytes: number;
             /** Format: int64 */
@@ -3404,11 +6573,18 @@ export interface components {
             /** Format: int64 */
             notesInTheTrash: number;
         };
+        UserProfileResponse: {
+            /** @enum {string|null} */
+            blockReason: "SPAM" | "PHISHING" | "HARMFUL" | "DANGEROUS_WEBSITE" | null;
+            isPublic: boolean;
+            photoUrl: string | null;
+        };
         UserRowResponse: {
             /** Format: int64 */
             files: number;
             /** Format: int64 */
             opens: number;
+            profile: components["schemas"]["UserProfileResponse"];
             /** Format: int64 */
             sharedItems: number;
             /** Format: int64 */
@@ -3448,6 +6624,76 @@ export interface components {
             password: string;
             token: string;
         };
+        VisitNumbers: {
+            /** Format: int64 */
+            all: number;
+            /** Format: int64 */
+            lastSevenDays: number;
+            /** Format: int64 */
+            lastThirtyDays: number;
+            /** Format: int64 */
+            today: number;
+        };
+        VisitParts: {
+            areas: components["schemas"]["AreaVisits"][];
+            devices: components["schemas"]["DeviceVisits"][];
+            sources: components["schemas"]["SourceVisits"][];
+        };
+        VoteResponse: {
+            /** @enum {string} */
+            about: "THINGS" | "ANSWERS";
+            answers: components["schemas"]["AnswerResponse"][];
+            canManage: boolean;
+            canRemind: boolean;
+            /** @enum {string|null} */
+            cannotVote: "LOG_IN" | "ENDED" | "ONLY_PEOPLE" | null;
+            /** Format: uuid */
+            chosenId: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            /** @enum {string|null} */
+            hidden: "LOG_IN" | "VOTE_FIRST" | "AT_END" | "TOO_FEW" | null;
+            /** Format: uuid */
+            id: string;
+            isEnded: boolean;
+            /** Format: int32 */
+            maxChoices: number;
+            missing: components["schemas"]["Person"][] | null;
+            onlyPeople: boolean;
+            peopleAddAnswers: boolean;
+            question: string;
+            /** Format: uuid */
+            sectionId: string | null;
+            showsNames: boolean;
+            /** @enum {string} */
+            showsResult: "ALWAYS" | "AFTER_VOTE" | "AT_END";
+            startedByMe: boolean;
+            visitorsSeeResult: boolean;
+            /** Format: int32 */
+            voters: number;
+            /** @enum {string} */
+            way: "HEARTS" | "CHOOSE" | "YES_MAYBE_NO";
+        };
+        VoteRulesRequest: {
+            /** Format: date-time */
+            endsAt?: string;
+            onlyPeople: boolean;
+            peopleAddAnswers: boolean;
+            question: string;
+            showsNames: boolean;
+            /** @enum {string} */
+            showsResult: "ALWAYS" | "AFTER_VOTE" | "AT_END";
+            visitorsSeeResult: boolean;
+        };
+        VoterResponse: {
+            /** @enum {string} */
+            choice: "YES" | "MAYBE" | "NO";
+            isMe: boolean;
+            person: components["schemas"]["Person"] | null;
+        };
+        VotesResponse: {
+            votes: components["schemas"]["VoteResponse"][];
+        };
         WaitingEvents: {
             /** Format: int64 */
             events: number;
@@ -3459,10 +6705,83 @@ export interface components {
             /** Format: int32 */
             tries: number;
         };
+        WaitingThingResponse: {
+            /** Format: date-time */
+            addedAt: string;
+            file: components["schemas"]["SentFileResponse"] | null;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "NOTE" | "FILE" | "BOOKMARK" | "TASK" | "LINK" | "TEXT";
+            person: components["schemas"]["Person"] | null;
+            personName: string | null;
+            text: string | null;
+            title: string | null;
+            url: string | null;
+        };
+        WaitingThingsRequest: {
+            ids: string[];
+        };
+        WaitingThingsResponse: {
+            things: components["schemas"]["WaitingThingResponse"][];
+        };
         WebsiteOpensResponse: {
             /** Format: int64 */
             opens: number;
             website: string | null;
+        };
+        WorkOnThingResponse: {
+            isDone: boolean;
+            /** Format: uuid */
+            placeId: string;
+            /** Format: int32 */
+            places: number;
+            /** Format: int32 */
+            taken: number | null;
+            /** Format: date */
+            untilDay: string | null;
+            workers: components["schemas"]["WorkerResponse"][];
+        };
+        WorkPlaceRequest: {
+            /** Format: int32 */
+            places: number;
+            /** Format: date */
+            untilDay?: string;
+        };
+        WorkReminderRequest: {
+            /** Format: date-time */
+            remindAt?: string;
+        };
+        WorkResponse: {
+            canManage: boolean;
+            canTake: boolean;
+            checksWork: boolean;
+            isHidden: boolean;
+            people: components["schemas"]["CandidateResponse"][];
+            places: components["schemas"]["WorkOnThingResponse"][];
+            /** @enum {string} */
+            taking: "OFF" | "OPEN" | "SECRET" | "SECRET_COUNT";
+            tellsDone: boolean;
+        };
+        WorkRulesRequest: {
+            checksWork: boolean;
+            /** @enum {string} */
+            taking: "OFF" | "OPEN" | "SECRET" | "SECRET_COUNT";
+            tellsDone: boolean;
+        };
+        WorkerResponse: {
+            answer: string | null;
+            /** Format: date-time */
+            doneAt: string | null;
+            /** Format: uuid */
+            id: string;
+            isMe: boolean;
+            note: string | null;
+            person: components["schemas"]["Person"] | null;
+            /** @enum {string} */
+            state: "TAKEN" | "WAITING" | "DONE";
+            /** Format: date-time */
+            takenAt: string;
         };
         WriteNoteRequest: {
             /** @description The text with its format, as JSON of the Tiptap editor. It can have paragraphs, headings (level 1 to 3), lists, checklists, quotes, code, lines and links. */
@@ -3491,6 +6810,18 @@ export interface components {
                 };
             };
         };
+        /** @description ALREADY_TAKEN: Somebody else was faster and took it. */
+        ALREADY_TAKEN: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "ALREADY_TAKEN";
+                };
+            };
+        };
         /** @description BOOKMARK_EXISTS: You already have a bookmark for this website. */
         BOOKMARK_EXISTS: {
             headers: {
@@ -3503,30 +6834,6 @@ export interface components {
                 };
             };
         };
-        /** @description BOOKMARK_FOLDER_NAME_TAKEN: You already have a folder with this name. Choose another one. */
-        BOOKMARK_FOLDER_NAME_TAKEN: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/problem+json": components["schemas"]["Problem"] & {
-                    /** @enum {string} */
-                    code?: "BOOKMARK_FOLDER_NAME_TAKEN";
-                };
-            };
-        };
-        /** @description BOOKMARK_FOLDER_NOT_FOUND: This folder does not exist. Maybe it was deleted. */
-        BOOKMARK_FOLDER_NOT_FOUND: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/problem+json": components["schemas"]["Problem"] & {
-                    /** @enum {string} */
-                    code?: "BOOKMARK_FOLDER_NOT_FOUND";
-                };
-            };
-        };
         /** @description BOOKMARK_NOT_FOUND: This bookmark does not exist. Maybe it was deleted. */
         BOOKMARK_NOT_FOUND: {
             headers: {
@@ -3536,6 +6843,56 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "BOOKMARK_NOT_FOUND";
+                };
+            };
+        };
+        /** @description COLLECTION_FULL: A collection can have up to 500 things. Make a second one for the rest. */
+        COLLECTION_FULL: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "COLLECTION_FULL";
+                };
+            };
+        };
+        /** @description COLLECTION_NAME_TAKEN: You already have a collection with this name. */
+        COLLECTION_NAME_TAKEN: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "COLLECTION_NAME_TAKEN";
+                };
+            };
+        };
+        /** @description COLLECTION_NOT_FOUND: This collection does not exist. */
+        COLLECTION_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "COLLECTION_NOT_FOUND";
+                };
+            };
+        };
+        /** @description DOWNLOAD_LIMIT_REACHED: There were too many downloads today. Try again tomorrow. */
+        DOWNLOAD_LIMIT_REACHED: {
+            headers: {
+                /** @description How many seconds to wait. */
+                "Retry-After"?: number;
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "DOWNLOAD_LIMIT_REACHED";
                 };
             };
         };
@@ -3685,42 +7042,6 @@ export interface components {
                 };
             };
         };
-        /** @description NOTE_EXISTS: This note is saved already. */
-        NOTE_EXISTS: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/problem+json": components["schemas"]["Problem"] & {
-                    /** @enum {string} */
-                    code?: "NOTE_EXISTS";
-                };
-            };
-        };
-        /** @description NOTE_FOLDER_NAME_TAKEN: You already have a folder with this name. Choose another one. */
-        NOTE_FOLDER_NAME_TAKEN: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/problem+json": components["schemas"]["Problem"] & {
-                    /** @enum {string} */
-                    code?: "NOTE_FOLDER_NAME_TAKEN";
-                };
-            };
-        };
-        /** @description NOTE_FOLDER_NOT_FOUND: This folder does not exist. Maybe it was deleted. */
-        NOTE_FOLDER_NOT_FOUND: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/problem+json": components["schemas"]["Problem"] & {
-                    /** @enum {string} */
-                    code?: "NOTE_FOLDER_NOT_FOUND";
-                };
-            };
-        };
         /** @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted. */
         NOTE_NOT_FOUND: {
             headers: {
@@ -3745,6 +7066,30 @@ export interface components {
                 };
             };
         };
+        /** @description NOT_SHARED_WITH_ME: Nobody shares this with you anymore. */
+        NOT_SHARED_WITH_ME: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "NOT_SHARED_WITH_ME";
+                };
+            };
+        };
+        /** @description NO_ACCOUNT: There is no VeryPlace account with this email. */
+        NO_ACCOUNT: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "NO_ACCOUNT";
+                };
+            };
+        };
         /** @description NO_PASSWORD: You have no password yet. We can send you a link to choose one. */
         NO_PASSWORD: {
             headers: {
@@ -3754,6 +7099,18 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "NO_PASSWORD";
+                };
+            };
+        };
+        /** @description PERSON_NOT_BLOCKED: You have not blocked this person. */
+        PERSON_NOT_BLOCKED: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "PERSON_NOT_BLOCKED";
                 };
             };
         };
@@ -3781,6 +7138,54 @@ export interface components {
                 };
             };
         };
+        /** @description PICTURE_NOT_FOUND: This picture does not exist. */
+        PICTURE_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "PICTURE_NOT_FOUND";
+                };
+            };
+        };
+        /** @description PLACE_NOT_FOUND: This is not in the collection anymore. */
+        PLACE_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "PLACE_NOT_FOUND";
+                };
+            };
+        };
+        /** @description PROFILE_NOT_FOUND: There is no profile with this name. */
+        PROFILE_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "PROFILE_NOT_FOUND";
+                };
+            };
+        };
+        /** @description PROFILE_THING_NOT_FOUND: This does not exist, or it has no link yet. */
+        PROFILE_THING_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "PROFILE_THING_NOT_FOUND";
+                };
+            };
+        };
         /** @description REPORT_CASE_CHANGED: Something changed in the meantime. Look at the report again. */
         REPORT_CASE_CHANGED: {
             headers: {
@@ -3802,6 +7207,18 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "REQUEST_TOO_LARGE";
+                };
+            };
+        };
+        /** @description RIGHT_TOO_LOW: You cannot change this. Ask its owner. */
+        RIGHT_TOO_LOW: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "RIGHT_TOO_LOW";
                 };
             };
         };
@@ -3838,6 +7255,30 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "SHARED_ITEM_NOT_FOUND";
+                };
+            };
+        };
+        /** @description SHARED_ITEM_NOT_OPEN_YET: This link does not open yet. Come back later. */
+        SHARED_ITEM_NOT_OPEN_YET: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "SHARED_ITEM_NOT_OPEN_YET";
+                };
+            };
+        };
+        /** @description SHARED_THING_NOT_FOUND: This does not exist. Maybe it was deleted. */
+        SHARED_THING_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "SHARED_THING_NOT_FOUND";
                 };
             };
         };
@@ -3889,6 +7330,42 @@ export interface components {
                 };
             };
         };
+        /** @description THING_NOT_FOUND: This does not exist anymore. */
+        THING_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "THING_NOT_FOUND";
+                };
+            };
+        };
+        /** @description TOO_MANY_LINKS: One thing can have up to 10 links. Delete a link that you do not need any more. */
+        TOO_MANY_LINKS: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "TOO_MANY_LINKS";
+                };
+            };
+        };
+        /** @description TOO_MANY_PEOPLE: 50 people can have access. Remove somebody first. */
+        TOO_MANY_PEOPLE: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "TOO_MANY_PEOPLE";
+                };
+            };
+        };
         /** @description TOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again. */
         TOO_MANY_REQUESTS: {
             headers: {
@@ -3900,6 +7377,30 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "TOO_MANY_REQUESTS";
+                };
+            };
+        };
+        /** @description TOO_MANY_SECTIONS: A collection can have up to 50 sections. */
+        TOO_MANY_SECTIONS: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "TOO_MANY_SECTIONS";
+                };
+            };
+        };
+        /** @description TOO_MANY_VOTES: A collection can have up to 20 votes. Delete an old one first. */
+        TOO_MANY_VOTES: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "TOO_MANY_VOTES";
                 };
             };
         };
@@ -3927,6 +7428,18 @@ export interface components {
                 };
             };
         };
+        /** @description USERNAME_IN_USE: This username belongs to somebody. Take it away on the page of this user. */
+        USERNAME_IN_USE: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "USERNAME_IN_USE";
+                };
+            };
+        };
         /** @description VALIDATION_FAILED: Some fields are not correct. "errors" says which. */
         VALIDATION_FAILED: {
             headers: {
@@ -3939,6 +7452,90 @@ export interface components {
                 };
             };
         };
+        /** @description VOTE_ENDED: This vote has ended. */
+        VOTE_ENDED: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "VOTE_ENDED";
+                };
+            };
+        };
+        /** @description VOTE_NAMES_STAY_HIDDEN: People voted without names, so nobody can turn the names on or open the vote again. */
+        VOTE_NAMES_STAY_HIDDEN: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "VOTE_NAMES_STAY_HIDDEN";
+                };
+            };
+        };
+        /** @description VOTE_NOT_FOUND: This vote does not exist. */
+        VOTE_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "VOTE_NOT_FOUND";
+                };
+            };
+        };
+        /** @description VOTE_REMINDER_NOT_POSSIBLE: You can remind people once, and only in an open vote with names. */
+        VOTE_REMINDER_NOT_POSSIBLE: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "VOTE_REMINDER_NOT_POSSIBLE";
+                };
+            };
+        };
+        /** @description WAITING_THING_NOT_FOUND: This thing does not wait any more. */
+        WAITING_THING_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "WAITING_THING_NOT_FOUND";
+                };
+            };
+        };
+        /** @description WORK_IS_SECRET: This is a secret list, so nobody can give or check work here. */
+        WORK_IS_SECRET: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "WORK_IS_SECRET";
+                };
+            };
+        };
+        /** @description WORK_NOT_FOUND: Nobody has this thing now. */
+        WORK_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "WORK_NOT_FOUND";
+                };
+            };
+        };
     };
     parameters: never;
     requestBodies: never;
@@ -3947,6 +7544,315 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    showPeople: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThingAccessResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["SHARED_THING_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeThing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeThingAccessRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["SHARED_THING_NOT_FOUND"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showOthers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OtherPeopleResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["RIGHT_TOO_LOW"];
+            404: components["responses"]["SHARED_THING_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    addPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddPersonRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     OWN_ACCESS: This is yours, so you can do everything already.
+             *     RIGHT_NOT_POSSIBLE: Other people can only view this, not edit it.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "OWN_ACCESS" | "RIGHT_NOT_POSSIBLE" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description SHARED_THING_NOT_FOUND: This does not exist. Maybe it was deleted.
+             *     USERNAME_NOT_FOUND: Nobody has this username. Check the spelling.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_THING_NOT_FOUND" | "USERNAME_NOT_FOUND";
+                    };
+                };
+            };
+            409: components["responses"]["TOO_MANY_PEOPLE"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    removePerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+                personId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description PERSON_NOT_IN_LIST: This person has no access anymore.
+             *     SHARED_THING_NOT_FOUND: This does not exist. Maybe it was deleted.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "PERSON_NOT_IN_LIST" | "SHARED_THING_NOT_FOUND";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changePerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+                personId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePersonRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     RIGHT_NOT_POSSIBLE: Other people can only view this, not edit it.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "RIGHT_NOT_POSSIBLE" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description PERSON_NOT_IN_LIST: This person has no access anymore.
+             *     SHARED_THING_NOT_FOUND: This does not exist. Maybe it was deleted.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "PERSON_NOT_IN_LIST" | "SHARED_THING_NOT_FOUND";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    bringPersonBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+                personId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description PERSON_NOT_IN_LIST: This person has no access anymore.
+             *     SHARED_THING_NOT_FOUND: This does not exist. Maybe it was deleted.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "PERSON_NOT_IN_LIST" | "SHARED_THING_NOT_FOUND";
+                    };
+                };
+            };
+            409: components["responses"]["TOO_MANY_PEOPLE"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     showMyAccount: {
         parameters: {
             query?: never;
@@ -4720,6 +8626,289 @@ export interface operations {
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["ADMIN_LOCKED"];
             404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    listBannedUsernames: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BannedUsername"][];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["ADMIN_LOCKED"];
+            404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    banUsername: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADMIN_LOCKED: The admin area is locked. Open it again to continue.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADMIN_LOCKED" | "FORBIDDEN";
+                    };
+                };
+            };
+            404: components["responses"]["NOT_FOUND"];
+            409: components["responses"]["USERNAME_IN_USE"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    allowUsername: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADMIN_LOCKED: The admin area is locked. Open it again to continue.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADMIN_LOCKED" | "FORBIDDEN";
+                    };
+                };
+            };
+            404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showControls: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlsResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["ADMIN_LOCKED"];
+            404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShowAnnouncementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlsResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADMIN_LOCKED: The admin area is locked. Open it again to continue.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADMIN_LOCKED" | "FORBIDDEN";
+                    };
+                };
+            };
+            404: components["responses"]["NOT_FOUND"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    removeAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlsResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADMIN_LOCKED: The admin area is locked. Open it again to continue.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADMIN_LOCKED" | "FORBIDDEN";
+                    };
+                };
+            };
+            404: components["responses"]["NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeSwitch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part: "SIGN_UP" | "GUEST_SHARING" | "UPLOADS";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeSwitchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlsResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADMIN_LOCKED: The admin area is locked. Open it again to continue.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADMIN_LOCKED" | "FORBIDDEN";
+                    };
+                };
+            };
+            404: components["responses"]["NOT_FOUND"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
@@ -5578,6 +9767,48 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    showPhotoOfUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["ADMIN_LOCKED"];
+            /**
+             * @description NOT_FOUND: This address does not exist.
+             *     USER_PHOTO_NOT_FOUND: This user shows no photo in public.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOT_FOUND" | "USER_PHOTO_NOT_FOUND";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     listReportCasesOfUser: {
         parameters: {
             query?: {
@@ -5647,6 +9878,27 @@ export interface operations {
                         /** @enum {string} */
                         code?: "NOT_FOUND" | "USER_NOT_FOUND";
                     };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showCurrentAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnouncementResponse"];
                 };
             };
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
@@ -5745,6 +9997,7 @@ export interface operations {
                 };
             };
             403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["NO_ACCOUNT"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
@@ -6013,7 +10266,21 @@ export interface operations {
                     };
                 };
             };
-            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SWITCHED_OFF: This is turned off for a short time. Please try again later.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SWITCHED_OFF";
+                    };
+                };
+            };
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
@@ -6106,7 +10373,7 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
-    showMyFolders_1: {
+    showBlockedPeople: {
         parameters: {
             query?: never;
             header?: never;
@@ -6121,78 +10388,19 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BookmarkFoldersResponse"];
+                    "application/json": components["schemas"]["BlockedPeopleResponse"];
                 };
             };
             401: components["responses"]["UNAUTHORIZED"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
-    createFolder_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BookmarkFolderRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookmarkFolderResponse"];
-                };
-            };
-            /**
-             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
-             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"] & {
-                        /** @enum {string} */
-                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
-                    };
-                };
-            };
-            401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
-            /**
-             * @description BOOKMARK_FOLDER_NAME_TAKEN: You already have a folder with this name. Choose another one.
-             *     TOO_MANY_BOOKMARK_FOLDERS: You can have up to 200 folders. Delete one that you do not need.
-             */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"] & {
-                        /** @enum {string} */
-                        code?: "BOOKMARK_FOLDER_NAME_TAKEN" | "TOO_MANY_BOOKMARK_FOLDERS";
-                    };
-                };
-            };
-            413: components["responses"]["REQUEST_TOO_LARGE"];
-            429: components["responses"]["TOO_MANY_REQUESTS"];
-            500: components["responses"]["INTERNAL_SERVER_ERROR"];
-        };
-    };
-    deleteFolder_1: {
+    unblockPerson: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                folderId: string;
+                blockId: string;
             };
             cookie?: never;
         };
@@ -6208,63 +10416,15 @@ export interface operations {
             400: components["responses"]["VALIDATION_FAILED"];
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["FORBIDDEN"];
-            404: components["responses"]["BOOKMARK_FOLDER_NOT_FOUND"];
-            500: components["responses"]["INTERNAL_SERVER_ERROR"];
-        };
-    };
-    renameFolder_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                folderId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BookmarkFolderRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookmarkFolderResponse"];
-                };
-            };
-            /**
-             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
-             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"] & {
-                        /** @enum {string} */
-                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
-                    };
-                };
-            };
-            401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
-            404: components["responses"]["BOOKMARK_FOLDER_NOT_FOUND"];
-            409: components["responses"]["BOOKMARK_FOLDER_NAME_TAKEN"];
-            413: components["responses"]["REQUEST_TOO_LARGE"];
-            429: components["responses"]["TOO_MANY_REQUESTS"];
+            404: components["responses"]["PERSON_NOT_BLOCKED"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
     showMyBookmarks: {
         parameters: {
             query?: {
-                /** @description Only the bookmarks in this folder. */
-                folderId?: string;
+                /** @description Only the bookmarks in this collection. */
+                collectionId?: string;
                 /** @description Only the bookmarks with this tag. */
                 tagId?: string;
                 /** @description The "nextCursor" of the page before. Leave it out for the first page. */
@@ -6292,7 +10452,9 @@ export interface operations {
     };
     saveBookmark: {
         parameters: {
-            query?: never;
+            query?: {
+                collectionId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -6326,6 +10488,110 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
                         code?: "BAD_REQUEST" | "BOOKMARK_ADDRESS_TOO_LONG" | "INVALID_BOOKMARK_ADDRESS" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            409: components["responses"]["COLLECTION_FULL"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    importBookmarks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportBookmarksRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportedBookmarksResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    checkBookmarks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckBookmarksRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnownBookmarksResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
                     };
                 };
             };
@@ -6429,22 +10695,22 @@ export interface operations {
                 };
             };
             401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
             /**
-             * @description BOOKMARK_FOLDER_NOT_FOUND: This folder does not exist. Maybe it was deleted.
-             *     BOOKMARK_NOT_FOUND: This bookmark does not exist. Maybe it was deleted.
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
              */
-            404: {
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BOOKMARK_FOLDER_NOT_FOUND" | "BOOKMARK_NOT_FOUND";
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
                     };
                 };
             };
+            404: components["responses"]["BOOKMARK_NOT_FOUND"];
             409: components["responses"]["BOOKMARK_EXISTS"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
@@ -6477,6 +10743,2373 @@ export interface operations {
             404: components["responses"]["BOOKMARK_NOT_FOUND"];
             409: components["responses"]["BOOKMARK_EXISTS"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showCollectingPage: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+                "X-Browser-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectingPageResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["SHARED_ITEM_NOT_OPEN_YET"];
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    sendFile: {
+        parameters: {
+            query?: {
+                senderName?: string;
+            };
+            header: {
+                "X-Visit-Key": string;
+                "X-Browser-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: The file is missing, or it did not arrive as a whole. Try again.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADDING_NEEDS_LOGIN: Log in to add something to this collection.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_NOT_OPEN_YET: This link does not open yet. Come back later.
+             *     SWITCHED_OFF: This is turned off for a short time. Please try again later.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADDING_NEEDS_LOGIN" | "FORBIDDEN" | "SHARED_ITEM_NOT_OPEN_YET" | "SWITCHED_OFF";
+                    };
+                };
+            };
+            /**
+             * @description SENDER_LIMIT_REACHED: You added as much as the owner allows for one person.
+             *     WAITING_LIST_FULL: Too many things wait for the owner already. Try it again later.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SENDER_LIMIT_REACHED" | "WAITING_LIST_FULL";
+                    };
+                };
+            };
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            /**
+             * @description FILE_TOO_LARGE: This file is too large. A file can have up to 20 MB.
+             *     FILE_TOO_LARGE_WITHOUT_ACCOUNT: Without an account, a file can have up to 10 MB.
+             */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FILE_TOO_LARGE" | "FILE_TOO_LARGE_WITHOUT_ACCOUNT";
+                    };
+                };
+            };
+            /**
+             * @description PROGRAM_NOT_ACCEPTED: You cannot send a program to a collection. Programs can be dangerous.
+             *     SENDER_NAME_NEEDED: Tell the owner your name.
+             */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "PROGRAM_NOT_ACCEPTED" | "SENDER_NAME_NEEDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    sendThing: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+                "X-Browser-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendThingRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description ADDING_NEEDS_LOGIN: Log in to add something to this collection.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_NOT_OPEN_YET: This link does not open yet. Come back later.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ADDING_NEEDS_LOGIN" | "FORBIDDEN" | "SHARED_ITEM_NOT_OPEN_YET";
+                    };
+                };
+            };
+            /**
+             * @description SENDER_LIMIT_REACHED: You added as much as the owner allows for one person.
+             *     WAITING_LIST_FULL: Too many things wait for the owner already. Try it again later.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SENDER_LIMIT_REACHED" | "WAITING_LIST_FULL";
+                    };
+                };
+            };
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            /**
+             * @description INVALID_WEBSITE: This is not the address of a public website.
+             *     SENDER_NAME_NEEDED: Tell the owner your name.
+             */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_WEBSITE" | "SENDER_NAME_NEEDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    takeBackThing: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+                "X-Browser-Key"?: string;
+            };
+            path: {
+                sentThingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_NOT_OPEN_YET: This link does not open yet. Come back later.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_NOT_OPEN_YET";
+                    };
+                };
+            };
+            404: components["responses"]["WAITING_THING_NOT_FOUND"];
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showPlacesOfThing: {
+        parameters: {
+            query: {
+                kind: "NOTE" | "FILE" | "BOOKMARK" | "TASK" | "LINK" | "TEXT";
+                thingId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacesResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showMyCollections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionsResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    createCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCollectionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description COLLECTION_NAME_TAKEN: You already have a collection with this name.
+             *     TOO_MANY_COLLECTIONS: You can have up to 200 collections. Delete one that you do not need.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NAME_TAKEN" | "TOO_MANY_COLLECTIONS";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    deleteCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    updateCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCollectionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            409: components["responses"]["COLLECTION_NAME_TAKEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showCollectionAnalytics: {
+        parameters: {
+            query?: {
+                /** @description How many days, together with today. */
+                days?: number;
+                /** @description Decides when a day starts, such as Asia/Kolkata. */
+                timeZone?: string;
+            };
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     COLLECTION_NOT_SHARED: This collection has no link. Share it first.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showCollecting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectingResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    startCollecting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectingResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_LOCKED";
+                    };
+                };
+            };
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            409: components["responses"]["TOO_MANY_LINKS"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            /**
+             * @description NEW_ACCOUNT_LIMIT: New accounts can share 20 things in the first 24 hours. After that, you can share more.
+             *     TOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.
+             */
+            429: {
+                headers: {
+                    /** @description How many seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NEW_ACCOUNT_LIMIT" | "TOO_MANY_REQUESTS";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    stopCollecting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_LOCKED";
+                    };
+                };
+            };
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showCover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     PICTURE_NOT_FOUND: This picture does not exist.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "PICTURE_NOT_FOUND";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeCover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: The file is missing, or it did not arrive as a whole. Try again.
+             *     INVALID_PICTURE: This picture does not work. Choose another one.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_PICTURE" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             *     SWITCHED_OFF: This is turned off for a short time. Please try again later.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW" | "SWITCHED_OFF";
+                    };
+                };
+            };
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            413: components["responses"]["FILE_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    follow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    stopFollowing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    giveWork: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GiveWorkRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             *     TAKING_NOT_POSSIBLE: You cannot take something in this collection.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW" | "TAKING_NOT_POSSIBLE";
+                    };
+                };
+            };
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     PLACE_NOT_FOUND: This is not in the collection anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "PLACE_NOT_FOUND";
+                    };
+                };
+            };
+            /**
+             * @description ALREADY_TAKEN: Somebody else was faster and took it.
+             *     WORK_IS_SECRET: This is a secret list, so nobody can give or check work here.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "ALREADY_TAKEN" | "WORK_IS_SECRET";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showHistory: {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    deleteThingsOfPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+                personId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showCollectionQrCode: {
+        parameters: {
+            query?: {
+                format?: "SVG" | "PNG";
+            };
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/svg+xml": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     COLLECTION_NOT_SHARED: This collection has no link. Share it first.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    restoreCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            409: components["responses"]["COLLECTION_NAME_TAKEN"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    createSection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSectionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            409: components["responses"]["TOO_MANY_SECTIONS"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    deleteSection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     SECTION_NOT_FOUND: This section does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "SECTION_NOT_FOUND";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    updateSection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSectionRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     SECTION_NOT_FOUND: This section does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "SECTION_NOT_FOUND";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    shareCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     INVALID_OPENING_DATE: The link must open in the next 10 years, and before it stops working.
+             *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     USERNAME_NEEDED: Choose a username first. It is a part of the link.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "USERNAME_NEEDED";
+                    };
+                };
+            };
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            /**
+             * @description COLLECTION_ALREADY_SHARED: This collection already has a link. Change that link instead.
+             *     SHARE_NAME_TAKEN: You already use this name. Choose another one.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_ALREADY_SHARED" | "SHARE_NAME_TAKEN";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            /**
+             * @description NEW_ACCOUNT_LIMIT: New accounts can share 20 things in the first 24 hours. After that, you can share more.
+             *     TOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.
+             */
+            429: {
+                headers: {
+                    /** @description How many seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NEW_ACCOUNT_LIMIT" | "TOO_MANY_REQUESTS";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    stopSharingCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_LOCKED";
+                    };
+                };
+            };
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     COLLECTION_NOT_SHARED: This collection has no link. Share it first.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeCollectionShare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateShareRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     INVALID_OPENING_DATE: The link must open in the next 10 years, and before it stops working.
+             *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it.
+             *     USERNAME_NEEDED: Choose a username first. It is a part of the link.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_LOCKED" | "USERNAME_NEEDED";
+                    };
+                };
+            };
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     COLLECTION_NOT_SHARED: This collection has no link. Share it first.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED";
+                    };
+                };
+            };
+            409: components["responses"]["SHARE_NAME_TAKEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    addThings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddThingsRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     THING_NOT_FOUND: This does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "THING_NOT_FOUND";
+                    };
+                };
+            };
+            /**
+             * @description COLLECTION_FULL: A collection can have up to 500 things. Make a second one for the rest.
+             *     THING_WITHOUT_COPY: Short links and texts cannot go into a collection of somebody else. Save the address as a website instead.
+             *     TOO_MANY_PLACES: A thing can be in up to 20 collections.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_FULL" | "THING_WITHOUT_COPY" | "TOO_MANY_PLACES";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    removeThing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+                placeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     PLACE_NOT_FOUND: This is not in the collection anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "PLACE_NOT_FOUND";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    updatePlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+                placeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePlaceRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     PLACE_NOT_FOUND: This is not in the collection anymore.
+             *     SECTION_NOT_FOUND: This section does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "PLACE_NOT_FOUND" | "SECTION_NOT_FOUND";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    putThingBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+                placeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     PLACE_NOT_FOUND: This is not in the collection anymore.
+             *     THING_NOT_FOUND: This does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "PLACE_NOT_FOUND" | "THING_NOT_FOUND";
+                    };
+                };
+            };
+            409: components["responses"]["COLLECTION_FULL"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    takeThing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+                placeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     TAKING_NOT_POSSIBLE: You cannot take something in this collection.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "TAKING_NOT_POSSIBLE";
+                    };
+                };
+            };
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     PLACE_NOT_FOUND: This is not in the collection anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "PLACE_NOT_FOUND";
+                    };
+                };
+            };
+            409: components["responses"]["ALREADY_TAKEN"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeWorkPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+                placeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkPlaceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     PLACE_NOT_FOUND: This is not in the collection anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "PLACE_NOT_FOUND";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    tickMySteps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TickRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showVotes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VotesResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    startVote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewVoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoteResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_VOTE_RULES: A question needs 2 to 30 answers, and an end that is not over yet.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_VOTE_RULES" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            409: components["responses"]["TOO_MANY_VOTES"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showWaitingThings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitingThingsResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    deleteWaitingThings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaitingThingsRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     WAITING_THING_NOT_FOUND: This thing does not wait any more.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "WAITING_THING_NOT_FOUND";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    keepWaitingThings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaitingThingsRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     WAITING_THING_NOT_FOUND: This thing does not wait any more.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "WAITING_THING_NOT_FOUND";
+                    };
+                };
+            };
+            409: components["responses"]["COLLECTION_FULL"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showWork: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeWorkRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkRulesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeWork: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+                workId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeWorkRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     WORK_NOT_FOUND: Nobody has this thing now.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "WORK_NOT_FOUND";
+                    };
+                };
+            };
+            409: components["responses"]["WORK_IS_SECRET"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    takeWorkAway: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+                workId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     WORK_NOT_FOUND: Nobody has this thing now.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "WORK_NOT_FOUND";
+                    };
+                };
+            };
+            409: components["responses"]["WORK_IS_SECRET"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
@@ -6517,8 +13150,66 @@ export interface operations {
                 };
             };
             403: components["responses"]["FORBIDDEN"];
-            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            /**
+             * @description PROFILE_NOT_FOUND: There is no profile with this name.
+             *     SHARED_ITEM_NOT_FOUND: This link does not exist. Check that you have the complete address.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "PROFILE_NOT_FOUND" | "SHARED_ITEM_NOT_FOUND";
+                    };
+                };
+            };
             410: components["responses"]["SHARED_ITEM_BLOCKED"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    reportThing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThingReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     REPORT_DETAILS_NEEDED: Write what is wrong.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "REPORT_DETAILS_NEEDED" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
@@ -6562,6 +13253,71 @@ export interface operations {
                 };
             };
             401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showEmailSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailSettingsResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeEmailSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailSettingsResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
@@ -6722,7 +13478,9 @@ export interface operations {
     };
     uploadFile: {
         parameters: {
-            query?: never;
+            query?: {
+                collectionId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -6749,6 +13507,7 @@ export interface operations {
              * @description BAD_REQUEST: The file is missing, or it did not arrive as a whole. Try again.
              *     FILE_EMPTY: This file is empty. Choose another one.
              *     HARMFUL_FILE: This file contains a virus, so we did not keep it.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
              *     WEB_PAGE_NOT_ALLOWED: We cannot keep a web page (HTML). Put it in a ZIP file and upload that.
              */
             400: {
@@ -6758,7 +13517,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "FILE_EMPTY" | "HARMFUL_FILE" | "WEB_PAGE_NOT_ALLOWED";
+                        code?: "BAD_REQUEST" | "FILE_EMPTY" | "HARMFUL_FILE" | "VALIDATION_FAILED" | "WEB_PAGE_NOT_ALLOWED";
                     };
                 };
             };
@@ -6766,6 +13525,8 @@ export interface operations {
             /**
              * @description FILES_OFF: Files do not work at the moment. Try again later.
              *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             *     SWITCHED_OFF: This is turned off for a short time. Please try again later.
              */
             403: {
                 headers: {
@@ -6774,12 +13535,15 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "FILES_OFF" | "FORBIDDEN";
+                        code?: "FILES_OFF" | "FORBIDDEN" | "RIGHT_TOO_LOW" | "SWITCHED_OFF";
                     };
                 };
             };
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
             /**
-             * @description STORAGE_FULL: VeryPlace has no space for new files right now. All files that you already have are safe. Try again in a few days.
+             * @description COLLECTION_FULL: A collection can have up to 500 things. Make a second one for the rest.
+             *     OWNER_STORAGE_FULL: There is no more space for your files in this collection. Its owner can add the file.
+             *     STORAGE_FULL: VeryPlace has no space for new files right now. All files that you already have are safe. Try again in a few days.
              *     YOUR_STORAGE_FULL: Your space for files is full. Files in the trash still use space.
              */
             409: {
@@ -6789,7 +13553,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "STORAGE_FULL" | "YOUR_STORAGE_FULL";
+                        code?: "COLLECTION_FULL" | "OWNER_STORAGE_FULL" | "STORAGE_FULL" | "YOUR_STORAGE_FULL";
                     };
                 };
             };
@@ -7001,6 +13765,64 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    showPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FILES_OFF"];
+            /**
+             * @description FILE_NOT_FOUND: This file does not exist. Maybe it was deleted.
+             *     PICTURE_NOT_FOUND: This picture does not exist.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FILE_NOT_FOUND" | "PICTURE_NOT_FOUND";
+                    };
+                };
+            };
+            /**
+             * @description DOWNLOAD_LIMIT_REACHED: There were too many downloads today. Try again tomorrow.
+             *     TOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.
+             */
+            429: {
+                headers: {
+                    /** @description How many seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "DOWNLOAD_LIMIT_REACHED" | "TOO_MANY_REQUESTS";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     showFileQrCode: {
         parameters: {
             query?: {
@@ -7082,7 +13904,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ShareFileRequest"];
+                "application/json": components["schemas"]["ShareRequest"];
             };
         };
         responses: {
@@ -7092,12 +13914,13 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FileShareResponse"];
+                    "application/json": components["schemas"]["ShareResponse"];
                 };
             };
             /**
              * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
              *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     INVALID_OPENING_DATE: The link must open in the next 10 years, and before it stops working.
              *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
              *     PROGRAM_NOT_SHAREABLE: Files of this type can run as a program and harm a device, so they cannot have a link. You can still keep them here.
              *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
@@ -7109,7 +13932,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPEN_LIMIT" | "PROGRAM_NOT_SHAREABLE" | "VALIDATION_FAILED";
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "PROGRAM_NOT_SHAREABLE" | "VALIDATION_FAILED";
                     };
                 };
             };
@@ -7231,7 +14054,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateFileShareRequest"];
+                "application/json": components["schemas"]["UpdateShareRequest"];
             };
         };
         responses: {
@@ -7241,12 +14064,14 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FileShareResponse"];
+                    "application/json": components["schemas"]["ShareResponse"];
                 };
             };
             /**
              * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     EDITING_NOT_POSSIBLE: Other people can only view this, not edit it.
              *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     INVALID_OPENING_DATE: The link must open in the next 10 years, and before it stops working.
              *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
              *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
              */
@@ -7257,7 +14082,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
+                        code?: "BAD_REQUEST" | "EDITING_NOT_POSSIBLE" | "INVALID_END_DATE" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
                     };
                 };
             };
@@ -7531,11 +14356,86 @@ export interface operations {
             };
         };
     };
+    join: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinedThingResponse"];
+                };
+            };
+            /**
+             * @description EDITING_NOT_POSSIBLE: Other people can only view this, not edit it.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "EDITING_NOT_POSSIBLE" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description CANNOT_JOIN: You can view this, but not edit it. Ask its owner.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_NOT_OPEN_YET: This link does not open yet. Come back later.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "CANNOT_JOIN" | "FORBIDDEN" | "SHARED_ITEM_NOT_OPEN_YET";
+                    };
+                };
+            };
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     showMyLinks: {
         parameters: {
             query?: {
                 /** @description A part of the long address, the name or the code. A whole short link works too. */
                 search?: string;
+                /** @description Only the links that open exactly this address. A website that cannot have a short link gives the same error as for a new link. */
+                targetUrl?: string;
                 /** @description true shows only the links that people can open now, and false only the others, such as a link that is turned off. */
                 working?: boolean;
                 /** @description The "nextCursor" of the page before. Leave it out for the first page. */
@@ -7556,7 +14456,23 @@ export interface operations {
                     "application/json": components["schemas"]["LinksResponse"];
                 };
             };
-            400: components["responses"]["VALIDATION_FAILED"];
+            /**
+             * @description INVALID_LINK_TARGET: Enter the address of a public website, such as https://example.com.
+             *     LINK_TARGET_ON_VERYPLACE: This address is already on VeryPlace. Enter the address of another website.
+             *     LINK_TARGET_TOO_LONG: This address is too long. It can have at most 2,048 characters.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_LINK_TARGET" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "VALIDATION_FAILED";
+                    };
+                };
+            };
             401: components["responses"]["UNAUTHORIZED"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
@@ -7587,6 +14503,7 @@ export interface operations {
              * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
              *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
              *     INVALID_LINK_TARGET: Enter the address of a public website, such as https://example.com.
+             *     INVALID_OPENING_DATE: The link must open in the next 10 years, and before it stops working.
              *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
              *     LINK_TARGET_DANGEROUS: This website may be dangerous, so we cannot make a short link for it.
              *     LINK_TARGET_ON_VERYPLACE: This address is already on VeryPlace. Enter the address of another website.
@@ -7600,7 +14517,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "VALIDATION_FAILED";
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "VALIDATION_FAILED";
                     };
                 };
             };
@@ -7735,6 +14652,7 @@ export interface operations {
              * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
              *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
              *     INVALID_LINK_TARGET: Enter the address of a public website, such as https://example.com.
+             *     INVALID_OPENING_DATE: The link must open in the next 10 years, and before it stops working.
              *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
              *     LINK_TARGET_DANGEROUS: This website may be dangerous, so we cannot make a short link for it.
              *     LINK_TARGET_ON_VERYPLACE: This address is already on VeryPlace. Enter the address of another website.
@@ -7748,7 +14666,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPEN_LIMIT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "VALIDATION_FAILED";
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "VALIDATION_FAILED";
                     };
                 };
             };
@@ -7776,7 +14694,7 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
-    showAnalytics_1: {
+    showLinkAnalytics: {
         parameters: {
             query?: {
                 /** @description How many days, together with today. */
@@ -7807,7 +14725,7 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
-    showQrCode_1: {
+    showLinkQrCode: {
         parameters: {
             query?: {
                 format?: "SVG" | "PNG";
@@ -7836,7 +14754,7 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
-    showMyFolders: {
+    showMyProfile: {
         parameters: {
             query?: never;
             header?: never;
@@ -7851,14 +14769,14 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NoteFoldersResponse"];
+                    "application/json": components["schemas"]["MyProfileResponse"];
                 };
             };
             401: components["responses"]["UNAUTHORIZED"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
-    createFolder: {
+    changeMyProfile: {
         parameters: {
             query?: never;
             header?: never;
@@ -7867,17 +14785,17 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["NoteFolderRequest"];
+                "application/json": components["schemas"]["UpdateProfileRequest"];
             };
         };
         responses: {
-            /** @description Created */
-            201: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NoteFolderResponse"];
+                    "application/json": components["schemas"]["MyProfileResponse"];
                 };
             };
             /**
@@ -7897,32 +14815,132 @@ export interface operations {
             };
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["FORBIDDEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeMyProfileLinks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileLinksRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyProfileResponse"];
+                };
+            };
             /**
-             * @description NOTE_FOLDER_NAME_TAKEN: You already have a folder with this name. Choose another one.
-             *     TOO_MANY_NOTE_FOLDERS: You can have up to 200 folders. Delete one that you do not need.
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_PROFILE_LINK: One of the links is not a website or an email address. Check them and try again.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
              */
-            409: {
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "NOTE_FOLDER_NAME_TAKEN" | "TOO_MANY_NOTE_FOLDERS";
+                        code?: "BAD_REQUEST" | "INVALID_PROFILE_LINK" | "VALIDATION_FAILED";
                     };
                 };
             };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
-    deleteFolder: {
+    showProfileQrCode: {
+        parameters: {
+            query?: {
+                format?: "SVG" | "PNG";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/svg+xml": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["PROFILE_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    sortThings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SortThingsRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showThing: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                folderId: string;
+                kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE" | "COLLECTION";
+                thingId: string;
             };
             cookie?: never;
         };
@@ -7938,24 +14956,60 @@ export interface operations {
             400: components["responses"]["VALIDATION_FAILED"];
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["FORBIDDEN"];
-            404: components["responses"]["NOTE_FOLDER_NOT_FOUND"];
+            404: components["responses"]["PROFILE_THING_NOT_FOUND"];
+            /**
+             * @description PROFILE_THING_CLOSED: Only something that everybody can open fits on your profile. Its link must be on, without a password, an end date and a limit.
+             *     TOO_MANY_PROFILE_THINGS: Your profile can show 24 things. Take one away first.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "PROFILE_THING_CLOSED" | "TOO_MANY_PROFILE_THINGS";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
-    renameFolder: {
+    hideThing: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                folderId: string;
+                kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE" | "COLLECTION";
+                thingId: string;
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NoteFolderRequest"];
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["PROFILE_THING_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
+    };
+    showMyWork: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -7963,8 +15017,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NoteFolderResponse"];
+                    "application/json": components["schemas"]["MyWorkResponse"];
                 };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeMyWork: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MyWorkRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /**
              * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
@@ -7983,8 +15063,78 @@ export interface operations {
             };
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["FORBIDDEN"];
-            404: components["responses"]["NOTE_FOLDER_NOT_FOUND"];
-            409: components["responses"]["NOTE_FOLDER_NAME_TAKEN"];
+            404: components["responses"]["WORK_NOT_FOUND"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    giveBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["WORK_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    remindMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkReminderRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_WORK_REMINDER: Choose a time in the next 2 years.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_WORK_REMINDER" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["WORK_NOT_FOUND"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
@@ -7993,8 +15143,8 @@ export interface operations {
     showMyNotes: {
         parameters: {
             query?: {
-                /** @description Only the notes in this folder. */
-                folderId?: string;
+                /** @description Only the notes in this collection. */
+                collectionId?: string;
                 /** @description Only the notes with this tag. */
                 tagId?: string;
                 /** @description Words to look for in the title and the text. */
@@ -8025,7 +15175,9 @@ export interface operations {
     };
     createNote: {
         parameters: {
-            query?: never;
+            query?: {
+                collectionId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -8063,8 +15215,37 @@ export interface operations {
                 };
             };
             401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
-            409: components["responses"]["NOTE_EXISTS"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            /**
+             * @description COLLECTION_FULL: A collection can have up to 500 things. Make a second one for the rest.
+             *     NOTE_EXISTS: This note is saved already.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_FULL" | "NOTE_EXISTS";
+                    };
+                };
+            };
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
@@ -8162,9 +15343,42 @@ export interface operations {
             };
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["NOTE_NOT_FOUND"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showNoteAnalytics: {
+        parameters: {
+            query?: {
+                /** @description How many days, together with today. */
+                days?: number;
+                /** @description Decides when a day starts, such as Asia/Kolkata. */
+                timeZone?: string;
+            };
+            header?: never;
+            path: {
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
             /**
-             * @description NOTE_FOLDER_NOT_FOUND: This folder does not exist. Maybe it was deleted.
-             *     NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
+             * @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
+             *     NOTE_NOT_SHARED: This note has no link. Share it first.
              */
             404: {
                 headers: {
@@ -8173,12 +15387,160 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "NOTE_FOLDER_NOT_FOUND" | "NOTE_NOT_FOUND";
+                        code?: "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED";
                     };
                 };
             };
-            413: components["responses"]["REQUEST_TOO_LARGE"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    addPicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotePictureResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: The file is missing, or it did not arrive as a whole. Try again.
+             *     INVALID_PICTURE: This picture does not work. Choose another one.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_PICTURE" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             *     SWITCHED_OFF: This is turned off for a short time. Please try again later.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW" | "SWITCHED_OFF";
+                    };
+                };
+            };
+            404: components["responses"]["NOTE_NOT_FOUND"];
+            413: components["responses"]["FILE_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showPicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+                pictureId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
+             *     PICTURE_NOT_FOUND: This picture does not exist.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOTE_NOT_FOUND" | "PICTURE_NOT_FOUND";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showNoteQrCode: {
+        parameters: {
+            query?: {
+                format?: "SVG" | "PNG";
+            };
+            header?: never;
+            path: {
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/svg+xml": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
+             *     NOTE_NOT_SHARED: This note has no link. Share it first.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED";
+                    };
+                };
+            };
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
@@ -8206,6 +15568,234 @@ export interface operations {
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["FORBIDDEN"];
             404: components["responses"]["NOTE_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    shareNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     INVALID_OPENING_DATE: The link must open in the next 10 years, and before it stops working.
+             *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     USERNAME_NEEDED: Choose a username first. It is a part of the link.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "USERNAME_NEEDED";
+                    };
+                };
+            };
+            404: components["responses"]["NOTE_NOT_FOUND"];
+            /**
+             * @description NOTE_ALREADY_SHARED: This note already has a link. Change that link instead.
+             *     SHARE_NAME_TAKEN: You already use this name. Choose another one.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOTE_ALREADY_SHARED" | "SHARE_NAME_TAKEN";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            /**
+             * @description NEW_ACCOUNT_LIMIT: New accounts can share 20 things in the first 24 hours. After that, you can share more.
+             *     TOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.
+             */
+            429: {
+                headers: {
+                    /** @description How many seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NEW_ACCOUNT_LIMIT" | "TOO_MANY_REQUESTS";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    stopSharingNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_LOCKED";
+                    };
+                };
+            };
+            /**
+             * @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
+             *     NOTE_NOT_SHARED: This note has no link. Share it first.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeNoteShare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateShareRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     INVALID_OPENING_DATE: The link must open in the next 10 years, and before it stops working.
+             *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it.
+             *     USERNAME_NEEDED: Choose a username first. It is a part of the link.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_LOCKED" | "USERNAME_NEEDED";
+                    };
+                };
+            };
+            /**
+             * @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
+             *     NOTE_NOT_SHARED: This note has no link. Share it first.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED";
+                    };
+                };
+            };
+            409: components["responses"]["SHARE_NAME_TAKEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
@@ -8252,10 +15842,199 @@ export interface operations {
                 };
             };
             401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
             404: components["responses"]["NOTE_NOT_FOUND"];
             409: components["responses"]["NOTE_CHANGED"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteVersionsResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["NOTE_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    deleteAllVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["NOTE_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OldNoteTextResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
+             *     NOTE_VERSION_NOT_FOUND: This old version does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOTE_NOT_FOUND" | "NOTE_VERSION_NOT_FOUND";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    deleteVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
+             *     NOTE_VERSION_NOT_FOUND: This old version does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOTE_NOT_FOUND" | "NOTE_VERSION_NOT_FOUND";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    bringVersionBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noteId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description NOTE_NOT_FOUND: This note does not exist. Maybe it was deleted.
+             *     NOTE_VERSION_NOT_FOUND: This old version does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NOTE_NOT_FOUND" | "NOTE_VERSION_NOT_FOUND";
+                    };
+                };
+            };
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
@@ -8284,6 +16063,338 @@ export interface operations {
             401: components["responses"]["UNAUTHORIZED"];
             403: components["responses"]["PHOTOS_OFF"];
             404: components["responses"]["PHOTO_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProfileResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            404: components["responses"]["PROFILE_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showProfilePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            404: components["responses"]["PROFILE_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showReadyStarts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadyStartsResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    useReadyStart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UseReadyStartRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartedCollectionResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description COLLECTION_NAME_TAKEN: You already have a collection with this name.
+             *     TOO_MANY_COLLECTIONS: You can have up to 200 collections. Delete one that you do not need.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NAME_TAKEN" | "TOO_MANY_COLLECTIONS";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    saveShared: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCopyRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedCopyResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description COPIES_OFF: The owner does not want that people save a copy of this.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COPIES_OFF" | "FORBIDDEN";
+                    };
+                };
+            };
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     THING_NOT_FOUND: This does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "THING_NOT_FOUND";
+                    };
+                };
+            };
+            /**
+             * @description COLLECTION_NAME_TAKEN: You already have a collection with this name.
+             *     NO_SPACE_FOR_COPY: You do not have enough space for this file. Delete files that you do not need, also from the trash.
+             *     TOO_MANY_COLLECTIONS: You can have up to 200 collections. Delete one that you do not need.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NAME_TAKEN" | "NO_SPACE_FOR_COPY" | "TOO_MANY_COLLECTIONS";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    saveFromLink: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveFromLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedCopyResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description COPIES_OFF: The owner does not want that people save a copy of this.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_NOT_OPEN_YET: This link does not open yet. Come back later.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COPIES_OFF" | "FORBIDDEN" | "SHARED_ITEM_NOT_OPEN_YET";
+                    };
+                };
+            };
+            /**
+             * @description COLLECTION_NOT_FOUND: This collection does not exist.
+             *     THING_NOT_FOUND: This does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NOT_FOUND" | "THING_NOT_FOUND";
+                    };
+                };
+            };
+            /**
+             * @description COLLECTION_NAME_TAKEN: You already have a collection with this name.
+             *     NO_SPACE_FOR_COPY: You do not have enough space for this file. Delete files that you do not need, also from the trash.
+             *     TOO_MANY_COLLECTIONS: You can have up to 200 collections. Delete one that you do not need.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "COLLECTION_NAME_TAKEN" | "NO_SPACE_FOR_COPY" | "TOO_MANY_COLLECTIONS";
+                    };
+                };
+            };
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
@@ -8553,6 +16664,791 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    showSharedByMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedByMeResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    closeForOthers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["THING_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    openForOthers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["THING_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showSharedCollection: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedCollectionResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["SHARED_ITEM_NOT_OPEN_YET"];
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    startSharedDownload: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+            };
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedDownloadResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_NOT_OPEN_YET: This link does not open yet. Come back later.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_NOT_OPEN_YET";
+                    };
+                };
+            };
+            404: components["responses"]["THING_NOT_FOUND"];
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    followShared: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description FOLLOW_NOT_POSSIBLE: You cannot follow this collection.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FOLLOW_NOT_POSSIBLE" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_NOT_OPEN_YET: This link does not open yet. Come back later.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_NOT_OPEN_YET";
+                    };
+                };
+            };
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    stopFollowingShared: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_NOT_OPEN_YET: This link does not open yet. Come back later.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_NOT_OPEN_YET";
+                    };
+                };
+            };
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    voteAsVisitor: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SharedVoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoteResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_VOTE: Choose only answers that this vote has, and not more than it allows.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_VOTE" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     VOTE_NOT_POSSIBLE: Only the people in the list of this collection can vote here.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "VOTE_NOT_POSSIBLE";
+                    };
+                };
+            };
+            404: components["responses"]["VOTE_NOT_FOUND"];
+            /**
+             * @description TOO_MANY_VOTERS: 500 people voted already. More are not possible.
+             *     VOTE_ENDED: This vote has ended.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "TOO_MANY_VOTERS" | "VOTE_ENDED";
+                    };
+                };
+            };
+            /**
+             * @description SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showSharedNote: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+            };
+            path: {
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenedNoteResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            403: components["responses"]["SHARED_ITEM_NOT_OPEN_YET"];
+            404: components["responses"]["THING_NOT_FOUND"];
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    takeSharedThing: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TakeThingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     TAKING_NOT_POSSIBLE: You cannot take something in this collection.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "TAKING_NOT_POSSIBLE";
+                    };
+                };
+            };
+            404: components["responses"]["PLACE_NOT_FOUND"];
+            409: components["responses"]["ALREADY_TAKEN"];
+            /**
+             * @description SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    tickSharedSteps: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TickRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    addVoteAnswerAsVisitor: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SharedAnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoteResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     VOTE_NOT_POSSIBLE: Only the people in the list of this collection can vote here.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "VOTE_NOT_POSSIBLE";
+                    };
+                };
+            };
+            404: components["responses"]["VOTE_NOT_FOUND"];
+            /**
+             * @description VOTE_ANSWER_NOT_POSSIBLE: This answer is there already, or the question has 30 answers.
+             *     VOTE_ENDED: This vote has ended.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "VOTE_ANSWER_NOT_POSSIBLE" | "VOTE_ENDED";
+                    };
+                };
+            };
+            /**
+             * @description SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showSharedVotes: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VotesResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["SHARED_ITEM_NOT_OPEN_YET"];
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showSharedWork: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["SHARED_ITEM_NOT_OPEN_YET"];
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showPublicCover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pictureId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            404: components["responses"]["PICTURE_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     downloadSharedFile: {
         parameters: {
             query?: never;
@@ -8574,7 +17470,21 @@ export interface operations {
                 };
             };
             400: components["responses"]["VALIDATION_FAILED"];
-            403: components["responses"]["FILES_OFF"];
+            /**
+             * @description FILES_OFF: Files do not work at the moment. Try again later.
+             *     SHARED_ITEM_NOT_OPEN_YET: This link does not open yet. Come back later.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FILES_OFF" | "SHARED_ITEM_NOT_OPEN_YET";
+                    };
+                };
+            };
             404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
             /**
              * @description DOWNLOAD_ENDED: This download does not work any more. Open the shared link again.
@@ -8634,6 +17544,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["VALIDATION_FAILED"];
+            403: components["responses"]["SHARED_ITEM_NOT_OPEN_YET"];
             404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
             /**
              * @description SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.
@@ -8700,6 +17611,7 @@ export interface operations {
             };
             /**
              * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_NOT_OPEN_YET: This link does not open yet. Come back later.
              *     SHARE_PASSWORD_NEEDED: This link needs a password.
              */
             403: {
@@ -8709,7 +17621,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "FORBIDDEN" | "SHARE_PASSWORD_NEEDED";
+                        code?: "FORBIDDEN" | "SHARED_ITEM_NOT_OPEN_YET" | "SHARE_PASSWORD_NEEDED";
                     };
                 };
             };
@@ -8760,6 +17672,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["VALIDATION_FAILED"];
+            403: components["responses"]["SHARED_ITEM_NOT_OPEN_YET"];
             404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
             /**
              * @description SECRET_ALREADY_OPENED: This secret was already opened and is gone. If that was not you, tell the person who sent it.
@@ -8827,6 +17740,7 @@ export interface operations {
             };
             /**
              * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_NOT_OPEN_YET: This link does not open yet. Come back later.
              *     SHARE_PASSWORD_NEEDED: This link needs a password.
              */
             403: {
@@ -8836,7 +17750,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "FORBIDDEN" | "SHARE_PASSWORD_NEEDED";
+                        code?: "FORBIDDEN" | "SHARED_ITEM_NOT_OPEN_YET" | "SHARE_PASSWORD_NEEDED";
                     };
                 };
             };
@@ -8861,6 +17775,382 @@ export interface operations {
                 };
             };
             413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showSharedCover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pictureKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            403: components["responses"]["SHARED_ITEM_NOT_OPEN_YET"];
+            /**
+             * @description PICTURE_NOT_FOUND: This picture does not exist.
+             *     SHARED_ITEM_NOT_FOUND: This link does not exist. Check that you have the complete address.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "PICTURE_NOT_FOUND" | "SHARED_ITEM_NOT_FOUND";
+                    };
+                };
+            };
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showSharedPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pictureKey: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            /**
+             * @description FILES_OFF: Files do not work at the moment. Try again later.
+             *     SHARED_ITEM_NOT_OPEN_YET: This link does not open yet. Come back later.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FILES_OFF" | "SHARED_ITEM_NOT_OPEN_YET";
+                    };
+                };
+            };
+            /**
+             * @description PICTURE_NOT_FOUND: This picture does not exist.
+             *     SHARED_ITEM_NOT_FOUND: This link does not exist. Check that you have the complete address.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "PICTURE_NOT_FOUND" | "SHARED_ITEM_NOT_FOUND";
+                    };
+                };
+            };
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            /**
+             * @description DOWNLOAD_LIMIT_REACHED: There were too many downloads today. Try again tomorrow.
+             *     TOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.
+             */
+            429: {
+                headers: {
+                    /** @description How many seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "DOWNLOAD_LIMIT_REACHED" | "TOO_MANY_REQUESTS";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showSharedPicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pictureKey: string;
+                noteId: string;
+                pictureId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            403: components["responses"]["SHARED_ITEM_NOT_OPEN_YET"];
+            /**
+             * @description PICTURE_NOT_FOUND: This picture does not exist.
+             *     SHARED_ITEM_NOT_FOUND: This link does not exist. Check that you have the complete address.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "PICTURE_NOT_FOUND" | "SHARED_ITEM_NOT_FOUND";
+                    };
+                };
+            };
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showSharedCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pictureKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            403: components["responses"]["SHARED_ITEM_NOT_OPEN_YET"];
+            404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showSharedWithMe: {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedWithMeResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    countNewSharedThings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewSharedThingsResponse"];
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    removeFromMyList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sharedId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["NOT_SHARED_WITH_ME"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    blockOwner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sharedId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["NOT_SHARED_WITH_ME"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    bringBackToMyList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sharedId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["NOT_SHARED_WITH_ME"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
@@ -8893,6 +18183,46 @@ export interface operations {
                     "application/json": components["schemas"]["AppStatusResponse"];
                 };
             };
+        };
+    };
+    stopWithKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopFollowingRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            403: components["responses"]["FORBIDDEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
     showMyTags: {
@@ -9085,7 +18415,9 @@ export interface operations {
     };
     createTask: {
         parameters: {
-            query?: never;
+            query?: {
+                collectionId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -9122,7 +18454,23 @@ export interface operations {
                 };
             };
             401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            409: components["responses"]["COLLECTION_FULL"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
@@ -9220,7 +18568,21 @@ export interface operations {
                 };
             };
             401: components["responses"]["UNAUTHORIZED"];
-            403: components["responses"]["FORBIDDEN"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     RIGHT_TOO_LOW: You cannot change this. Ask its owner.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "RIGHT_TOO_LOW";
+                    };
+                };
+            };
             404: components["responses"]["TASK_NOT_FOUND"];
             413: components["responses"]["REQUEST_TOO_LARGE"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
@@ -9306,6 +18668,7 @@ export interface operations {
             /**
              * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
              *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     INVALID_OPENING_DATE: The link must open in the next 10 years, and before it stops working.
              *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
              *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
              */
@@ -9316,7 +18679,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
                     };
                 };
             };
@@ -9450,6 +18813,7 @@ export interface operations {
             /**
              * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
              *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     INVALID_OPENING_DATE: The link must open in the next 10 years, and before it stops working.
              *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
              *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
              */
@@ -9460,7 +18824,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["Problem"] & {
                         /** @enum {string} */
-                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
                     };
                 };
             };
@@ -9488,7 +18852,7 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
-    showAnalytics: {
+    showTextAnalytics: {
         parameters: {
             query?: {
                 /** @description How many days, together with today. */
@@ -9519,7 +18883,7 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
-    showQrCode: {
+    showTextQrCode: {
         parameters: {
             query?: {
                 format?: "SVG" | "PNG";
@@ -9545,6 +18909,389 @@ export interface operations {
             400: components["responses"]["VALIDATION_FAILED"];
             401: components["responses"]["UNAUTHORIZED"];
             404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showThingLinks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThingLinksResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["THING_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    addThingLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewThingLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThingLinkResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     INVALID_OPENING_DATE: The link must open in the next 10 years, and before it stops working.
+             *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_END_DATE" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it.
+             *     USERNAME_NEEDED: Choose a username first. It is a part of the link.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_LOCKED" | "USERNAME_NEEDED";
+                    };
+                };
+            };
+            404: components["responses"]["THING_NOT_FOUND"];
+            /**
+             * @description NO_LINK_YET: Create a link in the share box first. Then you can add more links.
+             *     SHARE_NAME_TAKEN: You already use this name. Choose another one.
+             *     TOO_MANY_LINKS: One thing can have up to 10 links. Delete a link that you do not need any more.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NO_LINK_YET" | "SHARE_NAME_TAKEN" | "TOO_MANY_LINKS";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            /**
+             * @description NEW_ACCOUNT_LIMIT: New accounts can share 20 things in the first 24 hours. After that, you can share more.
+             *     TOO_MANY_REQUESTS: Too many tries. Wait a few minutes and try again.
+             */
+            429: {
+                headers: {
+                    /** @description How many seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "NEW_ACCOUNT_LIMIT" | "TOO_MANY_REQUESTS";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    turnOffThingLinks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["THING_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    deleteThingLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+                linkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_LOCKED";
+                    };
+                };
+            };
+            /**
+             * @description SHARED_ITEM_NOT_FOUND: This link does not exist. Check that you have the complete address.
+             *     THING_NOT_FOUND: This does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_NOT_FOUND" | "THING_NOT_FOUND";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeThingLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+                linkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateThingLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThingLinkResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     EDITING_NOT_POSSIBLE: Other people can only view this, not edit it.
+             *     INVALID_END_DATE: Choose an end date between 1 minute and 10 years from now.
+             *     INVALID_OPENING_DATE: The link must open in the next 10 years, and before it stops working.
+             *     INVALID_OPEN_LIMIT: Choose a limit between 1 and 1,000,000 opens.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "EDITING_NOT_POSSIBLE" | "INVALID_END_DATE" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     SHARED_ITEM_LOCKED: VeryPlace blocked this link, so you cannot change or delete it.
+             *     USERNAME_NEEDED: Choose a username first. It is a part of the link.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "SHARED_ITEM_LOCKED" | "USERNAME_NEEDED";
+                    };
+                };
+            };
+            /**
+             * @description SHARED_ITEM_NOT_FOUND: This link does not exist. Check that you have the complete address.
+             *     THING_NOT_FOUND: This does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_NOT_FOUND" | "THING_NOT_FOUND";
+                    };
+                };
+            };
+            409: components["responses"]["SHARE_NAME_TAKEN"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showThingLinkAnalytics: {
+        parameters: {
+            query?: {
+                /** @description How many days, together with today. */
+                days?: number;
+                /** @description Decides when a day starts, such as Asia/Kolkata. */
+                timeZone?: string;
+            };
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+                linkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description SHARED_ITEM_NOT_FOUND: This link does not exist. Check that you have the complete address.
+             *     THING_NOT_FOUND: This does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_NOT_FOUND" | "THING_NOT_FOUND";
+                    };
+                };
+            };
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showThingLinkQrCode: {
+        parameters: {
+            query?: {
+                format?: "SVG" | "PNG";
+            };
+            header?: never;
+            path: {
+                kind: "COLLECTION" | "NOTE" | "FILE" | "TASK" | "BOOKMARK" | "LINK" | "TEXT";
+                itemId: string;
+                linkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/svg+xml": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description SHARED_ITEM_NOT_FOUND: This link does not exist. Check that you have the complete address.
+             *     THING_NOT_FOUND: This does not exist anymore.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_NOT_FOUND" | "THING_NOT_FOUND";
+                    };
+                };
+            };
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
@@ -9601,7 +19348,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "NOTE" | "TASK" | "BOOKMARK" | "FILE";
+                kind: "NOTE" | "TASK" | "BOOKMARK" | "FILE" | "COLLECTION" | "VOTE";
                 itemId: string;
             };
             cookie?: never;
@@ -9646,6 +19393,630 @@ export interface operations {
             400: components["responses"]["VALIDATION_FAILED"];
             401: components["responses"]["UNAUTHORIZED"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    countVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CountVisitRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showVote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoteResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["VOTE_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    changeVote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoteRulesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoteResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_VOTE_RULES: A question needs 2 to 30 answers, and an end that is not over yet.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_VOTE_RULES" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     NOT_MY_VOTE: Only the owner of the collection or the person who started this vote can do that.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "NOT_MY_VOTE";
+                    };
+                };
+            };
+            404: components["responses"]["VOTE_NOT_FOUND"];
+            /**
+             * @description VOTE_ENDED: This vote has ended.
+             *     VOTE_NAMES_STAY_HIDDEN: People voted without names, so nobody can turn the names on or open the vote again.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "VOTE_ENDED" | "VOTE_NAMES_STAY_HIDDEN";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    deleteVote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     NOT_MY_VOTE: Only the owner of the collection or the person who started this vote can do that.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "NOT_MY_VOTE";
+                    };
+                };
+            };
+            404: components["responses"]["VOTE_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    addVoteAnswer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewAnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoteResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     VOTE_NOT_POSSIBLE: Only the people in the list of this collection can vote here.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "VOTE_NOT_POSSIBLE";
+                    };
+                };
+            };
+            404: components["responses"]["VOTE_NOT_FOUND"];
+            /**
+             * @description VOTE_ANSWER_NOT_POSSIBLE: This answer is there already, or the question has 30 answers.
+             *     VOTE_ENDED: This vote has ended.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "VOTE_ANSWER_NOT_POSSIBLE" | "VOTE_ENDED";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    deleteVoteAnswer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voteId: string;
+                answerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoteResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     NOT_MY_VOTE: Only the owner of the collection or the person who started this vote can do that.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "NOT_MY_VOTE";
+                    };
+                };
+            };
+            404: components["responses"]["VOTE_NOT_FOUND"];
+            409: components["responses"]["VOTE_ENDED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    chooseVoteAnswer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChosenAnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoteResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_VOTE: Choose only answers that this vote has, and not more than it allows.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_VOTE" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     NOT_MY_VOTE: Only the owner of the collection or the person who started this vote can do that.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "NOT_MY_VOTE";
+                    };
+                };
+            };
+            404: components["responses"]["VOTE_NOT_FOUND"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    endVote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoteResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     NOT_MY_VOTE: Only the owner of the collection or the person who started this vote can do that.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "NOT_MY_VOTE";
+                    };
+                };
+            };
+            404: components["responses"]["VOTE_NOT_FOUND"];
+            409: components["responses"]["VOTE_ENDED"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    vote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MyVoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoteResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     INVALID_VOTE: Choose only answers that this vote has, and not more than it allows.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "INVALID_VOTE" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     VOTE_NOT_POSSIBLE: Only the people in the list of this collection can vote here.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "VOTE_NOT_POSSIBLE";
+                    };
+                };
+            };
+            404: components["responses"]["VOTE_NOT_FOUND"];
+            /**
+             * @description TOO_MANY_VOTERS: 500 people voted already. More are not possible.
+             *     VOTE_ENDED: This vote has ended.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "TOO_MANY_VOTERS" | "VOTE_ENDED";
+                    };
+                };
+            };
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    remindVoters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoteResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     NOT_MY_VOTE: Only the owner of the collection or the person who started this vote can do that.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "NOT_MY_VOTE";
+                    };
+                };
+            };
+            404: components["responses"]["VOTE_NOT_FOUND"];
+            409: components["responses"]["VOTE_REMINDER_NOT_POSSIBLE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    reopenVote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoteResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     NOT_MY_VOTE: Only the owner of the collection or the person who started this vote can do that.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "NOT_MY_VOTE";
+                    };
+                };
+            };
+            404: components["responses"]["VOTE_NOT_FOUND"];
+            409: components["responses"]["VOTE_NAMES_STAY_HIDDEN"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    restoreVote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RestoredVoteResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["VOTE_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    downloadWaitingFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FILES_OFF"];
+            404: components["responses"]["FILE_NOT_FOUND"];
+            429: components["responses"]["DOWNLOAD_LIMIT_REACHED"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };

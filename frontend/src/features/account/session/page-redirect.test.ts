@@ -96,6 +96,19 @@ test("a user who is logged in shares on the page with all options", async () => 
     expect(await open("/share")).toBeUndefined();
 });
 
+test("a user who is logged in gets a new password in the settings, only for the own email", async () => {
+    vi.mocked(findLogin).mockResolvedValue({ status: "logged in", account });
+    expect(await open("/forgot-password", "__Host-session=abc")).toBe(
+        "/settings#password",
+    );
+
+    vi.mocked(findLogin).mockResolvedValue({ status: "logged out" });
+    expect(
+        await open("/forgot-password", "__Host-session=abc"),
+    ).toBeUndefined();
+    expect(await open("/forgot-password")).toBeUndefined();
+});
+
 test.each(["/", "/confirm-email", "/reset-password", "/dashboards", "/x"])(
     "%s opens for everyone",
     async (page) => {

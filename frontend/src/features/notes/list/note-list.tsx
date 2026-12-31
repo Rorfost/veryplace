@@ -6,6 +6,7 @@ import { NothingHere } from "@/components/nothing-here";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { openGroupFilter } from "@/features/groups/group-filter";
 import { useGroups } from "@/features/groups/group-queries";
+import { SeveralToCollection } from "@/features/collections/existing-things-dialog";
 import { NoItemsYet } from "@/features/sharing/owner/no-items-yet";
 import { countOf } from "@/lib/count-of";
 import type { Place } from "../notes-address";
@@ -50,7 +51,7 @@ export function NoteList({
         );
     }
 
-    const isFiltered = Boolean(filter.folderId || filter.tagId);
+    const isFiltered = Boolean(filter.collectionId || filter.tagId);
 
     if (items.length === 0 && search) {
         return (
@@ -97,6 +98,7 @@ export function NoteList({
                 notes.isPlaceholderData && "opacity-60",
             )}
         >
+            <SeveralToCollection kind="NOTE" className="lg:ml-3" />
             <ul className="flex flex-col gap-0.5">
                 {items.map((note) => (
                     <NoteRow

@@ -6,15 +6,19 @@ import { findLogin, LOGIN_COOKIE } from "./login-state";
 /** All folders in "app/(app)". This list does not protect them. "PrivatePages" does that. */
 export const PRIVATE_PAGES = [
     "/bookmarks",
+    "/collections",
     "/confirm-new-email",
     "/dashboard",
     "/files",
+    "/import",
     "/links",
     "/notes",
     "/profile",
+    "/save",
     "/search",
     "/secrets",
     "/settings",
+    "/shared",
     "/tasks",
     "/texts",
     "/trash",
@@ -28,8 +32,12 @@ const PAGE_WITH_CODE = "/confirm-new-email";
 
 const LOGIN_PAGES = ["/login", "/signup"];
 
-/** Users have a better one inside, with all options. */
-const PAGE_FOR_GUESTS = "/share";
+/** Pages for people without a login, and the better one that a user has inside. */
+const PAGES_FOR_GUESTS: Record<string, string> = {
+    "/share": "/links",
+    // In the settings, the link only goes to the own email, and nobody can type another one.
+    "/forgot-password": "/settings#password",
+};
 
 /**
  * Finds out before the page starts if the user belongs on another one. A page can also send the
@@ -55,10 +63,12 @@ export async function findRedirect({ cookies, nextUrl }: NextRequest) {
             : undefined;
     }
 
-    if (pathname === PAGE_FOR_GUESTS && loginCookie) {
+    const pageInside = PAGES_FOR_GUESTS[pathname];
+
+    if (pageInside && loginCookie) {
         const login = await findLogin(loginCookie);
 
-        return login.status === "logged in" ? "/links" : undefined;
+        return login.status === "logged in" ? pageInside : undefined;
     }
 
     // Also after every login with Google, which always comes back to the login page.

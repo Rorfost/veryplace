@@ -32,4 +32,15 @@ class DefaultAccountSecurity implements AccountSecurity {
     public void recordAdminAreaOpened(UUID accountId) {
         history.record(accountId, SecurityEventKind.ADMIN_AREA_OPENED);
     }
+
+    @Override
+    public void recordAccessChange(UUID accountId, AccessChange change) {
+        history.record(
+                accountId,
+                switch (change) {
+                    case GIVEN -> SecurityEventKind.ACCESS_GIVEN;
+                    case CHANGED -> SecurityEventKind.ACCESS_CHANGED;
+                    case TAKEN_AWAY -> SecurityEventKind.ACCESS_TAKEN_AWAY;
+                });
+    }
 }

@@ -4,30 +4,20 @@ import {
     useQuery,
     useQueryClient,
 } from "@tanstack/react-query";
-import type { ApiError } from "@/lib/api-client";
 import { BOOKMARKS_KEY } from "@/features/bookmarks/queries";
+import { reloadCollections } from "@/features/collections/mutations";
 import { NOTE_LISTS_KEY, SAVED_NOTES_KEY } from "@/features/notes/queries";
 import { TASKS_KEY } from "@/features/tasks/queries";
-import {
-    type FolderKind,
-    type Group,
-    type GroupKind,
-    groupKinds,
-} from "./group-kinds";
+import { api, type ApiError } from "@/lib/api-client";
+import { withIds } from "@/lib/api-path";
+import { type Group, type GroupKind, groupKinds } from "./group-kinds";
 
-const groupsKey = (kind: GroupKind) => ["groups", kind];
-
-/** All folders of one kind or all tags of the user, from A to Z. */
+/** All tags of the user, from A to Z. Or all collections, and the last used one comes first. */
 export function useGroups(kind: GroupKind) {
     return useQuery<Group[], ApiError>({
-        queryKey: groupsKey(kind),
+        queryKey: groupKinds[kind].queryKey,
         queryFn: ({ signal }) => groupKinds[kind].load(signal),
     });
-}
-
-/** The numbers of the folders change with every thing that comes, goes or moves. */
-export function reloadFolders(queryClient: QueryClient, kind: FolderKind) {
-    return queryClient.invalidateQueries({ queryKey: groupsKey(kind) });
 }
 
 export function useCreateGroup(kind: GroupKind) {
@@ -37,33 +27,34 @@ export function useCreateGroup(kind: GroupKind) {
         mutationFn: groupKinds[kind].create,
         // So the user can choose it at once.
         onSuccess: (group) =>
-            changeGroups(queryClient, kind, (groups) => [...groups, group]),
+            kind === "tag"
+                ? changeTags(queryClient, (tags) => [...tags, group])
+                : reloadCollections(queryClient),
     });
 }
 
-export function useRenameGroup(kind: GroupKind, id: string) {
+export function useRenameTag(tagId: string) {
     const queryClient = useQueryClient();
 
     return useMutation<Group, ApiError, string>({
-        mutationFn: (name) => groupKinds[kind].rename(id, name),
+        mutationFn: (name) =>
+            api.patch(withIds("/tags/{tagId}", { tagId }), { name }),
         onSuccess: ({ name }) =>
-            changeGroups(queryClient, kind, (groups) =>
-                groups.map((group) =>
-                    group.id === id ? { ...group, name } : group,
-                ),
+            changeTags(queryClient, (tags) =>
+                tags.map((tag) => (tag.id === tagId ? { ...tag, name } : tag)),
             ),
     });
 }
 
-/** The things in it stay. They only leave the folder, or lose the tag. */
-export function useDeleteGroup(kind: GroupKind, id: string) {
+/** The things with it stay. They only lose the tag. */
+export function useDeleteTag(tagId: string) {
     const queryClient = useQueryClient();
 
     return useMutation<void, ApiError, void>({
-        mutationFn: () => groupKinds[kind].remove(id),
+        mutationFn: () => api.delete(withIds("/tags/{tagId}", { tagId })),
         onSuccess: () => {
-            changeGroups(queryClient, kind, (groups) =>
-                groups.filter((group) => group.id !== id),
+            changeTags(queryClient, (tags) =>
+                tags.filter((tag) => tag.id !== tagId),
             );
 
             void queryClient.invalidateQueries({ queryKey: NOTE_LISTS_KEY });
@@ -74,14 +65,13 @@ export function useDeleteGroup(kind: GroupKind, id: string) {
     });
 }
 
-function changeGroups(
+function changeTags(
     queryClient: QueryClient,
-    kind: GroupKind,
-    change: (groups: Group[]) => Group[],
+    change: (tags: Group[]) => Group[],
 ) {
     queryClient.setQueryData<Group[]>(
-        groupsKey(kind),
-        (groups) => groups && change(groups).sort(byName),
+        groupKinds.tag.queryKey,
+        (tags) => tags && change(tags).sort(byName),
     );
 }
 

@@ -11,11 +11,11 @@ export function PrivacyPolicy() {
     return (
         <LegalPage
             title="Privacy policy"
-            changedOn="29 December 2026"
+            changedOn="30 December 2026"
             summary={[
                 "We save only what VeryPlace needs to work. No advertising, no tracking, and we never sell your data.",
-                "What you save is private until you share it yourself.",
-                "Your secrets are locked in your browser, so we cannot read them. Your notes, tasks and files are not locked in this way.",
+                "What you save is private until you share it yourself. People you share with see your name, username and photo.",
+                "Your secrets are locked in your browser, so we cannot read them. Your notes, tasks and files are not locked in this way, but we open them only in the few special cases below.",
                 "You can download all your data or delete your account at any time, in the settings.",
                 "30 days after you delete your account, your data is gone.",
             ]}
@@ -86,9 +86,10 @@ function What() {
             <p>With an account, we save:</p>
             <Points>
                 <li>
-                    <strong>Your account:</strong> name, email, username, theme,
-                    time zone, and a profile photo if you add one. We never save
-                    your password, only a code of it that nobody can turn back.
+                    <strong>Your account:</strong> name, email, username, a
+                    profile photo if you add one, and settings such as the theme
+                    and the time zone. We never save your password, only a code
+                    of it that nobody can turn back.
                 </li>
                 <li>
                     <strong>From Google,</strong> only if you log in with it:
@@ -97,7 +98,7 @@ function What() {
                 </li>
                 <li>
                     <strong>What you put in:</strong> notes, tasks, bookmarks,
-                    files, links, texts, tags and folders.
+                    files, links, texts, tags and collections.
                 </li>
                 <li>
                     <strong>The security of your account:</strong> logins and
@@ -107,7 +108,8 @@ function What() {
                 </li>
                 <li>
                     <strong>The last day on which you used VeryPlace.</strong>{" "}
-                    Only this one date. It tells us how many people come back.
+                    Only this one date. It tells us how many people come back,
+                    and how many use VeryPlace on one day.
                 </li>
                 <li>
                     <strong>How much you upload and download,</strong> because
@@ -141,6 +143,15 @@ function Shared() {
     return (
         <>
             <p>
+                <strong>When somebody opens VeryPlace,</strong> we count one
+                visit of this day, also without an account. We save only totals:
+                which part was opened first, such as the home page or a shared
+                link, the kind of device, and if the person came from a search,
+                a social network, another website or directly. We save no
+                address, no time and nothing that says who it was. So we cannot
+                see if somebody came before.
+            </p>
+            <p>
                 <strong>When somebody opens a shared link,</strong> we count it.
                 We save the time in steps of 15 minutes, the website the person
                 came from, such as instagram.com, and the kind of device: phone,
@@ -149,16 +160,42 @@ function Shared() {
                 for each day.
             </p>
             <p>
+                <strong>When a shared collection has steps,</strong> only you
+                see what you tick off. With an account, we save it. Without one,
+                only your browser remembers it.
+            </p>
+            <p>
                 <strong>When you share something without an account,</strong> we
                 save the link or the text, and no name. Your browser keeps a
                 list of what you shared, with a key for each thing. With this
                 key, you can delete it.
             </p>
             <p>
-                <strong>When you report a link,</strong> we save the link, your
-                reason, your words and the time. We do not save who you are.
-                Your email is optional. We use it only to answer you, and delete
-                it after our decision.
+                <strong>When you share something with a person,</strong> we save
+                who it is, what this person may do, and when the person opened
+                it for the first time. If you type an email, we send one
+                invitation to it with your name. When nobody opens it, we delete
+                the email after 30 days. We never tell you if the email has an
+                account.
+            </p>
+            <p>
+                <strong>People who can open it can save a copy.</strong> The
+                copy is theirs, so it stays when you delete yours or stop
+                sharing. You can turn off the button for this, but nobody can
+                stop a person from copying a text by hand. We do not tell you
+                who saved a copy.
+            </p>
+            <p>
+                <strong>When several people change one collection,</strong> we
+                save who added, changed or took out what, and who wrote the last
+                text of a note. This is a list of actions and never has the old
+                text, except for the old versions of a note.
+            </p>
+            <p>
+                <strong>When you report something,</strong> we save the link or
+                the thing, your reason, your words and the time. We do not save
+                who you are. Your email is optional. We use it only to answer
+                you, and delete it after our decision.
             </p>
         </>
     );
@@ -171,13 +208,31 @@ function WhoSees() {
                 <li>
                     <strong>Other people</strong> see only what you share. Your
                     username is public: it is a part of a link when you give the
-                    link a name.
+                    link a name. A shared collection shows your name only when
+                    you switch it on.
+                </li>
+                <li>
+                    <strong>Your public profile</strong> is off until you turn
+                    it on. Then everybody can see your name, your username, your
+                    photo if you show it, and the text, links and things that
+                    you put there. Your email is only there when you add it
+                    yourself. We ask search engines not to list the page.
+                </li>
+                <li>
+                    <strong>People you share with,</strong> and people who share
+                    with you, see your name, username and photo. The owner of a
+                    collection also sees what you added, changed or took out,
+                    and people who can edit see each other. When you delete your
+                    account, your name goes, and what you added stays with the
+                    owner.
                 </li>
                 <li>
                     <strong>We</strong> see your account, how much you use and
                     what people reported, so we can help you and stop misuse.
-                    Our admin pages never show your notes, tasks, bookmarks,
-                    files or their names.
+                    When your profile is public, we also see its photo and text,
+                    like everybody else. Our admin pages never show your notes,
+                    tasks, bookmarks, files or their names, also not when
+                    somebody reports them.
                 </li>
                 <li>
                     <strong>Secrets</strong> are locked in your browser before
@@ -186,10 +241,13 @@ function WhoSees() {
                 </li>
                 <li>
                     <strong>Everything else is not locked in this way.</strong>{" "}
-                    The search needs to read your notes, for example. So a
-                    person with access to our database could technically read
-                    them. We do this only when you ask us, or when the law makes
-                    us do it. Do not keep passwords in a note.
+                    The search needs to read your notes, for example. We do not
+                    look through your notes, tasks, bookmarks or files. A person
+                    from our team opens one only when it is really necessary:
+                    when you ask us for help, when we must repair a serious
+                    problem or stop serious harm, or when the law makes us do
+                    it. Then we open only what we need for this. Do not keep
+                    passwords in a note.
                 </li>
                 <li>
                     <strong>Authorities</strong> get data only when the law
@@ -262,6 +320,18 @@ function HowLong() {
                         "Your account",
                         "Until you delete it. You have 30 days to come back. After that, everything in it is gone.",
                     ],
+                    [
+                        "Old versions of a note",
+                        "30 days. You can delete them at any time.",
+                    ],
+                    [
+                        "Who changed what in a collection",
+                        "90 days. The name of who added a thing stays as long as the thing.",
+                    ],
+                    [
+                        "The email of an invited person",
+                        "30 days, when nobody opens the invitation.",
+                    ],
                     ["A sign-up without a confirmed email", "7 days."],
                     [
                         "A secret",
@@ -310,8 +380,16 @@ function Browser() {
             </p>
             <p>
                 Your browser also remembers your theme, a text that is not saved
-                yet, and what you shared without an account. This stays on your
-                device. A text that is not saved goes away when you log out.
+                yet, what you shared without an account, what you ticked off in
+                a shared collection, what you wanted to save before you had an
+                account, and which message of our team you closed. This stays on
+                your device. A text that is not saved goes away when you log
+                out.
+            </p>
+            <p>
+                An open tab also remembers that we counted its visit, so we do
+                not count it again. This is only the word “yes”, and it goes
+                away when you close the tab.
             </p>
             <p>
                 There is no tracking, and our pages load nothing from other

@@ -1,5 +1,7 @@
 package com.veryplace.email.internal.service;
 
+import com.veryplace.common.FrontendProperties;
+import com.veryplace.common.SupportProperties;
 import com.veryplace.email.EmailException;
 import com.veryplace.email.EmailMessage;
 import com.veryplace.email.EmailSender;
@@ -27,11 +29,20 @@ class DefaultEmailSender implements EmailSender {
     private final EmailTransport transport;
     private final RetryTemplate retries;
     private final String from;
+    private final String website;
+    private final SupportProperties support;
 
-    DefaultEmailSender(ITemplateEngine templates, EmailTransport transport, EmailProperties properties) {
+    DefaultEmailSender(
+            ITemplateEngine templates,
+            EmailTransport transport,
+            EmailProperties properties,
+            FrontendProperties frontend,
+            SupportProperties support) {
         this.templates = templates;
         this.transport = transport;
         this.from = properties.from();
+        this.website = frontend.address();
+        this.support = support;
 
         // Waits longer before the second retry, to give the service more time.
         RetryPolicy policy = RetryPolicy.builder()
@@ -80,12 +91,14 @@ class DefaultEmailSender implements EmailSender {
     private String html(EmailMessage message) {
         Context values = new Context();
         values.setVariable("message", message);
+        values.setVariable("reason", reason(message));
+        values.setVariable("contact", contact());
 
         return templates.process("email/message", values);
     }
 
     // For email apps that do not show HTML. Emails without it also land in spam more often.
-    private static String plainText(EmailMessage message) {
+    private String plainText(EmailMessage message) {
         StringBuilder text = new StringBuilder(message.subject()).append("\n\n");
 
         message.paragraphs().forEach(paragraph -> text.append(paragraph).append("\n\n"));
@@ -97,6 +110,29 @@ class DefaultEmailSender implements EmailSender {
                     .append("\n\n");
         }
 
-        return text.append("--\nVeryPlace: the very place for everything.\n").toString();
+        if (message.stop() != null) {
+            text.append(message.stop().label())
+                    .append(": ")
+                    .append(message.stop().address())
+                    .append("\n\n");
+        }
+
+        return text.append("--\n")
+                .append(reason(message))
+                .append('\n')
+                .append(contact())
+                .append('\n')
+                .toString();
+    }
+
+    /** Someone else can type the address by mistake, so this does not say that the person has an account. */
+    private static String reason(EmailMessage message) {
+        return "You get this email because someone used the address " + message.to() + " on VeryPlace.";
+    }
+
+    private String contact() {
+        String sender = "VeryPlace, " + website;
+
+        return support.hasEmail() ? sender + ". Questions? Write to " + support.email() + "." : sender;
     }
 }

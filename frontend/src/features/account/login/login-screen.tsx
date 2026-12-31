@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { MutationStatus } from "@tanstack/react-query";
 import { KeyRoundIcon, MailIcon } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
+import { thingLeaves } from "@/components/fan";
 import { showServerError } from "@/lib/form-errors";
 import { openFreshPage } from "@/lib/fresh-page";
 import { AuthFrame } from "../auth-frame";
@@ -39,6 +40,7 @@ export function LoginScreen({ nextPage, googleError }: LoginScreenProps) {
     });
 
     const { email, password } = useWatch({ control: form.control });
+    const [notes, tasks] = thingLeaves(login.isSuccess);
 
     useEffect(() => {
         if (!login.isSuccess) {
@@ -72,6 +74,8 @@ export function LoginScreen({ nextPage, googleError }: LoginScreenProps) {
             words={chooseWords(login.status, emailToConfirm)}
             text="Your notes, tasks, links and files are where you left them."
             leaves={[
+                notes,
+                tasks,
                 {
                     name: "email",
                     thing: <MailIcon />,

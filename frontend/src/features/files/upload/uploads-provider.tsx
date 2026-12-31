@@ -8,10 +8,14 @@ import {
     useSyncExternalStore,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { showProblem } from "@/components/show-problem";
 import { toast } from "@/components/ui/toast";
 import { api } from "@/lib/api-client";
+import { withIds } from "@/lib/api-path";
 import { countOf } from "@/lib/count-of";
 import { ACCOUNT_KEY } from "@/lib/query-client";
+import { isMine } from "@/features/access/own-thing";
+import { reloadCollections, takeOut } from "@/features/collections/mutations";
 import { FILES_KEY } from "../queries";
 import { createUploadQueue, type UploadQueue } from "./upload-queue";
 
@@ -21,12 +25,34 @@ const UploadsContext = createContext<UploadQueue | null>(null);
 export function UploadsProvider({ children }: { children: React.ReactNode }) {
     const queryClient = useQueryClient();
 
-    const [queue] = useState(() =>
-        createUploadQueue({
-            send: (file, options) => api.upload("/files", file, options),
+    const [queue] = useState(() => {
+        /** The files since the last message, for "Undo". */
+        let saved: SavedFile[] = [];
 
-            onSaved: () =>
-                void queryClient.invalidateQueries({ queryKey: FILES_KEY }),
+        async function undo(files: SavedFile[]) {
+            try {
+                await Promise.all(files.map(removeFile));
+            } catch (error) {
+                showProblem(error as Error);
+            }
+
+            void queryClient.invalidateQueries({ queryKey: FILES_KEY });
+            void reloadCollections(queryClient);
+        }
+
+        return createUploadQueue({
+            send: async (file, options, collectionId) => {
+                const { id, access } = await api.upload("/files", file, {
+                    ...options,
+                    query: { collectionId },
+                });
+                saved.push({ id, isMine: isMine(access), collectionId });
+            },
+
+            onSaved: () => {
+                void queryClient.invalidateQueries({ queryKey: FILES_KEY });
+                void reloadCollections(queryClient);
+            },
 
             onError: ({ status }) => {
                 // When the login has ended, the server can also close the connection before it has
@@ -39,9 +65,13 @@ export function UploadsProvider({ children }: { children: React.ReactNode }) {
                 }
             },
 
-            onEnd: showResult,
-        }),
-    );
+            onEnd: (result) => {
+                const files = saved;
+                saved = [];
+                showResult(result, () => void undo(files));
+            },
+        });
+    });
 
     const isUploading = useSyncExternalStore(
         queue.subscribe,
@@ -82,11 +112,31 @@ export function useUploads() {
     return { ...state, queue };
 }
 
+type SavedFile = {
+    id: string;
+    /** False in a collection of somebody else, because the file belongs to its owner. */
+    isMine: boolean;
+    collectionId?: string;
+};
+
+/** Only the owner can delete a file. Everybody else takes it out of the collection. */
+const removeFile = ({ id, isMine, collectionId }: SavedFile) =>
+    isMine || !collectionId
+        ? api.delete(withIds("/files/{fileId}", { fileId: id }))
+        : takeOut(collectionId, [{ kind: "FILE", id }]);
+
 /** The user can be on another page when it ends. */
-function showResult({ saved, failed }: { saved: number; failed: number }) {
+function showResult(
+    { saved, failed }: { saved: number; failed: number },
+    onUndo: () => void,
+) {
     if (failed > 0) {
-        // The page "Files" already shows which ones, and why.
-        if (window.location.pathname === "/files") {
+        // These pages already show which ones, and why.
+        if (
+            /^\/(files$|dashboard$|collections\/)/.test(
+                window.location.pathname,
+            )
+        ) {
             return;
         }
 
@@ -99,5 +149,9 @@ function showResult({ saved, failed }: { saved: number; failed: number }) {
         return;
     }
 
-    toast.add({ type: "success", title: `${countOf(saved, "file")} uploaded` });
+    toast.add({
+        type: "success",
+        title: `${countOf(saved, "file")} uploaded`,
+        actionProps: { children: "Undo", onClick: onUndo },
+    });
 }

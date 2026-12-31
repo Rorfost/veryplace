@@ -12,7 +12,6 @@ import java.util.UUID;
  * @param url may start without "https://"
  * @param title leave it out, and the website says it
  * @param description more about the website, as plain text
- * @param folderId a folder that is gone counts as empty
  * @param tagIds tags that are gone are left out
  */
 record SaveBookmarkRequest(
@@ -23,8 +22,6 @@ record SaveBookmarkRequest(
 
         @Size(max = BookmarkRules.MAX_DESCRIPTION, message = BookmarkRules.DESCRIPTION_MESSAGE)
         String description,
-
-        UUID folderId,
 
         @Size(max = BookmarkRules.MAX_TAGS, message = BookmarkRules.TAGS_MESSAGE)
         List<@NotNull UUID> tagIds) {
@@ -37,7 +34,7 @@ record SaveBookmarkRequest(
     }
 
     NewBookmark toNewBookmark() {
-        return new NewBookmark(url, title, description, folderId, tagIds);
+        return new NewBookmark(url, title, description, tagIds);
     }
 
     /** Leaves out everything, because this could appear in the logs. */

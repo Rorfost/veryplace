@@ -13,6 +13,7 @@ import java.time.Instant;
 /**
  * @param title visitors see it above the text, after they opened it
  * @param name the end of the link, such as "my-trip". Without it, the link gets only a code
+ * @param opensAt nobody can open the link before this time. Without it, the link works at once
  * @param expiresAt the link stops working at this time. Without it, the link has no end
  * @param password people need it to open the link. Without it, everyone can open the link
  * @param maxOpens the link stops working after so many opens. Without it, there is no limit
@@ -30,6 +31,7 @@ record CreateTextRequest(
         @Pattern(regexp = ShareName.FORMAT, message = ShareName.FORMAT_MESSAGE)
         String name,
 
+        Instant opensAt,
         Instant expiresAt,
         @ValidPassword(optional = true) String password,
         Integer maxOpens) {

@@ -13,10 +13,26 @@ public interface SharedFiles {
     Optional<SharedFile> find(UUID itemId);
 
     /**
+     * The link in the share box of a file is gone, and another one took its place.
+     *
+     * @param itemId {@code null} when the file has no link any more
+     */
+    void changeMainLink(UUID ownerId, UUID fileId, UUID itemId);
+
+    /** The same as {@link SharingService#shareTurnedOff}. The file has no link yet. Returns the ID of the link. */
+    UUID makeTurnedOffLink(UUID ownerId, UUID fileId);
+
+    /**
      * Lets one visitor download the file in the next minutes. Only {@link SharingService#open} may run this, because it
      * checks if the visitor may have the file.
      *
      * @return the address of the content, such as "/api/v1/shared-files/…"
      */
     String allowDownload(UUID itemId);
+
+    /**
+     * The same for a file in a shared collection. Only the module {@code collections} may run this, because it checks if
+     * visitors may see the file.
+     */
+    String allowDownload(Visit visit, UUID fileId);
 }

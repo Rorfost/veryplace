@@ -1,12 +1,10 @@
 import { GoogleAdvisory } from "@/components/google-advisory";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { toLongDate } from "@/lib/long-date";
+import { toDateAndTime, toLongDate } from "@/lib/long-date";
 import type { Counted, SharedItem } from "./item-state";
 
 type ItemNoticeProps = {
     item: SharedItem;
-    /** Such as "link". */
-    kind: string;
     counted?: Counted;
 };
 
@@ -16,22 +14,39 @@ const blockReasons = {
     HARMFUL: "it may be harmful",
 };
 
-/** Says why nobody can open an item, and what the owner can do now. Shows nothing when it works. */
-export function ItemNotice({ item, kind, counted = "open" }: ItemNoticeProps) {
+/**
+ * Says why a link does not work now, and what the owner can do now. Shows nothing when it works, or when the
+ * owner turned it off.
+ */
+export function ItemNotice({ item, counted = "open" }: ItemNoticeProps) {
     switch (item.status) {
         case "ACTIVE":
+        case "TURNED_OFF":
             return null;
+
+        case "NOT_OPEN_YET":
+            return (
+                <Alert variant="info">
+                    <AlertTitle>
+                        It opens on {toDateAndTime(item.opensAt ?? "")}
+                    </AlertTitle>
+                    <AlertDescription>
+                        You can send the link now. Before this moment, it shows
+                        only when it opens, and not what it is.
+                    </AlertDescription>
+                </Alert>
+            );
 
         case "BLOCKED":
             if (item.blockReason === "DANGEROUS_WEBSITE") {
                 return (
                     <Alert variant="error">
                         <AlertTitle>
-                            The website of this {kind} may be dangerous
+                            The website of this link may be dangerous
                         </AlertTitle>
                         <AlertDescription>
                             <p>
-                                Nobody can open the {kind}, because its website
+                                Nobody can open the link, because its website
                                 may try to steal data or harm a device. It works
                                 again when Google does not warn about the
                                 website any more.
@@ -44,7 +59,7 @@ export function ItemNotice({ item, kind, counted = "open" }: ItemNoticeProps) {
 
             return (
                 <Alert variant="error">
-                    <AlertTitle>VeryPlace blocked this {kind}</AlertTitle>
+                    <AlertTitle>VeryPlace blocked this link</AlertTitle>
                     <AlertDescription>
                         Nobody can open it, because{" "}
                         {blockReasons[item.blockReason ?? "HARMFUL"]}. You
@@ -53,20 +68,10 @@ export function ItemNotice({ item, kind, counted = "open" }: ItemNoticeProps) {
                 </Alert>
             );
 
-        case "TURNED_OFF":
-            return (
-                <Alert variant="info">
-                    <AlertTitle>This {kind} is turned off</AlertTitle>
-                    <AlertDescription>
-                        Nobody can open it until you turn it on again.
-                    </AlertDescription>
-                </Alert>
-            );
-
         case "EXPIRED":
             return (
                 <Alert variant="warning">
-                    <AlertTitle>This {kind} has expired</AlertTitle>
+                    <AlertTitle>This link has expired</AlertTitle>
                     <AlertDescription>
                         It stopped on {toLongDate(item.expiresAt ?? "")}. Choose
                         how long it works below, and people can open it again.
@@ -77,7 +82,7 @@ export function ItemNotice({ item, kind, counted = "open" }: ItemNoticeProps) {
         case "USED_UP":
             return (
                 <Alert variant="warning">
-                    <AlertTitle>This {kind} is used up</AlertTitle>
+                    <AlertTitle>This link is used up</AlertTitle>
                     <AlertDescription>
                         People {counted}ed it as often as you allowed. Raise the{" "}
                         {counted} limit below, and they can {counted} it again.

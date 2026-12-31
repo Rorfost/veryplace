@@ -7,6 +7,7 @@ import type {
     Problem,
     UploadPath,
 } from "./api-contract";
+import { noteRequest } from "./request-log";
 
 /** The codes of the backend, and two for when the backend did not answer. */
 export type ApiErrorCode =
@@ -48,7 +49,7 @@ export class ApiError extends Error {
     }
 }
 
-type Method = "GET" | "POST" | "PATCH" | "DELETE";
+type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 type RequestOptions = {
     /** Cancels the request. TanStack Query gives one to every "queryFn". */
@@ -59,16 +60,23 @@ type RequestOptions = {
     keepalive?: boolean;
 };
 
-type SendOptions = RequestOptions & {
-    /** An empty value is left out. */
-    query?: Record<string, string | undefined>;
-};
+/** An empty value is left out. */
+type Query = Record<string, string | undefined>;
+
+type SendOptions = RequestOptions & { query?: Query };
 
 export type UploadOptions = {
     /** Cancels the upload. */
     signal: AbortSignal;
     /** Gets how much is sent, from 0 to 1. At 1, our server is still saving the file. */
     onProgress: (sent: number) => void;
+};
+
+type UploadExtras = {
+    /** Such as the key of a visit. */
+    headers: Record<string, string>;
+    /** What the form has next to the file. */
+    fields: Record<string, string>;
 };
 
 /**
@@ -88,6 +96,11 @@ export const api = {
         ...[body, options]: BodyAndOptions<"post", Path, RequestOptions>
     ) => send<ApiAnswer<"post", Path>>("POST", path, body, options),
 
+    put: <Path extends ApiPath<"put">>(
+        path: Path,
+        ...[body, options]: BodyAndOptions<"put", Path, RequestOptions>
+    ) => send<ApiAnswer<"put", Path>>("PUT", path, body, options),
+
     patch: <Path extends ApiPath<"patch">>(
         path: Path,
         ...[body, options]: BodyAndOptions<"patch", Path, RequestOptions>
@@ -101,8 +114,13 @@ export const api = {
     upload: <Path extends UploadPath>(
         path: Path,
         file: File,
-        options?: Partial<UploadOptions>,
-    ) => sendFile<ApiAnswer<"post", Path>>(path, file, options),
+        options?: Partial<UploadOptions & UploadExtras> & { query?: Query },
+    ) =>
+        sendFile<ApiAnswer<"post", Path>>(
+            withQuery(path, options?.query),
+            file,
+            options,
+        ),
 
     /** For a file that the page must change first. To only show a picture, use its address. */
     getFile: async (path: ApiPath<"get">) => {
@@ -135,10 +153,7 @@ async function send<T>(
         headers.set("X-XSRF-TOKEN", await getCsrfToken());
     }
 
-    const query = toQuery(options?.query);
-    const address = query ? `${path}?${query}` : path;
-
-    const response = await fetchFromApi(address, {
+    const response = await fetchFromApi(withQuery(path, options?.query), {
         method,
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
@@ -149,7 +164,7 @@ async function send<T>(
     return readAnswer<T>(response);
 }
 
-function toQuery(values: SendOptions["query"] = {}) {
+function withQuery(path: string, values: Query = {}) {
     const query = new URLSearchParams();
 
     for (const [name, value] of Object.entries(values)) {
@@ -159,12 +174,14 @@ function toQuery(values: SendOptions["query"] = {}) {
         }
     }
 
-    return query.toString();
+    return query.size > 0 ? `${path}?${query}` : path;
 }
 
 async function fetchFromApi(path: string, options: RequestInit) {
     try {
-        return await fetch(`/api/v1${path}`, options);
+        return await noteRequest(options.method ?? "GET", path, () =>
+            fetch(`/api/v1${path}`, options),
+        );
     } catch (error) {
         // The browser throws a TypeError when it gets no answer. Other errors are not about the
         // connection, for example when we cancelled the request.
@@ -180,7 +197,12 @@ async function fetchFromApi(path: string, options: RequestInit) {
 async function sendFile<T>(
     path: string,
     file: File,
-    { signal, onProgress }: Partial<UploadOptions> = {},
+    {
+        signal,
+        onProgress,
+        headers,
+        fields,
+    }: Partial<UploadOptions & UploadExtras> = {},
 ): Promise<T> {
     const csrfToken = await getCsrfToken();
 
@@ -188,32 +210,40 @@ async function sendFile<T>(
 
     const form = new FormData();
     form.append("file", file);
+    Object.entries(fields ?? {}).forEach(([name, value]) =>
+        form.append(name, value),
+    );
 
-    const response = await new Promise<Response>((resolve, reject) => {
-        const request = new XMLHttpRequest();
+    const upload = () =>
+        new Promise<Response>((resolve, reject) => {
+            const request = new XMLHttpRequest();
 
-        request.upload.onprogress = ({ loaded, total }) =>
-            onProgress?.(loaded / total);
+            request.upload.onprogress = ({ loaded, total }) =>
+                onProgress?.(loaded / total);
 
-        request.onload = () => resolve(toResponse(request));
-        request.onerror = () => reject(noConnection());
-        request.onabort = () => reject(signal?.reason);
-        signal?.addEventListener("abort", () => request.abort());
+            request.onload = () => resolve(toResponse(request));
+            request.onerror = () => reject(noConnection());
+            request.onabort = () => reject(signal?.reason);
+            signal?.addEventListener("abort", () => request.abort());
 
-        request.open("POST", `/api/v1${path}`);
-        request.setRequestHeader("Accept", "application/json");
-        request.setRequestHeader("X-XSRF-TOKEN", csrfToken);
-        request.send(form);
-    });
+            request.open("POST", `/api/v1${path}`);
+            request.setRequestHeader("Accept", "application/json");
+            request.setRequestHeader("X-XSRF-TOKEN", csrfToken);
+            Object.entries(headers ?? {}).forEach(([name, value]) =>
+                request.setRequestHeader(name, value),
+            );
+            request.send(form);
+        });
 
-    return readAnswer<T>(response);
+    return readAnswer<T>(await noteRequest("POST", path, upload));
 }
 
 /** So an upload reads its answer in the same way as every other request. */
 function toResponse(request: XMLHttpRequest) {
     const retryAfter = request.getResponseHeader("Retry-After");
 
-    return new Response(request.responseText, {
+    // An empty text is a body too, and an answer such as 204 must not have one.
+    return new Response(request.responseText || null, {
         status: request.status,
         headers: retryAfter ? { "Retry-After": retryAfter } : {},
     });

@@ -41,7 +41,8 @@ export function ProfileCard({ name }: ProfileCardProps) {
                     {name || "Your name"}
                 </p>
                 <p className="text-pretty text-muted-foreground">
-                    For now, only you see your name and your photo.
+                    People see your name and photo when you share with them, and
+                    on your public profile when it is on.
                 </p>
             </div>
 

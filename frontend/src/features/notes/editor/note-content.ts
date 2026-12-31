@@ -13,9 +13,13 @@ export function plainTextOf(content: NoteContent) {
     return collectText(content).trim();
 }
 
-function collectText({ type, text, content }: NoteContent): string {
+function collectText({ type, text, content, attrs }: NoteContent): string {
     if (text !== undefined) {
         return text;
+    }
+
+    if (type === "picture") {
+        return `${attrs?.alt || "Picture"}\n`;
     }
 
     const inside = content?.map(collectText).join("") ?? "";

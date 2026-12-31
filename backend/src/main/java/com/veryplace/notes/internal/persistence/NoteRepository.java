@@ -11,7 +11,6 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Finds only notes that are not in the trash. See {@link NoteEntity}.
@@ -27,11 +26,11 @@ public interface NoteRepository extends JpaRepository<NoteEntity, UUID> {
      */
     @Modifying
     @NativeQuery("""
-            INSERT INTO notes (id, account_id, folder_id, title, content, text)
-            VALUES (:id, :accountId, CAST(:folderId AS UUID), CAST(:title AS TEXT), CAST(:content AS JSONB), :text)
+            INSERT INTO notes (id, account_id, title, content, text)
+            VALUES (:id, :accountId, CAST(:title AS TEXT), CAST(:content AS JSONB), :text)
             ON CONFLICT (id) DO NOTHING
             """)
-    int insert(UUID id, UUID accountId, UUID folderId, String title, String content, String text);
+    int insert(UUID id, UUID accountId, String title, String content, String text);
 
     Optional<NoteEntity> findByIdAndAccountId(UUID id, UUID accountId);
 
@@ -39,6 +38,15 @@ public interface NoteRepository extends JpaRepository<NoteEntity, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT n FROM NoteEntity n WHERE n.id = :id AND n.accountId = :accountId")
     Optional<NoteEntity> findAndLockByIdAndAccountId(UUID id, UUID accountId);
+
+    /** Also a note of somebody else. Only {@link com.veryplace.access.AccessService} decides who gets it. */
+    @Query("SELECT n FROM NoteEntity n WHERE n.id = :id")
+    Optional<NoteEntity> findOfAnybody(UUID id);
+
+    /** The same for a change. Other changes to this note wait until our transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT n FROM NoteEntity n WHERE n.id = :id")
+    Optional<NoteEntity> findAndLockOfAnybody(UUID id);
 
     long countByAccountId(UUID accountId);
 
@@ -61,13 +69,9 @@ public interface NoteRepository extends JpaRepository<NoteEntity, UUID> {
     @NativeQuery("SELECT id FROM notes WHERE deleted_at < :deletedBefore ORDER BY deleted_at LIMIT :max")
     List<UUID> findOldInTheTrash(Instant deletedBefore, int max);
 
-    /** Looks at the time again, because the owner may take the note out of the trash at the same moment. */
-    @Modifying
-    @Transactional
-    @NativeQuery("DELETE FROM notes WHERE id = :id AND deleted_at < :deletedBefore")
-    void deleteOldInTheTrash(UUID id, Instant deletedBefore);
-
     /** For the export. In the order of the IDs, so an item that changes meanwhile never comes two times. */
     @Query("SELECT x FROM NoteEntity x WHERE x.accountId = :accountId AND x.id > :after ORDER BY x.id")
     List<NoteEntity> findAfter(UUID accountId, UUID after, Limit limit);
+
+    long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(Instant from, Instant to);
 }

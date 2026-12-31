@@ -26,7 +26,7 @@ import tools.jackson.databind.json.JsonMapper;
 /** What a user does to change the email, step by step. */
 @TestComponent
 @RequiredArgsConstructor
-class EmailChangeSteps {
+public class EmailChangeSteps {
 
     static final String CHANGE = "/api/v1/accounts/me/email-change";
     static final String CONFIRM = "/api/v1/auth/confirm-email-change";

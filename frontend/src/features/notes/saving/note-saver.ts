@@ -25,7 +25,9 @@ export type SaveState =
     /** Another device deleted the note. */
     | { status: "deleted" };
 
-export type WrittenNote = Pick<Note, "version" | "changedAt">;
+export type WrittenNote = Pick<Note, "version" | "changedAt"> &
+    // Only after the first time.
+    Partial<Pick<Note, "access">>;
 
 type SendOptions = {
     /** The page closes, so nobody waits for the answer. */
@@ -72,6 +74,8 @@ export class NoteSaver {
     private known: NoteText[];
 
     private hasChange: boolean;
+    /** Something inside of the note needs it, so even an empty one gets saved. */
+    private isNeeded = false;
     private state: SaveState = { status: "saved" };
 
     private timer?: ReturnType<typeof setTimeout>;
@@ -147,6 +151,17 @@ export class NoteSaver {
 
         await this.running;
         await this.save(options);
+    }
+
+    /** A picture needs a note that VeryPlace already has. Returns false when that did not work. */
+    async makeSureItExists() {
+        if (!this.isInVeryPlace) {
+            this.isNeeded = true;
+            this.hasChange = true;
+            await this.saveNow();
+        }
+
+        return this.isInVeryPlace;
     }
 
     /** Something is better now, for example the user has a connection again. */
@@ -279,7 +294,7 @@ export class NoteSaver {
 
         const text = this.current;
 
-        if (this.version === null && isEmptyText(text)) {
+        if (this.version === null && !this.isNeeded && isEmptyText(text)) {
             // The user changed their mind before anything was saved.
             this.finish();
             return;

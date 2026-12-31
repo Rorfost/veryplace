@@ -49,7 +49,7 @@ class TagController {
         return TagResponse.from(tags.create(accountId, request.name()));
     }
 
-    @Operation(summary = "Rename a tag")
+    @Operation(summary = "Rename a tag", description = "The new name shows at everything that has this tag.")
     @ApiErrors({TagNotFoundException.class, TagNameTakenException.class, TooManyRequestsException.class})
     @PatchMapping("/{tagId}")
     TagResponse renameTag(

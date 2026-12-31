@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
-import { ArrowLeftIcon } from "lucide-react";
 import { SaveStatus } from "@/components/save-status";
 import { TitleInput } from "@/components/title-input";
 import { toast } from "@/components/ui/toast";
 import { useAccount } from "@/features/account/session/login-watcher";
+import { isMine } from "@/features/access/own-thing";
+import { SharedBy } from "@/features/access/shared-by";
+import { BackInToolbar } from "@/features/collections/back-to-collection";
 import { EditorText } from "../editor/editor-text";
 import { EditorTools } from "../editor/editor-tools";
 import { LinkBar } from "../editor/link-bar";
 import { LinkDialog } from "../editor/link-dialog";
+import { PictureBar } from "../editor/pictures/picture-bar";
+import { useNotePictures } from "../editor/pictures/use-note-pictures";
 import { replaceText, useTextEditor } from "../editor/use-text-editor";
 import { useRestoreNote } from "../mutations";
 import { openPlace, PlaceLink } from "../notes-address";
@@ -47,9 +51,12 @@ export function NoteEditor({
     const restore = useRestoreNote(noteId);
     const [isLinkOpen, setIsLinkOpen] = useState(false);
 
+    const pictures = useNotePictures(noteId, saver);
+
     const editor = useTextEditor({
         content: start.text.content,
         onChange: (content) => write({ content }),
+        pictures,
         autoFocus,
     });
 
@@ -78,7 +85,7 @@ export function NoteEditor({
             ...saver.text,
             noteId: secondId,
             version: null,
-            groups: note ?? start.groups,
+            groups: note && isMine(note.access) ? note : start.groups,
         });
         saver.stop();
         openPlace(secondId, { replace: isGone });
@@ -109,6 +116,8 @@ export function NoteEditor({
         }
     }
 
+    // A new note is always an own one.
+    const isOthers = note !== undefined && !isMine(note.access);
     const editLink = () => setIsLinkOpen(true);
     const isFine = state.status === "saved" || state.status === "saving";
 
@@ -118,19 +127,16 @@ export function NoteEditor({
             onBlur={() => void saver.saveNow()}
             className="@container flex flex-1 flex-col"
         >
-            <div className="sticky top-0 z-20 flex flex-wrap items-center border-b bg-card px-2 @2xl:flex-nowrap @2xl:px-3 @2xl:py-1.5">
-                <PlaceLink
-                    place={undefined}
-                    className="flex min-h-11 items-center gap-2 rounded-lg px-2 font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring lg:hidden"
-                >
-                    <ArrowLeftIcon aria-hidden="true" className="size-5" />
+            <div className="sticky top-0 z-20 flex flex-wrap items-center border-b bg-card px-2 @min-[50rem]:flex-nowrap @min-[50rem]:px-3 @min-[50rem]:py-1.5">
+                <BackInToolbar PlaceLink={PlaceLink} isFromOthers={isOthers}>
                     Notes
-                </PlaceLink>
+                </BackInToolbar>
 
                 <EditorTools
                     editor={editor}
                     onEditLink={editLink}
-                    className="order-last min-w-0 basis-full pb-1.5 @2xl:order-none @2xl:flex-1 @2xl:basis-0 @2xl:pb-0"
+                    pictures={pictures}
+                    className="order-last min-w-0 basis-full pb-1.5 @min-[50rem]:order-none @min-[50rem]:flex-1 @min-[50rem]:basis-0 @min-[50rem]:pb-0"
                 />
 
                 <div className="ml-auto flex min-h-11 min-w-px items-center">
@@ -140,7 +146,9 @@ export function NoteEditor({
                             <SaveStatus
                                 status={isFine ? state.status : "not saved"}
                             />
-                            <NoteActions note={note} saver={saver} />
+                            {!isOthers && (
+                                <NoteActions note={note} saver={saver} />
+                            )}
                         </>
                     )}
                 </div>
@@ -149,6 +157,7 @@ export function NoteEditor({
             <div className="mx-auto flex w-full max-w-184 flex-1 flex-col px-5 pt-6 md:px-8 md:pt-8">
                 <NoteProblem
                     state={isGone ? { status: "deleted" } : state}
+                    isOthers={isOthers}
                     onUseNewest={() =>
                         state.status === "changed" && takeNewest(state.newest)
                     }
@@ -166,7 +175,25 @@ export function NoteEditor({
 
                 {/* It keeps its place, so the text does not move after the first letters. */}
                 <div className="mt-1 -ml-2.5 flex min-h-11 flex-wrap items-center gap-x-1 pointer-fine:min-h-9">
-                    {note && <NoteGroups note={note} />}
+                    {note && !isOthers && <NoteGroups note={note} />}
+                    {note && !note.isWrittenByMe && (
+                        <span className="order-last ml-2.5 text-sm text-muted-foreground">
+                            Last changed by{" "}
+                            {note.writtenBy?.name ?? "somebody who left"}
+                        </span>
+                    )}
+                    {note && isOthers && (
+                        <div className="ml-2.5 text-sm">
+                            <SharedBy
+                                access={note.access}
+                                thing={{
+                                    kind: "NOTE",
+                                    itemId: note.id,
+                                    name: note.title || "Note",
+                                }}
+                            />
+                        </div>
+                    )}
                 </div>
 
                 <EditorText
@@ -176,6 +203,7 @@ export function NoteEditor({
                     className="mt-3 flex-1 pb-24"
                 >
                     <LinkBar editor={editor} onEditLink={editLink} />
+                    <PictureBar editor={editor} />
                 </EditorText>
             </div>
 

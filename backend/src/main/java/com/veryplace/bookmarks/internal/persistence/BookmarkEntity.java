@@ -1,5 +1,7 @@
 package com.veryplace.bookmarks.internal.persistence;
 
+import com.veryplace.access.AccessKind;
+import com.veryplace.access.OwnedThing;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -33,7 +35,7 @@ import org.hibernate.annotations.UuidGenerator;
 @Getter
 // Only for Hibernate.
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class BookmarkEntity {
+public class BookmarkEntity implements OwnedThing {
 
     /** Much longer than a visit takes. So the page does not wait forever when our server stops in the middle. */
     private static final Duration LONGEST_LOOKUP = Duration.ofMinutes(1);
@@ -57,9 +59,6 @@ public class BookmarkEntity {
     @Getter(AccessLevel.NONE)
     private Instant lookingUpSince;
 
-    /** Empty when the bookmark is in no folder. */
-    private UUID folderId;
-
     /** The tags belong to the module {@code tags}. Read for a whole page of bookmarks at once. */
     @ElementCollection(fetch = FetchType.EAGER)
     @BatchSize(size = BookmarkList.PAGE_SIZE)
@@ -73,6 +72,26 @@ public class BookmarkEntity {
     /** Empty when the bookmark is not in the trash. */
     private Instant deletedAt;
 
+    /** Somebody else saved it in a collection of the owner. Then the owner can have the same website a second time. */
+    private boolean addedByOther;
+
+    /** For a bookmark that somebody else saves for the owner. The own ones come from SQL. */
+    public static BookmarkEntity fromOther(UUID ownerId, String url, String title, String description) {
+        BookmarkEntity bookmark = new BookmarkEntity();
+        bookmark.accountId = ownerId;
+        bookmark.url = url;
+        bookmark.title = title;
+        bookmark.description = description;
+        bookmark.addedByOther = true;
+
+        return bookmark;
+    }
+
+    @Override
+    public AccessKind accessKind() {
+        return AccessKind.BOOKMARK;
+    }
+
     public void changeUrl(String newUrl) {
         url = newUrl;
     }
@@ -85,11 +104,6 @@ public class BookmarkEntity {
     /** @param newDescription {@code null} removes it */
     public void describe(String newDescription) {
         description = newDescription;
-    }
-
-    /** @param newFolderId a folder of the same user. {@code null} takes the bookmark out of its folder */
-    public void moveTo(UUID newFolderId) {
-        folderId = newFolderId;
     }
 
     /** @param newTagIds tags of the same user */

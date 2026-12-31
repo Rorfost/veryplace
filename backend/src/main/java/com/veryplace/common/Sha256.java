@@ -14,7 +14,11 @@ public final class Sha256 {
     private Sha256() {}
 
     public static byte[] hash(String text) {
-        return create().digest(text.getBytes(StandardCharsets.UTF_8));
+        return hash(text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    public static byte[] hash(byte[] content) {
+        return create().digest(content);
     }
 
     /** Reads the content in small parts, so a large file does not fill our memory. */

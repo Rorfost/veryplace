@@ -1,7 +1,9 @@
 import { LoadingIndicator } from "@/components/ui/spinner";
+import { canEdit } from "@/features/access/own-thing";
 import { ItemProblem } from "@/features/sharing/owner/item-problem";
 import { useTask } from "../queries";
 import { TaskDetails } from "./task-details";
+import { TaskToRead } from "./task-to-read";
 
 /** The open task, or why it cannot open. */
 export function TaskPane({ taskId }: { taskId: string }) {
@@ -11,7 +13,9 @@ export function TaskPane({ taskId }: { taskId: string }) {
     const isGone = task.error?.code === "TASK_NOT_FOUND";
 
     if (task.data && !isGone) {
-        return <TaskDetails task={task.data} now={task.dataUpdatedAt} />;
+        const Details = canEdit(task.data.access) ? TaskDetails : TaskToRead;
+
+        return <Details task={task.data} now={task.dataUpdatedAt} />;
     }
 
     if (task.isError) {

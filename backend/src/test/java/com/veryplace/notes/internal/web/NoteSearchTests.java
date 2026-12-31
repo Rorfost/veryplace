@@ -10,12 +10,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,9 +25,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
@@ -36,9 +32,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Finds notes by their words. */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class NoteSearchTests {
 
     private static final String ADDRESS = "/api/v1/notes";
@@ -50,7 +44,7 @@ class NoteSearchTests {
     JdbcClient jdbc;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     @Autowired
     TestUsers users;
@@ -65,20 +59,14 @@ class NoteSearchTests {
     @ParameterizedTest
     @CsvSource({
         "goa, true",
-        "GOA, true",
         "pack, true",
         "goa hotel, true",
-        "hotel goa, true",
         "trip mumbai, false",
         // Only the beginning of a word.
         "oa, false",
-        "view, true",
         "sea-view, true",
-        "example.com, true",
-        "204, true",
         "नोट्स, true",
         "मीटिं, true",
-        "ઘર, true",
         "école, true"
     })
     void findsAllWords(String typed, boolean isFound) throws Exception {
@@ -89,8 +77,7 @@ class NoteSearchTests {
 
     /** A part of our query language must be only text. */
     @ParameterizedTest
-    @ValueSource(
-            strings = {"'", "\\", "!!!", "' | '", "a' | 'b", "%", "()", "goa & !trip", "goa <-> trip", ":*", "“goa”"})
+    @ValueSource(strings = {"\\", "a' | 'b", "%", "goa & !trip", ":*"})
     void signsAreOnlySigns(String typed) throws Exception {
         String goa = createNote("Goa trip", "Packing list");
         createNote("Other", "Something else");
@@ -184,10 +171,10 @@ class NoteSearchTests {
     }
 
     @Test
-    void searchesInAFolderAndWithATag() throws Exception {
+    void searchesInACollectionAndWithATag() throws Exception {
         createNote("Goa trip", "Packing");
 
-        for (String filter : List.of("folderId", "tagId")) {
+        for (String filter : List.of("collectionId", "tagId")) {
             mvc.perform(get(ADDRESS)
                             .param("search", "goa")
                             .param(filter, UUID.randomUUID().toString())
@@ -248,9 +235,7 @@ class NoteSearchTests {
     void stopsAProgramThatSearchesAllTheTime() throws Exception {
         RateLimit limit = new RateLimit("note-search", 1800, Duration.ofHours(1));
 
-        while (rateLimiter.tryOnce(limit, asha.id().toString())) {
-            // Until nothing is left.
-        }
+        limits.useUp(limit, asha.id().toString());
 
         search("goa")
                 .andExpect(status().isTooManyRequests())

@@ -6,10 +6,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 import static org.awaitility.Awaitility.await;
 
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.common.ApiException;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.sharing.internal.analytics.OpenCounts;
 import java.sql.Timestamp;
 import java.time.Duration;
@@ -30,13 +30,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionTemplate;
 
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
+@AppTest
 class SharingServiceTests {
 
     private static final String PASSWORD = "blue river";
@@ -70,7 +67,7 @@ class SharingServiceTests {
     OpenCounts openCounts;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     @Autowired
     JdbcClient jdbc;
@@ -414,13 +411,36 @@ class SharingServiceTests {
 
     @Test
     void lookingSaysWhatAVisitorNeedsAndCountsNothing() {
-        assertThat(sharing.look(share(null, NO_PASSWORD, null))).isEqualTo(new OpenRules(false, false));
-        assertThat(sharing.look(share(null, PASSWORD, null))).isEqualTo(new OpenRules(true, false));
+        assertThat(sharing.look(share(null, NO_PASSWORD, null))).isEqualTo(new OpenRules(null, false, false));
+        assertThat(sharing.look(share(null, PASSWORD, null))).isEqualTo(new OpenRules(null, true, false));
 
         var item = share(null, NO_PASSWORD, 1);
 
-        assertThat(sharing.look(item)).isEqualTo(new OpenRules(false, true));
+        assertThat(sharing.look(item)).isEqualTo(new OpenRules(null, false, true));
         assertThat(openCountOf(item)).isZero();
+    }
+
+    @Test
+    void nobodyOpensAnItemBeforeItsDay() {
+        var opensAt = Instant.now().plus(Duration.ofDays(2)).truncatedTo(ChronoUnit.MICROS);
+        var item = sharing.share(owner, SharedItemKind.LINK, NO_NAME, new AccessRules(opensAt, null, PASSWORD, null))
+                .id();
+
+        // Not even that it has a password.
+        assertThat(sharing.look(item)).isEqualTo(new OpenRules(opensAt, false, false));
+        assertThat(open(item, PASSWORD)).isEqualTo("SHARED_ITEM_NOT_OPEN_YET");
+
+        sharing.change(owner, item, new RuleChanges(null, Optional.empty(), null, null, null, null, null, null));
+        assertThat(open(item, PASSWORD)).isEqualTo(OPENED);
+    }
+
+    @Test
+    void anItemOpensBeforeItEnds() {
+        var end = Instant.now().plus(Duration.ofDays(2));
+
+        assertRefused(
+                "INVALID_OPENING_DATE",
+                () -> sharing.share(owner, SharedItemKind.LINK, NO_NAME, new AccessRules(end, end, NO_PASSWORD, null)));
     }
 
     @Test
@@ -540,9 +560,7 @@ class SharingServiceTests {
     void oneUserCanShare500TimesInOneDay() {
         var perDay = new RateLimit("share-day", 500, Duration.ofDays(1));
 
-        for (int i = 0; i < 499; i++) {
-            rateLimiter.check(perDay, owner.toString());
-        }
+        limits.leave(1, perDay, owner.toString());
 
         sharing.checkLimits(owner);
         assertRefused(TOO_MANY_TRIES, () -> sharing.checkLimits(owner));

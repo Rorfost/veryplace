@@ -10,6 +10,9 @@ export function describeShare(share: FileShare | null) {
         case "ACTIVE":
             return `Shared, ${describeOpens(share, "download")}`;
 
+        case "NOT_OPEN_YET":
+            return "Link is not open yet";
+
         case "TURNED_OFF":
             return "Link turned off";
 

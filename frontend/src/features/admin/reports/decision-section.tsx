@@ -6,35 +6,40 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FormError } from "@/components/ui/form";
 import { toast } from "@/components/ui/toast";
 import { toDayAndTime } from "@/lib/day-name";
-import { describeDecision } from "./case-names";
+import { describeDecision, wordFor } from "./case-names";
 import { useChangeProgress, useDecide } from "./mutations";
 import type { CaseDecision, CaseDetails } from "./queries";
 import { TurnOffButton } from "./turn-off-button";
 
-/** Everything that needs only a yes. */
-const questions = {
-    NOTHING_WRONG: {
-        button: "Nothing is wrong",
-        title: "Nothing is wrong with this link?",
-        description:
-            "The link stays as it is, and people who left an email get an answer. When somebody reports the link again, it comes back to you.",
-        done: "The report is resolved",
-    },
-    TURNED_ON: {
-        button: "Turn on again",
-        title: "Turn this link on again?",
-        description:
-            "People can open it again, and its owner can change and delete it. An owner with an account gets an email.",
-        done: "The link is on again",
-    },
-    ITEM_GONE: {
-        button: "Mark as resolved",
-        title: "Mark this report as resolved?",
-        description:
-            "The owner already deleted the link, so there is nothing to turn off. People who left an email get an answer.",
-        done: "The report is resolved",
-    },
-} satisfies Partial<Record<CaseDecision, unknown>>;
+/**
+ * Everything that needs only a yes.
+ *
+ * @param word such as "link" or "note"
+ */
+const questionsAbout = (word: string) =>
+    ({
+        NOTHING_WRONG: {
+            button: "Nothing is wrong",
+            title: `Nothing is wrong with this ${word}?`,
+            description: `The ${word} stays as it is, and people who left an email get an answer. When somebody reports the ${word} again, it comes back to you.`,
+            done: "The report is resolved",
+        },
+        TURNED_ON: {
+            button: "Turn on again",
+            title: `Turn this ${word} on again?`,
+            description:
+                word === "link"
+                    ? "People can open it again, and its owner can change and delete it. An owner with an account gets an email."
+                    : "The people in its list can open it again. Its owner gets an email.",
+            done: `The ${word} is on again`,
+        },
+        ITEM_GONE: {
+            button: "Mark as resolved",
+            title: "Mark this report as resolved?",
+            description: `The owner already deleted the ${word}, so there is nothing to turn off. People who left an email get an answer.`,
+            done: "The report is resolved",
+        },
+    }) satisfies Partial<Record<CaseDecision, unknown>>;
 
 type DecisionSectionProps = {
     details: CaseDetails;
@@ -47,6 +52,8 @@ export function DecisionSection({ details, now }: DecisionSectionProps) {
     const { reportCase, item, decisions, possibleDecisions } = details;
     const decide = useDecide(reportCase.id);
     const heading = useRef<HTMLHeadingElement>(null);
+    const word = wordFor(reportCase);
+    const questions = questionsAbout(word);
 
     function showDone(title: string) {
         toast.add({ type: "success", title });
@@ -79,6 +86,7 @@ export function DecisionSection({ details, now }: DecisionSectionProps) {
                                 <TurnOffButton
                                     key={decision}
                                     caseId={reportCase.id}
+                                    word={word}
                                     onDone={showDone}
                                 />
                             ) : (

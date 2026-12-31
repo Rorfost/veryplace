@@ -17,6 +17,9 @@ import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.header.writers.CrossOriginResourcePolicyHeaderWriter.CrossOriginResourcePolicy;
+import org.springframework.session.config.SessionRepositoryCustomizer;
+import org.springframework.session.jdbc.JdbcIndexedSessionRepository;
+import org.springframework.session.jdbc.PostgreSqlJdbcIndexedSessionRepositoryCustomizer;
 import org.springframework.session.web.http.CookieSerializer;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
@@ -27,12 +30,31 @@ class SecurityConfiguration {
     /** Anyone can open these without a login. Every other address stays locked, also when we forget to add it here. */
     private static final String[] PUBLIC_ADDRESSES = {"/actuator/health/**", "/api/v1/csrf-token"};
 
+    /**
+     * The only change without a CSRF token. It counts one visit of nobody in particular, so another website could do no
+     * harm with it. And a new visitor does not need an extra request for the token.
+     */
+    private static final String VISITS = "/api/v1/visits";
+
     /** Public only for GET. Visitors look at what other people shared. */
     static final String[] PUBLIC_GET_ADDRESSES = {
         "/api/v1/shared-items/{code}",
         "/api/v1/shared-items/{username}/{name}",
         "/api/v1/shared-files/{downloadKey}",
+        "/api/v1/shared-pictures/{pictureKey}/notes/{noteId}/pictures/{pictureId}",
+        "/api/v1/shared-pictures/{pictureKey}/files/{fileId}",
+        "/api/v1/shared-pictures/{pictureKey}/cover",
+        "/api/v1/shared-pictures/{pictureKey}/qr-code",
+        "/api/v1/shared-covers/{pictureId}",
+        "/api/v1/shared-collection",
+        "/api/v1/shared-collection/notes/{noteId}",
+        "/api/v1/shared-collection/votes",
+        "/api/v1/shared-collection/work",
+        "/api/v1/collecting",
+        "/api/v1/profiles/{username}",
+        "/api/v1/profiles/{username}/photos/{photoId}",
         "/api/v1/guest-sharing",
+        "/api/v1/announcement",
         "/api/v1/status",
         "/api/v1/health",
         "/api/v1/health/services"
@@ -56,13 +78,20 @@ class SecurityConfiguration {
         "/api/v1/auth/restore-account",
         "/api/v1/shared-items/{code}/opens",
         "/api/v1/shared-items/{username}/{name}/opens",
+        "/api/v1/shared-collection/files/{fileId}/downloads",
+        "/api/v1/collecting/things",
+        "/api/v1/collecting/files",
+        "/api/v1/stopped-follows",
         "/api/v1/guest-links",
         "/api/v1/guest-texts",
-        "/api/v1/content-reports"
+        "/api/v1/content-reports",
+        VISITS
     };
 
     /** Public only for DELETE. A guest proves with a secret key that the item belongs to them. */
-    static final String[] PUBLIC_DELETE_ADDRESSES = {"/api/v1/guest-items/{itemId}"};
+    static final String[] PUBLIC_DELETE_ADDRESSES = {
+        "/api/v1/guest-items/{itemId}", "/api/v1/collecting/things/{sentThingId}"
+    };
 
     /** The API sends only data, so a browser must not load or run anything from an answer. */
     private static final String CONTENT_POLICY = "default-src 'none'; frame-ancestors 'none'";
@@ -86,7 +115,9 @@ class SecurityConfiguration {
         });
         http.addFilterAfter(new AdminAreaFilter(admins, errorAnswers), AuthorizationFilter.class);
 
-        http.csrf(csrf -> csrf.csrfTokenRepository(csrfTokens).csrfTokenRequestHandler(new CsrfHeader()));
+        http.csrf(csrf -> csrf.csrfTokenRepository(csrfTokens)
+                .csrfTokenRequestHandler(new CsrfHeader())
+                .ignoringRequestMatchers(VISITS));
         http.securityContext(context -> context.securityContextRepository(new AccountIdSecurityContextRepository()));
         http.headers(headers -> {
             headers.contentSecurityPolicy(policy -> policy.policyDirectives(CONTENT_POLICY));
@@ -114,6 +145,28 @@ class SecurityConfiguration {
     @Bean
     CookieSerializer sessionCookie() {
         return new SessionCookie();
+    }
+
+    /**
+     * The library reads one login after the other, but its own query does not sort them. In a large table, the names of
+     * the browsers could get lost.
+     */
+    @Bean
+    SessionRepositoryCustomizer<JdbcIndexedSessionRepository> sortedSessions() {
+        return sessions -> sessions.setListSessionsByPrincipalNameQuery("""
+                SELECT s.primary_id, s.session_id, s.creation_time, s.last_access_time, s.max_inactive_interval,
+                    a.attribute_name, a.attribute_bytes
+                FROM spring_session s
+                LEFT JOIN spring_session_attributes a ON a.session_primary_id = s.primary_id
+                WHERE s.principal_name = ?
+                ORDER BY s.primary_id
+                """);
+    }
+
+    /** A page sends many requests at the same time. Without this, two that save the same into the login fail. */
+    @Bean
+    PostgreSqlJdbcIndexedSessionRepositoryCustomizer sessionsForManyRequests() {
+        return new PostgreSqlJdbcIndexedSessionRepositoryCustomizer();
     }
 
     /** Our frontend must read this cookie to send the token back in the X-XSRF-TOKEN header. */

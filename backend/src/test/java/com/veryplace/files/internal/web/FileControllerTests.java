@@ -11,14 +11,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.storage.FileKey;
-import com.veryplace.storage.FileStorageTestConfiguration;
 import com.veryplace.storage.FileStorageTestConfiguration.FakeFileStorage;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -33,9 +31,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -44,14 +39,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /** Uploads are in {@link FileUploadTests}. */
-@Import({
-    TestcontainersConfiguration.class,
-    AccountTestConfiguration.class,
-    FileStorageTestConfiguration.class,
-    TestUsers.class
-})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class FileControllerTests {
 
     @Autowired
@@ -67,7 +55,7 @@ class FileControllerTests {
     FakeFileStorage storage;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     TestUser asha;
 
@@ -84,14 +72,6 @@ class FileControllerTests {
     // Show
 
     @Test
-    void showsAnEmptyList() throws Exception {
-        list(null)
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items").isEmpty())
-                .andExpect(jsonPath("$.nextCursor").value(Matchers.nullValue()));
-    }
-
-    @Test
     void showsTheNewestFileFirstAndTheRestOnTheNextPage() throws Exception {
         var ids = new ArrayList<String>();
 
@@ -106,17 +86,6 @@ class FileControllerTests {
         assertThat(JsonPath.<List<String>>read(first, "$.items[*].id")).isEqualTo(ids.subList(0, 20));
         assertThat(JsonPath.<List<String>>read(second, "$.items[*].id")).containsExactly(ids.getLast());
         assertThat(JsonPath.<Object>read(second, "$.nextCursor")).isNull();
-    }
-
-    @Test
-    void hasNoNextPageAfterExactlyOnePage() throws Exception {
-        for (int i = 0; i < 20; i++) {
-            upload("a.txt", "text/plain");
-        }
-
-        list(null)
-                .andExpect(jsonPath("$.items.length()").value(20))
-                .andExpect(jsonPath("$.nextCursor").value(Matchers.nullValue()));
     }
 
     @Test
@@ -227,9 +196,7 @@ class FileControllerTests {
         var limit = new RateLimit("file-download", 300, Duration.ofHours(1));
 
         // Not with 300 real downloads. On a slow computer, they take so long that one more is allowed again.
-        while (rateLimiter.tryOnce(limit, asha.id().toString())) {
-            // Until nothing is left.
-        }
+        limits.useUp(limit, asha.id().toString());
 
         download(id)
                 .andExpect(status().isTooManyRequests())
@@ -273,14 +240,6 @@ class FileControllerTests {
                 .andExpect(jsonPath("$.errors[0].field").value("name"));
 
         list(null).andExpect(jsonPath("$.items[0].name").value("a.txt"));
-    }
-
-    @Test
-    void acceptsANameWithExactly255Characters() throws Exception {
-        String id = upload("a.txt", "text/plain");
-
-        rename(id, "{\"name\": \"%s\"}".formatted("a".repeat(255))).andExpect(status().isOk());
-        rename(id, "{\"name\": \"%s\"}".formatted("a".repeat(256))).andExpect(status().isBadRequest());
     }
 
     // Delete

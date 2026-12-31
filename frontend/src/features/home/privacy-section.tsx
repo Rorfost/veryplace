@@ -18,7 +18,7 @@ const promises = [
     {
         icon: Trash2Icon,
         title: "Deleted the wrong thing?",
-        text: "Notes, tasks, bookmarks and files wait in the trash for 30 days, so you can put them back.",
+        text: "Collections, notes, tasks, bookmarks and files wait in the trash for 30 days, so you can put them back.",
     },
     {
         icon: DownloadIcon,

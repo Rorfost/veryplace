@@ -20,6 +20,10 @@ public interface AccountPhotoRepository extends JpaRepository<AccountPhotoEntity
             """)
     Optional<AccountPhotoEntity> findByIdAndAccountId(UUID id, UUID accountId);
 
+    /** Who uses this photo now. Empty for a deleted or blocked account. */
+    @Query("SELECT a.id FROM AccountEntity a WHERE a.photoId = :id AND a.deletedAt IS NULL AND a.blockedAt IS NULL")
+    Optional<UUID> findUserOf(UUID id);
+
     /** The oldest photos that no account uses. A deleted account still uses its photo, until the account is removed. */
     @NativeQuery("""
             SELECT p.id FROM account_photos p

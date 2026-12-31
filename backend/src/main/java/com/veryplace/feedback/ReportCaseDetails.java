@@ -27,12 +27,14 @@ public record ReportCaseDetails(
     /**
      * The item as it is now.
      *
-     * @param path the link that always works, also after a new name
+     * @param path the link that always works, also after a new name. Empty when only some people can open the item
      * @param blockReason empty when VeryPlace did not stop it
      * @param website where a short link goes. Empty for other kinds, and when only people with the password may know it
      */
     public record CurrentItem(
-            @Schema(example = "/s/k7m2xq9r") String path,
+            @Schema(nullable = true, example = "/s/k7m2xq9r")
+            String path,
+
             SharedItemStatus status,
             @Schema(nullable = true) BlockReason blockReason,
             boolean hasPassword,

@@ -28,12 +28,30 @@ function answer(count: number) {
             trafficBytes: know(2 * MB),
             storageBytes: know((index - count + 10) * MB),
             databaseBytes: know(30 * MB),
+            visits: know(50),
+            activeUsers: know(10),
+            newCollections: know(1),
+            newNotes: know(1),
+            newFiles: know(1),
+            newTasks: know(1),
+            newBookmarks: know(1),
         };
     });
 
     return {
         status: 200,
-        body: { days, reports: { decisions: 2, typicalMinutes: 95 } },
+        body: {
+            days,
+            visits: {
+                areas: [
+                    { name: "HOME", visits: 90 },
+                    { name: "SHARED", visits: 60 },
+                ],
+                devices: [{ name: "PHONE", visits: 150 }],
+                sources: [{ name: "DIRECT", visits: 150 }],
+            },
+            reports: { decisions: 2, typicalMinutes: 95 },
+        },
     };
 }
 
@@ -68,13 +86,13 @@ test("adds up what happened, since the first day that we know", async () => {
 });
 
 test("shows how many new users stay, and how fast we decide", async () => {
-    const { days } = answer(30).body;
+    const { days, visits } = answer(30).body;
     const reports = { decisions: 1, typicalMinutes: 60 * 24 * 3 };
 
     // The newest day does not count, because its users still have time.
     days[28] = { ...days[28], newUsers: 7, startedUsers: 1, returnedUsers: 4 };
     days[29] = { ...days[29], newUsers: 100, startedUsers: null };
-    fakeBackend({ status: 200, body: { days, reports } });
+    fakeBackend({ status: 200, body: { days, visits, reports } });
     openNumbers();
 
     const figures = within(

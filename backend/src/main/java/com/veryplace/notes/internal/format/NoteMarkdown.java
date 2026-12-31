@@ -21,14 +21,25 @@ public final class NoteMarkdown {
 
     private static final Pattern BACKTICKS = Pattern.compile("`+");
 
-    private NoteMarkdown() {}
+    private final String pictures;
 
-    /** @param json from {@link NoteContent#json} */
-    public static String from(String json) {
+    private NoteMarkdown(String pictures) {
+        this.pictures = pictures;
+    }
+
+    /**
+     * @param json from {@link NoteContent#json}
+     * @param pictures where the pictures are, such as "pictures/". Each one has its ID as its name
+     */
+    public static String from(String json, String pictures) {
+        return new NoteMarkdown(pictures).write(json);
+    }
+
+    private String write(String json) {
         return String.join("\n", blocksIn(JsonMapper.shared().readTree(json)));
     }
 
-    private static List<String> blocksIn(JsonNode parent) {
+    private List<String> blocksIn(JsonNode parent) {
         List<String> lines = new ArrayList<>();
 
         for (JsonNode block : parent.path("content")) {
@@ -49,7 +60,7 @@ public final class NoteMarkdown {
         return lines;
     }
 
-    private static List<String> linesOf(JsonNode block) {
+    private List<String> linesOf(JsonNode block) {
         return switch (typeOf(block)) {
             case "paragraph" -> paragraph(block);
             case "heading" -> heading(block);
@@ -59,6 +70,7 @@ public final class NoteMarkdown {
             case "blockquote" -> quote(block);
             case "codeBlock" -> code(block);
             case "horizontalRule" -> List.of("---");
+            case "picture" -> List.of(picture(block.path("attrs")));
             default -> throw new IllegalStateException("A note cannot have this part");
         };
     }
@@ -81,7 +93,7 @@ public final class NoteMarkdown {
     }
 
     /** @param startOf what stands before the item with this index */
-    private static List<String> list(JsonNode block, IntFunction<String> startOf) {
+    private List<String> list(JsonNode block, IntFunction<String> startOf) {
         List<String> lines = new ArrayList<>();
         int index = 0;
 
@@ -107,10 +119,20 @@ public final class NoteMarkdown {
         return lines;
     }
 
-    private static List<String> quote(JsonNode block) {
+    private List<String> quote(JsonNode block) {
         return blocksIn(block).stream()
                 .map(line -> line.isEmpty() ? ">" : "> " + line)
                 .toList();
+    }
+
+    private String picture(JsonNode picture) {
+        String description = picture.path("alt").asString("").replaceAll("[\\[\\]\\\\]", " ");
+
+        return "![%s](%s%s.jpg)"
+                .formatted(
+                        description,
+                        pictures,
+                        picture.path(NoteReader.PICTURE_ID).asString());
     }
 
     private static List<String> code(JsonNode block) {

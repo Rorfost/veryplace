@@ -31,7 +31,7 @@ async function WayBack() {
 
     return mayBeLoggedIn ? (
         <ButtonLink href="/dashboard" size="lg">
-            Go to the dashboard
+            Go to the start page
         </ButtonLink>
     ) : (
         <ButtonLink href="/" size="lg">

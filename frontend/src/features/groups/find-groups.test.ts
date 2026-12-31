@@ -22,5 +22,5 @@ test.each([
 test("cleans a name like the backend", () => {
     expect(toGroupName("tag", "  ##my   plans ")).toBe("my plans");
     expect(toGroupName("tag", "C#")).toBe("C#");
-    expect(toGroupName("noteFolder", " #1  ideas")).toBe("#1 ideas");
+    expect(toGroupName("collection", " #1  ideas")).toBe("#1 ideas");
 });

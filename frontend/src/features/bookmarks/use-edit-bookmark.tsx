@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { showProblem } from "@/components/show-problem";
+import { api, type ApiError } from "@/lib/api-client";
+import { withIds } from "@/lib/api-path";
 import { EditBookmarkDialog } from "./edit-bookmark-dialog";
 import type { Bookmark } from "./queries";
 
@@ -12,6 +16,14 @@ export function useEditBookmark() {
         setIsEditing(true);
     }
 
+    /** For a page that knows only a part of the bookmark, such as a collection. */
+    const load = useMutation<Bookmark, ApiError, string>({
+        mutationFn: (bookmarkId) =>
+            api.get(withIds("/bookmarks/{bookmarkId}", { bookmarkId })),
+        onSuccess: edit,
+        onError: showProblem,
+    });
+
     // It stays here after closing, so it can fade out.
     const dialog = edited && (
         <EditBookmarkDialog
@@ -21,5 +33,5 @@ export function useEditBookmark() {
         />
     );
 
-    return { edit, dialog };
+    return { edit, editById: load.mutate, dialog };
 }

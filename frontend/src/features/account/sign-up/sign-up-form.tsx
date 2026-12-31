@@ -22,7 +22,7 @@ export function SignUpForm({ form, isPending, onSubmit }: SignUpFormProps) {
     const password = useWatch({ control: form.control, name: "password" });
 
     return (
-        <Form form={form} onSubmit={onSubmit}>
+        <Form form={form} onSubmit={onSubmit} className="gap-4 short:gap-3">
             <FormError>{errors.root?.server?.message}</FormError>
 
             <Field invalid={errors.name !== undefined}>

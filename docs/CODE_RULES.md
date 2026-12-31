@@ -170,6 +170,7 @@ Records do not need Lombok. Write a constructor by hand when it does more than s
 - Describe every address with `@Operation`, and list its own errors in `@ApiErrors`. The API contract gets the rest from the code.
 - In a `PATCH` request, a missing field stays the same. When the user can also remove the value, use `Optional` and `@Schema(nullable = true)`: a missing field is `null` in Java, and `null` in the request is an empty `Optional`. `UpdateLinkRequest` is the example.
 - When a field of an answer can be empty, add `@Schema(nullable = true)` to it. Then TypeScript makes the frontend check for it.
+- Give every address a tag from `ApiContractGroups`, a short summary and a description. Two methods in controllers never have the same name, because the name is the ID of the address in the contract.
 - After every change to the API, run `make api` and read the difference in `backend/openapi.json`. The other checks fail until you do.
 - Return errors in one format. See [Errors](#errors).
 - Split a list that can grow into pages. Send 20 things in `items`, and the ID of the last one in `nextCursor`. The browser sends it back as `?cursor=` to get the next page. An empty `nextCursor` means that this was the last page. `SecurityHistoryService` is the example.
@@ -241,8 +242,8 @@ Never put private data, the wrong value or internal details in an error message.
 
 - Keep pages in `src/app/` thin. Put feature code in `src/features/<feature>/`.
 - Put a component in `src/components/` only when more than one feature uses it. Basic parts, such as buttons and inputs, are in `src/components/ui/`.
-- Use the parts in `src/components/ui/` before you make a new one. Run the app and open `http://localhost:3000/design` to see them all.
-- To add a new basic part, start from shadcn/ui (`pnpm dlx shadcn add <name>`). Then give it our look and add it to `/design`.
+- Use the parts in `src/components/ui/` before you make a new one. Open `/developers/design` to see them all. It needs [developer mode](ARCHITECTURE.md#developer-mode).
+- To add a new basic part, start from shadcn/ui (`pnpm dlx shadcn add <name>`). Then give it our look and add it to `design-reference.tsx`.
 - Use Server Components by default. Add `"use client"` only when the browser must run the code.
 - Do not use `any`. Give data a real type.
 - Send every request with `api` from `src/lib/api-client.ts`, inside `useQuery` or `useMutation`. Do not call `fetch` yourself.
@@ -260,12 +261,11 @@ Never put private data, the wrong value or internal details in an error message.
 - Use the color names from `src/app/globals.css`, such as `bg-primary` or `text-muted-foreground`. Do not write color codes inside components, and do not use `dark:` for colors. The names already change with the theme.
 - Check every screen in the light and the dark theme.
 - Follow the [brand guide](../branding/README.md). It also says how a new page, list, empty page or chart must look.
-- For a large navy area, use `data-field="brand"`. Everything inside gets the right colors by itself.
+- For a large tinted area, such as a menu, use `data-field="brand"`. Everything inside gets the right colors by itself.
 - Take the icon of a note, task or another thing from `src/components/item-kinds.ts`, and show it in a list with `IconBox`.
 - Change the theme only with `chooseTheme` from `src/lib/theme.ts`. It works without a login, and it is saved in the account after one.
 - Use `PageHeading` for the title of a page after the login. Only the dashboard has its own large title. Put each part of a long page, such as the settings, into a `PageSection`.
 - Make everything that people tap at least 44 px high.
-- A page file with the name `page.dev.tsx` exists only while you develop. It is never part of the real site.
 - Handle every state: loading, empty, error, success and disabled.
 - For a short wait, use `LoadingIndicator` or the loading state of a button. When a task can take more than a few seconds and we know how much is done, such as an upload, use `Progress` with the percentage. Never show a made-up percentage.
 - Use `PasswordInput` for every password, so the user can show it. Put a page or form with a password inside `FreshVisit`, because Next.js keeps what the user typed after they leave.
@@ -281,7 +281,7 @@ Never put private data, the wrong value or internal details in an error message.
 - Check on the server that the user is allowed to do each action. Hiding a button is not enough.
 - Every new API address needs a login by default. To make one public, add it to `PUBLIC_POST_ADDRESSES` or `PUBLIC_ADDRESSES` in `SecurityConfiguration` and to the list in `OwnershipTests`, and add a test for it.
 - An address that is only for the admin starts with `/api/v1/admin/`. Then it is protected by itself, and the controller needs no check of its own.
-- Every query for private data must filter by the owner. A controller gets the ID of the logged-in account with `@AuthenticationPrincipal UUID accountId`. Never take it from the request.
+- Every query for private data must filter by the owner, or ask `AccessService` when other people can have access. A controller gets the ID of the logged-in account with `@AuthenticationPrincipal UUID accountId`. Never take it from the request.
 - Start and end every login with `LoginSessions`. After every new password, end all logins of the account in the same transaction. Only a user who knew the old password may stay logged in on this device, with a new session (`renew`).
 - The session ID in the cookie is a secret. Never put it in an answer or a log. `LoginSession` has a second ID that opens nothing.
 - Never put passwords, keys or tokens in the code, in logs or in Git.
@@ -306,9 +306,14 @@ Never put private data, the wrong value or internal details in an error message.
 - Add tests for every new business rule.
 - When you fix a bug, first write a test that shows the bug.
 - Test what the code does, not how it does it.
+- Test a rule in one place. When the API refuses a title that is too long, no second test for the database is needed. Test the database only for rules that the code cannot keep alone, such as "only one row".
+- A backend test that needs the whole app has only the annotation `@AppTest`. All these classes share one app and one database, so make new users in each test, and never count all rows of a table. Own beans or settings in a test class start one more app, which takes about 6 seconds. So first look if `@AppTest` or `@ServerTest` (a real server, with cookies and network addresses) already has what you need.
+- To test a limit, use up its tries with `TestLimits`. Hundreds of requests in a loop are slow.
+- Two or three good examples are enough for a rule. Use long lists only for security, such as dangerous addresses, and only in a test that needs no app.
 - Always test the "not allowed" cases, such as opening another user's note or an expired link.
 - `OwnershipTests` checks every address of the API by itself, so a new one cannot forget the login or the CSRF token.
 - For every new kind of private data, such as notes, write a `PrivateItem` and add it to `OwnershipTests`. It then tries every address of the item as another user. The build fails when you forget it.
+- When other people can open the thing too, write a `SharedPrivateItem`. It says which right each address needs, and `OwnershipTests` tries all of them.
 - `OwnershipTests` cannot see an ID inside a request, such as the file for a new note. Test yourself that it may not belong to someone else.
 - To send a test request as a user who is logged in, use `TestUsers`: `mvc.perform(get("/api/v1/notes").with(asha))`.
 
@@ -317,7 +322,7 @@ Never put private data, the wrong value or internal details in an error message.
 | Backend unit | JUnit, Mockito | business rules |
 | Backend integration | Testcontainers | code that uses the database |
 | Frontend unit | Vitest, Testing Library | components and helper code |
-| Full user flow (planned) | Playwright | for example: sign up, then create a note |
+| Full user flow | Playwright | for example: sign up, then create a note |
 
 ## Commit Messages
 

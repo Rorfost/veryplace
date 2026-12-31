@@ -114,7 +114,7 @@ class NoteMarkdownTests {
     }
 
     private static String markdownOf(String content) {
-        return NoteMarkdown.from("{\"type\": \"doc\", \"content\": [%s]}".formatted(content));
+        return NoteMarkdown.from("{\"type\": \"doc\", \"content\": [%s]}".formatted(content), "pictures/");
     }
 
     private static String paragraph(String content) {

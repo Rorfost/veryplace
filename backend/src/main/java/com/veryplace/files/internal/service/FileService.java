@@ -1,9 +1,12 @@
 package com.veryplace.files.internal.service;
 
+import com.veryplace.access.AccessService;
+import com.veryplace.access.Right;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.files.internal.persistence.FileEntity;
 import com.veryplace.files.internal.persistence.FileRepository;
+import com.veryplace.sharing.ShareLink;
 import com.veryplace.storage.FileStorage;
 import com.veryplace.trash.TrashTime;
 import java.time.Duration;
@@ -31,8 +34,9 @@ public class FileService {
     private final FileShareService shares;
     private final FileDownloads downloads;
     private final FileStorage storage;
-    private final UsageProperties limits;
+    private final DefaultStorageLimits limits;
     private final RateLimiter rateLimiter;
+    private final AccessService access;
 
     /** @param cursor the last file of the page before. Empty for the first page */
     @Transactional(readOnly = true)
@@ -58,12 +62,14 @@ public class FileService {
     public OpenedFile open(UUID accountId, UUID fileId) {
         rateLimiter.check(DOWNLOADS_PER_HOUR, accountId.toString());
 
-        return downloads.openForOwner(findEntity(accountId, fileId));
+        FileEntity file = findEntity(accountId, fileId);
+
+        return accountId.equals(file.getAccountId()) ? downloads.openForOwner(file) : downloads.openForVisitor(file);
     }
 
     @Transactional(readOnly = true)
     public FileUsage findUsage(UUID accountId) {
-        DataSize max = limits.maxFilesPerUser();
+        DataSize max = limits.findMaxOf(accountId);
         Instant oldestDeletion = TrashTime.oldestDeletion();
 
         return new FileUsage(
@@ -100,7 +106,7 @@ public class FileService {
     public FileDetails restore(UUID accountId, UUID fileId) {
         files.takeOutOfTrash(fileId, accountId, TrashTime.oldestDeletion());
 
-        return find(accountId, fileId);
+        return describe(findAndLock(accountId, fileId));
     }
 
     private FileDetails describe(FileEntity file) {
@@ -108,7 +114,7 @@ public class FileService {
     }
 
     private List<FileDetails> describeAll(UUID accountId, List<FileEntity> found) {
-        Map<UUID, FileShare> links = shares.findLinks(accountId, found);
+        Map<UUID, ShareLink> links = shares.findLinks(accountId, found);
 
         return found.stream()
                 .map(file -> new FileDetails(
@@ -117,7 +123,7 @@ public class FileService {
     }
 
     private FileEntity findEntity(UUID accountId, UUID fileId) {
-        return files.findByIdAndAccountId(fileId, accountId).orElseThrow(FileNotFoundException::new);
+        return access.open(accountId, files.findOfAnybody(fileId), Right.VIEW).orElseThrow(FileNotFoundException::new);
     }
 
     /** Two changes at the same moment must wait for each other. Otherwise a new name could undo the deletion. */

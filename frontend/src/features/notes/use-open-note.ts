@@ -38,10 +38,10 @@ function startVisit(place: Place, filter: NoteFilter) {
 }
 
 const isSameFilter = (one: NoteFilter, other: NoteFilter) =>
-    one.folderId === other.folderId && one.tagId === other.tagId;
+    one.collectionId === other.collectionId && one.tagId === other.tagId;
 
 /** A new note goes where the user looks now. */
-const toGroups = ({ folderId, tagId }: NoteFilter): NoteGroups => ({
-    folderId: folderId ?? null,
+const toGroups = ({ collectionId, tagId }: NoteFilter): NoteGroups => ({
+    collectionId,
     tagIds: tagId ? [tagId] : [],
 });

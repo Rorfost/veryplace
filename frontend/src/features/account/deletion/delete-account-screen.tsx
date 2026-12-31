@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import {
     LogOutIcon,
     type LucideIcon,
     RotateCcwIcon,
     Trash2Icon,
     UnlinkIcon,
+    UsersIcon,
 } from "lucide-react";
 import { BackLink } from "@/components/back-link";
 import { FreshVisit } from "@/components/fresh-visit";
@@ -13,8 +15,10 @@ import { IconBox } from "@/components/icon-box";
 import { PageHeading } from "@/components/page-heading";
 import { PageSection } from "@/components/page-section";
 import { ButtonLink } from "@/components/ui/button-link";
+import { useSharedByMe } from "@/features/access/queries";
+import { countOf } from "@/lib/count-of";
 import { DataDownload } from "../data-download/data-download";
-import { EmailAddress } from "../form-parts";
+import { EmailAddress, textLink } from "../form-parts";
 import { useDeleteAccount } from "../mutations";
 import { OwnerProofForm } from "../owner-proof-form";
 import { useAccount } from "../session/login-watcher";
@@ -39,9 +43,10 @@ export function DeleteAccountScreen() {
                             no more reminders.
                         </Step>
                         <Step icon={UnlinkIcon} title="Your links stop">
-                            Nobody can open the links, texts, secrets and files
-                            that you shared.
+                            Nobody else can open what you shared, with a link or
+                            with people in a list.
                         </Step>
+                        <OthersLoseAccess />
                         <Step
                             icon={RotateCcwIcon}
                             title="You can come back for 30 days"
@@ -84,6 +89,34 @@ export function DeleteAccountScreen() {
                 </PageSection>
             </div>
         </>
+    );
+}
+
+/** Only when other people really use something. They get no message from us, so the user can tell them. */
+function OthersLoseAccess() {
+    const { data } = useSharedByMe();
+    const used =
+        data?.items.filter((item) => item.people > 0 && !item.isClosed) ?? [];
+
+    if (!data || used.length === 0) {
+        return null;
+    }
+
+    const first = used.find((item) => item.name)?.name;
+    const things = countOf(used.length, "thing");
+
+    return (
+        <Step
+            icon={UsersIcon}
+            title={`It ends for ${countOf(data.people, "other person", "other people")} too`}
+        >
+            They lose {things} of yours
+            {first && `, such as “${first}”`}. Tell them first, so they can keep
+            what they need.{" "}
+            <Link href="/shared/by-me" className={textLink}>
+                See what you share
+            </Link>
+        </Step>
     );
 }
 

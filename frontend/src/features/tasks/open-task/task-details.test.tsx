@@ -1,10 +1,12 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
+import { fromMia } from "@/test/access-app";
 import {
     backend,
     changesOf,
     installTasksApp,
     openTasks,
+    taskOf,
     taskRow,
 } from "@/test/tasks-app";
 
@@ -129,4 +131,45 @@ test("deletes a task, and brings it back", async () => {
     await waitFor(() =>
         expect(screen.queryByText("Task deleted")).not.toBeInTheDocument(),
     );
+});
+
+// A task in a collection of somebody else
+
+test("shows a task to a person who can only view it", async () => {
+    backend.tasks.set(
+        "m1",
+        taskOf("m1", "Buy balloons", {
+            access: fromMia("VIEW"),
+            description: "Red ones",
+            priority: "HIGH",
+            due: { date: "2027-01-08", time: null },
+        }),
+    );
+    openTasks("/tasks/m1");
+
+    expect(
+        await screen.findByRole("heading", { name: "Buy balloons" }),
+    ).toBeVisible();
+    expect(screen.getByText("Red ones")).toBeVisible();
+    expect(screen.getByText(/High priority/)).toBeVisible();
+    expect(screen.getByText(/^Shared by Mia/)).toBeVisible();
+    expect(screen.queryByRole("textbox", { name: "Title" })).toBeNull();
+});
+
+test("lets an editor change a task, without the reminders of the owner", async () => {
+    backend.tasks.set(
+        "m1",
+        taskOf("m1", "Buy balloons", { access: fromMia("EDIT") }),
+    );
+    const user = openTasks("/tasks/m1");
+
+    await user.type(await details(), "Red ones");
+    await user.tab();
+
+    await waitFor(() =>
+        expect(changesOf("m1")).toEqual([{ description: "Red ones" }]),
+    );
+    expect(screen.queryByRole("button", { name: /remind/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /tag/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /delete/i })).toBeNull();
 });

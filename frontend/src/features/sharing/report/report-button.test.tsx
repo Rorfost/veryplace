@@ -44,7 +44,7 @@ test("reports the link of this page, and says that it arrived", async () => {
     // The visitor sees it already, so there is nothing to paste.
     expect(screen.queryByLabelText("Link")).toBeNull();
     // The visitor knows what we save before sending.
-    expect(screen.getByText(/We save the link/)).toHaveTextContent(
+    expect(screen.getByText(/We save which link it is/)).toHaveTextContent(
         /but not who you are.*never learns who reported it.*after one year/,
     );
 

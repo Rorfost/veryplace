@@ -20,6 +20,10 @@ function openPage() {
 
 test("the menu of the app opens another part", async () => {
     const { app, openView } = openPage();
+    expect(app.getByText("veryplace.example/s/raj/goa")).toBeInTheDocument();
+
+    await openView("Home");
+
     expect(app.getByText("Good morning, Raj")).toBeInTheDocument();
 
     await openView("Files");
@@ -39,11 +43,11 @@ test("the menu of the app opens another part", async () => {
 test("a task that is done in one view is done in the others", async () => {
     const { user, app, openView } = openPage();
 
-    await user.click(app.getByRole("button", { name: /Pay the rent/ }));
+    await user.click(app.getByRole("button", { name: /Pack for Goa/ }));
     await openView("Tasks");
 
     expect(app.getByText("4 left")).toBeInTheDocument();
-    expect(app.getByRole("button", { name: /Pay the rent/ })).toHaveAttribute(
+    expect(app.getByRole("button", { name: /Pack for Goa/ })).toHaveAttribute(
         "aria-pressed",
         "true",
     );

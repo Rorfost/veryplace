@@ -8,6 +8,7 @@ import {
     openGroupFilter,
 } from "@/features/groups/group-filter";
 import { useGroups } from "@/features/groups/group-queries";
+import { SeveralToCollection } from "@/features/collections/existing-things-dialog";
 import { NoItemsYet } from "@/features/sharing/owner/no-items-yet";
 import { countOf } from "@/lib/count-of";
 import { BookmarkRow } from "./bookmark-row";
@@ -21,7 +22,7 @@ type BookmarkListProps = {
 /** The bookmarks of the user, the newest ones first. */
 export function BookmarkList({ filter, onEdit }: BookmarkListProps) {
     const bookmarks = useBookmarks(filter);
-    const folders = useGroups("bookmarkFolder");
+    const collections = useGroups("collection");
     const tags = useGroups("tag");
     const items = bookmarks.data?.pages.flatMap((page) => page.items) ?? [];
 
@@ -40,7 +41,7 @@ export function BookmarkList({ filter, onEdit }: BookmarkListProps) {
         );
     }
 
-    if (items.length === 0 && (filter.folderId || filter.tagId)) {
+    if (items.length === 0 && (filter.collectionId || filter.tagId)) {
         return (
             <div className="-mx-3">
                 <NothingHere
@@ -68,19 +69,18 @@ export function BookmarkList({ filter, onEdit }: BookmarkListProps) {
                 bookmarks.isPlaceholderData && "opacity-60",
             )}
         >
+            <SeveralToCollection kind="BOOKMARK" />
             <ul className="-mx-3 flex flex-col gap-0.5">
                 {items.map((bookmark) => (
                     <BookmarkRow
                         key={bookmark.id}
                         bookmark={bookmark}
-                        // In a chosen folder, every row would say the same.
-                        folder={
-                            filter.folderId
-                                ? undefined
-                                : folders.data?.find(
-                                      ({ id }) => id === bookmark.folderId,
-                                  )
-                        }
+                        // Without the chosen one, because every row would say the same.
+                        collections={collections.data?.filter(
+                            ({ id }) =>
+                                id !== filter.collectionId &&
+                                bookmark.collectionIds.includes(id),
+                        )}
                         tags={tags.data?.filter(({ id }) =>
                             bookmark.tagIds.includes(id),
                         )}

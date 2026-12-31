@@ -1,6 +1,7 @@
 package com.veryplace.sharing.internal.persistence;
 
 import com.veryplace.sharing.BlockReason;
+import com.veryplace.sharing.LinkRole;
 import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharedItemStatus;
 import jakarta.persistence.Column;
@@ -42,6 +43,10 @@ public class SharedItemEntity {
     @Column(nullable = false, updatable = false)
     private SharedItemKind kind;
 
+    /** What the link opens, such as a note. Empty for a kind that exists only with its link. */
+    @Column(updatable = false)
+    private UUID contentId;
+
     /** The last part of the public link. It never changes, because people keep old links. */
     @Column(nullable = false, updatable = false)
     private String code;
@@ -56,6 +61,9 @@ public class SharedItemEntity {
     /** Only the browser of the guest knows the key. Empty when the item belongs to an account. */
     private byte[] guestKeyHash;
 
+    /** Nobody can open the item before this time. Empty when it works at once. */
+    private Instant opensAt;
+
     /** Empty when the item has no end date. */
     private Instant expiresAt;
 
@@ -69,6 +77,10 @@ public class SharedItemEntity {
     @Column(nullable = false)
     private long openCount;
 
+    /** Everybody can edit who has the link and a login. Only for notes and collections. */
+    @Column(nullable = false)
+    private boolean visitorsCanEdit;
+
     /** The owner turned it off. */
     private Instant turnedOffAt;
 
@@ -81,9 +93,21 @@ public class SharedItemEntity {
     @Column(nullable = false)
     private Instant createdAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private LinkRole role = LinkRole.MAIN;
+
+    /** What the owner calls this link. Empty for none. */
+    private String label;
+
+    /** The owner closed the whole thing, so the link opens again together with it. */
+    @Column(nullable = false)
+    private boolean closedWithThing;
+
     public SharedItemEntity(
             UUID accountId,
             SharedItemKind kind,
+            UUID contentId,
             String code,
             String name,
             Instant expiresAt,
@@ -92,6 +116,7 @@ public class SharedItemEntity {
 
         this.accountId = accountId;
         this.kind = kind;
+        this.contentId = contentId;
         this.code = code;
         this.name = name;
         this.expiresAt = expiresAt;
@@ -100,11 +125,25 @@ public class SharedItemEntity {
         this.createdAt = Instant.now();
     }
 
+    /** One more link to a thing that has a link already, or a link that collects. */
+    public SharedItemEntity withRole(LinkRole newRole, String newLabel) {
+        role = newRole;
+        label = newLabel;
+
+        return this;
+    }
+
+    /** @param time {@code null} when it works at once */
+    public SharedItemEntity opensAt(Instant time) {
+        opensAt = time;
+        return this;
+    }
+
     /** Something without an owner. It has only the basic rules, and always an end. */
     public static SharedItemEntity ofGuest(
             SharedItemKind kind, String code, String guestName, byte[] guestKeyHash, Instant expiresAt) {
 
-        SharedItemEntity item = new SharedItemEntity(null, kind, code, null, expiresAt, null, null);
+        SharedItemEntity item = new SharedItemEntity(null, kind, null, code, null, expiresAt, null, null);
 
         item.guestName = guestName;
         item.guestKeyHash = guestKeyHash;
@@ -142,6 +181,10 @@ public class SharedItemEntity {
             return SharedItemStatus.TURNED_OFF;
         }
 
+        if (opensAt != null && Instant.now().isBefore(opensAt)) {
+            return SharedItemStatus.NOT_OPEN_YET;
+        }
+
         if (expiresAt != null && !Instant.now().isBefore(expiresAt)) {
             return SharedItemStatus.EXPIRED;
         }
@@ -156,6 +199,11 @@ public class SharedItemEntity {
     /** @param newName {@code null} removes the name, so only the code is left */
     public void rename(String newName) {
         name = newName;
+    }
+
+    /** @param newOpeningDate {@code null} when the item works at once */
+    public void changeOpeningDate(Instant newOpeningDate) {
+        opensAt = newOpeningDate;
     }
 
     /** @param newEndDate {@code null} when the item has no end */
@@ -173,6 +221,10 @@ public class SharedItemEntity {
         maxOpens = newLimit;
     }
 
+    public void changeVisitorsCanEdit(boolean canEdit) {
+        visitorsCanEdit = canEdit;
+    }
+
     public void block(BlockReason reason) {
         blockedAt = Instant.now();
         blockReason = reason;
@@ -185,9 +237,27 @@ public class SharedItemEntity {
 
     public void turnOff() {
         turnedOffAt = Instant.now();
+        closedWithThing = false;
+    }
+
+    /** Only until the thing opens again. */
+    public void closeWithThing() {
+        turnOff();
+        closedWithThing = true;
+    }
+
+    /** The main link of the thing is gone, and this one takes its place in the share box. */
+    public void becomeMain() {
+        role = LinkRole.MAIN;
+    }
+
+    /** @param newLabel {@code null} removes it */
+    public void changeLabel(String newLabel) {
+        label = newLabel;
     }
 
     public void turnOn() {
         turnedOffAt = null;
+        closedWithThing = false;
     }
 }

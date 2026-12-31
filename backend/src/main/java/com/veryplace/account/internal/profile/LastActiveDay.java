@@ -10,8 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Remembers the last day on which a user opened VeryPlace. We need it to count how many new users come back. So we save
- * no time, no page and no older day.
+ * Remembers the last day on which a user opened VeryPlace, and counts how many users a day has. So we save no time, no page
+ * and no older day of anybody.
  */
 @Service
 @RequiredArgsConstructor
@@ -27,7 +27,13 @@ class LastActiveDay {
         String today = LocalDate.now(ZoneOffset.UTC).toString();
 
         if (!today.equals(session.getAttribute(SAVED_DAY))) {
-            accounts.saveLastActiveDay(accountId, LocalDate.parse(today));
+            LocalDate day = LocalDate.parse(today);
+
+            // The same user on a second device is still one user.
+            if (accounts.saveLastActiveDay(accountId, day) == 1) {
+                accounts.countActiveUser(day);
+            }
+
             session.setAttribute(SAVED_DAY, today);
         }
     }

@@ -2,6 +2,7 @@ package com.veryplace.bookmarks.internal.persistence;
 
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -11,7 +12,6 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Finds only bookmarks that are not in the trash. See {@link BookmarkEntity}.
@@ -27,13 +27,15 @@ public interface BookmarkRepository extends JpaRepository<BookmarkEntity, UUID> 
      */
     @Modifying
     @NativeQuery("""
-            INSERT INTO bookmarks (account_id, url, title, description, folder_id)
-            VALUES (:accountId, :url, CAST(:title AS TEXT), CAST(:description AS TEXT), CAST(:folderId AS UUID))
-            ON CONFLICT (account_id, url) WHERE deleted_at IS NULL DO NOTHING
+            INSERT INTO bookmarks (account_id, url, title, description)
+            VALUES (:accountId, :url, CAST(:title AS TEXT), CAST(:description AS TEXT))
+            ON CONFLICT (account_id, url) WHERE deleted_at IS NULL AND NOT added_by_other DO NOTHING
             """)
-    int insert(UUID accountId, String url, String title, String description, UUID folderId);
+    int insert(UUID accountId, String url, String title, String description);
 
-    Optional<BookmarkEntity> findByAccountIdAndUrl(UUID accountId, String url);
+    /** Only among the ones that the owner saved. Otherwise it could find two. */
+    @Query("SELECT b FROM BookmarkEntity b WHERE b.accountId = :accountId AND b.url = :url AND NOT b.addedByOther")
+    Optional<BookmarkEntity> findOwn(UUID accountId, String url);
 
     Optional<BookmarkEntity> findByIdAndAccountId(UUID id, UUID accountId);
 
@@ -41,6 +43,15 @@ public interface BookmarkRepository extends JpaRepository<BookmarkEntity, UUID> 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT b FROM BookmarkEntity b WHERE b.id = :id AND b.accountId = :accountId")
     Optional<BookmarkEntity> findAndLockByIdAndAccountId(UUID id, UUID accountId);
+
+    /** Also a bookmark of somebody else. Only {@link com.veryplace.access.AccessService} decides who gets it. */
+    @Query("SELECT b FROM BookmarkEntity b WHERE b.id = :id")
+    Optional<BookmarkEntity> findOfAnybody(UUID id);
+
+    /** The same for a change. Other changes to this bookmark wait until our transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT b FROM BookmarkEntity b WHERE b.id = :id")
+    Optional<BookmarkEntity> findAndLockOfAnybody(UUID id);
 
     /** For the answer of a website. Empty when the owner chose another address in the meantime. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -68,21 +79,11 @@ public interface BookmarkRepository extends JpaRepository<BookmarkEntity, UUID> 
     @NativeQuery("SELECT id FROM bookmarks WHERE deleted_at < :deletedBefore ORDER BY deleted_at LIMIT :max")
     List<UUID> findOldInTheTrash(Instant deletedBefore, int max);
 
-    /** Looks at the time again, because the owner may take the bookmark out of the trash at the same moment. */
-    @Modifying
-    @Transactional
-    @NativeQuery("DELETE FROM bookmarks WHERE id = :id AND deleted_at < :deletedBefore")
-    void deleteOldInTheTrash(UUID id, Instant deletedBefore);
+    /** For the export. In the order of the IDs, so an item that changes meanwhile never comes two times. */
+    @Query("SELECT b FROM BookmarkEntity b WHERE b.accountId = :accountId AND b.id > :after ORDER BY b.id")
+    List<BookmarkEntity> findAfter(UUID accountId, UUID after, Limit limit);
 
-    /**
-     * For the export. In the order of the IDs, so an item that changes meanwhile never comes two times.
-     *
-     * @param folderId {@code null} for the bookmarks without a folder
-     */
-    @Query("""
-            SELECT b FROM BookmarkEntity b
-            WHERE b.accountId = :accountId AND b.folderId IS NOT DISTINCT FROM :folderId AND b.id > :after
-            ORDER BY b.id
-            """)
-    List<BookmarkEntity> findInFolderAfter(UUID accountId, UUID folderId, UUID after, Limit limit);
+    List<BookmarkEntity> findByAccountIdAndIdInOrderById(UUID accountId, Collection<UUID> ids);
+
+    long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(Instant from, Instant to);
 }

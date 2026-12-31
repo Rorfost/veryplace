@@ -3,8 +3,12 @@
 @import "../styles/leaves.css";
 @import "../styles/motion.css";
 @import "../styles/note-text.css";
+@import "../styles/print.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* A phone with the bars of its browser, or a small laptop. */
+@custom-variant short (@media (max-height: 42rem));
 
 /* Without this, "aria-current:" knows only the value "true", but a menu uses "page". */
 @custom-variant aria-current (&[aria-current]:not([aria-current="false"]));
@@ -214,7 +218,7 @@
         font-family: var(--font-sans);
     }
 
-    /* A large navy area. "tokens.css" gives everything on it its own colors. */
+    /* A large area of the brand. "tokens.css" gives everything on it its own colors. */
     [data-field] {
         background: var(--vp-bg);
         color: var(--vp-text);

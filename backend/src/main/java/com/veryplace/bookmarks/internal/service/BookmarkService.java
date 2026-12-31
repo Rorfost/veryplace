@@ -1,16 +1,17 @@
 package com.veryplace.bookmarks.internal.service;
 
+import com.veryplace.access.AccessService;
+import com.veryplace.access.Right;
 import com.veryplace.bookmarks.internal.persistence.BookmarkEntity;
 import com.veryplace.bookmarks.internal.persistence.BookmarkFilter;
-import com.veryplace.bookmarks.internal.persistence.BookmarkFolderEntity;
-import com.veryplace.bookmarks.internal.persistence.BookmarkFolderRepository;
 import com.veryplace.bookmarks.internal.persistence.BookmarkList;
 import com.veryplace.bookmarks.internal.persistence.BookmarkRepository;
+import com.veryplace.collections.NewThings;
+import com.veryplace.collections.ThingKind;
 import com.veryplace.common.BrokenRule;
 import com.veryplace.tags.UserTags;
 import com.veryplace.trash.TrashTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -28,32 +29,48 @@ public class BookmarkService {
     private static final String UNIQUE_URL = "bookmarks_url_unique";
 
     private final BookmarkRepository bookmarks;
-    private final BookmarkFolderRepository folders;
     private final BookmarkList list;
     private final UserTags tags;
     private final WebsiteLookup lookup;
+    private final AccessService access;
+    private final NewThings newThings;
 
-    /** Who saves the same website again gets the bookmark that is there already. */
+    /**
+     * Who saves the same website again gets the bookmark that is there already. In a collection of somebody else, the
+     * bookmark belongs to the owner and is always a new one, so nobody finds out what the owner saved before.
+     *
+     * @param collectionId a collection that gets it at once. {@code null} for none
+     */
     @Transactional
-    public SavedBookmark save(UUID accountId, NewBookmark newBookmark) {
+    public SavedBookmark save(UUID accountId, NewBookmark newBookmark, UUID collectionId) {
         String url = BookmarkUrls.clean(newBookmark.url());
+        UUID ownerId = newThings.findOwner(accountId, collectionId);
+        SavedBookmark saved = accountId.equals(ownerId)
+                ? saveOwn(accountId, url, newBookmark)
+                : new SavedBookmark(
+                        bookmarks.save(
+                                BookmarkEntity.fromOther(ownerId, url, newBookmark.title(), newBookmark.description())),
+                        true);
 
-        // The bookmark is more important than its place. So it is saved, even when the folder is gone.
-        UUID folderId = newBookmark.folderId() == null
-                ? null
-                : findAndLockFolder(accountId, newBookmark.folderId()).orElse(null);
+        if (saved.isNew() && saved.bookmark().getTitle() == null) {
+            lookup.startAfterSaving(saved.bookmark());
+        }
+
+        newThings.add(
+                accountId, collectionId, ThingKind.BOOKMARK, saved.bookmark().getId());
+
+        return saved;
+    }
+
+    private SavedBookmark saveOwn(UUID accountId, String url, NewBookmark newBookmark) {
+
         Set<UUID> tagIds = tags.findAndLock(accountId, newBookmark.tagIds());
 
-        boolean isNew = bookmarks.insert(accountId, url, newBookmark.title(), newBookmark.description(), folderId) == 1;
-        BookmarkEntity bookmark =
-                bookmarks.findByAccountIdAndUrl(accountId, url).orElseThrow(BookmarkNotFoundException::new);
+        boolean isNew = bookmarks.insert(accountId, url, newBookmark.title(), newBookmark.description()) == 1;
+        BookmarkEntity bookmark = bookmarks.findOwn(accountId, url).orElseThrow(BookmarkNotFoundException::new);
 
         if (isNew) {
             bookmark.changeTags(tagIds);
-        }
-
-        if (isNew && bookmark.getTitle() == null) {
-            lookup.startAfterSaving(bookmark);
         }
 
         return new SavedBookmark(bookmark, isNew);
@@ -71,20 +88,26 @@ public class BookmarkService {
 
     @Transactional(readOnly = true)
     public BookmarkEntity find(UUID accountId, UUID bookmarkId) {
-        return bookmarks.findByIdAndAccountId(bookmarkId, accountId).orElseThrow(BookmarkNotFoundException::new);
+        return access.open(accountId, bookmarks.findOfAnybody(bookmarkId), Right.VIEW)
+                .orElseThrow(BookmarkNotFoundException::new);
+    }
+
+    /**
+     * The address is only for the owner. Otherwise an editor could send other people to a dangerous website, and could find
+     * out which websites the owner saved outside of the collection. The tags are only for the owner too.
+     */
+    private static Right rightFor(BookmarkChanges changes) {
+        return changes.url() == null && changes.tagIds() == null ? Right.EDIT : Right.OWNER;
     }
 
     @Transactional
     public BookmarkEntity update(UUID accountId, UUID bookmarkId, BookmarkChanges changes) {
-        // The folder and the tags come before the bookmark, like when somebody deletes one of them.
+        // The tags come before the bookmark, like when somebody deletes one of them.
         // The other way round, two changes could wait for each other forever.
-        Optional<UUID> folderId = changes.folderId() == null
-                ? null
-                : changes.folderId()
-                        .map(id -> findAndLockFolder(accountId, id).orElseThrow(BookmarkFolderNotFoundException::new));
         Set<UUID> tagIds = changes.tagIds() == null ? null : tags.findAndLock(accountId, changes.tagIds());
 
-        BookmarkEntity bookmark = findAndLock(accountId, bookmarkId);
+        BookmarkEntity bookmark = access.open(accountId, bookmarks.findAndLockOfAnybody(bookmarkId), rightFor(changes))
+                .orElseThrow(BookmarkNotFoundException::new);
 
         if (changes.url() != null) {
             bookmark.changeUrl(BookmarkUrls.clean(changes.url()));
@@ -96,10 +119,6 @@ public class BookmarkService {
 
         if (changes.description() != null) {
             bookmark.describe(changes.description().orElse(null));
-        }
-
-        if (folderId != null) {
-            bookmark.moveTo(folderId.orElse(null));
         }
 
         if (tagIds != null) {
@@ -125,11 +144,7 @@ public class BookmarkService {
     public BookmarkEntity restore(UUID accountId, UUID bookmarkId) {
         refuseTheSameWebsiteTwice(() -> bookmarks.takeOutOfTrash(bookmarkId, accountId, TrashTime.oldestDeletion()));
 
-        return find(accountId, bookmarkId);
-    }
-
-    private Optional<UUID> findAndLockFolder(UUID accountId, UUID folderId) {
-        return folders.findAndLockByIdAndAccountId(folderId, accountId).map(BookmarkFolderEntity::getId);
+        return findAndLock(accountId, bookmarkId);
     }
 
     private static void refuseTheSameWebsiteTwice(Runnable change) {

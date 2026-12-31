@@ -14,7 +14,8 @@
         "test:watch": "vitest",
         "e2e": "playwright test",
         "api:types": "openapi-typescript ../backend/openapi.json --output src/lib/api-types.ts",
-        "api:check": "pnpm api:types --check",
+        "api:guide": "node scripts/api-guide.mjs",
+        "api:check": "pnpm api:types --check && pnpm api:guide --check",
         "format": "prettier --write .",
         "format:check": "prettier --check ."
     },

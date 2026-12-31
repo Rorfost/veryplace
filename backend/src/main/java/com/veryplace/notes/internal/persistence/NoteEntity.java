@@ -1,5 +1,7 @@
 package com.veryplace.notes.internal.persistence;
 
+import com.veryplace.access.AccessKind;
+import com.veryplace.access.OwnedThing;
 import com.veryplace.notes.internal.format.NoteContent;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -24,7 +26,7 @@ import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.type.SqlTypes;
 
 /**
- * A private note. {@link NoteRepository#insert} makes a new one.
+ * A note. {@link NoteRepository#insert} makes a new one.
  *
  * <p>Searches find only notes that are not in the trash, so nobody can forget this condition. To reach the others,
  * write the SQL yourself, with {@code nativeQuery = true}.
@@ -38,7 +40,7 @@ import org.hibernate.type.SqlTypes;
 @Getter
 // Only for Hibernate.
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class NoteEntity {
+public class NoteEntity implements OwnedThing {
 
     @Id
     private UUID id;
@@ -57,9 +59,6 @@ public class NoteEntity {
     /** The same content without a format. */
     @Column(nullable = false)
     private String text;
-
-    /** Empty when the note is in no folder. */
-    private UUID folderId;
 
     /** The tags belong to the module {@code tags}. */
     @ElementCollection(fetch = FetchType.EAGER)
@@ -80,8 +79,29 @@ public class NoteEntity {
     @Column(nullable = false)
     private Instant changedAt;
 
+    /** Who wrote the title and text that are here now. Empty for the owner. */
+    private UUID writtenBy;
+
     /** Empty when the note is not in the trash. */
     private Instant deletedAt;
+
+    @Override
+    public AccessKind accessKind() {
+        return AccessKind.NOTE;
+    }
+
+    public boolean isBlank() {
+        return title == null && text.isBlank();
+    }
+
+    public boolean isWrittenBy(UUID personId) {
+        return personId.equals(getWriterId());
+    }
+
+    /** Who wrote the title and text that are here now, also when it was the owner. */
+    public UUID getWriterId() {
+        return writtenBy == null ? accountId : writtenBy;
+    }
 
     /** @param otherContent {@code null} compares only the title */
     public boolean has(String otherTitle, NoteContent otherContent) {
@@ -92,7 +112,7 @@ public class NoteEntity {
      * @param newTitle {@code null} removes the title
      * @param newContent {@code null} keeps the content
      */
-    public void write(String newTitle, NoteContent newContent) {
+    public void write(UUID personId, String newTitle, NoteContent newContent) {
         title = newTitle;
 
         if (newContent != null) {
@@ -100,17 +120,18 @@ public class NoteEntity {
             text = newContent.text();
         }
 
+        writtenBy = personId.equals(accountId) ? null : personId;
         version++;
         changedAt = Instant.now();
     }
 
-    public void pin(boolean toTheTop) {
-        pinned = toTheTop;
+    /** Only for a new note, in a collection of somebody else. */
+    public void startAs(UUID personId) {
+        writtenBy = personId.equals(accountId) ? null : personId;
     }
 
-    /** @param newFolderId a folder of the same user, or {@code null} for no folder */
-    public void moveTo(UUID newFolderId) {
-        folderId = newFolderId;
+    public void pin(boolean toTheTop) {
+        pinned = toTheTop;
     }
 
     /** @param newTagIds tags of the same user */

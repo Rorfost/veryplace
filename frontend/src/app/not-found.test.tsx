@@ -10,7 +10,7 @@ test.each([
     {
         visitor: "a user",
         hasCookie: true,
-        name: "dashboard",
+        name: "start page",
         address: "/dashboard",
     },
 ])("shows $visitor the way to the $name", async (example) => {

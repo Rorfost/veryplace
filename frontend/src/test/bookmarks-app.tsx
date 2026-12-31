@@ -3,23 +3,39 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui/toast";
+import { LoginWatcher } from "@/features/account/session/login-watcher";
 import { BookmarksScreen } from "@/features/bookmarks/bookmarks-screen";
 import type { Bookmark } from "@/features/bookmarks/queries";
 import type { Group } from "@/features/groups/group-kinds";
+import type { Link } from "@/features/sharing/links/queries";
+import { answerWithoutAccess } from "./no-access";
+import { asha } from "./asha";
+import {
+    answerCollections,
+    collections,
+    isInCollection,
+    putIntoCollection,
+} from "./some-collections";
+import { someLink } from "./some-link";
+import { toAnOwnThing } from "@/features/access/own-thing";
 
 type Request = {
     method: string;
     path: string;
     query: URLSearchParams;
-    body?: Partial<Bookmark> & { name?: string };
+    body?: Partial<Bookmark> & {
+        name?: string;
+        targetUrl?: string;
+        turnedOff?: boolean;
+    };
 };
 
-/** A small backend for bookmarks, their folders and tags. */
+/** A small backend for bookmarks and tags. */
 export const backend = {
     bookmarks: [] as Bookmark[],
     trash: [] as Bookmark[],
-    folders: [] as (Group & { bookmarks: number })[],
     tags: [] as Group[],
+    links: [] as Link[],
     requests: [] as Request[],
     /** Every change fails, such as during a problem on our side. */
     isBroken: false,
@@ -31,11 +47,12 @@ export const bookmarkOf = (
     details: Partial<Bookmark> = {},
 ): Bookmark => ({
     id,
+    access: toAnOwnThing,
     url,
     title: null,
     description: null,
     lookingUp: false,
-    folderId: null,
+    collectionIds: [],
     tagIds: [],
     createdAt: "2027-01-01T10:00:00Z",
     ...details,
@@ -49,17 +66,24 @@ export function installBookmarksApp() {
                 bookmarkOf("b1", "https://www.trains.example/goa", {
                     title: "Trains to Goa",
                     description: "Every train, every day",
-                    folderId: "trips",
+                    collectionIds: ["trips"],
                     tagIds: ["sea"],
                 }),
                 bookmarkOf("b2", "https://news.example/"),
             ],
             trash: [],
-            folders: [{ id: "trips", name: "Trips", bookmarks: 1 }],
             tags: [{ id: "sea", name: "sea" }],
+            links: [],
             requests: [],
             isBroken: false,
         });
+        collections.items = [
+            {
+                id: "trips",
+                name: "Trips",
+                things: [{ kind: "BOOKMARK", id: "b1" }],
+            },
+        ];
         document.cookie = "XSRF-TOKEN=token; path=/";
 
         vi.stubGlobal(
@@ -76,7 +100,7 @@ export function installBookmarksApp() {
                 };
                 backend.requests.push(request);
 
-                return answer(request);
+                return answerWithoutAccess(request.path) ?? answer(request);
             }),
         );
     });
@@ -90,35 +114,33 @@ function answer(request: Request) {
         return Response.json({ items: backend.tags });
     }
 
-    if (path === "/bookmark-folders" && method === "GET") {
-        return Response.json({ items: backend.folders });
-    }
-
-    if (path === "/bookmark-folders") {
-        const folder = { id: body!.name!, name: body!.name!, bookmarks: 0 };
-        backend.folders.push(folder);
-
-        return Response.json(folder, { status: 201 });
-    }
-
     if (backend.isBroken && method !== "GET") {
         return problem(500, "INTERNAL_ERROR");
     }
 
+    const aboutCollections = answerCollections(request);
+
+    if (aboutCollections) {
+        return aboutCollections;
+    }
+
+    if (path.startsWith("/links")) {
+        return answerLinks(request);
+    }
+
     if (path === "/bookmarks" && method === "GET") {
-        const folder = query.get("folderId");
         const tag = query.get("tagId");
 
         return Response.json({
             items: backend.bookmarks
-                .filter(({ folderId }) => !folder || folder === folderId)
+                .filter(({ id }) => isInCollection(id, query))
                 .filter(({ tagIds }) => !tag || tagIds.includes(tag)),
             nextCursor: null,
         });
     }
 
     if (path === "/bookmarks") {
-        return save(body!);
+        return save(body!, query);
     }
 
     if (action === "restore") {
@@ -149,7 +171,30 @@ function answer(request: Request) {
     return Response.json(Object.assign(bookmark, body));
 }
 
-function save({ url, folderId = null, tagIds = [] }: Partial<Bookmark>) {
+function answerLinks({ method, query, body }: Request) {
+    if (method === "GET") {
+        const target = query.get("targetUrl");
+
+        return Response.json({
+            items: backend.links.filter(
+                ({ targetUrl }) => targetUrl === target,
+            ),
+            nextCursor: null,
+        });
+    }
+
+    // The tests change only one link.
+    const link: Link = {
+        ...(backend.links[0] ?? someLink),
+        ...(body?.targetUrl && { targetUrl: body.targetUrl }),
+        status: body?.turnedOff ? "TURNED_OFF" : "ACTIVE",
+    };
+    backend.links = [link];
+
+    return Response.json(link, { status: method === "POST" ? 201 : 200 });
+}
+
+function save({ url, tagIds = [] }: Partial<Bookmark>, query: URLSearchParams) {
     if (!url!.includes(".")) {
         return problem(400, "INVALID_BOOKMARK_ADDRESS");
     }
@@ -162,11 +207,11 @@ function save({ url, folderId = null, tagIds = [] }: Partial<Bookmark>) {
     }
 
     const bookmark = bookmarkOf(`new-${url}`, address, {
-        folderId,
         tagIds,
         lookingUp: true,
     });
     backend.bookmarks = [bookmark, ...backend.bookmarks];
+    putIntoCollection({ kind: "BOOKMARK", id: bookmark.id }, query);
 
     return Response.json({ bookmark, isNew: true });
 }
@@ -179,10 +224,10 @@ export function openBookmarks(address = "/bookmarks") {
     window.history.replaceState(null, "", address);
 
     render(
-        <>
+        <LoginWatcher account={asha}>
             <BookmarksScreen />
             <Toaster />
-        </>,
+        </LoginWatcher>,
         { wrapper: QueryProvider },
     );
 

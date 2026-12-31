@@ -7,6 +7,7 @@ import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.QueryParameter;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
+import java.util.List;
 import java.util.stream.Stream;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -26,6 +27,8 @@ public class GoogleLoginContract {
 
             var start = new Operation()
                     .operationId("logInWithGoogle")
+                    .addTagsItem("Login and sign-up")
+                    .security(List.of())
                     .summary("Log in with Google")
                     .description("Open it as a page, with a normal link. Later the user comes back to \"/login\"."
                             + " If it did not work, the address has \"error\" with a GoogleLoginProblem.")

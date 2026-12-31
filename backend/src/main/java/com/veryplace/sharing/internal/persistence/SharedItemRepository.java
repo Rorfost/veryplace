@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -27,6 +28,14 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
     long countByAccountIdIsNull();
 
     long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(Instant from, Instant to);
+
+    @Query("""
+            SELECT i FROM SharedItemEntity i
+            WHERE i.kind = :kind AND i.opensAt > :from AND i.opensAt <= :to
+                AND i.turnedOffAt IS NULL AND i.blockedAt IS NULL AND i.contentId IS NOT NULL
+            ORDER BY i.opensAt, i.id
+            """)
+    List<SharedItemEntity> findOpeningBetween(SharedItemKind kind, Instant from, Instant to);
 
     /** Only the kinds that somebody has shared already. */
     @Query("""
@@ -92,7 +101,30 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
 
     List<SharedItemEntity> findAllByAccountIdAndIdIn(UUID accountId, Collection<UUID> ids);
 
+    List<SharedItemEntity> findAllByAccountIdAndKindInOrderByIdDesc(UUID accountId, Collection<SharedItemKind> kinds);
+
+    /** Only the links in the share boxes. */
+    @Query("""
+            SELECT i FROM SharedItemEntity i
+            WHERE i.accountId = :accountId AND i.contentId IN :contentIds AND i.role = MAIN
+            """)
+    List<SharedItemEntity> findMainLinksTo(UUID accountId, Collection<UUID> contentIds);
+
+    /** Every link to these things. */
+    List<SharedItemEntity> findAllByAccountIdAndContentIdInOrderById(UUID accountId, Collection<UUID> contentIds);
+
+    /** Blocked ones stay. */
+    @Modifying
+    @Query("""
+            DELETE FROM SharedItemEntity i
+            WHERE i.accountId = :accountId AND i.contentId IN :contentIds AND i.blockedAt IS NULL
+            """)
+    void deleteLinksTo(UUID accountId, Collection<UUID> contentIds);
+
     boolean existsByIdInAndBlockedAtIsNotNull(Collection<UUID> ids);
+
+    @Query("SELECT i.id FROM SharedItemEntity i WHERE i.id IN :ids AND i.blockedAt IS NOT NULL")
+    Set<UUID> findBlockedAmong(Collection<UUID> ids);
 
     @Query("SELECT i.id FROM SharedItemEntity i WHERE i.accountId = :accountId AND i.blockedAt IS NOT NULL")
     List<UUID> findBlocked(UUID accountId);
@@ -152,6 +184,7 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
             WHERE i.id = :id
                 AND i.blockedAt IS NULL
                 AND i.turnedOffAt IS NULL
+                AND (i.opensAt IS NULL OR i.opensAt <= :now)
                 AND (i.expiresAt IS NULL OR i.expiresAt > :now)
                 AND (i.maxOpens IS NULL OR i.openCount < i.maxOpens)
                 AND i.passwordHash IS NOT DISTINCT FROM :checkedPasswordHash

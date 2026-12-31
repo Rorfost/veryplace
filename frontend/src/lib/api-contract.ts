@@ -5,7 +5,7 @@ import type { components, paths } from "./api-types";
  * here is only for TypeScript. Nothing of it reaches the browser.
  */
 
-type Method = "get" | "post" | "patch" | "delete";
+type Method = "get" | "post" | "put" | "patch" | "delete";
 
 /** The browser opens these with a normal link, so they are not for the API client. */
 type Page = "/auth/google";
@@ -50,8 +50,14 @@ export type ApiAnswer<M extends Method, Path extends string> =
 /** The last parameters of a change. The body may be left out only when the address has none. */
 export type BodyAndOptions<M extends Method, Path extends string, Options> =
     Operation<M, Path> extends { requestBody: Json<infer Body> }
-        ? [body: Body, options?: Options]
-        : [body?: undefined, options?: Options];
+        ? [body: Body, options?: Options & ExtraQuery<M, Path>]
+        : [body?: undefined, options?: Options & ExtraQuery<M, Path>];
+
+/** Such as "?collectionId=...". An empty value is left out. */
+type ExtraQuery<M extends Method, Path extends string> =
+    Operation<M, Path> extends { parameters: { query?: infer Query } }
+        ? { query?: { [Name in keyof Query]?: string | undefined } }
+        : unknown;
 
 /**
  * The last parameter of a request that reads. Some addresses need a question, such as "?username=raj".

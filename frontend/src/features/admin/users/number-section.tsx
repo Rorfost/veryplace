@@ -4,6 +4,15 @@ import { Figures } from "../overview/figures";
 import { SharedKinds } from "../overview/shared-kinds";
 import type { UserDetails } from "./queries";
 
+/** Such as "of 500 MB". */
+function describeLimit({ maxBytes, hasOwnLimit }: UserDetails["files"]) {
+    if (maxBytes === null) {
+        return "without a limit";
+    }
+
+    return `of ${fileSize(maxBytes)}${hasOwnLimit ? ", own limit" : ""}`;
+}
+
 /** How much this user shares and saves. */
 export function NumberSection({
     details: { sharing, files, notes, tasks, bookmarks },
@@ -21,6 +30,7 @@ export function NumberSection({
                         {
                             name: "Space for files",
                             value: fileSize(files.usedBytes),
+                            detail: describeLimit(files),
                         },
                         {
                             name: "Traffic",

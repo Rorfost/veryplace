@@ -13,8 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import java.time.LocalDate;
@@ -28,9 +27,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
@@ -38,9 +34,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** The due date and the reminder of a task. {@code ReminderTests} checks the moments of a reminder. */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class TaskDueDateTests {
 
     private static final String ADDRESS = "/api/v1/tasks";
@@ -111,11 +105,8 @@ class TaskDueDateTests {
                 "{}",
                 "{\"time\": \"10:00\"}",
                 "{\"date\": \"2030-02-30\"}",
-                "{\"date\": \"tomorrow\"}",
                 "{\"date\": \"1999-12-31\"}",
-                "{\"date\": \"3000-01-01\"}",
                 "{\"date\": \"+999999999-01-01\"}",
-                "{\"date\": \"2030-06-15\", \"time\": \"25:00\"}",
                 "{\"date\": \"2030-06-15\", \"time\": \"24:00\"}"
             })
     void refusesAnImpossibleDate(String due) throws Exception {

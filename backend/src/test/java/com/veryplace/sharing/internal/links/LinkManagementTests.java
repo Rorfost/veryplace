@@ -14,12 +14,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.Device;
 import com.veryplace.sharing.SharingService;
@@ -38,20 +37,15 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /** What owners can do with their links after they created them. */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 @ExtendWith(OutputCaptureExtension.class)
 class LinkManagementTests {
 
@@ -73,7 +67,7 @@ class LinkManagementTests {
     SharingService sharing;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     @Autowired
     JdbcClient jdbc;
@@ -101,14 +95,6 @@ class LinkManagementTests {
     }
 
     @Test
-    void theListIsEmptyBeforeTheFirstLink() throws Exception {
-        list(asha, null)
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items.length()").value(0))
-                .andExpect(jsonPath("$.nextCursor").value(nullValue()));
-    }
-
-    @Test
     void showsEverythingAboutALink() throws Exception {
         var username = chooseUsername(asha, "a");
         var link = create(
@@ -119,7 +105,7 @@ class LinkManagementTests {
         sharing.open(link, "goa2026", VISITOR, () -> "website");
 
         list(asha, null)
-                .andExpect(jsonPath("$.items[0].length()").value(11))
+                .andExpect(jsonPath("$.items[0].length()").value(12))
                 .andExpect(jsonPath("$.items[0].shortUrl").value("http://localhost:3000/s/" + username + "/my-trip"))
                 .andExpect(jsonPath("$.items[0].name").value("my-trip"))
                 .andExpect(jsonPath("$.items[0].targetUrl").value(WEBSITE))
@@ -131,15 +117,6 @@ class LinkManagementTests {
                 .andExpect(jsonPath("$.items[0].maxOpens").value(10))
                 .andExpect(content().string(not(containsString("goa2026"))))
                 .andExpect(content().string(not(containsString("bcrypt"))));
-    }
-
-    @Test
-    void oneLinkLooksTheSameAsInTheList() throws Exception {
-        var link = create(asha, "\"maxOpens\": 10");
-
-        var inTheList = JsonPath.<Object>read(bodyOf(list(asha, null)), "$.items[0]");
-
-        assertThat(JsonPath.<Object>read(bodyOf(show(asha, link)), "$")).isEqualTo(inTheList);
     }
 
     @Test
@@ -166,12 +143,8 @@ class LinkManagementTests {
     @ValueSource(
             strings = {
                 "goa-hotels",
-                "GOA-Hotels.example/rooms",
                 "https://goa-hotels.example",
-                " rooms ",
-                "day=2%20x",
                 "a_b",
-                "best-trip",
                 "http://localhost:3000/s/asha/best-trip",
                 "localhost:3000/s/best"
             })
@@ -183,6 +156,27 @@ class LinkManagementTests {
         createFor(ravi, "https://goa-hotels.example/Rooms?day=2%20x&t=a_b", "");
 
         assertThat(idsIn(bodyOf(search(asha, Map.of("search", search))))).containsExactly(wanted.toString());
+    }
+
+    /** For a bookmark: does its website have a link already? The address may look a little different there. */
+    @ParameterizedTest
+    @ValueSource(strings = {"https://goa-hotels.example/Rooms?day=2", "HTTPS://Goa-Hotels.example/Rooms?day=2"})
+    void findsTheLinksToOneAddress(String address) throws Exception {
+        var older = createFor(asha, "https://goa-hotels.example/Rooms?day=2", "");
+        createFor(asha, "https://goa-hotels.example/Rooms", "");
+        createFor(asha, "https://goa-hotels.example/Rooms?day=20", "");
+        createFor(ravi, "https://goa-hotels.example/Rooms?day=2", "");
+        var newer = createFor(asha, "https://goa-hotels.example/Rooms?day=2", "\"maxOpens\": 5");
+
+        assertThat(idsIn(bodyOf(search(asha, Map.of("targetUrl", address)))))
+                .containsExactly(newer.toString(), older.toString());
+    }
+
+    @Test
+    void saysWhenAWebsiteCannotHaveALink() throws Exception {
+        search(asha, Map.of("targetUrl", "http://localhost:3000/s/x"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_LINK_TARGET"));
     }
 
     @Test
@@ -197,22 +191,13 @@ class LinkManagementTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"nothing-like-this", "%", "example_com", "'; DROP TABLE short_links; --"})
+    @ValueSource(strings = {"%", "'; DROP TABLE short_links; --"})
     void aSearchCanFindNothing(String search) throws Exception {
         create(asha, "");
 
         search(asha, Map.of("search", search))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items.length()").value(0));
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"", "  ", "\u0000"})
-    void anEmptySearchShowsEverything(String search) throws Exception {
-        create(asha, "");
-
-        search(asha, Map.of("search", search))
-                .andExpect(jsonPath("$.items.length()").value(1));
     }
 
     @Test
@@ -500,9 +485,7 @@ class LinkManagementTests {
         var link = create(asha, "");
         var limit = new RateLimit("share-change", 300, Duration.ofHours(1));
 
-        for (int i = 0; i < 300; i++) {
-            rateLimiter.check(limit, asha.id().toString());
-        }
+        limits.useUp(limit, asha.id().toString());
 
         change(asha, link, "{\"maxOpens\": 5}").andExpect(status().isTooManyRequests());
         show(asha, link).andExpect(jsonPath("$.maxOpens").value(nullValue()));

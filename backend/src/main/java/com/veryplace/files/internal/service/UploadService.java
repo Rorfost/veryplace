@@ -1,18 +1,13 @@
 package com.veryplace.files.internal.service;
 
+import com.veryplace.collections.NewThings;
+import com.veryplace.collections.ThingKind;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.common.Sha256;
 import com.veryplace.files.internal.persistence.FileEntity;
-import com.veryplace.files.internal.persistence.FileRepository;
-import com.veryplace.files.internal.persistence.FileTraffic;
-import com.veryplace.files.internal.persistence.FileTraffic.UsedBy;
 import com.veryplace.files.internal.scan.VirusScanner;
 import com.veryplace.storage.FileKey;
-import com.veryplace.storage.FileStorage;
-import com.veryplace.storage.StorageException;
-import com.veryplace.storage.UnsupportedContentException;
-import com.veryplace.trash.TrashTime;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -20,19 +15,14 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.support.TransactionOperations;
-import org.springframework.util.unit.DataSize;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * Takes a new file. The row in the database comes first, and then the content goes to the storage. So we always know the
- * key of everything in the storage, also after a crash.
+ * Takes a new file. It checks the content, and {@link FileSaver} does the rest.
  */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UploadService {
@@ -40,30 +30,42 @@ public class UploadService {
     /** Also counts tries that fail. High enough for a big photo album. */
     private static final RateLimit TRIES_PER_HOUR = new RateLimit("file-upload", 300, Duration.ofHours(1));
 
-    private static final DataSize MAX_PER_DAY = DataSize.ofMegabytes(200);
-
     /** No upload takes this long, so an older one without its content has failed. */
     private static final Duration LONGEST_UPLOAD = Duration.ofMinutes(10);
 
     private static final int MAX_CONTENT_TYPE = 255;
 
-    private final FileStorage storage;
-    private final FileRepository files;
-    private final FileTraffic traffic;
-    private final UsedSpace usedSpace;
+    private final FileSaver saver;
+    private final PreviewMaker previews;
     private final VirusScanner scanner;
-    private final UsageProperties limits;
     private final RateLimiter rateLimiter;
-    private final TransactionOperations transactions;
+    private final NewThings newThings;
 
-    /** Takes seconds for a large file. Do not call it inside a transaction. */
-    public FileDetails upload(UUID accountId, MultipartFile content) {
-        if (!storage.isOn()) {
-            throw new FilesOffException();
-        }
-
+    /**
+     * Takes seconds for a large file. Do not call it inside a transaction.
+     *
+     * @param collectionId a collection that gets the file at once. {@code null} for none
+     */
+    public FileDetails upload(UUID accountId, MultipartFile content, UUID collectionId) {
+        saver.checkStorage();
         rateLimiter.check(TRIES_PER_HOUR, accountId.toString());
 
+        // Before the slow work, because a viewer of the collection cannot add anything.
+        UUID ownerId = newThings.findOwner(accountId, collectionId);
+
+        FileEntity file = check(ownerId, accountId, content);
+        saver.save(file, content.getResource(), id -> newThings.add(accountId, collectionId, ThingKind.FILE, id));
+        previews.makeAfterUpload(file, content.getResource());
+
+        return new FileDetails(file, null);
+    }
+
+    /**
+     * Reads the whole content, and refuses a harmful one.
+     *
+     * @return not saved yet
+     */
+    FileEntity check(UUID ownerId, UUID uploaderId, MultipartFile content) {
         if (content.isEmpty()) {
             throw new EmptyFileException();
         }
@@ -72,20 +74,14 @@ public class UploadService {
             throw new HarmfulFileException();
         }
 
-        FileEntity file = new FileEntity(
-                accountId,
+        return new FileEntity(
+                ownerId,
+                uploaderId,
                 FileKey.create(),
                 FileNames.ofUpload(content.getOriginalFilename()),
                 contentTypeOf(content),
                 content.getSize(),
                 checksumOf(content));
-
-        transactions.executeWithoutResult(_ -> saveWithinTheLimits(file));
-        sendToStorage(file, content);
-        files.markAsUploaded(file.getId(), Instant.now());
-        traffic.add(accountId, UsedBy.OWNER, FileDownloads.today(), file.getSizeBytes());
-
-        return new FileDetails(file, null);
     }
 
     /** An upload that started before this and is not complete has failed. */
@@ -96,55 +92,6 @@ public class UploadService {
     /** Every upload after this counts for the limit of one day. */
     static Instant oneDayAgo() {
         return Instant.now().minus(Duration.ofDays(1));
-    }
-
-    private void saveWithinTheLimits(FileEntity file) {
-        // Uploads at the same moment must wait for each other. Otherwise all of them would see the same numbers.
-        files.lockUploads();
-
-        UUID owner = file.getAccountId();
-        Instant failedBefore = failedBefore();
-        DataSize maxPerUser = limits.maxFilesPerUser();
-
-        if (isTooMuch(files.countUploadedBytes(owner, oneDayAgo(), failedBefore), file, MAX_PER_DAY)) {
-            throw new DailyUploadLimitException();
-        }
-
-        if (maxPerUser != null
-                && isTooMuch(files.countBytesOf(owner, failedBefore, TrashTime.oldestDeletion()), file, maxPerUser)) {
-            throw new UserStorageFullException();
-        }
-
-        if (isTooMuch(usedSpace.countBytes(), file, limits.maxFiles())) {
-            throw new StorageFullException();
-        }
-
-        files.save(file);
-    }
-
-    private static boolean isTooMuch(long usedBytes, FileEntity file, DataSize max) {
-        return usedBytes + file.getSizeBytes() > max.toBytes();
-    }
-
-    private void sendToStorage(FileEntity file, MultipartFile content) {
-        try {
-            storage.save(file.getStorageKey(), content.getResource());
-        } catch (UnsupportedContentException exception) {
-            forget(file);
-
-            throw new WebPageNotAllowedException();
-        }
-
-        // After any other error, the row stays. The content may still arrive, and only the row knows its key.
-    }
-
-    private void forget(FileEntity file) {
-        try {
-            storage.delete(file.getStorageKey());
-            files.deleteUnfinished(file.getId());
-        } catch (StorageException exception) {
-            log.warn("A refused file is still in the storage, id={}: {}", file.getId(), exception.getMessage());
-        }
     }
 
     /** The browser can send anything, so this keeps only something like "image/png". */

@@ -18,6 +18,9 @@ public interface UserActions {
     /** Sends the same email as "Forgot password?". The admin never sees the link. */
     void sendPasswordReset(UUID accountId);
 
+    /** Sends the email to confirm the address again. Only its owner can confirm it, and never the admin. */
+    void sendConfirmation(UUID accountId);
+
     /** Logs the user out everywhere and stops everything that the user shares, until {@link #unblock}. */
     void block(UUID accountId, AccountBlockReason reason);
 
@@ -30,6 +33,9 @@ public interface UserActions {
      * @param username the current one, or an old one that still belongs to the user
      */
     void banUsername(UUID accountId, String username);
+
+    /** Takes the profile photo away everywhere. The user can choose another one. */
+    void removePhoto(UUID accountId);
 
     /** The same as when users delete their account: it can come back for 30 days. */
     void delete(UUID accountId);

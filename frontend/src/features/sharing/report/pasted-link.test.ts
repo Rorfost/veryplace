@@ -8,6 +8,7 @@ test.each([
     [`  ${origin}/s/raj/my-trip/ `, "/s/raj/my-trip"],
     [`${host}/s/raj/my-trip`, "/s/raj/my-trip"],
     ["/s/k7m2xq9r", "/s/k7m2xq9r"],
+    [`${host}/u/raj_7`, "/u/raj_7"],
     // The same site without encryption is still our link.
     [`HTTP://${host}/s/k7m2xq9r`, "/s/k7m2xq9r"],
 ])("reads the link in %s", (pasted, link) => {

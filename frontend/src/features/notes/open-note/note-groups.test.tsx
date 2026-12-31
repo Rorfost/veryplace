@@ -10,6 +10,7 @@ import {
     openNotes,
     waitUntilSaved,
 } from "@/test/notes-app";
+import { collections } from "@/test/some-collections";
 import { findDrafts } from "../saving/drafts";
 
 vi.mock("next/navigation", () => import("@/test/next-address"));
@@ -23,9 +24,14 @@ const picker = (name: string | RegExp) =>
 const choice = (name: string | RegExp) => screen.findByRole("option", { name });
 
 beforeEach(() => {
-    backend.folders = [
-        { id: "trips", name: "Trips", notes: 1 },
-        { id: "work", name: "Work", notes: 0 },
+    collections.items = [
+        {
+            id: "trips",
+            name: "Trips",
+            things: [{ kind: "NOTE", id: "n1" }],
+            folderId: "old-trips",
+        },
+        { id: "work", name: "Work", things: [] },
     ];
     backend.tags = [
         { id: "home", name: "home" },
@@ -33,60 +39,63 @@ beforeEach(() => {
     ];
     backend.notes.set("n1", {
         ...noteOf("n1", "Trip", "Six days by the sea"),
-        folderId: "trips",
         tagIds: ["sea"],
     });
 });
 
-test("shows the notes of a folder, and a new note goes into it", async () => {
+test("shows the notes of a collection, and a new note goes into it", async () => {
     const user = await openNotes("/notes");
     await noteRow(/^Call the electrician/);
 
-    await user.click(await picker("Show folder: All folders"));
-    await user.click(await choice(/Trips/));
+    await user.click(await picker("Show collection: All collections"));
+    await user.click(await choice("Trips"));
 
-    expect(window.location.search).toBe("?folder=trips");
+    expect(window.location.search).toBe("?collection=trips");
     await waitFor(() =>
         expect(
             screen.queryByRole("link", { name: /^Call the electrician/ }),
         ).not.toBeInTheDocument(),
     );
-    expect(await noteRow(/^Trip/)).toBeVisible();
+    expect(await noteRow(/^Trip(?!s)/)).toBeVisible();
 
     await user.type(noteTitle(), "Packing");
     await waitUntilSaved();
 
     const created = [...backend.notes.values()].at(-1)!;
-    expect(created).toMatchObject({ title: "Packing", folderId: "trips" });
+    expect(created).toMatchObject({ title: "Packing" });
+    await waitFor(() =>
+        expect(collections.items[0].things).toContainEqual({
+            kind: "NOTE",
+            id: created.id,
+        }),
+    );
     expect(await noteRow(/^Packing/)).toBeVisible();
-    // The folder stays chosen.
-    expect(window.location.search).toBe("?folder=trips");
-    expect(await picker("Folder: Trips")).toBeVisible();
+    // The collection stays chosen.
+    expect(window.location.search).toBe("?collection=trips");
+    expect(await button("Collections: Trips")).toBeVisible();
 });
 
-test("shows all notes again when the folder does not exist anymore", async () => {
+test("an old address with a folder leads to its collection", async () => {
+    await openNotes("/notes?folder=old-trips");
+
+    await waitFor(() =>
+        expect(window.location.search).toBe("?collection=trips"),
+    );
+    expect(await picker("Show collection: Trips")).toBeVisible();
+});
+
+test("an old address with a folder that is gone shows all notes", async () => {
     await openNotes("/notes?folder=gone");
 
+    await waitFor(() => expect(window.location.search).toBe(""));
     expect(await noteRow(/^Call the electrician/)).toBeVisible();
-    expect(await picker("Show folder: All folders")).toBeVisible();
 });
 
-test("moves a note to a new folder", async () => {
-    const user = await openNotes("/notes/n1");
+test("shows all notes again when the collection does not exist anymore", async () => {
+    await openNotes("/notes?collection=gone");
 
-    await user.click(await picker("Folder: Trips"));
-    await user.type(
-        await screen.findByRole("combobox", {
-            name: "Find or create a folder",
-        }),
-        "Summer",
-    );
-    await user.click(await choice("Create “Summer”"));
-
-    expect(await picker("Folder: Summer")).toBeVisible();
-    await waitFor(() =>
-        expect(backend.notes.get("n1")!.folderId).toBe("folders-Summer"),
-    );
+    expect(await noteRow(/^Call the electrician/)).toBeVisible();
+    expect(await picker("Show collection: All collections")).toBeVisible();
 });
 
 test("gives a note more tags, and takes one off", async () => {
@@ -105,54 +114,52 @@ test("gives a note more tags, and takes one off", async () => {
     expect(await noteRow(/^Trip.*home$/)).toBeVisible();
 });
 
-test("a failed move goes back", async () => {
+test("a failed change goes back", async () => {
     const user = await openNotes("/notes/n1");
     backend.isOffline = true;
 
-    await user.click(await picker("Folder: Trips"));
-    await user.click(await choice("No folder"));
+    await user.click(await picker("Tags: sea"));
+    await user.click(await choice("home"));
 
     expect(await screen.findByText("That did not work")).toBeVisible();
-    expect(await picker("Folder: Trips")).toBeVisible();
+    expect(await picker("Tags: sea")).toBeVisible();
 });
 
-test("renames and deletes a folder", async () => {
-    const user = await openNotes("/notes?folder=trips");
+test("renames and deletes a tag", async () => {
+    const user = await openNotes("/notes?tag=sea");
 
-    await user.click(await picker("Show folder: Trips"));
-    await user.click(await button("Edit folders"));
-    await user.click(await button("Rename Trips"));
+    await user.click(await picker("Show tag: sea"));
+    await user.click(await button("Edit tags"));
+    await user.click(await button("Rename sea"));
 
     const name = await screen.findByRole("textbox", {
-        name: "Name of the folder",
+        name: "Name of the tag",
     });
     await user.clear(name);
-    await user.type(name, "Work{Enter}");
-    expect(
-        await screen.findByText("Problem: NOTE_FOLDER_NAME_TAKEN"),
-    ).toBeVisible();
+    await user.type(name, "home{Enter}");
+    expect(await screen.findByText("Problem: TAG_NAME_TAKEN")).toBeVisible();
 
     await user.clear(name);
-    await user.type(name, "Holidays{Enter}");
-    await user.click(await button("Delete Holidays"));
+    await user.type(name, "beach{Enter}");
+    await user.click(await button("Delete beach"));
 
     const question = await screen.findByRole("alertdialog");
-    expect(question).toHaveTextContent("The notes in it are not deleted.");
+    expect(question).toHaveTextContent(/are not deleted/);
     await user.click(
-        within(question).getByRole("button", { name: "Delete folder" }),
+        within(question).getByRole("button", { name: "Delete tag" }),
     );
 
-    await waitFor(() => expect(backend.folders).toHaveLength(1));
+    await waitFor(() => expect(backend.tags).toHaveLength(1));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     await user.keyboard("{Escape}");
 
-    // The list shows all notes, because its folder is gone.
+    // The list shows all notes, because its tag is gone.
     expect(await noteRow(/^Call the electrician/)).toBeVisible();
-    expect(await picker("Show folder: All folders")).toBeVisible();
+    expect(await picker("Show tag: All tags")).toBeVisible();
 });
 
-test("without a connection, a new note remembers its folder", async () => {
-    const user = await openNotes("/notes?folder=work&tag=home");
+test("without a connection, a new note remembers its collection", async () => {
+    const user = await openNotes("/notes?collection=work&tag=home");
     expect(await screen.findByText(/^No notes here yet/)).toBeVisible();
     backend.isOffline = true;
 
@@ -163,7 +170,7 @@ test("without a connection, a new note remembers its folder", async () => {
             expect(findDrafts(asha.id)).toMatchObject([
                 {
                     title: "Report",
-                    groups: { folderId: "work", tagIds: ["home"] },
+                    groups: { collectionId: "work", tagIds: ["home"] },
                 },
             ]),
         { timeout: 4000 },

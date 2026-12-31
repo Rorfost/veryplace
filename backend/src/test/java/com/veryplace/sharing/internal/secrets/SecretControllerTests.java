@@ -17,8 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.sharing.BlockReason;
@@ -38,11 +37,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
@@ -50,9 +46,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Secrets, from both sides: the owner and the visitors. The tests for the end date and the password are with links. */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 @ExtendWith(OutputCaptureExtension.class)
 class SecretControllerTests {
 
@@ -174,7 +168,7 @@ class SecretControllerTests {
         for (int i = 0; i < 3; i++) {
             look(secret)
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.length()").value(6))
+                    .andExpect(jsonPath("$.length()").value(9))
                     .andExpect(jsonPath("$.kind").value("SECRET"))
                     .andExpect(jsonPath("$.needsPassword").value(false))
                     .andExpect(jsonPath("$.hasOpenLimit").value(true))
@@ -193,7 +187,9 @@ class SecretControllerTests {
         open(secret, null)
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", containsString("no-store")))
-                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$.length()").value(8))
+                .andExpect(jsonPath("$.editKey").value(nullValue()))
+                .andExpect(jsonPath("$.saveKey").value(nullValue()))
                 .andExpect(jsonPath("$.encryptedText").value(LOCKED))
                 .andExpect(content().string(not(containsString("Wi-Fi"))));
         assertThat(savedTextOf(secret)).isNull();

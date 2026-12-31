@@ -4,15 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUsers;
 import com.veryplace.files.internal.persistence.FileRepository;
 import com.veryplace.sharing.AccessRules;
 import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.storage.FileKey;
-import com.veryplace.storage.FileStorageTestConfiguration;
 import com.veryplace.storage.FileStorageTestConfiguration.FakeFileStorage;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -22,22 +20,12 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** The jobs that delete files for good. */
-@Import({
-    TestcontainersConfiguration.class,
-    AccountTestConfiguration.class,
-    FileStorageTestConfiguration.class,
-    TestUsers.class
-})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class FileCleanupTests {
 
     private static final AccessRules NO_RULES = new AccessRules(null, null, null);
@@ -53,6 +41,9 @@ class FileCleanupTests {
 
     @Autowired
     FileTrash trash;
+
+    @Autowired
+    FileCopies copies;
 
     @Autowired
     FileRepository repository;
@@ -79,10 +70,12 @@ class FileCleanupTests {
     private final String content = "photo " + UUID.randomUUID();
 
     private UUID asha;
+    private UUID mia;
 
     @BeforeEach
     void createAUser() throws Exception {
         asha = users.createAndLogIn().id();
+        mia = users.createAndLogIn().id();
     }
 
     @AfterEach
@@ -155,6 +148,52 @@ class FileCleanupTests {
 
         assertThat(exists(file)).isTrue();
         assertThat(storage.contentOf(keyOf(file))).isNotNull();
+    }
+
+    @Test
+    void theContentStaysUntilTheLastCopyIsGone() {
+        UUID original = upload(asha);
+        FileKey key = keyOf(original);
+        UUID copy = copies.save(asha, List.of(original), mia).get(original);
+        assertThat(keyOf(copy)).isEqualTo(key);
+
+        moveToTrash(original, "31 days");
+        cleanup.deleteOldFiles();
+
+        assertThat(exists(original)).isFalse();
+        assertThat(storage.contentOf(key)).isNotNull();
+
+        files.moveToTrash(mia, copy);
+        jdbc.sql("UPDATE files SET deleted_at = now() - INTERVAL '31 days' WHERE id = ?")
+                .param(copy)
+                .update();
+        cleanup.deleteOldFiles();
+
+        assertThat(exists(copy)).isFalse();
+        assertThat(storage.contentOf(key)).isNull();
+    }
+
+    /** Asha deletes her file forever in the same moment. */
+    @Test
+    void theContentStaysForACopyThatSomebodySavesRightNow() {
+        UUID original = upload(asha);
+
+        CompletableFuture<Void> job = transaction.execute(_ -> {
+            copies.save(asha, List.of(original), mia);
+
+            CompletableFuture<Void> started = CompletableFuture.runAsync(() -> {
+                moveToTrash(original, "31 days");
+                cleanup.deleteOldFiles();
+            });
+            await().until(this::someoneWaits);
+
+            return started;
+        });
+        FileKey key = keyOf(original);
+        job.join();
+
+        assertThat(exists(original)).isFalse();
+        assertThat(storage.contentOf(key)).isNotNull();
     }
 
     @Test
@@ -330,7 +369,7 @@ class FileCleanupTests {
     private UUID upload(UUID owner) {
         var file = new MockMultipartFile("file", "goa.jpg", "image/jpeg", content.getBytes(StandardCharsets.UTF_8));
 
-        return uploads.upload(owner, file).file().getId();
+        return uploads.upload(owner, file, null).file().getId();
     }
 
     /** Returns the ID of the link. */

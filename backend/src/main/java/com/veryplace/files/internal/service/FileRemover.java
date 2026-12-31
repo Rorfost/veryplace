@@ -34,5 +34,6 @@ class FileRemover implements AccountDataRemover {
         }
 
         files.deleteAllForever(accountId);
+        files.forgetUploader(accountId, SOMEBODY_WHO_LEFT);
     }
 }

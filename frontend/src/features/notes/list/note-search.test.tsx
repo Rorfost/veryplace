@@ -7,6 +7,7 @@ import {
     noteText,
     openNotes,
 } from "@/test/notes-app";
+import { collections } from "@/test/some-collections";
 
 vi.mock("next/navigation", () => import("@/test/next-address"));
 vi.mock("next/link", () => import("@/test/next-link"));
@@ -70,9 +71,9 @@ test("nothing found: one click shows all notes again", async () => {
     expect(searchInput()).toHaveFocus();
 });
 
-test("searches in the open folder, and then in all notes", async () => {
-    backend.folders = [{ id: "f1", name: "Work" }];
-    const user = await openNotes("/notes?folder=f1");
+test("searches in the open collection, and then in all notes", async () => {
+    collections.items = [{ id: "c1", name: "Work", things: [] }];
+    const user = await openNotes("/notes?collection=c1");
     await screen.findByText(/No notes here yet/);
 
     await user.type(searchInput(), "sea");

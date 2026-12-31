@@ -11,6 +11,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/admin/users" }));
 
 const someRow: UserRow = {
     user: { ...someUser, signedUpAt: new Date().toISOString() },
+    profile: { isPublic: false, photoUrl: null, blockReason: null },
     sharedItems: 12,
     opens: 3400,
     files: 1,

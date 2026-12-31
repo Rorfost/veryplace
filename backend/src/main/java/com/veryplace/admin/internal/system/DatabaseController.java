@@ -17,7 +17,9 @@ class DatabaseController {
     private final FileStatistics files;
     private final TableSizes tables;
 
-    @Operation(summary = "Show the size of the database and of each table")
+    @Operation(
+            summary = "Show the size of the database and of each table",
+            description = "The largest table is first. It shows only numbers, never what is in a table.")
     @GetMapping
     DatabaseResponse showDatabase() {
         Space space = files.count().database();

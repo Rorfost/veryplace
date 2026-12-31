@@ -4,7 +4,7 @@ import {
     useMutation,
     useQueryClient,
 } from "@tanstack/react-query";
-import { reloadFolders } from "@/features/groups/group-queries";
+import { reloadCollections } from "@/features/collections/mutations";
 import { api, type ApiError } from "@/lib/api-client";
 import type { ApiAnswer } from "@/lib/api-contract";
 import { withIds } from "@/lib/api-path";
@@ -12,19 +12,21 @@ import { DASHBOARD_KEY } from "@/lib/query-client";
 import { type Bookmark, type Bookmarks, BOOKMARKS_KEY } from "./queries";
 
 export type NewBookmark = Pick<Bookmark, "url" | "tagIds"> & {
-    folderId?: string;
+    /** Leave it out, and the website says it. */
+    title?: string;
+    description?: string;
+    /** Where it goes too. */
+    collectionId?: string;
 };
 
-export type BookmarkChange = Pick<
-    Bookmark,
-    "url" | "title" | "description" | "folderId" | "tagIds"
->;
+export type BookmarkChange = Pick<Bookmark, "title" | "description"> &
+    Partial<Pick<Bookmark, "url" | "tagIds">>;
 
 /** Only the backend knows which lists have the bookmark now. */
 function reload(queryClient: QueryClient) {
-    void queryClient.invalidateQueries({ queryKey: BOOKMARKS_KEY });
     void queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY });
-    void reloadFolders(queryClient, "bookmarkFolder");
+    // Also the lists of bookmarks.
+    void reloadCollections(queryClient);
 }
 
 /** "isNew" is false when the user has this website already. */
@@ -32,7 +34,8 @@ export function useSaveBookmark() {
     const queryClient = useQueryClient();
 
     return useMutation<ApiAnswer<"post", "/bookmarks">, ApiError, NewBookmark>({
-        mutationFn: (bookmark) => api.post("/bookmarks", bookmark),
+        mutationFn: ({ collectionId, ...bookmark }) =>
+            api.post("/bookmarks", bookmark, { query: { collectionId } }),
         onSuccess: () => reload(queryClient),
     });
 }

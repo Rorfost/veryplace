@@ -8,8 +8,9 @@ import java.util.List;
  * @param subject also shown as the title of the email
  * @param paragraphs plain text. HTML is shown as text, so names from users are safe here
  * @param button null when there is nothing to do
+ * @param stop a small link under everything that stops such emails. Null for an email that has none
  */
-public record EmailMessage(String to, String subject, List<String> paragraphs, EmailButton button) {
+public record EmailMessage(String to, String subject, List<String> paragraphs, EmailButton button, EmailButton stop) {
 
     public EmailMessage {
         // A line break here could add hidden extra receivers to the email.
@@ -18,6 +19,14 @@ public record EmailMessage(String to, String subject, List<String> paragraphs, E
         }
 
         paragraphs = List.copyOf(paragraphs);
+    }
+
+    public EmailMessage(String to, String subject, List<String> paragraphs, EmailButton button) {
+        this(to, subject, paragraphs, button, null);
+    }
+
+    public EmailMessage withStop(EmailButton newStop) {
+        return new EmailMessage(to, subject, paragraphs, button, newStop);
     }
 
     private static boolean hasLineBreak(String text) {

@@ -3,7 +3,6 @@ package com.veryplace.feedback.internal.reports;
 import com.veryplace.feedback.CaseDecision;
 import com.veryplace.feedback.WorkStatus;
 import com.veryplace.sharing.BlockReason;
-import com.veryplace.sharing.ReportedItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -14,7 +13,7 @@ final class PossibleDecisions {
     private PossibleDecisions() {}
 
     /** @param item empty when its owner deleted it */
-    static List<CaseDecision> find(WorkStatus status, Optional<ReportedItem> item) {
+    static List<CaseDecision> find(WorkStatus status, Optional<CaseItem> item) {
         boolean isOpen = status != WorkStatus.RESOLVED;
 
         if (item.isEmpty()) {

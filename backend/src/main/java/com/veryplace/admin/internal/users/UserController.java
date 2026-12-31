@@ -18,10 +18,13 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,6 +44,7 @@ class UserController {
 
     private final UserService users;
     private final UserActionService actions;
+    private final UserPhotos photos;
     private final UserDirectory directory;
     private final ReportCases reportCases;
     private final AdminHistory history;
@@ -80,6 +84,17 @@ class UserController {
         history.recordOpened(adminId, userId);
 
         return user;
+    }
+
+    @Operation(
+            summary = "Show the photo of a user with a public profile",
+            description = "A JPEG. The photo of a private profile is private for the admin too.")
+    @ApiErrors(UserPhotoNotFoundException.class)
+    @GetMapping(path = "/users/{userId}/photos/{photoId}", produces = MediaType.IMAGE_JPEG_VALUE)
+    byte[] showPhotoOfUser(@PathVariable UUID userId, @PathVariable UUID photoId) throws IOException {
+        try (InputStream photo = photos.open(userId, photoId).orElseThrow(UserPhotoNotFoundException::new)) {
+            return photo.readAllBytes();
+        }
     }
 
     @Operation(

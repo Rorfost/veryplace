@@ -5,9 +5,11 @@ import com.veryplace.account.AccountService;
 import com.veryplace.email.EmailSender;
 import com.veryplace.notification.Notification;
 import com.veryplace.notification.Notification.Item;
+import com.veryplace.notification.NotificationKind;
 import com.veryplace.notification.Notifications;
 import com.veryplace.notification.internal.persistence.NotificationEntity;
 import com.veryplace.notification.internal.persistence.NotificationRepository;
+import com.veryplace.notification.internal.persistence.TopicRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -30,9 +32,13 @@ class DefaultNotifications implements Notifications {
     static final int MOST_EMAILS_FOR_ONE_USER = 20;
     static final int MOST_EMAILS = 300;
 
+    /** From here on, the messages that can wait do so. The others are more important. */
+    static final int MOST_EMAILS_THAT_CAN_WAIT = 200;
+
     private static final Duration DAY = Duration.ofDays(1);
 
     private final NotificationRepository notifications;
+    private final TopicRepository topics;
     private final NotificationEmails emails;
     private final AccountService accounts;
     private final EmailSender emailSender;
@@ -41,7 +47,7 @@ class DefaultNotifications implements Notifications {
     public boolean send(Notification notification) {
         Account account = accounts.findById(notification.accountId()).orElse(null);
 
-        if (account == null) {
+        if (account == null || isUnwanted(account.id(), notification.kind())) {
             return true;
         }
 
@@ -51,14 +57,22 @@ class DefaultNotifications implements Notifications {
             return true;
         }
 
-        if (hadEnough(account.id())) {
+        if (hadEnough(account.id(), notification.kind())) {
             return false;
         }
 
-        emailSender.send(emails.write(account.email(), new Notification(account.id(), notification.kind(), newItems)));
+        emailSender.send(emails.write(
+                account.email(),
+                new Notification(account.id(), notification.kind(), newItems, notification.stopPath())));
         remember(notification, newItems);
 
         return true;
+    }
+
+    private boolean isUnwanted(UUID accountId, NotificationKind kind) {
+        return kind.topic()
+                .filter(topic -> topics.findOff(accountId).contains(topic))
+                .isPresent();
     }
 
     /** We sent these before, but the other module could not save that. */
@@ -73,10 +87,15 @@ class DefaultNotifications implements Notifications {
                 .toList();
     }
 
-    private boolean hadEnough(UUID accountId) {
+    private boolean hadEnough(UUID accountId, NotificationKind kind) {
         Instant yesterday = Instant.now().minus(DAY);
+        long sentToAll = notifications.countEmailsSince(yesterday);
 
-        if (notifications.countEmailsSince(yesterday) >= MOST_EMAILS) {
+        if (kind == NotificationKind.COLLECTION_NEWS && sentToAll >= MOST_EMAILS_THAT_CAN_WAIT) {
+            return true;
+        }
+
+        if (sentToAll >= MOST_EMAILS) {
             // An error, because the admin must see this.
             throw new IllegalStateException(
                     "We sent %d messages in one day, so the others wait".formatted(MOST_EMAILS));

@@ -6,6 +6,7 @@ import com.veryplace.common.UserInput;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.regex.Pattern;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
@@ -14,12 +15,15 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Builds a clean copy of a note, out of parts that we know. Everything else never reaches the database, such as HTML,
- * pictures or a link that starts a script.
+ * a picture of another website or a link that starts a script.
  *
  * <p>The names of the parts come from Tiptap, the editor of the website. The website has the same list in
  * {@code note-extensions.ts}.
  */
 class NoteReader {
+
+    /** Nothing else in a note has this name, so it also finds the pictures of a saved note. */
+    static final String PICTURE_ID = "pictureId";
 
     static final Set<String> BLOCKS = Set.of(
             "paragraph",
@@ -29,7 +33,8 @@ class NoteReader {
             "taskList",
             "blockquote",
             "codeBlock",
-            "horizontalRule");
+            "horizontalRule",
+            "picture");
 
     private static final Set<String> WORDS = Set.of("text", "hardBreak");
 
@@ -46,6 +51,7 @@ class NoteReader {
             entry("blockquote", BLOCKS),
             entry("codeBlock", Set.of("text")),
             entry("horizontalRule", Set.of()),
+            entry("picture", Set.of()),
             entry("text", Set.of()),
             entry("hardBreak", Set.of()));
 
@@ -63,6 +69,14 @@ class NoteReader {
 
     private static final int MAX_HEADING = 3;
     private static final int MAX_LIST_START = 1_000_000;
+
+    /** In pixels. */
+    private static final int MAX_SIDE = 20_000;
+
+    private static final int MAX_DESCRIPTION = 300;
+
+    /** In the plain text, for a picture without a description. */
+    private static final String PICTURE = "Picture";
 
     /** Only addresses that open a website, an email or a call. */
     private static final Pattern SAFE_LINK =
@@ -116,6 +130,10 @@ class NoteReader {
             copy.set("content", children);
         }
 
+        if (type.equals("picture")) {
+            text.append(copy.path("attrs").path("alt").asString(PICTURE)).append('\n');
+        }
+
         if (type.equals("hardBreak") || PARTS.get(type).contains("text")) {
             text.append('\n');
         }
@@ -134,9 +152,30 @@ class NoteReader {
             }
             case "taskItem" ->
                 copy.putObject("attrs").put("checked", sent.path("checked").asBoolean(false));
+            case "picture" -> copyPicture(sent, copy.putObject("attrs"));
             default -> {
                 // The other parts have nothing that we keep.
             }
+        }
+    }
+
+    /** Only the ID of our own picture. With an address, another website would learn when somebody reads the note. */
+    private static void copyPicture(JsonNode sent, ObjectNode copy) {
+        try {
+            copy.put(
+                    PICTURE_ID,
+                    UUID.fromString(sent.path(PICTURE_ID).asString("")).toString());
+        } catch (IllegalArgumentException exception) {
+            throw new InvalidNoteException();
+        }
+
+        copy.put("width", numberFrom(sent.path("width"), MAX_SIDE));
+        copy.put("height", numberFrom(sent.path("height"), MAX_SIDE));
+
+        String description = UserInput.onOneLine(sent.path("alt").asString(null));
+
+        if (description != null) {
+            copy.put("alt", description.substring(0, Math.min(description.length(), MAX_DESCRIPTION)));
         }
     }
 

@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { QueryProvider } from "@/components/query-provider";
 import { ThemeSync } from "@/components/theme-sync";
+import { ConsoleGreeting } from "@/components/console-greeting";
+import { AnnouncementBar } from "@/features/announcement/announcement-bar";
+import { VisitCounter } from "@/features/visits/visit-counter";
 import { fontClasses } from "@/lib/fonts";
 import { holdEarlySubmitScript } from "@/lib/early-submit";
 import { applySavedThemeScript } from "@/lib/theme-script";
@@ -16,7 +19,7 @@ export const metadata: Metadata = {
         template: "%s | VeryPlace",
     },
     description:
-        "The very place for everything. Save your things, find them quickly and share them safely.",
+        "Put anything together. Share it with one link. Notes, files, websites and tasks about one topic stand in one collection.",
     // For the preview in a chat. The picture is "opengraph-image.png".
     openGraph: { siteName: "VeryPlace", type: "website" },
 };
@@ -56,8 +59,13 @@ async function HtmlPage({ children }: { children: React.ReactNode }) {
                 />
             </head>
             <body className="flex min-h-full flex-col">
-                <QueryProvider>{children}</QueryProvider>
+                <QueryProvider>
+                    <AnnouncementBar />
+                    {children}
+                </QueryProvider>
                 <ThemeSync />
+                <VisitCounter />
+                <ConsoleGreeting />
             </body>
         </html>
     );

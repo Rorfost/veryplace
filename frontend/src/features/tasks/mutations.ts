@@ -4,6 +4,7 @@ import {
     useQueryClient,
 } from "@tanstack/react-query";
 import { showProblem } from "@/components/show-problem";
+import { reloadCollections } from "@/features/collections/mutations";
 import { api, type ApiError } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
 import { DASHBOARD_KEY } from "@/lib/query-client";
@@ -18,7 +19,10 @@ import { forgetTask, showTask } from "./task-cache";
 
 type NewReminder = Omit<NonNullable<Task["reminder"]>, "comesAt">;
 
-export type NewTask = Pick<Task, "title" | "due" | "priority" | "tagIds">;
+export type NewTask = Pick<Task, "title" | "due" | "priority" | "tagIds"> & {
+    /** Where it goes too. */
+    collectionId?: string;
+};
 
 export type TaskChange = Partial<
     Pick<Task, "title" | "description" | "tagIds" | "priority" | "due">
@@ -40,10 +44,20 @@ export function useAddTask() {
     const queryClient = useQueryClient();
 
     return useMutation<Task, ApiError, NewTask>({
-        mutationFn: ({ due, ...task }) =>
-            api.post("/tasks", { ...task, due: due ?? undefined }),
+        mutationFn: ({ due, collectionId, ...task }) =>
+            api.post(
+                "/tasks",
+                { ...task, due: due ?? undefined },
+                { query: { collectionId } },
+            ),
         // Only the backend knows the right place in each list.
-        onSuccess: () => reloadLists(queryClient),
+        onSuccess: (_task, { collectionId }) => {
+            reloadLists(queryClient);
+
+            if (collectionId) {
+                void reloadCollections(queryClient);
+            }
+        },
     });
 }
 

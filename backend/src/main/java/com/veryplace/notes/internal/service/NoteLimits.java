@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class NoteLimits {
 
-    private static final RateLimit NEW_NOTES = new RateLimit("note-new", 300, Duration.ofHours(1));
+    private static final RateLimit NEW_NOTES = new RateLimit("note-new", 1000, Duration.ofHours(1));
 
     /** The website saves a note again and again while the user types. */
     private static final RateLimit CHANGES = new RateLimit("note-change", 3600, Duration.ofHours(1));

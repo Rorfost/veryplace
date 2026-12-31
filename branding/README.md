@@ -25,7 +25,7 @@ Write the name as **VeryPlace** in text. Only the wordmark is lowercase.
 | Link and repository previews | `social/social-preview.png` (1280 x 640) |
 | Social profiles | `social/profile-avatar.png`, `social/profile-cover.png` |
 
-`on-light` is for light backgrounds. `on-dark` is for dark backgrounds and for navy. Prefer SVG. Use PNG where SVG is not supported.
+`on-light` is for light backgrounds. `on-dark` is for dark backgrounds. Prefer SVG. Use PNG where SVG is not supported.
 
 ## Logo Rules
 
@@ -38,16 +38,17 @@ Write the name as **VeryPlace** in text. Only the wordmark is lowercase.
 
 ## Color
 
-Cool blues from deep navy to light ice. One color is for actions, and one marks a thing.
+Cool blues from deep navy to light ice. One color is for actions, one marks a thing, and one light tint is for large areas.
 
 | Name | Hex | Use |
 |---|---|---|
-| Navy | `#1A2360` | Large areas: the menu of the app, next to a login, the app icon |
+| Navy | `#1A2360` | The app icon and the QR codes. Never an area of a page |
+| Sky | `#D9E2FF` | Large areas in the light theme: the menu, next to a login, the top of the home page |
 | Ink | `#141B41` | Text on light, text on Ice |
 | Ultramarine | `#3048DC` | The color for actions: main button, links, focus |
 | Periwinkle | `#6F83FF` | A leaf of the logo. Not for text |
-| Ice | `#8FDCF5` | The marker: words that a search found, the open page in a bar, the picture of a user on Navy |
-| Paper | `#F4F6FF` | Text and the main button on Navy |
+| Ice | `#8FDCF5` | The marker: words that a search found, the tile of a user without a photo |
+| Paper | `#F4F6FF` | Text and the open page of the menu in the dark theme |
 
 - Use Ice like a real marker: for one or two things on a screen, never for large areas or for text on a light background.
 - Every kind of thing (note, task, file, ...) has its own **icon**, not its own color. So the look stays calm, also with many kinds of things.
@@ -56,7 +57,7 @@ Cool blues from deep navy to light ice. One color is for actions, and one marks 
 
 ### Themes
 
-The app has a light and a dark theme. The user changes it with one button. Until then, the app uses the theme of the device. The light theme is bright and airy, like a clear sky. The dark theme is almost black, with a small cool tint. Blue is only for actions, links and the leaves there, never for an area. Both have the same leaves, so both are clearly VeryPlace.
+The app has a light and a dark theme. The user changes it with one button. Until then, the app uses the theme of the device. The light theme is bright and airy: white, with one light tint, Sky. The dark theme is almost black, with a small cool tint. Blue is only for actions, links and the leaves there, never for an area. Both follow the same rule: one color for the page, one tint of it for large areas, and blue for what somebody can do. Both have the same leaves, so both are clearly VeryPlace.
 
 | Use | Token | Light | Dark |
 |---|---|---|---|
@@ -64,7 +65,7 @@ The app has a light and a dark theme. The user changes it with one button. Until
 | Inputs and surfaces on the page | `--vp-surface` | `#FFFFFF` | `#15181F` |
 | Quiet buttons and areas | `--vp-surface-muted` | `#E8ECFA` | `#1E222B` |
 | Menus, dialogs and toasts | `--vp-overlay` | `#FFFFFF` | `#1A1D25` |
-| Top of the home page | `--vp-sky` | `#D9E2FF` | `#12151C` |
+| Large areas | `--vp-sky` | `#D9E2FF` | `#12151C` |
 | Text | `--vp-text` | Ink | `#ECEEF4` |
 | Second text | `--vp-text-muted` | `#525B80` | `#A6ACBB` |
 | Links | `--vp-link` | `#2A3FC9` | `#A9B6FF` |
@@ -82,13 +83,13 @@ The app has a light and a dark theme. The user changes it with one button. Until
 - Each message color also has a `-soft` color, for the background of the message.
 - Never use only a color to say something. Add an icon or words.
 
-### Navy areas
+### Large areas
 
-Large navy areas are the frame of the product in the light theme: the menu of the app, the side of the account pages, and two parts of the home page. The content of the user is never on navy. In the dark theme, the same areas are only a little lighter than the page.
+A tinted area is the frame of the product: the menu of the app, the side of the account pages, and parts of the home page. The content of the user is never on it. The tint is Sky in the light theme. In the dark theme, it is only a little lighter than the page.
 
-Give the area `data-field="brand"`. Then every color name inside it has the right value for navy, in both themes. Buttons, inputs and links need no change. The main button is Paper there, like the leaf at the front of the logo.
+Give the area `data-field="brand"`. Then every color name inside it has the right value, in both themes. Buttons, inputs and links need no change. The logo is `on-light` in the light theme and `on-dark` in the dark theme, also in these areas.
 
-`tokens.css` holds all colors. A frontend test checks both themes, also on navy: text has a contrast of at least 4.5:1, and buttons, inputs and focus lines have at least 3:1 (WCAG AA).
+`tokens.css` holds all colors. A frontend test checks both themes, also in large areas: text has a contrast of at least 4.5:1, and buttons, inputs and focus lines have at least 3:1 (WCAG AA).
 
 ## Typography
 
@@ -125,12 +126,13 @@ The leaves of the logo have a meaning everywhere:
 | A leaf stands on a line. Like every single leaf, it has a folded corner | It is here: saved, turned on | `Shelf`, `Leaf` |
 | A gray leaf looks out from behind the line | There is nothing here yet | `Leaf` with `position="low"` |
 | A leaf lies on its side | Something is broken | `Leaf` with `position="fallen"`, `Message` with `isBroken` |
-| One item in a navy menu is as light as the front leaf | You are here | `bg-leaf-4` |
+| One item in a menu has the color of the front leaf | You are here | `bg-leaf-4` |
 
-- **The large fan** is for the first and the last part of the home page and for the account pages. One screen never has two of them. It is never narrower than the logo. On a phone, it looks out from behind the form.
+- **The large fan** is for the first and the last part of the home page and for the account pages. One screen never has two of them. It has an icon or a letter on every leaf. It is never narrower than the logo, and only a little wider when everything in the form is right. On a phone, it looks out from behind the form.
+- **The account pages** have a few large words next to the form, up to 18 letters, so they stay on one line. The forms to log in and to sign up fit on a small laptop and on a phone without scrolling.
 - **The large logo** is at the end of the home page, as wide as the page. Its leaves open once, when the visitor gets there.
 - **The large sheet** comes up after a login and becomes the next page. Use it only when a new part of the product opens.
-- **On a phone,** a small Ice mark at the edge of the bar shows the open page. The menu of the home page has the same mark.
+- **On a phone,** a small Ultramarine mark at the edge of the bar shows the open page. The menu of the home page has the same mark.
 - **Icons:** Lucide outlines with one stroke width. In a list, use `IconBox`. The icons for notes, tasks and the other things are in `components/item-kinds.ts`.
 - **Shape:** corners are 10 px for buttons and inputs, and 14 px for areas, menus and dialogs. Only switches and progress bars are fully round.
 - **Space before boxes:** separate parts with space and one thin line. Use a box with a border only for something that is one unit, such as a form or a preview.
@@ -158,4 +160,4 @@ New parts must fit in without a new design. These rules make that possible:
 - **Charts:** use the main button color and other shades of it for the data, and Ice only for the one value that matters. Always write the numbers too.
 - **The admin pages:** the same parts and the same colors. Say "Admin" in words in the menu.
 
-Run the app and open `/design` to see all parts in both themes.
+Turn on developer mode (7 taps on the version in the settings) and open `/developers/design` to see all parts in both themes.

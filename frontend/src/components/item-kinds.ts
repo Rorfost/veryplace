@@ -3,18 +3,29 @@ import {
     CircleCheckIcon,
     FileTextIcon,
     FolderIcon,
+    LayersIcon,
     LinkIcon,
     LockIcon,
     type LucideIcon,
     TextInitialIcon,
+    VoteIcon,
 } from "lucide-react";
 
 /** The things that a user can save or share. */
 export type ItemKind =
-    "note" | "task" | "bookmark" | "file" | "link" | "text" | "secret";
+    | "collection"
+    | "note"
+    | "task"
+    | "bookmark"
+    | "file"
+    | "link"
+    | "text"
+    | "secret"
+    | "vote";
 
 /** Each kind has one icon, and it is the same everywhere. A new kind of thing starts here. */
 export const itemIcons: Record<ItemKind, LucideIcon> = {
+    collection: LayersIcon,
     note: FileTextIcon,
     task: CircleCheckIcon,
     bookmark: BookmarkIcon,
@@ -22,6 +33,7 @@ export const itemIcons: Record<ItemKind, LucideIcon> = {
     link: LinkIcon,
     text: TextInitialIcon,
     secret: LockIcon,
+    vote: VoteIcon,
 };
 
 /** The API writes a kind in capital letters. */

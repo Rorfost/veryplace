@@ -2,18 +2,15 @@ package com.veryplace.account;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
+@AppTest
 @Transactional
 class AccountServiceTests {
 

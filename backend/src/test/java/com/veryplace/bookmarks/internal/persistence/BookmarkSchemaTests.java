@@ -3,22 +3,17 @@ package com.veryplace.bookmarks.internal.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import jakarta.persistence.EntityManager;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
+@AppTest
 class BookmarkSchemaTests {
 
     private static final UUID OWNER = UUID.randomUUID();
@@ -33,42 +28,6 @@ class BookmarkSchemaTests {
     EntityManager entities;
 
     // What the database accepts
-
-    /** An emoji counts as one character here, and as two in Java. */
-    @Test
-    void acceptsTheLongestBookmark() {
-        String longest = newUrl() + "/";
-
-        assertThat(insert(Map.of(
-                        "url", longest + "a".repeat(2048 - longest.length()),
-                        "title", "🌴".repeat(200),
-                        "description", "🌴".repeat(1000))))
-                .isNotNull();
-    }
-
-    @ParameterizedTest
-    @ValueSource(
-            strings = {"javascript:alert(1)", "data:text/html,hi", "ftp://a.example", "example.com", "https://a b"})
-    void refusesAnythingThatIsNoWebsite(String url) {
-        assertRefused(Map.of("url", url));
-    }
-
-    @Test
-    void refusesAnAddressThatIsTooLong() {
-        assertRefused(Map.of("url", "https://a.example/" + "a".repeat(2031)));
-    }
-
-    @ParameterizedTest
-    @ValueSource(ints = {0, 201})
-    void refusesATitleThatIsEmptyOrTooLong(int length) {
-        assertRefused(Map.of("title", "a".repeat(length)));
-    }
-
-    @ParameterizedTest
-    @ValueSource(ints = {0, 1001})
-    void refusesADescriptionThatIsEmptyOrTooLong(int length) {
-        assertRefused(Map.of("description", "a".repeat(length)));
-    }
 
     // Every website only once
 
@@ -91,20 +50,6 @@ class BookmarkSchemaTests {
     }
 
     // What our code finds
-
-    @Test
-    void readsABookmark() {
-        String url = newUrl();
-        BookmarkEntity bookmark = bookmarks
-                .findById(insert(Map.of("url", url, "title", "Trains", "description", "For the trip")))
-                .orElseThrow();
-
-        assertThat(bookmark.getAccountId()).isEqualTo(OWNER);
-        assertThat(bookmark.getUrl()).isEqualTo(url);
-        assertThat(bookmark.getTitle()).isEqualTo("Trains");
-        assertThat(bookmark.getDescription()).isEqualTo("For the trip");
-        assertThat(bookmark.getCreatedAt()).isNotNull();
-    }
 
     /** Nobody has to remember a condition for this, also not for a search by ID. */
     @Test

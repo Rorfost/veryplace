@@ -12,30 +12,26 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.AccountTestConfiguration.FakeEmailSender;
+import com.veryplace.common.RateLimit;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.json.JsonMapper;
 
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class AccountRateLimitTests {
 
     private static final String SIGN_UP = "/api/v1/auth/signup";
@@ -56,19 +52,22 @@ class AccountRateLimitTests {
     JdbcClient jdbc;
 
     @Autowired
+    TestLimits limits;
+
+    @Autowired
     JsonMapper json;
 
     @Autowired
     FakeEmailSender emails;
 
-    @MockitoSpyBean
+    @Autowired
     PasswordEncoder passwordEncoder;
 
     @Test
     void limitsSignUpsFromOneAddress() throws Exception {
-        for (int i = 0; i < 30; i++) {
-            signUp(address, UUID.randomUUID() + "@example.com").andExpect(status().isAccepted());
-        }
+        limits.leave(1, new RateLimit("sign-up", 30, Duration.ofHours(1)), address);
+
+        signUp(address, UUID.randomUUID() + "@example.com").andExpect(status().isAccepted());
         clearInvocations(passwordEncoder);
 
         assertRefused(signUp(address, email));
@@ -80,9 +79,9 @@ class AccountRateLimitTests {
 
     @Test
     void limitsNewLinksFromOneAddress() throws Exception {
-        for (int i = 0; i < 30; i++) {
-            send(address, NEW_LINK, Map.of("email", email)).andExpect(status().isAccepted());
-        }
+        limits.leave(1, new RateLimit("verification-link", 30, Duration.ofHours(1)), address);
+
+        send(address, NEW_LINK, Map.of("email", email)).andExpect(status().isAccepted());
 
         assertRefused(send(address, NEW_LINK, Map.of("email", email)));
     }
@@ -91,9 +90,9 @@ class AccountRateLimitTests {
     void limitsConfirmationsFromOneAddress() throws Exception {
         var wrongLink = Map.of("token", "unknown", "password", PASSWORD);
 
-        for (int i = 0; i < 60; i++) {
-            send(address, CONFIRM, wrongLink).andExpect(status().isBadRequest());
-        }
+        limits.leave(1, new RateLimit("email-confirmation", 60, Duration.ofHours(1)), address);
+
+        send(address, CONFIRM, wrongLink).andExpect(status().isBadRequest());
 
         assertRefused(send(address, CONFIRM, wrongLink));
     }
@@ -145,23 +144,24 @@ class AccountRateLimitTests {
         emailsStayAt(3);
     }
 
+    /** The answer shows if there is an account, so nobody may try many emails. */
     @Test
     void limitsPasswordResetLinksFromOneAddress() throws Exception {
-        for (int i = 0; i < 30; i++) {
-            send(address, FORGOT, Map.of("email", email)).andExpect(status().isAccepted());
-        }
+        limits.leave(1, new RateLimit("password-reset-link", 30, Duration.ofHours(1)), address);
+
+        send(address, FORGOT, Map.of("email", email)).andExpect(status().isNotFound());
 
         assertRefused(send(address, FORGOT, Map.of("email", email)));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {RESET, UNDO_EMAIL_CHANGE})
-    void limitsNewPasswordsFromOneAddress(String page) throws Exception {
+    @CsvSource({RESET + ", password-reset", UNDO_EMAIL_CHANGE + ", email-change-undo"})
+    void limitsNewPasswordsFromOneAddress(String page, String limit) throws Exception {
         var wrongLink = Map.of("token", "unknown", "newPassword", PASSWORD);
 
-        for (int i = 0; i < 60; i++) {
-            send(address, page, wrongLink).andExpect(status().isBadRequest());
-        }
+        limits.leave(1, new RateLimit(limit, 60, Duration.ofHours(1)), address);
+
+        send(address, page, wrongLink).andExpect(status().isBadRequest());
 
         assertRefused(send(address, page, wrongLink));
     }

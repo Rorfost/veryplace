@@ -7,7 +7,6 @@ async function openQrCode() {
     const user = userEvent.setup();
     render(
         <QrCodeButton
-            kind="link"
             path={"/links/1/qr-code" as "/links/{linkId}/qr-code"}
             url="https://veryplace.example/s/asha/goa"
         />,

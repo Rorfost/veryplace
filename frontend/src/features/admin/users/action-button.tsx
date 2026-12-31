@@ -27,6 +27,7 @@ import {
     CurrentPasswordField,
 } from "@/features/account/settings/current-password-field";
 import { reportReasons } from "@/features/sharing/report/reasons";
+import { fileSize } from "@/lib/file-size";
 import { showServerError } from "@/lib/form-errors";
 import { textOf } from "./action-texts";
 import { useChangeUser } from "./mutations";
@@ -34,6 +35,7 @@ import type { UserAction, UserDetails } from "./queries";
 import {
     isDeletion,
     needsPassword,
+    needsReason,
     userActionSchema,
     type UserActionValues,
 } from "./schemas";
@@ -43,6 +45,19 @@ const blockReasons = reportReasons.map(({ value, label }) => ({
     value,
     label,
 }));
+
+/** The owner of a profile reads the reason, so "Something else" would not help. */
+const profileReasons = blockReasons.filter(({ value }) => value !== "OTHER");
+
+const MB = 1024 * 1024;
+
+const storageLimits = [
+    { value: "", label: "Like everybody" },
+    ...[0, 50, 250, 500, 1024, 2048, 5120].map((megabytes) => ({
+        value: String(megabytes * MB),
+        label: megabytes === 0 ? "No new files" : fileSize(megabytes * MB),
+    })),
+];
 
 type ActionButtonProps = {
     action: UserAction;
@@ -137,6 +152,7 @@ function ActionForm({
         defaultValues: {
             reason: null,
             username: usernames[0] ?? "",
+            storageLimit: limitNow(details),
             note: "",
             currentPassword: "",
         },
@@ -147,8 +163,12 @@ function ActionForm({
         change.mutate(
             {
                 action,
-                ...(action === "BLOCK" &&
+                ...(needsReason(action) &&
                     values.reason && { reason: values.reason }),
+                ...(action === "CHANGE_STORAGE_LIMIT" &&
+                    values.storageLimit && {
+                        storageLimitBytes: Number(values.storageLimit),
+                    }),
                 ...(action === "REMOVE_USERNAME" && {
                     username: values.username,
                 }),
@@ -172,7 +192,7 @@ function ActionForm({
         <Form form={form} onSubmit={submit}>
             <FormError>{errors.root?.server?.message}</FormError>
 
-            {action === "BLOCK" && (
+            {needsReason(action) && (
                 <Field invalid={errors.reason !== undefined}>
                     <FieldLabel>Why? The user reads this.</FieldLabel>
                     <Controller
@@ -181,13 +201,35 @@ function ActionForm({
                         render={({ field }) => (
                             <ChoiceGroup
                                 ref={field.ref}
-                                options={blockReasons}
+                                options={
+                                    action === "BLOCK"
+                                        ? blockReasons
+                                        : profileReasons
+                                }
                                 value={field.value}
                                 onValueChange={field.onChange}
                             />
                         )}
                     />
                     <FieldError>{errors.reason?.message}</FieldError>
+                </Field>
+            )}
+
+            {action === "CHANGE_STORAGE_LIMIT" && (
+                <Field>
+                    <FieldLabel>Space</FieldLabel>
+                    <Controller
+                        control={form.control}
+                        name="storageLimit"
+                        render={({ field }) => (
+                            <ChoiceGroup
+                                ref={field.ref}
+                                options={storageLimits}
+                                value={field.value}
+                                onValueChange={field.onChange}
+                            />
+                        )}
+                    />
                 </Field>
             )}
 
@@ -254,4 +296,8 @@ function ActionForm({
             </DialogFooter>
         </Form>
     );
+}
+
+function limitNow({ files }: UserDetails) {
+    return files.hasOwnLimit ? String(files.maxBytes) : "";
 }

@@ -5,9 +5,11 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.support.SqlArrayValue;
 
 /**
  * The search of a module that keeps its items in the database. So the rules about the owner, the words and the order are
@@ -40,17 +42,18 @@ public abstract class TableSearch implements Search {
         SearchWords words = filter.words();
 
         String sql = """
-                SELECT id, name, url, saved_at, in_name, found_at,
+                SELECT id, account_id, name, url, saved_at, in_name, found_at,
                     substr(text, greatest(1, found_at - :beforeTheWord), :foundLength) AS found
                 FROM (
                     SELECT *
                     FROM (
-                        SELECT *, words @@ to_tsquery('simple', :nameQuery) AS in_name
+                        SELECT *, COALESCE(words @@ to_tsquery('simple', :nameQuery), false) AS in_name
                         FROM (%s) AS items
-                        WHERE account_id = :accountId
+                        WHERE account_id = ANY(:ownerIds)
                     ) AS items
-                    WHERE words @@ to_tsquery('simple', :query)
+                    WHERE (CAST(:query AS TEXT) IS NULL OR words @@ to_tsquery('simple', :query))
                         AND (CAST(:savedAfter AS TIMESTAMPTZ) IS NULL OR saved_at > :savedAfter)
+                        AND (CAST(:itemIds AS UUID[]) IS NULL OR id = ANY(:itemIds))
                         AND (CAST(:afterId AS UUID) IS NULL OR (in_name, saved_at, id) < (
                             CAST(:afterInName AS BOOLEAN),
                             CAST(:afterTime AS TIMESTAMPTZ),
@@ -63,11 +66,12 @@ public abstract class TableSearch implements Search {
                 """.formatted(items);
 
         return jdbc.sql(sql)
-                .param("accountId", filter.accountId())
+                .param("ownerIds", toArray(filter.ownerIds()))
                 .param("savedAfter", toTimestamp(filter.savedAfter()))
-                .param("query", words.toQuery())
-                .param("nameQuery", words.toNameQuery())
-                .param("pattern", words.toPattern())
+                .param("itemIds", toArray(filter.itemIds()))
+                .param("query", words == null ? null : words.toQuery())
+                .param("nameQuery", words == null ? null : words.toNameQuery())
+                .param("pattern", words == null ? null : words.toPattern())
                 .param("beforeTheWord", FoundText.BEFORE_THE_WORD)
                 .param("foundLength", FOUND_LENGTH)
                 .param("afterInName", after == null ? null : after.inName())
@@ -78,6 +82,11 @@ public abstract class TableSearch implements Search {
                 .list();
     }
 
+    /** One parameter with all IDs, because many parameters have a limit. */
+    private static SqlArrayValue toArray(Set<UUID> ids) {
+        return ids == null ? null : new SqlArrayValue("uuid", ids.toArray());
+    }
+
     private static Timestamp toTimestamp(Instant time) {
         return time == null ? null : Timestamp.from(time);
     }
@@ -86,6 +95,7 @@ public abstract class TableSearch implements Search {
         return new FoundItem(
                 kind,
                 row.getObject("id", UUID.class),
+                row.getObject("account_id", UUID.class),
                 row.getString("name"),
                 FoundText.of(row.getString("found"), row.getInt("found_at")),
                 row.getString("url"),

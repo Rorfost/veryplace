@@ -9,9 +9,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.AccountService;
-import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import java.time.ZoneId;
@@ -24,18 +23,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
 
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class SettingsControllerTests {
 
     private static final String SETTINGS = "/api/v1/accounts/me/settings";
@@ -70,11 +64,25 @@ class SettingsControllerTests {
     void showsNothingBeforeTheFirstChoice() throws Exception {
         show(asha)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$.developerMode").value(false))
                 .andExpect(jsonPath("$.theme").value(nullValue()))
                 .andExpect(jsonPath("$.timeZone").value(nullValue()));
 
         assertThat(savedThemesOf(asha)).isEmpty();
+    }
+
+    @Test
+    void theDeveloperModeOpensThePagesForDevelopers() throws Exception {
+        mvc.perform(get("/api/v1/accounts/me").with(asha))
+                .andExpect(jsonPath("$.isDeveloper").value(false));
+
+        change(asha, "{\"developerMode\": true}")
+                .andExpect(jsonPath("$.developerMode").value(true));
+
+        mvc.perform(get("/api/v1/accounts/me").with(asha))
+                .andExpect(jsonPath("$.isDeveloper").value(true));
+        mvc.perform(get("/api/v1/accounts/me").with(users.createAdminAndLogIn()))
+                .andExpect(jsonPath("$.isDeveloper").value(true));
     }
 
     @Test

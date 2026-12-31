@@ -40,6 +40,19 @@ const turnedOff: CaseDetails = {
     possibleDecisions: ["TURNED_ON"],
 };
 
+/** Somebody with access reported a note that has no public link. */
+const aboutNote: CaseDetails = {
+    ...someCase,
+    reportCase: { ...someCase.reportCase, kind: "NOTE", link: null },
+    item: {
+        ...someCase.item!,
+        path: null,
+        status: "TURNED_OFF",
+        website: null,
+    },
+    reportedWebsites: [],
+};
+
 const someReport = {
     id: "report-1",
     reason: "PHISHING",
@@ -76,6 +89,37 @@ const fact = (name: string) =>
     screen.getByText(name, { selector: "dt" }).nextElementSibling;
 
 const button = (name: string) => screen.getByRole("button", { name });
+
+test("works without a link, and says that the content stays private", async () => {
+    fakeBackend(answer(aboutNote), reports({ ...someReport, link: null }));
+    await openCase();
+
+    expect(
+        screen.getByRole("heading", { name: "A note without a public link" }),
+    ).toBeVisible();
+    expect(screen.getByText("You cannot see the content")).toBeVisible();
+    expect(fact("Now")).toHaveTextContent(
+        "Only the people whom its owner chose can open it",
+    );
+    expect(screen.queryByRole("link", { name: /^Open/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Copy link" })).toBeNull();
+});
+
+test("shows no link that we made only to stop a note", async () => {
+    fakeBackend(
+        answer({
+            ...aboutNote,
+            item: { ...turnedOff.item!, website: null },
+            possibleDecisions: ["TURNED_ON"],
+        }),
+        reports(),
+    );
+    await openCase();
+
+    expect(fact("Now")).toHaveTextContent("Turned off by you");
+    expect(screen.queryByRole("button", { name: "Copy link" })).toBeNull();
+    expect(button("Turn on again")).toBeVisible();
+});
 
 test("shows what the admin needs for a decision", async () => {
     const requests = fakeBackend(

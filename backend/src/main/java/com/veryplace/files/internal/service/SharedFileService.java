@@ -1,15 +1,22 @@
 package com.veryplace.files.internal.service;
 
+import com.veryplace.access.AccessKind;
+import com.veryplace.access.CopyRules;
+import com.veryplace.collections.ThingKind;
+import com.veryplace.collections.VisibleThings;
 import com.veryplace.common.BackgroundJob;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.common.Sha256;
+import com.veryplace.files.internal.persistence.AllowedDownload;
 import com.veryplace.files.internal.persistence.DownloadKeys;
 import com.veryplace.files.internal.persistence.FileEntity;
 import com.veryplace.files.internal.persistence.FileRepository;
 import com.veryplace.sharing.SharedFile;
 import com.veryplace.sharing.SharedFiles;
+import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharingService;
+import com.veryplace.sharing.Visit;
 import com.veryplace.sharing.errors.SharedItemTurnedOffException;
 import java.time.Duration;
 import java.time.Instant;
@@ -47,13 +54,39 @@ public class SharedFileService implements SharedFiles {
     private final DownloadKeys downloadKeys;
     private final FileDownloads downloads;
     private final SharingService sharing;
+    private final VisibleThings things;
+    private final CopyRules copyRules;
     private final RateLimiter rateLimiter;
 
     @Override
     @Transactional(readOnly = true)
     public Optional<SharedFile> find(UUID itemId) {
-        return files.findBySharedItemId(itemId)
-                .map(file -> new SharedFile(file.getName(), file.getContentType(), file.getSizeBytes()));
+        return findByLink(itemId)
+                .map(file -> new SharedFile(
+                        file.getName(),
+                        file.getContentType(),
+                        file.getSizeBytes(),
+                        copyRules.isAllowed(file.getAccountId(), AccessKind.FILE, file.getId())));
+    }
+
+    @Override
+    @Transactional
+    public void changeMainLink(UUID ownerId, UUID fileId, UUID itemId) {
+        files.findAndLockByIdAndAccountId(fileId, ownerId).ifPresent(file -> file.share(itemId));
+    }
+
+    @Override
+    @Transactional
+    public UUID makeTurnedOffLink(UUID ownerId, UUID fileId) {
+        FileEntity file = files.findAndLockByIdAndAccountId(fileId, ownerId).orElseThrow(FileNotFoundException::new);
+
+        // The owner made one a moment ago.
+        if (file.getSharedItemId() == null) {
+            file.share(
+                    sharing.shareTurnedOff(ownerId, SharedItemKind.FILE, fileId).id());
+        }
+
+        return file.getSharedItemId();
     }
 
     @Override
@@ -61,8 +94,21 @@ public class SharedFileService implements SharedFiles {
     public String allowDownload(UUID itemId) {
         downloads.checkForVisitor(findFile(itemId));
 
+        return createAddress(new AllowedDownload(itemId, null, null));
+    }
+
+    @Override
+    @Transactional
+    public String allowDownload(Visit visit, UUID fileId) {
+        AllowedDownload download = new AllowedDownload(visit.itemId(), visit.contentId(), fileId);
+        downloads.checkForVisitor(findFile(download));
+
+        return createAddress(download);
+    }
+
+    private String createAddress(AllowedDownload download) {
         String key = KEYS.generateKey();
-        downloadKeys.save(Sha256.hash(key), itemId, Instant.now().plus(KEY_WORKS_FOR));
+        downloadKeys.save(Sha256.hash(key), download, Instant.now().plus(KEY_WORKS_FOR));
 
         return "/api/v1/shared-files/" + key;
     }
@@ -71,18 +117,36 @@ public class SharedFileService implements SharedFiles {
     public OpenedFile open(String key) {
         byte[] keyHash = Sha256.hash(key);
 
-        UUID itemId = downloadKeys.findSharedItemId(keyHash, Instant.now()).orElseThrow(DownloadEndedException::new);
+        AllowedDownload download = downloadKeys.find(keyHash, Instant.now()).orElseThrow(DownloadEndedException::new);
 
         rateLimiter.check(DOWNLOADS_PER_KEY, HexFormat.of().formatHex(keyHash));
 
         // The owner may have stopped the link or deleted the file since the visitor got the key.
-        sharing.checkStillOpen(itemId);
+        sharing.checkStillOpen(download.sharedItemId());
 
-        return downloads.openForVisitor(findFile(itemId));
+        return downloads.openForVisitor(findFile(download));
+    }
+
+    private FileEntity findFile(AllowedDownload download) {
+        if (download.fileId() == null) {
+            return findFile(download.sharedItemId());
+        }
+
+        // The owner may have taken the file out of the collection, or made it private there.
+        if (!things.canVisitorsSee(download.collectionId(), ThingKind.FILE, download.fileId())) {
+            throw new DownloadEndedException();
+        }
+
+        return files.findById(download.fileId()).orElseThrow(DownloadEndedException::new);
+    }
+
+    /** Not in the trash, and not one that still waits for its owner. */
+    private Optional<FileEntity> findByLink(UUID itemId) {
+        return sharing.findThingOf(itemId).flatMap(files::findById);
     }
 
     private FileEntity findFile(UUID itemId) {
-        return files.findBySharedItemId(itemId).orElseThrow(SharedItemTurnedOffException::new);
+        return findByLink(itemId).orElseThrow(SharedItemTurnedOffException::new);
     }
 
     @BackgroundJob("delete-old-downloads")

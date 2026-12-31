@@ -26,7 +26,11 @@ const overview: Overview = {
         waiting: 4,
         blocked: 6,
         deleted: 2,
+        activeToday: 41,
+        activeInSevenDays: 190,
+        activeInThirtyDays: 520,
     },
+    visits: { today: 75, lastSevenDays: 600, lastThirtyDays: 2100, all: 9800 },
     sharing: {
         kinds: [
             {
@@ -39,6 +43,8 @@ const overview: Overview = {
             kind("TEXT"),
             kind("SECRET"),
             { ...kind("FILE"), items: 5 },
+            kind("NOTE"),
+            kind("COLLECTION"),
         ],
         itemsOfGuests: 9,
         newOpens: 61,
@@ -51,6 +57,7 @@ const overview: Overview = {
         traffic: { usedBytes: 0, maxBytes: 20 * GB },
         database: { usedBytes: 0.9 * GB, maxBytes: GB },
     },
+    collections: 88,
     notes: 340,
     tasks: 512,
     bookmarks: 730,

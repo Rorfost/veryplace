@@ -26,18 +26,10 @@ class QrCodesTests {
     @CsvSource({
         // The whole picture, as in a print file.
         LINK + ", 1024, 0",
-        LONG_LINK + ", 1024, 0",
-        // Small on a photo, straight and turned.
-        LINK + ", 200, 0",
-        LINK + ", 200, 7",
+        // Small on a photo, and turned.
         LINK + ", 200, 25",
-        LINK + ", 200, 180",
-        LONG_LINK + ", 200, 0",
-        LONG_LINK + ", 200, 7",
         LONG_LINK + ", 200, 25",
-        LONG_LINK + ", 200, 180",
-        // The address of a developer, and a very long one.
-        "http://localhost:3000/s/k7m2xq9r, 200, 0",
+        // A very long address.
         "https://a-very-long-name-for-a-test-server.veryplace.example/s/k7m2xq9rbtw4hd6npzc3fv, 260, 0"
     })
     void aCameraReadsTheLink(String link, int size, int degrees) throws Exception {

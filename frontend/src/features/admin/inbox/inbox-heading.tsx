@@ -1,4 +1,4 @@
-import { TabsHeading } from "../shell/tabs-heading";
+import { TabsHeading } from "@/components/tabs-heading";
 
 const tabs = [
     { address: "/admin/reports", name: "Reported links" },

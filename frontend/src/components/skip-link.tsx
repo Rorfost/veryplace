@@ -9,8 +9,6 @@ export function SkipLink() {
     return (
         <a
             href="#page"
-            // The light button for navy areas is easy to see on every page.
-            data-field="brand"
             className={cn(
                 buttonVariants(),
                 "fixed top-3 left-1/2 z-50 -translate-x-1/2 shadow-overlay not-focus:sr-only",

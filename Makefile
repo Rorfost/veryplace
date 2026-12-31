@@ -37,6 +37,7 @@ Database
     make db-shell          open a SQL shell
     make db-logs           show the database logs
     make db-reset          delete all local data (needs CONFIRM=yes)
+    make backup            save a copy of the real database in local/db-backup
 
 Whole app in Docker
     make up                build and start everything
@@ -76,7 +77,7 @@ Build and clean
 endef
 
 .PHONY: help setup install admin-key dev backend frontend \
-    db db-stop db-shell db-logs db-reset \
+    db db-stop db-shell db-logs db-reset backup \
     up down restart images ps logs \
     format format-backend format-frontend format-check api api-docs \
     check verify test test-frontend e2e lint typecheck \
@@ -136,6 +137,10 @@ else
 	$(error This deletes all local data. To continue, run: make db-reset CONFIRM=yes)
 endif
 
+# Only reads the real database. The address is in BACKUP_DATABASE_ADDRESS in backend/.env.
+backup:
+	node backup/make-backup.mjs
+
 # ---- Whole app in Docker ----
 
 up: backend/.env
@@ -174,6 +179,7 @@ format-check:
 api:
 	$(BACKEND) -q test -Dtest=ApiContractTests -Dapi.update=true
 	$(FRONTEND) api:types
+	$(FRONTEND) api:guide
 
 # Only for reading. The page is not connected to our backend. Press Ctrl+C to stop it.
 api-docs:

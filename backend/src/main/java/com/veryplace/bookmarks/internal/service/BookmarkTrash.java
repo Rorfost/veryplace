@@ -6,8 +6,10 @@ import com.veryplace.common.DueWork;
 import com.veryplace.trash.TableTrash;
 import com.veryplace.trash.TrashKind;
 import com.veryplace.trash.TrashTime;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionOperations;
 
 /** The deleted bookmarks. Deletes them for good after their time in the trash. */
 @Service
@@ -23,8 +25,14 @@ class BookmarkTrash extends TableTrash {
     private final BookmarkRepository bookmarks;
     private final DueWork dueWork;
 
-    BookmarkTrash(JdbcClient jdbc, BookmarkRepository bookmarks, DueWork dueWork) {
-        super(jdbc, TrashKind.BOOKMARK, "bookmarks", NAME);
+    BookmarkTrash(
+            JdbcClient jdbc,
+            ApplicationEventPublisher events,
+            TransactionOperations transactions,
+            BookmarkRepository bookmarks,
+            DueWork dueWork) {
+
+        super(jdbc, events, transactions, TrashKind.BOOKMARK, "bookmarks", NAME);
         this.bookmarks = bookmarks;
         this.dueWork = dueWork;
     }
@@ -34,6 +42,6 @@ class BookmarkTrash extends TableTrash {
         dueWork.run(
                 OLD_BOOKMARKS,
                 bookmarks.findOldInTheTrash(TrashTime.oldestDeletion(), AT_ONCE),
-                bookmarkId -> bookmarks.deleteOldInTheTrash(bookmarkId, TrashTime.oldestDeletion()));
+                this::deleteAfterItsTime);
     }
 }

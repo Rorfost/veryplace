@@ -3,7 +3,7 @@ package com.veryplace.feedback.internal.reports;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.AccountTestConfiguration.FakeEmailSender;
 import com.veryplace.account.TestUser;
@@ -17,7 +17,9 @@ import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.SharedItem;
 import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharingService;
+import java.sql.Timestamp;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -27,16 +29,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** The emails to people who reported something, and to the owner of the reported item. */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class ReportEmailTests {
 
     private static final String DETAILS = "Buy my things at https://evil.example";
@@ -304,6 +301,7 @@ class ReportEmailTests {
 
     @Test
     void aGuestHasNoAddressForAnEmail() {
+        Instant start = Instant.now();
         SharedItem link = share(SharedItemKind.LINK);
         jdbc.sql("""
                         UPDATE shared_items
@@ -315,10 +313,7 @@ class ReportEmailTests {
         decide(link, CaseDecision.TURNED_OFF, BlockReason.SPAM);
 
         assertNoEmailTo(asha);
-        assertThat(jdbc.sql("SELECT count(*) FROM event_publication WHERE completion_date IS NULL")
-                        .query(Integer.class)
-                        .single())
-                .isZero();
+        await().until(() -> unfinishedEventsSince(start) == 0);
     }
 
     /** Such as an email that failed, and the admin changed the decision before the next try. */
@@ -387,6 +382,15 @@ class ReportEmailTests {
     private int countEmails(String subject) {
         return emailsTo(reporter, subject).size()
                 + emailsTo(reporter.toUpperCase(Locale.ROOT), subject).size();
+    }
+
+    /** Other tests leave older ones behind. */
+    private int unfinishedEventsSince(Instant start) {
+        return jdbc.sql(
+                        "SELECT count(*) FROM event_publication WHERE completion_date IS NULL AND publication_date >= ?")
+                .param(Timestamp.from(start))
+                .query(Integer.class)
+                .single();
     }
 
     private void assertNoEmailTo(TestUser user) {

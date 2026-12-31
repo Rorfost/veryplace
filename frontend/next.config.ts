@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
+import packageFile from "./package.json";
 
 const securityHeaders = [
     // The browser must trust our file types and not guess them.
@@ -33,15 +33,17 @@ if (process.env.VERCEL_ENV === "production") {
     }
 }
 
-const nextConfig = (phase: string): NextConfig => ({
-    // A file such as "page.dev.tsx" is a page only while "next dev" runs. A production build does
-    // not see it, so the address does not exist on the real site.
-    pageExtensions:
-        phase === PHASE_DEVELOPMENT_SERVER
-            ? ["dev.tsx", "tsx", "ts"]
-            : ["tsx", "ts"],
-    // The build also writes it into the code of the server. See "login-state.ts".
-    env: { BACKEND_ADDRESS: backendAddress() },
+/** The host tells which commit it builds. On your own computer, there is only the number. */
+const appVersion = [
+    packageFile.version,
+    process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7),
+]
+    .filter(Boolean)
+    .join("-");
+
+const nextConfig: NextConfig = {
+    // The build writes these into the code. See "login-state.ts" and "about-section.tsx".
+    env: { BACKEND_ADDRESS: backendAddress(), APP_VERSION: appVersion },
     // Creates a small self-contained server for the Docker image.
     output: "standalone",
     // The rules for this repo are in the root AGENTS.md, so "next dev" must not create another one.
@@ -77,6 +79,6 @@ const nextConfig = (phase: string): NextConfig => ({
             },
         },
     },
-});
+};
 
 export default nextConfig;

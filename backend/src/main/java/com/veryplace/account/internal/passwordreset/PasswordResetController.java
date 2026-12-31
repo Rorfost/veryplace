@@ -29,11 +29,11 @@ class PasswordResetController {
     private final PasswordResetService resets;
     private final RateLimiter rateLimiter;
 
-    /** Always gives the same answer, so nobody can find out who has an account. */
+    /** The answer shows if there is an account, so the limit stops people who try many emails. */
     @Operation(
             summary = "Send a link to choose a new password",
-            description = "Sends at most one link per minute. The answer is the same when there is no account.")
-    @ApiErrors(TooManyRequestsException.class)
+            description = "Sends the link only to the email of the account, and at most one per minute.")
+    @ApiErrors({NoAccountException.class, TooManyRequestsException.class})
     @PostMapping("/forgot-password")
     @ResponseStatus(HttpStatus.ACCEPTED)
     void forgotPassword(@Valid @RequestBody ForgotPasswordRequest request, HttpServletRequest http) {

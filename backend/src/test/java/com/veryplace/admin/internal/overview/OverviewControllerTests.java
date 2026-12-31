@@ -6,8 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.admin.TestAdmin;
@@ -17,16 +16,11 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Other tests use the same database, so these tests look at how much each number grows. */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class, TestAdmin.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class OverviewControllerTests {
 
     private static final int MB = 1024 * 1024;
@@ -126,7 +120,7 @@ class OverviewControllerTests {
     @Test
     void showsEveryKindAlsoWithoutItems() {
         assertThat(before.<List<String>>read("$.sharing.kinds[*].kind"))
-                .containsExactly("LINK", "TEXT", "SECRET", "FILE");
+                .containsExactly("LINK", "TEXT", "SECRET", "FILE", "NOTE", "COLLECTION");
     }
 
     @Test
@@ -150,6 +144,14 @@ class OverviewControllerTests {
         assertThat(numberIn(after, "$.files.storage.maxBytes")).isEqualTo(1024L * 1024 * MB);
         assertThat(numberIn(after, "$.files.database.usedBytes")).isPositive();
         assertThat(numberIn(after, "$.files.database.maxBytes")).isEqualTo(950L * MB);
+    }
+
+    @Test
+    void countsCollectionsWithoutTheTrash() throws Exception {
+        insertCollection("Trips", null);
+        insertCollection("Old trips", "now");
+
+        assertGrown(readOverview(), "$.collections", 1);
     }
 
     @Test
@@ -283,6 +285,14 @@ class OverviewControllerTests {
                         INSERT INTO feedback (id, account_id, kind, message, status, created_at)
                         VALUES (uuidv7(), uuidv4(), 'IDEA', 'Hello', ?, now())
                         """).param(status).update();
+    }
+
+    /** @param deletedAt {@code null} for a collection that is not in the trash */
+    private void insertCollection(String name, String deletedAt) {
+        jdbc.sql("""
+                        INSERT INTO collections (account_id, name, deleted_at)
+                        VALUES (uuidv4(), ?, CAST(? AS TIMESTAMPTZ))
+                        """).params(name, deletedAt).update();
     }
 
     /** @param deletedAt {@code null} for a note that is not in the trash */

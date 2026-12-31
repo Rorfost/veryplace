@@ -1,4 +1,4 @@
-import { PinIcon } from "lucide-react";
+import { GlobeIcon, PinIcon } from "lucide-react";
 import { cn } from "cn";
 import { FoundText } from "@/components/found-text";
 import type { Group } from "@/features/groups/group-kinds";
@@ -35,6 +35,14 @@ export function NoteRow({ note, tags = [], words, isOpen, now }: NoteRowProps) {
                     >
                         <FoundText text={name} words={words} />
                     </span>
+
+                    {note.isShared && (
+                        <GlobeIcon
+                            role="img"
+                            aria-label="Shared"
+                            className="size-4 shrink-0 text-muted-foreground group-aria-current:text-inherit"
+                        />
+                    )}
 
                     {note.pinned && (
                         <PinIcon

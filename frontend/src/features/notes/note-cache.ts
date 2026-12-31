@@ -1,8 +1,9 @@
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
+import { isMine } from "@/features/access/own-thing";
+import { wasOpenForPeople } from "@/features/access/queries";
 import { plainTextOf } from "./editor/note-content";
 import {
     type Note,
-    type NoteFilter,
     type NoteListFilter,
     NOTE_LISTS_KEY,
     type NotePreview,
@@ -17,14 +18,29 @@ const PREVIEW_LENGTH = 200;
 export function showNote(queryClient: QueryClient, note: Note) {
     queryClient.setQueryData(noteKey(note.id), note);
 
+    // The lists have only the own notes.
+    if (!isMine(note.access)) {
+        return;
+    }
+
+    const isShared =
+        note.share?.status === "ACTIVE" ||
+        wasOpenForPeople(queryClient, { kind: "NOTE", itemId: note.id });
+    const preview = toPreview(note, isShared);
+
     changeLists(queryClient, (list, filter) => {
-        if (!isIn(note, filter)) {
+        if (filter.tagId && !note.tagIds.includes(filter.tagId)) {
             return takeOutOfList(list, note.id);
         }
 
-        return filter.search
-            ? changeInList(list, toPreview(note))
-            : putIntoList(list, toPreview(note));
+        if (filter.search) {
+            return changeInList(list, preview);
+        }
+
+        // Only the backend knows if another note is in this collection too.
+        return filter.collectionId && !hasNote(list, note.id)
+            ? list
+            : putIntoList(list, preview);
     });
 }
 
@@ -39,21 +55,25 @@ export function forgetNote(queryClient: QueryClient, noteId: string) {
     void queryClient.invalidateQueries({ queryKey: NOTE_LISTS_KEY });
 }
 
-function toPreview({ content, ...note }: Note): NotePreview {
+function toPreview(
+    { id, title, content, tagIds, pinned, createdAt, changedAt }: Note,
+    isShared: boolean,
+): NotePreview {
     return {
-        ...note,
+        id,
+        title,
+        tagIds,
+        pinned,
+        createdAt,
+        changedAt,
+        isShared,
         preview: plainTextOf(content).slice(0, PREVIEW_LENGTH),
         found: null,
     };
 }
 
-/** The same rules as in the backend. */
-function isIn({ folderId, tagIds }: Note, filter: NoteFilter) {
-    return (
-        (!filter.folderId || filter.folderId === folderId) &&
-        (!filter.tagId || tagIds.includes(filter.tagId))
-    );
-}
+const hasNote = ({ pages }: InfiniteData<Notes>, noteId: string) =>
+    pages.some(({ items }) => items.some(({ id }) => id === noteId));
 
 function changeLists(
     queryClient: QueryClient,

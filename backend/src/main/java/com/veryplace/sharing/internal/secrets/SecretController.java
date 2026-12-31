@@ -66,7 +66,9 @@ class SecretController {
         return secrets.findPage(accountId, cursor);
     }
 
-    @Operation(summary = "Show one of my secrets, without the content")
+    @Operation(
+            summary = "Show one of my secrets, without the content",
+            description = "Nobody can read the content here, not even the owner. It opens only with the link.")
     @ApiErrors(SharedItemNotFoundException.class)
     @GetMapping("/{secretId}")
     SecretResponse showSecret(@AuthenticationPrincipal UUID accountId, @PathVariable UUID secretId) {

@@ -1,9 +1,12 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import type { Note } from "../queries";
 import type { SaveState } from "../saving/note-saver";
 
 type NoteProblemProps = {
     state: SaveState;
+    /** True for a note of another person. */
+    isOthers: boolean;
     onUseNewest: () => void;
     onKeepBoth: () => void;
     onBringBack: () => void;
@@ -13,6 +16,7 @@ type NoteProblemProps = {
 /** Says why a text is not saved, and what the user can do. When all is fine, it shows nothing. */
 export function NoteProblem({
     state,
+    isOthers,
     onUseNewest,
     onKeepBoth,
     onBringBack,
@@ -44,7 +48,7 @@ export function NoteProblem({
         case "changed":
             return (
                 <Problem
-                    title="This note changed on another device"
+                    title={whoChanged(state.newest)}
                     actions={
                         <>
                             <Button size="sm" onClick={onKeepBoth}>
@@ -60,13 +64,30 @@ export function NoteProblem({
                         </>
                     }
                 >
-                    Keep both makes a second note with the text that you see
-                    here. The other text takes its place, and then this one is
-                    gone.
+                    {isOthers
+                        ? "Keep both makes a note of your own with the text that you see here."
+                        : "Keep both makes a second note with the text that you see here."}{" "}
+                    The other text takes its place, and then this one is gone.
                 </Problem>
             );
 
         case "deleted":
+            if (isOthers) {
+                return (
+                    <Problem
+                        title="You cannot open this note anymore"
+                        actions={
+                            <Button size="sm" onClick={onKeepBoth}>
+                                Keep it as my own note
+                            </Button>
+                        }
+                    >
+                        Its owner deleted it or ended your access. What you see
+                        here is only in this browser.
+                    </Problem>
+                );
+            }
+
             return (
                 <Problem
                     title="This note was deleted"
@@ -84,6 +105,13 @@ export function NoteProblem({
                 </Problem>
             );
     }
+}
+
+/** Two people in one note are like two devices: nobody overwrites the other one. */
+function whoChanged({ isWrittenByMe, writtenBy }: Note) {
+    return isWrittenByMe
+        ? "This note changed on another device"
+        : `${writtenBy?.name ?? "Somebody else"} changed this note too`;
 }
 
 type ProblemProps = {

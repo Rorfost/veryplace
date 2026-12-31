@@ -1,8 +1,10 @@
 import { cn } from "cn";
-import { TabsHeading } from "../shell/tabs-heading";
+import { TabsHeading } from "@/components/tabs-heading";
 
 const tabs = [
-    { address: "/admin/system", name: "Background jobs" },
+    { address: "/admin/system", name: "Jobs" },
+    { address: "/admin/system/controls", name: "Controls" },
+    { address: "/admin/system/server", name: "Server" },
     { address: "/admin/system/database", name: "Database" },
 ];
 
@@ -17,7 +19,7 @@ export function SystemHeading() {
     return (
         <TabsHeading
             title="System"
-            label="Background jobs and database"
+            label="Jobs, controls, server and database"
             tabs={tabs}
         />
     );

@@ -7,8 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import java.nio.charset.StandardCharsets;
@@ -21,16 +20,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class, DeletionSteps.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 @ExtendWith(OutputCaptureExtension.class)
 class AccountRestoreTests {
 
@@ -236,7 +230,8 @@ class AccountRestoreTests {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("WRONG_LOGIN"));
         steps.send(post("/api/v1/auth/forgot-password"), Map.of("email", user.email()))
-                .andExpect(status().isAccepted());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("NO_ACCOUNT"));
 
         steps.emailsStayAt(user, 1);
     }

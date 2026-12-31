@@ -6,9 +6,10 @@ import {
     nameOfKind,
     toItemKind,
 } from "@/components/item-kinds";
+import { AddToCollectionButton } from "@/features/collections/add-to-collection-button";
 import { RowLink } from "@/components/row-link";
 import { toDayInSentence } from "@/lib/day-name";
-import type { FoundItem } from "./queries";
+import { canBeInCollection, type FoundItem } from "./queries";
 
 type FoundItemRowProps = {
     item: FoundItem;
@@ -20,7 +21,7 @@ type FoundItemRowProps = {
 
 /** One result. It opens the item, and for a bookmark its website. */
 export function FoundItemRow({ item, words, now }: FoundItemRowProps) {
-    const { id, name, found, url, savedAt } = item;
+    const { id, name, found, url, owner, savedAt } = item;
     const kind = toItemKind(item.kind);
 
     return (
@@ -50,12 +51,23 @@ export function FoundItemRow({ item, words, now }: FoundItemRowProps) {
                 )}
 
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                    {nameOfKind(kind)},{" "}
+                    {nameOfKind(kind)}
+                    {owner && ` from ${owner}`},{" "}
                     <time dateTime={savedAt}>
                         {toDayInSentence(savedAt, now)}
                     </time>
                 </p>
             </div>
+
+            {/* A thing of somebody else has an owner here, and only the owner decides where it is. */}
+            {!owner && canBeInCollection(item) && (
+                <div className="relative z-10 -my-0.5 -mr-2">
+                    <AddToCollectionButton
+                        thing={{ kind: item.kind, id }}
+                        name={name ?? `empty ${kind}`}
+                    />
+                </div>
+            )}
         </li>
     );
 }

@@ -6,6 +6,7 @@ import com.veryplace.sharing.AnalyticsResponse;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.errors.InvalidEndDateException;
 import com.veryplace.sharing.errors.InvalidOpenLimitException;
+import com.veryplace.sharing.errors.InvalidOpeningDateException;
 import com.veryplace.sharing.errors.NewAccountLimitException;
 import com.veryplace.sharing.errors.ShareNameTakenException;
 import com.veryplace.sharing.errors.SharedItemLockedException;
@@ -61,6 +62,7 @@ class LinkController {
         DangerousLinkTargetException.class,
         LinkTargetOnVeryplaceException.class,
         InvalidEndDateException.class,
+        InvalidOpeningDateException.class,
         InvalidOpenLimitException.class,
         ShareNameTakenException.class,
         UsernameNeededException.class,
@@ -76,6 +78,8 @@ class LinkController {
     }
 
     @Operation(summary = "Show my short links", description = "The newest is first.")
+    @ApiErrors({InvalidLinkTargetException.class, LinkTargetTooLongException.class, LinkTargetOnVeryplaceException.class
+    })
     @GetMapping
     LinksResponse showMyLinks(
             @AuthenticationPrincipal UUID accountId,
@@ -85,6 +89,12 @@ class LinkController {
                     String search,
             @Parameter(
                             description =
+                                    "Only the links that open exactly this address. A website that cannot have a short link"
+                                            + " gives the same error as for a new link.")
+                    @RequestParam(required = false)
+                    String targetUrl,
+            @Parameter(
+                            description =
                                     "true shows only the links that people can open now, and false only the others, such"
                                             + " as a link that is turned off.")
                     @RequestParam(required = false)
@@ -92,10 +102,12 @@ class LinkController {
             @Parameter(description = "The \"nextCursor\" of the page before. Leave it out for the first page.")
                     @RequestParam(required = false)
                     UUID cursor) {
-        return links.findPage(accountId, search, working, cursor);
+        return links.findPage(accountId, search, targetUrl, working, cursor);
     }
 
-    @Operation(summary = "Show one of my short links")
+    @Operation(
+            summary = "Show one of my short links",
+            description = "With the short address, the rules, and how often people opened it.")
     @ApiErrors(SharedItemNotFoundException.class)
     @GetMapping("/{linkId}")
     LinkResponse showLink(@AuthenticationPrincipal UUID accountId, @PathVariable UUID linkId) {
@@ -110,7 +122,7 @@ class LinkController {
                             + " count only when the link has a limit. We keep the numbers for one year.")
     @ApiErrors(SharedItemNotFoundException.class)
     @GetMapping("/{linkId}/analytics")
-    AnalyticsResponse showAnalytics(
+    AnalyticsResponse showLinkAnalytics(
             @AuthenticationPrincipal UUID accountId,
             @PathVariable UUID linkId,
             @Parameter(description = "How many days, together with today.")
@@ -135,7 +147,7 @@ class LinkController {
     @GetMapping(
             path = "/{linkId}/qr-code",
             produces = {"image/svg+xml", MediaType.IMAGE_PNG_VALUE})
-    ResponseEntity<Resource> showQrCode(
+    ResponseEntity<Resource> showLinkQrCode(
             @AuthenticationPrincipal UUID accountId,
             @PathVariable UUID linkId,
             @RequestParam(defaultValue = "SVG") QrCodeFormat format) {
@@ -157,6 +169,7 @@ class LinkController {
         DangerousLinkTargetException.class,
         LinkTargetOnVeryplaceException.class,
         InvalidEndDateException.class,
+        InvalidOpeningDateException.class,
         InvalidOpenLimitException.class,
         ShareNameTakenException.class,
         UsernameNeededException.class,

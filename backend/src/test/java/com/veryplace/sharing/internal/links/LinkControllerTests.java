@@ -17,11 +17,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.ApiException;
+import com.veryplace.common.RateLimit;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.sharing.Device;
 import com.veryplace.sharing.SharingService;
 import com.veryplace.sharing.Visitor;
@@ -40,21 +41,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.json.JsonMapper;
 
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 @ExtendWith(OutputCaptureExtension.class)
 class LinkControllerTests {
 
@@ -79,9 +74,12 @@ class LinkControllerTests {
     JdbcClient jdbc;
 
     @Autowired
+    TestLimits limits;
+
+    @Autowired
     JsonMapper json;
 
-    @MockitoSpyBean
+    @Autowired
     ShortLinkRepository links;
 
     @BeforeEach
@@ -94,12 +92,13 @@ class LinkControllerTests {
     void createsALinkForTheUserWhoIsLoggedIn() throws Exception {
         create(asha, WEBSITE)
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.length()").value(11))
+                .andExpect(jsonPath("$.length()").value(12))
                 .andExpect(jsonPath("$.id").value(notNullValue()))
                 .andExpect(jsonPath("$.shortUrl").value(matchesPattern("http://localhost:3000/s/[2-9b-z]{8}")))
                 .andExpect(jsonPath("$.targetUrl").value(WEBSITE))
                 .andExpect(jsonPath("$.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.openCount").value(0))
+                .andExpect(jsonPath("$.opensAt").value(nullValue()))
                 .andExpect(jsonPath("$.expiresAt").value(nullValue()))
                 .andExpect(jsonPath("$.hasPassword").value(false))
                 .andExpect(jsonPath("$.maxOpens").value(nullValue()))
@@ -345,12 +344,14 @@ class LinkControllerTests {
                 .param(asha.id())
                 .update();
 
-        for (int i = 0; i < 100; i++) {
-            create(asha, WEBSITE).andExpect(status().isCreated());
-        }
+        limits.leave(
+                1,
+                new RateLimit("share-hour", 100, Duration.ofHours(1)),
+                asha.id().toString());
 
+        create(asha, WEBSITE).andExpect(status().isCreated());
         create(asha, WEBSITE).andExpect(status().isTooManyRequests()).andExpect(header().exists("Retry-After"));
-        assertThat(linksOf(asha)).hasSize(100);
+        assertThat(linksOf(asha)).hasSize(1);
 
         create(ravi, WEBSITE).andExpect(status().isCreated());
     }

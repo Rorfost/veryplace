@@ -1,10 +1,13 @@
 "use client";
 
 import { PageHeading } from "@/components/page-heading";
+import { AboutSection } from "./about-section";
 import { DataSection } from "./data-section";
 import { DeletionSection } from "./deletion-section";
 import { DeviceSection } from "./device-section";
 import { EmailSection } from "./email-section";
+import { ImportSection } from "./import-section";
+import { NoticeSection } from "./notice-section";
 import { PasswordSection } from "./password-section";
 import { SecurityActivitySection } from "./security-activity-section";
 import { ThemePicker } from "./theme-picker";
@@ -20,11 +23,14 @@ export function SettingsScreen() {
                 <ThemePicker />
                 <TimeZoneSection />
                 <EmailSection />
+                <NoticeSection />
                 <PasswordSection />
                 <DeviceSection />
                 <SecurityActivitySection />
+                <ImportSection />
                 <DataSection />
                 <DeletionSection />
+                <AboutSection />
             </div>
         </>
     );

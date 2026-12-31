@@ -116,7 +116,20 @@ class ExportTests {
                         "account.json",
                         "security-history.json",
                         "photo.jpg",
-                        "notes/goa trips/goa plan.md",
+                        "covers/goa collection.jpg",
+                        "public-profile.json",
+                        "notes/goa plan.md",
+                        "shared-by-me.json",
+                        "shared-with-me.json",
+                        "blocked-people.json",
+                        "collections.json",
+                        "waiting-things.json",
+                        "sent-things.json",
+                        "followed-collections.json",
+                        "votes.json",
+                        "my-choices.json",
+                        "my-work.json",
+                        "work-of-others.json",
                         "tasks.json",
                         "bookmarks.html",
                         "links.json",
@@ -135,9 +148,21 @@ class ExportTests {
         assertThat(JsonPath.<List<String>>read(text(files, "security-history.json"), "$[*].kind"))
                 .containsExactly("DATA_DOWNLOADED", "LOGGED_IN_WITH_PASSWORD");
 
-        assertThat(text(files, "notes/goa trips/goa plan.md"))
-                .startsWith("---\ntitle: \"goa plan\"\nfolder: \"goa trips\"\ntags: [\"goa tag\"]\ncreated: 20")
+        assertThat(text(files, "notes/goa plan.md"))
+                .startsWith(
+                        "---\ntitle: \"goa plan\"\ncollections: [\"goa collection\"]\ntags: [\"goa tag\"]\nlink: \"http://localhost:3000/s/")
+                .containsPattern("\ncreated: 20")
                 .endsWith("Z\n---\n\nPack the **tent**\n");
+        assertThat(JsonPath.<String>read(text(files, "collections.json"), "$[0].name"))
+                .isEqualTo("goa collection");
+        assertThat(JsonPath.<List<String>>read(text(files, "collections.json"), "$[0].things[*].name"))
+                .containsExactly("goa plan", "goa tickets.txt", "goa hotel");
+        assertThat(JsonPath.<Integer>read(text(files, "votes.json"), "$[0].results[0].numbers.YES"))
+                .isEqualTo(1);
+        assertThat(JsonPath.<String>read(text(files, "my-choices.json"), "$[0].choices.Friday"))
+                .isEqualTo("YES");
+        assertThat(JsonPath.<String>read(text(files, "my-work.json"), "$[0].name"))
+                .isEqualTo("goa plan");
         assertThat(JsonPath.<Map<String, Object>>read(text(files, "tasks.json"), "$[0]"))
                 .containsEntry("title", "goa task")
                 .containsEntry("description", "Ask Ravi")
@@ -147,7 +172,7 @@ class ExportTests {
                 .containsEntry("reminder", Map.of("kind", "HOUR_BEFORE"))
                 .doesNotContainKey("doneAt");
         assertThat(text(files, "bookmarks.html"))
-                .contains("<DT><H3>goa sites</H3>")
+                .contains("<DT><H3>goa collection</H3>")
                 .containsPattern(
                         "<DT><A HREF=\"https://a.example/goa\" ADD_DATE=\"\\d+\" TAGS=\"goa tag\">goa hotel</A>")
                 .contains("<DD>Near the &lt;beach&gt;");
@@ -178,6 +203,17 @@ class ExportTests {
                         "README.txt",
                         "account.json",
                         "security-history.json",
+                        "shared-by-me.json",
+                        "shared-with-me.json",
+                        "blocked-people.json",
+                        "collections.json",
+                        "waiting-things.json",
+                        "sent-things.json",
+                        "followed-collections.json",
+                        "votes.json",
+                        "my-choices.json",
+                        "my-work.json",
+                        "work-of-others.json",
                         "tasks.json",
                         "bookmarks.html",
                         "links.json",

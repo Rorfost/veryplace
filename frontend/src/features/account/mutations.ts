@@ -64,7 +64,7 @@ export function useConfirmEmail() {
     });
 }
 
-/** Sends a link to choose a new password. The answer is the same when there is no account. */
+/** Sends a link to choose a new password. It fails with "NO_ACCOUNT" when nobody uses this email. */
 export function useForgotPassword() {
     return useMutation<void, ApiError, string>({
         mutationFn: (email) => api.post("/auth/forgot-password", { email }),
@@ -331,6 +331,31 @@ export function useSaveTheme() {
 
             markThemeAsSaved(theme);
             queryClient.setQueryData(SETTINGS_KEY, changed);
+        },
+    });
+}
+
+/** The menu and the pages for developers follow the account, so it loads again. */
+export function useSaveDeveloperMode() {
+    const queryClient = useQueryClient();
+
+    return useMutation<Settings, ApiError, boolean>({
+        scope: ONE_CHANGE_OF_SETTINGS,
+        mutationFn: (developerMode) =>
+            api.patch("/accounts/me/settings", { developerMode }),
+
+        onSuccess: async (changed) => {
+            await queryClient.cancelQueries({ queryKey: SETTINGS_KEY });
+
+            queryClient.setQueryData(SETTINGS_KEY, changed);
+            queryClient.setQueryData<Account>(
+                ACCOUNT_KEY,
+                (account) =>
+                    account && {
+                        ...account,
+                        isDeveloper: changed.developerMode,
+                    },
+            );
         },
     });
 }

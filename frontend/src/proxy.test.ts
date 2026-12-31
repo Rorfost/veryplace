@@ -218,6 +218,30 @@ test.each(["prefetch", "prefetch;prerender"])(
     },
 );
 
+test("a public profile that does not exist, or is off, gets the page for unknown addresses", async () => {
+    vi.stubGlobal("fetch", async () => new Response(null, { status: 404 }));
+
+    const response = await proxy(
+        new NextRequest("https://veryplace.example/u/nobody"),
+    );
+
+    expect(response.headers.get("x-middleware-rewrite")).toBe(
+        "https://veryplace.example/s",
+    );
+});
+
+test("an old username leads to the page with the new one", async () => {
+    vi.stubGlobal("fetch", async () => Response.json({ username: "raj_new" }));
+
+    const response = await proxy(
+        new NextRequest("https://veryplace.example/u/raj"),
+    );
+
+    expect(response.headers.get("Location")).toBe(
+        "https://veryplace.example/u/raj_new",
+    );
+});
+
 test("a browser may load our other pages before the click", async () => {
     const response = await openPage({ "Sec-Purpose": "prefetch" });
 

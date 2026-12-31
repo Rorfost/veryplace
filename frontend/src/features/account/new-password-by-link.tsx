@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { KeyRoundIcon } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Form, FormError } from "@/components/ui/form";
 import { showServerError } from "@/lib/form-errors";
 import { AuthFrame } from "./auth-frame";
+import { newPasswordLeaves } from "./auth-leaves";
 import { FormHeading } from "./form-heading";
 import { FreshVisit } from "@/components/fresh-visit";
 import { isInvalidLink } from "./link-problem";
@@ -101,14 +101,13 @@ function NewPassword({
             side="left"
             words={isDone ? "All set" : words}
             text="Only you know your password. We save it in a form that nobody can read."
-            leaves={[
-                {
-                    name: "password",
-                    thing: <KeyRoundIcon />,
-                    isFilled:
-                        isDone || newPasswordSchema.safeParse(password).success,
-                },
-            ]}
+            leaves={newPasswordLeaves({
+                hasEmail: true,
+                hasLink: !isLinkInvalid,
+                hasPassword:
+                    isDone || newPasswordSchema.safeParse(password).success,
+                isSaved: isDone,
+            })}
             problem={save.isError ? save.submittedAt : undefined}
         >
             {isDone ? (

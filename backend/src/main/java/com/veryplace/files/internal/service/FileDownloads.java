@@ -1,13 +1,17 @@
 package com.veryplace.files.internal.service;
 
 import com.veryplace.files.internal.persistence.FileEntity;
+import com.veryplace.files.internal.persistence.FilePreview;
 import com.veryplace.files.internal.persistence.FileTraffic;
 import com.veryplace.files.internal.persistence.FileTraffic.UsedBy;
+import com.veryplace.storage.FileKey;
 import com.veryplace.storage.FileStorage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Service;
@@ -42,7 +46,7 @@ class FileDownloads {
     OpenedFile openForOwner(FileEntity file) {
         checkStorage();
 
-        if (isTooMuch(file, UsedBy.OWNER, MAX_BYTES_PER_DAY)) {
+        if (isTooMuch(file.getAccountId(), file.getSizeBytes(), UsedBy.OWNER, MAX_BYTES_PER_DAY)) {
             throw new DownloadLimitException();
         }
 
@@ -56,14 +60,38 @@ class FileDownloads {
         return open(file, UsedBy.VISITORS);
     }
 
+    /** The small copy of a picture. It has the same limits as a download, but uses much less of them. */
+    byte[] readPreview(UUID ownerId, FilePreview preview, boolean isForOwner) {
+        UsedBy usedBy = isForOwner ? UsedBy.OWNER : UsedBy.VISITORS;
+
+        if (!isForOwner) {
+            checkForVisitor(ownerId, preview.sizeBytes());
+        } else if (isTooMuch(ownerId, preview.sizeBytes(), usedBy, MAX_BYTES_PER_DAY)) {
+            throw new DownloadLimitException();
+        }
+
+        try (InputStream content = storage.open(new FileKey(preview.storageKey()))) {
+            byte[] picture = content.readAllBytes();
+            traffic.add(ownerId, usedBy, today(), picture.length);
+
+            return picture;
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+    }
+
     /** Before the open of a link counts, so a visitor does not lose it. */
     void checkForVisitor(FileEntity file) {
+        checkForVisitor(file.getAccountId(), file.getSizeBytes());
+    }
+
+    private void checkForVisitor(UUID ownerId, long sizeBytes) {
         checkStorage();
 
         long usedByAll = traffic.countAllBytes(firstDayOfTraffic());
 
-        if (usedByAll + file.getSizeBytes() > limits.maxTraffic().toBytes() * SHARE_OF_VISITORS
-                || isTooMuch(file, UsedBy.VISITORS, MAX_VISITOR_BYTES_PER_DAY)) {
+        if (usedByAll + sizeBytes > limits.maxTraffic().toBytes() * SHARE_OF_VISITORS
+                || isTooMuch(ownerId, sizeBytes, UsedBy.VISITORS, MAX_VISITOR_BYTES_PER_DAY)) {
             throw new DownloadLimitException();
         }
     }
@@ -83,8 +111,8 @@ class FileDownloads {
         }
     }
 
-    private boolean isTooMuch(FileEntity file, UsedBy usedBy, long maxBytes) {
-        return traffic.countBytes(file.getAccountId(), usedBy, today()) + file.getSizeBytes() > maxBytes;
+    private boolean isTooMuch(UUID ownerId, long sizeBytes, UsedBy usedBy, long maxBytes) {
+        return traffic.countBytes(ownerId, usedBy, today()) + sizeBytes > maxBytes;
     }
 
     private OpenedFile open(FileEntity file, UsedBy usedBy) {

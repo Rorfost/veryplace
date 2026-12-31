@@ -1,6 +1,6 @@
 # Running the Real Site
 
-This guide is for the person who runs VeryPlace for real users. To run it on your own computer, read [SETUP.md](SETUP.md). Why we chose these services is in No. 91 of [DECISIONS.md](DECISIONS.md).
+This guide is for the person who runs VeryPlace for real users. To run it on your own computer, read [SETUP.md](SETUP.md). Why we chose these services is in No. 91 of [DECISIONS](DECISIONS/README.md).
 
 ## The Parts
 
@@ -101,9 +101,10 @@ A larger server does not need `-XX:TieredStopAtLevel=1`. Without it, Java starts
 ## Bring an Update Online
 
 1. All checks on `development` are green at GitHub.
-2. Merge `development` into `main`. Render and Vercel build the new version by themselves.
-3. The backend needs some minutes longer than the website. Until then, a new page can show an error. So choose a time with few users.
-4. Open the website, log in, and look at "System" in the admin area.
+2. Does the update change the database? Then [make a copy by hand](#make-a-copy-by-hand) first.
+3. Merge `development` into `main`. Render and Vercel build the new version by themselves.
+4. The backend needs some minutes longer than the website. Until then, a new page can show an error. So choose a time with few users.
+5. Open the website, log in, and look at "System" in the admin area.
 
 **Go back to the version before:**
 
@@ -168,6 +169,29 @@ Every night, a job at GitHub copies the database, locks the copy, and deletes it
 
 GitHub writes you an email when a night fails. Free private repos have 500 MB for all copies together. When a copy has more than 15 MB, choose another place for them.
 
+### Make a Copy by Hand
+
+For example before an update. It leaves out the same things as the nightly copy, and it only reads the database.
+
+1. Start Docker.
+2. Open the PostgreSQL service in Aiven, copy the "Service URI", and save it as `BACKUP_DATABASE_ADDRESS` in `backend/.env` on your computer. Never add it at Render.
+3. Run:
+
+    ```bash
+    make backup
+    ```
+
+The copy is in `local/db-backup`, and Git ignores this folder. The command reads the whole copy one time and shows how many accounts are in it. When something is wrong, it saves nothing and says why.
+
+**This copy is not locked.** Everybody who has the file can read the data of our users. Keep it only on your computer, and delete it after 30 days at the latest, as our privacy policy says. The command shows the names of the old ones.
+
+To bring it back, use a new and empty database, in Git Bash. The second command removes the links of secrets, because the copy has no content of them:
+
+```bash
+docker run --rm -i --network host postgres:18-alpine pg_restore --dbname "<address>" --no-owner --no-privileges --exit-on-error --single-transaction < local/db-backup/<name>.dump
+docker run --rm --network host postgres:18-alpine psql "<address>" -c "DELETE FROM shared_items WHERE kind = 'SECRET'"
+```
+
 ### Bring the Data Back
 
 The script only writes into an **empty** database, so it can never destroy data. Try it on your computer first:
@@ -221,7 +245,11 @@ Look at the page for the state of each service first: [Vercel](https://www.verce
 
 People can report a shared item. You get an email, and `/admin/reports` shows the case. "Turn off" stops the link at once. You can also block the account.
 
-Do many bad links come from people without an account? Set `GUEST_SHARING_ENABLED=false` at Render. Then nobody can share something new without an account, and the old links stay as they are.
+Do many bad links come from people without an account? Open `/admin/system/controls` and turn off "Sharing without an account". Nobody can share something new this way, and the old links stay as they are. New accounts and new files have a switch there too, for example during an attack.
+
+### Tell Everybody Something
+
+Will the site be away for some time? Open `/admin/system/controls` and write a message. It is at the top of every page until the time that you choose. The website can show it only while the backend works.
 
 ### Somebody Writes a Complaint
 

@@ -9,6 +9,7 @@ import com.veryplace.sharing.errors.SharedItemBlockedException;
 import com.veryplace.sharing.errors.SharedItemDangerousException;
 import com.veryplace.sharing.errors.SharedItemExpiredException;
 import com.veryplace.sharing.errors.SharedItemNotFoundException;
+import com.veryplace.sharing.errors.SharedItemNotOpenYetException;
 import com.veryplace.sharing.errors.SharedItemTurnedOffException;
 import com.veryplace.sharing.errors.SharedItemUsedUpException;
 import com.veryplace.sharing.errors.WrongSharePasswordException;
@@ -39,13 +40,14 @@ class VisitorController {
                     + " this counts as one open. A bot, such as the preview of a chat app, does not count. A link that somebody"
                     + " made without an account does not open at once: website says where it goes. Everything else"
                     + " says only what it is and what the visitor needs, and nothing counts. A file without a password also"
-                    + " shows its name and size. Capital letters are fine."
+                    + " shows its name and size. A link that opens later says only when. Capital letters are fine."
                     + " After 100 links that do not exist in 10 minutes, the visitor must wait.";
 
     private static final String OPEN_DESCRIPTION =
             "Needs no login. Checks the password, counts one open and gives back the content: targetUrl for a short link,"
-                    + " text for a text, encryptedText for a secret, and file for a file. A secret is deleted with this. A"
-                    + " wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait."
+                    + " text for a text, encryptedText for a secret, file for a file, note for a note as it is now, and"
+                    + " collection for a collection, with the key to everything in it. A secret is deleted with this."
+                    + " A wrong password does not count as an open. After 10 wrong ones in 15 minutes, the visitor must wait."
                     + " A file can also answer FILES_OFF and DOWNLOAD_LIMIT_REACHED, like its download.";
 
     private final SharedItemFinder items;
@@ -57,6 +59,7 @@ class VisitorController {
         SharedItemBlockedException.class,
         SharedItemDangerousException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         SharedItemUsedUpException.class,
         SecretAlreadyOpenedException.class,
@@ -77,6 +80,7 @@ class VisitorController {
         SharedItemBlockedException.class,
         SharedItemDangerousException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         SharedItemUsedUpException.class,
         SecretAlreadyOpenedException.class,
@@ -96,6 +100,7 @@ class VisitorController {
         SharedItemBlockedException.class,
         SharedItemDangerousException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         SharedItemUsedUpException.class,
         SecretAlreadyOpenedException.class,
@@ -118,6 +123,7 @@ class VisitorController {
         SharedItemBlockedException.class,
         SharedItemDangerousException.class,
         SharedItemTurnedOffException.class,
+        SharedItemNotOpenYetException.class,
         SharedItemExpiredException.class,
         SharedItemUsedUpException.class,
         SecretAlreadyOpenedException.class,

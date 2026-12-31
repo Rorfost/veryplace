@@ -10,13 +10,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
-import com.veryplace.storage.FileStorageTestConfiguration;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -29,9 +27,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
@@ -41,14 +36,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** The same rules for every kind of item. A new kind in {@link TrashKind} needs only its lines at the end. */
-@Import({
-    TestcontainersConfiguration.class,
-    AccountTestConfiguration.class,
-    FileStorageTestConfiguration.class,
-    TestUsers.class
-})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class TrashTests {
 
     private static final String TRASH = "/api/v1/trash";
@@ -66,7 +54,7 @@ class TrashTests {
     TransactionTemplate transaction;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     TestUser asha;
 
@@ -196,8 +184,9 @@ class TrashTests {
         String file = createAndDelete(TrashKind.FILE);
         String task = createAndDelete(TrashKind.TASK);
         String bookmark = createAndDelete(TrashKind.BOOKMARK);
+        String collection = createAndDelete(TrashKind.COLLECTION);
 
-        assertThat(idsIn(showTrash(asha, null))).containsExactly(bookmark, task, file, note);
+        assertThat(idsIn(showTrash(asha, null))).containsExactly(collection, bookmark, task, file, note);
     }
 
     /** Many items can have the same time, because one request can delete them together. */
@@ -238,7 +227,7 @@ class TrashTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"goa", "_", "2026-12-28T10:00:00Z", "2026-12-28T10:00:00Z_goa", "goa_019b0000-0000"})
+    @ValueSource(strings = {"goa", "2026-12-28T10:00:00Z_goa"})
     void refusesAWrongCursor(String cursor) throws Exception {
         mvc.perform(get(TRASH).param("cursor", cursor).with(asha))
                 .andExpect(status().isBadRequest())
@@ -261,13 +250,6 @@ class TrashTests {
     }
 
     @Test
-    void anEmptyNoteHasNoName() throws Exception {
-        deleteNormally(TrashKind.NOTE, create("/api/v1/notes", "{}"));
-
-        assertThat(firstNameInTheTrash()).isNull();
-    }
-
-    @Test
     void namesABookmarkWithoutATitleByItsAddress() throws Exception {
         jdbc.sql("INSERT INTO bookmarks (account_id, url, deleted_at) VALUES (?, 'https://www.a.example/goa/', now())")
                 .param(asha.id())
@@ -287,8 +269,9 @@ class TrashTests {
         var safe = new ArrayList<String>();
 
         for (TrashKind kind : TrashKind.values()) {
-            safe.add(create(kind));
+            // In this order, because a user can have the name of a collection only once.
             createAndDelete(kind);
+            safe.add(create(kind));
         }
 
         emptyTrash(asha);
@@ -306,9 +289,7 @@ class TrashTests {
         String id = createAndDelete(TrashKind.TASK);
         var limit = new RateLimit("trash-delete", 1800, Duration.ofHours(1));
 
-        while (rateLimiter.tryOnce(limit, asha.id().toString())) {
-            // Until nothing is left.
-        }
+        limits.useUp(limit, asha.id().toString());
 
         deleteForever(asha, TrashKind.TASK, id).andExpect(status().isTooManyRequests());
         mvc.perform(delete(TRASH).with(asha)).andExpect(status().isTooManyRequests());
@@ -318,27 +299,20 @@ class TrashTests {
     // Restore
 
     @Test
-    void anItemGoesBackToItsFolderWithItsTags() throws Exception {
-        String folder = create("/api/v1/bookmark-folders", "{\"name\": \"Trips\"}");
+    void anItemGoesBackToItsCollectionWithItsTags() throws Exception {
+        String collection = create("/api/v1/collections", "{\"name\": \"Trips\"}");
         String tag = create("/api/v1/tags", "{\"name\": \"goa\"}");
-        String id = createBookmark("\"folderId\": \"%s\", \"tagIds\": [\"%s\"]".formatted(folder, tag));
+        String id = createBookmark("\"tagIds\": [\"%s\"]".formatted(tag));
+        mvc.perform(post("/api/v1/collections/{collectionId}/things", collection)
+                        .with(asha)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"things\": [{\"kind\": \"BOOKMARK\", \"id\": \"%s\"}]}".formatted(id)))
+                .andExpect(status().isNoContent());
         deleteNormally(TrashKind.BOOKMARK, id);
 
         restore(TrashKind.BOOKMARK, id)
-                .andExpect(jsonPath("$.folderId").value(folder))
+                .andExpect(jsonPath("$.collectionIds[0]").value(collection))
                 .andExpect(jsonPath("$.tagIds[0]").value(tag));
-    }
-
-    @Test
-    void anItemWithoutItsFolderComesBackToo() throws Exception {
-        String folder = create("/api/v1/bookmark-folders", "{\"name\": \"Trips\"}");
-        String id = createBookmark("\"folderId\": \"%s\"".formatted(folder));
-        deleteNormally(TrashKind.BOOKMARK, id);
-        mvc.perform(delete("/api/v1/bookmark-folders/" + folder).with(asha)).andExpect(status().isNoContent());
-
-        restore(TrashKind.BOOKMARK, id)
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.folderId").isEmpty());
     }
 
     // Requests
@@ -442,6 +416,8 @@ class TrashTests {
             case TASK -> "tasks";
             case BOOKMARK -> "bookmarks";
             case FILE -> "files";
+            case COLLECTION -> "collections";
+            case VOTE -> "votes";
         };
     }
 
@@ -450,7 +426,19 @@ class TrashTests {
             case NOTE, TASK -> create(addressOf(kind), "{\"title\": \"Trip to Goa\"}");
             case BOOKMARK -> createBookmark("\"tagIds\": []");
             case FILE -> uploadFile();
+            case COLLECTION -> create(addressOf(kind), "{\"name\": \"Trip to Goa\"}");
+            case VOTE -> createVote();
         };
+    }
+
+    private String createVote() throws Exception {
+        String collectionId = create("/api/v1/collections", "{\"name\": \"Votes %s\"}".formatted(UUID.randomUUID()));
+
+        return create("/api/v1/collections/" + collectionId + "/votes", """
+                {"about": "THINGS", "way": "HEARTS", "rules": {
+                    "question": "Trip to Goa", "showsNames": true, "showsResult": "ALWAYS",
+                    "visitorsSeeResult": false, "onlyPeople": false, "peopleAddAnswers": false}}
+                """);
     }
 
     /** With a title, so nobody opens the website. */

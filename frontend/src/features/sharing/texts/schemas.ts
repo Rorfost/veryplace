@@ -2,15 +2,14 @@ import { z } from "zod";
 import {
     noShareOptions,
     shareOptionsShape,
-    toChangedRules,
     toNewRules,
-    toShareOptions,
 } from "../options/share-options-values";
 import type { SharedText } from "./queries";
 
 const MAX_CONTENT = 100_000;
 
-export const textSchema = z.object({
+/** For a text that exists. The share box changes its options. */
+export const textFieldsSchema = z.object({
     // Without "trim", because spaces at the start mean something in code.
     content: z
         .string()
@@ -21,6 +20,12 @@ export const textSchema = z.object({
         }),
     title: z.string().trim().max(100, "Use at most 100 characters."),
     format: z.enum(["PLAIN", "CODE"]),
+});
+
+export type TextFieldsValues = z.infer<typeof textFieldsSchema>;
+
+export const textSchema = z.object({
+    ...textFieldsSchema.shape,
     ...shareOptionsShape,
 });
 
@@ -42,24 +47,22 @@ export function toNewText({ content, title, format, ...options }: TextValues) {
     };
 }
 
-export function toTextValues(text: SharedText): TextValues {
+export function toTextValues(text: SharedText): TextFieldsValues {
     return {
         content: text.content,
         title: text.title ?? "",
         format: text.format,
-        ...toShareOptions(text),
     };
 }
 
 /** Only what the user changed. */
 export function toTextChanges(
-    { content, title, format, ...options }: TextValues,
+    { content, title, format }: TextFieldsValues,
     text: SharedText,
 ) {
     return {
         content: content === text.content ? undefined : content,
         title: title === (text.title ?? "") ? undefined : title || null,
         format: format === text.format ? undefined : format,
-        ...toChangedRules(options, text),
     };
 }

@@ -3,12 +3,16 @@
 import { cn } from "cn";
 import { FreshVisit } from "@/components/fresh-visit";
 import { PageHeading } from "@/components/page-heading";
+import { BackLink } from "@/components/back-link";
+import { useCollectionInAddress } from "@/features/collections/back-to-collection";
 import { useScrollPlace } from "@/lib/use-scroll-place";
+import { GivenList } from "@/features/work/given-screen";
 import { canAddTo, NewTask } from "./list/new-task";
 import { TaskFilters } from "./list/task-filters";
+import { TaskLists } from "./list/task-lists";
 import { TaskList } from "./list/task-list";
 import { TaskPane } from "./open-task/task-pane";
-import { usePlace, useTaskFilter } from "./tasks-address";
+import { GIVEN, usePlace, useTaskFilter } from "./tasks-address";
 
 /**
  * The list and the open task. On a large screen, the task opens on the right. On a phone, it takes
@@ -16,7 +20,11 @@ import { usePlace, useTaskFilter } from "./tasks-address";
  */
 export function TasksScreen() {
     const filter = useTaskFilter();
-    const openId = usePlace();
+    const place = usePlace();
+    // "/tasks/given" is not a task, but the list of what the user does in collections.
+    const isGiven = place === GIVEN;
+    const openId = isGiven ? undefined : place;
+    const collection = useCollectionInAddress();
     const isListOpen = openId === undefined;
 
     useScrollPlace(isListOpen, openId);
@@ -38,11 +46,26 @@ export function TasksScreen() {
                 )}
             >
                 <div className="@container max-w-3xl">
+                    {collection && (
+                        <BackLink href={collection.href}>
+                            {collection.name}
+                        </BackLink>
+                    )}
                     <PageHeading>Tasks</PageHeading>
 
-                    {canAddTo(filter.view) && <NewTask filter={filter} />}
-                    <TaskFilters filter={filter} />
-                    <TaskList filter={filter} openId={openId} />
+                    <TaskLists isGiven={isGiven} />
+
+                    {isGiven ? (
+                        <GivenList />
+                    ) : (
+                        <>
+                            {canAddTo(filter.view) && (
+                                <NewTask filter={filter} />
+                            )}
+                            <TaskFilters filter={filter} />
+                            <TaskList filter={filter} openId={openId} />
+                        </>
+                    )}
                 </div>
             </section>
 

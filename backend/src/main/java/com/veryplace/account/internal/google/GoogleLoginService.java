@@ -6,6 +6,8 @@ import com.veryplace.account.internal.persistence.AccountEntity;
 import com.veryplace.account.internal.persistence.AccountRepository;
 import com.veryplace.account.internal.persistence.EmailVerificationRepository;
 import com.veryplace.account.internal.shared.SecurityHistory;
+import com.veryplace.controls.AppSwitch;
+import com.veryplace.controls.AppSwitches;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +27,7 @@ class GoogleLoginService {
     private final SecurityHistory history;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
+    private final AppSwitches switches;
 
     /**
      * Returns the ID of the account, and creates one at the first login.
@@ -98,6 +101,10 @@ class GoogleLoginService {
     }
 
     private AccountEntity createAccount(GoogleUser user) {
+        if (!switches.isOn(AppSwitch.SIGN_UP)) {
+            throw new GoogleLoginException(GoogleLoginProblem.SIGN_UP_OFF);
+        }
+
         AccountEntity account = new AccountEntity(user.email(), user.accountName(), null);
         account.confirmWithGoogle(user.id(), user.accountName());
 

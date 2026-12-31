@@ -7,6 +7,9 @@ import type { TaskFilter, View } from "./queries";
 /** A place in the tasks: the ID of a task, or nothing for the list. */
 export const { usePlace, openPlace, PlaceLink } = placesOf("/tasks");
 
+/** The place of everything that the user does in collections. */
+export const GIVEN = "given";
+
 const VIEWS: View[] = ["OPEN", "TODAY", "UPCOMING", "OVERDUE", "DONE"];
 
 /** Which tasks the list shows. It is in the address, so it is still there after a reload. */

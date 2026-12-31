@@ -2,24 +2,29 @@
 
 A PRD (Product Requirements Document) explains what we are building, for whom, and why.
 
-**Status:** the feature list for the first release is accepted. We design and build one feature at a time, so small details may still change.
+**Status:** the first release and the parts 11 to 19 are built. The reasons are in No. 99 to 102 in [DECISIONS](DECISIONS/README.md). We design and build one feature at a time, so small details may still change.
 
 ## The Problem
 
 People keep their digital life in too many places. Notes are in one app, tasks in another, links in a chat, and files in an email. It is hard to remember where something is, and hard to share it safely.
 
+Things that belong together are also in different places. For one trip, there is a plan, two tickets, three websites and a list of what to pack. To share them, people send ten messages, and a week later nobody finds them.
+
 ## Our Solution
 
-VeryPlace is one web app where people can **save** their things, **find** them quickly and **share** them safely.
+**Put anything together. Share it with one link.**
+
+VeryPlace is one web app where people can **save** their things, **find** them quickly and **share** them safely: one single thing, or everything about a topic at once.
 
 ## Who It Is For
 
-This is our first guess. We need to check it with real people.
+VeryPlace is for everybody. A trip, a course or a project for a client are only examples. This is our first guess, and we need to check it with real people.
 
 | User | What they need |
 |---|---|
-| Students and professionals | Keep notes, tasks and links together |
+| Everybody who plans, learns or collects something | Keep the notes, files, websites and tasks for it together |
 | People who share often | Send a link, file or secret, and control who can open it |
+| People who do something together | Look at the same things, decide together, and share the work |
 | People who open a shared link | See the content fast, without creating an account |
 | Admin (our team) | See how the whole app is doing, read reports and stop bad content |
 
@@ -27,12 +32,14 @@ This is our first guess. We need to check it with real people.
 
 - Saving something takes only a few seconds.
 - People can find anything they saved from one search box.
-- Sharing is safe and easy to control.
+- Things that belong together can be shared with one link.
+- Sharing is safe and easy to control. People always know who can see something.
 - The app feels fast and simple on mobile and desktop.
 
 ## What We Will Not Do
 
-- We will not copy big services such as Google Drive or Google Calendar. We will connect to them later.
+- We will not copy big services such as Google Drive or Google Docs. We only want giving access to be as easy as there. Two people cannot write in the same note at the same moment.
+- We will not add a feature that has nothing to do with putting things together, finding them or sharing them. The list is in [Not Now](#not-now).
 - We will not sell user data.
 - We will not add many features at once. A few good features come first.
 
@@ -99,7 +106,7 @@ Rules:
 - Format the text: headings, lists, checklists, quotes, code and links.
 - Pin important notes to the top.
 - Delete a note, and bring it back with "Undo".
-- Group notes with folders and tags. Deleting a folder or a tag never deletes a note.
+- Group notes with collections and tags. Deleting a collection or a tag never deletes a note.
 - Find a note with the search. It looks in the title and the text, and shows the place of the found words.
 - Notes save automatically, and the user can see that they are saved.
 - Two devices never overwrite each other. The user chooses which text to keep.
@@ -115,7 +122,7 @@ Rules:
 ### 5. Bookmarks
 
 - Save a website link. The app fills in the title.
-- Group bookmarks with folders or tags.
+- Group bookmarks with collections or tags.
 
 ### 6. Trash and Restore
 
@@ -128,17 +135,18 @@ Rules:
 
 ### 7. Dashboard
 
-- See tasks that are due soon, recent notes, recent bookmarks and active short links, with the number of opens.
+- See tasks that are due soon, recent collections, notes and bookmarks, and active short links with the number of opens.
 - Mark a task as done.
 - It is the same for everybody. A user cannot choose the parts yet.
-- Quickly add a task, a note, a bookmark or a short link from here.
+- Paste, type or drop anything into one box, and choose the collection where it goes.
+- Somebody new is asked first: "What do you want to put together?" The answer is the name of the first collection. One click skips it.
 
 ### 8. Search
 
-- Search notes, tasks, bookmarks, files, links, texts and secrets from one box. Every page leads to it.
+- Search collections, notes, tasks, bookmarks, files, links, texts and secrets from one box. Every page leads to it.
 - All words must be in the item, and the beginning of a word is enough. The result shows the place in the text.
-- Files are found by their name, and secrets by their label.
-- Filter results by kind, and by the last week, month or year.
+- Files are found by their name, and secrets by their label. Collections are found by their name and description, and come first.
+- Filter results by kind, by the last week, month or year, and by collection.
 - A user can only find their own items.
 
 ### 9. Feedback and Reports
@@ -146,6 +154,7 @@ Rules:
 - Send a bug, feedback or idea from any page, with an optional screenshot.
 - Tell the user which page and browser details we collect.
 - Anyone can report a shared link as spam, phishing (a page that tries to steal information), harmful or something else.
+- Somebody who can open a collection, a note or a file of another person can report it, also when it has no link. The admin sees the owner and the report, never the content, and can end the access of all others.
 - The admin page lists all reports, with filters and a status: New, In progress or Resolved.
 - An admin can turn off a reported link.
 - Our team gets an email about new reports.
@@ -157,14 +166,20 @@ Rules:
 - For everybody else, the pages of the panel do not exist.
 - The start page shows the numbers of the whole app: users, shared things, files, space, traffic and the database.
 - The panel shows only numbers here, never the private content of a user.
+- Visits: how many, from which kind of device and website, and which part of VeryPlace people saw first. One tab is one visit, and a refresh is not a new one.
+- A button loads the newest numbers without loading the page again.
 - A list shows all users, with filters (active, not confirmed, blocked, deleted) and a search by username, email or account ID.
 - One page for each user shows the account, the open logins, the security history, numbers, and what people reported.
-- The admin can log out a user, send a link for a new password, block an account, take away a bad username, delete or restore an account, and remove a deleted one for good.
+- The admin sees the photo and the text of a public profile. For a private one, only that it is private.
+- The admin can log out a user, send a link for a new password or to confirm the email, give a user more or less space, turn off a public profile, block an account, take away a bad username, delete or restore an account, and remove a deleted one for good.
 - A blocked user gets an email with the reason. All links of this user stop until the admin ends the block.
 - A history shows everything that the admin did, with who, what, when and why. Nobody can change it.
 - Charts show how the app grows: new users, new shared things, opens, traffic and space, for 30 days, 90 days or one year.
 - The admin sees if each background job works, and can start it. Failed emails show only their kind, never the address or the text.
 - The admin sees the size of the database and of each table, but cannot change anything there.
+- The admin can turn off new accounts, sharing without an account and new files for a time, and show one message to everybody.
+- The admin can ban a username before somebody takes it, and allow it again.
+- Charts also show the visits, the active users, and the new collections, notes, files, tasks and bookmarks. All numbers can be saved as a CSV file.
 
 ## Quality Needs
 
@@ -177,29 +192,171 @@ Rules:
 | Devices | Mobile, tablet and desktop |
 | Safety | Limits, reports and a way to turn off bad links are ready before public sharing opens |
 
-## Later Releases
+## Collections and Access
 
-The order is not fixed. We will choose based on what users ask for.
+Everything in this part works.
 
-| Feature | Note |
+### 11. One Way to Share
+
+- Share a note or a bookmark too, not only files, links and texts. A shared bookmark is a short link to its website.
+- One share box for everything. It always answers the question: who can see this?
+- A shared note always shows the latest text.
+
+### 12. Collections
+
+This part works. A collection holds everything about one topic: notes, files, bookmarks, tasks, short links and texts.
+
+- Give it a name and a short description, and choose the order of the things.
+- Make a new thing right inside, or add one from any list. One thing can be in several collections.
+- Share the whole collection with one link, with the same controls as every other link. The link always shows what is in it now.
+- A thing can stay private inside a shared collection. Then only the owner sees it, and nothing tells visitors that something is missing.
+- Visitors read notes, download files, open websites and see tasks with their text, due date and "done". They never see tags or priorities. The name of the owner is visible only when the owner switches it on.
+- One visit counts as one open, and asks for the password one time, for up to 24 hours. "Only me" ends all visits at once.
+- A program or a dangerous website is hidden from visitors, and the owner reads why.
+- Before something becomes visible to others, the page says so.
+- Taking a thing out never deletes it, and deleting a collection never deletes its things. A deleted collection can be restored for 30 days.
+- A secret cannot be in a collection, because it opens only one time.
+- One box takes everything: paste a website, type a text or drop a file, and VeryPlace saves it as the right kind of thing.
+- Put headings between the things, such as "Day 1". The owner can turn a collection into steps. Then each person ticks off what is done, and nobody else sees it. Without an account, the browser remembers it.
+- The search and the dashboard show collections too.
+
+### 13. People and Access
+
+The owner chooses who can open a thing:
+
+| Choice | Who | Login |
+|---|---|---|
+| Only me | nobody else. Everything new starts like this | |
+| People I add | people by username or email | needed |
+| Anyone with the link | everybody who has the link | needed only to edit |
+
+And what they can do:
+
+| | Can view | Can edit | Owner |
+|---|---|---|---|
+| Open, read, download | yes | yes | yes |
+| Add, change and take out things | | yes | yes |
+| Delete for good, give access to others | | | yes |
+
+- It works for a collection and for a single note. A single file can only be viewed and downloaded.
+- Somebody without an account gets one email. After the sign-up with this email, the thing is there. I never learn if an email has an account.
+- "Anyone with the link can edit" works only with a login. I see everybody who came this way, and can remove them.
+- "Shared with me" shows what other people share with me. "Shared by me" shows everything that others can see, and I can close each one there, and open it again.
+- Everything in a collection belongs to its owner, also what other people add. So nothing disappears when somebody leaves. Each thing says who added it.
+- When somebody adds an own thing, a copy goes into the collection. The original stays private.
+- The owner can bring back an older version of a note, up to 30 days old.
+- When two people change the same note, nobody loses a text.
+- Other people see my name, my username and my photo, never my email.
+- I can remove a thing that somebody shared with me, and block this person.
+
+**The owner is the admin of a collection.** One page has everything:
+
+- Add and remove people, and change what they can do.
+- Turn the link on and off, and choose if people can vote, take work or add things without an account.
+- Accept or refuse things that others want to add.
+- Close the collection for all others with one switch, and open it again later.
+- See a short history of who added, changed or took out what.
+- Hand over the collection to another person. So the group keeps it when the owner leaves.
+
+VeryPlace is for friends, families and group projects with up to 50 people in one collection, not for companies.
+
+### 14. Save a Copy
+
+- Save an own copy of a shared collection, note, file or website. The copy is private, and later changes do not come over.
+- The answer says which things did not come along, such as a file without enough space or a text with a password.
+- The owner can turn it off for each thing.
+- Without an account, the browser remembers the wish until the person is logged in.
+- Start with one of six examples: a trip, a course, a group project, recipes, an event or a new home. The user sees what is in it first, and can change or delete everything after.
+
+### 15. Public Profile
+
+- One page at `/u/username` with my name, my photo, a short text and up to 10 links, such as GitHub, LinkedIn, Codeforces, my own website or an email address.
+- Show chosen collections, notes, files, short links and texts on it. Only things with an open link can be there, and nothing comes there by itself.
+- Choose what comes first, and if things show as a list or as cards. A preview shows what visitors see.
+- A QR code for a business card or a poster.
+- It is private until I make it public. My email is never there, except when I add it myself. Search engines do not list the page.
+- Everybody can report a profile. Then the admin looks at it, and can turn it off or take away a bad photo.
+
+### 16. Collect from Others
+
+- A link where other people can add files, websites and notes to a collection.
+- When the owner switches it on, this also works without an account: a few things in one day, and smaller files. The owner accepts each thing first.
+- Looking and adding are the only things that work without an account. To vote, to take work or to change something, people log in.
+- Everybody sees only what they sent, and can take it back until the owner keeps it.
+- More than one link for the same thing, such as one for friends and one with a password for a client. Each has a label, its own rules and its own numbers.
+
+### 17. Decide and Work Together
+
+**Votes and questions**
+
+- Vote on the things of a collection, such as three hotels, or ask a question with own answers, such as "Which weekend?".
+- Three ways: hearts, choose one or more, or yes, maybe and no.
+- The owner decides until when, and when people see the result. One vote for each account, and everybody can change it until the end.
+- The owner can allow votes without names. Then nobody sees who chose what, also not the owner. When the vote ends, we keep only the numbers.
+- The owner marks one answer as chosen, and can make a task out of it.
+
+**Sharing the work**
+
+- "I'll take this": take an open thing from a shared collection, and give it back when it does not work.
+- The owner or an editor can also give a thing to a person, with a day and a short sentence. This person can say "I can't".
+- A thing is open, taken or done. The owner can look at finished work first.
+- One view shows who does what, what is open and what is late. My own task list shows everything that others gave me, with reminders.
+- More than one person can take the same thing, such as "3 drivers, 1 is missing".
+
+**Lists and surprises**
+
+- Sign-up lists, such as "Who brings what".
+- Wish lists: a present that somebody takes is gone for the others, and the owner does not learn who takes what.
+- A link that opens only on a date. Friends can fill a collection in secret, and it opens on the birthday.
+
+All of this needs an account. Somebody without one who taps on "Vote" can sign up, and then the vote is made at once. This is no tool for large projects: no hours, no reports and no comparison of people.
+
+### 18. Fill It Faster
+
+- Pictures in notes.
+- Save the open website into a collection with one click.
+- Save from other apps on the phone with the "Share" button, where the phone allows it for websites.
+- Bring in bookmarks and notes from other apps.
+
+### 19. Links That People Come Back To
+
+- See what is new since my last visit. Follow a collection, and get at most one short email each day.
+- A cover picture, and a choice between list and gallery.
+- The whole collection as one page to print or to save as a PDF.
+
+### 20. Developer Mode
+
+- A hidden part for people who build software. 7 taps on the version in the settings open it, like on an Android phone.
+- A public page says that it exists, and gives a hint where.
+- It has a guide to our whole API, all parts of our design, the state of the server, how everything works together, and an X-ray that shows the requests of a page.
+- It shows nothing private and gives no more rights. The admin always has it.
+
+## Later
+
+These are small, and fit to the rest. They come when users ask for them: repeating tasks, read later, and comments.
+
+## Not Now
+
+Each of these is a large product of its own, and none of them makes collections or sharing better. We look again when many people use VeryPlace.
+
+| Feature | Why not now |
 |---|---|
-| Calendar and Google Calendar | See events and tasks together |
-| Public profile page | One page with your important links |
-| Scheduled links | A link that opens only after a set date |
-| Repeating tasks, read later | More help for daily work |
-| Connected apps and notifications | Gmail, Slack and Discord first |
-| Password vault | Needs very strong security, so it comes later |
-| Smart assistant | Helps you find things and get tasks done |
-| Browser extension and mobile app | Save things from anywhere |
-| Import from other apps | Bring in bookmarks and notes |
+| Calendar and Google Calendar | People already have a calendar |
+| Connected apps, and notifications from other apps | Much work for each app, and some of them do not allow it |
+| Password vault | Needs very strong security, and most browsers have one |
+| Smart assistant | Costs money for each question |
+| Browser extension, mobile and desktop app | The website works on every device |
+| Automation, and tools for developers | Too early without many users |
 
 ## Risks
 
 | Risk | What we do |
 |---|---|
 | People use our links for spam or phishing | Rate limits, reports and fast removal from day one |
-| Too many features make the app confusing | Release in small steps |
-| Other apps limit what we can connect to | Check their current rules before we plan a connection |
+| Too many features make the app confusing | A new feature must make collections or sharing better. We release in small steps |
+| People share more than they want | Everything starts private. The page says who can see something, before it is visible |
+| Somebody with access destroys a text | Older versions of a note, and only the owner can delete for good |
+| People use invitations for spam | Limits, no own text in the email, and a way to block a person |
 | Free storage has limits | 20 MB for each file, and an easy move to Cloudflare R2 |
 
 ## How We Will Know It Works
@@ -212,6 +369,13 @@ We will measure these after launch, and set target numbers when we have real dat
 - How fast we handle reports
 
 The admin panel shows all four under "Over time", without a tracking tool.
+
+Later, we also want to know (**Planned**):
+
+- How many users make a collection with three or more things
+- How many collections are shared, and how many of these are opened
+- How many visitors save a copy and stay
+- How many people sign up because they want to vote or take something
 
 ## Open Questions
 

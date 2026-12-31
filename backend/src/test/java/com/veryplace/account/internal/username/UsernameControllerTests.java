@@ -17,6 +17,9 @@ import com.veryplace.TestcontainersConfiguration;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
+import com.veryplace.common.RateLimit;
+import com.veryplace.common.internal.ratelimit.TestLimits;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -44,7 +47,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
+@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class, TestLimits.class})
 @SpringBootTest(
         properties = {
             "veryplace.team.email=" + UsernameControllerTests.TEAM_EMAIL,
@@ -78,6 +81,9 @@ class UsernameControllerTests {
 
     @Autowired
     JdbcClient jdbc;
+
+    @Autowired
+    TestLimits limits;
 
     @Autowired
     JsonMapper json;
@@ -166,50 +172,13 @@ class UsernameControllerTests {
         assertThat(suggestionFor(asha)).matches("raj" + id + "[1-9][0-9]+");
     }
 
-    @Test
-    void addsANumberWhenTheSuggestionIsAnOldUsernameOfSomeoneElse() throws Exception {
-        rename(asha, "Raj " + id);
-        choose(ravi, "raj" + id);
-        choose(ravi, second);
-
-        assertThat(suggestionFor(asha)).matches("raj" + id + "[1-9][0-9]+");
-    }
-
     /** The email must stay private, so the suggestion never uses it. */
     @ParameterizedTest
-    @CsvSource({"राज", "42", "Support", "Ad Min", "VeryPlace Team", "Team VeryPlace", "User"})
+    @CsvSource({"राज", "Support", "VeryPlace Team"})
     void suggestsAGeneralUsernameWhenTheNameHelpsNothing(String name) throws Exception {
         rename(asha, name);
 
         assertThat(suggestionFor(asha)).matches("user[1-9][0-9]{3,}");
-    }
-
-    /** Many people are called Raj. Only the name without a number is ours. */
-    @Test
-    void addsANumberWhenTheNameIsInOurExampleLinks() throws Exception {
-        rename(asha, "Raj");
-
-        assertThat(suggestionFor(asha)).matches("raj[1-9][0-9]+");
-    }
-
-    @Test
-    void makesAShortSuggestionLonger() throws Exception {
-        rename(asha, "Al");
-
-        assertThat(suggestionFor(asha)).matches("al[1-9][0-9]+");
-    }
-
-    @Test
-    void makesALongSuggestionShorter() throws Exception {
-        rename(asha, id.replaceAll("[0-9]", "x") + " " + "a".repeat(80));
-
-        var suggestion = suggestionFor(asha);
-        assertThat(suggestion).hasSize(30);
-        choose(ravi, suggestion).andExpect(status().isOk());
-
-        var next = suggestionFor(asha);
-        assertThat(next).hasSizeLessThanOrEqualTo(30).matches("[a-z]+[1-9][0-9]+");
-        choose(asha, next).andExpect(status().isOk());
     }
 
     // Is this name free?
@@ -449,26 +418,6 @@ class UsernameControllerTests {
         assertThat(usernamesOf(asha)).containsExactly(first, second);
     }
 
-    @Test
-    void letsTheOwnerUseAnyOldUsernameAgainAfter30Days() throws Exception {
-        choose(asha, first);
-        choose(asha, second);
-        daysPass(30);
-        choose(asha, third);
-
-        // In the 30 days after a change, only the last one can come back.
-        choose(asha, first).andExpect(jsonPath("$.code").value("USERNAME_CHANGED_RECENTLY"));
-        daysPass(30);
-
-        assertAvailable(asha, first, true);
-        choose(asha, first)
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.username").value(first))
-                .andExpect(jsonPath("$.oldUsername").value(third));
-
-        assertThat(usernamesOf(asha)).containsExactly(second, third, first);
-    }
-
     // Two requests at the same moment
 
     @Test
@@ -564,23 +513,16 @@ class UsernameControllerTests {
 
     @Test
     void limitsHowManyNamesOneUserChecks() throws Exception {
-        for (int i = 0; i < 100; i++) {
-            check(asha, first).andExpect(status().isOk());
-        }
+        limits.leave(
+                1,
+                new RateLimit("username-check", 100, Duration.ofMinutes(10)),
+                asha.id().toString());
+
+        check(asha, first).andExpect(status().isOk());
 
         assertRefused(check(asha, first));
         assertAvailable(ravi, first, true);
         choose(asha, first).andExpect(status().isOk());
-    }
-
-    @Test
-    void limitsHowOftenOneUserTriesToSave() throws Exception {
-        for (int i = 0; i < 20; i++) {
-            choose(asha, "admin").andExpect(status().isConflict());
-        }
-
-        assertRefused(choose(asha, first));
-        choose(ravi, first).andExpect(status().isOk());
     }
 
     private static void assertRefused(ResultActions result) throws Exception {

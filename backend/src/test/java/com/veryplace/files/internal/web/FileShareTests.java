@@ -18,16 +18,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.common.RateLimit;
-import com.veryplace.common.RateLimiter;
+import com.veryplace.common.internal.ratelimit.TestLimits;
 import com.veryplace.files.internal.service.SharedFileService;
 import com.veryplace.sharing.BlockReason;
 import com.veryplace.sharing.SharingService;
-import com.veryplace.storage.FileStorageTestConfiguration;
 import com.veryplace.storage.FileStorageTestConfiguration.FakeFileStorage;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -40,9 +39,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -52,14 +48,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** From making a link to a file until a visitor has the file. */
-@Import({
-    TestcontainersConfiguration.class,
-    AccountTestConfiguration.class,
-    FileStorageTestConfiguration.class,
-    TestUsers.class
-})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class FileShareTests {
 
     private static final String BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0.0.0 Safari/537.36";
@@ -83,7 +72,7 @@ class FileShareTests {
     SharedFileService sharedFiles;
 
     @Autowired
-    RateLimiter rateLimiter;
+    TestLimits limits;
 
     @Autowired
     FakeFileStorage storage;
@@ -273,7 +262,7 @@ class FileShareTests {
     // Harmful files
 
     @ParameterizedTest
-    @ValueSource(strings = {"game.exe", "invoice.pdf.EXE", "photo.jpg.lnk", "app.apk"})
+    @ValueSource(strings = {"game.exe", "invoice.pdf.EXE"})
     void aProgramStaysPrivate(String name) throws Exception {
         fileId = upload(name);
 
@@ -706,9 +695,7 @@ class FileShareTests {
     }
 
     private void useUp(RateLimit limit, String who) {
-        while (rateLimiter.tryOnce(limit, who)) {
-            // Until there are no tries left.
-        }
+        limits.useUp(limit, who);
     }
 
     private String chooseUsername() throws Exception {

@@ -12,8 +12,12 @@ import java.util.UUID;
  * @param name the end of the link that the user chose. Empty when the link has only a code
  * @param status when several things stop the item, only the one that counts first
  * @param blockReason empty when VeryPlace did not block it
+ * @param opensAt nobody can open it before this time. Empty when it works at once
  * @param expiresAt empty when it has no end
  * @param maxOpens empty when there is no limit
+ * @param visitorsCanEdit true when everybody can edit who has the link and a login
+ * @param label how the owner calls this link, such as "For my class". Empty for none
+ * @param contentId what it opens, such as a note. Empty for a kind that exists only with its link
  */
 public record SharedItem(
         UUID id,
@@ -22,8 +26,13 @@ public record SharedItem(
         String name,
         SharedItemStatus status,
         BlockReason blockReason,
+        Instant opensAt,
         Instant expiresAt,
         boolean hasPassword,
         Integer maxOpens,
         long openCount,
-        Instant createdAt) {}
+        boolean visitorsCanEdit,
+        Instant createdAt,
+        LinkRole role,
+        String label,
+        UUID contentId) {}

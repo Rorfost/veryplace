@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.veryplace.common.FrontendProperties;
+import com.veryplace.common.SupportProperties;
 import com.veryplace.email.EmailException;
 import com.veryplace.email.EmailMessage;
 import jakarta.mail.MessagingException;
@@ -69,7 +71,9 @@ class DefaultEmailSenderTests {
                         throw problem;
                     }
                 },
-                PROPERTIES);
+                PROPERTIES,
+                new FrontendProperties("https://example.com"),
+                new SupportProperties(""));
     }
 
     private static String messageId(MimeMessage email) {

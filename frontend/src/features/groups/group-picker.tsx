@@ -28,15 +28,15 @@ type GroupPickerProps = {
     /** The IDs of the chosen groups. */
     chosen: string[];
     onChoose: (ids: string[]) => void;
-    /** Such as "No folder". With it, the user chooses only one. */
+    /** Such as "No collection". With it, the user chooses only one. */
     none?: string;
     /** The most that the user can choose. */
     max?: number;
-    /** Opens the place to rename and delete groups. */
+    /** Opens the place to rename and delete tags. */
     onEdit?: () => void;
 };
 
-/** Finds a folder or a tag while the user types, or creates a new one with that name. */
+/** Finds a collection or a tag while the user types, or creates a new one with that name. */
 export function GroupPicker({
     kind,
     trigger,
@@ -46,7 +46,7 @@ export function GroupPicker({
     max = Infinity,
     onEdit,
 }: GroupPickerProps) {
-    const { icon: Icon, word, edit, maxLength } = groupKinds[kind];
+    const { icon: Icon, word, maxLength } = groupKinds[kind];
     const isSingle = none !== undefined;
 
     const groups = useGroups(kind);
@@ -175,11 +175,6 @@ export function GroupPicker({
                                 <span dir="auto" className="min-w-0 truncate">
                                     {group.name}
                                 </span>
-                                {group.count !== undefined && (
-                                    <span className="text-sm text-muted-foreground tabular-nums">
-                                        {group.count}
-                                    </span>
-                                )}
                             </PickerItem>
                         );
                     }}
@@ -201,7 +196,7 @@ export function GroupPicker({
                                 onEdit();
                             }}
                         >
-                            {edit}
+                            Edit tags
                         </Button>
                     </div>
                 )}

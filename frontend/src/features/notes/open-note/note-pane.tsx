@@ -3,18 +3,20 @@
 import { useState } from "react";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { useAccount } from "@/features/account/session/login-watcher";
+import { canEdit } from "@/features/access/own-thing";
 import { ItemProblem } from "@/features/sharing/owner/item-problem";
 import { type Note, type NoteGroups, useNote } from "../queries";
 import { type Draft, findDraft } from "../saving/drafts";
 import type { SaverStart } from "../saving/note-saver";
 import { emptyText, textOf } from "../saving/note-text";
 import { NoteEditor } from "./note-editor";
+import { NoteToRead } from "./note-to-read";
 
 type NotePaneProps = {
     noteId: string;
     /** True for a note that starts now. */
     isNew: boolean;
-    /** The folder and the tags of a new note. */
+    /** The collection and the tag of a new note. */
     groups: NoteGroups;
     autoFocus: boolean;
     onWrite: () => void;
@@ -35,6 +37,15 @@ export function NotePane({
     const note = useNote(noteId, isOnlyHere);
     const start = findStart(draft, note.data, isOnlyHere, groups);
 
+    if (note.data && !canEdit(note.data.access)) {
+        // The owner can end the access while the note is open.
+        return note.error?.code === "NOTE_NOT_FOUND" ? (
+            <Problem note={note} />
+        ) : (
+            <NoteToRead note={note.data} />
+        );
+    }
+
     if (start) {
         return (
             <NoteEditor
@@ -49,7 +60,15 @@ export function NotePane({
     }
 
     if (note.isError) {
-        return (
+        return <Problem note={note} />;
+    }
+
+    return <OpeningNote />;
+}
+
+function Problem({ note }: { note: ReturnType<typeof useNote> }) {
+    return (
+        note.error && (
             <div className="p-5 md:p-8">
                 <ItemProblem
                     kind="note"
@@ -59,10 +78,8 @@ export function NotePane({
                     listHref="/notes"
                 />
             </div>
-        );
-    }
-
-    return <OpeningNote />;
+        )
+    );
 }
 
 export function OpeningNote() {

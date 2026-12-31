@@ -35,7 +35,9 @@ test("a forgotten password", async ({ page }) => {
     const user = await logInAsNewUser(page);
     const newPassword = "another long password 7";
 
-    await page.goto("/dashboard");
+    // Someone who is logged in cannot type another email. The settings know the right one.
+    await page.goto("/forgot-password");
+    await page.waitForURL("/settings#password");
     await logOut(page, user);
 
     await page.getByRole("link", { name: /forgot/i }).click();

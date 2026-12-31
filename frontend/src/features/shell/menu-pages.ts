@@ -1,14 +1,17 @@
 import { usePathname } from "next/navigation";
 import {
-    LayoutDashboardIcon,
+    CodeXmlIcon,
+    HouseIcon,
     type LucideIcon,
     SearchIcon,
     SettingsIcon,
     ShieldIcon,
     Trash2Icon,
     UserRoundIcon,
+    UsersRoundIcon,
 } from "lucide-react";
 import { itemIcons } from "@/components/item-kinds";
+import { useNewSharedCount } from "@/features/access/queries";
 import { useAccount } from "@/features/account/session/login-watcher";
 import { isInsidePage } from "@/lib/page-address";
 
@@ -20,19 +23,42 @@ export type MenuPage = {
     isStartPage?: boolean;
     /** Another page that belongs to a start page, such as its second tab. */
     alsoAt?: string;
+    /** How many things on it are new. */
+    news?: number;
+};
+
+const sharedPage: MenuPage = {
+    address: "/shared",
+    name: "Shared",
+    icon: UsersRoundIcon,
 };
 
 /** The pages in the menu, the most important ones first. Add a page only when it works. */
 export const menuPages: MenuPage[] = [
-    { address: "/dashboard", name: "Dashboard", icon: LayoutDashboardIcon },
+    { address: "/dashboard", name: "Home", icon: HouseIcon },
+    {
+        address: "/collections",
+        name: "Collections",
+        icon: itemIcons.collection,
+    },
     { address: "/notes", name: "Notes", icon: itemIcons.note },
     { address: "/tasks", name: "Tasks", icon: itemIcons.task },
+    sharedPage,
     { address: "/bookmarks", name: "Bookmarks", icon: itemIcons.bookmark },
     { address: "/links", name: "Links", icon: itemIcons.link },
     { address: "/files", name: "Files", icon: itemIcons.file },
     { address: "/texts", name: "Texts", icon: itemIcons.text },
     { address: "/secrets", name: "Secrets", icon: itemIcons.secret },
 ];
+
+/** The same pages, and how much is new on them. */
+export function useMenuPages() {
+    const news = useNewSharedCount();
+
+    return menuPages.map((page) =>
+        page === sharedPage ? { ...page, news } : page,
+    );
+}
 
 /** Above the other pages. A phone has it at the top of every page. */
 export const searchPage: MenuPage = {
@@ -60,9 +86,21 @@ const adminPage: MenuPage = {
     icon: ShieldIcon,
 };
 
-/** Only the admin sees the link to the admin area. */
+const developerPage: MenuPage = {
+    address: "/developers/start",
+    name: "Developer mode",
+    icon: CodeXmlIcon,
+};
+
+/** Only the people who can open the hidden pages see the links to them. */
 export function useUserPages() {
-    return useAccount().isAdmin ? [...userPages, adminPage] : userPages;
+    const { isAdmin, isDeveloper } = useAccount();
+
+    return [
+        ...userPages,
+        ...(isDeveloper ? [developerPage] : []),
+        ...(isAdmin ? [adminPage] : []),
+    ];
 }
 
 /** For "aria-current". The menu also marks a page while the user is on a page inside it. */

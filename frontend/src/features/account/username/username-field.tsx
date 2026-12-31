@@ -115,8 +115,8 @@ function CheckResult({
 export function PublicAddress({ username }: { username?: string }) {
     return (
         <FieldDescription>
-            Everyone can see your username. Later, it is also the address of
-            your public page:{" "}
+            Everyone can see your username. It is also the address of your
+            public profile, when you turn it on:{" "}
             <span className="font-medium wrap-anywhere text-foreground">
                 /u/{username ?? "…"}
             </span>

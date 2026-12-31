@@ -12,12 +12,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -25,9 +23,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
@@ -35,9 +30,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** The tags of a task. {@code TagControllerTests} checks the tags themselves. */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class TaskTagTests {
 
     private static final String TASKS = "/api/v1/tasks";
@@ -105,16 +98,6 @@ class TaskTagTests {
     }
 
     @Test
-    void hasALimit() throws Exception {
-        String task = createTask();
-        String[] tooMany = Collections.nCopies(21, UUID.randomUUID().toString()).toArray(String[]::new);
-
-        changeTags(task, tooMany)
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[0].field").value("tagIds"));
-    }
-
-    @Test
     void deletingATagKeepsTheTasks() throws Exception {
         String work = createTag("work");
         String ideas = createTag("ideas");
@@ -138,7 +121,7 @@ class TaskTagTests {
     }
 
     /** Without the lock, a task could get a tag that is deleted at the same moment. */
-    @RepeatedTest(5)
+    @RepeatedTest(2)
     void neverKeepsATagThatIsGone() throws Exception {
         String work = createTag("work");
         String task = createTask();

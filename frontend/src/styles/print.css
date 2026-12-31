@@ -1,0 +1,27 @@
+/*
+ * On paper, only the sheet with "data-paper" is there. A page without one prints as it is.
+ * Every element that is not the sheet, not inside it and not around it is hidden.
+ */
+@media print {
+    @page {
+        margin: 16mm 14mm;
+    }
+
+    body:has([data-paper])
+        :not(:has([data-paper]), [data-paper], [data-paper] *) {
+        display: none !important;
+    }
+
+    :is(html, body):has([data-paper]) {
+        background: white !important;
+    }
+
+    /* A page of a printer cannot break well inside a grid. */
+    body:has([data-paper]),
+    body :has([data-paper]) {
+        display: block !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+}

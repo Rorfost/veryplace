@@ -20,7 +20,6 @@ import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -46,21 +45,22 @@ public class PasswordResetService {
     private final TransactionTemplate transaction;
 
     /**
-     * Sends a link, but only when there is an account with this email. The owner of a deleted account gets a link to
-     * restore it, and can choose a new password after that.
+     * Sends a link to the email of the account. The owner of a deleted account gets a link to restore it, and can choose
+     * a new password after that.
      *
-     * <p>Even the search runs in the background. Otherwise the time of the answer could show who has an account here.
+     * <p>A blocked account gets no link. The answer does not mention it, because everybody can type an email. The owner
+     * already has an email about the block.
      */
-    @Async
     @Transactional
-    public void requestLink(String email) {
-        accounts.findByEmail(email).ifPresent(account -> {
-            if (account.isDeleted()) {
-                restores.requestLink(account.getId());
-            } else {
-                events.publishEvent(new PasswordResetRequested(account.getId()));
-            }
-        });
+    void requestLink(String email) {
+        AccountEntity account =
+                accounts.findByEmail(email).filter(found -> !found.isGone()).orElseThrow(NoAccountException::new);
+
+        if (account.isDeleted()) {
+            restores.requestLink(account.getId());
+        } else {
+            events.publishEvent(new PasswordResetRequested(account.getId()));
+        }
     }
 
     /** The admin sends the link, for example because the user cannot find the way. The normal limits still count. */

@@ -38,6 +38,9 @@
     </scm>
 
     <properties>
+        <!-- Each fork has its own database and up to this many open apps. More of them are faster and need more memory. -->
+        <test.forks>1</test.forks>
+        <test.open-apps>3</test.open-apps>
         <java.version>25</java.version>
         <spring-modulith.version>2.2.0</spring-modulith.version>
         <bucket4j.version>8.23.0</bucket4j.version>
@@ -207,12 +210,6 @@
         </dependency>
 
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-testcontainers</artifactId>
-            <scope>test</scope>
-        </dependency>
-
-        <dependency>
             <groupId>org.springframework.modulith</groupId>
             <artifactId>spring-modulith-starter-test</artifactId>
             <scope>test</scope>
@@ -266,6 +263,16 @@
                 </configuration>
             </plugin>
 
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <forkCount>${test.forks}</forkCount>
+                    <systemPropertyVariables>
+                        <spring.test.context.cache.maxSize>${test.open-apps}</spring.test.context.cache.maxSize>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

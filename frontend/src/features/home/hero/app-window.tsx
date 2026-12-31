@@ -6,7 +6,7 @@ import { allViews, appViews, type AppView } from "./app-views";
 import { useTaskList } from "./use-task-list";
 
 /** A phone has space for four with their names. */
-const phoneViews: AppView[] = ["today", "notes", "tasks", "shared"];
+const phoneViews: AppView[] = ["today", "collections", "notes", "tasks"];
 
 type MenuProps = {
     view: AppView;
@@ -15,7 +15,7 @@ type MenuProps = {
 
 /** A small working copy of the app, with example data. */
 export function AppWindow() {
-    const [view, setView] = useState<AppView>("today");
+    const [view, setView] = useState<AppView>("collections");
     const taskList = useTaskList();
     const { View } = appViews[view];
 
@@ -90,7 +90,7 @@ function PhoneBar({ view, onViewChange }: MenuProps) {
                         type="button"
                         aria-pressed={name === view}
                         onClick={() => onViewChange(name)}
-                        className="relative flex h-16 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 text-sm font-medium text-muted-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:text-foreground aria-pressed:before:absolute aria-pressed:before:top-0 aria-pressed:before:h-1 aria-pressed:before:w-10 aria-pressed:before:rounded-b-full aria-pressed:before:bg-mark"
+                        className="relative flex h-16 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 text-sm font-medium text-muted-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:text-foreground aria-pressed:before:absolute aria-pressed:before:top-0 aria-pressed:before:h-1 aria-pressed:before:w-10 aria-pressed:before:rounded-b-full aria-pressed:before:bg-primary"
                     >
                         <Icon aria-hidden="true" className="size-5.5" />
                         {label}

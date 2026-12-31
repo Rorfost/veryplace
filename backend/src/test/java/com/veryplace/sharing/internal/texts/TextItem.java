@@ -22,7 +22,7 @@ public class TextItem implements PrivateItem {
 
     @Override
     public String create(UUID ownerId) {
-        var request = new CreateTextRequest("Trip", "Meet at 9", null, null, null, null, null);
+        var request = new CreateTextRequest("Trip", "Meet at 9", null, null, null, null, null, null);
 
         return "/api/v1/texts/" + texts.create(ownerId, request).id();
     }

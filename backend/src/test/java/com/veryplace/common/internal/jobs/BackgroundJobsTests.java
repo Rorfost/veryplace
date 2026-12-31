@@ -8,7 +8,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 import static org.awaitility.Awaitility.await;
 
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.common.BackgroundJob;
 import com.veryplace.common.BackgroundJobState;
 import com.veryplace.common.BackgroundJobState.Status;
@@ -27,10 +27,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.support.StaticListableBeanFactory;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.config.FixedDelayTask;
@@ -39,8 +37,7 @@ import org.springframework.scheduling.config.ScheduledTaskHolder;
 import org.springframework.scheduling.config.ScheduledTaskRegistrar;
 import org.springframework.test.util.ReflectionTestUtils;
 
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
+@AppTest
 @ExtendWith(OutputCaptureExtension.class)
 class BackgroundJobsTests {
 
@@ -95,12 +92,16 @@ class BackgroundJobsTests {
                         "delete-old-accounts",
                         "delete-old-admin-history",
                         "delete-old-bookmarks",
+                        "delete-old-collection-history",
+                        "delete-old-collections",
                         "delete-old-downloads",
                         "delete-old-email-changes",
                         "delete-old-feedback",
                         "delete-old-files",
                         "delete-old-guest-items",
+                        "delete-old-invitations",
                         "delete-old-limits",
+                        "delete-old-note-versions",
                         "delete-old-notes",
                         "delete-old-notifications",
                         "delete-old-opens",
@@ -110,11 +111,27 @@ class BackgroundJobsTests {
                         "delete-old-security-history",
                         "delete-old-tasks",
                         "delete-old-tries",
+                        "delete-old-visits",
+                        "delete-old-votes",
+                        "delete-old-waiting-things",
+                        "delete-old-website-checks",
+                        "delete-old-work",
                         "delete-unused-photos",
+                        "delete-unused-pictures",
+                        "delete-unused-previews",
                         "empty-expired-secrets",
+                        "end-votes",
                         "handle-failed-events",
                         "save-daily-numbers",
+                        "send-finished-work",
+                        "send-given-work",
+                        "send-surprises",
                         "send-task-reminders",
+                        "send-vote-reminders",
+                        "send-vote-results",
+                        "send-waiting-things",
+                        "send-work-reminders",
+                        "tell-followers",
                         "tell-the-team");
     }
 
@@ -132,10 +149,11 @@ class BackgroundJobsTests {
         Map<Long, List<FixedDelayTask>> byMinutes = planned.stream()
                 .collect(groupingBy(task -> task.getIntervalDuration().toMinutes(), mapping(task -> task, toList())));
 
-        assertThat(byMinutes).containsOnlyKeys(1L, 5L, 60L);
-        assertThat(byMinutes.get(1L)).hasSize(2);
-        assertThat(byMinutes.get(5L)).hasSize(2);
-        assertThat(byMinutes.get(60L)).hasSize(realJobs.findAll().size() - 4);
+        assertThat(byMinutes).containsOnlyKeys(1L, 5L, 10L, 60L);
+        assertThat(byMinutes.get(1L)).hasSize(4);
+        assertThat(byMinutes.get(5L)).hasSize(4);
+        assertThat(byMinutes.get(10L)).hasSize(1);
+        assertThat(byMinutes.get(60L)).hasSize(realJobs.findAll().size() - 9);
     }
 
     /** Otherwise only one of them would run. */

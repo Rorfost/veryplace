@@ -6,6 +6,7 @@ import { LoadingProblem } from "@/components/loading-problem";
 import { ChoiceGroup } from "@/components/ui/choice-group";
 import { SearchInput } from "@/components/ui/search-input";
 import { LoadingIndicator } from "@/components/ui/spinner";
+import { UserTile } from "@/components/user-tile";
 import { countOf } from "@/lib/count-of";
 import { fileSize } from "@/lib/file-size";
 import { timeAgo } from "@/lib/time-ago";
@@ -173,11 +174,18 @@ function TopUsers({ by }: { by: TopUsersBy }) {
 }
 
 function UserItem({ row, side }: { row: UserRow; side: [string, string] }) {
-    const { user } = row;
+    const { user, profile } = row;
 
     return (
         <ItemRow
             icon={userStatusLooks[user.status].icon}
+            // Only a public profile has a photo here.
+            picture={
+                profile.photoUrl && (
+                    <UserTile name={user.name} photoUrl={profile.photoUrl} />
+                )
+            }
+            mark={profile.isPublic ? "Public" : undefined}
             isQuiet={isStopped(user)}
             href={`/admin/users/${user.id}`}
             title={userName(user)}

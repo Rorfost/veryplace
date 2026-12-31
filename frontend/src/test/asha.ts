@@ -4,6 +4,7 @@ export const usualAccount = {
     photosEnabled: true,
     hasGooglePhoto: false,
     isAdmin: false,
+    isDeveloper: false,
 };
 
 /** The user in many tests. */

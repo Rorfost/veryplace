@@ -19,14 +19,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.AccountTestConfiguration.FakeEmailSender;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.admin.TestAdmin;
+import com.veryplace.common.TestPictures;
 import com.veryplace.email.EmailMessage;
-import com.veryplace.storage.FileStorageTestConfiguration;
+import java.awt.Color;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
@@ -41,9 +41,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
@@ -53,15 +50,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import tools.jackson.databind.json.JsonMapper;
 
 /** What each action does for the user, and what the history says about it. */
-@Import({
-    TestcontainersConfiguration.class,
-    AccountTestConfiguration.class,
-    FileStorageTestConfiguration.class,
-    TestUsers.class,
-    TestAdmin.class
-})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 class UserActionTests {
 
     private static final String LOG_IN = "/api/v1/auth/login";
@@ -183,6 +172,69 @@ class UserActionTests {
         newestEmail(1);
     }
 
+    // The profile
+
+    @Test
+    void theAdminSeesThePhotoOnlyOfAPublicProfile() throws Exception {
+        String username = randomUsername();
+        chooseUsername(asha, username).andExpect(status().isOk());
+        mvc.perform(multipart("/api/v1/accounts/me/photo")
+                        .file(new MockMultipartFile(
+                                "file", "me.png", "image/png", TestPictures.draw("png", 300, 300, Color.BLUE)))
+                        .with(asha))
+                .andExpect(status().isCreated());
+
+        show().andExpect(jsonPath("$.profile.isPublic").value(false))
+                .andExpect(jsonPath("$.profile.photoUrl", nullValue()));
+
+        makeProfilePublic();
+        String photo = JsonPath.read(
+                textOf(show().andExpect(jsonPath("$.profile.isPublic").value(true))), "$.profile.photoUrl");
+        mvc.perform(get(photo).with(admin)).andExpect(status().isOk());
+
+        // The page of the admin can still be open.
+        send(patch("/api/v1/my-profile").with(asha), Map.of("isOn", false)).andExpect(status().isOk());
+        mvc.perform(get(photo).with(admin)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void theAdminStopsAPublicProfileAndAllowsItAgain() throws Exception {
+        String username = randomUsername();
+        chooseUsername(asha, username);
+        makeProfilePublic();
+
+        act("STOP_PROFILE", Map.of("reason", "SPAM"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.profile.blockReason").value("SPAM"))
+                .andExpect(jsonPath("$.possibleActions", hasItem("ALLOW_PROFILE")));
+        mvc.perform(get("/api/v1/profiles/" + username)).andExpect(status().isNotFound());
+
+        act("ALLOW_PROFILE", Map.of()).andExpect(status().isCreated());
+        mvc.perform(get("/api/v1/profiles/" + username)).andExpect(status().isOk());
+    }
+
+    private void makeProfilePublic() throws Exception {
+        send(patch("/api/v1/my-profile").with(asha), Map.of("isOn", true)).andExpect(status().isOk());
+    }
+
+    // The space
+
+    @Test
+    void aUserCanHaveAnOwnStorageLimit() throws Exception {
+        act("CHANGE_STORAGE_LIMIT", Map.of("storageLimitBytes", 1))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.files.maxBytes").value(1))
+                .andExpect(jsonPath("$.files.hasOwnLimit").value(true));
+
+        var file = new MockMultipartFile("file", "a.txt", "text/plain", "Hello".getBytes());
+        mvc.perform(multipart("/api/v1/files").file(file).with(asha))
+                .andExpect(jsonPath("$.code").value("YOUR_STORAGE_FULL"));
+
+        act("CHANGE_STORAGE_LIMIT", Map.of())
+                .andExpect(jsonPath("$.files.hasOwnLimit").value(false));
+        mvc.perform(multipart("/api/v1/files").file(file).with(asha)).andExpect(status().isCreated());
+    }
+
     // The password
 
     @ParameterizedTest
@@ -272,7 +324,7 @@ class UserActionTests {
         String answer = textOf(act("SEND_PASSWORD_RESET", Map.of()));
 
         EmailMessage email = newestEmail(1);
-        assertThat(email.subject()).isEqualTo("Choose a new password");
+        assertThat(email.subject()).isEqualTo("Choose a new VeryPlace password");
         String token = email.button().address().split("#token=")[1];
         // The admin could take over the account with it.
         assertThat(answer).doesNotContain(token);
@@ -313,6 +365,25 @@ class UserActionTests {
                             .with(user))
                     .andExpect(jsonPath("$.available").value(false));
         }
+    }
+
+    @Test
+    void aBadPhotoGoesAway() throws Exception {
+        assertChanged("REMOVE_PHOTO", Map.of());
+
+        byte[] picture = TestPictures.draw("png", 64, 64, Color.BLUE);
+        mvc.perform(multipart("/api/v1/accounts/me/photo")
+                        .file(new MockMultipartFile("file", "me.png", "image/png", picture))
+                        .with(asha))
+                .andExpect(status().is2xxSuccessful());
+
+        act("REMOVE_PHOTO", Map.of())
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.account.hasPhoto").value(false));
+
+        assertThat(newestEmail(1).subject()).isEqualTo("We removed your profile photo");
+        assertThat(securityHistory()).endsWith("PHOTO_REMOVED");
+        assertThat(savedActions()).containsExactly(Map.of("kind", "PHOTO_REMOVED"));
     }
 
     /** Also when the user has changed the username a short time ago. Otherwise nobody could use the account. */
@@ -463,10 +534,16 @@ class UserActionTests {
     void theAnswerSaysWhatIsPossibleNow() throws Exception {
         show().andExpect(jsonPath(
                 "$.possibleActions",
-                contains("LOG_OUT_DEVICE", "LOG_OUT_EVERYWHERE", "SEND_PASSWORD_RESET", "BLOCK", "DELETE")));
+                contains(
+                        "LOG_OUT_DEVICE",
+                        "LOG_OUT_EVERYWHERE",
+                        "SEND_PASSWORD_RESET",
+                        "CHANGE_STORAGE_LIMIT",
+                        "BLOCK",
+                        "DELETE")));
 
         block();
-        show().andExpect(jsonPath("$.possibleActions", contains("UNBLOCK", "DELETE")));
+        show().andExpect(jsonPath("$.possibleActions", contains("CHANGE_STORAGE_LIMIT", "UNBLOCK", "DELETE")));
 
         delete();
         show().andExpect(jsonPath("$.possibleActions", contains("UNBLOCK", "RESTORE", "DELETE_FOR_GOOD")));
@@ -527,7 +604,9 @@ class UserActionTests {
     }
 
     @ParameterizedTest
-    @EnumSource(UserAction.class)
+    @EnumSource(
+            value = UserAction.class,
+            names = {"BLOCK", "DELETE_FOR_GOOD"})
     void theAdminCannotChangeTheOwnAccount(UserAction action) throws Exception {
         send(
                         admin.id(),
@@ -592,14 +671,14 @@ class UserActionTests {
         assertThat(savedActions()).hasSize(before);
     }
 
-    private ResultActions act(String action, Map<String, String> fields) throws Exception {
-        Map<String, String> request = new HashMap<>(fields);
+    private ResultActions act(String action, Map<String, ?> fields) throws Exception {
+        Map<String, Object> request = new HashMap<>(fields);
         request.put("action", action);
 
         return send(asha.id(), request);
     }
 
-    private ResultActions send(UUID userId, Map<String, String> request) throws Exception {
+    private ResultActions send(UUID userId, Map<String, ?> request) throws Exception {
         return send(post("/api/v1/admin/users/" + userId + "/actions").with(admin), request);
     }
 

@@ -5,11 +5,11 @@ import {
     useQueryClient,
 } from "@tanstack/react-query";
 import { useAccount } from "@/features/account/session/login-watcher";
+import { reloadCollections } from "@/features/collections/mutations";
 import { api } from "@/lib/api-client";
 import { withIds } from "@/lib/api-path";
 import { saveBeforeLogout } from "@/lib/private-storage";
 import { FORGET_AT_ONCE } from "@/lib/query-client";
-import { reloadFolders } from "@/features/groups/group-queries";
 import { showNote } from "../note-cache";
 import { loadNote, type Note, type NoteGroups, noteKey } from "../queries";
 import { deleteDraft, saveDraft } from "./drafts";
@@ -20,6 +20,7 @@ import {
     type WrittenNote,
 } from "./note-saver";
 import { type NoteText, toSavedTitle } from "./note-text";
+import { toAnOwnThing } from "@/features/access/own-thing";
 
 /** Saves a note while the user writes. "start" matters only at the beginning. */
 export function useNoteSaver(noteId: string, start: SaverStart) {
@@ -104,10 +105,12 @@ function toHelpers(
                         id: noteId,
                         title: toSavedTitle(title) ?? undefined,
                         content,
-                        folderId: groups?.folderId ?? undefined,
                         tagIds: groups?.tagIds,
                     },
-                    { keepalive: isLeaving && isSmall(content) },
+                    {
+                        keepalive: isLeaving && isSmall(content),
+                        query: { collectionId: groups?.collectionId },
+                    },
                 ),
             ),
 
@@ -145,27 +148,29 @@ function showSaved(
     queryClient: QueryClient,
     noteId: string,
     { title, content }: NoteText,
-    { version, changedAt }: WrittenNote,
+    { version, changedAt, access = toAnOwnThing }: WrittenNote,
     groups?: NoteGroups,
 ) {
     const old = queryClient.getQueryData<Note>(noteKey(noteId));
 
     showNote(queryClient, {
         // For a new note.
+        access,
         pinned: false,
-        folderId: null,
-        tagIds: [],
+        tagIds: groups?.tagIds ?? [],
+        share: null,
         createdAt: changedAt,
-        ...groups,
         ...old,
         id: noteId,
         title: toSavedTitle(title),
         content,
         version,
         changedAt,
+        isWrittenByMe: true,
+        writtenBy: null,
     });
 
-    if (!old) {
-        void reloadFolders(queryClient, "noteFolder");
+    if (!old && groups?.collectionId) {
+        void reloadCollections(queryClient);
     }
 }

@@ -63,7 +63,7 @@ To check that the backend is running, open `http://localhost:8080/actuator/healt
 
 The website sends its requests to `http://localhost:3000/api/...`, and the frontend passes them on to the backend. If the backend is not running, these requests fail with 500.
 
-To read about every address of the API, run `make api-docs` and open `http://localhost:8081`. The page is only for reading, so "Try it out" does not work there.
+To read about every address of the API, turn on developer mode (7 taps on the version in the settings) and open `http://localhost:3000/developers/api`. Without the app, run `make api-docs` and open `http://localhost:8081`. That page is only for reading.
 
 Other backend addresses answer with 401, which means "log in first". This is normal.
 
@@ -303,7 +303,7 @@ Without Make, run `pnpm e2e` in `frontend/`. To watch the browser, add `--headed
 
 The tests also work with `make dev`. They make new users in your local database, and they read the emails in the test inbox. Never run them on the real site.
 
-The app allows 30 new users in one hour from the same network, and all journeys together need about 11. After two complete runs, wait an hour, or empty the counters: run `make db-shell`, then `DELETE FROM rate_limits;`.
+The app allows 30 new users in one hour from the same network, and all journeys together need about 25. After one complete run, wait an hour, or empty the counters: run `make db-shell`, then `DELETE FROM rate_limits;`.
 
 When a journey fails, it shows the path of a `trace.zip`. Open it with `pnpm exec playwright show-trace <path>` and see every step.
 
@@ -329,7 +329,10 @@ make check
 
 GitHub also starts the whole app and runs the [journeys in a real browser](#journeys-in-a-real-browser).
 
-While you write frontend code, `pnpm test:watch` runs the tests again after every change.
+While you work, run only the tests of the code that you change:
+
+- **Backend:** `./mvnw test "-Dtest=NoteControllerTests,NoteShareTests"` in `backend/`, with the names of your test classes.
+- **Frontend:** `pnpm test --changed` in `frontend/` finds the tests of all files that are not committed yet. `pnpm test:watch` runs them again after every change.
 
 After you change the API, run `make api`. Without Make, run `./mvnw test "-Dtest=ApiContractTests" "-Dapi.update=true"` in `backend/`, then `pnpm api:types` in `frontend/`. Keep the quotes, because PowerShell needs them.
 

@@ -40,9 +40,14 @@ record ApiAddress(HttpMethod method, String path, HandlerMethod handler) {
                 .anyMatch(parameter -> parameter.getParameterType().equals(MultipartFile.class));
     }
 
-    /** True for "/notes/{noteId}" and for everything below it, such as "/notes/{noteId}/restore". */
+    /**
+     * True for "/notes/{noteId}" and for everything below it, such as "/notes/{noteId}/restore". An address with one more
+     * ID belongs to an item of its own.
+     */
     boolean isPartOf(PrivateItem item) {
-        return path.equals(item.address()) || path.startsWith(item.address() + "/");
+        return path.equals(item.address())
+                || path.startsWith(item.address() + "/")
+                        && !path.substring(item.address().length()).contains("{");
     }
 
     @Override

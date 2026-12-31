@@ -16,7 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.veryplace.TestcontainersConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.AccountTestConfiguration;
 import com.veryplace.account.AccountTestConfiguration.FakeEmailSender;
 import com.veryplace.common.FailedEvents;
@@ -37,23 +37,17 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 @ExtendWith(OutputCaptureExtension.class)
 class PasswordResetControllerTests {
 
@@ -87,10 +81,10 @@ class PasswordResetControllerTests {
     @Autowired
     FailedEvents failedEvents;
 
-    @MockitoSpyBean
+    @Autowired
     PasswordEncoder passwordEncoder;
 
-    @MockitoSpyBean
+    @Autowired
     LoginSessions sessions;
 
     @BeforeEach
@@ -113,7 +107,7 @@ class PasswordResetControllerTests {
                 .andExpect(content().string(""));
 
         var message = emailNumber(1);
-        assertThat(message.subject()).isEqualTo("Choose a new password");
+        assertThat(message.subject()).isEqualTo("Choose a new VeryPlace password");
         assertThat(message.button().address()).matches(LINK_START + "[A-Za-z0-9_-]{43}");
         assertThat(message.paragraphs()).noneMatch(text -> text.contains("Raj"));
 
@@ -162,14 +156,33 @@ class PasswordResetControllerTests {
     }
 
     @Test
-    void givesTheSameAnswerWhenThereIsNoAccount() throws Exception {
+    void saysClearlyWhenThereIsNoAccount() throws Exception {
         var unknown = "unknown-" + email;
 
-        askForLink(unknown).andExpect(status().isAccepted()).andExpect(content().string(""));
-        askForLink(email).andExpect(status().isAccepted()).andExpect(content().string(""));
+        askForLink(unknown)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("NO_ACCOUNT"))
+                .andExpect(jsonPath("$.detail").value("There is no VeryPlace account with this email."));
 
+        // An email to the owner of the other account shows that we would have seen one to the unknown address.
+        askForLink(email).andExpect(status().isAccepted());
         emailNumber(1);
         assertThat(emails.sentTo(unknown)).isEmpty();
+    }
+
+    /** Someone who types the wrong address must never get into the account of another person. */
+    @Test
+    void theLinkOpensOnlyTheAccountWithThisEmail() throws Exception {
+        String other = UUID.randomUUID() + "@example.com";
+        jdbc.sql("""
+                        INSERT INTO accounts (email, name, password_hash, email_verified_at)
+                        VALUES (?, 'Asha', ?, now())
+                        """).params(other, passwordEncoder.encode(OLD_PASSWORD)).update();
+
+        resetPassword(newToken(), NEW_PASSWORD).andExpect(status().isNoContent());
+
+        logIn(NEW_PASSWORD).andExpect(status().isNoContent());
+        send(LOG_IN, Map.of("email", other, "password", OLD_PASSWORD)).andExpect(status().isNoContent());
     }
 
     @Test

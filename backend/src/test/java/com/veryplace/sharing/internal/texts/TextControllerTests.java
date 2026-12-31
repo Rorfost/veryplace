@@ -18,8 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.veryplace.TestcontainersConfiguration;
-import com.veryplace.account.AccountTestConfiguration;
+import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.account.TestUsers;
 import com.veryplace.sharing.BlockReason;
@@ -39,23 +38,17 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Texts, from both sides: the owner and the visitors. The rules are the same as for links, so their tests are there. */
-@Import({TestcontainersConfiguration.class, AccountTestConfiguration.class, TestUsers.class})
-@SpringBootTest
-@AutoConfigureMockMvc
+@AppTest
 @ExtendWith(OutputCaptureExtension.class)
 class TextControllerTests {
 
@@ -83,7 +76,7 @@ class TextControllerTests {
     @Autowired
     JsonMapper json;
 
-    @MockitoSpyBean
+    @Autowired
     SharedTextRepository texts;
 
     @BeforeEach
@@ -98,7 +91,7 @@ class TextControllerTests {
     void sharesATextWithOnlyTheContent() throws Exception {
         send(asha, Map.of("content", TEXT))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.length()").value(13))
+                .andExpect(jsonPath("$.length()").value(14))
                 .andExpect(jsonPath("$.url").value(matchesPattern("http://localhost:3000/s/[2-9b-z]{22}")))
                 .andExpect(jsonPath("$.content").value(TEXT))
                 .andExpect(jsonPath("$.format").value("PLAIN"))
@@ -243,9 +236,9 @@ class TextControllerTests {
         change(asha, text, Map.of("content", "privateText", "format", "HTML"));
 
         assertThat(output).doesNotContain("privateTitle", "privateText", "privatePassword");
-        assertThat(new CreateTextRequest("private", "private", null, null, null, "private", null).toString())
+        assertThat(new CreateTextRequest("private", "private", null, null, null, null, "private", null).toString())
                 .doesNotContain("private");
-        assertThat(new UpdateTextRequest(null, "private", null, null, null, null, null, null).toString())
+        assertThat(new UpdateTextRequest(null, "private", null, null, null, null, null, null, null).toString())
                 .doesNotContain("private");
     }
 
@@ -260,7 +253,7 @@ class TextControllerTests {
         list(asha, null)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items.length()").value(2))
-                .andExpect(jsonPath("$.items[0].length()").value(13))
+                .andExpect(jsonPath("$.items[0].length()").value(14))
                 .andExpect(jsonPath("$.items[0].preview").value(TEXT))
                 .andExpect(jsonPath("$.items[1].title").value("Long"))
                 .andExpect(jsonPath("$.items[1].format").value("CODE"))
@@ -416,7 +409,7 @@ class TextControllerTests {
 
         look(text)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(6))
+                .andExpect(jsonPath("$.length()").value(9))
                 .andExpect(jsonPath("$.kind").value("TEXT"))
                 .andExpect(jsonPath("$.needsPassword").value(false))
                 .andExpect(jsonPath("$.hasOpenLimit").value(false))
@@ -426,7 +419,9 @@ class TextControllerTests {
         open(text, null)
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", containsString("no-store")))
-                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$.length()").value(8))
+                .andExpect(jsonPath("$.editKey").value(nullValue()))
+                .andExpect(jsonPath("$.saveKey").value(nullValue()))
                 .andExpect(jsonPath("$.encryptedText").value(nullValue()))
                 .andExpect(jsonPath("$.targetUrl").value(nullValue()))
                 .andExpect(jsonPath("$.text.length()").value(3))

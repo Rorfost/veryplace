@@ -1,6 +1,7 @@
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import StarterKit from "@tiptap/starter-kit";
 import { isSafeAddress } from "./link-address";
+import { PictureNode } from "./pictures/picture-node";
 
 /**
  * Every part that a note can have. The backend has the same list in "NoteReader" and refuses
@@ -30,4 +31,5 @@ export const noteExtensions = [
             checkboxLabel: ({ textContent }) => textContent || "Empty task",
         },
     }),
+    PictureNode,
 ];

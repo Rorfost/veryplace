@@ -18,7 +18,7 @@ class LinkExport implements ExportPart {
         files.addJsonList(
                 "links",
                 ExportPages.read(
-                        cursor -> links.findPage(accountId, null, null, cursor),
+                        cursor -> links.findPage(accountId, null, null, null, cursor),
                         LinksResponse::items,
                         LinksResponse::nextCursor));
     }

@@ -2,6 +2,7 @@ package com.veryplace.files.internal.service;
 
 import com.veryplace.common.BackgroundJob;
 import com.veryplace.common.DueWork;
+import com.veryplace.common.ItemsDeleted;
 import com.veryplace.files.internal.persistence.FileEntity;
 import com.veryplace.files.internal.persistence.FileRepository;
 import com.veryplace.sharing.SharingService;
@@ -9,9 +10,11 @@ import com.veryplace.storage.FileStorage;
 import com.veryplace.trash.TrashTime;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionOperations;
 
@@ -29,6 +32,9 @@ public class FileCleanup {
     /** Much longer than any upload takes. */
     private static final Duration TIME_FOR_AN_UPLOAD = Duration.ofHours(1);
 
+    /** One day longer than the list of waiting things, which knows who sent a file. */
+    private static final Duration LONGEST_WAIT = Duration.ofDays(31);
+
     private static final int AT_ONCE = 1000;
 
     private final FileRepository files;
@@ -36,6 +42,7 @@ public class FileCleanup {
     private final SharingService sharing;
     private final DueWork dueWork;
     private final TransactionOperations transactions;
+    private final ApplicationEventPublisher events;
 
     /** An upload that broke off leaves a row, and sometimes also its content. */
     @BackgroundJob(FAILED_UPLOADS)
@@ -55,6 +62,7 @@ public class FileCleanup {
             return;
         }
 
+        files.refuseWaitingFrom(Instant.now().minus(LONGEST_WAIT));
         dueWork.run(OLD_FILES, files.findOldInTheTrash(TrashTime.oldestDeletion(), AT_ONCE), this::deleteOldFile);
         files.forgetUploadsBefore(UploadService.oneDayAgo());
     }
@@ -69,14 +77,27 @@ public class FileCleanup {
     private void deleteOldFile(UUID fileId) {
         // If the owner takes the file out of the trash right now, this waits and then finds nothing. After it, the time
         // is over and nobody can take the file out anymore.
-        Optional<FileEntity> file =
-                transactions.execute(_ -> files.findAndLockOldInTheTrash(fileId, TrashTime.oldestDeletion()));
+        Optional<FileEntity> lastWithItsContent = transactions.execute(_ -> {
+            // Somebody who saves a copy right now waits for this, or we wait and then see the copy.
+            files.lockUploads();
 
-        if (file.isEmpty()) {
+            Optional<FileEntity> file = files.findAndLockOldInTheTrash(fileId, TrashTime.oldestDeletion());
+
+            if (file.isPresent()
+                    && files.isContentUsedByOthers(file.get().getStorageKey().value(), fileId)) {
+                forget(file.get());
+                return Optional.empty();
+            }
+
+            return file;
+        });
+
+        if (lastWithItsContent.isEmpty()) {
             return;
         }
 
-        storage.delete(file.get().getStorageKey());
+        // Nobody can copy the file anymore, so the content cannot get a new user in this moment.
+        storage.delete(lastWithItsContent.get().getStorageKey());
 
         transactions.executeWithoutResult(_ -> files.findAndLockOldInTheTrash(fileId, TrashTime.oldestDeletion())
                 .ifPresent(this::forget));
@@ -89,7 +110,10 @@ public class FileCleanup {
             files.rememberBlocked(link, file.getSha256());
         }
 
+        // The file can have more links than the main one.
+        sharing.deleteLinksTo(file.getAccountId(), List.of(file.getId()));
         files.rememberUpload(file.getId(), UploadService.oneDayAgo());
         files.deleteForGood(file.getId());
+        events.publishEvent(new ItemsDeleted(file.getAccountId(), List.of(file.getId())));
     }
 }

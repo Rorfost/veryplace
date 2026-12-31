@@ -17,6 +17,7 @@ import { PhoneBar } from "@/features/shell/phone-bar";
 import { phoneBarItem } from "@/features/shell/phone-bar-item";
 import { SideMenu, sideMenuItem } from "@/features/shell/side-menu";
 import { useLockAdminArea } from "../access/admin-access";
+import { RefreshButton } from "./refresh-button";
 
 const START_PAGE = "/admin";
 const TITLE = "Admin area";
@@ -58,7 +59,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 </PhoneBar>
             }
         >
-            {children}
+            {/* The button stands next to the heading of every page. */}
+            <div className="relative flex w-full max-w-5xl flex-1 flex-col">
+                <RefreshButton />
+                {children}
+            </div>
         </PageFrame>
     );
 }

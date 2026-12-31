@@ -28,7 +28,7 @@ import tools.jackson.databind.json.JsonMapper;
 /** What a user does to delete and to restore an account, step by step. */
 @TestComponent
 @RequiredArgsConstructor
-class DeletionSteps {
+public class DeletionSteps {
 
     static final String DELETION = "/api/v1/accounts/me/deletion";
     static final String RESTORE = "/api/v1/auth/restore-account";

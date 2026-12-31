@@ -1,29 +1,39 @@
-import { useState } from "react";
-import type { SavedFile } from "../queries";
-import { FileLink } from "./file-link";
-import { ShareFileSection } from "./share-file-section";
+import { PageSection } from "@/components/page-section";
+import { OpensSection } from "@/features/sharing/analytics/opens-section";
+import { ThingShareBox } from "@/features/access/thing-share-box";
+import { withIds } from "@/lib/api-path";
+import { fileKey, type SavedFile } from "../queries";
+import { useFileSharing } from "./use-file-sharing";
 
-/** A form to share a private file, or everything about the link of a shared one. */
+/** The parts of the page of a file that are about its link. */
 export function FileSharing({ file }: { file: SavedFile }) {
-    // The button that the user pressed goes away, so the focus moves to what takes its place.
-    const [lastStep, setLastStep] = useState<"share" | "stop">();
-
-    if (file.share) {
-        return (
-            <FileLink
-                fileId={file.id}
-                share={file.share}
-                takesFocus={lastStep === "share"}
-                onStop={() => setLastStep("stop")}
-            />
-        );
-    }
+    const actions = useFileSharing(file.id);
+    const { id: fileId, share } = file;
 
     return (
-        <ShareFileSection
-            fileId={file.id}
-            takesFocus={lastStep === "stop"}
-            onShare={() => setLastStep("share")}
-        />
+        <>
+            <PageSection
+                title="Share"
+                help="Who can download this file, and how."
+            >
+                <ThingShareBox
+                    thing={{ kind: "FILE", itemId: fileId }}
+                    kind="file"
+                    share={share}
+                    actions={actions}
+                    qrCodePath={withIds("/files/{fileId}/qr-code", { fileId })}
+                />
+            </PageSection>
+
+            {share && (
+                <OpensSection
+                    kind="file"
+                    counted="download"
+                    item={share}
+                    itemKey={fileKey(fileId)}
+                    path={withIds("/files/{fileId}/analytics", { fileId })}
+                />
+            )}
+        </>
     );
 }

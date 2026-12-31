@@ -10,12 +10,19 @@ declare global {
 
 /**
  * How much code a page may load, in kilobytes. A slow phone needs about 1 second for 200 kB. When a
- * page needs more, first look for something that it can load later. See No. 97 in docs/DECISIONS.md.
+ * page needs more, first look for something that it can load later. See No. 97 in docs/DECISIONS.
  */
 const CODE_OF_PUBLIC_PAGES = 470;
 const CODE_OF_PRIVATE_PAGES = 640;
 
 const PUBLIC_PAGES = ["/", "/login", "/signup", "/privacy"];
+
+/** The free space for a page in the browser, on a small laptop, a usual one and a small phone. */
+const SCREENS = [
+    { width: 1366, height: 600 },
+    { width: 1536, height: 703 },
+    { width: 360, height: 640 },
+];
 
 const PRIVATE_PAGES = [
     "/dashboard",
@@ -49,6 +56,27 @@ test("the private pages are light and work for everybody", async ({ page }) => {
         );
     }
 });
+
+test("nobody has to scroll to log in or to sign up", async ({ page }) => {
+    for (const path of ["/login", "/signup"]) {
+        await page.goto(path);
+
+        for (const screen of SCREENS) {
+            await page.setViewportSize(screen);
+
+            await expect
+                .poll(() => hiddenPixels(page), `${path}, ${screen.width}`)
+                .toBe(0);
+        }
+    }
+});
+
+/** How far a visitor has to scroll to see the end of the page. */
+function hiddenPixels(page: Page) {
+    return page.evaluate(
+        () => document.documentElement.scrollHeight - window.innerHeight,
+    );
+}
 
 async function checkPage(page: Page, path: string, maxCode: number) {
     expect.soft(await loadedCode(page, path), path).toBeLessThan(maxCode);

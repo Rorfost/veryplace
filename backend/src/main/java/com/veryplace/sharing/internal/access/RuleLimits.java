@@ -2,6 +2,7 @@ package com.veryplace.sharing.internal.access;
 
 import com.veryplace.sharing.errors.InvalidEndDateException;
 import com.veryplace.sharing.errors.InvalidOpenLimitException;
+import com.veryplace.sharing.errors.InvalidOpeningDateException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -24,14 +25,30 @@ final class RuleLimits {
             return;
         }
 
-        Instant now = Instant.now();
-        Instant first = now.plus(MIN_LIFETIME);
-        Instant last =
-                now.atOffset(ZoneOffset.UTC).plusYears(MAX_LIFETIME_IN_YEARS).toInstant();
+        Instant first = Instant.now().plus(MIN_LIFETIME);
 
-        if (expiresAt.isBefore(first) || expiresAt.isAfter(last)) {
+        if (expiresAt.isBefore(first) || expiresAt.isAfter(latestDate())) {
             throw new InvalidEndDateException();
         }
+    }
+
+    /**
+     * A time that is over is fine, because then the link is open. The owner can save the same rules again after the date.
+     *
+     * @param opensAt {@code null} when the item works at once
+     * @param expiresAt {@code null} when the item has no end
+     */
+    static void checkOpeningDate(Instant opensAt, Instant expiresAt) {
+        if (opensAt != null && (opensAt.isAfter(latestDate()) || (expiresAt != null && !opensAt.isBefore(expiresAt)))) {
+            throw new InvalidOpeningDateException();
+        }
+    }
+
+    private static Instant latestDate() {
+        return Instant.now()
+                .atOffset(ZoneOffset.UTC)
+                .plusYears(MAX_LIFETIME_IN_YEARS)
+                .toInstant();
     }
 
     /** @param maxOpens {@code null} when there is no limit */

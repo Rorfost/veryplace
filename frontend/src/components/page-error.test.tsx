@@ -13,7 +13,7 @@ function showErrorOn(address: string) {
     render(
         <PageError
             retry={retry}
-            otherPage={{ address: "/dashboard", name: "dashboard" }}
+            otherPage={{ address: "/dashboard", name: "start page" }}
         />,
     );
 
@@ -36,7 +36,7 @@ test("offers another page, but not the one that just failed", () => {
     showErrorOn("/notes");
 
     expect(
-        screen.getByRole("link", { name: "Go to the dashboard" }),
+        screen.getByRole("link", { name: "Go to the start page" }),
     ).toHaveAttribute("href", "/dashboard");
 });
 

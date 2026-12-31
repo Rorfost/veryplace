@@ -76,6 +76,15 @@ export const shortDay = (day: string, withDate = false) =>
         ...(withDate && { day: "numeric", month: "short" }),
     });
 
+/** For a screen reader, such as "Friday 12 February 2027". */
+export const longDay = (day: string) =>
+    format(day, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    });
+
 const toDate = (day: string) => new Date(`${day}T00:00:00Z`);
 
 const daysBetween = (start: string, end: string) =>

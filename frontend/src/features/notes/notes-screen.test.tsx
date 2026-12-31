@@ -1,5 +1,6 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
+import { mia } from "@/test/access-app";
 import { asha } from "@/test/asha";
 import {
     backend,
@@ -153,6 +154,26 @@ test("keeps both texts when another device changed the note", async () => {
     await waitUntilSaved();
     expect(findDrafts(asha.id)).toEqual([]);
     expect(await noteRow(/^Mumbai/)).toHaveTextContent("From the phone");
+});
+
+test("says who changed the note, when it was another person", async () => {
+    const user = await openNotes("/notes/n1");
+    backend.notes.set("n1", {
+        ...noteOf("n1", "Mumbai", "From Mia"),
+        version: 2,
+        isWrittenByMe: false,
+        writtenBy: mia,
+    });
+
+    await user.type(noteTitle(), " to Goa");
+
+    expect(
+        await screen.findByText("Mia changed this note too", undefined, {
+            timeout: 4000,
+        }),
+    ).toBeVisible();
+    await user.click(press("Use the other text"));
+    expect(await screen.findByText("Last changed by Mia")).toBeVisible();
 });
 
 test("or takes the other text", async () => {

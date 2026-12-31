@@ -11,7 +11,10 @@ import { LinkScreen } from "./link-screen";
 import type { Link } from "./queries";
 
 const replace = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
+vi.mock("next/navigation", async () => ({
+    ...(await import("@/test/next-address")),
+    useRouter: () => ({ replace }),
+}));
 
 beforeEach(() => void replace.mockReset());
 
@@ -59,7 +62,7 @@ test("saves only what the user changed", async () => {
 
     await user.clear(screen.getByLabelText("Long address"));
     await fillIn(user, "Long address", "example.com/new");
-    await user.click(press("Save link"));
+    await user.click(press("Save address"));
 
     await waitFor(() =>
         expect(screen.getByLabelText("Long address")).toHaveValue(
@@ -87,7 +90,7 @@ test("removes options", async () => {
     await user.click(
         screen.getByRole("checkbox", { name: "Remove the password" }),
     );
-    await user.click(press("Save link"));
+    await user.click(press("Save options"));
 
     await waitFor(() => expect(requests).toHaveLength(2));
     expect(requests[1].body).toEqual({
@@ -103,7 +106,7 @@ test("a new password is not in the field anymore after saving", async () => {
     const user = await openLink();
 
     await fillIn(user, "Password", "goa 2026");
-    await user.click(press("Save link"));
+    await user.click(press("Save options"));
 
     expect(await screen.findByLabelText("New password")).toHaveValue("");
 });
@@ -115,14 +118,15 @@ test("a name that is taken is shown next to the name", async () => {
     });
     const user = await openLink();
 
+    await user.click(screen.getByText("Options"));
     await fillIn(user, "Name", "goa");
-    await user.click(press("Save link"));
+    await user.click(press("Save options"));
 
     expect(await screen.findByText("You already use it.")).toBeVisible();
     expect(screen.getByLabelText("Name")).toBeInvalid();
 });
 
-test("turns the link off and on again", async () => {
+test("stops sharing, and shares the same link again", async () => {
     const requests = fakeBackend(
         answer(),
         answer({ status: "TURNED_OFF" }),
@@ -130,14 +134,17 @@ test("turns the link off and on again", async () => {
     );
     const user = await openLink();
 
-    await user.click(press("Turn off"));
-    expect(await screen.findByText("This link is turned off")).toBeVisible();
-    expect(press("Turn on")).toHaveFocus();
+    expect(screen.getByText("Anyone with the link")).toBeVisible();
 
-    await user.click(press("Turn on"));
-    expect(
-        await screen.findByRole("button", { name: "Turn off" }),
-    ).toBeVisible();
+    await user.click(press("Only me"));
+    expect(await screen.findByText("Only you")).toBeVisible();
+    expect(screen.getByText(/the same link works again/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Copy link" })).toBeNull();
+    expect(press("Share again")).toHaveFocus();
+
+    await user.click(press("Share again"));
+    expect(await screen.findByText("Anyone with the link")).toBeVisible();
+    expect(press("Copy link")).toHaveFocus();
 
     expect(requests.slice(1).map(({ body }) => body)).toEqual([
         { turnedOff: true },
@@ -153,7 +160,7 @@ test("asks before it deletes the link", async () => {
 
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent("You cannot undo this.");
-    expect(dialog).toHaveTextContent("turn it off");
+    expect(dialog).toHaveTextContent("Only me");
     expect(requests).toHaveLength(1);
 
     await user.click(
@@ -207,7 +214,7 @@ test("shows the block when VeryPlace stopped the link a moment ago", async () =>
     );
     const user = await openLink();
 
-    await user.click(press("Turn off"));
+    await user.click(press("Only me"));
 
     expect(
         await screen.findByText("VeryPlace blocked this link"),

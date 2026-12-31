@@ -8,6 +8,8 @@ import {
     installBookmarksApp,
     openBookmarks,
 } from "@/test/bookmarks-app";
+import { collections } from "@/test/some-collections";
+import { someLink } from "@/test/some-link";
 
 vi.mock("next/navigation", () => import("@/test/next-address"));
 
@@ -52,8 +54,8 @@ test("explains an empty list", async () => {
     ).toBeVisible();
 });
 
-test("shows the bookmarks of one folder, and leads back to all", async () => {
-    const user = openBookmarks("/bookmarks?folder=trips");
+test("shows the bookmarks of one collection, and leads back to all", async () => {
+    const user = openBookmarks("/bookmarks?collection=trips");
 
     expect(await bookmarkRow(/Trains to Goa/)).toBeVisible();
     expect(screen.queryByRole("link", { name: /^news/ })).toBeNull();
@@ -70,7 +72,7 @@ test("shows the bookmarks of one folder, and leads back to all", async () => {
 // Save
 
 test("saves a website, and shows its title a moment later", async () => {
-    const user = openBookmarks("/bookmarks?folder=trips&tag=sea");
+    const user = openBookmarks("/bookmarks?collection=trips&tag=sea");
     await bookmarkRow(/Trains to Goa/);
 
     await user.type(address(), "buses.example{Enter}");
@@ -82,7 +84,11 @@ test("saves a website, and shows its title a moment later", async () => {
 
     const [saved] = backend.bookmarks;
     // It goes into the list that the user sees.
-    expect(saved).toMatchObject({ folderId: "trips", tagIds: ["sea"] });
+    expect(saved).toMatchObject({ tagIds: ["sea"] });
+    expect(collections.items[0].things).toContainEqual({
+        kind: "BOOKMARK",
+        id: saved.id,
+    });
 
     Object.assign(saved, { title: "Buses to Goa", lookingUp: false });
 
@@ -187,41 +193,10 @@ test("changes a bookmark", async () => {
             url: "https://www.trains.example/goa",
             title: "Trains in India",
             description: null,
-            folderId: "trips",
             tagIds: [],
         },
     ]);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-});
-
-test("moves a bookmark to a new folder", async () => {
-    const user = openBookmarks();
-    await choose(user, "Edit", "news.example");
-    const dialog = within(await screen.findByRole("dialog"));
-
-    await user.click(
-        dialog.getByRole("combobox", { name: "Move to a folder" }),
-    );
-    await user.type(
-        await screen.findByRole("combobox", {
-            name: "Find or create a folder",
-        }),
-        "News",
-    );
-    await user.click(
-        await screen.findByRole("option", { name: "Create “News”" }),
-    );
-    expect(
-        await dialog.findByRole("combobox", { name: "Folder: News" }),
-    ).toBeVisible();
-    await user.click(dialog.getByRole("button", { name: "Save changes" }));
-
-    // An empty title asks the website again.
-    await waitFor(() =>
-        expect(changesOf("b2")).toMatchObject([
-            { title: null, folderId: "News" },
-        ]),
-    );
 });
 
 test("explains why an address cannot change", async () => {
@@ -275,4 +250,62 @@ test("copies the address", async () => {
     expect(await navigator.clipboard.readText()).toBe(
         "https://www.trains.example/goa",
     );
+});
+
+// Share
+
+const linkRequests = () =>
+    backend.requests
+        .filter(({ path }) => path.startsWith("/links"))
+        .map(({ method, body }) => [method, body]);
+
+test("shares a bookmark with a normal short link", async () => {
+    const user = openBookmarks();
+
+    await choose(user, "Share");
+    const box = within(
+        await screen.findByRole("dialog", { name: "Share “Trains to Goa”" }),
+    );
+    await user.click(await box.findByRole("button", { name: "Create link" }));
+
+    expect(await box.findByText("veryplace.example/s/k7m2xq9r")).toBeVisible();
+    expect(box.getByRole("button", { name: "Copy link" })).toHaveFocus();
+    expect(box.getByRole("link", { name: "in your links" })).toHaveAttribute(
+        "href",
+        `/links/${backend.links[0].id}`,
+    );
+    expect(linkRequests()).toEqual([
+        ["GET", undefined],
+        ["POST", { targetUrl: "https://www.trains.example/goa" }],
+    ]);
+
+    await user.click(box.getByRole("button", { name: "Only me" }));
+    expect(await box.findByText("Only you")).toBeVisible();
+});
+
+test("shows the link that the user already has", async () => {
+    backend.links = [
+        { ...someLink, targetUrl: "https://www.trains.example/goa" },
+    ];
+    const user = openBookmarks();
+
+    await choose(user, "Share");
+
+    expect(
+        await screen.findByText("veryplace.example/s/k7m2xq9r"),
+    ).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Create link" })).toBeNull();
+    expect(linkRequests()).toEqual([["GET", undefined]]);
+});
+
+test("says why a website cannot be shared", async () => {
+    const user = openBookmarks();
+    await choose(user, "Share");
+    const create = await screen.findByRole("button", { name: "Create link" });
+
+    backend.isBroken = true;
+    await user.click(create);
+
+    expect(await screen.findByText("Problem: INTERNAL_ERROR")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Create link" })).toBeEnabled();
 });

@@ -22,6 +22,7 @@ record UpdateLinkRequest(
         @Schema(nullable = true)
         Optional<@Pattern(regexp = ShareName.FORMAT, message = ShareName.FORMAT_MESSAGE) String> name,
 
+        @Schema(nullable = true) Optional<Instant> opensAt,
         @Schema(nullable = true) Optional<Instant> expiresAt,
         @Schema(nullable = true) Optional<@ValidPassword(optional = true) String> password,
         @Schema(nullable = true) Optional<Integer> maxOpens,
@@ -36,7 +37,7 @@ record UpdateLinkRequest(
     }
 
     RuleChanges toRuleChanges() {
-        return new RuleChanges(name, expiresAt, password, maxOpens, turnedOff);
+        return new RuleChanges(name, opensAt, expiresAt, password, maxOpens, turnedOff, null, null);
     }
 
     /** Leaves out the password, and the address, which can contain a secret too. This could appear in the logs. */

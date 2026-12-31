@@ -4,6 +4,8 @@ package com.veryplace.sharing;
 public enum SharedItemStatus {
     ACTIVE,
     TURNED_OFF,
+    /** The owner chose a day, and it did not come yet. */
+    NOT_OPEN_YET,
     EXPIRED,
     USED_UP,
 
