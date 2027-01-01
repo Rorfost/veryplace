@@ -70,11 +70,11 @@ Login, the data of a person, the admin, reports, and privacy. The list of all de
 - **Changes:** The user can choose a new username once every 30 days. The first choice does not count. An old one stays with its owner forever, so nobody can take it and act as the old owner. The owner can take the last one back at any time, and every older one with the next change.
 - **Deleted accounts:** For 30 days, nobody can take the usernames of a deleted account, because the owner can still restore it (No. 43). After that, we remove the account with its links and everything else, and its usernames are free again.
 - **Where:** A user without a username sees the step to choose one in place of every page, so nobody can skip it. The suggestion is already filled in, so most users need one click. Later changes are in the profile.
-- **Names that no user can take:** For example `admin`, `support`, and every name with `veryplace` in it, such as `team_veryplace`. `_` does not help, so `ad_min` is blocked too. Also `raj` (since 2026-12-29), because the website shows `/s/raj/goa-trip` as an example, and that link must not belong to a stranger. Someone called Raj gets a suggestion with a number, such as `raj42`.
+- **Names that no user can take:** For example `admin`, `support`, and every name with `veryplace` in it, such as `team_veryplace`. `_` does not help, so `ad_min` is blocked too. Also `raj` (since 2026-12-29), because the website shows `/s/raj/photo-course` as an example, and that link must not belong to a stranger. Someone called Raj gets a suggestion with a number, such as `raj42`.
 - **Our own accounts can take them (since 2026-12-29):** An account with the confirmed email from `TEAM_EMAIL` or `SUPPORT_EMAIL` can choose a name such as `admin_veryplace`. So people can see that it is really us. Only the private settings decide this, so nobody can get it inside the app.
 - **How:** The table `usernames` holds the current and the old names together, so the database makes sure that each name has only one owner. Other tables use the ID of the account, never the username. A check shows only if a name is free, never why, and one user can do 100 checks in 10 minutes.
 - **Limits:** A user who is logged in can find out which usernames exist. This is normal for public names. One user can keep about 12 new names in a year.
-- **Changed on 2026-12-25:** Before, an old username was free for everyone after 30 days. Then an old link, such as `/s/raj/my-trip`, could open something of a stranger. See No. 48.
+- **Changed on 2026-12-25:** Before, an old username was free for everyone after 30 days. Then an old link, such as `/s/raj/my-guide`, could open something of a stranger. See No. 48.
 - **Other options:** The part of the email before "@" (shows most of the email). A username at sign-up (one more field, and it shows who has an account). A column in `accounts` (the database cannot compare it with the old names).
 
 ## 38. Settings belong to the account
@@ -335,5 +335,6 @@ Login, the data of a person, the admin, reports, and privacy. The list of all de
 - **Hidden is not secret:** The mode opens nothing private and gives no rights. Everything in it is in our public code. It is only a setting, because most users would not know what to do with it.
 - **"Try it" only reads.** A wrong click must not change something in the account.
 - **Changed:** The page `/design` existed only while we develop. Now it is at `/developers/design`, also on the real site.
+- **Changed on 2027-01-01:** A click on the design page copies a color, an icon, a size or a class name, and there is a page with small tools. They work only in the browser, so no text of a developer comes to our server.
 - **Other options:** Open pages for everybody (more words in the menu for people who do not need them). An own website for the documents (one more thing to run and to keep new).
 - **Date:** 2026-12-30

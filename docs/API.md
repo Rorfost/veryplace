@@ -71,8 +71,8 @@ All of them need a login, and show only what belongs to this user:
 | `DELETE /api/v1/sessions/{sessionId}` | logs out one device |
 | `DELETE /api/v1/sessions/others` | logs out all other devices |
 | `GET /api/v1/username-availability?username=raj` | says if a username is free |
-| `POST /api/v1/links` | creates a short link for that user. The answer has the address to share, such as `https://veryplace.example/s/k7m2xq9r`, or `/s/raj/my-trip` with a name |
-| `GET /api/v1/links?search=goa&working=true` | the short links of that user, 20 at a time. `search` looks in the long address, the code and the name. `working` shows only links that people can open, or only the others. `targetUrl` shows only the links to exactly this address |
+| `POST /api/v1/links` | creates a short link for that user. The answer has the address to share, such as `https://veryplace.example/s/k7m2xq9r`, or `/s/raj/my-guide` with a name |
+| `GET /api/v1/links?search=photo&working=true` | the short links of that user, 20 at a time. `search` looks in the long address, the code and the name. `working` shows only links that people can open, or only the others. `targetUrl` shows only the links to exactly this address |
 | `/api/v1/links/{linkId}` | one of these links. `GET` reads it, `PATCH` changes only the fields that you send or turns it off and on, and `DELETE` deletes it for good |
 | `GET /api/v1/links/{linkId}/analytics?days=30&timeZone=Asia/Kolkata` | how often people opened this link in the last days: each day, the websites they came from, and their kinds of devices |
 | `/api/v1/texts`, `/api/v1/texts/{textId}` and `/api/v1/texts/{textId}/analytics` | the same for shared texts. The list has only the first 200 characters of each text |
@@ -130,6 +130,13 @@ These also need a login. They work for the owner, and for people in the list as 
 | `/my-work` and `/my-work/{workId}` | what I have to do in all collections |
 | `/collections/{collectionId}/cover` | the own picture on a collection. The patterns and the look are in `PATCH /collections/{collectionId}` |
 | `PUT` and `DELETE /collections/{collectionId}/follow` | gets an email when something is new, or stops it |
+| `GET` and `POST /collections/{collectionId}/comments` | the comments, the newest first. Visitors with a link get nothing |
+| `DELETE /collection-comments/{commentId}` | for its writer and the owner of the collection |
+| `GET`, `PUT` and `DELETE /collections/{collectionId}/publication` | if everybody finds it on Discover, and what is missing for that. Only for the owner |
+| `/public-collections/{collectionId}/thanks` | says thank you with `PUT`, and takes it back with `DELETE` |
+| `GET /followed-collections` | the public collections of people who I follow |
+| `/profiles/{username}/follow` | follows a person with `PUT`, and stops with `DELETE` |
+| `GET /my-followers` and `GET /followed-people` | who follows me, and who I follow. `DELETE /my-followers/{followerId}` removes a follower |
 | `/ready-starts` | ready collections to start with |
 | `POST /saved-copies` and `/saved-copies/from-link` | saves an own copy of what somebody shares |
 | `/email-settings` | which emails I get |
@@ -166,6 +173,8 @@ These are open to everyone who has a link, without a login. They are only for vi
 | `GET /api/v1/shared-collection`, `/notes/{noteId}`, `POST /files/{fileId}/downloads` and `PUT /ticks` | the collection that this visitor opened, one note in it, the address of a download, and the own progress with a login. Each one needs the header `X-Visit-Key` |
 | `GET /api/v1/profiles/{username}` | a public profile that is on. For an old username, the answer has the new one |
 | `GET /api/v1/profiles/{username}/photos/{photoId}` | the photo on that profile |
+| `GET /api/v1/profiles/{username}/community` | how many public collections, followers and followed people this person has |
+| `GET /api/v1/public-collections?search=&author=&order=POPULAR` | the collections on Discover. Without `order`, the newest come first |
 | `POST /api/v1/visits` | counts one visit, only as a total. See [Visits](ARCHITECTURE.md#visits) |
 | `GET /api/v1/announcement` | the message of the admin to everybody, or nothing |
 | `POST /api/v1/content-reports` | tells us that something is spam or harmful. See [Reports About Shared Content](ARCHITECTURE.md#reports-about-shared-content) |
@@ -178,6 +187,7 @@ A visitor can also do these. The first ones need the header `X-Visit-Key`:
 | `/shared-collection/votes`, `/my-vote` and `/vote-answers` | the votes. Voting needs a login |
 | `/shared-collection/work` and `/taken-things` | what is taken. Taking needs a login |
 | `/shared-collection/follow` | follows this collection, with a login |
+| `GET /shared-collection/community` | who made it, and the numbers, when the collection is public on Discover |
 | `/collecting`, `/collecting/things` and `/collecting/files` | sends something to a collection, and takes it back |
 | `/shared-pictures/{pictureKey}/...` | small pictures, the cover, pictures in notes and the QR code. The key is in the address, because a browser sends no header for a picture |
 | `GET /shared-covers/{pictureId}` | the cover for the preview in a chat. Only when the link opens at once |

@@ -40,12 +40,20 @@ A link can have a password, an end date, a limit of opens and a day when it open
 
 Your profile is **private** until you make it **public** on the page "Profile". Then everybody can open it at `/u/your-name`. You choose the text, the links and the collections on it. You can make it private again at any time.
 
+## Discover
+
+- **Find:** the page "Discover" shows collections that people made public. Search for words or for a username. It works without an account too.
+- **Publish:** open a collection, click **Share** and switch on **Public on Discover**. You need a public profile and a link without a password, an end date or a limit. One click takes it off again.
+- **Follow a person:** use the button on their profile. Their public collections are then on the tab "Following". Only this person sees that you follow, and can remove you.
+- **Say thank you:** tap the heart. Nobody sees who did it, only how many.
+
 ## Do It Together
 
 - **Collect from others:** a link where people can add notes, websites and files. Everything waits until you keep it.
 - **Votes:** ask a question with answers, days or the things in the collection. Voting needs an account, so nobody votes twice.
 - **Take things:** for a wish list or a list of work. People say "I take this", or you give a thing to somebody.
-- **Follow:** you get at most one email a day when something is new. Every email can stop it. The owner sees how many people follow, and never who.
+- **Comments:** the owner and the people in the list can write below the collection. Somebody with only the link does not see them.
+- **Get updates:** you get at most one email a day when something is new. Every email can stop it. The owner sees how many people get updates, and never who.
 
 ## Save Faster
 

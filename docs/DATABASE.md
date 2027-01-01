@@ -67,7 +67,7 @@ erDiagram
 
 | Table | What a row says |
 |---|---|
-| `collections` | one collection: name, text, look, cover, steps, in the trash |
+| `collections` | one collection: name, text, look, cover, steps, since when it is public on Discover, in the trash |
 | `collection_things` | one place: which thing, the order, the section, private or not, who added it, and when it was new |
 | `collection_sections` | a heading |
 | `collection_ticks` | one person ticked one step |
@@ -88,6 +88,9 @@ erDiagram
 | `access_closed`, `access_copies_off`, `access_blocks` | `access` | a thing that is closed for all, a thing that nobody can copy, and who blocked whom |
 | `votes`, `vote_answers`, `vote_ballots` | `votes` | a question, its answers, and what one person chose |
 | `profiles`, `profile_links`, `profile_things` | `profiles` | the public page of a user |
+| `people_followers` | `community` | one person follows another |
+| `collection_thanks`, `collection_saves` | `community` | one person said thank you, or saved a copy. Only for the numbers |
+| `collection_comments` | `comments` | one comment of the owner or of a person in the list |
 
 ### Admin, Emails and Jobs
 

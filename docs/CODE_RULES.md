@@ -265,7 +265,7 @@ Never put private data, the wrong value or internal details in an error message.
 - Take the icon of a note, task or another thing from `src/components/item-kinds.ts`, and show it in a list with `IconBox`.
 - Change the theme only with `chooseTheme` from `src/lib/theme.ts`. It works without a login, and it is saved in the account after one.
 - Use `PageHeading` for the title of a page after the login. Only the dashboard has its own large title. Put each part of a long page, such as the settings, into a `PageSection`.
-- Make everything that people tap at least 44 px high.
+- Use the heights `control` (inputs and rows) and `button`, such as `h-control` and `h-button`, and never a number. They are 36 px for a mouse. For a finger, an input has 44 px, and a button looks 40 px high and reacts on 44 px.
 - Handle every state: loading, empty, error, success and disabled.
 - For a short wait, use `LoadingIndicator` or the loading state of a button. When a task can take more than a few seconds and we know how much is done, such as an upload, use `Progress` with the percentage. Never show a made-up percentage.
 - Use `PasswordInput` for every password, so the user can show it. Put a page or form with a password inside `FreshVisit`, because Next.js keeps what the user typed after they leave.

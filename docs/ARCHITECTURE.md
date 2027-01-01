@@ -45,6 +45,8 @@ backend/src/main/java/com/veryplace/
 ├── access/          which person can view or edit which thing
 ├── profiles/        the public page of a user
 ├── votes/           questions in a collection, votes and results
+├── community/       public collections, followers, thanks and saved copies
+├── comments/        what the people of a collection say about it
 ├── trash/           deleted items of all modules, to restore or delete forever
 ├── search/          one search for the items of all modules
 ├── dashboard/       a few items of each kind for the first page
@@ -60,7 +62,7 @@ backend/src/main/java/com/veryplace/
 └── common/          errors, security setup, shared settings
 ```
 
-Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `collections`, `access`, `profiles`, `votes`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `visits`, `controls`, `admin`, `health` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user. `collections` puts things of all kinds together, and shares them with one link. `access` knows which people can view or edit a thing of somebody else. `profiles` has the public page of a user. `votes` has the questions in a collection and their results. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. `health` has the two addresses that show where a problem is. `visits` counts visits. `controls` knows which parts of the app are off, and has the message to everybody.
+Only `account`, `sharing`, `files`, `notes`, `tags`, `tasks`, `bookmarks`, `collections`, `access`, `profiles`, `votes`, `community`, `comments`, `trash`, `search`, `dashboard`, `export`, `feedback`, `notification`, `email`, `storage`, `visits`, `controls`, `admin`, `health` and `common` exist today. In `account`, the settings hold the theme and the time zone. `sharing` has short links, texts, secrets, their access rules, the numbers for the owner, QR codes and sharing without an account. `files` has uploads, downloads, new names, deleting and restoring. `notes` has the notes of a user. `tags` has the tags for notes, tasks and bookmarks. `bookmarks` has the bookmarks of a user. `collections` puts things of all kinds together, and shares them with one link. `access` knows which people can view or edit a thing of somebody else. `profiles` has the public page of a user. `votes` has the questions in a collection and their results. `community` has the page "Discover", followers and thanks. `comments` has the comments on a collection. `tasks` has the tasks of a user. `trash` shows everything that a user deleted. `search` finds the items of a user in all modules. `export` puts everything of a user into one ZIP file. `feedback` has messages from users to us, and reports about shared content. `notification` sends messages to users, such as reminders for tasks. `common` has the errors, the security rules, the rate limits and the background jobs. `storage` keeps files in ImageKit, and refuses everything when the keys are missing. `admin` has the lock of the admin area, the numbers for its start page and for each day, and the addresses to work on reports and feedback, to find users, and to look at the background jobs and the database. `health` has the two addresses that show where a problem is. `visits` counts visits. `controls` knows which parts of the app are off, and has the message to everybody.
 
 A module starts with this shape:
 
@@ -179,7 +181,7 @@ At the end, one step in the database checks the rules again and counts the open.
 
 In the same transaction, `OpenCounts` adds the open to the table `open_counts`: one number for each 15 minutes, website and kind of device. It never saves anything about one visitor. A bot, such as the preview of a chat app, does not count when the item has no limit. Secrets have no numbers at all. The numbers are deleted after one year, but the total in `shared_items` stays.
 
-Each item has a random code for its link, such as `/s/k7m2xq9r`. The code never changes. An item can also have a name. Then the link is `/s/raj/my-trip`: first a username of the owner, then the name. The code still works too. `shared_items` holds only the name, never the username, so the link works with every username that the owner ever had. `SharedItemKind` lists what a user can share, and how long the code of each kind is. These work today:
+Each item has a random code for its link, such as `/s/k7m2xq9r`. The code never changes. An item can also have a name. Then the link is `/s/raj/my-guide`: first a username of the owner, then the name. The code still works too. `shared_items` holds only the name, never the username, so the link works with every username that the owner ever had. `SharedItemKind` lists what a user can share, and how long the code of each kind is. These work today:
 
 | Kind | Content | Table | Code |
 |---|---|---|---|
@@ -205,7 +207,7 @@ All addresses are in [API.md](API.md), and the rules for new ones in [CODE_RULES
 
 - `account_id` is empty, and `guest_key_hash` has the hash of the key. The database refuses a row with both or with none.
 - It always has an end, 30 days after it was made. A job deletes it 30 days after the end, so nobody else can take its name before.
-- `guest_name` is for links such as `/s/my-trip`. `name` is only for links with a username. Both can exist after the item moved into an account, and both links work.
+- `guest_name` is for links such as `/s/my-guide`. `name` is only for links with a username. Both can exist after the item moved into an account, and both links work.
 - A code and a name of a guest have the same address. So a name cannot have 8 or more characters that all could be in a code. A username, or a word such as `login`, cannot be a name of a guest either.
 - A password, an end date or a limit gives an error with the field and "needs an account". We never ignore them.
 - One network can share 20 things in one hour and 50 in one day. Then the error is 429 `GUEST_LIMIT`.
@@ -799,6 +801,20 @@ The page at `/u/username` (No. 120 and 121 in [DECISIONS](DECISIONS/README.md)).
 
 On the website, the code is in `features/public-profile`. `ProfileView` draws the page for visitors and also the preview in the editor, so both are always the same. `ProfileSwitch` is the switch next to a link. `checkProfileAddress` runs in `proxy.ts`, before the page starts: an unknown name gets the status 404, and an old username leads to the new one. The page tells search engines not to list it.
 
+### Discover, Followers and Thanks
+
+Everybody can find a collection that its owner made public (No. 140 to 142 in [DECISIONS](DECISIONS/README.md)). The module `community` does the work, and asks `collections`, `sharing` and `profiles` for the rest.
+
+- **A public collection is checked at every read.** It needs `published_at`, a public profile, and its main link open for everybody. So a new password or a profile that is off takes it away at once, without a job. When the reason is gone, it is back.
+- **Thanks and saves are rows with a person, and nobody reads the person.** The answers have only numbers, and if I did it myself. Saving a copy tells `community` with an event.
+- **Popular** is the sum of both numbers.
+- **Blocking a person ends following** in both directions.
+- **Limits** for each person: follows and thanks in one hour, and comments in one hour.
+
+On the website, the code is in `features/community`. `/discover` and `/u/username` are in `app/(open)`: a user sees them inside the app, and a visitor sees them with `VisitorFrame`. A tap of a visitor waits in `features/wanted-tap` until the login.
+
+**Comments** are in the module `comments` and in `features/comments`. `access` says who may read and write: the owner and everybody in the list, also with the right to view. The writer and the owner can delete one. Nobody gets an email about them.
+
 ### Messages to Users
 
 The module `notification` sends every message about the things of a user (No. 83 in [DECISIONS](DECISIONS/README.md)). A module gives it a `Notification` with the things, and `Notifications` does the rest. Emails about the account itself, such as a new password, do not go through it.
@@ -810,7 +826,7 @@ The module `notification` sends every message about the things of a user (No. 83
 
 ### Opening a Shared Link
 
-Visitors need no login. They open `/s/k7m2xq9r` or `/s/raj/my-trip`, and capital letters are fine.
+Visitors need no login. They open `/s/k7m2xq9r` or `/s/raj/my-guide`, and capital letters are fine.
 
 | The link | What happens |
 |---|---|
@@ -851,7 +867,7 @@ frontend/src/
 └── proxy.ts          runs before every page: sets the rule for scripts, opens the login page and shared links
 ```
 
-Today `app/` has `(public)` with the home page, `/share`, `/report` and shared links, `(auth)` with the pages of an account, `(app)` with collections, notes, tasks, bookmarks, links, files, texts, secrets, the trash, the search, the profile, the settings and the dashboard. `(admin)` has its lock, its start page, the reports, the feedback, the users, the history and the system. `(developers)` has the pages of [developer mode](#developer-mode).
+Today `app/` has `(public)` with the home page, `/share`, `/report` and shared links, `(auth)` with the pages of an account, `(app)` with collections, notes, tasks, bookmarks, links, files, texts, secrets, the trash, the search, the profile, the settings and the dashboard. `(open)` has Discover and the public profiles, for users and visitors. `(admin)` has its lock, its start page, the reports, the feedback, the users, the history and the system. `(developers)` has the pages of [developer mode](#developer-mode).
 
 ### Data from the API
 
@@ -1126,7 +1142,8 @@ A hidden part for people who want to know how VeryPlace works (No. 138 in [DECIS
 | `/developers/start` | what is here, and how to run the project |
 | `/developers/api` | our API in chapters, with a search, every field, an example for curl, and "Try it" for addresses that only read |
 | `/developers/live` | the server right now, the same as for the admin, without anything private |
-| `/developers/design` | all shared parts in every state, in both themes |
+| `/developers/design` | all shared parts in every state, in both themes. A click copies a color, an icon, a size or a class name |
+| `/developers/tools` | JSON, Base64, hashes, contrast, time and IDs. Everything happens in the browser |
 | `/developers/inside` | how the parts work together, and why |
 
 - **X-ray** is a small window on every page after the login. It shows each request that the page sends, with its time and answer code. `lib/request-log.ts` keeps the last ones, only in the memory of the tab. It never has the content of a request or of an answer.

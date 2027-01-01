@@ -61,6 +61,7 @@ Every decision has a number that never changes. Code and documents use it, such 
 | 96 | [Our own backup every night](TECHNOLOGY.md#96-our-own-backup-every-night) | Accepted |
 | 97 | [Fast pages that work for everybody](TECHNOLOGY.md#97-fast-pages-that-work-for-everybody) | Accepted |
 | 98 | [Two addresses that show where a problem is](TECHNOLOGY.md#98-two-addresses-that-show-where-a-problem-is) | Accepted |
+| 139 | [A calm design for the pages to work in](TECHNOLOGY.md#139-a-calm-design-for-the-pages-to-work-in) | Accepted |
 | 102 | [What we do not build now](TECHNOLOGY.md#102-what-we-do-not-build-now) | Accepted |
 
 ### Accounts and Safety
@@ -176,13 +177,17 @@ Every decision has a number that never changes. Code and documents use it, such 
 | 133 | [Covers, a gallery, and one small copy of each picture](SHARING_AND_COLLECTIONS.md#133-covers-a-gallery-and-one-small-copy-of-each-picture) | Accepted |
 | 134 | [Follow a collection with one email a day](SHARING_AND_COLLECTIONS.md#134-follow-a-collection-with-one-email-a-day) | Accepted |
 | 135 | [The browser prints a collection](SHARING_AND_COLLECTIONS.md#135-the-browser-prints-a-collection) | Accepted |
+| 140 | [Public collections and the page "Discover"](SHARING_AND_COLLECTIONS.md#140-public-collections-and-the-page-discover) | Accepted |
+| 141 | [Followers and thanks](SHARING_AND_COLLECTIONS.md#141-followers-and-thanks) | Accepted |
+| 142 | [Comments are only for the people of a collection](SHARING_AND_COLLECTIONS.md#142-comments-are-only-for-the-people-of-a-collection) | Accepted |
+| 143 | [A public profile looks like a page in a social network](SHARING_AND_COLLECTIONS.md#143-a-public-profile-looks-like-a-page-in-a-social-network) | Accepted |
 
 ## Add a New Decision
 
 Copy this into the file that fits, and use the next number of all four files. Also add a line to the table above. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-## 139. Short title
+## 144. Short title
 
 - **What:**
 - **Why:**
