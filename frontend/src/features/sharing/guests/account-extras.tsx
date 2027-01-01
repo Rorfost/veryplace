@@ -28,7 +28,7 @@ const wholePlace: Extra[] = [
 const moreSharing: Extra[] = [
     { icon: CalendarClockIcon, text: "Your own end date, or none" },
     { icon: KeyRoundIcon, text: "A password on your link" },
-    { icon: SignatureIcon, text: "Names such as /s/raj/my-trip" },
+    { icon: SignatureIcon, text: "Names such as /s/raj/my-guide" },
     { icon: PencilIcon, text: "Changes, and the link stays" },
     { icon: ChartColumnIcon, text: "How often it was opened" },
     { icon: QrCodeIcon, text: "QR codes" },
@@ -71,7 +71,7 @@ export function AccountExtras() {
 
             <Link
                 href="/#overview"
-                className="mt-5 flex min-h-11 w-fit items-center rounded-sm font-medium text-link underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-ring"
+                className="mt-5 flex min-h-control w-fit items-center rounded-sm font-medium text-link underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-ring"
             >
                 See the whole place first
             </Link>

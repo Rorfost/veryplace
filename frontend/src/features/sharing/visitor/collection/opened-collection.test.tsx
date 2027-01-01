@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { startDownload } from "@/lib/start-download";
 import { answerWithoutAccess } from "@/test/no-access";
+import type { PublicCollection } from "@/features/community/queries";
 import { SharedItemScreen } from "../shared-item-screen";
 import type { SharedCollection, SharedThing } from "./queries";
 
@@ -109,10 +110,14 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    publicCollection = null;
     sessionStorage.clear();
     localStorage.clear();
     window.history.replaceState(null, "", "/");
 });
+
+/** Only for a collection that its owner put on the page "Discover". */
+let publicCollection: PublicCollection | null = null;
 
 function answer(method: string, path: string) {
     if (path.endsWith("/opens")) {
@@ -133,6 +138,13 @@ function answer(method: string, path: string) {
             { code: problem, detail: "Not now." },
             { status: 410 },
         );
+    }
+
+    if (path === "/shared-collection/community") {
+        return Response.json({
+            collection: publicCollection,
+            isAuthorFollowed: false,
+        });
     }
 
     if (path.includes("/notes/")) {
@@ -191,10 +203,9 @@ test("opens at once and shows every kind of thing", async () => {
         "https://veryplace.example/s/k7m2xq9r",
     );
     expect(link).toHaveAttribute("target", "_blank");
-    expect(requests.at(-1)).toMatchObject({
-        path: "/shared-collection",
-        key: "key-1",
-    });
+    expect(requests).toContainEqual(
+        expect.objectContaining({ path: "/shared-collection", key: "key-1" }),
+    );
 });
 
 test("a note opens on the page, and a file downloads", async () => {
@@ -380,10 +391,10 @@ test("a login comes only when a visitor wants to follow", async () => {
     const { unmount } = openLink();
     await title();
 
-    await user.click(screen.getByRole("button", { name: "Follow" }));
+    await user.click(screen.getByRole("button", { name: "Get updates" }));
     expect(
         await screen.findByRole("dialog", {
-            name: "Log in to follow this collection",
+            name: "Log in to get updates",
         }),
     ).toBeVisible();
     expect(requests.some(({ path }) => path.endsWith("/follow"))).toBe(false);
@@ -392,7 +403,9 @@ test("a login comes only when a visitor wants to follow", async () => {
     // With a login, one click is enough.
     collection.tickedPlaceIds = [];
     openLink();
-    await user.click(await screen.findByRole("button", { name: "Follow" }));
+    await user.click(
+        await screen.findByRole("button", { name: "Get updates" }),
+    );
     await waitFor(() =>
         expect(requests).toContainEqual(
             expect.objectContaining({
@@ -425,4 +438,37 @@ test("prints the chosen sections with complete notes, in the same visit", async 
     );
     await waitFor(() => expect(print).toHaveBeenCalledOnce());
     expect(opens()).toHaveLength(1);
+});
+
+test("a public collection shows who made it, and a visitor can follow them", async () => {
+    publicCollection = {
+        id: "c1",
+        name: "Trip to Goa",
+        description: null,
+        coverPattern: null,
+        coverUrl: null,
+        things: 3,
+        path: "/s/g0a12345",
+        publishedAt: "2027-01-03T10:00:00Z",
+        author: { username: "mia", name: "Mia", photoUrl: null },
+        thanks: 5,
+        saves: 2,
+        isThanked: false,
+        isMine: false,
+    };
+    const user = userEvent.setup();
+    openLink();
+
+    expect(await screen.findByRole("link", { name: "Mia" })).toHaveAttribute(
+        "href",
+        "/u/mia",
+    );
+    expect(
+        screen.getByRole("button", { name: /^Thank you for .*, 5$/ }),
+    ).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Follow Mia" }));
+    expect(
+        await screen.findByRole("dialog", { name: "Log in to follow Mia" }),
+    ).toBeVisible();
 });

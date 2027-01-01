@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
-import { AgreementNote } from "@/features/legal/agreement-note";
 import { toLongDate } from "@/lib/long-date";
 import { ReadyLink } from "../owner/ready-link";
 import { GuestForm } from "./guest-form";
@@ -16,8 +15,6 @@ type GuestComposerProps = {
     label: string;
     /** For a page that does not show the list of all things by itself. */
     linksToList?: boolean;
-    /** Stands below the form as long as nothing is shared. */
-    belowForm?: React.ReactNode;
     onKindChange?: (kind: GuestKind | null) => void;
 };
 
@@ -25,7 +22,6 @@ type GuestComposerProps = {
 export function GuestComposer({
     label,
     linksToList = false,
-    belowForm,
     onKindChange,
 }: GuestComposerProps) {
     const [shared, setShared] = useState<GuestItem | null>(null);
@@ -37,26 +33,22 @@ export function GuestComposer({
             {shared ? (
                 <SharedNow item={shared} onAgain={() => setShared(null)} />
             ) : (
-                <>
-                    <GuestForm
-                        label={label}
-                        // The button "Share something else" is gone, so the focus needs a new place.
-                        autoFocus={madeOne}
-                        onKindChange={onKindChange}
-                        onShared={(item) => {
-                            setShared(item);
-                            setMadeOne(true);
-                        }}
-                    />
-                    <AgreementNote action="When you share" className="mt-3" />
-                    {belowForm}
-                </>
+                <GuestForm
+                    label={label}
+                    // The button "Share something else" is gone, so the focus needs a new place.
+                    autoFocus={madeOne}
+                    onKindChange={onKindChange}
+                    onShared={(item) => {
+                        setShared(item);
+                        setMadeOne(true);
+                    }}
+                />
             )}
 
             {linksToList && hasItems && (
                 <Link
                     href="/share"
-                    className="mt-1 flex min-h-11 w-fit items-center rounded-sm font-medium text-link underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-ring"
+                    className="mt-1 flex min-h-control w-fit items-center rounded-sm font-medium text-link underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-ring"
                 >
                     See what you shared here
                 </Link>
@@ -103,7 +95,7 @@ function SharedNow({ item, onAgain }: SharedNowProps) {
                     <p className="mt-1 text-pretty text-muted-foreground">
                         A free account gives it a name such as{" "}
                         <span className="font-medium whitespace-nowrap text-foreground">
-                            /s/raj/goa-trip
+                            /s/raj/photo-course
                         </span>
                         , a password, a QR code and no end date. It also has
                         room for your notes, tasks, bookmarks and files.

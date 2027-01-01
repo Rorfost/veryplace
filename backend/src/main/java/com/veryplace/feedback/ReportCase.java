@@ -16,7 +16,10 @@ public record ReportCase(
         UUID id,
         WorkStatus status,
         ReportedKind kind,
-        @Schema(nullable = true, example = "/s/raj/my-trip") String link,
+
+        @Schema(nullable = true, example = "/s/raj/my-guide")
+        String link,
+
         List<ReasonCount> reasons,
         Instant lastReportAt) {
 

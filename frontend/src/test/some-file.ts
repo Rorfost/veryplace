@@ -8,7 +8,7 @@ export const someFile: SavedFile = {
     name: "Trip to Goa.pdf",
     contentType: "application/pdf",
     sizeBytes: 2.4 * 1024 * 1024,
-    createdAt: "2027-01-03T10:00:00Z",
+    createdAt: "2024-01-03T10:00:00Z",
     share: null,
 };
 
@@ -24,5 +24,5 @@ export const someShare: FileShare = {
     maxOpens: null,
     openCount: 0,
     visitorsCanEdit: false,
-    createdAt: "2027-01-03T10:00:00Z",
+    createdAt: "2024-01-03T10:00:00Z",
 };

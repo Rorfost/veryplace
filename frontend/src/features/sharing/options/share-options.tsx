@@ -320,7 +320,7 @@ function PasswordField({ kind, hasPassword }: PasswordFieldProps) {
 
             {hasPassword && (
                 <Field>
-                    <FieldLabel className="flex min-h-11 cursor-pointer items-center gap-3 font-normal">
+                    <FieldLabel className="flex min-h-control cursor-pointer items-center gap-3 font-normal">
                         <Controller
                             control={control}
                             name="removesPassword"

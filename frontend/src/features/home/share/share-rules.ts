@@ -45,7 +45,7 @@ export function nameOfKind({ opensOnce }: ShareRules) {
     return opensOnce ? "secret" : "text";
 }
 
-/** Changes a name into one that can be a part of a link, such as "goa-wifi". */
+/** Changes a name into one that can be a part of a link, such as "studio-wifi". */
 export function toLinkName(text: string) {
     return text.toLowerCase().replace(/[^a-z0-9-]/g, "-");
 }

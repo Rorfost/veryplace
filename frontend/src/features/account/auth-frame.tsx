@@ -28,6 +28,7 @@ export function AuthFrame({
 
     return (
         <div
+            data-roomy
             className={cn(
                 "relative grid flex-1 grid-rows-[auto_1fr] lg:min-h-svh lg:grid-rows-1",
                 isLeft

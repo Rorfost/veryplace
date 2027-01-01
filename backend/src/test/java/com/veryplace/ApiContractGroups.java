@@ -65,6 +65,10 @@ final class ApiContractGroups {
                                 "People in a collection ask a question and decide together.",
                                 "votes|collections/[^/]+/votes"),
                         new Chapter(
+                                "Comments",
+                                "The owner of a collection and the invited people talk about it.",
+                                "collection-comments|collections/[^/]+/comments"),
+                        new Chapter(
                                 "Work",
                                 "Who does what in a collection.",
                                 "my-work|collections/[^/]+/(work|given-work|things/[^/]+/(take|work-place))"),
@@ -97,6 +101,18 @@ final class ApiContractGroups {
                                 "Who can open a thing, with which right, and all links to it.",
                                 "access|thing-links|shared-with-me|shared-by-me|blocked-people"),
                         new Chapter("Public profile", "The own page that everybody can see.", "my-profile")));
+
+        PARTS.put(
+                "Community",
+                List.of(
+                        new Chapter(
+                                "Discover",
+                                "Collections that everybody can find, and the thanks for them.",
+                                "public-collections|followed-collections|shared-collection/community"),
+                        new Chapter(
+                                "Followers",
+                                "People follow the authors of public collections.",
+                                "my-followers|followed-people|profiles/[^/]+/(follow|community)")));
 
         PARTS.put(
                 "Visitors",

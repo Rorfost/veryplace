@@ -2,7 +2,7 @@ import { useFormContext } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 
 /**
- * For the end of a link that people can choose. "My Trip" becomes "my-trip" while the user types. Use
+ * For the end of a link that people can choose. "My Guide" becomes "my-guide" while the user types. Use
  * it inside a Form that has a "name".
  */
 export function NameInput(props: React.ComponentProps<typeof Input>) {

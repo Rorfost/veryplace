@@ -1,5 +1,6 @@
 package com.veryplace.sharing.internal.persistence;
 
+import com.veryplace.sharing.LinkRole;
 import com.veryplace.sharing.SharedItemKind;
 import com.veryplace.sharing.SharedKindNumbers;
 import com.veryplace.sharing.SharingTotals;
@@ -84,7 +85,7 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
 
     boolean existsByGuestName(String guestName);
 
-    /** The end of a link such as /s/my-trip. It is never both, because the name of a guest cannot look like a code. */
+    /** The end of a link such as /s/my-guide. It is never both, because the name of a guest cannot look like a code. */
     @Query("SELECT i FROM SharedItemEntity i WHERE i.code = :end OR i.guestName = :end")
     Optional<SharedItemEntity> findByCodeOrGuestName(String end);
 
@@ -109,6 +110,9 @@ public interface SharedItemRepository extends JpaRepository<SharedItemEntity, UU
             WHERE i.accountId = :accountId AND i.contentId IN :contentIds AND i.role = MAIN
             """)
     List<SharedItemEntity> findMainLinksTo(UUID accountId, Collection<UUID> contentIds);
+
+    /** The same for things of many users. */
+    List<SharedItemEntity> findAllByContentIdInAndRole(Collection<UUID> contentIds, LinkRole role);
 
     /** Every link to these things. */
     List<SharedItemEntity> findAllByAccountIdAndContentIdInOrderById(UUID accountId, Collection<UUID> contentIds);

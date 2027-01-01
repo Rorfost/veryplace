@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use, useState } from "react";
+import { Suspense, useState } from "react";
 import { cn } from "cn";
 import { Fan, type FanKind } from "@/components/fan";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -39,29 +39,22 @@ export function Hero({ isLoggedIn, isGuestSharingOn }: HeroProps) {
                         </h1>
 
                         <p className="mt-6 max-w-[34em] text-lg text-pretty text-muted-foreground">
-                            A trip, a course, a move to a new home. Notes,
+                            Your work, a course, a project with others. Notes,
                             files, websites and tasks about it stand in one
-                            collection. Keep it to yourself, or send one link to
+                            collection. Keep it to yourself, or give one link to
                             the people who need it.
                         </p>
 
-                        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-                            <ButtonLink
-                                href="/signup"
-                                size="lg"
-                                className="max-sm:w-full"
-                            >
-                                Get started
-                            </ButtonLink>
-                            <Suspense
-                                fallback={<div className="h-6 max-sm:w-full" />}
-                            >
-                                <NoAccountNeeded isLoggedIn={isLoggedIn} />
-                            </Suspense>
-                        </div>
+                        <ButtonLink
+                            href="/signup"
+                            size="lg"
+                            className="mt-8 max-sm:w-full"
+                        >
+                            Get started
+                        </ButtonLink>
 
                         {/* Keeps the space, so the page does not jump for a moment. */}
-                        <Suspense fallback={<div className="h-71" />}>
+                        <Suspense fallback={<div className="h-34" />}>
                             <ShareFromHome
                                 isLoggedIn={isLoggedIn}
                                 isGuestSharingOn={isGuestSharingOn}
@@ -82,17 +75,5 @@ export function Hero({ isLoggedIn, isGuestSharingOn }: HeroProps) {
                 <AppWindow />
             </div>
         </section>
-    );
-}
-
-function NoAccountNeeded({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
-    if (use(isLoggedIn)) {
-        return null;
-    }
-
-    return (
-        <p className="text-muted-foreground">
-            Or try it below first. You need no account.
-        </p>
     );
 }

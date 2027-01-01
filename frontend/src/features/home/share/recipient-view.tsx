@@ -122,7 +122,7 @@ function Secret({ opensOnce }: { opensOnce: boolean }) {
     return (
         <>
             <IconBox icon={LockIcon} className="size-12" />
-            <Title ref={title}>Goa hotel Wi-Fi</Title>
+            <Title ref={title}>Photo studio Wi-Fi</Title>
             <p className="text-lg text-muted-foreground">SeaBreeze Guest</p>
             <p className="mt-1 text-2xl font-semibold">
                 <DecryptedText text="mango-lassi-42" />

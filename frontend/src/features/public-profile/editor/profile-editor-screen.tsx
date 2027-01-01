@@ -7,6 +7,7 @@ import { LoadingProblem } from "@/components/loading-problem";
 import { PageHeading } from "@/components/page-heading";
 import { LoadingIndicator } from "@/components/ui/spinner";
 import { useAccount } from "@/features/account/session/login-watcher";
+import { usePublicCollections } from "@/features/community/queries";
 import { ProfileView } from "../profile-view";
 import { type MyProfile, useMyProfile } from "../queries";
 import { AboutSection } from "./about-section";
@@ -66,6 +67,10 @@ function Editor({ profile }: { profile: MyProfile }) {
         resolver: zodResolver(linksSchema),
         defaultValues: { links: toFormLinks(profile.links) },
     });
+    const collections = usePublicCollections({
+        tab: "NEWEST",
+        author: username ?? "",
+    });
     const about = useWatch({ control: aboutForm.control, name: "about" });
     const links = useWatch({ control: linksForm.control, name: "links" });
 
@@ -91,6 +96,9 @@ function Editor({ profile }: { profile: MyProfile }) {
                     <div className="overflow-y-auto rounded-2xl border bg-card p-6 @min-[52rem]:max-h-[calc(100dvh-7rem)]">
                         <ProfileView
                             isPreview
+                            published={collections.data?.pages.flatMap(
+                                (page) => page.collections,
+                            )}
                             profile={{
                                 name,
                                 username: username ?? "",

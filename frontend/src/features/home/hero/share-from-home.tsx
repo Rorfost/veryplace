@@ -1,5 +1,4 @@
 import { use } from "react";
-import { AccountPreview } from "@/features/sharing/guests/account-preview";
 import { GuestComposer } from "@/features/sharing/guests/guest-composer";
 import type { GuestKind } from "@/features/sharing/guests/schemas";
 
@@ -22,9 +21,8 @@ export function ShareFromHome({
     return (
         <div className="mt-9 max-w-2xl">
             <GuestComposer
-                label="Something to share right now?"
+                label="Something to share right now? No account needed."
                 linksToList
-                belowForm={<AccountPreview className="mt-6" />}
                 onKindChange={onKindChange}
             />
         </div>

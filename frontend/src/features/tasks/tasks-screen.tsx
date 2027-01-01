@@ -45,7 +45,7 @@ export function TasksScreen() {
                     !isListOpen && "max-lg:hidden lg:px-8",
                 )}
             >
-                <div className="@container max-w-3xl">
+                <div className="@container max-w-4xl">
                     {collection && (
                         <BackLink href={collection.href}>
                             {collection.name}

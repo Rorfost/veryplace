@@ -29,14 +29,14 @@ export function SearchLink() {
             aria-keyshortcuts="Control+K Meta+K"
             className={cn(
                 sideMenuItem,
-                "mb-1 lg:mb-3 lg:border lg:border-input lg:bg-card lg:pr-2 lg:not-aria-current:hover:border-input-hover lg:not-aria-current:hover:bg-card lg:aria-current:border-transparent",
+                "mb-1 lg:mb-3 lg:bg-card/70 lg:pr-2 lg:not-aria-current:hover:bg-card",
             )}
         >
-            <SearchIcon aria-hidden="true" className="size-5" />
+            <SearchIcon aria-hidden="true" className="size-5 lg:size-4.5" />
             {searchPage.name}
             <kbd
                 aria-hidden="true"
-                className="ml-auto rounded-md border px-1.5 py-0.5 font-sans text-sm font-normal max-lg:hidden"
+                className="ml-auto rounded-md border px-1.5 font-sans text-xs leading-5 font-normal max-lg:hidden"
             >
                 {isMac ? "⌘ K" : "Ctrl K"}
             </kbd>

@@ -89,7 +89,7 @@ afterEach(() => {
 });
 
 function Page({ isLoggedIn }: { isLoggedIn: boolean }) {
-    useWantedTap(place.visitKey, isLoggedIn);
+    useWantedTap(isLoggedIn, place.visitKey);
 
     return <VoteList place={place} />;
 }

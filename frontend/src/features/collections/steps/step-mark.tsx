@@ -21,7 +21,7 @@ export function StepMark({ number, name, isTicked, onChange }: StepMarkProps) {
             aria-label={`Step ${number}: ${name}`}
             onClick={() => onChange(!isTicked)}
             className={cn(
-                "relative z-10 grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg border-2 font-display font-bold tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none",
+                "relative z-10 grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg border-2 font-display font-bold tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none",
                 isTicked
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-input text-muted-foreground hover:border-input-hover hover:text-foreground",

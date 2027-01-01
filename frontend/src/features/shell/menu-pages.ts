@@ -1,6 +1,7 @@
 import { usePathname } from "next/navigation";
 import {
     CodeXmlIcon,
+    CompassIcon,
     HouseIcon,
     type LucideIcon,
     SearchIcon,
@@ -44,6 +45,7 @@ export const menuPages: MenuPage[] = [
     { address: "/notes", name: "Notes", icon: itemIcons.note },
     { address: "/tasks", name: "Tasks", icon: itemIcons.task },
     sharedPage,
+    { address: "/discover", name: "Discover", icon: CompassIcon },
     { address: "/bookmarks", name: "Bookmarks", icon: itemIcons.bookmark },
     { address: "/links", name: "Links", icon: itemIcons.link },
     { address: "/files", name: "Files", icon: itemIcons.file },

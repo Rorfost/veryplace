@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Pattern;
 
 /**
  * @param targetUrl the page that the short link opens
- * @param name the end of the link, such as "my-trip". Without it, the link gets only a code
+ * @param name the end of the link, such as "my-guide". Without it, the link gets only a code
  */
 record CreateGuestLinkRequest(
         @NotBlank String targetUrl,

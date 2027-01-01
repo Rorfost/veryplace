@@ -340,3 +340,12 @@ The tools, the shape of the code, the look, and how the real site runs. The list
 - **How:** A new feature must make it better to put things together, to find them or to share them. If it does not, it waits.
 - **When we look again:** When many people use VeryPlace and ask for it.
 - **Date:** 2026-12-29
+
+## 139. A calm design for the pages to work in
+
+- **What:** On all pages after the login, buttons and inputs are 36 px high for a mouse, titles are 30 px instead of 48 px, and filters have no boxes. Lists use more of a wide screen, and on a very wide one the page is in the middle. The home page and the login keep their large words. Colors, fonts and leaves stay.
+- **Why:** Filters, a search and buttons had the same dark line and the same height. So everything asked for attention, and the page looked like a toy. In a tool for every day, the content is the important part.
+- **How:** The sizes are tokens in `globals.css`. The small ones count everywhere, and `data-roomy` on a page gives the large ones back. So a new page is calm by itself.
+- **Fingers:** An input keeps 44 px and 16 px letters on a phone. With smaller letters, an iPhone zooms into the page.
+- **Other options:** Make every space on every page smaller (we tried it: the home page lost its character). A switch for "compact" in the settings (two designs to test).
+- **Date:** 2027-01-01

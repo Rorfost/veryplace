@@ -53,7 +53,7 @@ function PasswordInput({
                 aria-label={isVisible ? "Hide password" : "Show password"}
                 onClick={toggleVisibility}
                 // Smaller than the input, so its border stays visible. The area to tap is still 44 px.
-                className="absolute top-0.5 right-0.5 size-10 rounded-md text-muted-foreground peer-disabled:hidden after:absolute after:-inset-0.75"
+                className="absolute top-0.5 right-0.5 size-[calc(var(--spacing-control)-0.25rem)] rounded-md text-muted-foreground peer-disabled:hidden after:absolute after:-inset-0.75"
             >
                 <Icon aria-hidden="true" />
             </Button>

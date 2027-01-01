@@ -102,15 +102,17 @@ Familjen Grotesk has wide, open letters and gives the brand its voice. Atkinson 
 
 Both are free under the SIL Open Font License. Text in the logo files is converted to shapes, so no font is needed to view them.
 
-| Class | Size | Use |
-|---|---|---|
-| `text-6xl` | 44 to 78 px | First words of the home page |
-| `text-5xl` | 38 to 64 px | Titles of its parts, a message in place of a page |
-| `text-4xl`, `text-3xl` | 48, 36 px | Title of a page |
-| `text-2xl`, `text-xl` | 28, 22 px | Title of a part, a dialog or a group |
-| `text-lg` | 18 px | First paragraph |
-| `text-base` | 16 px | Text, labels, buttons and inputs |
-| `text-sm` | 14 px | Help text and details. Nothing is smaller |
+The home page and the pages around the login have larger words, because they say hello. They have `data-roomy`. All other pages are for work.
+
+| Class | Home and login | All other pages | Use |
+|---|---|---|---|
+| `text-6xl` | 44 to 78 px | the same | First words of the home page |
+| `text-5xl` | 38 to 64 px | 30 to 44 px | Titles of its parts, a message in place of a page |
+| `text-4xl`, `text-3xl` | 48, 36 px | 30, 26 px | Title of a page |
+| `text-2xl`, `text-xl` | 28, 22 px | 22, 18 px | Title of a part, a dialog or a group |
+| `text-lg` | 18 px | 17 px | First paragraph |
+| `text-base` | 16 px | 15 px, on a phone 16 px | Text, labels, buttons and inputs |
+| `text-sm` | 14 px | 13 px, on a phone 14 px | Help text and details. Only a code, a key or the name of an icon may be smaller |
 
 - Headings are slightly tight (`tracking-tight`) and never in capital letters only.
 - Lines of text have at most 65 to 75 letters.
@@ -134,7 +136,8 @@ The leaves of the logo have a meaning everywhere:
 - **The large sheet** comes up after a login and becomes the next page. Use it only when a new part of the product opens.
 - **On a phone,** a small Ultramarine mark at the edge of the bar shows the open page. The menu of the home page has the same mark.
 - **Icons:** Lucide outlines with one stroke width. In a list, use `IconBox`. The icons for notes, tasks and the other things are in `components/item-kinds.ts`.
-- **Shape:** corners are 10 px for buttons and inputs, and 14 px for areas, menus and dialogs. Only switches and progress bars are fully round.
+- **Shape:** corners are 8 px for buttons and inputs, and 12 px for areas, menus and dialogs. Only switches and progress bars are fully round.
+- **Calm controls:** a page for work has one main button. The others are `outline` or `ghost`. A filter above a list has no box (`ChoiceGroup` with `look="quiet"`, `FilterMenu`), and the order of a list is one menu at the end of the row. A search is filled and has no line. Only the input of a form has a clear line.
 - **Space before boxes:** separate parts with space and one thin line. Use a box with a border only for something that is one unit, such as a form or a preview.
 - **Shadow:** only for things that float above the page, and for the product preview. No blur or glass effects.
 - **Motion:** 150 to 300 ms for the answer to a click. The fan opens once, and leans a little to the mouse. A leaf comes up when its thing is saved. In the row of leaves on the home page, the one under the mouse stands up and the others make way. Nothing moves without a reason, and nothing moves for users who want less motion.

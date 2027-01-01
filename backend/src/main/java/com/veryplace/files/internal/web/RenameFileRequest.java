@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** The name comes together with its ending, such as "goa.jpg". */
+/** The name comes together with its ending, such as "photo.jpg". */
 record RenameFileRequest(
         @NotBlank
         @Size(max = FileNames.MAX_LENGTH, message = "must have at most 255 characters")

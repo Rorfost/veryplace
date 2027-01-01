@@ -100,12 +100,12 @@ export function NewTask({ filter, collectionId, onAdded }: NewTaskProps) {
         <form
             onSubmit={save}
             onFocus={() => setStartedAt(Date.now())}
-            className="mt-6 rounded-xl border border-input bg-card transition-[border-color,box-shadow] duration-150 hover:border-input-hover has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-ring motion-reduce:transition-none"
+            className="mt-6 rounded-lg border border-input bg-card transition-[border-color,box-shadow] duration-150 hover:border-input-hover has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-ring motion-reduce:transition-none"
         >
-            <label className="flex items-center gap-3 pl-3.5">
+            <label className="flex items-center gap-2.5 pl-3">
                 <Icon
                     aria-hidden="true"
-                    className="size-5 shrink-0 text-muted-foreground"
+                    className="size-4.5 shrink-0 text-muted-foreground"
                 />
                 <input
                     dir="auto"
@@ -116,12 +116,12 @@ export function NewTask({ filter, collectionId, onAdded }: NewTaskProps) {
                     maxLength={MAX_LENGTH}
                     value={typed}
                     onChange={({ target }) => setTyped(target.value)}
-                    className="h-13 min-w-0 flex-1 rounded-r-xl bg-transparent pr-3.5 text-base outline-none placeholder:text-muted-foreground"
+                    className="h-field min-w-0 flex-1 rounded-r-lg bg-transparent pr-3 text-base outline-none placeholder:text-muted-foreground"
                 />
             </label>
 
             {startedAt && (
-                <div className="flex flex-wrap items-center gap-x-1 px-1.5 pb-1.5 motion-safe:animate-appear">
+                <div className="flex flex-wrap items-center gap-x-1 border-t px-1.5 py-1 motion-safe:animate-appear">
                     <DuePicker
                         due={due}
                         today={today}

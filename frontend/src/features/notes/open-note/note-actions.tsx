@@ -59,7 +59,7 @@ export function NoteActions({ note, saver }: NoteActionsProps) {
                 aria-label="Pin to the top"
                 title="Pin to the top"
                 aria-pressed={note.pinned}
-                className="text-muted-foreground aria-pressed:text-soft-foreground pointer-fine:size-9"
+                className="text-muted-foreground aria-pressed:text-soft-foreground"
                 onClick={() => change.mutate({ pinned: !note.pinned })}
             >
                 <PinIcon
@@ -76,7 +76,7 @@ export function NoteActions({ note, saver }: NoteActionsProps) {
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="text-muted-foreground pointer-fine:size-9"
+                            className="text-muted-foreground"
                         />
                     }
                 >

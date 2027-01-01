@@ -146,7 +146,7 @@ export function DayCalendar({ days, today, onChange }: DayCalendarProps) {
                                 );
                             }}
                             className={cn(
-                                "grid h-11 cursor-pointer place-items-center rounded-lg tabular-nums hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:text-muted-foreground disabled:opacity-50 disabled:hover:bg-transparent",
+                                "grid h-control cursor-pointer place-items-center rounded-lg tabular-nums hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:text-muted-foreground disabled:opacity-50 disabled:hover:bg-transparent",
                                 day === today && "font-bold text-link",
                                 isChosen &&
                                     "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover",

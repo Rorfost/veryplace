@@ -3,7 +3,7 @@ package com.veryplace.sharing;
 import com.veryplace.common.UserInput;
 import java.util.Locale;
 
-/** The rules for the name that a user chooses, such as "my-trip" in the link /s/raj/my-trip. */
+/** The rules for the name that a user chooses, such as "my-guide" in the link /s/raj/my-guide. */
 public final class ShareName {
 
     /** The database has the same rule. */

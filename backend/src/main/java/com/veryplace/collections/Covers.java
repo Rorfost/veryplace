@@ -26,6 +26,11 @@ public interface Covers {
      */
     Optional<UUID> findOwnerOfPublic(UUID pictureId);
 
+    /** Where everybody finds the picture. {@code null} without one. */
+    static String publicUrl(UUID pictureId) {
+        return pictureId == null ? null : "/api/v1/shared-covers/" + pictureId;
+    }
+
     /** All own pictures of a user: the ID of each one and the name of its collection. */
     Map<UUID, String> findAllOf(UUID ownerId);
 

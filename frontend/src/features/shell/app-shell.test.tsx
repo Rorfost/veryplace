@@ -96,10 +96,12 @@ test("the menus mark nothing on a page that they do not have", () => {
     );
 });
 
-test("every page in the menu needs a login", () => {
-    [searchPage, ...menuPages, trashPage, ...userPages].forEach(({ address }) =>
-        expect(PRIVATE_PAGES).toContain(address),
-    );
+test("every page in the menu needs a login, except Discover", () => {
+    const open = [searchPage, ...menuPages, trashPage, ...userPages]
+        .map(({ address }) => address)
+        .filter((address) => !PRIVATE_PAGES.includes(address));
+
+    expect(open).toEqual(["/discover"]);
 });
 
 test("the trash is the last page of the side menu", () => {

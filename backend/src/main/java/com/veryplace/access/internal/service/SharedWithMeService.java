@@ -1,6 +1,7 @@
 package com.veryplace.access.internal.service;
 
 import com.veryplace.access.AccessKind;
+import com.veryplace.access.PersonBlocked;
 import com.veryplace.access.ThingDirectory;
 import com.veryplace.access.internal.persistence.AccessBlockRepository;
 import com.veryplace.access.internal.persistence.AccessPeopleRepository;
@@ -16,6 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +32,7 @@ public class SharedWithMeService {
     private final AccessBlockRepository blocks;
     private final ThingDirectory things;
     private final AccountService accounts;
+    private final ApplicationEventPublisher events;
 
     /**
      * A page can have less than 30 things, also when there is a next one. It leaves out what the owner deleted.
@@ -74,7 +77,10 @@ public class SharedWithMeService {
     /** From now on, nothing from the owner of this thing reaches the user. The owner does not see it. */
     @Transactional
     public void blockOwner(UUID accountId, UUID id) {
-        blocks.block(accountId, findMine(accountId, id).ownerId());
+        UUID ownerId = findMine(accountId, id).ownerId();
+
+        blocks.block(accountId, ownerId);
+        events.publishEvent(new PersonBlocked(accountId, ownerId));
     }
 
     private AccessPerson findMine(UUID accountId, UUID id) {

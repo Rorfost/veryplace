@@ -71,7 +71,7 @@ export function CreateSecretForm({
                 <FieldLabel>Label</FieldLabel>
                 <Input
                     autoComplete="off"
-                    placeholder="Wi-Fi for Asha"
+                    placeholder="Wi-Fi for guests"
                     {...form.register("label")}
                 />
                 <FieldError>{errors.label?.message}</FieldError>

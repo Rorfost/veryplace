@@ -3,21 +3,21 @@ import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 import { TogetherExample } from "./together-example";
 
-test("friends do not see what stays private", async () => {
+test("others do not see what stays private", async () => {
     const user = userEvent.setup();
     render(<TogetherExample />);
 
-    // Once in the own collection, and once more only when friends see it.
-    expect(screen.getAllByText("goa-tickets.pdf")).toHaveLength(1);
-    expect(screen.getAllByText("Goa trip plan")).toHaveLength(2);
+    // Once in the own collection, and once more only when others see it.
+    expect(screen.getAllByText("next-lesson.pdf")).toHaveLength(1);
+    expect(screen.getAllByText("Your first photo")).toHaveLength(2);
 
     await user.click(
-        screen.getByRole("button", { name: "Private: goa-tickets.pdf" }),
+        screen.getByRole("button", { name: "Private: next-lesson.pdf" }),
     );
-    expect(screen.getAllByText("goa-tickets.pdf")).toHaveLength(2);
+    expect(screen.getAllByText("next-lesson.pdf")).toHaveLength(2);
 
     await user.click(
-        screen.getByRole("button", { name: "Visible: Goa trip plan" }),
+        screen.getByRole("button", { name: "Visible: Your first photo" }),
     );
-    expect(screen.getAllByText("Goa trip plan")).toHaveLength(1);
+    expect(screen.getAllByText("Your first photo")).toHaveLength(1);
 });

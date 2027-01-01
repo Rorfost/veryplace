@@ -1,10 +1,11 @@
 import { PageHeading } from "@/components/page-heading";
 import { ButtonExamples } from "./button-examples";
+import { ColorExamples } from "./color-examples";
 import { DialogExamples, MenuExamples } from "./dialog-examples";
 import { FieldAreaExamples } from "./field-area-examples";
 import { FieldExamples } from "./field-examples";
+import { IconExamples } from "./icon-examples";
 import {
-    ColorExamples,
     LogoExamples,
     LeafExamples,
     TypeExamples,
@@ -17,6 +18,7 @@ import {
     ToastExamples,
 } from "./message-examples";
 import { Section, ThemePair } from "./section";
+import { MotionExamples, SizeExamples } from "./size-examples";
 
 export function DesignReference() {
     return (
@@ -38,11 +40,9 @@ export function DesignReference() {
 
             <Section
                 title="Color"
-                description="Use the class name, never a color code."
+                description="Click a color to copy it. In our own code, use the class name and never a color code."
             >
-                <ThemePair>
-                    <ColorExamples />
-                </ThemePair>
+                <ColorExamples />
             </Section>
 
             <Section
@@ -65,9 +65,30 @@ export function DesignReference() {
 
             <Section
                 title="Type"
-                description="Familjen Grotesk for headings, Atkinson Hyperlegible Next for everything else."
+                description="Familjen Grotesk for headings, Atkinson Hyperlegible Next for everything else. Click a line to copy its classes."
             >
                 <TypeExamples />
+            </Section>
+
+            <Section
+                title="Icons"
+                description="The icons that we use most, from Lucide. Click one to copy it for React."
+            >
+                <IconExamples />
+            </Section>
+
+            <Section
+                title="Corners and heights"
+                description="A click copies the class name."
+            >
+                <SizeExamples />
+            </Section>
+
+            <Section
+                title="Motion"
+                description="Short, and only when it explains something. Who asks the device for less motion gets none."
+            >
+                <MotionExamples />
             </Section>
 
             <Section

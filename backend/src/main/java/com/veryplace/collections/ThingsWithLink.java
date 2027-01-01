@@ -23,6 +23,9 @@ public interface ThingsWithLink {
      * @param name can be empty, such as for an empty note
      * @param text the description, or the start of a long text. Can be empty
      * @param things how many things visitors find in a collection. Empty for every other kind
+     * @param coverPattern only for a collection with one of our patterns
+     * @param coverPictureId only for a collection with an own picture
      */
-    record ThingWithLink(UUID id, String name, String text, Integer things) {}
+    record ThingWithLink(
+            UUID id, String name, String text, Integer things, CoverPattern coverPattern, UUID coverPictureId) {}
 }

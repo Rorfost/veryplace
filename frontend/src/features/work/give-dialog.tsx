@@ -118,7 +118,7 @@ function GiveForm({
                             <UserTile
                                 name={person.name}
                                 photoUrl={person.photoUrl}
-                                className="size-8 rounded-md text-sm"
+                                className="size-8 text-sm"
                             />
                             <span className="min-w-0 flex-1 truncate font-medium">
                                 {person.name}

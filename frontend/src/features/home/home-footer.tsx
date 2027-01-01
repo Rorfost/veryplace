@@ -1,6 +1,7 @@
 import { Suspense, use } from "react";
 import Link from "next/link";
 import { cn } from "cn";
+import { JumpLink } from "@/components/jump-link";
 import { Logo } from "@/components/logo";
 import { chapters } from "./chapters";
 import { pageWidth } from "./page-width";
@@ -30,11 +31,20 @@ export function HomeFooter({
                     <FooterLinks title="Product">
                         {chapters.map(({ id, label }) => (
                             <li key={id}>
-                                <a href={`#${id}`} className={linkClasses}>
+                                <JumpLink to={id} className={linkClasses}>
                                     {label}
-                                </a>
+                                </JumpLink>
                             </li>
                         ))}
+                        <li>
+                            <Link
+                                href="/discover"
+                                prefetch={false}
+                                className={linkClasses}
+                            >
+                                Discover
+                            </Link>
+                        </li>
 
                         <Suspense>
                             <GuestSharingLink

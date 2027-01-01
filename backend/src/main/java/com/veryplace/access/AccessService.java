@@ -62,4 +62,7 @@ public interface AccessService {
      * @throws CannotJoinException for example when the owner removed this person
      */
     void joinWithLink(UUID accountId, AccessKind kind, UUID itemId, UUID ownerId);
+
+    /** True when this user does not want to get anything from the person. */
+    boolean isBlocked(UUID accountId, UUID personId);
 }

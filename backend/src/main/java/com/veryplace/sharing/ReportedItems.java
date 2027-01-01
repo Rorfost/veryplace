@@ -11,7 +11,7 @@ public interface ReportedItems {
     /**
      * Also finds an item that nobody can open now, because its owner may turn it on again.
      *
-     * @param link the public link without the domain, such as "/s/k7m2xq9r" or "/s/raj/my-trip"
+     * @param link the public link without the domain, such as "/s/k7m2xq9r" or "/s/raj/my-guide"
      * @param visitorAddress the network address, to stop someone who guesses links
      * @throws SharedItemNotFoundException when nothing has this link
      * @throws SharedItemBlockedException when VeryPlace already stopped it

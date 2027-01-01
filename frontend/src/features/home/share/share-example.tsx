@@ -14,7 +14,7 @@ import {
 
 /** The rules of a link on one side, and what they mean for the person who gets it on the other. */
 export function ShareExample() {
-    const [name, setName] = useState("goa-wifi");
+    const [name, setName] = useState("studio-wifi");
     const [rules, setRules] = useState(firstRules);
     const [isOpened, setIsOpened] = useState(false);
 

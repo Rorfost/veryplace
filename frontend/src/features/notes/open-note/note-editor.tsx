@@ -139,7 +139,7 @@ export function NoteEditor({
                     className="order-last min-w-0 basis-full pb-1.5 @min-[50rem]:order-none @min-[50rem]:flex-1 @min-[50rem]:basis-0 @min-[50rem]:pb-0"
                 />
 
-                <div className="ml-auto flex min-h-11 min-w-px items-center">
+                <div className="ml-auto flex min-h-control min-w-px items-center">
                     {note && (
                         <>
                             {/* "NoteProblem" explains it when something is wrong. */}
@@ -174,7 +174,7 @@ export function NoteEditor({
                 />
 
                 {/* It keeps its place, so the text does not move after the first letters. */}
-                <div className="mt-1 -ml-2.5 flex min-h-11 flex-wrap items-center gap-x-1 pointer-fine:min-h-9">
+                <div className="mt-1 -ml-2.5 flex min-h-control flex-wrap items-center gap-x-1">
                     {note && !isOthers && <NoteGroups note={note} />}
                     {note && !note.isWrittenByMe && (
                         <span className="order-last ml-2.5 text-sm text-muted-foreground">

@@ -6,7 +6,7 @@ type SectionProps = {
 
 export function Section({ title, description, children }: SectionProps) {
     return (
-        <section className="mt-16 border-t pt-8">
+        <section className="mt-11 border-t pt-6">
             <h2 className="font-display text-2xl font-bold tracking-tight">
                 {title}
             </h2>
@@ -27,7 +27,7 @@ export function ThemePair({ children }: { children: React.ReactNode }) {
             {["light", "dark"].map((theme) => (
                 <div
                     key={theme}
-                    className={`${theme} min-w-0 rounded-xl border bg-background p-5 text-foreground sm:p-8`}
+                    className={`${theme} @container min-w-0 rounded-xl border bg-background p-5 text-foreground sm:p-6`}
                 >
                     {children}
                 </div>
@@ -45,7 +45,7 @@ export function Example({
     children: React.ReactNode;
 }) {
     return (
-        <div className="not-first:mt-8">
+        <div className="not-first:mt-6">
             <h3 className="mb-3 text-sm font-medium text-muted-foreground">
                 {title}
             </h3>

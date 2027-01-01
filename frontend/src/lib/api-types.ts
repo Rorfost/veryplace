@@ -1396,6 +1396,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/collection-comments/{commentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a comment
+         * @description For the person who wrote it and for the owner of the collection. Nobody can bring it back.
+         */
+        delete: operations["deleteComment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/collection-places": {
         parameters: {
             query?: never;
@@ -1516,6 +1536,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/collections/{collectionId}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the comments about a collection
+         * @description The newest is first. Only for the owner and the people in the list, never for visitors with a link.
+         */
+        get: operations["showComments"];
+        put?: never;
+        /**
+         * Write a comment about a collection
+         * @description Everybody in the list can do it, also with the right to only look.
+         */
+        post: operations["writeComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/collections/{collectionId}/cover": {
         parameters: {
             query?: never;
@@ -1619,6 +1663,34 @@ export interface paths {
          * @description The things go to the trash of the owner. It also works after the owner removed this person from the list. What the person changed in other things stays.
          */
         delete: operations["deleteThingsOfPerson"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{collectionId}/publication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show if everybody can find my collection
+         * @description Also says what is missing, and how many people said thank you or saved a copy.
+         */
+        get: operations["showPublication"];
+        /**
+         * Publish my collection
+         * @description Everybody finds it on Discover and on my public profile, also without a login. It needs a public profile, and a link without a password, an end, a limit or the right to edit. Up to 50 collections.
+         */
+        put: operations["publishCollection"];
+        post?: never;
+        /**
+         * Take my collection away from Discover
+         * @description The link stays. Everybody who has it can still open the collection.
+         */
+        delete: operations["withdrawCollection"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2219,7 +2291,7 @@ export interface paths {
         head?: never;
         /**
          * Rename a file
-         * @description Send the whole name with its ending, such as "goa.jpg". A file with a link cannot get the name of a program.
+         * @description Send the whole name with its ending, such as "photo.jpg". A file with a link cannot get the name of a program.
          */
         patch: operations["renameFile"];
         trace?: never;
@@ -2350,6 +2422,46 @@ export interface paths {
          * @description Changes only the fields that the request has. null removes the name, the end date, the password or the limit. A link that VeryPlace blocked cannot be changed.
          */
         patch: operations["changeFileShare"];
+        trace?: never;
+    };
+    "/api/v1/followed-collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show new public collections from the people who I follow
+         * @description The newest is first.
+         */
+        get: operations["showFollowedCollections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/followed-people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show who I follow
+         * @description The newest is first. Only I can see this list.
+         */
+        get: operations["showFollowedPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/guest-items/{itemId}": {
@@ -2579,6 +2691,46 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-followers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show who follows me
+         * @description The newest is first. Only I can see this list.
+         */
+        get: operations["showMyFollowers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-followers/{followerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove somebody who follows me
+         * @description We do not tell this person. They could follow me again.
+         */
+        delete: operations["removeFollower"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3064,6 +3216,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/profiles/{username}/community": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show how many people follow a person
+         * @description Needs no login. Only for a public profile. Nobody sees here who these people are.
+         */
+        get: operations["showPersonNumbers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/{username}/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Follow a person
+         * @description New public collections of this person are then in my list. The person can see my name and my username in the own list of followers.
+         */
+        put: operations["followPerson"];
+        post?: never;
+        /**
+         * Stop following a person
+         * @description Does nothing when I do not follow this person.
+         */
+        delete: operations["stopFollowingPerson"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profiles/{username}/photos/{photoId}": {
         parameters: {
             query?: never;
@@ -3084,6 +3280,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public-collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find public collections
+         * @description Needs no login. The newest is first. A collection is here only while its link works for everybody, and while the profile of its owner is public.
+         */
+        get: operations["showPublicCollections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public-collections/{collectionId}/thanks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Say thank you for a public collection
+         * @description Everybody sees how many people said it, but nobody sees who. For my own one, it does nothing.
+         */
+        put: operations["sayThankYou"];
+        post?: never;
+        /**
+         * Take my thank you back
+         * @description Does nothing when I never said it.
+         */
+        delete: operations["takeThankYouBack"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ready-starts": {
         parameters: {
             query?: never;
@@ -3099,7 +3339,7 @@ export interface paths {
         put?: never;
         /**
          * Start with a ready collection
-         * @description Makes a private collection with a few notes and tasks. After that, it is like every other one. The name gets a number when I have it already, such as "Trip (2)". At most 20 in one hour, together with saved copies.
+         * @description Makes a private collection with a few notes and tasks. After that, it is like every other one. The name gets a number when I have it already, such as "Guide (2)". At most 20 in one hour, together with saved copies.
          */
         post: operations["useReadyStart"];
         delete?: never;
@@ -3332,6 +3572,26 @@ export interface paths {
          * @description Needs no login, but the key that came from opening the link. It shows what is in the collection now. It counts nothing, so a visitor can load it again. It stops at once when the owner closes the link, and after 24 hours.
          */
         get: operations["showSharedCollection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-collection/community": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the thanks for the collection that I opened
+         * @description Needs no login, but the key that came from opening the link.
+         */
+        get: operations["showSharedCommunity"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4606,6 +4866,11 @@ export interface components {
             /** Format: int64 */
             visits: number;
         };
+        AuthorResponse: {
+            name: string;
+            photoUrl: string | null;
+            username: string;
+        };
         BackgroundJobState: {
             /** Format: int64 */
             failedItems: number;
@@ -4765,6 +5030,23 @@ export interface components {
         CollectionsResponse: {
             items: components["schemas"]["CollectionPreviewResponse"][];
         };
+        CommentResponse: {
+            canDelete: boolean;
+            /** Format: uuid */
+            id: string;
+            isMine: boolean;
+            person: components["schemas"]["Person"] | null;
+            text: string;
+            /** Format: date-time */
+            writtenAt: string;
+        };
+        CommentsResponse: {
+            comments: components["schemas"]["CommentResponse"][];
+            /** Format: uuid */
+            nextCursor: string | null;
+            /** Format: int32 */
+            total: number;
+        };
         ConfirmEmailChangeRequest: {
             token: string;
         };
@@ -4783,7 +5065,7 @@ export interface components {
             email: string | null;
             /** Format: uuid */
             id: string;
-            /** @example /s/raj/my-trip */
+            /** @example /s/raj/my-guide */
             link: string;
             /** @enum {string} */
             reason: "SPAM" | "PHISHING" | "HARMFUL" | "OTHER";
@@ -5177,6 +5459,20 @@ export interface components {
             /** Format: uuid */
             nextCursor: string | null;
         };
+        FollowPageResponse: {
+            /** Format: uuid */
+            nextCursor: string | null;
+            people: components["schemas"]["FollowPersonResponse"][];
+        };
+        FollowPersonResponse: {
+            hasProfile: boolean;
+            /** Format: uuid */
+            id: string;
+            isFollowed: boolean;
+            name: string;
+            photoUrl: string | null;
+            username: string | null;
+        };
         ForgotPasswordRequest: {
             /**
              * Format: email
@@ -5363,6 +5659,9 @@ export interface components {
             thingsFirst: boolean;
         };
         MyThing: {
+            /** @enum {string|null} */
+            coverPattern: "FAN" | "FALLING" | "ROW" | "CIRCLE" | "WAVES" | "LEAF" | null;
+            coverUrl: string | null;
             /** Format: uuid */
             id: string;
             /** @enum {string} */
@@ -5415,6 +5714,9 @@ export interface components {
             /** Format: date */
             day?: string;
             text?: string;
+        };
+        NewCommentRequest: {
+            text: string;
         };
         NewSharedThingsResponse: {
             /** Format: int32 */
@@ -5628,6 +5930,16 @@ export interface components {
             isMe: boolean;
             person: components["schemas"]["Person"] | null;
         };
+        PersonNumbersResponse: {
+            /** Format: int32 */
+            collections: number;
+            /** Format: int32 */
+            followers: number;
+            /** Format: int32 */
+            following: number;
+            isFollowed: boolean;
+            isMe: boolean;
+        };
         PersonWithAccess: {
             cameWithLink: boolean;
             email: string | null;
@@ -5657,7 +5969,7 @@ export interface components {
              * @description A fixed name. Check this, never the text.
              * @enum {string}
              */
-            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADDING_NEEDS_LOGIN" | "ADMIN_LOCKED" | "ALREADY_TAKEN" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_NOT_FOUND" | "CANNOT_JOIN" | "COLLECTION_ALREADY_SHARED" | "COLLECTION_FULL" | "COLLECTION_NAME_TAKEN" | "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED" | "COPIES_OFF" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EDITING_NOT_POSSIBLE" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FILE_TOO_LARGE_WITHOUT_ACCOUNT" | "FOLLOW_NOT_POSSIBLE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_PICTURE" | "INVALID_PROFILE_LINK" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "INVALID_VOTE" | "INVALID_VOTE_RULES" | "INVALID_WEBSITE" | "INVALID_WORK_REMINDER" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOTE_VERSION_NOT_FOUND" | "NOT_FOUND" | "NOT_MY_VOTE" | "NOT_SHARED_WITH_ME" | "NO_ACCOUNT" | "NO_LINK_YET" | "NO_PASSWORD" | "NO_SPACE_FOR_COPY" | "OWNER_STORAGE_FULL" | "OWN_ACCESS" | "OWN_ACCOUNT" | "PERSON_NOT_BLOCKED" | "PERSON_NOT_IN_LIST" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PICTURE_NOT_FOUND" | "PLACE_NOT_FOUND" | "PROFILE_NOT_FOUND" | "PROFILE_THING_CLOSED" | "PROFILE_THING_NOT_FOUND" | "PROGRAM_NOT_ACCEPTED" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "RIGHT_NOT_POSSIBLE" | "RIGHT_TOO_LOW" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SECTION_NOT_FOUND" | "SENDER_LIMIT_REACHED" | "SENDER_NAME_NEEDED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_NOT_OPEN_YET" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARED_THING_NOT_FOUND" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "SWITCHED_OFF" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TAKING_NOT_POSSIBLE" | "TASK_NOT_FOUND" | "THING_NOT_FOUND" | "THING_WITHOUT_COPY" | "TOO_MANY_COLLECTIONS" | "TOO_MANY_LINKS" | "TOO_MANY_PEOPLE" | "TOO_MANY_PLACES" | "TOO_MANY_PROFILE_THINGS" | "TOO_MANY_REQUESTS" | "TOO_MANY_SECTIONS" | "TOO_MANY_TAGS" | "TOO_MANY_VOTERS" | "TOO_MANY_VOTES" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_IN_USE" | "USERNAME_NEEDED" | "USERNAME_NOT_FOUND" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "USER_PHOTO_NOT_FOUND" | "VALIDATION_FAILED" | "VISIT_ENDED" | "VOTE_ANSWER_NOT_POSSIBLE" | "VOTE_ENDED" | "VOTE_NAMES_STAY_HIDDEN" | "VOTE_NOT_FOUND" | "VOTE_NOT_POSSIBLE" | "VOTE_REMINDER_NOT_POSSIBLE" | "WAITING_LIST_FULL" | "WAITING_THING_NOT_FOUND" | "WEB_PAGE_NOT_ALLOWED" | "WORK_IS_SECRET" | "WORK_NOT_FOUND" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
+            code: "ACCOUNT_BLOCKED" | "ACCOUNT_DELETED" | "ACTION_INCOMPLETE" | "ADDING_NEEDS_LOGIN" | "ADMIN_LOCKED" | "ALREADY_TAKEN" | "BAD_REQUEST" | "BLOCK_REASON_NEEDED" | "BOOKMARK_ADDRESS_TOO_LONG" | "BOOKMARK_EXISTS" | "BOOKMARK_NOT_FOUND" | "CANNOT_JOIN" | "CANNOT_PUBLISH_YET" | "COLLECTION_ALREADY_SHARED" | "COLLECTION_FULL" | "COLLECTION_NAME_TAKEN" | "COLLECTION_NOT_FOUND" | "COLLECTION_NOT_SHARED" | "COMMENT_NOT_FOUND" | "COPIES_OFF" | "DOWNLOAD_ENDED" | "DOWNLOAD_LIMIT_REACHED" | "EDITING_NOT_POSSIBLE" | "EMAIL_CHANGED_RECENTLY" | "EMAIL_NOT_CONFIRMED" | "EMAIL_USED" | "EXPORT_NOT_CONFIRMED" | "FEEDBACK_NOT_FOUND" | "FILES_OFF" | "FILE_ALREADY_SHARED" | "FILE_BLOCKED" | "FILE_EMPTY" | "FILE_NOT_FOUND" | "FILE_NOT_SHARED" | "FILE_TOO_LARGE" | "FILE_TOO_LARGE_WITHOUT_ACCOUNT" | "FOLLOWER_NOT_FOUND" | "FOLLOWING_NOT_POSSIBLE" | "FOLLOW_NOT_POSSIBLE" | "FORBIDDEN" | "GOOGLE_PHOTO_NOT_FOUND" | "GUEST_LIMIT" | "GUEST_NAME_TAKEN" | "GUEST_SHARING_OFF" | "HARMFUL_FILE" | "INTERNAL_SERVER_ERROR" | "INVALID_BOOKMARK_ADDRESS" | "INVALID_EMAIL_CHANGE_LINK" | "INVALID_END_DATE" | "INVALID_LINK_TARGET" | "INVALID_NOTE" | "INVALID_OPENING_DATE" | "INVALID_OPEN_LIMIT" | "INVALID_PHOTO" | "INVALID_PICTURE" | "INVALID_PROFILE_LINK" | "INVALID_REMINDER" | "INVALID_RESET_LINK" | "INVALID_RESTORE_LINK" | "INVALID_SCREENSHOT" | "INVALID_SECRET_END_DATE" | "INVALID_UNDO_LINK" | "INVALID_VERIFICATION_LINK" | "INVALID_VOTE" | "INVALID_VOTE_RULES" | "INVALID_WEBSITE" | "INVALID_WORK_REMINDER" | "JOB_NOT_FOUND" | "LEAKED_PASSWORD" | "LINK_OF_ANOTHER_ACCOUNT" | "LINK_TARGET_DANGEROUS" | "LINK_TARGET_ON_VERYPLACE" | "LINK_TARGET_TOO_LONG" | "NEW_ACCOUNT_LIMIT" | "NOTE_ALREADY_SHARED" | "NOTE_CHANGED" | "NOTE_EXISTS" | "NOTE_NOT_FOUND" | "NOTE_NOT_SHARED" | "NOTE_TOO_LONG" | "NOTE_VERSION_NOT_FOUND" | "NOT_FOUND" | "NOT_MY_COMMENT" | "NOT_MY_VOTE" | "NOT_SHARED_WITH_ME" | "NO_ACCOUNT" | "NO_LINK_YET" | "NO_PASSWORD" | "NO_SPACE_FOR_COPY" | "OWNER_STORAGE_FULL" | "OWN_ACCESS" | "OWN_ACCOUNT" | "PERSON_NOT_BLOCKED" | "PERSON_NOT_IN_LIST" | "PHOTOS_OFF" | "PHOTO_NOT_FOUND" | "PICTURE_NOT_FOUND" | "PLACE_NOT_FOUND" | "PROFILE_NOT_FOUND" | "PROFILE_THING_CLOSED" | "PROFILE_THING_NOT_FOUND" | "PROGRAM_NOT_ACCEPTED" | "PROGRAM_NOT_SHAREABLE" | "REPORT_CASE_CHANGED" | "REPORT_CASE_NOT_FOUND" | "REPORT_DETAILS_NEEDED" | "REQUEST_TOO_LARGE" | "RIGHT_NOT_POSSIBLE" | "RIGHT_TOO_LOW" | "SAME_EMAIL" | "SAME_PASSWORD" | "SCREENSHOTS_OFF" | "SCREENSHOT_NOT_FOUND" | "SECRET_ALREADY_OPENED" | "SECTION_NOT_FOUND" | "SENDER_LIMIT_REACHED" | "SENDER_NAME_NEEDED" | "SESSION_NOT_FOUND" | "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_DANGEROUS" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_LOCKED" | "SHARED_ITEM_NOT_FOUND" | "SHARED_ITEM_NOT_OPEN_YET" | "SHARED_ITEM_TURNED_OFF" | "SHARED_ITEM_USED_UP" | "SHARED_THING_NOT_FOUND" | "SHARE_NAME_TAKEN" | "SHARE_PASSWORD_NEEDED" | "STORAGE_FULL" | "SWITCHED_OFF" | "TAG_NAME_TAKEN" | "TAG_NOT_FOUND" | "TAKING_NOT_POSSIBLE" | "TASK_NOT_FOUND" | "THING_NOT_FOUND" | "THING_WITHOUT_COPY" | "TOO_MANY_COLLECTIONS" | "TOO_MANY_LINKS" | "TOO_MANY_PEOPLE" | "TOO_MANY_PLACES" | "TOO_MANY_PROFILE_THINGS" | "TOO_MANY_PUBLIC_COLLECTIONS" | "TOO_MANY_REQUESTS" | "TOO_MANY_SECTIONS" | "TOO_MANY_TAGS" | "TOO_MANY_VOTERS" | "TOO_MANY_VOTES" | "TRASHED_ITEM_NOT_FOUND" | "UNAUTHORIZED" | "UPLOAD_LIMIT_REACHED" | "USERNAME_CHANGED_RECENTLY" | "USERNAME_IN_USE" | "USERNAME_NEEDED" | "USERNAME_NOT_FOUND" | "USERNAME_TAKEN" | "USER_CHANGED" | "USER_NOT_FOUND" | "USER_PHOTO_NOT_FOUND" | "VALIDATION_FAILED" | "VISIT_ENDED" | "VOTE_ANSWER_NOT_POSSIBLE" | "VOTE_ENDED" | "VOTE_NAMES_STAY_HIDDEN" | "VOTE_NOT_FOUND" | "VOTE_NOT_POSSIBLE" | "VOTE_REMINDER_NOT_POSSIBLE" | "WAITING_LIST_FULL" | "WAITING_THING_NOT_FOUND" | "WEB_PAGE_NOT_ALLOWED" | "WORK_IS_SECRET" | "WORK_NOT_FOUND" | "WRONG_ADMIN_LOGIN" | "WRONG_CURRENT_PASSWORD" | "WRONG_LOGIN" | "WRONG_PASSWORD" | "WRONG_SHARE_PASSWORD" | "WRONG_USERNAME" | "YOUR_STORAGE_FULL";
             /** @description The message for the user. */
             detail: string;
             /**
@@ -5684,6 +5996,32 @@ export interface components {
         ProfileLinksRequest: {
             links: components["schemas"]["LinkRequest"][];
         };
+        PublicCollectionResponse: {
+            author: components["schemas"]["AuthorResponse"];
+            /** @enum {string|null} */
+            coverPattern: "FAN" | "FALLING" | "ROW" | "CIRCLE" | "WAVES" | "LEAF" | null;
+            coverUrl: string | null;
+            description: string | null;
+            /** Format: uuid */
+            id: string;
+            isMine: boolean;
+            isThanked: boolean;
+            name: string;
+            path: string;
+            /** Format: date-time */
+            publishedAt: string;
+            /** Format: int32 */
+            saves: number;
+            /** Format: int32 */
+            thanks: number;
+            /** Format: int32 */
+            things: number;
+        };
+        PublicCollectionsResponse: {
+            collections: components["schemas"]["PublicCollectionResponse"][];
+            /** Format: uuid */
+            nextCursor: string | null;
+        };
         PublicProfileResponse: {
             about: string | null;
             /** @enum {string} */
@@ -5696,6 +6034,9 @@ export interface components {
             username: string;
         };
         PublicThing: {
+            /** @enum {string|null} */
+            coverPattern: "FAN" | "FALLING" | "ROW" | "CIRCLE" | "WAVES" | "LEAF" | null;
+            coverUrl: string | null;
             /** @enum {string} */
             kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE" | "COLLECTION";
             name: string | null;
@@ -5704,6 +6045,14 @@ export interface components {
             /** Format: int32 */
             things: number | null;
         };
+        PublicationResponse: {
+            isPublished: boolean;
+            missing: ("PROFILE" | "LINK")[];
+            /** Format: int32 */
+            saves: number;
+            /** Format: int32 */
+            thanks: number;
+        };
         ReadyPart: {
             things: components["schemas"]["ReadyThing"][];
             title: string | null;
@@ -5711,7 +6060,7 @@ export interface components {
         ReadyStartResponse: {
             description: string;
             /** @enum {string} */
-            id: "TRIP" | "COURSE" | "GROUP_PROJECT" | "RECIPES" | "EVENT" | "MOVING_HOME" | "SIGN_UP_LIST" | "WISH_LIST";
+            id: "MY_WORK" | "GUIDE" | "COURSE" | "GROUP_PROJECT" | "EVENT" | "TRIP" | "SIGN_UP_LIST" | "WISH_LIST";
             name: string;
             parts: components["schemas"]["ReadyPart"][];
         };
@@ -5753,7 +6102,7 @@ export interface components {
             kind: "LINK" | "TEXT" | "SECRET" | "FILE" | "NOTE" | "COLLECTION" | "PROFILE";
             /** Format: date-time */
             lastReportAt: string;
-            /** @example /s/raj/my-trip */
+            /** @example /s/raj/my-guide */
             link: string | null;
             reasons: components["schemas"]["ReasonCount"][];
             /** @enum {string} */
@@ -5781,7 +6130,7 @@ export interface components {
             email?: string;
             /**
              * @description The public link without the domain. For a profile, such as /u/raj.
-             * @example /s/raj/my-trip
+             * @example /s/raj/my-guide
              */
             link: string;
             /** @enum {string} */
@@ -6045,6 +6394,10 @@ export interface components {
             sections: components["schemas"]["SectionResponse"][];
             things: components["schemas"]["SharedThingResponse"][];
             tickedPlaceIds: string[] | null;
+        };
+        SharedCommunityResponse: {
+            collection: components["schemas"]["PublicCollectionResponse"] | null;
+            isAuthorFollowed: boolean;
         };
         SharedDownloadResponse: {
             downloadUrl: string;
@@ -6496,7 +6849,7 @@ export interface components {
         };
         UseReadyStartRequest: {
             /** @enum {string} */
-            start: "TRIP" | "COURSE" | "GROUP_PROJECT" | "RECIPES" | "EVENT" | "MOVING_HOME" | "SIGN_UP_LIST" | "WISH_LIST";
+            start: "MY_WORK" | "GUIDE" | "COURSE" | "GROUP_PROJECT" | "EVENT" | "TRIP" | "SIGN_UP_LIST" | "WISH_LIST";
         };
         User: {
             email: string;
@@ -6882,6 +7235,18 @@ export interface components {
                 };
             };
         };
+        /** @description COMMENT_NOT_FOUND: This comment does not exist. */
+        COMMENT_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "COMMENT_NOT_FOUND";
+                };
+            };
+        };
         /** @description DOWNLOAD_LIMIT_REACHED: There were too many downloads today. Try again tomorrow. */
         DOWNLOAD_LIMIT_REACHED: {
             headers: {
@@ -6965,6 +7330,18 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"] & {
                     /** @enum {string} */
                     code?: "FILE_TOO_LARGE";
+                };
+            };
+        };
+        /** @description FOLLOWER_NOT_FOUND: This person does not follow you. */
+        FOLLOWER_NOT_FOUND: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] & {
+                    /** @enum {string} */
+                    code?: "FOLLOWER_NOT_FOUND";
                 };
             };
         };
@@ -11085,6 +11462,45 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    deleteComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                commentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             *     NOT_MY_COMMENT: Only the person who wrote this comment and the owner of the collection can delete it.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FORBIDDEN" | "NOT_MY_COMMENT";
+                    };
+                };
+            };
+            404: components["responses"]["COMMENT_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     showPlacesOfThing: {
         parameters: {
             query: {
@@ -11481,6 +11897,82 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    showComments: {
+        parameters: {
+            query?: {
+                /** @description The "nextCursor" of the page before. Leave it out for the first page. */
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentsResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    writeComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewCommentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentResponse"];
+                };
+            };
+            /**
+             * @description BAD_REQUEST: We could not read the request. Check that it is valid JSON.
+             *     VALIDATION_FAILED: Some fields are not correct. "errors" says which.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "BAD_REQUEST" | "VALIDATION_FAILED";
+                    };
+                };
+            };
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            413: components["responses"]["REQUEST_TOO_LARGE"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     showCover: {
         parameters: {
             query?: never;
@@ -11774,6 +12266,103 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showPublication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    publishCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            /**
+             * @description CANNOT_PUBLISH_YET: First turn your public profile on, and give the collection a link that is open for everybody.
+             *     TOO_MANY_PUBLIC_COLLECTIONS: You can have up to 50 collections on Discover. Take one away first.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "CANNOT_PUBLISH_YET" | "TOO_MANY_PUBLIC_COLLECTIONS";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    withdrawCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationResponse"];
+                };
             };
             400: components["responses"]["VALIDATION_FAILED"];
             401: components["responses"]["UNAUTHORIZED"];
@@ -14124,6 +14713,58 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    showFollowedCollections: {
+        parameters: {
+            query?: {
+                /** @description The "nextCursor" of the page before. Leave it out for the first page. */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCollectionsResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showFollowedPeople: {
+        parameters: {
+            query?: {
+                /** @description The "nextCursor" of the page before. Leave it out for the first page. */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowPageResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     deleteGuestItem: {
         parameters: {
             query?: never;
@@ -14751,6 +15392,57 @@ export interface operations {
             400: components["responses"]["VALIDATION_FAILED"];
             401: components["responses"]["UNAUTHORIZED"];
             404: components["responses"]["SHARED_ITEM_NOT_FOUND"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showMyFollowers: {
+        parameters: {
+            query?: {
+                /** @description The "nextCursor" of the page before. Leave it out for the first page. */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowPageResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    removeFollower: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                followerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["FOLLOWER_NOT_FOUND"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
@@ -16093,6 +16785,99 @@ export interface operations {
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
     };
+    showPersonNumbers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonNumbersResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["PROFILE_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    followPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            /**
+             * @description FOLLOWING_NOT_POSSIBLE: You cannot follow this person.
+             *     FORBIDDEN: The CSRF token is missing or old, or the user may not do this.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "FOLLOWING_NOT_POSSIBLE" | "FORBIDDEN";
+                    };
+                };
+            };
+            404: components["responses"]["PROFILE_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    stopFollowingPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["PROFILE_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
     showProfilePhoto: {
         parameters: {
             query?: never;
@@ -16116,6 +16901,91 @@ export interface operations {
             };
             400: components["responses"]["VALIDATION_FAILED"];
             404: components["responses"]["PROFILE_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showPublicCollections: {
+        parameters: {
+            query?: {
+                /** @description Words in the name or the description. The beginning of a word is enough. A username finds everything of this person. */
+                search?: string;
+                /** @description Only the collections of the person with this username. */
+                author?: string;
+                /** @description "POPULAR" has only one page, and it works without the other filters. */
+                order?: "NEWEST" | "POPULAR";
+                /** @description The "nextCursor" of the page before. Leave it out for the first page. */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCollectionsResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["PROFILE_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    sayThankYou: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
+            404: components["responses"]["COLLECTION_NOT_FOUND"];
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    takeThankYouBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["FORBIDDEN"];
             429: components["responses"]["TOO_MANY_REQUESTS"];
             500: components["responses"]["INTERNAL_SERVER_ERROR"];
         };
@@ -16758,6 +17628,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SharedCollectionResponse"];
+                };
+            };
+            400: components["responses"]["VALIDATION_FAILED"];
+            401: components["responses"]["UNAUTHORIZED"];
+            403: components["responses"]["SHARED_ITEM_NOT_OPEN_YET"];
+            /**
+             * @description SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.
+             *     SHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.
+             *     SHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.
+             *     VISIT_ENDED: Too much time has passed. Open the link again.
+             */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** @enum {string} */
+                        code?: "SHARED_ITEM_BLOCKED" | "SHARED_ITEM_EXPIRED" | "SHARED_ITEM_TURNED_OFF" | "VISIT_ENDED";
+                    };
+                };
+            };
+            429: components["responses"]["TOO_MANY_REQUESTS"];
+            500: components["responses"]["INTERNAL_SERVER_ERROR"];
+        };
+    };
+    showSharedCommunity: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Visit-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedCommunityResponse"];
                 };
             };
             400: components["responses"]["VALIDATION_FAILED"];

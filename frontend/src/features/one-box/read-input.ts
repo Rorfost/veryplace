@@ -18,7 +18,7 @@ export function readInput(text: string): Input {
     return { kind: looksSecret(text.trim()) ? "secret" : "text" };
 }
 
-/** Such as "example.com/trip". The last part of the name has only letters. */
+/** Such as "example.com/guide". The last part of the name has only letters. */
 const WEBSITE =
     /^(https?:\/\/)?([\p{L}\d-]+\.)+(\p{L}{2,}|xn--[a-z\d-]+)(:\d+)?([/?#]\S*)?$/iu;
 

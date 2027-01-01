@@ -26,6 +26,8 @@ import com.veryplace.collections.internal.web.SectionItem;
 import com.veryplace.collections.internal.web.ThingLinkItem;
 import com.veryplace.collections.internal.web.ThingLinksItem;
 import com.veryplace.collections.internal.web.WorkItem;
+import com.veryplace.comments.internal.web.CommentItem;
+import com.veryplace.community.internal.web.FollowerItem;
 import com.veryplace.feedback.internal.messages.FeedbackItem;
 import com.veryplace.files.internal.web.FileItem;
 import com.veryplace.files.internal.web.WaitingFileItem;
@@ -103,6 +105,8 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
     TrashedNoteItem.class,
     FeedbackItem.class,
     ProfileThingItem.class,
+    FollowerItem.class,
+    CommentItem.class,
     FileStorageTestConfiguration.class
 })
 @SpringBootTest
@@ -151,6 +155,10 @@ class OwnershipTests {
             // Everybody can see a profile that is on.
             "GET /api/v1/profiles/{username}",
             "GET /api/v1/profiles/{username}/photos/{photoId}",
+            "GET /api/v1/profiles/{username}/community",
+            // Their owners want everybody to find them.
+            "GET /api/v1/public-collections",
+            "GET /api/v1/shared-collection/community",
             // On every page, also before a login.
             "GET /api/v1/announcement",
             "POST /api/v1/visits",
@@ -161,6 +169,13 @@ class OwnershipTests {
             "POST /api/v1/guest-links",
             "POST /api/v1/guest-texts",
             "DELETE /api/v1/guest-items/{itemId}");
+
+    /** They need a login, but every user may do them with the public page or collection of somebody else. */
+    private static final Set<String> WITH_PUBLIC_THINGS = Set.of(
+            "PUT /api/v1/public-collections/{collectionId}/thanks",
+            "DELETE /api/v1/public-collections/{collectionId}/thanks",
+            "PUT /api/v1/profiles/{username}/follow",
+            "DELETE /api/v1/profiles/{username}/follow");
 
     @Autowired
     MockMvc mvc;
@@ -232,6 +247,7 @@ class OwnershipTests {
     void everyPrivateItemBelongsToOneUser() throws Exception {
         var forgotten = privateAddresses()
                 .filter(address -> address.path().contains("{"))
+                .filter(address -> !WITH_PUBLIC_THINGS.contains(address.toString()))
                 .filter(address -> privateItems.stream().noneMatch(address::isPartOf));
 
         assertThat(forgotten).as("Write a PrivateItem for these addresses").isEmpty();

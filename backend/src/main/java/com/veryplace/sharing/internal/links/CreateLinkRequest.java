@@ -9,7 +9,7 @@ import java.time.Instant;
 
 /**
  * @param targetUrl the page that the short link opens. {@link TargetUrls} checks it
- * @param name the end of the link, such as "my-trip". Without it, the link gets only a code
+ * @param name the end of the link, such as "my-guide". Without it, the link gets only a code
  * @param opensAt nobody can open the link before this time. Without it, the link works at once
  * @param expiresAt the link stops working at this time. Without it, the link has no end
  * @param password people need it to open the link. Without it, everyone can open the link

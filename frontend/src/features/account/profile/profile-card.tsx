@@ -28,7 +28,7 @@ export function ProfileCard({ name }: ProfileCardProps) {
                 // The button next to it says what a click does.
                 <label
                     htmlFor={PHOTO_INPUT_ID}
-                    className="cursor-pointer rounded-lg transition-opacity hover:opacity-85 motion-reduce:transition-none sm:row-span-2 sm:self-start"
+                    className="cursor-pointer rounded-full transition-opacity hover:opacity-85 motion-reduce:transition-none sm:row-span-2 sm:self-start"
                 >
                     {tile}
                 </label>

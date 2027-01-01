@@ -24,6 +24,8 @@ const thing = (
     text: null,
     things: 2,
     path: `/s/${id}`,
+    coverPattern: null,
+    coverUrl: null,
     whyHidden: null,
     ...details,
 });
@@ -37,6 +39,10 @@ beforeEach(() => {
         vi.fn(async (address: string, { method, body }: RequestInit) => {
             const path = address.replace("/api/v1", "").split("?")[0];
             const sent = body ? JSON.parse(String(body)) : undefined;
+
+            if (path === "/public-collections") {
+                return Response.json({ collections: [], nextCursor: null });
+            }
 
             if (path === "/shared-by-me") {
                 return Response.json(nothingShared);

@@ -12,7 +12,7 @@ export function BackLink({ href, children }: BackLinkProps) {
     return (
         <Link
             href={href}
-            className="mb-2 flex min-h-11 w-fit items-center gap-2 rounded-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="mb-2 flex min-h-control w-fit items-center gap-2 rounded-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
             <ArrowLeftIcon aria-hidden="true" className="size-5" />
             {children}

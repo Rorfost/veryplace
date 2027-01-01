@@ -13,7 +13,7 @@ export const sideMenuItem = cn(
     // Tablet
     "max-lg:min-h-15.5 max-lg:flex-col max-lg:justify-center max-lg:gap-1 max-lg:text-sm",
     // Desktop
-    "lg:min-h-11 lg:gap-3 lg:px-3",
+    "lg:min-h-control lg:gap-3 lg:px-3",
 );
 
 type SideMenuProps = {
@@ -43,13 +43,13 @@ export function SideMenu({
             data-field="brand"
             className="sticky top-0 z-10 hidden h-dvh flex-col md:flex"
         >
-            <div className="flex h-19 shrink-0 items-center max-lg:justify-center lg:px-6">
+            <div className="flex h-16 shrink-0 items-center max-lg:justify-center lg:px-6">
                 <Link
                     href={startPage}
-                    className="flex min-h-11 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="flex min-h-control items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                     <LogoSymbol className="h-6 w-auto lg:hidden" />
-                    <Logo className="h-7 w-auto max-lg:hidden" />
+                    <Logo className="h-6.5 w-auto max-lg:hidden" />
                 </Link>
             </div>
 
@@ -65,7 +65,7 @@ export function SideMenu({
 
                 {search}
 
-                <ul className="flex flex-col gap-1">
+                <ul className="flex flex-col gap-0.5">
                     {pages.map((page) => (
                         <li key={page.address}>
                             <Link
@@ -75,7 +75,7 @@ export function SideMenu({
                             >
                                 <page.icon
                                     aria-hidden="true"
-                                    className="size-5"
+                                    className="size-5 lg:size-4.5"
                                 />
                                 {page.name}
                                 <News

@@ -74,10 +74,10 @@ export function SaveBookmark({ filter, onEdit, onSaved }: SaveBookmarkProps) {
                     Address of a website
                 </FieldLabel>
 
-                <div className="flex items-center gap-1 rounded-xl border border-input bg-card pr-2 pl-3.5 transition-[border-color,box-shadow] duration-150 hover:border-input-hover has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-ring has-aria-invalid:border-error has-aria-invalid:ring-error motion-reduce:transition-none">
+                <div className="flex items-center gap-0.5 rounded-lg border border-input bg-card pr-1.5 pl-3 transition-[border-color,box-shadow] duration-150 hover:border-input-hover has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-ring has-aria-invalid:border-error has-aria-invalid:ring-error motion-reduce:transition-none">
                     <PlusIcon
                         aria-hidden="true"
-                        className="size-5 shrink-0 text-muted-foreground"
+                        className="size-4.5 shrink-0 text-muted-foreground"
                     />
                     <Input
                         // Not "url", because a browser would then ask for "https://".
@@ -95,7 +95,7 @@ export function SaveBookmark({ filter, onEdit, onSaved }: SaveBookmarkProps) {
                             setError(undefined);
                         }}
                         // The box around it shows the focus and the error.
-                        className="h-13 flex-1 border-0 bg-transparent px-2 focus-visible:ring-0"
+                        className="h-field flex-1 border-0 bg-transparent px-2 focus-visible:ring-0"
                     />
                     <Button
                         type="submit"

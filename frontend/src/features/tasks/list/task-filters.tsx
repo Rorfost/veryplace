@@ -36,14 +36,14 @@ export function TaskFilters({ filter }: { filter: TaskFilter }) {
                             openFilter({ ...filter, view });
                         }}
                         aria-current={view === filter.view ? "page" : undefined}
-                        className="-mb-px flex min-h-12 items-center rounded-t-sm border-b-2 border-transparent font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-current:border-primary aria-current:text-foreground"
+                        className="-mb-px flex min-h-11 items-center rounded-t-sm border-b-2 border-transparent font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-current:border-primary aria-current:text-foreground"
                     >
                         {name}
                     </Link>
                 ))}
             </nav>
 
-            <div className="order-first flex w-full min-w-0 gap-2 @xl:order-none @xl:w-auto @xl:pb-2">
+            <div className="order-first -mx-2.5 flex w-[calc(100%+1.25rem)] min-w-0 gap-1 @xl:order-none @xl:mr-0 @xl:w-auto">
                 <PriorityMenu
                     all="All priorities"
                     chosen={filter.priority}

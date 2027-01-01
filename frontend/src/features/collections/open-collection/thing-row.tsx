@@ -217,7 +217,7 @@ export function ThingRow({
                     onPointerDown={(event) => drag.start(event)}
                     onKeyDown={moveWithKeys}
                     // "touch-none", so the page does not scroll while a finger moves the thing.
-                    className="relative z-10 -mr-2 flex h-10 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100"
+                    className="relative z-10 -mr-2 flex h-9 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100"
                 >
                     <GripVerticalIcon aria-hidden="true" className="size-5" />
                 </button>
@@ -261,7 +261,7 @@ export function ThingRow({
             dragControls={drag}
             onDragEnd={() => onDrop(placeId)}
             whileDrag={{ zIndex: 10 }}
-            className="group relative flex items-start gap-3 rounded-lg bg-background px-3 py-3 transition-colors duration-150 hover:bg-muted motion-reduce:transition-none"
+            className="group relative flex items-start gap-3 rounded-lg bg-background px-3 py-2.5 transition-colors duration-150 hover:bg-muted motion-reduce:transition-none"
         >
             {content}
         </Reorder.Item>
@@ -279,7 +279,7 @@ function TaskBox({ taskId, name, isDone }: TaskBoxProps) {
     const isDoneNow = change.isPending ? change.variables.done! : isDone;
 
     return (
-        <span className="z-10 grid size-10 shrink-0 place-items-center">
+        <span className="z-10 grid size-9 shrink-0 place-items-center">
             <DoneBox
                 title={name}
                 isDone={isDoneNow}
@@ -346,7 +346,7 @@ function ThingActions({
     }
 
     return (
-        <div className="relative z-10 -my-0.5 -mr-2 shrink-0">
+        <div className="relative z-10 -mr-2 shrink-0">
             <Menu>
                 <MenuTrigger
                     aria-label={`More for ${name}`}

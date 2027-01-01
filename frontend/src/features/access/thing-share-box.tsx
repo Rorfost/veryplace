@@ -20,10 +20,17 @@ type ThingShareBoxProps = Omit<
     thing: OwnThing;
     /** One more way to share, such as a link that collects things. */
     more?: React.ReactNode;
+    /** True when it is on the public profile by itself, so there is nothing to choose. */
+    isAlwaysOnProfile?: boolean;
 };
 
 /** The share box of something that the user can also share with people: they come first, then the link. */
-export function ThingShareBox({ thing, more, ...props }: ThingShareBoxProps) {
+export function ThingShareBox({
+    thing,
+    more,
+    isAlwaysOnProfile = false,
+    ...props
+}: ThingShareBoxProps) {
     const queryClient = useQueryClient();
     const access = useThingAccess(thing);
     const hasLink = useHasOpenLink(thing, props.share);
@@ -65,11 +72,13 @@ export function ThingShareBox({ thing, more, ...props }: ThingShareBoxProps) {
                             canBeCopied={access.data.canBeCopied}
                         />
                     )}
-                    <ProfileSwitch
-                        kind={thing.kind}
-                        thingId={thing.itemId}
-                        share={props.share}
-                    />
+                    {!isAlwaysOnProfile && (
+                        <ProfileSwitch
+                            kind={thing.kind}
+                            thingId={thing.itemId}
+                            share={props.share}
+                        />
+                    )}
                     {more}
                 </>
             }

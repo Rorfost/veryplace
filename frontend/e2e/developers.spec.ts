@@ -28,9 +28,15 @@ test("developer mode is hidden until somebody finds it", async ({ page }) => {
     await page.getByRole("button", { name: "Send the request" }).click();
     await expect(page.getByText(/^Status 200, after/)).toBeVisible();
 
+    await page.goto("/developers/design");
+    await page.getByTitle("Copy #3048dc").first().click();
+    await expect(page.getByText("Copied: #3048dc")).toBeVisible();
+
     await page.goto("/settings");
-    await page.getByRole("button", { name: "Turn it off" }).click();
-    await expect(version).toBeVisible();
+    const turnOff = page.getByRole("button", { name: "Turn it off" });
+    await turnOff.click();
+    // It goes away when the server has saved it.
+    await expect(turnOff).toBeHidden();
 
     const hiddenAgain = await page.goto("/developers/start");
     expect(hiddenAgain?.status()).toBe(404);

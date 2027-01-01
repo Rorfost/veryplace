@@ -11,7 +11,7 @@ export function PrivacyPolicy() {
     return (
         <LegalPage
             title="Privacy policy"
-            changedOn="30 December 2026"
+            changedOn="1 January 2027"
             summary={[
                 "We save only what VeryPlace needs to work. No advertising, no tracking, and we never sell your data.",
                 "What you save is private until you share it yourself. People you share with see your name, username and photo.",
@@ -182,8 +182,25 @@ function Shared() {
                 <strong>People who can open it can save a copy.</strong> The
                 copy is theirs, so it stays when you delete yours or stop
                 sharing. You can turn off the button for this, but nobody can
-                stop a person from copying a text by hand. We do not tell you
-                who saved a copy.
+                stop a person from copying a text by hand. We tell you how many
+                people saved a copy, and not who.
+            </p>
+            <p>
+                <strong>When you put a collection on Discover,</strong>{" "}
+                everybody can find it, together with your name, username and
+                photo. You can take it off at any time.
+            </p>
+            <p>
+                <strong>When you follow a person,</strong> we save it. This
+                person sees your name, username and photo, and everybody sees
+                how many people follow. When you say thank you for a collection,
+                we save it only to count you one time. Nobody sees that it was
+                you.
+            </p>
+            <p>
+                <strong>When you write a comment,</strong> the owner of the
+                collection and the people in its list see it with your name.
+                Visitors with a link do not.
             </p>
             <p>
                 <strong>When several people change one collection,</strong> we
@@ -214,9 +231,10 @@ function WhoSees() {
                 <li>
                     <strong>Your public profile</strong> is off until you turn
                     it on. Then everybody can see your name, your username, your
-                    photo if you show it, and the text, links and things that
-                    you put there. Your email is only there when you add it
-                    yourself. We ask search engines not to list the page.
+                    photo if you show it, how many people follow you, and the
+                    text, links and things that you put there. Your email is
+                    only there when you add it yourself. We ask search engines
+                    not to list the page.
                 </li>
                 <li>
                     <strong>People you share with,</strong> and people who share
@@ -340,6 +358,10 @@ function HowLong() {
                     [
                         "Shared without an account",
                         "It works for 30 days. We delete it 30 days later.",
+                    ],
+                    [
+                        "Comments, follows and thanks",
+                        "Until you take them back, or until your account or the collection is gone.",
                     ],
                     ["Security history", "90 days."],
                     [

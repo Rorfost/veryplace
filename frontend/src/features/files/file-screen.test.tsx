@@ -52,7 +52,7 @@ test("shows the file and gives it back", async () => {
     expect(
         screen.getByRole("heading", { name: "Trip to Goa.pdf" }),
     ).toBeVisible();
-    expect(screen.getByText("2.4 MB, added 3 January 2027")).toBeVisible();
+    expect(screen.getByText("2.4 MB, added 3 January 2024")).toBeVisible();
     expect(screen.getByRole("link", { name: "Download" })).toHaveAttribute(
         "href",
         `/api/v1/files/${someFile.id}/content`,

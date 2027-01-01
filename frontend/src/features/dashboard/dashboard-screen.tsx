@@ -18,7 +18,7 @@ export function DashboardScreen() {
 
     return (
         <>
-            <h1 className="font-display text-4xl font-bold tracking-tight wrap-anywhere md:text-5xl">
+            <h1 className="font-display text-3xl font-bold tracking-tight wrap-anywhere md:text-4xl">
                 {`Hello, ${firstName}`}
             </h1>
 
@@ -29,7 +29,7 @@ export function DashboardScreen() {
                 <FirstCollection dashboard={dashboard.data} className="mt-6" />
             )}
 
-            <div className="mt-6 max-w-3xl">
+            <div className="mt-6 max-w-5xl">
                 <DashboardBox />
             </div>
             <KeepGuestItems className="mt-8" />

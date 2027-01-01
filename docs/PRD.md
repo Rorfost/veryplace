@@ -8,7 +8,7 @@ A PRD (Product Requirements Document) explains what we are building, for whom, a
 
 People keep their digital life in too many places. Notes are in one app, tasks in another, links in a chat, and files in an email. It is hard to remember where something is, and hard to share it safely.
 
-Things that belong together are also in different places. For one trip, there is a plan, two tickets, three websites and a list of what to pack. To share them, people send ten messages, and a week later nobody finds them.
+Things that belong together are also in different places. For one course, there are notes, two files, three websites and a list of what to do. To share them, people send ten messages, and a week later nobody finds them.
 
 ## Our Solution
 
@@ -18,10 +18,11 @@ VeryPlace is one web app where people can **save** their things, **find** them q
 
 ## Who It Is For
 
-VeryPlace is for everybody. A trip, a course or a project for a client are only examples. This is our first guess, and we need to check it with real people.
+VeryPlace is for everybody. The work of a creator, a course, a project for a client or a trip are only examples. This is our first guess, and we need to check it with real people.
 
 | User | What they need |
 |---|---|
+| People who make something: creators, teachers, designers, developers | Show their work and what they know with one link |
 | Everybody who plans, learns or collects something | Keep the notes, files, websites and tasks for it together |
 | People who share often | Send a link, file or secret, and control who can open it |
 | People who do something together | Look at the same things, decide together, and share the work |
@@ -62,7 +63,7 @@ A user can share four things: a **short link**, a **text**, a **secret** or a **
 
 | Control | What it does |
 |---|---|
-| Custom name | Choose the end of the link, such as `my-trip`. Not for secrets, because a name is easy to guess |
+| Custom name | Choose the end of the link, such as `my-guide`. Not for secrets, because a name is easy to guess |
 | Expiry | The link stops working after a set time |
 | Password | People need a password to open it |
 | Open limit | Only the first few opens work |
@@ -88,7 +89,7 @@ Rules:
 | | Without an account | With an account |
 |---|---|---|
 | Short links and texts | yes, texts up to 10,000 characters | yes, texts up to 100,000 characters |
-| Own name | `/s/my-trip`, if nobody else has it | `/s/raj/my-trip`, always free for other users |
+| Own name | `/s/my-guide`, if nobody else has it | `/s/raj/my-guide`, always free for other users |
 | How long it works | 30 days | as long as the owner wants |
 | Password, end date, open limit | no | yes |
 | List, changes, numbers, QR code | no | yes |
@@ -258,7 +259,7 @@ And what they can do:
 - See a short history of who added, changed or took out what.
 - Hand over the collection to another person. So the group keeps it when the owner leaves.
 
-VeryPlace is for friends, families and group projects with up to 50 people in one collection, not for companies.
+VeryPlace is for creators and their communities, for teams, classes, families and group projects. Up to 50 people can work in one collection, and everybody with the link can look at it. It is no tool to run a company.
 
 ### 14. Save a Copy
 
@@ -266,12 +267,13 @@ VeryPlace is for friends, families and group projects with up to 50 people in on
 - The answer says which things did not come along, such as a file without enough space or a text with a password.
 - The owner can turn it off for each thing.
 - Without an account, the browser remembers the wish until the person is logged in.
-- Start with one of six examples: a trip, a course, a group project, recipes, an event or a new home. The user sees what is in it first, and can change or delete everything after.
+- Start with one of eight examples: my work, a guide, a course, a group project, an event, a trip, a sign-up list or a wish list. The user sees what is in it first, and can change or delete everything after.
 
 ### 15. Public Profile
 
 - One page at `/u/username` with my name, my photo, a short text and up to 10 links, such as GitHub, LinkedIn, Codeforces, my own website or an email address.
-- Show chosen collections, notes, files, short links and texts on it. Only things with an open link can be there, and nothing comes there by itself.
+- Show chosen collections, notes, files, short links and texts on it. Only things with an open link can be there. Collections that I made public on Discover come there by themselves.
+- It looks like a page in a social network: a round photo, the numbers of public collections, followers and followed people, and a grid of covers.
 - Choose what comes first, and if things show as a list or as cards. A preview shows what visitors see.
 - A QR code for a business card or a poster.
 - It is private until I make it public. My email is never there, except when I add it myself. Search engines do not list the page.
@@ -283,13 +285,13 @@ VeryPlace is for friends, families and group projects with up to 50 people in on
 - When the owner switches it on, this also works without an account: a few things in one day, and smaller files. The owner accepts each thing first.
 - Looking and adding are the only things that work without an account. To vote, to take work or to change something, people log in.
 - Everybody sees only what they sent, and can take it back until the owner keeps it.
-- More than one link for the same thing, such as one for friends and one with a password for a client. Each has a label, its own rules and its own numbers.
+- More than one link for the same thing, such as an open one for everybody and one with a password for a client. Each has a label, its own rules and its own numbers.
 
 ### 17. Decide and Work Together
 
 **Votes and questions**
 
-- Vote on the things of a collection, such as three hotels, or ask a question with own answers, such as "Which weekend?".
+- Vote on the things of a collection, such as three designs, or ask a question with own answers, such as "Which topic is next?".
 - Three ways: hearts, choose one or more, or yes, maybe and no.
 - The owner decides until when, and when people see the result. One vote for each account, and everybody can change it until the end.
 - The owner can allow votes without names. Then nobody sees who chose what, also not the owner. When the vote ends, we keep only the numbers.
@@ -307,7 +309,7 @@ VeryPlace is for friends, families and group projects with up to 50 people in on
 
 - Sign-up lists, such as "Who brings what".
 - Wish lists: a present that somebody takes is gone for the others, and the owner does not learn who takes what.
-- A link that opens only on a date. Friends can fill a collection in secret, and it opens on the birthday.
+- A link that opens only on a date. For the start of a product, a new lesson, or a surprise that others fill in secret.
 
 All of this needs an account. Somebody without one who taps on "Vote" can sign up, and then the vote is made at once. This is no tool for large projects: no hours, no reports and no comparison of people.
 
@@ -331,9 +333,17 @@ All of this needs an account. Somebody without one who taps on "Vote" can sign u
 - It has a guide to our whole API, all parts of our design, the state of the server, how everything works together, and an X-ray that shows the requests of a page.
 - It shows nothing private and gives no more rights. The admin always has it.
 
+### 21. Discover and People
+
+- Put a collection on the page "Discover" with one switch. It needs a public profile and a link that opens at once. Everything stays private until then.
+- Find public collections of everybody by their words or by a username, also without a login. See the newest ones, the popular ones, and the ones of people who I follow.
+- Follow a person. Everybody sees the numbers, and only the followed person sees who it is, and can remove a follower.
+- Say thank you for a public collection with one tap. The owner sees how many people did it and how many saved a copy, and never who.
+- Write comments below a collection: only for the owner and the people in the list. Visitors with a link never see them.
+
 ## Later
 
-These are small, and fit to the rest. They come when users ask for them: repeating tasks, read later, and comments.
+These are small, and fit to the rest. They come when users ask for them: repeating tasks and read later.
 
 ## Not Now
 

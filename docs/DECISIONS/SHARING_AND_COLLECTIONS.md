@@ -43,15 +43,15 @@ Links, collections, access for other people, votes, public profiles and shared p
 
 ## 48. Own names for links
 
-- **What:** A user can give a name to everything that they share. The link is then `/s/raj/my-trip`: the username and the name. A name has 1 to 50 letters, numbers, `-` or `_`. Capital letters become small ones.
-- **Why:** People remember a name, and see who shared it. The username comes first, so two users can both have `my-trip`.
+- **What:** A user can give a name to everything that they share. The link is then `/s/raj/my-guide`: the username and the name. A name has 1 to 50 letters, numbers, `-` or `_`. Capital letters become small ones.
+- **Why:** People remember a name, and see who shared it. The username comes first, so two users can both have `my-guide`.
 - **Everything shared starts with `/s/`:** So a link can never look like a page of ours, and `/u/raj` is only for the profile.
 - **After a new username:** Old links keep working, because an old username stays with its owner forever (No. 37). The same link also works with the new username.
 - **How:** `shared_items` holds the name together with the account, and the database refuses the same name twice for one account. This is true for links, texts, secrets and files together, because they share one address.
 - **The code still works:** Every item also has its code, such as `/s/k7m2xq9r`.
 - **No blocked words:** `/s/raj/login` clearly belongs to `raj`. The names that nobody can take are only for usernames.
 - **Limits:** A name is easy to guess, so a user with private content needs a password too.
-- **Other options:** One list of names for all users (only one person could ever have `my-trip`). `/u/raj/my-trip` (mixes links with the profile). Save the username in the link (then the link would not work with the new username).
+- **Other options:** One list of names for all users (only one person could ever have `my-guide`). `/u/raj/my-guide` (mixes links with the profile). Save the username in the link (then the link would not work with the new username).
 
 ## 49. Stop spam and harmful links
 
@@ -156,7 +156,7 @@ Links, collections, access for other people, votes, public profiles and shared p
 
 - **What:** Everyone can make a short link or share a text without an account. It works for 30 days. Everything else needs an account: a password, an own end date, a limit, changes, numbers, a QR code, secrets and files.
 - **Why:** People see in a few seconds what VeryPlace does. They have a good reason to sign up later, and nothing that they made before is lost.
-- **Names:** A guest can choose a name too: `/s/my-trip`. It must be free in all of VeryPlace. With an account, the link has the username (`/s/raj/my-trip`), so a name is only taken by the own links.
+- **Names:** A guest can choose a name too: `/s/my-guide`. It must be free in all of VeryPlace. With an account, the link has the username (`/s/raj/my-guide`), so a name is only taken by the own links.
 - **Names that no guest gets:** A username that somebody has or had, words such as `login` or `support`, everything with `veryplace`, and everything that looks like one of our codes.
 - **The key:** The browser gets a secret key for each item, and we save only its hash. With the key, a guest can delete the item, or keep it after a sign-up or login. Then the link stays the same and has no end.
 - **After the end:** The name stays taken for 30 more days. Otherwise a stranger could take it at once, and send the people who still have the old link to another website. When a guest deletes an item, the name is free at once, because this is how a typing mistake is fixed.
@@ -234,7 +234,7 @@ Links, collections, access for other people, votes, public profiles and shared p
 - **Voting and work need an account.** So one person has one vote, and we can remind people of their work. Somebody without an account can look, and a tap on "Vote" leads through the sign-up to the vote.
 - **Votes without names,** when the owner allows it: Nobody sees who chose what, also not the owner. The result appears only when 3 people have voted, because with 2 votes everybody knows it. We must know who voted, so nobody votes twice. When the vote ends, we delete this and keep only the numbers.
 - **Wish lists keep their secret:** The server never tells the owner who takes a present: not on the page, not in the numbers, not in an email and not in the download of all data.
-- **It stays small:** For friends, families and group projects, not for companies. No hours, no reports, no points and no comparison of people.
+- **It stays small:** For groups, classes, families and communities, not for companies. No hours, no reports, no points and no comparison of people.
 - **Other options:** Only hearts (not enough to find a day). A vote with only a name (easier for friends, but one person can vote again in every browser). Work only for tasks (a wish list has websites, and a trip has files to bring).
 - **Date:** 2026-12-29
 
@@ -372,11 +372,12 @@ Links, collections, access for other people, votes, public profiles and shared p
 
 ## 119. A few examples to start with
 
-- **What:** Trip, course, group project, recipes, event and new home. Each one makes a normal, private collection with a few notes and tasks. The user can change or delete everything.
+- **What:** My work, guide, course, group project, event, trip, sign-up list and wish list. Each one makes a normal, private collection with a few notes and tasks. The user can change or delete everything.
 - **Why:** An empty page is hard to begin with, and an example shows better than words what a collection is for.
 - **They live in the code** (`ReadyStart`), and the server makes the things. So a new example is one more entry, with a test for it by itself, and the admin needs no editor.
 - **A look before it starts:** The page first shows everything that is in an example. Without this, somebody who only looks would have notes and tasks to clean up.
 - **At most eight,** and for everybody. A long list is again something that people have to read. First there were six. The sign-up list and the wish list came later (No. 126), because they show something that no other example has: people take things.
+- **Changed on 2026-12-31:** "My work" and "Guide" took the places of recipes and new home, and are the first two. Creators and teachers share what they make, and before, the examples were mostly about private plans.
 - **Other options:** Collections of other users as examples (somebody has to check them). Examples in the database (an editor and more tables for six short texts).
 - **Date:** 2026-12-30
 
@@ -398,7 +399,7 @@ Links, collections, access for other people, votes, public profiles and shared p
 - **What:** Collections, notes, files, short links and texts can be on the profile, up to 24. Each one needs a link that is on, without a password, an end date or a limit.
 - **Why a link:** The thing already has one page for visitors, with all its rules. The profile only leads there, so it can never show more than the link does.
 - **Why without a password and a limit:** The page is for everybody. A row that asks strangers for a password does not help anybody, and strangers would use up a limit.
-- **Nothing comes by itself.** Making a link does not put a thing on the profile. The user does it with a switch next to the link, or in the editor.
+- **Nothing comes by itself.** Making a link does not put a thing on the profile. The user does it with a switch next to the link, or in the editor. Only a collection that the user puts on Discover comes there too (No. 140).
 - **When the link changes, the thing hides.** The editor says why, and it comes back when the link is open again. After the link is deleted, a new one does not bring the thing back, because the user made the new link for other people.
 - **Secrets never come there.** They open one time, for one person.
 - **Other options:** Show things without a link (a second way to open private things, with own rules). Refuse a password for things on the profile (the profile would change how a link works).
@@ -510,3 +511,39 @@ Links, collections, access for other people, votes, public profiles and shared p
 - **Always light,** because paper is white.
 - **Other options:** The server makes the PDF (it needs a library, much memory and time, and every browser can do it already).
 - **Date:** 2026-12-30
+
+## 140. Public collections and the page "Discover"
+
+- **What:** The owner can put a collection on the page "Discover". Everybody finds it there with a search, also without a login, and it comes to the public profile by itself.
+- **One switch for each collection.** "Anyone with the link" does not mean "everybody can find it", so a shared collection is never public by itself.
+- **It needs a public profile and an open link.** People should see who made it, and nothing may ask for a password after a tap.
+- **New, Popular and Following** are the three lists. Popular counts thanks and saved copies. There is no secret order, and nothing is there because somebody paid.
+- **Search engines** do not list these pages for now, like the public profiles (No. 120).
+- **Other options:** A feed with single notes and pictures (that is another product). All shared collections on Discover (people would be surprised).
+- **Date:** 2027-01-01
+
+## 141. Followers and thanks
+
+- **What:** A user can follow another one, and say thank you for a public collection.
+- **Everybody sees the numbers. Only the followed person sees the names,** and can remove a follower. A list of names for everybody would show who knows whom.
+- **Nobody sees who said thank you or saved a copy.** The number is enough, and people tap it without thinking about it.
+- **The old button "Follow" of a collection is now "Get updates",** because it sends emails (No. 134). Following a person sends none.
+- **Other options:** Asking before somebody may follow (a public profile is open for everybody already). Numbers that only the owner sees (then nobody knows what others liked).
+- **Date:** 2027-01-01
+
+## 142. Comments are only for the people of a collection
+
+- **What:** The owner and the people in the list write comments below a collection. A visitor with the link does not see them, also not on Discover.
+- **Why:** People who work together know each other. Comments of strangers need somebody who reads all of them every day, and we cannot do that.
+- **The writer and the owner can delete a comment.** It is gone for good, with no trash.
+- **No emails for now.** The number below the collection shows that somebody wrote.
+- **Other options:** Comments on each single thing (many places to look at, and hard to follow). Comments for everybody (spam and bullying).
+- **Date:** 2027-01-01
+
+## 143. A public profile looks like a page in a social network
+
+- **What:** A round photo, the name, three numbers, the text and short links are at the top. Below is a grid with the covers of the collections.
+- **All profiles start with the grid,** also old ones. Before, the cards had no pictures, so the old choice was about something else. Everybody can choose the list again.
+- **A user sees public pages inside the app,** with the menu. A visitor sees them with a simple bar at the top.
+- **Other options:** A wide picture behind the photo (one more thing to make, and most people leave it empty).
+- **Date:** 2027-01-01

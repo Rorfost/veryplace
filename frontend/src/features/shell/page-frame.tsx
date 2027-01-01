@@ -30,7 +30,7 @@ export function PageFrame({
     children,
 }: PageFrameProps) {
     return (
-        <div className="flex flex-1 flex-col md:grid md:grid-cols-[6rem_minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <div className="flex flex-1 flex-col md:grid md:grid-cols-[6rem_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)]">
             <SkipLink />
 
             {sideMenu}
@@ -39,7 +39,7 @@ export function PageFrame({
                 <header className="flex h-15 items-center justify-between gap-4 px-5 md:hidden">
                     <Link
                         href={startPage}
-                        className="flex min-h-11 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        className="flex min-h-control items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
                         <Logo className="h-7 w-auto" />
                     </Link>
@@ -60,7 +60,9 @@ export function PageFrame({
                     className={cn(
                         "@container flex flex-1 flex-col px-(--page-x) pt-6 pb-(--page-bottom) outline-none md:pt-10",
                         "[--page-bottom:--spacing(8)] md:[--page-bottom:--spacing(14)]",
-                        "[--page-x:--spacing(5)] md:[--page-x:--spacing(8)] lg:[--page-x:--spacing(16)]",
+                        "[--page-x:--spacing(5)] md:[--page-x:--spacing(8)]",
+                        // On a very wide screen, the page is in the middle.
+                        "lg:[--page-x:max(--spacing(14),calc((100vw-15rem-64rem)/2))]",
                         // On a phone, a part that gets the focus never hides behind the bar.
                         "max-md:**:scroll-mb-20",
                     )}

@@ -80,7 +80,7 @@ function PickerItem({
         <ComboboxPrimitive.Item
             data-slot="picker-item"
             className={cn(
-                "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 font-medium outline-none select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-accent [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
+                "flex min-h-control cursor-pointer items-center gap-3 rounded-lg px-3 font-medium outline-none select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-accent [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
                 className,
             )}
             {...props}

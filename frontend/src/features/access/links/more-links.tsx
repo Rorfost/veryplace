@@ -37,7 +37,7 @@ import {
 
 type MoreLinksProps = { thing: OwnThing; kind: BoxKind };
 
-/** One link for the family and another one for the friends. Most people never need it, so it is small. */
+/** One link for the family and another one for a client. Most people never need it, so it is small. */
 export function MoreLinks({ thing, kind }: MoreLinksProps) {
     const { data } = useThingLinks(thing, true);
     const { turnOffAll } = useLinkChanges(thing);

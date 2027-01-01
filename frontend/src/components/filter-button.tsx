@@ -23,11 +23,12 @@ export function FilterButton({
 }: FilterButtonProps) {
     return (
         <Button
-            variant="outline"
+            variant="ghost"
+            size="sm"
             className={cn(
-                "min-w-0 justify-start gap-1.5 px-2.5 text-sm font-medium",
+                "min-w-0 justify-start text-muted-foreground",
                 isOn &&
-                    "border-transparent bg-soft text-soft-foreground not-data-disabled:hover:border-transparent not-data-disabled:hover:bg-soft",
+                    "bg-soft text-soft-foreground not-data-disabled:hover:bg-soft",
                 className,
             )}
             {...props}

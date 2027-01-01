@@ -8,7 +8,7 @@ const MAX_TAGS = 20;
 
 /** A button that looks like a part of an open thing. */
 export const quietButton =
-    "h-auto min-h-11 max-w-full min-w-0 px-2.5 text-sm font-medium text-muted-foreground pointer-fine:min-h-9";
+    "h-auto min-h-control max-w-full min-w-0 px-2.5 text-sm font-medium text-muted-foreground";
 
 type TagPickerProps = {
     tagIds: string[];

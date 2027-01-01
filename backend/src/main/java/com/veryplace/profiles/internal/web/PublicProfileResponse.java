@@ -1,7 +1,10 @@
 package com.veryplace.profiles.internal.web;
 
+import com.veryplace.collections.CoverPattern;
+import com.veryplace.collections.Covers;
 import com.veryplace.profiles.internal.persistence.ProfileLayout;
 import com.veryplace.profiles.internal.service.PublicProfile;
+import com.veryplace.profiles.internal.service.PublicProfileService;
 import com.veryplace.profiles.internal.service.ShownThing;
 import com.veryplace.sharing.SharedItemKind;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -28,9 +31,7 @@ record PublicProfileResponse(
         return new PublicProfileResponse(
                 found.username(),
                 found.name(),
-                found.photoId() == null
-                        ? null
-                        : "/api/v1/profiles/%s/photos/%s".formatted(found.username(), found.photoId()),
+                PublicProfileService.photoUrl(found.username(), found.photoId()),
                 found.profile().about(),
                 found.profile().layout(),
                 found.profile().thingsFirst(),
@@ -41,6 +42,8 @@ record PublicProfileResponse(
     /**
      * @param name empty for a note without words
      * @param things how many things are in a collection. Empty for every other kind
+     * @param coverPattern only for a collection with one of our patterns
+     * @param coverUrl where the own picture of a collection is. Empty without one
      * @param path the link that opens it, without the domain
      */
     record PublicThing(
@@ -48,6 +51,8 @@ record PublicProfileResponse(
             @Schema(nullable = true) String name,
             @Schema(nullable = true) String text,
             @Schema(nullable = true) Integer things,
+            @Schema(nullable = true) CoverPattern coverPattern,
+            @Schema(nullable = true) String coverUrl,
             String path) {
 
         static PublicThing from(ShownThing shown) {
@@ -56,6 +61,8 @@ record PublicProfileResponse(
                     shown.thing().name(),
                     shown.thing().text(),
                     shown.thing().things(),
+                    shown.thing().coverPattern(),
+                    Covers.publicUrl(shown.thing().coverPictureId()),
                     shown.link().path());
         }
     }

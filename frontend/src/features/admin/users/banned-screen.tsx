@@ -50,7 +50,7 @@ export function BannedScreen() {
 
             <section
                 aria-label="Banned names"
-                className="flex max-w-3xl flex-col gap-6"
+                className="flex max-w-5xl flex-col gap-6"
             >
                 <BanForm />
 

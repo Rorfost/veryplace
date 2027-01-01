@@ -31,7 +31,7 @@ public interface SharingService {
      * Saves the rules for something new that a user shares, and gives it a link. Call it in the same transaction that
      * saves the content.
      *
-     * @param name the end of the link, such as "my-trip". Without a name, the link has only a code
+     * @param name the end of the link, such as "my-guide". Without a name, the link has only a code
      */
     SharedItem share(UUID accountId, SharedItemKind kind, String name, AccessRules rules);
 
@@ -102,6 +102,14 @@ public interface SharingService {
      * block.
      */
     void deleteLinksTo(UUID accountId, Collection<UUID> contentIds);
+
+    /**
+     * Where everybody finds these things, also when they belong to different users.
+     *
+     * @return for each thing the public link without the domain. A thing is missing when its main link has a rule, such as
+     *     a password, or does not work
+     */
+    Map<UUID, String> findPathsForEverybody(Collection<UUID> contentIds);
 
     /**
      * Checks all rules, counts one open and gives back the content. Never show any part of the content without it. The

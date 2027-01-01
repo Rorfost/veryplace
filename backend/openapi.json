@@ -70,6 +70,10 @@
             "name": "Votes"
         },
         {
+            "description": "The owner of a collection and the invited people talk about it.",
+            "name": "Comments"
+        },
+        {
             "description": "Who does what in a collection.",
             "name": "Work"
         },
@@ -120,6 +124,14 @@
         {
             "description": "The own page that everybody can see.",
             "name": "Public profile"
+        },
+        {
+            "description": "Collections that everybody can find, and the thanks for them.",
+            "name": "Discover"
+        },
+        {
+            "description": "People follow the authors of public collections.",
+            "name": "Followers"
         },
         {
             "description": "What a visitor sees behind a link. Most of these need no login.",
@@ -6657,6 +6669,76 @@
                 ]
             }
         },
+        "/api/v1/collection-comments/{commentId}": {
+            "delete": {
+                "description": "For the person who wrote it and for the owner of the collection. Nobody can bring it back.",
+                "operationId": "deleteComment",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "commentId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FORBIDDEN",
+                                                        "NOT_MY_COMMENT"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FORBIDDEN: The CSRF token is missing or old, or the user may not do this.\nNOT_MY_COMMENT: Only the person who wrote this comment and the owner of the collection can delete it."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COMMENT_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "security": [
+                    {
+                        "csrfToken": [ ],
+                        "login": [ ]
+                    }
+                ],
+                "summary": "Delete a comment",
+                "tags": [
+                    "Comments"
+                ]
+            }
+        },
         "/api/v1/collection-places": {
             "get": {
                 "description": "Also answers when the thing is in no collection.",
@@ -7412,6 +7494,157 @@
                 ]
             }
         },
+        "/api/v1/collections/{collectionId}/comments": {
+            "get": {
+                "description": "The newest is first. Only for the owner and the people in the list, never for visitors with a link.",
+                "operationId": "showComments",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommentsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "security": [
+                    {
+                        "login": [ ]
+                    }
+                ],
+                "summary": "Show the comments about a collection",
+                "tags": [
+                    "Comments"
+                ]
+            },
+            "post": {
+                "description": "Everybody in the list can do it, also with the right to only look.",
+                "operationId": "writeComment",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NewCommentRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommentResponse"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "BAD_REQUEST",
+                                                        "VALIDATION_FAILED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "BAD_REQUEST: We could not read the request. Check that it is valid JSON.\nVALIDATION_FAILED: Some fields are not correct. \"errors\" says which."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/REQUEST_TOO_LARGE"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "security": [
+                    {
+                        "csrfToken": [ ],
+                        "login": [ ]
+                    }
+                ],
+                "summary": "Write a comment about a collection",
+                "tags": [
+                    "Comments"
+                ]
+            }
+        },
         "/api/v1/collections/{collectionId}/cover": {
             "get": {
                 "description": "Mine, or one that somebody shared with me.",
@@ -7981,6 +8214,192 @@
                     }
                 ],
                 "summary": "Delete what one person added to my collection",
+                "tags": [
+                    "Collections"
+                ]
+            }
+        },
+        "/api/v1/collections/{collectionId}/publication": {
+            "delete": {
+                "description": "The link stays. Everybody who has it can still open the collection.",
+                "operationId": "withdrawCollection",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicationResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "security": [
+                    {
+                        "csrfToken": [ ],
+                        "login": [ ]
+                    }
+                ],
+                "summary": "Take my collection away from Discover",
+                "tags": [
+                    "Collections"
+                ]
+            },
+            "get": {
+                "description": "Also says what is missing, and how many people said thank you or saved a copy.",
+                "operationId": "showPublication",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicationResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "security": [
+                    {
+                        "login": [ ]
+                    }
+                ],
+                "summary": "Show if everybody can find my collection",
+                "tags": [
+                    "Collections"
+                ]
+            },
+            "put": {
+                "description": "Everybody finds it on Discover and on my public profile, also without a login. It needs a public profile, and a link without a password, an end, a limit or the right to edit. Up to 50 collections.",
+                "operationId": "publishCollection",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicationResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
+                    },
+                    "409": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "CANNOT_PUBLISH_YET",
+                                                        "TOO_MANY_PUBLIC_COLLECTIONS"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "CANNOT_PUBLISH_YET: First turn your public profile on, and give the collection a link that is open for everybody.\nTOO_MANY_PUBLIC_COLLECTIONS: You can have up to 50 collections on Discover. Take one away first."
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "security": [
+                    {
+                        "csrfToken": [ ],
+                        "login": [ ]
+                    }
+                ],
+                "summary": "Publish my collection",
                 "tags": [
                     "Collections"
                 ]
@@ -11419,7 +11838,7 @@
                 ]
             },
             "patch": {
-                "description": "Send the whole name with its ending, such as \"goa.jpg\". A file with a link cannot get the name of a program.",
+                "description": "Send the whole name with its ending, such as \"photo.jpg\". A file with a link cannot get the name of a program.",
                 "operationId": "renameFile",
                 "parameters": [
                     {
@@ -12364,6 +12783,102 @@
                 "summary": "Share a file",
                 "tags": [
                     "Files"
+                ]
+            }
+        },
+        "/api/v1/followed-collections": {
+            "get": {
+                "description": "The newest is first.",
+                "operationId": "showFollowedCollections",
+                "parameters": [
+                    {
+                        "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicCollectionsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "security": [
+                    {
+                        "login": [ ]
+                    }
+                ],
+                "summary": "Show new public collections from the people who I follow",
+                "tags": [
+                    "Discover"
+                ]
+            }
+        },
+        "/api/v1/followed-people": {
+            "get": {
+                "description": "The newest is first. Only I can see this list.",
+                "operationId": "showFollowedPeople",
+                "parameters": [
+                    {
+                        "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FollowPageResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "security": [
+                    {
+                        "login": [ ]
+                    }
+                ],
+                "summary": "Show who I follow",
+                "tags": [
+                    "Followers"
                 ]
             }
         },
@@ -13490,6 +14005,101 @@
                 "summary": "Get a QR code for my short link",
                 "tags": [
                     "Short links"
+                ]
+            }
+        },
+        "/api/v1/my-followers": {
+            "get": {
+                "description": "The newest is first. Only I can see this list.",
+                "operationId": "showMyFollowers",
+                "parameters": [
+                    {
+                        "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FollowPageResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "security": [
+                    {
+                        "login": [ ]
+                    }
+                ],
+                "summary": "Show who follows me",
+                "tags": [
+                    "Followers"
+                ]
+            }
+        },
+        "/api/v1/my-followers/{followerId}": {
+            "delete": {
+                "description": "We do not tell this person. They could follow me again.",
+                "operationId": "removeFollower",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "followerId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/FOLLOWER_NOT_FOUND"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "security": [
+                    {
+                        "csrfToken": [ ],
+                        "login": [ ]
+                    }
+                ],
+                "summary": "Remove somebody who follows me",
+                "tags": [
+                    "Followers"
                 ]
             }
         },
@@ -16064,6 +16674,177 @@
                 ]
             }
         },
+        "/api/v1/profiles/{username}/community": {
+            "get": {
+                "description": "Needs no login. Only for a public profile. Nobody sees here who these people are.",
+                "operationId": "showPersonNumbers",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "username",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PersonNumbersResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/PROFILE_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "security": [
+                    {
+                        "login": [ ]
+                    }
+                ],
+                "summary": "Show how many people follow a person",
+                "tags": [
+                    "Followers"
+                ]
+            }
+        },
+        "/api/v1/profiles/{username}/follow": {
+            "delete": {
+                "description": "Does nothing when I do not follow this person.",
+                "operationId": "stopFollowingPerson",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "username",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/PROFILE_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "security": [
+                    {
+                        "csrfToken": [ ],
+                        "login": [ ]
+                    }
+                ],
+                "summary": "Stop following a person",
+                "tags": [
+                    "Followers"
+                ]
+            },
+            "put": {
+                "description": "New public collections of this person are then in my list. The person can see my name and my username in the own list of followers.",
+                "operationId": "followPerson",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "username",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "FOLLOWING_NOT_POSSIBLE",
+                                                        "FORBIDDEN"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "FOLLOWING_NOT_POSSIBLE: You cannot follow this person.\nFORBIDDEN: The CSRF token is missing or old, or the user may not do this."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/PROFILE_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "security": [
+                    {
+                        "csrfToken": [ ],
+                        "login": [ ]
+                    }
+                ],
+                "summary": "Follow a person",
+                "tags": [
+                    "Followers"
+                ]
+            }
+        },
         "/api/v1/profiles/{username}/photos/{photoId}": {
             "get": {
                 "description": "Needs no login. A JPEG. Only the photo that the profile shows now.",
@@ -16119,6 +16900,189 @@
                 ]
             }
         },
+        "/api/v1/public-collections": {
+            "get": {
+                "description": "Needs no login. The newest is first. A collection is here only while its link works for everybody, and while the profile of its owner is public.",
+                "operationId": "showPublicCollections",
+                "parameters": [
+                    {
+                        "description": "Words in the name or the description. The beginning of a word is enough. A username finds everything of this person.",
+                        "in": "query",
+                        "name": "search",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "minLength": 0
+                        }
+                    },
+                    {
+                        "description": "Only the collections of the person with this username.",
+                        "in": "query",
+                        "name": "author",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "\"POPULAR\" has only one page, and it works without the other filters.",
+                        "in": "query",
+                        "name": "order",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "NEWEST",
+                            "enum": [
+                                "NEWEST",
+                                "POPULAR"
+                            ]
+                        }
+                    },
+                    {
+                        "description": "The \"nextCursor\" of the page before. Leave it out for the first page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicCollectionsResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/PROFILE_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "security": [
+                    {
+                        "login": [ ]
+                    }
+                ],
+                "summary": "Find public collections",
+                "tags": [
+                    "Discover"
+                ]
+            }
+        },
+        "/api/v1/public-collections/{collectionId}/thanks": {
+            "delete": {
+                "description": "Does nothing when I never said it.",
+                "operationId": "takeThankYouBack",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "security": [
+                    {
+                        "csrfToken": [ ],
+                        "login": [ ]
+                    }
+                ],
+                "summary": "Take my thank you back",
+                "tags": [
+                    "Discover"
+                ]
+            },
+            "put": {
+                "description": "Everybody sees how many people said it, but nobody sees who. For my own one, it does nothing.",
+                "operationId": "sayThankYou",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "collectionId",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/FORBIDDEN"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/COLLECTION_NOT_FOUND"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "security": [
+                    {
+                        "csrfToken": [ ],
+                        "login": [ ]
+                    }
+                ],
+                "summary": "Say thank you for a public collection",
+                "tags": [
+                    "Discover"
+                ]
+            }
+        },
         "/api/v1/ready-starts": {
             "get": {
                 "description": "With the names of everything in them.",
@@ -16152,7 +17116,7 @@
                 ]
             },
             "post": {
-                "description": "Makes a private collection with a few notes and tasks. After that, it is like every other one. The name gets a number when I have it already, such as \"Trip (2)\". At most 20 in one hour, together with saved copies.",
+                "description": "Makes a private collection with a few notes and tasks. After that, it is like every other one. The name gets a number when I have it already, such as \"Guide (2)\". At most 20 in one hour, together with saved copies.",
                 "operationId": "useReadyStart",
                 "requestBody": {
                     "content": {
@@ -17315,6 +18279,86 @@
                 "summary": "Show the shared collection that I opened",
                 "tags": [
                     "Shared things"
+                ]
+            }
+        },
+        "/api/v1/shared-collection/community": {
+            "get": {
+                "description": "Needs no login, but the key that came from opening the link.",
+                "operationId": "showSharedCommunity",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Visit-Key",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SharedCommunityResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/VALIDATION_FAILED"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UNAUTHORIZED"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SHARED_ITEM_NOT_OPEN_YET"
+                    },
+                    "410": {
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "SHARED_ITEM_BLOCKED",
+                                                        "SHARED_ITEM_EXPIRED",
+                                                        "SHARED_ITEM_TURNED_OFF",
+                                                        "VISIT_ENDED"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "SHARED_ITEM_BLOCKED: VeryPlace turned off this link because it may be harmful.\nSHARED_ITEM_EXPIRED: This link has expired. Ask the person who sent it for a new one.\nSHARED_ITEM_TURNED_OFF: This link is turned off. Ask the person who sent it for a new one.\nVISIT_ENDED: Too much time has passed. Open the link again."
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TOO_MANY_REQUESTS"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/INTERNAL_SERVER_ERROR"
+                    }
+                },
+                "security": [
+                    {
+                        "login": [ ]
+                    }
+                ],
+                "summary": "Show the thanks for the collection that I opened",
+                "tags": [
+                    "Discover"
                 ]
             }
         },
@@ -23646,6 +24690,31 @@
                 },
                 "description": "COLLECTION_NOT_FOUND: This collection does not exist."
             },
+            "COMMENT_NOT_FOUND": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "COMMENT_NOT_FOUND"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "COMMENT_NOT_FOUND: This comment does not exist."
+            },
             "DOWNLOAD_LIMIT_REACHED": {
                 "content": {
                     "application/problem+json": {
@@ -23829,6 +24898,31 @@
                     }
                 },
                 "description": "FILE_TOO_LARGE: This file is too large. A file can have up to 20 MB."
+            },
+            "FOLLOWER_NOT_FOUND": {
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/Problem"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "FOLLOWER_NOT_FOUND"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "description": "FOLLOWER_NOT_FOUND: This person does not follow you."
             },
             "FORBIDDEN": {
                 "content": {
@@ -25557,6 +26651,28 @@
                     "visits"
                 ]
             },
+            "AuthorResponse": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "photoUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "username": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "photoUrl",
+                    "username"
+                ]
+            },
             "BackgroundJobState": {
                 "type": "object",
                 "properties": {
@@ -26190,6 +27306,73 @@
                     "items"
                 ]
             },
+            "CommentResponse": {
+                "type": "object",
+                "properties": {
+                    "canDelete": {
+                        "type": "boolean"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "isMine": {
+                        "type": "boolean"
+                    },
+                    "person": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Person"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "writtenAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "canDelete",
+                    "id",
+                    "isMine",
+                    "person",
+                    "text",
+                    "writtenAt"
+                ]
+            },
+            "CommentsResponse": {
+                "type": "object",
+                "properties": {
+                    "comments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommentResponse"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "total": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "comments",
+                    "nextCursor",
+                    "total"
+                ]
+            },
             "ConfirmEmailChangeRequest": {
                 "type": "object",
                 "properties": {
@@ -26251,7 +27434,7 @@
                     },
                     "link": {
                         "type": "string",
-                        "example": "/s/raj/my-trip"
+                        "example": "/s/raj/my-guide"
                     },
                     "reason": {
                         "type": "string",
@@ -27652,6 +28835,66 @@
                     "nextCursor"
                 ]
             },
+            "FollowPageResponse": {
+                "type": "object",
+                "properties": {
+                    "nextCursor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "people": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FollowPersonResponse"
+                        }
+                    }
+                },
+                "required": [
+                    "nextCursor",
+                    "people"
+                ]
+            },
+            "FollowPersonResponse": {
+                "type": "object",
+                "properties": {
+                    "hasProfile": {
+                        "type": "boolean"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "isFollowed": {
+                        "type": "boolean"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "photoUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "username": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "hasProfile",
+                    "id",
+                    "isFollowed",
+                    "name",
+                    "photoUrl",
+                    "username"
+                ]
+            },
             "ForgotPasswordRequest": {
                 "type": "object",
                 "properties": {
@@ -28390,6 +29633,27 @@
             "MyThing": {
                 "type": "object",
                 "properties": {
+                    "coverPattern": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "FAN",
+                            "FALLING",
+                            "ROW",
+                            "CIRCLE",
+                            "WAVES",
+                            "LEAF",
+                            null
+                        ]
+                    },
+                    "coverUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "id": {
                         "type": "string",
                         "format": "uuid"
@@ -28441,6 +29705,8 @@
                     }
                 },
                 "required": [
+                    "coverPattern",
+                    "coverUrl",
                     "id",
                     "kind",
                     "name",
@@ -28638,6 +29904,19 @@
                         "maxLength": 120
                     }
                 }
+            },
+            "NewCommentRequest": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "text"
+                ]
             },
             "NewSharedThingsResponse": {
                 "type": "object",
@@ -29464,6 +30743,36 @@
                     "person"
                 ]
             },
+            "PersonNumbersResponse": {
+                "type": "object",
+                "properties": {
+                    "collections": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "followers": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "following": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "isFollowed": {
+                        "type": "boolean"
+                    },
+                    "isMe": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "collections",
+                    "followers",
+                    "following",
+                    "isFollowed",
+                    "isMe"
+                ]
+            },
             "PersonWithAccess": {
                 "type": "object",
                 "properties": {
@@ -29578,11 +30887,13 @@
                             "BOOKMARK_EXISTS",
                             "BOOKMARK_NOT_FOUND",
                             "CANNOT_JOIN",
+                            "CANNOT_PUBLISH_YET",
                             "COLLECTION_ALREADY_SHARED",
                             "COLLECTION_FULL",
                             "COLLECTION_NAME_TAKEN",
                             "COLLECTION_NOT_FOUND",
                             "COLLECTION_NOT_SHARED",
+                            "COMMENT_NOT_FOUND",
                             "COPIES_OFF",
                             "DOWNLOAD_ENDED",
                             "DOWNLOAD_LIMIT_REACHED",
@@ -29600,6 +30911,8 @@
                             "FILE_NOT_SHARED",
                             "FILE_TOO_LARGE",
                             "FILE_TOO_LARGE_WITHOUT_ACCOUNT",
+                            "FOLLOWER_NOT_FOUND",
+                            "FOLLOWING_NOT_POSSIBLE",
                             "FOLLOW_NOT_POSSIBLE",
                             "FORBIDDEN",
                             "GOOGLE_PHOTO_NOT_FOUND",
@@ -29644,6 +30957,7 @@
                             "NOTE_TOO_LONG",
                             "NOTE_VERSION_NOT_FOUND",
                             "NOT_FOUND",
+                            "NOT_MY_COMMENT",
                             "NOT_MY_VOTE",
                             "NOT_SHARED_WITH_ME",
                             "NO_ACCOUNT",
@@ -29703,6 +31017,7 @@
                             "TOO_MANY_PEOPLE",
                             "TOO_MANY_PLACES",
                             "TOO_MANY_PROFILE_THINGS",
+                            "TOO_MANY_PUBLIC_COLLECTIONS",
                             "TOO_MANY_REQUESTS",
                             "TOO_MANY_SECTIONS",
                             "TOO_MANY_TAGS",
@@ -29822,6 +31137,110 @@
                     "links"
                 ]
             },
+            "PublicCollectionResponse": {
+                "type": "object",
+                "properties": {
+                    "author": {
+                        "$ref": "#/components/schemas/AuthorResponse"
+                    },
+                    "coverPattern": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "FAN",
+                            "FALLING",
+                            "ROW",
+                            "CIRCLE",
+                            "WAVES",
+                            "LEAF",
+                            null
+                        ]
+                    },
+                    "coverUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "isMine": {
+                        "type": "boolean"
+                    },
+                    "isThanked": {
+                        "type": "boolean"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "path": {
+                        "type": "string"
+                    },
+                    "publishedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "saves": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "thanks": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "things": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "author",
+                    "coverPattern",
+                    "coverUrl",
+                    "description",
+                    "id",
+                    "isMine",
+                    "isThanked",
+                    "name",
+                    "path",
+                    "publishedAt",
+                    "saves",
+                    "thanks",
+                    "things"
+                ]
+            },
+            "PublicCollectionsResponse": {
+                "type": "object",
+                "properties": {
+                    "collections": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicCollectionResponse"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "collections",
+                    "nextCursor"
+                ]
+            },
             "PublicProfileResponse": {
                 "type": "object",
                 "properties": {
@@ -29880,6 +31299,27 @@
             "PublicThing": {
                 "type": "object",
                 "properties": {
+                    "coverPattern": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "FAN",
+                            "FALLING",
+                            "ROW",
+                            "CIRCLE",
+                            "WAVES",
+                            "LEAF",
+                            null
+                        ]
+                    },
+                    "coverUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "kind": {
                         "type": "string",
                         "enum": [
@@ -29915,11 +31355,45 @@
                     }
                 },
                 "required": [
+                    "coverPattern",
+                    "coverUrl",
                     "kind",
                     "name",
                     "path",
                     "text",
                     "things"
+                ]
+            },
+            "PublicationResponse": {
+                "type": "object",
+                "properties": {
+                    "isPublished": {
+                        "type": "boolean"
+                    },
+                    "missing": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "PROFILE",
+                                "LINK"
+                            ]
+                        }
+                    },
+                    "saves": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "thanks": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "isPublished",
+                    "missing",
+                    "saves",
+                    "thanks"
                 ]
             },
             "ReadyPart": {
@@ -29952,12 +31426,12 @@
                     "id": {
                         "type": "string",
                         "enum": [
-                            "TRIP",
+                            "MY_WORK",
+                            "GUIDE",
                             "COURSE",
                             "GROUP_PROJECT",
-                            "RECIPES",
                             "EVENT",
-                            "MOVING_HOME",
+                            "TRIP",
                             "SIGN_UP_LIST",
                             "WISH_LIST"
                         ]
@@ -30137,7 +31611,7 @@
                             "string",
                             "null"
                         ],
-                        "example": "/s/raj/my-trip"
+                        "example": "/s/raj/my-guide"
                     },
                     "reasons": {
                         "type": "array",
@@ -30261,7 +31735,7 @@
                     "link": {
                         "type": "string",
                         "description": "The public link without the domain. For a profile, such as /u/raj.",
-                        "example": "/s/raj/my-trip",
+                        "example": "/s/raj/my-guide",
                         "minLength": 1
                     },
                     "reason": {
@@ -31298,6 +32772,28 @@
                     "sections",
                     "things",
                     "tickedPlaceIds"
+                ]
+            },
+            "SharedCommunityResponse": {
+                "type": "object",
+                "properties": {
+                    "collection": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/PublicCollectionResponse"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "isAuthorFollowed": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "collection",
+                    "isAuthorFollowed"
                 ]
             },
             "SharedDownloadResponse": {
@@ -33117,12 +34613,12 @@
                     "start": {
                         "type": "string",
                         "enum": [
-                            "TRIP",
+                            "MY_WORK",
+                            "GUIDE",
                             "COURSE",
                             "GROUP_PROJECT",
-                            "RECIPES",
                             "EVENT",
-                            "MOVING_HOME",
+                            "TRIP",
                             "SIGN_UP_LIST",
                             "WISH_LIST"
                         ]
@@ -34374,6 +35870,7 @@
             "tags": [
                 "Home, search and trash",
                 "Votes",
+                "Comments",
                 "Work",
                 "Collecting",
                 "Collections",
@@ -34392,6 +35889,13 @@
                 "Secrets",
                 "People and links",
                 "Public profile"
+            ]
+        },
+        {
+            "name": "Community",
+            "tags": [
+                "Discover",
+                "Followers"
             ]
         },
         {

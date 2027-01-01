@@ -35,7 +35,7 @@ export function ItemRow({
     action,
 }: ItemRowProps) {
     return (
-        <li className="relative -mx-3 flex items-start gap-4 rounded-lg px-3 py-4 not-last:after:absolute not-last:after:inset-x-3 not-last:after:bottom-0 not-last:after:border-b not-last:after:border-border hover:bg-muted/60">
+        <li className="relative -mx-3 flex items-start gap-3.5 rounded-lg px-3 py-3 not-last:after:absolute not-last:after:inset-x-3 not-last:after:bottom-0 not-last:after:border-b not-last:after:border-border hover:bg-muted/60">
             {picture ?? (
                 <IconBox icon={icon} tone={isQuiet ? "quiet" : "soft"} />
             )}
@@ -71,7 +71,7 @@ export function ItemRow({
 
             {/* Also without a button, so the numbers of all rows stay in one line. */}
             {action !== undefined && (
-                <div className="relative z-10 -my-0.5 size-11 shrink-0">
+                <div className="relative z-10 -my-0.5 size-control shrink-0">
                     {action}
                 </div>
             )}

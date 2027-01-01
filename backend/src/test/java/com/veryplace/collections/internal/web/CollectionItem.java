@@ -59,10 +59,15 @@ public class CollectionItem implements SharedPrivateItem {
     public String createFor(String address, UUID ownerId) {
         UUID collectionId = createWithoutALink(ownerId);
 
-        boolean isAboutTheLink = Stream.of("/share", "/analytics", "/qr-code").anyMatch(address::contains);
+        boolean isAboutTheLink =
+                Stream.of("/share", "/analytics", "/qr-code", "/publication").anyMatch(address::contains);
 
         if (isAboutTheLink && !address.startsWith("POST ")) {
             shares.share(ownerId, collectionId, null, new AccessRules(null, null, null));
+        }
+
+        if (address.equals("PUT /api/v1/collections/{collectionId}/publication")) {
+            turnProfileOn(ownerId);
         }
 
         if (address.equals("GET /api/v1/collections/{collectionId}/cover")) {
@@ -71,6 +76,16 @@ public class CollectionItem implements SharedPrivateItem {
         }
 
         return "/api/v1/collections/" + collectionId;
+    }
+
+    /** Only somebody with a public profile can publish a collection. */
+    private void turnProfileOn(UUID ownerId) {
+        jdbc.sql("INSERT INTO usernames (username, account_id) VALUES (?, ?) ON CONFLICT DO NOTHING")
+                .params("u" + ownerId.toString().replace("-", "").substring(16), ownerId)
+                .update();
+        jdbc.sql("INSERT INTO profiles (account_id, is_on) VALUES (?, TRUE) ON CONFLICT DO NOTHING")
+                .param(ownerId)
+                .update();
     }
 
     /** Each one has another name, because a user can have a name only once. */
@@ -109,6 +124,7 @@ public class CollectionItem implements SharedPrivateItem {
                 entry(
                         "POST /api/v1/collections/{collectionId}/waiting-things/delete",
                         "{\"ids\": [\"%s\"]}".formatted(waitingId)),
+                entry("POST /api/v1/collections/{collectionId}/comments", "{\"text\": \"Nice\"}"),
                 entry("POST /api/v1/collections/{collectionId}/votes", VoteItem.NEW_VOTE),
                 entry(
                         "PUT /api/v1/collections/{collectionId}/work-rules",
@@ -142,17 +158,19 @@ public class CollectionItem implements SharedPrivateItem {
 
     @Override
     public Map<String, Right> rights() {
-        return Map.of(
-                "GET /api/v1/collections/{collectionId}", Right.VIEW,
-                "GET /api/v1/collections/{collectionId}/cover", Right.VIEW,
-                "PUT /api/v1/collections/{collectionId}/follow", Right.VIEW,
-                "DELETE /api/v1/collections/{collectionId}/follow", Right.VIEW,
-                "PUT /api/v1/collections/{collectionId}/ticks", Right.VIEW,
-                "GET /api/v1/collections/{collectionId}/votes", Right.VIEW,
-                "GET /api/v1/collections/{collectionId}/work", Right.VIEW,
-                "POST /api/v1/collections/{collectionId}/votes", Right.EDIT,
-                "POST /api/v1/collections/{collectionId}/given-work", Right.EDIT,
-                "POST /api/v1/collections/{collectionId}/sections", Right.EDIT);
+        return Map.ofEntries(
+                entry("GET /api/v1/collections/{collectionId}", Right.VIEW),
+                entry("GET /api/v1/collections/{collectionId}/cover", Right.VIEW),
+                entry("PUT /api/v1/collections/{collectionId}/follow", Right.VIEW),
+                entry("DELETE /api/v1/collections/{collectionId}/follow", Right.VIEW),
+                entry("PUT /api/v1/collections/{collectionId}/ticks", Right.VIEW),
+                entry("GET /api/v1/collections/{collectionId}/votes", Right.VIEW),
+                entry("GET /api/v1/collections/{collectionId}/comments", Right.VIEW),
+                entry("POST /api/v1/collections/{collectionId}/comments", Right.VIEW),
+                entry("GET /api/v1/collections/{collectionId}/work", Right.VIEW),
+                entry("POST /api/v1/collections/{collectionId}/votes", Right.EDIT),
+                entry("POST /api/v1/collections/{collectionId}/given-work", Right.EDIT),
+                entry("POST /api/v1/collections/{collectionId}/sections", Right.EDIT));
     }
 
     @Override

@@ -36,7 +36,7 @@ export function FollowButton({
             onError: showProblem,
             onSuccess: () =>
                 isFollowing
-                    ? toast.add({ title: "You do not follow it anymore" })
+                    ? toast.add({ title: "You get no more updates" })
                     : sayWhatHappens(),
         });
     }
@@ -50,12 +50,12 @@ export function FollowButton({
                 onClick={change}
             >
                 <Icon aria-hidden="true" />
-                {isFollowing ? "Following" : "Follow"}
+                {isFollowing ? "Updates on" : "Get updates"}
             </Button>
             <LogInToTakePart
                 isOpen={needsLogin}
                 onClose={() => setNeedsLogin(false)}
-                title="Log in to follow this collection"
+                title="Log in to get updates"
             />
         </>
     );
@@ -64,7 +64,7 @@ export function FollowButton({
 export const sayWhatHappens = () =>
     toast.add({
         type: "success",
-        title: "You follow this collection",
+        title: "You get updates now",
         description:
             "When something is new, you get one email a day at most. Every email can stop it.",
     });

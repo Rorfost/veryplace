@@ -1,12 +1,12 @@
 import {
-    CakeIcon,
+    BookOpenTextIcon,
+    BriefcaseIcon,
+    CalendarDaysIcon,
     ChevronRightIcon,
     ClipboardListIcon,
-    CookingPotIcon,
     GiftIcon,
     GraduationCapIcon,
     type LucideIcon,
-    PackageOpenIcon,
     PlaneIcon,
     UsersRoundIcon,
 } from "lucide-react";
@@ -16,12 +16,12 @@ import { LoadingIndicator } from "@/components/ui/spinner";
 import { type ReadyStart, useReadyStarts } from "./use-ready-starts";
 
 const icons: Record<ReadyStart["id"], LucideIcon> = {
-    TRIP: PlaneIcon,
+    MY_WORK: BriefcaseIcon,
+    GUIDE: BookOpenTextIcon,
     COURSE: GraduationCapIcon,
     GROUP_PROJECT: UsersRoundIcon,
-    RECIPES: CookingPotIcon,
-    EVENT: CakeIcon,
-    MOVING_HOME: PackageOpenIcon,
+    EVENT: CalendarDaysIcon,
+    TRIP: PlaneIcon,
     SIGN_UP_LIST: ClipboardListIcon,
     WISH_LIST: GiftIcon,
 };

@@ -60,14 +60,10 @@ export function placesOf(list: `/${string}`) {
 }
 
 /**
- * Changes what the list shows. The open thing stays open.
- *
- * @param options.replace true when the old choices make no sense anymore
+ * Changes what the list shows. The open thing stays open. It is no new step in the history, so the
+ * Back button leaves the list, and does not go through every filter that somebody tried.
  */
-export function openChoices(
-    choices: Record<string, string | undefined>,
-    options?: { replace: boolean },
-) {
+export function openChoices(choices: Record<string, string | undefined>) {
     const chosen = Object.entries(choices).filter(
         (choice): choice is [string, string] => Boolean(choice[1]),
     );
@@ -77,9 +73,5 @@ export function openChoices(
             ? `${pathname}?${new URLSearchParams(chosen)}`
             : pathname;
 
-    if (options?.replace) {
-        window.history.replaceState(null, "", address);
-    } else {
-        window.history.pushState(null, "", address);
-    }
+    window.history.replaceState(null, "", address);
 }

@@ -6,16 +6,23 @@ import com.veryplace.account.PublicPhotos;
 import com.veryplace.common.RateLimit;
 import com.veryplace.common.RateLimiter;
 import com.veryplace.profiles.ProfileNotFoundException;
+import com.veryplace.profiles.PublicPeople;
+import com.veryplace.profiles.PublicPerson;
 import com.veryplace.profiles.internal.persistence.Profile;
 import com.veryplace.profiles.internal.persistence.ProfileLink;
 import com.veryplace.profiles.internal.persistence.ProfileRepository;
 import com.veryplace.sharing.SharedWebsites;
 import java.io.InputStream;
 import java.time.Duration;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -26,7 +33,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class PublicProfileService {
+public class PublicProfileService implements PublicPeople {
 
     /** High enough for a college, where many people share one network. */
     private static final RateLimit UNKNOWN_PROFILES = new RateLimit("unknown-profile", 100, Duration.ofMinutes(10));
@@ -64,21 +71,51 @@ public class PublicProfileService {
     }
 
     /** Whose page it is, when everybody can see it now. */
+    @Override
     public UUID findAccount(String username, String visitorAddress) {
         // Count first. After too many wrong guesses, a right one must not work either.
         rateLimiter.check(UNKNOWN_PROFILES, visitorAddress);
 
-        UUID accountId = accounts.findIdByUsername(username.toLowerCase(Locale.ROOT))
-                .filter(id -> profiles.find(id).isVisible())
-                // Not deleted or blocked. Without a username, for example after we took it away, the page has no
-                // address.
-                .filter(id -> accounts.findById(id).isPresent()
-                        && accounts.findUsername(id).isPresent())
-                .orElseThrow(ProfileNotFoundException::new);
+        UUID accountId = findByUsername(username).orElseThrow(ProfileNotFoundException::new);
 
         rateLimiter.giveBack(UNKNOWN_PROFILES, visitorAddress);
 
         return accountId;
+    }
+
+    @Override
+    public Optional<UUID> findByUsername(String username) {
+        return accounts.findIdByUsername(username.toLowerCase(Locale.ROOT))
+                .filter(id -> profiles.find(id).isVisible())
+                // Not deleted or blocked. Without a username, for example after we took it away, the page has no
+                // address.
+                .filter(id -> accounts.findById(id).isPresent()
+                        && accounts.findUsername(id).isPresent());
+    }
+
+    @Override
+    public Map<UUID, PublicPerson> findAll(Collection<UUID> accountIds) {
+        Map<UUID, Profile> visible = profiles.findAll(accountIds).stream()
+                .filter(Profile::isVisible)
+                .collect(Collectors.toMap(Profile::accountId, Function.identity()));
+        Map<UUID, UUID> photoIds = photos.findCurrent(visible.values().stream()
+                .filter(Profile::showsPhoto)
+                .map(Profile::accountId)
+                .toList());
+
+        return accounts.findPeople(visible.keySet()).entrySet().stream()
+                .filter(found -> found.getValue().username() != null)
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey, found -> describe(found.getValue(), photoIds.get(found.getKey()))));
+    }
+
+    private static PublicPerson describe(Person person, UUID photoId) {
+        return new PublicPerson(person.username(), nameForVisitors(person), photoUrl(person.username(), photoId));
+    }
+
+    /** @param photoId {@code null} when the profile shows no photo */
+    public static String photoUrl(String username, UUID photoId) {
+        return photoId == null ? null : "/api/v1/profiles/%s/photos/%s".formatted(username, photoId);
     }
 
     /** Nothing after the user turned the page or the photo off. */

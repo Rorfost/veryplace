@@ -31,7 +31,7 @@ export function TaskLists({ isGiven }: { isGiven: boolean }) {
                     prefetch={false}
                     aria-current={isOpen ? "page" : undefined}
                     className={cn(
-                        "flex min-h-11 items-center rounded-lg border px-4 font-medium transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none",
+                        "flex min-h-control items-center rounded-lg border px-4 font-medium transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none",
                         isOpen &&
                             "border-primary bg-soft text-soft-foreground hover:bg-soft",
                     )}

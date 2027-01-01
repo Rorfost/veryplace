@@ -4,7 +4,7 @@ import { readSharedLink } from "../shared-link";
 const PROFILE = /^\/u\/\w{1,30}$/;
 
 /**
- * Finds "/s/raj/my-trip" or "/u/raj" in what somebody pastes, with or without "https://" and the domain. Returns
+ * Finds "/s/raj/my-guide" or "/u/raj" in what somebody pastes, with or without "https://" and the domain. Returns
  * null for a link of another website. It leaves out the end after "#", which can be the key of a
  * secret.
  */

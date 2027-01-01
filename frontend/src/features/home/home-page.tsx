@@ -27,7 +27,7 @@ export function HomePage({ isLoggedIn, isGuestSharingOn }: HomePageProps) {
             <HomeHeader isLoggedIn={isLoggedIn} />
 
             {/* SkipLink moves the focus to here. */}
-            <main id="page" tabIndex={-1} className="outline-none">
+            <main id="page" tabIndex={-1} data-roomy className="outline-none">
                 <Hero
                     isLoggedIn={isLoggedIn}
                     isGuestSharingOn={isGuestSharingOn}

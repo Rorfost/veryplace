@@ -88,6 +88,7 @@ function OpensInTime({
     return (
         <div className="flex max-w-xl flex-col gap-6">
             <ChoiceGroup
+                look="quiet"
                 aria-label="Which days"
                 options={periods}
                 value={period}

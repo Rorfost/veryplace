@@ -10,7 +10,7 @@ public final class ReservedUsernames {
 
     private static final String OUR_NAME = "veryplace";
 
-    /** The website shows links such as /s/raj/goa-trip as an example. They must not belong to a stranger. */
+    /** The website shows links such as /s/raj/photo-course as an example. They must not belong to a stranger. */
     private static final String NAME_IN_EXAMPLES = "raj";
 
     /** Without "_", because "ad_min" looks like "admin". */

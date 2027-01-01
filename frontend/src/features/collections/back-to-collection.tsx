@@ -56,7 +56,7 @@ export function BackToList({
 }
 
 const toolbarLook =
-    "flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-2 font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring lg:hidden";
+    "flex min-h-control min-w-0 items-center gap-2 rounded-lg px-2 font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring lg:hidden";
 
 type BackInToolbarProps = {
     /** Opens the list. */

@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Size;
 
 /**
  * @param title visitors see it above the text
- * @param name the end of the link, such as "my-trip". Without it, the link gets only a code
+ * @param name the end of the link, such as "my-guide". Without it, the link gets only a code
  */
 record CreateGuestTextRequest(
         @Size(max = TextRules.MAX_TITLE, message = TextRules.TITLE_MESSAGE)

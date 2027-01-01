@@ -9,6 +9,7 @@ import {
     PaletteIcon,
     ScanEyeIcon,
     WorkflowIcon,
+    WrenchIcon,
 } from "lucide-react";
 import { IconBox } from "@/components/icon-box";
 import { PageHeading } from "@/components/page-heading";
@@ -39,8 +40,14 @@ const places: {
     {
         href: "/developers/design",
         name: "Design",
-        text: "Colors, letters, leaves, buttons and messages in every state, light and dark.",
+        text: "Every color, icon, size, movement and part, light and dark. A click copies it.",
         icon: PaletteIcon,
+    },
+    {
+        href: "/developers/tools",
+        name: "Tools",
+        text: "JSON, Base64, hashes, contrast, time and IDs. Everything stays in your browser.",
+        icon: WrenchIcon,
     },
     {
         href: "/developers/inside",
@@ -71,7 +78,7 @@ export function StartScreen() {
 
             <XRayPart />
 
-            <ul className="mt-10 grid gap-x-10 border-t @3xl:grid-cols-2">
+            <ul className="mt-7 grid gap-x-10 border-t @3xl:grid-cols-2">
                 {places.map(({ href, name, text, icon }) => (
                     <li key={href} className="border-b">
                         <Link
@@ -90,7 +97,7 @@ export function StartScreen() {
                 ))}
             </ul>
 
-            <section aria-labelledby="docs" className="mt-10">
+            <section aria-labelledby="docs" className="mt-7">
                 <h2
                     id="docs"
                     className="flex items-center gap-2.5 font-display text-xl font-bold tracking-tight"
@@ -124,7 +131,7 @@ function XRayPart() {
         <section
             aria-labelledby="x-ray"
             data-field="brand"
-            className="mt-8 rounded-xl p-5 sm:p-7"
+            className="mt-6 rounded-xl p-5 sm:p-5"
         >
             <h2
                 id="x-ray"

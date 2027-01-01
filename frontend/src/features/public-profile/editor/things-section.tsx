@@ -35,7 +35,7 @@ export function ThingsSection({ things }: { things: MyProfileThing[] }) {
     return (
         <EditorSection
             title="What you share"
-            help="Collections, notes, files, short links and texts that everybody may open. Nothing comes here by itself."
+            help="Collections, notes, files, short links and texts. What you put on Discover comes after them by itself."
         >
             {things.length > 0 && (
                 <ul className="mb-5 border-t">

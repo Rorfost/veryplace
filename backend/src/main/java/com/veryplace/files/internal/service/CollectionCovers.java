@@ -23,7 +23,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class CollectionCovers {
 
-    private static final RateLimit PUBLIC_PER_HOUR = new RateLimit("public-cover", 300, Duration.ofHours(1));
+    /** One page of public collections shows up to 20 of them. */
+    private static final RateLimit PUBLIC_PER_HOUR = new RateLimit("public-cover", 3000, Duration.ofHours(1));
 
     private final Covers covers;
     private final PartPictures pictures;

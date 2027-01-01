@@ -1,12 +1,17 @@
 "use client";
 
 import { Suspense, use, useState } from "react";
+import Link from "next/link";
 import { cn } from "cn";
 import { MenuIcon } from "lucide-react";
 import { FullScreenMenu, largeMenuWord } from "@/components/full-screen-menu";
+import { JumpLink } from "@/components/jump-link";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { chapters } from "./chapters";
+
+/** All of them fit on a small phone. */
+const chapterSize = "text-[clamp(2rem,7svh,3.25rem)]";
 
 export function HomeMenu({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -31,18 +36,25 @@ export function HomeMenu({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
             <ul className="my-auto py-6">
                 {chapters.map(({ id, label }) => (
                     <li key={id}>
-                        <a
-                            href={`#${id}`}
+                        <JumpLink
+                            to={id}
                             onClick={close}
-                            className={cn(
-                                largeMenuWord,
-                                "text-[clamp(2.25rem,8svh,3.5rem)]",
-                            )}
+                            className={cn(largeMenuWord, chapterSize)}
                         >
                             {label}
-                        </a>
+                        </JumpLink>
                     </li>
                 ))}
+                <li>
+                    <Link
+                        href="/discover"
+                        prefetch={false}
+                        onClick={close}
+                        className={cn(largeMenuWord, chapterSize)}
+                    >
+                        Discover
+                    </Link>
+                </li>
             </ul>
 
             <div className="flex flex-col gap-2.5">

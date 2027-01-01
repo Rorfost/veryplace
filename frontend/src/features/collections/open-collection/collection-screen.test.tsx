@@ -1,9 +1,10 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { fromMia, mia } from "@/test/access-app";
 import {
     backend,
+    commentOf,
     installCollectionsApp,
     namesIn,
     openPage,
@@ -310,7 +311,7 @@ test("shares the collection, and shows the name only when the owner wants it", a
     await waitFor(() => expect(backend.collections[0].showsOwner).toBe(true));
     await user.click(box.getByRole("button", { name: "Close" }));
     expect(
-        await screen.findByText(/^Other people see what you add/),
+        await screen.findByText("Others see what you add at once."),
     ).toBeVisible();
 });
 
@@ -583,7 +584,9 @@ test("somebody in the list follows the collection, and the owner sees only a num
     backend.collections[0].access = fromMia("VIEW");
     const user = open();
 
-    await user.click(await screen.findByRole("button", { name: "Follow" }));
+    await user.click(
+        await screen.findByRole("button", { name: "Get updates" }),
+    );
     await waitFor(() =>
         expect(backend.requests).toContainEqual(
             expect.objectContaining({
@@ -593,6 +596,44 @@ test("somebody in the list follows the collection, and the owner sees only a num
         ),
     );
     expect(
-        await screen.findByRole("button", { name: "Following" }),
+        await screen.findByRole("button", { name: "Updates on" }),
     ).toBeVisible();
+});
+
+test("the owner and the people write comments, and somebody alone sees no box for them", async () => {
+    const user = open();
+    await screen.findByRole("heading", { level: 1, name: "Goa" });
+    expect(
+        screen.queryByRole("textbox", { name: "Write a comment" }),
+    ).toBeNull();
+    cleanup();
+
+    backend.collections[0].access = fromMia("VIEW");
+    backend.comments = [
+        commentOf("c9", "Who books the train?", {
+            isMine: false,
+            canDelete: false,
+            person: { name: "Mia", username: "mia", photoUrl: null },
+        }),
+    ];
+    open();
+
+    expect(await screen.findByText("Who books the train?")).toBeVisible();
+    expect(
+        screen.queryByRole("button", { name: "Delete the comment of Mia" }),
+    ).toBeNull();
+
+    await user.type(
+        screen.getByRole("textbox", { name: "Write a comment" }),
+        "I can do it{Enter}",
+    );
+    expect(await screen.findByText("I can do it")).toBeVisible();
+
+    await user.click(
+        screen.getByRole("button", { name: /^Delete the comment of/ }),
+    );
+    await user.click(
+        await screen.findByRole("button", { name: "Delete comment" }),
+    );
+    await waitFor(() => expect(screen.queryByText("I can do it")).toBeNull());
 });

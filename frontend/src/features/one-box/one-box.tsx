@@ -74,9 +74,11 @@ export function OneBox({
 
     return (
         <section aria-label="Add something">
-            <div className="rounded-xl border border-input bg-card transition-[border-color,box-shadow] duration-150 hover:border-input-hover has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-ring motion-reduce:transition-none">
+            <div className="flex flex-wrap items-end rounded-lg border border-input bg-card p-0.5 transition-[border-color,box-shadow] duration-150 hover:border-input-hover has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-ring motion-reduce:transition-none">
                 <form
                     id={formId}
+                    // On a phone, the buttons go below it.
+                    className="min-w-60 flex-1 max-sm:basis-full"
                     onSubmit={(event) => {
                         event.preventDefault();
                         box.add(box.typed);
@@ -92,11 +94,11 @@ export function OneBox({
                         onChange={({ target }) => box.setTyped(target.value)}
                         onKeyDown={addWithEnter}
                         onPaste={pasteFiles}
-                        className="field-sizing-content block max-h-72 min-h-14 w-full resize-none rounded-t-xl bg-transparent px-4 pt-4 pb-2 text-base outline-none placeholder:text-muted-foreground"
+                        className="field-sizing-content block max-h-72 w-full resize-none rounded-lg bg-transparent px-2.5 py-2 text-base outline-none placeholder:text-muted-foreground"
                     />
                 </form>
 
-                <div className="flex flex-wrap items-center gap-x-1 px-1.5 pb-1.5">
+                <div className="flex flex-wrap items-center max-sm:flex-1">
                     <Button
                         variant="ghost"
                         className={quietButton}
@@ -113,7 +115,7 @@ export function OneBox({
                             form={formId}
                             size="sm"
                             loading={box.isWorking}
-                            className="mr-0.5 ml-auto"
+                            className="mx-0.5 ml-auto"
                         >
                             {nameOfButton(box.typed)}
                         </Button>

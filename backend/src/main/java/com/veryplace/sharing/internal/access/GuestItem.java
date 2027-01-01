@@ -7,7 +7,7 @@ import java.util.UUID;
  * Something that a guest just shared.
  *
  * @param key only the guest gets it, and only now. We save only its hash
- * @param path the public link without the domain, such as "/s/k7m2xq9r" or "/s/my-trip"
+ * @param path the public link without the domain, such as "/s/k7m2xq9r" or "/s/my-guide"
  */
 public record GuestItem(UUID id, String key, String path, Instant expiresAt) {
 

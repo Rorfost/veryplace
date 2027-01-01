@@ -1,3 +1,4 @@
+import { JumpLink } from "@/components/jump-link";
 import { MainHeading } from "@/components/main-heading";
 import { PublicHeader } from "@/components/public-header";
 import { SkipLink } from "@/components/skip-link";
@@ -59,12 +60,12 @@ export function LegalPage({
                         <ol className="flex flex-col">
                             {parts.map((part) => (
                                 <li key={part.id}>
-                                    <a
-                                        href={`#${part.id}`}
-                                        className="flex min-h-9 items-center rounded-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11"
+                                    <JumpLink
+                                        to={part.id}
+                                        className="flex min-h-9 items-center rounded-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-control"
                                     >
                                         {part.title}
-                                    </a>
+                                    </JumpLink>
                                 </li>
                             ))}
                         </ol>

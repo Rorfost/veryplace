@@ -19,7 +19,7 @@ const itemOf = (
     id: `${kind}-${name}`,
     kind,
     name,
-    deletedAt: "2027-01-01T10:00:00Z",
+    deletedAt: "2024-01-01T10:00:00Z",
     restoreUntil: new Date(Date.now() + 11.5 * 86_400_000).toISOString(),
     ...details,
 });
@@ -113,7 +113,7 @@ test("shows what every item is, and how long it stays", async () => {
 
     const rows = await screen.findAllByRole("listitem");
     expect(rows[0]).toHaveTextContent("Packing list");
-    expect(rows[0]).toHaveTextContent("Note, deleted 1 January 2027");
+    expect(rows[0]).toHaveTextContent("Note, deleted 1 January 2024");
     expect(rows[0]).toHaveTextContent("12 days left");
     expect(rows[1]).toHaveTextContent("Last day");
     expect(rows[2]).toHaveTextContent("Empty note");

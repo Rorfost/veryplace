@@ -23,7 +23,7 @@ export function UnsentNotes({ notes }: { notes: Draft[] }) {
                     <li key={noteId}>
                         <PlaceLink
                             place={noteId}
-                            className="flex min-h-11 items-center rounded-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            className="flex min-h-control items-center rounded-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         >
                             <span dir="auto" className="truncate">
                                 {

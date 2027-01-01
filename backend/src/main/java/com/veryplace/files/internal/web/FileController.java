@@ -137,7 +137,7 @@ class FileController {
     @Operation(
             summary = "Rename a file",
             description =
-                    "Send the whole name with its ending, such as \"goa.jpg\". A file with a link cannot get the name of a"
+                    "Send the whole name with its ending, such as \"photo.jpg\". A file with a link cannot get the name of a"
                             + " program.")
     @ApiErrors({FileNotFoundException.class, ProgramNotShareableException.class})
     @PatchMapping("/{fileId}")

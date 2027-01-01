@@ -84,7 +84,7 @@ export function FieldExamples() {
 
             <Field>
                 <FieldLabel>Your text</FieldLabel>
-                <Textarea defaultValue={"Passport\nSunscreen"} />
+                <Textarea defaultValue={"Camera\nCharger"} />
             </Field>
 
             <SearchInput label="Search your links" placeholder="Search" />
@@ -109,14 +109,14 @@ export function FieldExamples() {
             </Field>
 
             <Field>
-                <FieldLabel className="flex min-h-11 cursor-pointer items-center gap-3 font-normal">
+                <FieldLabel className="flex min-h-control cursor-pointer items-center gap-3 font-normal">
                     <Checkbox defaultChecked />
                     Keep me logged in for 30 days
                 </FieldLabel>
             </Field>
 
             <Field disabled>
-                <FieldLabel className="flex min-h-11 items-center gap-3 font-normal">
+                <FieldLabel className="flex min-h-control items-center gap-3 font-normal">
                     <Checkbox />
                     Send me an email each week
                 </FieldLabel>

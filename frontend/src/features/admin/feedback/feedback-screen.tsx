@@ -40,16 +40,18 @@ export function FeedbackScreen() {
 
             <section
                 aria-label="Feedback"
-                className="flex max-w-3xl flex-col gap-4"
+                className="flex max-w-5xl flex-col gap-4"
             >
                 <div className="flex flex-wrap gap-x-8 gap-y-3">
                     <ChoiceGroup
+                        look="quiet"
                         aria-label="Which messages"
                         options={workStatusChoices}
                         value={status}
                         onValueChange={setStatus}
                     />
                     <ChoiceGroup
+                        look="quiet"
                         aria-label="About what"
                         options={kindChoices}
                         value={kind}

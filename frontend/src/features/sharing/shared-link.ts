@@ -1,4 +1,4 @@
-/** The end of a public link: "/s/k7m2xq9r" has a code, "/s/raj/my-trip" the name that a user chose. */
+/** The end of a public link: "/s/k7m2xq9r" has a code, "/s/raj/my-guide" the name that a user chose. */
 export type SharedLink = { code: string } | { username: string; name: string };
 
 const PART = "([\\w-]{1,50})";

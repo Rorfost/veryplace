@@ -46,7 +46,7 @@ export function ProfileSwitch({ kind, thingId, share }: ProfileSwitchProps) {
             {isOnProfile && isOff && (
                 <Link
                     href="/profile/public"
-                    className="inline-flex min-h-11 items-center rounded-sm font-medium text-link underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
+                    className="inline-flex min-h-control items-center rounded-sm font-medium text-link underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
                 >
                     Open your public profile
                 </Link>

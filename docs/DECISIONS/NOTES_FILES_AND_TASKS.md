@@ -124,7 +124,7 @@ The things that people save: notes, files, tasks, bookmarks, the search and the 
 - **Why:** With folders in folders, people forget where they put something. One level is easy on a phone too.
 - **Deleting a folder never deletes a note.** Its notes stay, without a folder. A note from the trash goes back to its folder when it still exists.
 - **Names:** A user has each name only once, and capital letters do not matter. "Travel" and "travel" would look like a mistake.
-- **One list of tags for the whole account:** Bookmarks will use the same tags. So `goa` finds everything about a trip, and nobody has to write the same tag again for each kind of item.
+- **One list of tags for the whole account:** Bookmarks will use the same tags. So `photo` finds everything about a course, and nobody has to write the same tag again for each kind of item.
 - **Limits:** 200 folders and 500 tags for one user. Nobody needs more, and the whole list loads at once.
 - **Other options:** Folders in folders (for thousands of notes. The search helps more). A note in many folders (then a folder is the same as a tag).
 
@@ -187,7 +187,7 @@ The things that people save: notes, files, tasks, bookmarks, the search and the 
 - **What:** Both work exactly like for notes (No. 79): one folder or none, up to 20 tags, and no folders inside folders. Deleting a folder never deletes a bookmark.
 - **Why:** Who knows it from the notes has nothing new to learn.
 - **Bookmarks have their own folders.** "Recipes" with 40 websites and "Recipes" with 3 notes are different lists, and each page shows only the folders that it can use.
-- **The tags are the same everywhere.** `goa` finds the notes, the tasks and the bookmarks of a trip.
+- **The tags are the same everywhere.** `photo` finds the notes, the tasks and the bookmarks about it.
 - **Other options:** The same folders for everything (then a folder on the notes page often looks empty, because it has only bookmarks).
 
 ## 86. What the trash shows, and "Delete forever"

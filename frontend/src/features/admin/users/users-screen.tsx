@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowUpDownIcon } from "lucide-react";
+import { FilterMenu } from "@/components/filter-menu";
 import { ItemRow } from "@/components/item-row";
 import { LoadingProblem } from "@/components/loading-problem";
 import { ChoiceGroup } from "@/components/ui/choice-group";
@@ -28,9 +30,8 @@ import {
 import { UsersHeading } from "./users-heading";
 
 const orders = [
-    { value: "NEWEST", label: "Newest" },
-    { value: "SPACE", label: "Most space" },
-    { value: "OPENS", label: "Most opens" },
+    { value: "SPACE", name: "Most space" },
+    { value: "OPENS", name: "Most opens" },
 ] as const;
 
 const statuses = [
@@ -43,11 +44,22 @@ const statuses = [
 
 const WAIT_AFTER_LAST_LETTER = 300;
 
-type Order = (typeof orders)[number]["value"];
-
 /** Everybody with an account. */
 export function UsersScreen() {
-    const [order, setOrder] = useState<Order>("NEWEST");
+    // Without a choice, the newest users come first.
+    const [order, setOrder] = useState<TopUsersBy>();
+
+    const orderMenu = (
+        <FilterMenu
+            icon={ArrowUpDownIcon}
+            title="Newest"
+            label="Order"
+            all="Newest"
+            options={orders}
+            chosen={order}
+            onChoose={setOrder}
+        />
+    );
 
     return (
         <>
@@ -55,22 +67,20 @@ export function UsersScreen() {
 
             <section
                 aria-label="All users"
-                className="flex max-w-3xl flex-col gap-4"
+                className="flex max-w-5xl flex-col gap-4"
             >
-                <ChoiceGroup
-                    aria-label="Who comes first"
-                    options={orders}
-                    value={order}
-                    onValueChange={setOrder}
-                />
-
-                {order === "NEWEST" ? <NewestUsers /> : <TopUsers by={order} />}
+                {order ? (
+                    <TopUsers by={order}>{orderMenu}</TopUsers>
+                ) : (
+                    <NewestUsers>{orderMenu}</NewestUsers>
+                )}
             </section>
         </>
     );
 }
 
-function NewestUsers() {
+/** @param children the menu to sort, at the end of the filters */
+function NewestUsers({ children }: { children: React.ReactNode }) {
     const [typed, setTyped] = useState("");
     const [status, setStatus] = useState<UserFilter["status"]>("ALL");
 
@@ -86,12 +96,16 @@ function NewestUsers() {
                 onChange={({ target }) => setTyped(target.value)}
             />
 
-            <ChoiceGroup
-                aria-label="Which users"
-                options={statuses}
-                value={status}
-                onValueChange={setStatus}
-            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <ChoiceGroup
+                    look="quiet"
+                    aria-label="Which users"
+                    options={statuses}
+                    value={status}
+                    onValueChange={setStatus}
+                />
+                {children}
+            </div>
 
             <InboxList
                 query={users}
@@ -133,9 +147,28 @@ const topLists: Record<
     },
 };
 
-function TopUsers({ by }: { by: TopUsersBy }) {
+type TopUsersProps = {
+    by: TopUsersBy;
+    /** The menu to sort. */
+    children: React.ReactNode;
+};
+
+function TopUsers({ by, children }: TopUsersProps) {
+    return (
+        <>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-pretty text-muted-foreground">
+                    {topLists[by].help}
+                </p>
+                {children}
+            </div>
+            <TopUserList by={by} />
+        </>
+    );
+}
+
+function TopUserList({ by }: { by: TopUsersBy }) {
     const users = useTopUsers(by);
-    const { help, sideOf } = topLists[by];
 
     if (users.isPending) {
         return <LoadingIndicator>Loading the users…</LoadingIndicator>;
@@ -152,24 +185,18 @@ function TopUsers({ by }: { by: TopUsersBy }) {
         );
     }
 
-    return (
-        <>
-            <p className="text-pretty text-muted-foreground">{help}</p>
-
-            {users.data?.length === 0 ? (
-                <p role="status">Nobody is on this list yet.</p>
-            ) : (
-                <ol>
-                    {users.data?.map((row) => (
-                        <UserItem
-                            key={row.user.id}
-                            row={row}
-                            side={sideOf(row)}
-                        />
-                    ))}
-                </ol>
-            )}
-        </>
+    return users.data?.length === 0 ? (
+        <p role="status">Nobody is on this list yet.</p>
+    ) : (
+        <ol>
+            {users.data?.map((row) => (
+                <UserItem
+                    key={row.user.id}
+                    row={row}
+                    side={topLists[by].sideOf(row)}
+                />
+            ))}
+        </ol>
     );
 }
 
