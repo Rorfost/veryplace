@@ -162,7 +162,7 @@ function ThreeChoices({ vote, answer, isOff, onTap }: VoteAnswerProps) {
                             disabled={isOff}
                             onClick={() => onTap(choice)}
                             className={cn(
-                                "flex h-11 min-w-14 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-input bg-card px-2.5 text-sm font-semibold tabular-nums",
+                                "flex h-control min-w-14 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-input bg-card px-2.5 text-sm font-semibold tabular-nums",
                                 "transition-[background-color,border-color] duration-150 hover:border-input-hover motion-reduce:transition-none",
                                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:hover:border-input",
                                 isMine &&
@@ -207,7 +207,7 @@ function Voters({ answer }: { answer: Answer }) {
                         key={`${person.username ?? person.name} ${index}`}
                         name={person.name}
                         photoUrl={person.photoUrl}
-                        className="size-6 rounded-md border border-background text-xs"
+                        className="size-6 border border-background text-xs"
                     />
                 ))}
             </span>

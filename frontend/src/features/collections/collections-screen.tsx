@@ -34,7 +34,7 @@ export function CollectionsScreen() {
     }
 
     return (
-        <div className="@container max-w-3xl">
+        <div className="@container max-w-4xl">
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <PageHeading>Collections</PageHeading>
                 <div className="flex flex-wrap gap-3">
@@ -124,7 +124,7 @@ function CollectionRow({ collection, now }: CollectionRowProps) {
     const { id, name, description, changedAt, things, isShared } = collection;
 
     return (
-        <li className="relative -mx-3 flex items-start gap-4 rounded-lg px-3 py-4 transition-colors duration-150 not-last:after:absolute not-last:after:inset-x-3 not-last:after:bottom-0 not-last:after:border-b not-last:after:border-border hover:bg-muted/60 motion-reduce:transition-none">
+        <li className="relative -mx-3 flex items-start gap-3.5 rounded-lg px-3 py-3 transition-colors duration-150 not-last:after:absolute not-last:after:inset-x-3 not-last:after:bottom-0 not-last:after:border-b not-last:after:border-border hover:bg-muted/60 motion-reduce:transition-none">
             <IconBox icon={itemIcons.collection} />
 
             <div className="min-w-0 flex-1">

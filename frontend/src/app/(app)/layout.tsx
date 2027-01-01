@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { PrivatePages } from "@/features/account/session/private-pages";
-import { UploadsProvider } from "@/features/files/upload/uploads-provider";
-import { AppShell } from "@/features/shell/app-shell";
+import { PrivateFrame } from "@/features/shell/private-frame";
 
 export const metadata: Metadata = {
     // Search engines cannot open these pages.
@@ -20,11 +18,5 @@ export default function PrivateLayout({
 }: {
     children: React.ReactNode;
 }) {
-    return (
-        <PrivatePages>
-            <UploadsProvider>
-                <AppShell>{children}</AppShell>
-            </UploadsProvider>
-        </PrivatePages>
-    );
+    return <PrivateFrame>{children}</PrivateFrame>;
 }

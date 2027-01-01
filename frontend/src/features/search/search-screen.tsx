@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { CompassIcon } from "lucide-react";
 import { PageHeading } from "@/components/page-heading";
 import { SearchInput } from "@/components/ui/search-input";
+import { discoverAddress } from "@/features/community/discover/discover-filter";
 import {
     openGroupFilter,
     useChosenGroup,
@@ -29,7 +32,7 @@ export function SearchScreen() {
         setOtherFilters(others);
 
         if (collectionId !== filter.collectionId) {
-            openGroupFilter({ collectionId }, { replace: true });
+            openGroupFilter({ collectionId });
         }
     }
 
@@ -37,7 +40,7 @@ export function SearchScreen() {
     useEffect(focusSearchOnOpen, []);
 
     return (
-        <div className="@container max-w-3xl">
+        <div className="@container max-w-4xl">
             <PageHeading>Search</PageHeading>
 
             <search className="mt-6 block">
@@ -49,7 +52,7 @@ export function SearchScreen() {
                     maxLength={100}
                     value={typed}
                     onChange={({ target }) => setTyped(target.value)}
-                    className="h-13 rounded-xl pl-11"
+                    className="h-field"
                 />
                 <div className="mt-3">
                     <SearchFilters filter={filter} onChange={changeFilter} />
@@ -66,6 +69,17 @@ export function SearchScreen() {
                         focusSearch();
                     }}
                 />
+                {words && (
+                    <Link
+                        href={discoverAddress(words)}
+                        className="mt-6 flex min-h-control w-fit max-w-full items-center gap-2 rounded-sm font-medium text-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                    >
+                        <CompassIcon aria-hidden="true" className="size-4.5" />
+                        <span className="truncate">
+                            Look for “{words}” in public collections
+                        </span>
+                    </Link>
+                )}
             </section>
         </div>
     );

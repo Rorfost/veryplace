@@ -5,6 +5,7 @@ import { showProblem } from "@/components/show-problem";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ButtonLink } from "@/components/ui/button-link";
 import { ChoiceGroup } from "@/components/ui/choice-group";
+import { useAccount } from "@/features/account/session/login-watcher";
 import { useChangeProfile } from "./mutations";
 import { useMyProfile } from "./queries";
 
@@ -26,6 +27,7 @@ const choices = [
 /** In the profile: who can see the user. The page itself has its own editor. */
 export function PublicProfileSection() {
     const headingId = useId();
+    const { username } = useAccount();
     const profile = useMyProfile().data;
     const change = useChangeProfile();
 
@@ -63,13 +65,19 @@ export function PublicProfileSection() {
                 </Alert>
             )}
 
-            <ButtonLink
-                href="/profile/public"
-                variant="outline"
-                className="self-start"
-            >
-                {isOn ? "Edit your page" : "Set up your page"}
-            </ButtonLink>
+            <div className="flex flex-wrap gap-2">
+                {isOn && !isStopped && (
+                    <ButtonLink href={`/u/${username}`}>
+                        Open your page
+                    </ButtonLink>
+                )}
+                <ButtonLink href="/profile/public" variant="outline">
+                    {isOn ? "Edit your page" : "Set up your page"}
+                </ButtonLink>
+                <ButtonLink href="/profile/followers" variant="ghost">
+                    Followers
+                </ButtonLink>
+            </div>
         </section>
     );
 }

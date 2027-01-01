@@ -34,7 +34,7 @@ type SearchFiltersProps = {
 
 export function SearchFilters({ filter, onChange }: SearchFiltersProps) {
     return (
-        <div className="flex flex-wrap gap-2">
+        <div className="-mx-2.5 flex flex-wrap gap-1">
             <FilterMenu
                 icon={ShapesIcon}
                 title="Kind"

@@ -7,6 +7,8 @@ import { useThingAccess, isOpenForPeople } from "@/features/access/queries";
 import { ShareButton } from "@/features/access/share-button";
 import { ThingShareBox } from "@/features/access/thing-share-box";
 import { useAccount } from "@/features/account/session/login-watcher";
+import { PublishSwitch } from "@/features/community/publishing/publish-switch";
+import { usePublication } from "@/features/community/publishing/queries";
 import { OpensDetails } from "@/features/sharing/analytics/opens-section";
 import { ShareWindow } from "@/features/sharing/box/share-window";
 import { withIds } from "@/lib/api-path";
@@ -55,7 +57,7 @@ export function ShareCollection({ collection }: { collection: Collection }) {
                 <CollectionShareBox collection={collection} />
                 <Link
                     href={`/collections/${collection.id}/people`}
-                    className="inline-flex min-h-11 w-fit items-center rounded-sm text-link underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
+                    className="inline-flex min-h-control w-fit items-center rounded-sm text-link underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
                 >
                     People and history
                 </Link>
@@ -67,18 +69,23 @@ export function ShareCollection({ collection }: { collection: Collection }) {
 export function CollectionShareBox({ collection }: { collection: Collection }) {
     const { id: collectionId, share } = collection;
     const actions = useCollectionSharing(collectionId);
+    const isPublished = usePublication(collectionId).data?.isPublished ?? false;
 
     return (
         <ThingShareBox
             thing={toAccessThing(collection)}
             kind="collection"
             share={share}
+            isAlwaysOnProfile={isPublished}
             actions={actions}
             qrCodePath={withIds("/collections/{collectionId}/qr-code", {
                 collectionId,
             })}
             more={
                 <>
+                    {(share || isPublished) && (
+                        <PublishSwitch collectionId={collectionId} />
+                    )}
                     <CollectPart collectionId={collectionId} />
                     <SurprisePart
                         collectionId={collectionId}

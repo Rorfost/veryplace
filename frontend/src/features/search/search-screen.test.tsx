@@ -22,7 +22,7 @@ const itemOf = (
     found: null,
     url: null,
     owner: null,
-    savedAt: "2027-01-01T10:00:00Z",
+    savedAt: "2024-01-01T10:00:00Z",
     ...details,
 });
 
@@ -146,7 +146,7 @@ test("says what a result is, and marks the words", async () => {
     await user.type(box(), "goa tra");
 
     const [note, text] = await screen.findAllByRole("listitem");
-    expect(note).toHaveTextContent("Note, 1 January 2027");
+    expect(note).toHaveTextContent("Note, 1 January 2024");
     expect(
         [...note.querySelectorAll("mark")].map((mark) => mark.textContent),
     ).toEqual(["tra", "Goa"]);

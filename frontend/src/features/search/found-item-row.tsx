@@ -25,7 +25,7 @@ export function FoundItemRow({ item, words, now }: FoundItemRowProps) {
     const kind = toItemKind(item.kind);
 
     return (
-        <li className="relative -mx-3 flex items-start gap-4 rounded-lg px-3 py-3.5 transition-colors duration-150 not-last:after:absolute not-last:after:inset-x-3 not-last:after:bottom-0 not-last:after:border-b not-last:after:border-border hover:bg-muted/60 motion-reduce:transition-none">
+        <li className="relative -mx-3 flex items-start gap-3.5 rounded-lg px-3 py-3 transition-colors duration-150 not-last:after:absolute not-last:after:inset-x-3 not-last:after:bottom-0 not-last:after:border-b not-last:after:border-border hover:bg-muted/60 motion-reduce:transition-none">
             <IconBox icon={itemIcons[kind]} />
 
             <div className="min-w-0 flex-1">

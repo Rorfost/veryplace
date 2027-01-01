@@ -21,6 +21,7 @@ import {
 import { SectionHeading } from "@/features/collections/open-collection/section-heading";
 import { StepMark } from "@/features/collections/steps/step-mark";
 import { StepProgress } from "@/features/collections/steps/step-progress";
+import { VisitedCollection } from "@/features/community/visited-collection";
 import { SaveButton } from "@/features/saving/save-button";
 import { VoteList } from "@/features/votes/vote-list";
 import { useWantedTap } from "@/features/wanted-tap/use-wanted-tap";
@@ -64,7 +65,7 @@ export function OpenedCollection({
     const steps = useSharedSteps(link, visitKey, collection);
     const news = useNews(Object.values(link).join("/"), collection);
     const [isPrinting, setIsPrinting] = useState(false);
-    useWantedTap(visitKey, steps.isLoggedIn);
+    useWantedTap(steps.isLoggedIn, visitKey);
 
     if (isPrinting) {
         return (
@@ -103,15 +104,21 @@ export function OpenedCollection({
                     </p>
                 )}
 
-                <div className="text-muted-foreground">
+                <VisitedCollection
+                    visitKey={visitKey}
+                    isLoggedIn={steps.isLoggedIn}
+                >
                     {owner && (
-                        <p className="wrap-anywhere">
+                        <p className="wrap-anywhere text-muted-foreground">
                             Shared by {owner.name}
                             {owner.username && ` (@${owner.username})`}
                         </p>
                     )}
-                    <p>Last changed on {toLongDate(changedAt)}</p>
-                </div>
+                </VisitedCollection>
+
+                <p className="text-muted-foreground">
+                    Last changed on {toLongDate(changedAt)}
+                </p>
 
                 <div className="mt-1 flex flex-wrap gap-3">
                     {canSaveCopy && (

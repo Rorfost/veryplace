@@ -25,7 +25,7 @@ export function WaitingScreen({ collectionId }: { collectionId: string }) {
     const waiting = useWaitingThings(collectionId);
 
     return (
-        <div className="@container max-w-3xl">
+        <div className="@container max-w-4xl">
             <BackLink href={`/collections/${collectionId}`}>
                 {collection.data?.name ?? "Collection"}
             </BackLink>
@@ -107,7 +107,7 @@ function WaitingList({ collectionId, things, loadedAt }: WaitingListProps) {
     return (
         <>
             <div className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-2 border-b pb-3">
-                <label className="flex min-h-11 cursor-pointer items-center gap-3">
+                <label className="flex min-h-control cursor-pointer items-center gap-3">
                     <Checkbox
                         checked={isAll}
                         indeterminate={!isAll && selected.length > 0}
@@ -227,7 +227,7 @@ function WaitingRow({
                         href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1 inline-flex min-h-11 items-center rounded-sm wrap-anywhere text-link underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
+                        className="mt-1 inline-flex min-h-control items-center rounded-sm wrap-anywhere text-link underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
                     >
                         <span className="line-clamp-2">
                             {withoutScheme(url)}
@@ -238,7 +238,7 @@ function WaitingRow({
                 {file && (
                     <a
                         href={`/api/v1/waiting-files/${file.id}/content`}
-                        className="mt-1 inline-flex min-h-11 items-center rounded-sm text-link underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
+                        className="mt-1 inline-flex min-h-control items-center rounded-sm text-link underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
                     >
                         Download it to look at it
                     </a>

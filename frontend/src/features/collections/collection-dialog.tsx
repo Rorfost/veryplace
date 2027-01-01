@@ -131,7 +131,7 @@ function CollectionForm({
                     autoFocus
                     dir="auto"
                     autoComplete="off"
-                    placeholder="Trip to Goa"
+                    placeholder="Photo course"
                     maxLength={MAX_NAME}
                     {...form.register("name")}
                 />

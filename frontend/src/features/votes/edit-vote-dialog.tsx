@@ -88,7 +88,7 @@ function EditForm({ collectionId, vote, onClose }: EditFormProps) {
                         {vote.answers.map((answer) => (
                             <li
                                 key={answer.id}
-                                className="flex min-h-11 items-center gap-2"
+                                className="flex min-h-control items-center gap-2"
                             >
                                 <span
                                     dir="auto"

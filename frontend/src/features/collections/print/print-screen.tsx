@@ -96,7 +96,7 @@ export function PrintScreen({
                         {parts.map(({ id, title }) => (
                             <label
                                 key={id}
-                                className="flex min-h-11 cursor-pointer items-center gap-2.5 wrap-anywhere"
+                                className="flex min-h-control cursor-pointer items-center gap-2.5 wrap-anywhere"
                             >
                                 <Checkbox
                                     checked={!leftOut.includes(id)}
