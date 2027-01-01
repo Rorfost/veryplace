@@ -1,61 +1,16 @@
+"use client";
+
+import { useState } from "react";
 import { BookmarkIcon, FileTextIcon } from "lucide-react";
 import { IconBox } from "@/components/icon-box";
 import { ItemRow } from "@/components/item-row";
 import { Leaf, Shelf } from "@/components/leaf";
 import { Logo, LogoSymbol } from "@/components/logo";
+import { Input } from "@/components/ui/input";
+import { CopyTile } from "./copy-tile";
 import { Example } from "./section";
 
 // Tailwind finds class names by reading the code, so each one is written in full.
-const colorGroups = [
-    {
-        title: "Backgrounds",
-        colors: ["bg-background", "bg-card", "bg-popover", "bg-muted"],
-    },
-    {
-        title: "Text and lines",
-        colors: [
-            "bg-foreground",
-            "bg-muted-foreground",
-            "bg-link",
-            "bg-border",
-            "bg-input",
-            "bg-ring",
-        ],
-    },
-    {
-        title: "Actions",
-        colors: [
-            "bg-primary",
-            "bg-primary-hover",
-            "bg-secondary",
-            "bg-secondary-hover",
-            "bg-destructive",
-            "bg-destructive-hover",
-            "bg-soft",
-            "bg-mark",
-            "bg-leaf-1",
-            "bg-leaf-2",
-            "bg-leaf-3",
-            "bg-leaf-4",
-            "bg-brand",
-            "bg-sky",
-        ],
-    },
-    {
-        title: "Messages",
-        colors: [
-            "bg-error",
-            "bg-error-soft",
-            "bg-success",
-            "bg-success-soft",
-            "bg-warning",
-            "bg-warning-soft",
-            "bg-info",
-            "bg-info-soft",
-        ],
-    },
-];
-
 const typeSizes = [
     {
         name: "text-6xl",
@@ -94,7 +49,7 @@ const typeSizes = [
 
 export function LogoExamples() {
     return (
-        <div className="flex flex-wrap items-center gap-8">
+        <div className="flex flex-wrap items-center gap-6">
             <Logo className="h-10 w-auto max-w-full" />
             <LogoSymbol className="h-10 w-auto" />
         </div>
@@ -131,7 +86,7 @@ export function LeafExamples() {
                     <ItemRow
                         icon={BookmarkIcon}
                         href="/developers/design"
-                        title="Train to Goa"
+                        title="Photo course"
                         details="example.com"
                         side={["12 opens", "Today"]}
                     />
@@ -149,44 +104,40 @@ export function LeafExamples() {
     );
 }
 
-export function ColorExamples() {
-    return colorGroups.map((group) => (
-        <Example key={group.title} title={group.title}>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
-                {group.colors.map((color) => (
-                    <li
-                        key={color}
-                        className="flex min-w-0 items-center gap-2.5"
-                    >
-                        <span
-                            className={`size-8 shrink-0 rounded-md border ${color}`}
-                        />
-                        <span className="min-w-0 text-sm wrap-break-word">
-                            {color.replace("bg-", "")}
-                        </span>
+/** The words can be changed, to see how other ones look. */
+export function TypeExamples() {
+    const [words, setWords] = useState("In its very place");
+
+    return (
+        <>
+            <div className="mb-5 max-w-sm">
+                <Input
+                    aria-label="Try your own words"
+                    placeholder="Try your own words"
+                    value={words}
+                    maxLength={60}
+                    onChange={({ target }) => setWords(target.value)}
+                />
+            </div>
+            <ul className="-mx-2 flex flex-col">
+                {typeSizes.map(({ name, use, className }) => (
+                    <li key={name}>
+                        <CopyTile
+                            text={className}
+                            className="flex w-full flex-col gap-0.5 p-2 md:flex-row md:items-baseline md:gap-6"
+                        >
+                            <span className="shrink-0 text-sm text-muted-foreground md:w-60">
+                                {name}: {use}
+                            </span>
+                            <span
+                                className={`min-w-0 wrap-anywhere tracking-tight ${className}`}
+                            >
+                                {words || "In its very place"}
+                            </span>
+                        </CopyTile>
                     </li>
                 ))}
             </ul>
-        </Example>
-    ));
-}
-
-export function TypeExamples() {
-    return (
-        <dl className="flex flex-col gap-6">
-            {typeSizes.map((size) => (
-                <div
-                    key={size.name}
-                    className="flex flex-col gap-1 md:flex-row md:items-baseline md:gap-8"
-                >
-                    <dt className="shrink-0 text-sm text-muted-foreground md:w-56">
-                        {size.name}: {size.use}
-                    </dt>
-                    <dd className={`min-w-0 tracking-tight ${size.className}`}>
-                        In its very place
-                    </dd>
-                </div>
-            ))}
-        </dl>
+        </>
     );
 }

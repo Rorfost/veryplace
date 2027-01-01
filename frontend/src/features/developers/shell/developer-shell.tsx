@@ -7,6 +7,7 @@ import {
     BracesIcon,
     CompassIcon,
     PaletteIcon,
+    WrenchIcon,
     WorkflowIcon,
 } from "lucide-react";
 import type { MenuPage } from "@/features/shell/menu-pages";
@@ -23,8 +24,14 @@ const developerPages: MenuPage[] = [
     { address: "/developers/api", name: "API", icon: BracesIcon },
     { address: "/developers/live", name: "Live", icon: ActivityIcon },
     { address: "/developers/design", name: "Design", icon: PaletteIcon },
+    { address: "/developers/tools", name: "Tools", icon: WrenchIcon },
     { address: "/developers/inside", name: "Inside", icon: WorkflowIcon },
 ];
+
+/** A phone has no space for all of them. The start page leads to the others. */
+const phonePages = developerPages.filter(
+    ({ name }) => name !== "Live" && name !== "Inside",
+);
 
 /** Around every page of developer mode. */
 export function DeveloperShell({ children }: { children: React.ReactNode }) {
@@ -44,7 +51,7 @@ export function DeveloperShell({ children }: { children: React.ReactNode }) {
                 </SideMenu>
             }
             phoneBar={
-                <PhoneBar pages={developerPages}>
+                <PhoneBar pages={phonePages}>
                     <WayBack className={phoneBarItem} />
                 </PhoneBar>
             }

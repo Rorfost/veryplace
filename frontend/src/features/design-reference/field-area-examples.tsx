@@ -36,7 +36,7 @@ export function FieldAreaExamples() {
                 <Button variant="outline">Second button</Button>
             </div>
 
-            <Fan className="mx-auto mt-8 -mb-8 [--leaf:4rem]" />
+            <Fan className="mx-auto mt-6 -mb-6 [--leaf:4rem]" />
         </div>
     );
 }

@@ -42,7 +42,7 @@ export function MenuExamples() {
     return (
         <Menu>
             <MenuTrigger render={<Button variant="outline" />}>
-                Trip to Goa
+                Photo course
                 <ChevronDownIcon aria-hidden="true" />
             </MenuTrigger>
             <MenuContent>
@@ -87,7 +87,7 @@ export function DialogExamples() {
                     </DialogHeader>
                     <Field>
                         <FieldLabel>Name</FieldLabel>
-                        <Input defaultValue="Trip to Goa" autoComplete="off" />
+                        <Input defaultValue="Photo course" autoComplete="off" />
                         <FieldDescription>
                             Up to 200 characters.
                         </FieldDescription>
