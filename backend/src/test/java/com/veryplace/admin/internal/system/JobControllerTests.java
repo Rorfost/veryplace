@@ -16,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.veryplace.AppTest;
 import com.veryplace.account.TestUser;
 import com.veryplace.admin.TestAdmin;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +49,12 @@ class JobControllerTests {
         jdbc.sql("DELETE FROM given_up_events").update();
 
         admin = admins.createAndOpenArea();
+    }
+
+    /** All tests share one database, and no other test can read the events that are made up here. */
+    @AfterEach
+    void removeEvents() {
+        jdbc.sql("DELETE FROM event_publication").update();
     }
 
     @Test
