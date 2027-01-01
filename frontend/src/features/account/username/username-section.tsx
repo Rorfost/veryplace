@@ -42,7 +42,7 @@ export function UsernameSection() {
     }
 
     return (
-        <Form form={form} onSubmit={submit}>
+        <Form form={form} onSubmit={submit} className="max-w-md">
             <FormError>{errors.root?.server?.message}</FormError>
 
             <UsernameField
@@ -50,6 +50,11 @@ export function UsernameSection() {
                 check={isChanged ? check : undefined}
                 error={errors.username}
                 defaultValue={username}
+                button={
+                    <Button type="submit" loading={change.isPending}>
+                        Save username
+                    </Button>
+                }
                 {...form.register("username")}
             />
 
@@ -60,14 +65,6 @@ export function UsernameSection() {
                     username only after 30 days.
                 </p>
             )}
-
-            <Button
-                type="submit"
-                loading={change.isPending}
-                className="self-start"
-            >
-                Save username
-            </Button>
         </Form>
     );
 }
@@ -95,7 +92,7 @@ function ChangedUsername({
     }
 
     return (
-        <div className="flex flex-col gap-5">
+        <div className="flex max-w-md flex-col gap-5">
             <Field>
                 <FieldLabel>Username</FieldLabel>
                 <Input readOnly value={username} autoFocus={takesFocus} />

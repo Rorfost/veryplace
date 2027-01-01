@@ -57,9 +57,14 @@ class DatabaseControllerTests {
 
     @Test
     void knowsAboutHowManyRowsThereAre() throws Exception {
-        jdbc.sql("DELETE FROM banned_usernames").update();
-        jdbc.sql("INSERT INTO banned_usernames SELECT 'bad' || n, now() FROM generate_series(1, 500) n")
-                .update();
+        // PostgreSQL reports new rows a moment later. After the VACUUM, it would count them twice.
+        jdbc.sql("""
+                        DO $$ BEGIN
+                            PERFORM pg_stat_force_next_flush();
+                            DELETE FROM banned_usernames;
+                            INSERT INTO banned_usernames SELECT 'bad' || n, now() FROM generate_series(1, 500) n;
+                        END $$
+                        """).update();
         // PostgreSQL does this by itself, but only now and then.
         jdbc.sql("VACUUM ANALYZE banned_usernames").update();
 

@@ -120,6 +120,7 @@ function UserRows({ onLeave }: { onLeave: () => void }) {
                 <Link
                     key={page.address}
                     href={page.address}
+                    prefetch={page.prefetch}
                     onClick={onLeave}
                     aria-current={currentMark(page)}
                     className={cn(row, "aria-current:bg-muted")}

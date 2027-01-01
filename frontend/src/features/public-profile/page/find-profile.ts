@@ -1,4 +1,8 @@
 import type { NextRequest } from "next/server";
+import {
+    findLogin,
+    LOGIN_COOKIE,
+} from "@/features/account/session/login-state";
 import { withIds } from "@/lib/api-path";
 import { askBackend } from "@/lib/ask-backend";
 import type { PublicProfile } from "../queries";
@@ -43,7 +47,11 @@ export async function findProfile(
  * For the proxy. Only before the page starts, a visitor can still get the status 404 or a real redirect.
  * Returns the page to open in place of this one, "nobody" for an address without a profile, or nothing.
  */
-export async function checkProfileAddress({ nextUrl, headers }: NextRequest) {
+export async function checkProfileAddress({
+    nextUrl,
+    headers,
+    cookies,
+}: NextRequest) {
     const username = nextUrl.pathname.match(/^\/u\/(\w+)$/)?.[1];
 
     if (!username) {
@@ -53,8 +61,18 @@ export async function checkProfileAddress({ nextUrl, headers }: NextRequest) {
     const profile = await findProfile(username, headers);
 
     if (typeof profile === "string") {
-        // The page itself says why it does not open now.
-        return profile === "nobody" ? profile : undefined;
+        if (profile !== "nobody") {
+            // The page itself says why it does not open now.
+            return undefined;
+        }
+
+        // Only the owner comes to the place where a private profile becomes public.
+        const login = await findLogin(cookies.get(LOGIN_COOKIE)?.value);
+        const isOwner =
+            login.status === "logged in" &&
+            login.account.username === username.toLowerCase();
+
+        return isOwner ? { path: "/profile" } : profile;
     }
 
     // An old username still leads to its owner, and so do capital letters.

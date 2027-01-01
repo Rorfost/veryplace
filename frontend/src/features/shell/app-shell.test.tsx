@@ -186,7 +186,7 @@ test("the user menu shows who is logged in and changes the theme", async () => {
 });
 
 test.each([
-    ["Profile", "/profile"],
+    ["Profile", "/u/asha"],
     ["Settings", "/settings"],
 ])(
     "the user menu opens %s, and marks it when it is open",
@@ -265,11 +265,15 @@ async function openPhoneMenu() {
 test("the phone menu has all pages, the user and the theme", async () => {
     const { user, menu } = await openPhoneMenu();
 
-    [...menuPages, trashPage, ...userPages].forEach(({ name, address }) =>
-        expect(within(menu).getByRole("link", { name })).toHaveAttribute(
-            "href",
-            address,
-        ),
+    const [, ...otherPages] = userPages;
+    const profile = { name: "Profile", address: "/u/asha" };
+
+    [...menuPages, trashPage, profile, ...otherPages].forEach(
+        ({ name, address }) =>
+            expect(within(menu).getByRole("link", { name })).toHaveAttribute(
+                "href",
+                address,
+            ),
     );
     expect(within(menu).getByRole("link", { name: "Home" })).toHaveAttribute(
         "aria-current",

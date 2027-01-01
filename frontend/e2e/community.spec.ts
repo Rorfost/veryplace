@@ -32,7 +32,12 @@ test("somebody publishes a collection, and others find, follow, thank and commen
 
     await page.goto("/profile");
     const isPublic = page.getByRole("radio", { name: "Public" });
+    // It looks checked before it is saved, and leaving the page too early would stop that.
+    const saved = page.waitForResponse(
+        (answer) => answer.request().method() !== "GET" && answer.ok(),
+    );
     await isPublic.click();
+    await saved;
     await expect(isPublic).toBeChecked();
 
     await page.goto(collection);
@@ -56,9 +61,11 @@ test("somebody publishes a collection, and others find, follow, thank and commen
     await readerPage.goto("/discover");
     await readerPage.getByRole("searchbox").fill(name);
     await expect(readerPage.getByRole("link", { name })).toBeVisible();
-    await readerPage.getByRole("button", { name: /^Thank you for/ }).click();
+    await readerPage
+        .getByRole("button", { name: `Thank you for “${name}”` })
+        .click();
     await expect(
-        readerPage.getByRole("button", { name: /^Thank you for .*, 1$/ }),
+        readerPage.getByRole("button", { name: `Thank you for “${name}”, 1` }),
     ).toHaveAttribute("aria-pressed", "true");
     await readerPage.goto(`/u/${author.username}`);
     await readerPage

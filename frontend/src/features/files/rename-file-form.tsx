@@ -52,7 +52,12 @@ export function RenameFileForm({ file }: { file: SavedFile }) {
 
             <Field invalid={errors.name !== undefined}>
                 <FieldLabel>File name</FieldLabel>
-                <Input autoComplete="off" {...form.register("name")} />
+                <div className="flex gap-2">
+                    <Input autoComplete="off" {...form.register("name")} />
+                    <Button type="submit" loading={rename.isPending}>
+                        Save name
+                    </Button>
+                </div>
                 <FieldError>{errors.name?.message}</FieldError>
 
                 {losesEnding && (
@@ -66,14 +71,6 @@ export function RenameFileForm({ file }: { file: SavedFile }) {
                     </FieldDescription>
                 )}
             </Field>
-
-            <Button
-                type="submit"
-                loading={rename.isPending}
-                className="self-start"
-            >
-                Save name
-            </Button>
         </Form>
     );
 }

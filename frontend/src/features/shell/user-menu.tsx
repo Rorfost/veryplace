@@ -69,6 +69,7 @@ export function UserMenu() {
                     <MenuLinkItem
                         key={page.address}
                         href={page.address}
+                        prefetch={page.prefetch}
                         aria-current={currentMark(page)}
                     >
                         <page.icon />

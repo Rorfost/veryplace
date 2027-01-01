@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import axe from "axe-core";
-import { logInAsNewUser } from "./users";
+import { logInAsNewUser, logInAsSharedUser } from "./users";
 
 declare global {
     interface Window {
@@ -123,3 +123,22 @@ async function findProblems(page: Page) {
 
     return violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`);
 }
+
+test("the menu keeps its size when the page after the home page loads again", async ({
+    page,
+}) => {
+    await logInAsSharedUser(page);
+    await page.goto("/");
+    await page.locator("a[href='/dashboard']").first().click();
+    await page.waitForURL("/dashboard");
+
+    const textSize = () =>
+        page
+            .getByRole("link", { name: "Collections" })
+            .first()
+            .evaluate((link) => getComputedStyle(link).fontSize);
+    const before = await textSize();
+
+    await page.reload();
+    expect(await textSize()).toBe(before);
+});

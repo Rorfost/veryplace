@@ -64,13 +64,15 @@ function MenuItem({ className, ...props }: MenuPrimitive.Item.Props) {
 function MenuLinkItem({
     className,
     href,
+    prefetch,
     ...props
-}: Omit<MenuPrimitive.LinkItem.Props, "render"> & { href: string }) {
+}: Omit<MenuPrimitive.LinkItem.Props, "render"> &
+    Pick<React.ComponentProps<typeof Link>, "prefetch"> & { href: string }) {
     return (
         <MenuPrimitive.LinkItem
             data-slot="menu-link-item"
             closeOnClick
-            render={<Link href={href} />}
+            render={<Link href={href} prefetch={prefetch} />}
             className={cn(menuItem, className)}
             {...props}
         />

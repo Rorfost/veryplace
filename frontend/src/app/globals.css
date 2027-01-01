@@ -238,9 +238,12 @@
 
     /*
      * The home page and the pages around the login say hello, so they have larger words and buttons.
-     * It is on the body, because menus and dialogs are outside of the page.
+     * It is on the body, because menus and dialogs are outside of the page. Next.js keeps the last
+     * page hidden in the document, and a hidden one must not change the sizes of the page after it.
      */
-    body:has([data-roomy]) {
+    body:has(
+        [data-roomy]:not([style*="display: none"], [style*="display: none"] *)
+    ) {
         --text-base: 1rem;
         --text-sm: 0.875rem;
         --text-lg: 1.125rem;

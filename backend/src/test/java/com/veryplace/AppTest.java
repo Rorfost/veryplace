@@ -37,6 +37,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
     TestcontainersConfiguration.class,
     AccountTestConfiguration.class,
     FileStorageTestConfiguration.class,
+    NoPlannedJobs.class,
     TestUsers.class,
     TestAdmin.class,
     TestCollections.class,
