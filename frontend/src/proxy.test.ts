@@ -230,6 +230,28 @@ test("a public profile that does not exist, or is off, gets the page for unknown
     );
 });
 
+test.each([
+    ["the owner", asha.username, "https://veryplace.example/profile"],
+    ["somebody else", "other_user", null],
+])(
+    "a private profile leads %s to the right page",
+    async (_who, username, page) => {
+        vi.stubGlobal("fetch", async (address: string) =>
+            address.endsWith("/accounts/me")
+                ? Response.json({ ...asha, username })
+                : new Response(null, { status: 404 }),
+        );
+
+        const response = await proxy(
+            new NextRequest(`https://veryplace.example/u/${asha.username}`, {
+                headers: { Cookie: "__Host-session=abc" },
+            }),
+        );
+
+        expect(response.headers.get("Location")).toBe(page);
+    },
+);
+
 test("an old username leads to the page with the new one", async () => {
     vi.stubGlobal("fetch", async () => Response.json({ username: "raj_new" }));
 

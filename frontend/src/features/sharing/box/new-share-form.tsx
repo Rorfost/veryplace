@@ -48,7 +48,6 @@ export function NewShareForm({ kind, create, takesFocus }: NewShareFormProps) {
             <HiddenShareOptions kind={kind} username={username ?? undefined}>
                 <Button
                     type="submit"
-                    size="lg"
                     loading={isSubmitting}
                     autoFocus={takesFocus}
                 >

@@ -67,7 +67,7 @@ export function PublicProfileSection() {
 
             <div className="flex flex-wrap gap-2">
                 {isOn && !isStopped && (
-                    <ButtonLink href={`/u/${username}`}>
+                    <ButtonLink href={`/u/${username}`} prefetch={false}>
                         Open your page
                     </ButtonLink>
                 )}

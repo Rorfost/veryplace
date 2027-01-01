@@ -47,7 +47,7 @@ export function PublicProfileScreen({
                 actions={
                     <>
                         {isMe ? (
-                            <ButtonLink href="/profile/public">
+                            <ButtonLink href="/profile">
                                 Edit profile
                             </ButtonLink>
                         ) : (

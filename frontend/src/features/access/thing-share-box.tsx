@@ -130,7 +130,6 @@ function Closed({ thing }: { thing: OwnThing }) {
             </div>
 
             <Button
-                size="lg"
                 loading={close.isPending}
                 onClick={() =>
                     close.mutate(

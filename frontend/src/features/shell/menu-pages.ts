@@ -22,8 +22,10 @@ export type MenuPage = {
     icon: LucideIcon;
     /** The address of a start page is also the beginning of every other address. */
     isStartPage?: boolean;
-    /** Another page that belongs to a start page, such as its second tab. */
+    /** Another page that belongs to it, such as a second tab. */
     alsoAt?: string;
+    /** False for a page that can lead somewhere else a moment later. */
+    prefetch?: false;
     /** How many things on it are new. */
     news?: number;
 };
@@ -96,10 +98,18 @@ const developerPage: MenuPage = {
 
 /** Only the people who can open the hidden pages see the links to them. */
 export function useUserPages() {
-    const { isAdmin, isDeveloper } = useAccount();
+    const { username, isAdmin, isDeveloper } = useAccount();
+    const [profilePage, ...otherPages] = userPages;
 
     return [
-        ...userPages,
+        // The page that others see. While it is private, the proxy opens "/profile" in its place.
+        {
+            ...profilePage,
+            address: username ? `/u/${username}` : profilePage.address,
+            alsoAt: profilePage.address,
+            prefetch: false as const,
+        },
+        ...otherPages,
         ...(isDeveloper ? [developerPage] : []),
         ...(isAdmin ? [adminPage] : []),
     ];
@@ -112,7 +122,8 @@ export function useCurrentMark() {
     return ({ address, isStartPage, alsoAt }: MenuPage) => {
         const isHere = isStartPage
             ? pathname === address || pathname === alsoAt
-            : isInsidePage(pathname, address);
+            : isInsidePage(pathname, address) ||
+              (alsoAt !== undefined && isInsidePage(pathname, alsoAt));
 
         return isHere ? ("page" as const) : undefined;
     };

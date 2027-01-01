@@ -60,27 +60,24 @@ export function ProfileScreen() {
             <div className="mt-10 flex max-w-xl flex-col gap-10">
                 <PublicProfileSection />
 
-                <Form form={form} onSubmit={submit}>
+                <Form form={form} onSubmit={submit} className="max-w-md">
                     <FormError>{errors.root?.server?.message}</FormError>
 
                     <Field invalid={errors.name !== undefined}>
                         <FieldLabel>Name</FieldLabel>
-                        <Input
-                            autoComplete="name"
-                            // Without it, the input stays empty until React is ready.
-                            defaultValue={account.name}
-                            {...form.register("name")}
-                        />
+                        <div className="flex gap-2">
+                            <Input
+                                autoComplete="name"
+                                // Without it, the input stays empty until React is ready.
+                                defaultValue={account.name}
+                                {...form.register("name")}
+                            />
+                            <Button type="submit" loading={update.isPending}>
+                                Save name
+                            </Button>
+                        </div>
                         <FieldError>{errors.name?.message}</FieldError>
                     </Field>
-
-                    <Button
-                        type="submit"
-                        loading={update.isPending}
-                        className="self-start"
-                    >
-                        Save name
-                    </Button>
                 </Form>
 
                 <UsernameSection />

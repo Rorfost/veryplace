@@ -2,6 +2,8 @@
 
 import { PageHeading } from "@/components/page-heading";
 import { useOpenPart } from "@/lib/use-open-part";
+import { PageSection } from "@/components/page-section";
+import { ButtonLink } from "@/components/ui/button-link";
 import { AboutSection } from "./about-section";
 import { DataSection } from "./data-section";
 import { DeletionSection } from "./deletion-section";
@@ -23,6 +25,14 @@ export function SettingsScreen() {
             <PageHeading>Settings</PageHeading>
 
             <div className="mt-8 flex flex-col gap-10 md:gap-12">
+                <PageSection
+                    title="Profile"
+                    help="Your photo, name and username, and who can see them."
+                >
+                    <ButtonLink href="/profile" variant="outline">
+                        Edit profile
+                    </ButtonLink>
+                </PageSection>
                 <ThemePicker />
                 <TimeZoneSection />
                 <EmailSection />

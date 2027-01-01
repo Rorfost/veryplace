@@ -26,6 +26,8 @@ type UsernameFieldProps = UseFormRegisterReturn & {
     error?: FormFieldError;
     /** A name that is already known. Without it, the input stays empty until React is ready. */
     defaultValue?: string;
+    /** Next to the input. */
+    button?: React.ReactNode;
 };
 
 /** Says while the user types if the username is free, and what other people will see. */
@@ -33,6 +35,7 @@ export function UsernameField({
     typed,
     check,
     error,
+    button,
     ...input
 }: UsernameFieldProps) {
     const username = usernameSchema.safeParse(typed).data;
@@ -40,15 +43,18 @@ export function UsernameField({
     return (
         <Field invalid={error !== undefined || check === "not available"}>
             <FieldLabel>Username</FieldLabel>
-            <Input
-                autoComplete="off"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                // Shows what we save. A capital letter becomes a small one.
-                className="lowercase"
-                {...input}
-            />
+            <div className="flex gap-2">
+                <Input
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    // Shows what we save. A capital letter becomes a small one.
+                    className="lowercase"
+                    {...input}
+                />
+                {button}
+            </div>
 
             {/* Always there, because screen readers only notice a change inside it. */}
             <div role="status" className="empty:-mt-2">

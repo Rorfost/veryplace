@@ -13,7 +13,7 @@ export const sideMenuItem = cn(
     // Tablet
     "max-lg:min-h-15.5 max-lg:flex-col max-lg:justify-center max-lg:gap-1 max-lg:text-sm",
     // Desktop
-    "lg:min-h-control lg:gap-3 lg:px-3",
+    "lg:min-h-10 lg:gap-3 lg:px-3",
 );
 
 type SideMenuProps = {

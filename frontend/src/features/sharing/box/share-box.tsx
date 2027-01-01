@@ -217,17 +217,12 @@ function ShareLink({
                         takesFocus={takesFocus}
                     >
                         <CopyButton
-                            size="lg"
                             text={share.url}
                             label="Copy link"
                             autoFocus={takesFocus}
                         />
                         {qrCodePath && (
-                            <QrCodeButton
-                                size="lg"
-                                path={qrCodePath}
-                                url={share.url}
-                            />
+                            <QrCodeButton path={qrCodePath} url={share.url} />
                         )}
                     </SwitchButtons>
 
@@ -342,7 +337,6 @@ function SwitchButtons({
                     {children}
                     <Button
                         variant="outline"
-                        size="lg"
                         loading={isWorking}
                         onClick={() => turnOff(true)}
                     >
@@ -352,7 +346,6 @@ function SwitchButtons({
                 </div>
             ) : (
                 <Button
-                    size="lg"
                     loading={isWorking}
                     onClick={() => turnOff(false)}
                     autoFocus={takesFocus}
