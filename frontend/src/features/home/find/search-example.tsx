@@ -16,7 +16,7 @@ import { MarkedText } from "../marked-text";
 import { findItems, type SampleItem } from "../sample-data";
 import { useTypedExample } from "./use-typed-example";
 
-const EXAMPLE_WORDS = ["goa", "rent", "mum", "passport"];
+const EXAMPLE_WORDS = ["photo", "rent", "mum", "podcast"];
 
 /** More would make the page jump while the user types. */
 const MAX_RESULTS = 5;

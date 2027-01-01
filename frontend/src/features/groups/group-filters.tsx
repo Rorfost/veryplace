@@ -7,7 +7,7 @@ type GroupFiltersProps = { filter: GroupFilter; className?: string };
 /** Chooses what a list shows: one collection, one tag, or both. */
 export function GroupFilters({ filter, className }: GroupFiltersProps) {
     return (
-        <div className={cn("grid grid-cols-2 gap-2", className)}>
+        <div className={cn("-mx-2.5 flex flex-wrap gap-1", className)}>
             <FilterPicker
                 kind="collection"
                 chosenId={filter.collectionId}

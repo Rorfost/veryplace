@@ -25,14 +25,14 @@ const moments: Moment[] = [
     {
         time: "11:30",
         icon: SearchIcon,
-        title: "“What was the name of that hotel?”",
+        title: "“What did that camera cost?”",
         text: "You wrote it down in March. One word in the search, and you have the answer.",
     },
     {
         time: "13:00",
         icon: LockIcon,
         // The special hyphen keeps "Wi-Fi" on one line
-        title: "A friend needs the Wi\u2011Fi password",
+        title: "A guest needs the Wi\u2011Fi password",
         text: "Send a link that opens only once. After that, the password is deleted.",
     },
     {
@@ -44,8 +44,8 @@ const moments: Moment[] = [
     {
         time: "21:20",
         icon: LayersIcon,
-        title: "Everybody asks about the trip",
-        text: "The plan, the tickets and the ferry times are in one collection. You send one link, and the group has all of it.",
+        title: "Everybody asks how you made it",
+        text: "Your notes, the files and the websites that helped you are in one collection. You post one link, and everybody has all of it.",
     },
 ];
 

@@ -80,27 +80,36 @@
 }
 
 @theme {
-    /* The sizes from the brand guide: 14, 16, 18, 22, 28, 36 and 48 px. The last two grow with the window. */
-    --text-xl: 1.375rem;
-    --text-xl--line-height: 1.3;
-    --text-2xl: 1.75rem;
-    --text-2xl--line-height: 1.2;
-    --text-3xl: 2.25rem;
-    --text-3xl--line-height: 1.12;
-    --text-4xl: 3rem;
-    --text-4xl--line-height: 1.04;
-    --text-5xl: clamp(2.375rem, 1.5rem + 3.6vw, 4rem);
-    --text-5xl--line-height: 1.02;
+    /* For a page to work in. The home page and the login have larger words, see "data-roomy" below. */
+    --text-lg: 1.0625rem;
+    --text-xl: 1.1875rem;
+    --text-xl--line-height: 1.35;
+    --text-2xl: 1.4375rem;
+    --text-2xl--line-height: 1.25;
+    --text-3xl: 1.625rem;
+    --text-3xl--line-height: 1.2;
+    --text-4xl: 1.875rem;
+    --text-4xl--line-height: 1.15;
+    --text-5xl: clamp(1.875rem, 1.35rem + 2.2vw, 2.75rem);
+    --text-5xl--line-height: 1.08;
     --text-6xl: clamp(2.75rem, 1.4rem + 3.8vw, 4.875rem);
     --text-6xl--line-height: 1;
+
+    /* The height of inputs, rows and buttons. A finger needs more than a mouse, see below. */
+    --spacing-control: 2.75rem;
+    /* The one box on a page where people search or add something. */
+    --spacing-field: 3rem;
+    --spacing-button: 2.5rem;
+    --spacing-button-sm: 2.25rem;
+    --spacing-button-lg: 2.75rem;
 
     --tracking-tight: -0.02em;
 
     /* lg is for buttons and inputs, xl is for areas and for things that float above the page */
     --radius-sm: 0.375rem;
     --radius-md: 0.5rem;
-    --radius-lg: 0.625rem;
-    --radius-xl: 0.875rem;
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.75rem;
     --radius-2xl: 1.25rem;
 
     --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
@@ -208,6 +217,49 @@
 }
 
 @layer base {
+    @media (width >= 48rem) {
+        :root {
+            --text-base: 0.9375rem;
+            --text-sm: 0.875rem;
+            --text-xl: 1.125rem;
+            --text-2xl: 1.375rem;
+        }
+    }
+
+    @media (pointer: fine) {
+        :root {
+            --spacing-control: 2.25rem;
+            --spacing-field: 2.625rem;
+            --spacing-button: 2.25rem;
+            --spacing-button-sm: 1.875rem;
+            --spacing-button-lg: 2.5rem;
+        }
+    }
+
+    /*
+     * The home page and the pages around the login say hello, so they have larger words and buttons.
+     * It is on the body, because menus and dialogs are outside of the page.
+     */
+    body:has([data-roomy]) {
+        --text-base: 1rem;
+        --text-sm: 0.875rem;
+        --text-lg: 1.125rem;
+        --text-xl: 1.375rem;
+        --text-xl--line-height: 1.3;
+        --text-2xl: 1.75rem;
+        --text-2xl--line-height: 1.2;
+        --text-3xl: 2.25rem;
+        --text-3xl--line-height: 1.12;
+        --text-4xl: 3rem;
+        --text-4xl--line-height: 1.04;
+        --text-5xl: clamp(2.375rem, 1.5rem + 3.6vw, 4rem);
+        --text-5xl--line-height: 1.02;
+        --spacing-control: 2.75rem;
+        --spacing-button: 2.75rem;
+        --spacing-button-sm: 2.25rem;
+        --spacing-button-lg: 3.25rem;
+    }
+
     * {
         border-color: var(--vp-line);
     }
@@ -216,6 +268,7 @@
         background: var(--vp-bg);
         color: var(--vp-text);
         font-family: var(--font-sans);
+        font-size: var(--text-base);
     }
 
     /* A large area of the brand. "tokens.css" gives everything on it its own colors. */

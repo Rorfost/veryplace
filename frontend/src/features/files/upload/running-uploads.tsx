@@ -26,7 +26,7 @@ export function RunningUploads({
 
     return (
         <div className="flex flex-col gap-3 border-t pt-5 motion-safe:animate-appear">
-            <div className="flex min-h-11 items-center justify-between gap-4">
+            <div className="flex min-h-control items-center justify-between gap-4">
                 <p role="status" className="text-muted-foreground tabular-nums">
                     {total === 1
                         ? "Uploading 1 file"

@@ -45,7 +45,7 @@ export function AboutSection() {
                     type="button"
                     onClick={tap}
                     // A quick second tap must not mark the words.
-                    className="-mx-2 flex min-h-11 touch-manipulation items-center rounded-md px-2 text-left select-none focus-visible:outline-2 focus-visible:outline-ring"
+                    className="-mx-2 flex min-h-control touch-manipulation items-center rounded-md px-2 text-left select-none focus-visible:outline-2 focus-visible:outline-ring"
                 >
                     <span>
                         Version{" "}

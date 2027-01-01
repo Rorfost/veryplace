@@ -20,12 +20,12 @@ export function TextsScreen() {
 
     return (
         <>
-            <div className="flex max-w-3xl flex-wrap items-center justify-between gap-4">
+            <div className="flex max-w-4xl flex-wrap items-center justify-between gap-4">
                 <PageHeading>Texts</PageHeading>
                 {items.length > 0 && <NewTextButton />}
             </div>
 
-            <div className="mt-6 max-w-3xl">
+            <div className="mt-6 max-w-4xl">
                 {texts.isPending ? (
                     <LoadingIndicator>Loading your texts…</LoadingIndicator>
                 ) : texts.isLoadingError ? (

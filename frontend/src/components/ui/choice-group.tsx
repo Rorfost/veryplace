@@ -17,6 +17,8 @@ type ChoiceGroupProps<Value extends string> = {
     onValueChange: (value: Value) => void;
     /** Says what the user chooses, when there is no FieldLabel. */
     "aria-label"?: string;
+    /** "quiet" is for a filter above a list. It has no boxes, so the list stays the important part. */
+    look?: "box" | "quiet";
     /** Such as the number of columns. */
     className?: string;
     /** The first choice, for a form that moves the focus here when nothing is chosen. */
@@ -30,6 +32,7 @@ type ChoiceGroupProps<Value extends string> = {
 function ChoiceGroup<Value extends string>({
     options,
     onValueChange,
+    look = "box",
     className,
     ref,
     ...props
@@ -40,7 +43,11 @@ function ChoiceGroup<Value extends string>({
         <RadioGroup<Value | null>
             data-slot="choice-group"
             onValueChange={(value) => value !== null && onValueChange(value)}
-            className={cn("flex flex-wrap gap-2", className)}
+            className={cn(
+                "flex flex-wrap",
+                look === "quiet" ? "gap-1" : "gap-2",
+                className,
+            )}
             {...props}
         >
             {options.map(({ value, label, description }, index) => (
@@ -54,13 +61,16 @@ function ChoiceGroup<Value extends string>({
                         description && `${id}-${index}-description`
                     }
                     className={cn(
-                        "flex min-h-11 cursor-pointer justify-center rounded-lg border border-input bg-card px-3 text-base select-none",
+                        "relative flex cursor-pointer justify-center rounded-lg select-none",
+                        look === "quiet"
+                            ? "min-h-button-sm px-3 text-sm font-medium text-muted-foreground after:absolute after:-inset-y-1 after:inset-x-0 hover:bg-muted hover:text-foreground data-checked:bg-soft data-checked:text-soft-foreground"
+                            : "min-h-button border border-border bg-card px-3 text-base hover:border-input-hover data-checked:border-primary data-checked:bg-soft data-checked:text-soft-foreground",
                         description
                             ? "flex-col gap-0.5 py-2.5"
                             : "items-center whitespace-nowrap",
                         "transition-[background-color,border-color,color] duration-150 motion-reduce:transition-none",
                         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                        "hover:border-input-hover data-checked:border-primary data-checked:bg-soft data-checked:font-semibold data-checked:text-soft-foreground",
+                        "data-checked:font-semibold",
                         "data-disabled:cursor-not-allowed data-disabled:opacity-50",
                     )}
                 >

@@ -61,11 +61,12 @@ export function LinkList() {
                     />
                 </div>
                 <ChoiceGroup
+                    look="quiet"
                     aria-label="Which links"
                     options={choices}
                     value={show}
                     onValueChange={setShow}
-                    className="grid grid-cols-3"
+                    className="items-center"
                 />
             </div>
 

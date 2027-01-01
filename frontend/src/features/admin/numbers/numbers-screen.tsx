@@ -35,6 +35,7 @@ export function NumbersScreen() {
             <div className="flex max-w-5xl flex-col gap-8">
                 <div className="flex flex-wrap justify-between gap-3">
                     <ChoiceGroup
+                        look="quiet"
                         aria-label="Which days"
                         options={periods}
                         value={period}

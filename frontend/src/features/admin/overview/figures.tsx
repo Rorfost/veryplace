@@ -9,7 +9,7 @@ export type Figure = {
 /** Numbers that belong together. The first one is the most important one. */
 export function Figures({ figures }: { figures: Figure[] }) {
     return (
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-7 @xl:grid-cols-3">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-7 @xl:grid-cols-3 @xl:has-[>:nth-child(4):last-child]:grid-cols-4">
             {figures.map(({ name, value, detail }) => (
                 <div key={name} className="flex flex-col-reverse justify-end">
                     <dt className="text-pretty text-muted-foreground">

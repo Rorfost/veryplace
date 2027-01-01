@@ -78,7 +78,7 @@ export function LoginForm({
             </Field>
 
             <Field className="-my-2">
-                <FieldLabel className="flex min-h-11 cursor-pointer items-center gap-3 font-normal">
+                <FieldLabel className="flex min-h-control cursor-pointer items-center gap-3 font-normal">
                     <Controller
                         control={form.control}
                         name="keepLoggedIn"

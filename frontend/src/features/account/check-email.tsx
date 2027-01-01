@@ -80,7 +80,7 @@ export function CheckEmail({
                 <button
                     type="button"
                     onClick={onUseOtherEmail}
-                    className={`${textLink} min-h-11 cursor-pointer self-start`}
+                    className={`${textLink} min-h-control cursor-pointer self-start`}
                 >
                     Use another email
                 </button>

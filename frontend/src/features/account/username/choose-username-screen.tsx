@@ -71,7 +71,7 @@ export function ChooseUsernameScreen() {
                     type="button"
                     onClick={logOut}
                     aria-busy={isLeaving}
-                    className={`${textLink} min-h-11 cursor-pointer`}
+                    className={`${textLink} min-h-control cursor-pointer`}
                 >
                     Log out
                 </button>

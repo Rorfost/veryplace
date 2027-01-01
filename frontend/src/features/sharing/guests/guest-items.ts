@@ -105,7 +105,7 @@ export function useGuestItems() {
     );
 }
 
-/** The part of the link that tells one item from another, such as "/s/my-trip". */
+/** The part of the link that tells one item from another, such as "/s/my-guide". */
 export function toPath({ shortUrl }: GuestItem) {
     return new URL(shortUrl).pathname;
 }

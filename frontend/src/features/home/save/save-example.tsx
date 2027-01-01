@@ -9,7 +9,7 @@ import { type SaveKind, saveKinds } from "./save-kinds";
 /** The user saves an example thing, and its leaf comes up from behind the line below. */
 export function SaveExample({ children }: { children: React.ReactNode }) {
     const [saved, setSaved] = useState<Partial<Record<SaveKind, string>>>({
-        note: "Goa trip plan",
+        note: "Your first photo",
     });
 
     const hasAll = saveKinds.every(({ kind }) => saved[kind]);

@@ -15,11 +15,11 @@ export function FilesScreen() {
         <>
             <PageHeading>Files</PageHeading>
 
-            <div className="mt-6 max-w-3xl">
+            <div className="mt-6 max-w-4xl">
                 {areFilesOff ? <FilesOff /> : <UploadCard />}
             </div>
 
-            <section aria-label="Your files" className="mt-10 max-w-3xl">
+            <section aria-label="Your files" className="mt-10 max-w-4xl">
                 <FileList canDownload={!areFilesOff} storage={storage.data} />
             </section>
         </>

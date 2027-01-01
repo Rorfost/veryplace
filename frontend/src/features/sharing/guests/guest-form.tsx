@@ -14,6 +14,7 @@ import {
     FieldLabel,
 } from "@/components/ui/field";
 import { Form, FormError } from "@/components/ui/form";
+import { AgreementNote } from "@/features/legal/agreement-note";
 import { showServerError } from "@/lib/form-errors";
 import { NameInput } from "../options/name-input";
 import type { GuestItem } from "./guest-items";
@@ -127,7 +128,7 @@ export function GuestForm({
                                     autoFocus={autoFocus}
                                     onKeyDown={sendWithEnter}
                                     className={cn(
-                                        "field-sizing-content max-h-72 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-3 py-2.5 text-base wrap-anywhere outline-none placeholder:text-muted-foreground",
+                                        "field-sizing-content max-h-72 min-h-control min-w-0 flex-1 resize-none bg-transparent px-3 py-2.5 text-base wrap-anywhere outline-none placeholder:text-muted-foreground",
                                         kind === "CODE" && "font-mono text-sm",
                                     )}
                                     {...form.register("content", {
@@ -163,10 +164,15 @@ export function GuestForm({
                     <GoogleAdvisory />
                 )}
 
-                <FieldDescription>
-                    Anyone with the link can open it for 30 days.
-                </FieldDescription>
+                {!isEmpty && (
+                    <FieldDescription>
+                        Anyone with the link can open it for 30 days.
+                    </FieldDescription>
+                )}
             </Field>
+
+            {/* It only matters for somebody who is about to share. */}
+            {!isEmpty && <AgreementNote action="When you share" />}
 
             {errors.root?.server && (
                 <FormError>
@@ -232,7 +238,7 @@ function GuestOptions({ kind }: { kind: GuestKind }) {
                                 /s/
                             </span>
                             <NameInput
-                                placeholder="my-trip"
+                                placeholder="my-guide"
                                 className="pl-8.5"
                             />
                         </div>

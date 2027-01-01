@@ -95,7 +95,7 @@ export function ProfileScreen() {
                             href="/settings"
                             className={cn(
                                 textLink,
-                                "inline-flex min-h-11 items-center",
+                                "inline-flex min-h-control items-center",
                             )}
                         >
                             Change it in the settings

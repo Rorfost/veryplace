@@ -12,6 +12,7 @@ import type {
     PlacedThing,
     ThingReference,
 } from "@/features/collections/queries";
+import type { Comment } from "@/features/comments/queries";
 import { UploadsProvider } from "@/features/files/upload/uploads-provider";
 import type { FoundItem } from "@/features/search/queries";
 import type { ReadyStart } from "@/features/collections/ready-starts/use-ready-starts";
@@ -31,6 +32,7 @@ type Request = {
         things?: ThingReference[];
         afterPlaceId?: string | null;
         words?: string;
+        text?: string;
         url?: string;
         title?: string;
         done?: boolean;
@@ -92,6 +94,21 @@ const collectionOf = (
     isFollowing: false,
 });
 
+/** A comment of the user. */
+export const commentOf = (
+    id: string,
+    text: string,
+    details: Partial<Comment> = {},
+): Comment => ({
+    id,
+    text,
+    writtenAt: "2027-01-01T10:00:00Z",
+    isMine: true,
+    canDelete: true,
+    person: null,
+    ...details,
+});
+
 type Others = NonNullable<ReturnType<typeof useOthers>["data"]>;
 
 const nobody: ThingAccess = {
@@ -121,6 +138,8 @@ export const backend = {
     /** What somebody took out, and where it was. */
     takenOut: [] as { thing: PlacedThing; index: number }[],
     history: [] as HistoryEntry[],
+    /** The comments of every collection. */
+    comments: [] as Comment[],
     /** Who can open every collection of the user. */
     access: nobody,
     others: undefined as Others | undefined,
@@ -158,6 +177,7 @@ export function installCollectionsApp() {
             trash: [],
             takenOut: [],
             history: [],
+            comments: [],
             access: nobody,
             others: undefined,
             things: [note, file, website, task],
@@ -289,6 +309,14 @@ function answer(request: Request) {
         return Response.json({ id: body!.id }, { status: 201 });
     }
 
+    if (path.startsWith("/collection-comments/")) {
+        backend.comments = backend.comments.filter(
+            ({ id }) => !path.endsWith(`/${id}`),
+        );
+
+        return noContent();
+    }
+
     if (method === "DELETE" && !path.startsWith("/collections")) {
         return noContent();
     }
@@ -331,6 +359,32 @@ function answerCollections({ method, path, body }: Request) {
             method === "PUT";
 
         return noContent();
+    }
+
+    if (part === "comments") {
+        const comments = backend.comments;
+
+        if (method === "POST") {
+            const comment = commentOf(`c${comments.length}`, body!.text!);
+            backend.comments = [comment, ...comments];
+
+            return Response.json(comment, { status: 201 });
+        }
+
+        return Response.json({
+            comments,
+            total: comments.length,
+            nextCursor: null,
+        });
+    }
+
+    if (part === "publication") {
+        return Response.json({
+            isPublished: false,
+            missing: ["LINK"],
+            thanks: 0,
+            saves: 0,
+        });
     }
 
     if (part === "restore") {

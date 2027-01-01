@@ -101,7 +101,7 @@ export function WorkOnThing({
                                             key={worker.id}
                                             name={nameOfWorker(worker)}
                                             photoUrl={worker.person?.photoUrl}
-                                            className="size-6 rounded-md border border-background text-xs"
+                                            className="size-6 border border-background text-xs"
                                         />
                                     ))}
                                 </span>

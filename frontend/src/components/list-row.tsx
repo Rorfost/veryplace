@@ -27,7 +27,7 @@ export function ListRow({
     action,
 }: ListRowProps) {
     return (
-        <li className="relative -mx-3 flex items-start gap-4 rounded-lg px-3 py-4 transition-colors duration-150 not-last:after:absolute not-last:after:inset-x-3 not-last:after:bottom-0 not-last:after:border-b not-last:after:border-border hover:bg-muted/60 motion-reduce:transition-none">
+        <li className="relative -mx-3 flex items-start gap-3.5 rounded-lg px-3 py-3 transition-colors duration-150 not-last:after:absolute not-last:after:inset-x-3 not-last:after:bottom-0 not-last:after:border-b not-last:after:border-border hover:bg-muted/60 motion-reduce:transition-none">
             <IconBox icon={icon} tone={isQuiet ? "quiet" : "soft"} />
 
             <div className="min-w-0 flex-1">
@@ -56,9 +56,7 @@ export function ListRow({
             </div>
 
             {action && (
-                <div className="relative z-10 -my-0.5 -mr-2 shrink-0">
-                    {action}
-                </div>
+                <div className="relative z-10 -mr-2 shrink-0">{action}</div>
             )}
         </li>
     );

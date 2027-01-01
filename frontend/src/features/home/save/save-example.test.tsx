@@ -12,7 +12,9 @@ test("a saved thing goes to its place, and the next kind is ready", async () => 
 
     await user.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(within(getPlace("Tasks")).getByText("Renew passport")).toBeVisible();
+    expect(
+        within(getPlace("Tasks")).getByText("Record the podcast"),
+    ).toBeVisible();
     expect(screen.getByText("Task saved")).toBeVisible();
     expect(screen.getByRole("radio", { name: "Bookmark" })).toBeChecked();
 

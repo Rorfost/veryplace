@@ -5,7 +5,7 @@ import { findItems } from "../sample-data";
 import { ItemRow, View, ViewTitle } from "./view-parts";
 
 export function SearchView() {
-    const [text, setText] = useState("goa");
+    const [text, setText] = useState("photo");
     const found = findItems(text);
 
     return (

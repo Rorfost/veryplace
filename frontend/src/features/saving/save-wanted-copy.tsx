@@ -86,7 +86,7 @@ function Copy({ wanted, onClose, className }: CopyProps) {
 
     return (
         <section aria-labelledby={titleId} className={className}>
-            <div className="flex max-w-3xl flex-col gap-4 rounded-xl border bg-card p-5 motion-safe:animate-appear sm:p-6">
+            <div className="flex max-w-4xl flex-col gap-4 rounded-xl border bg-card p-5 motion-safe:animate-appear sm:p-6">
                 <h2
                     id={titleId}
                     className="font-display text-xl font-bold tracking-tight wrap-anywhere"

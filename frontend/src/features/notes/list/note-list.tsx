@@ -98,7 +98,7 @@ export function NoteList({
                 notes.isPlaceholderData && "opacity-60",
             )}
         >
-            <SeveralToCollection kind="NOTE" className="lg:ml-3" />
+            <SeveralToCollection kind="NOTE" className="ml-0 lg:ml-0.5" />
             <ul className="flex flex-col gap-0.5">
                 {items.map((note) => (
                     <NoteRow

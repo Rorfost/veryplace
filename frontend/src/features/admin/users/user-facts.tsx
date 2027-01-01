@@ -28,7 +28,7 @@ export function UserFacts({
                 <UserTile
                     name={user.name}
                     photoUrl={profile.photoUrl}
-                    className="size-20 rounded-xl text-4xl"
+                    className="size-20 text-4xl"
                 />
                 <MainHeading className="text-2xl wrap-anywhere md:text-3xl">
                     {userName(user)}

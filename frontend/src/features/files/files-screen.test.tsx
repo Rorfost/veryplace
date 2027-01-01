@@ -82,7 +82,7 @@ test("shows the files with a page and a download for each", async () => {
 
     const page = await screen.findByRole("link", { name: "Trip to Goa.pdf" });
     expect(page).toHaveAttribute("href", `/files/${someFile.id}`);
-    expect(rows()[0]).toHaveTextContent("2.4 MB3 January 2027");
+    expect(rows()[0]).toHaveTextContent("2.4 MB3 January 2024");
     expect(rows()[1]).toHaveTextContent("photo.jpg");
 
     expect(

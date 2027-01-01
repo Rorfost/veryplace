@@ -20,7 +20,9 @@ function openPage() {
 
 test("the menu of the app opens another part", async () => {
     const { app, openView } = openPage();
-    expect(app.getByText("veryplace.example/s/raj/goa")).toBeInTheDocument();
+    expect(
+        app.getByText("veryplace.example/s/raj/photo-course"),
+    ).toBeInTheDocument();
 
     await openView("Home");
 
@@ -28,7 +30,7 @@ test("the menu of the app opens another part", async () => {
 
     await openView("Files");
 
-    expect(app.getByText("passport-scan.jpg")).toBeInTheDocument();
+    expect(app.getByText("podcast-cover.png")).toBeInTheDocument();
     expect(app.queryByText("Good morning, Raj")).not.toBeInTheDocument();
 
     await openView("Notes");
@@ -37,20 +39,19 @@ test("the menu of the app opens another part", async () => {
         expect(button).toHaveAttribute("aria-pressed", "true");
     }
 
-    expect(app.getByRole("textbox")).toHaveTextContent("Goa trip plan");
+    expect(app.getByRole("textbox")).toHaveTextContent("Your first photo");
 });
 
 test("a task that is done in one view is done in the others", async () => {
     const { user, app, openView } = openPage();
 
-    await user.click(app.getByRole("button", { name: /Pack for Goa/ }));
+    await user.click(app.getByRole("button", { name: /Take ten photos/ }));
     await openView("Tasks");
 
     expect(app.getByText("4 left")).toBeInTheDocument();
-    expect(app.getByRole("button", { name: /Pack for Goa/ })).toHaveAttribute(
-        "aria-pressed",
-        "true",
-    );
+    expect(
+        app.getByRole("button", { name: /Take ten photos/ }),
+    ).toHaveAttribute("aria-pressed", "true");
 
     await user.type(app.getByRole("textbox"), "Water the plants{Enter}");
 

@@ -25,9 +25,10 @@ export function ReportsScreen() {
 
             <section
                 aria-label="Reported links"
-                className="flex max-w-3xl flex-col gap-4"
+                className="flex max-w-5xl flex-col gap-4"
             >
                 <ChoiceGroup
+                    look="quiet"
                     aria-label="Which reports"
                     options={workStatusChoices}
                     value={status}

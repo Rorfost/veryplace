@@ -31,7 +31,7 @@ export function IconBox({
         <span
             aria-hidden="true"
             className={cn(
-                "grid size-10 shrink-0 place-items-center rounded-lg [&>svg]:size-1/2",
+                "grid size-9 shrink-0 place-items-center rounded-lg [&>svg]:size-1/2",
                 tones[tone],
                 className,
             )}

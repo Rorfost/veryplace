@@ -4,7 +4,7 @@ import { TaskRow } from "./task-row";
 import type { TaskList } from "./use-task-list";
 import { ItemRow, View, ViewGroup, ViewTitle } from "./view-parts";
 
-/** Different things about one trip, and the one link to all of them. */
+/** Different things about one course, and the one link to all of them. */
 export function CollectionView({ taskList }: { taskList: TaskList }) {
     const { name, link, sections } = sampleCollection;
 

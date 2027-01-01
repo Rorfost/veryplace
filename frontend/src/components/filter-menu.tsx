@@ -11,6 +11,8 @@ type FilterMenuProps<Value extends string> = {
     icon: LucideIcon;
     /** What the filter is about, such as "Kind". The button shows it while nothing is chosen. */
     title: string;
+    /** The same for screen readers, when the title is already a choice, such as "Order". */
+    label?: string;
     /** The choice without a filter, such as "All kinds". */
     all: string;
     options: readonly { value: Value; name: string; icon?: LucideIcon }[];
@@ -22,6 +24,7 @@ type FilterMenuProps<Value extends string> = {
 export function FilterMenu<Value extends string>({
     icon,
     title,
+    label = title,
     all,
     options,
     chosen,
@@ -35,7 +38,7 @@ export function FilterMenu<Value extends string>({
                 render={
                     <FilterButton
                         icon={icon}
-                        aria-label={`${title}: ${chosenName ?? all}`}
+                        aria-label={`${label}: ${chosenName ?? all}`}
                         isOn={chosen !== undefined}
                     >
                         {chosenName ?? title}

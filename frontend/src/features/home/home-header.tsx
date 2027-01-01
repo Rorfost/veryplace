@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { cn } from "cn";
+import { JumpLink } from "@/components/jump-link";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { chapters } from "./chapters";
@@ -9,6 +10,9 @@ import { HeaderLinks } from "./header-links";
 import { HomeMenu } from "./home-menu";
 import { pageWidth } from "./page-width";
 import { useCurrentChapter } from "./use-current-chapter";
+
+const navLink =
+    "relative flex h-18 items-center rounded-lg px-4 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:-outline-offset-8 focus-visible:outline-2 focus-visible:outline-ring aria-current:text-foreground motion-reduce:transition-none";
 
 /** Stays at the top. A small mark shows the name of the part that the user reads now. */
 export function HomeHeader({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
@@ -33,22 +37,32 @@ export function HomeHeader({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
                     <ul className="flex">
                         {chapters.map(({ id, label }) => (
                             <li key={id}>
-                                <a
-                                    href={`#${id}`}
+                                <JumpLink
+                                    to={id}
                                     aria-current={
                                         id === currentChapter
                                             ? "true"
                                             : undefined
                                     }
                                     className={cn(
-                                        "relative flex h-18 items-center rounded-lg px-4 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:-outline-offset-8 focus-visible:outline-2 focus-visible:outline-ring aria-current:text-foreground motion-reduce:transition-none",
+                                        navLink,
                                         "after:absolute after:inset-x-4 after:bottom-0 after:h-1 after:scale-x-0 after:rounded-t-full after:bg-primary after:transition-[scale] after:duration-500 after:ease-settle aria-current:after:scale-x-100 motion-reduce:after:transition-none",
                                     )}
                                 >
                                     {label}
-                                </a>
+                                </JumpLink>
                             </li>
                         ))}
+                        <li>
+                            {/* Loading it in advance would make this page slower for everybody. */}
+                            <Link
+                                href="/discover"
+                                prefetch={false}
+                                className={navLink}
+                            >
+                                Discover
+                            </Link>
+                        </li>
                     </ul>
                 </nav>
 

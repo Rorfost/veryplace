@@ -46,7 +46,7 @@ export function TaskActions({ taskId, onDelete }: TaskActionsProps) {
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="text-muted-foreground pointer-fine:size-9"
+                        className="text-muted-foreground"
                     />
                 }
             >

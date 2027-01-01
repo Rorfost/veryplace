@@ -138,7 +138,7 @@ function GroupRow({ group, known, isChosen, onToggle }: GroupRowProps) {
     return (
         <li className="p-3 sm:px-5">
             <div className="flex items-center gap-2">
-                <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3.5">
+                <label className="flex min-h-control min-w-0 flex-1 cursor-pointer items-center gap-3.5">
                     <Checkbox checked={isChosen} onCheckedChange={onToggle} />
                     <span className="min-w-0">
                         <span dir="auto" className="block truncate font-medium">

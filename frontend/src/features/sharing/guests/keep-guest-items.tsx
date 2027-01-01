@@ -29,7 +29,7 @@ export function KeepGuestItems({ className }: { className?: string }) {
 
     return (
         <section aria-labelledby={titleId} className={className}>
-            <div className="max-w-3xl rounded-xl border bg-card p-5 motion-safe:animate-appear sm:p-6">
+            <div className="max-w-4xl rounded-xl border bg-card p-5 motion-safe:animate-appear sm:p-6">
                 <h2
                     id={titleId}
                     className="font-display text-xl font-bold tracking-tight"

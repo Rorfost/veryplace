@@ -44,7 +44,7 @@ export function TaskDetails({ task, now }: TaskDetailsProps) {
                     Tasks
                 </BackInToolbar>
 
-                <div className="ml-auto flex min-h-11 items-center lg:ml-0 lg:w-full">
+                <div className="ml-auto flex min-h-control items-center lg:ml-0 lg:w-full">
                     <SaveStatus status={text.status} />
 
                     <div className="flex items-center lg:ml-auto">
@@ -60,7 +60,7 @@ export function TaskDetails({ task, now }: TaskDetailsProps) {
                             size="icon"
                             aria-label="Close"
                             title="Close"
-                            className="text-muted-foreground max-lg:hidden pointer-fine:size-9"
+                            className="text-muted-foreground max-lg:hidden"
                             onClick={() => openPlace(undefined)}
                         >
                             <XIcon aria-hidden="true" />

@@ -35,7 +35,7 @@ export function BookmarkRow({
             {/* Not the icon of the website, because loading it would tell others what our users save. */}
             <span
                 aria-hidden="true"
-                className="grid size-10 shrink-0 place-items-center rounded-lg bg-soft font-display text-lg font-bold text-soft-foreground uppercase"
+                className="grid size-9 shrink-0 place-items-center rounded-lg bg-soft font-display text-base font-bold text-soft-foreground uppercase"
             >
                 {[...site][0]}
             </span>

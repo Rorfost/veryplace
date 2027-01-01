@@ -18,14 +18,12 @@ async function openHero(
     });
 }
 
-const field = () => screen.queryByLabelText("Something to share right now?");
-const hint = () => screen.queryByText(/You need no account/);
+const field = () => screen.queryByLabelText(/^Something to share right now\?/);
 
 test("a visitor can share something at once", async () => {
     await openHero(false, true);
 
     expect(field()).toBeVisible();
-    expect(hint()).toBeVisible();
 });
 
 test("only the field waits for a slow backend", async () => {
@@ -33,14 +31,7 @@ test("only the field waits for a slow backend", async () => {
     await openHero(false, noAnswerYet);
 
     expect(field()).toBeNull();
-    expect(hint()).toBeVisible();
     expect(screen.getByRole("link", { name: "Get started" })).toBeVisible();
-});
-
-test("a user who is logged in does not read that no account is needed", async () => {
-    await openHero(true, true);
-
-    expect(hint()).toBeNull();
 });
 
 test.each([

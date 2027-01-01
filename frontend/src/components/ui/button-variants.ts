@@ -8,7 +8,7 @@ export const buttonVariants = cva(
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:active:translate-y-0",
         "data-loading:cursor-progress data-loading:opacity-80",
-        "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+        "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
         // While loading, the spinner takes the place of the icon.
         "data-loading:[&_svg:not([data-slot=spinner])]:hidden",
     ],
@@ -20,20 +20,21 @@ export const buttonVariants = cva(
                 secondary:
                     "bg-secondary text-secondary-foreground not-data-disabled:hover:bg-secondary-hover",
                 outline:
-                    "border-input bg-card text-foreground not-data-disabled:hover:border-input-hover not-data-disabled:hover:bg-muted",
+                    "border-border bg-card text-foreground not-data-disabled:hover:bg-muted",
                 ghost: "text-foreground not-data-disabled:hover:bg-muted aria-expanded:bg-muted",
                 destructive:
                     "bg-destructive text-destructive-foreground not-data-disabled:hover:bg-destructive-hover",
                 link: "text-link underline decoration-1 underline-offset-4 not-data-disabled:hover:decoration-2",
             },
             size: {
-                default: "h-11 gap-2 px-4 text-base",
+                default:
+                    "h-button gap-2 px-3.5 text-base after:absolute after:-inset-0.5",
                 // Looks smaller, but the area that reacts to a finger is still 44 px high.
-                sm: "h-9 gap-1.5 px-3 text-sm after:absolute after:-inset-1.25 [&_svg:not([class*='size-'])]:size-4",
-                lg: "h-13 gap-2.5 px-6 text-lg",
-                icon: "size-11",
+                sm: "h-button-sm gap-1.5 px-2.5 text-sm after:absolute after:-inset-1.25 [&_svg:not([class*='size-'])]:size-4",
+                lg: "h-button-lg gap-2 px-5 text-base",
+                icon: "size-button after:absolute after:-inset-0.5",
                 "icon-sm":
-                    "size-9 after:absolute after:-inset-1.25 [&_svg:not([class*='size-'])]:size-4",
+                    "size-button-sm after:absolute after:-inset-1.25 [&_svg:not([class*='size-'])]:size-4",
             },
         },
         defaultVariants: {

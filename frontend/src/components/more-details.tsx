@@ -24,7 +24,7 @@ export function MoreDetails({
             onToggle={({ currentTarget }) => currentTarget.open && onOpen?.()}
             className="group"
         >
-            <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1 rounded-sm text-link select-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-control w-fit cursor-pointer list-none items-center gap-1 rounded-sm text-link select-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                 <ChevronRightIcon
                     aria-hidden="true"
                     className="-ml-1 size-5 transition-transform duration-150 group-open:rotate-90 motion-reduce:transition-none"

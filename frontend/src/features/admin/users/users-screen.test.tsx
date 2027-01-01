@@ -1,5 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { QueryProvider } from "@/components/query-provider";
 import { fakeBackend } from "@/test/fake-backend";
@@ -29,7 +29,12 @@ function openUsers() {
     return userEvent.setup();
 }
 
-const choose = (name: string) => screen.getByRole("radio", { name });
+async function choose(user: UserEvent, order: string) {
+    await user.click(screen.getByRole("button", { name: /^Order:/ }));
+    await user.click(
+        await screen.findByRole("menuitemcheckbox", { name: order }),
+    );
+}
 
 test("shows the newest users, and each one has a page", async () => {
     const requests = fakeBackend(
@@ -69,7 +74,7 @@ test("the search and the filter work together", async () => {
     const user = openUsers();
     await screen.findByRole("link", { name: "asha" });
 
-    await user.click(choose("Blocked"));
+    await user.click(screen.getByRole("radio", { name: "Blocked" }));
     await user.type(
         screen.getByRole("searchbox", { name: /^Search by username/ }),
         " a&b ",
@@ -86,14 +91,14 @@ test("shows who needs the most space, and whose things are open the most", async
     const requests = fakeBackend(page([]), top, top);
     const user = openUsers();
 
-    await user.click(choose("Most space"));
+    await choose(user, "Most space");
     const row = await screen.findByRole("listitem");
     expect(row).toHaveTextContent("5 MB");
     expect(row).toHaveTextContent("1 file");
     // It would do nothing here.
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
 
-    await user.click(choose("Most opens"));
+    await choose(user, "Most opens");
     expect(await screen.findByText("3,400 opens")).toBeVisible();
 
     expect(requests.slice(1).map(({ path }) => path)).toEqual([
@@ -111,7 +116,7 @@ test("after a problem with the lists of the top users, the admin can try again",
     );
     const user = openUsers();
 
-    await user.click(choose("Most space"));
+    await choose(user, "Most space");
     expect(
         await screen.findByText("We could not load the users"),
     ).toBeVisible();

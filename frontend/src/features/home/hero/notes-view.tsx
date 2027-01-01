@@ -42,7 +42,7 @@ export function NotesView() {
 
             <div className="flex min-w-0 flex-1 flex-col px-5 py-6 sm:px-9 sm:py-7">
                 <p className="mb-5 flex items-center justify-between text-sm text-muted-foreground">
-                    Trips
+                    Photos
                     <span className="flex items-center gap-2">
                         <span
                             aria-hidden="true"
@@ -78,21 +78,23 @@ export function NotesView() {
 const exampleNote = (
     <>
         <p className="mb-3 font-display text-2xl font-bold tracking-tight">
-            Goa trip plan
+            Your first photo
         </p>
         <p className="mb-4">
-            Fly on Friday evening and take a taxi to the hotel. Beach first on
-            Saturday, then the old town.
+            You need no special camera, a phone is fine. Turn your back to the
+            window, and let the light fall on what you want to show.
         </p>
         <ul className="grid list-disc gap-1 pl-5 marker:text-link">
-            <li>Ask Meera about the boat</li>
-            <li>Last ferry back is at ten</li>
-            <li>Fish place near the bridge</li>
+            <li>Clean the lens first</li>
+            <li>Move closer, and do not zoom</li>
+            <li>Take five, and keep one</li>
         </ul>
-        <p className="mt-6 mb-1 text-lg font-semibold">Before we leave</p>
+        <p className="mt-6 mb-1 text-lg font-semibold">
+            Before the next lesson
+        </p>
         <p>
-            Water the plants and give Nani the spare key. Print the tickets,
-            because the phone will be empty when we need it.
+            Take the same cup in the morning, at noon and in the evening. Put
+            the three photos next to each other, and look only at the light.
         </p>
     </>
 );

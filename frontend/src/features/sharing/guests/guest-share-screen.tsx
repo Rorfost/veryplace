@@ -20,7 +20,7 @@ export function GuestShareScreen({ isOn }: { isOn: boolean }) {
             >
                 <Link
                     href="/"
-                    className="mr-auto flex min-h-11 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="mr-auto flex min-h-control items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                     <Logo className="h-7 w-auto lg:h-8" />
                 </Link>

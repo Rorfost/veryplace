@@ -34,7 +34,7 @@ export function TaskToRead({ task, now }: TaskToReadProps) {
                     size="icon"
                     aria-label="Close"
                     title="Close"
-                    className="ml-auto text-muted-foreground max-lg:hidden pointer-fine:size-9"
+                    className="ml-auto text-muted-foreground max-lg:hidden"
                     onClick={() => openPlace(undefined)}
                 >
                     <XIcon aria-hidden="true" />

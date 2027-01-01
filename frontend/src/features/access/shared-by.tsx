@@ -25,7 +25,7 @@ export function SharedBy({ access, thing }: SharedByProps) {
                 <UserTile
                     name={owner.name}
                     photoUrl={owner.photoUrl}
-                    className="size-7 rounded-md text-sm"
+                    className="size-7 text-sm"
                 />
                 <p className="min-w-0 wrap-anywhere">
                     Shared by {owner.name}

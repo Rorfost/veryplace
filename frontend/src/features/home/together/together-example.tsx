@@ -14,9 +14,9 @@ const items: SampleItem[] = sampleCollection.sections.flatMap(
 
 const CollectionIcon = itemIcons.collection;
 
-/** The collection of one person on one side, and what a friend sees of it on the other. */
+/** The collection of one person on one side, and what others see of it on the other. */
 export function TogetherExample() {
-    const [hidden, setHidden] = useState(["goa-tickets.pdf"]);
+    const [hidden, setHidden] = useState(["next-lesson.pdf"]);
 
     const toggle = (title: string) =>
         setHidden((hidden) =>
@@ -56,9 +56,7 @@ export function TogetherExample() {
 
                 {/* As high as the list with all things, so the page does not jump. */}
                 <div className="min-h-105 p-5 sm:p-8">
-                    <p className="text-muted-foreground">
-                        What your friends see
-                    </p>
+                    <p className="text-muted-foreground">What others see</p>
                     <Title />
 
                     <ul className="mt-4" aria-live="polite">

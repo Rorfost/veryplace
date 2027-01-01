@@ -63,7 +63,7 @@ function PopoverChoice({
             data-slot="popover-choice"
             aria-pressed={isChosen}
             className={cn(
-                "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left font-medium select-none hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:bg-soft aria-pressed:text-soft-foreground",
+                "flex min-h-control w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left font-medium select-none hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:bg-soft aria-pressed:text-soft-foreground",
                 className,
             )}
             {...props}

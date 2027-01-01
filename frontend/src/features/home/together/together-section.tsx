@@ -8,7 +8,7 @@ export function TogetherSection() {
             <div className={pageWidth}>
                 <ChapterHeading title="One topic, one collection, one link">
                     Everything about it has one place, and stays in your order.
-                    Share it, and your friends see all of it, also what you add
+                    Share it, and people see all of it, also what you add
                     tomorrow. What is only for you stays hidden. Try it.
                 </ChapterHeading>
 

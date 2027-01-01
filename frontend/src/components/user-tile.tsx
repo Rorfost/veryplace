@@ -35,7 +35,7 @@ export function UserTile({
         <span
             aria-hidden="true"
             className={cn(
-                "grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-soft font-display text-lg font-bold text-soft-foreground",
+                "grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-soft font-display text-base font-bold text-soft-foreground",
                 className,
             )}
         >

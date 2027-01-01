@@ -48,7 +48,7 @@ function MenuContent({
 }
 
 const menuItem =
-    "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 font-medium select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-accent aria-current:bg-soft aria-current:text-soft-foreground [&>svg]:size-5 [&>svg]:shrink-0 not-aria-current:[&>svg]:text-muted-foreground";
+    "flex min-h-control cursor-pointer items-center gap-2.5 rounded-md px-2.5 font-medium select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-accent aria-current:bg-soft aria-current:text-soft-foreground [&>svg]:size-5 [&>svg]:shrink-0 not-aria-current:[&>svg]:text-muted-foreground";
 
 function MenuItem({ className, ...props }: MenuPrimitive.Item.Props) {
     return (

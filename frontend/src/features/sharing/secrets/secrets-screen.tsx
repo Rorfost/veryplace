@@ -19,7 +19,7 @@ export function SecretsScreen() {
 
     return (
         <>
-            <div className="flex max-w-3xl flex-wrap items-center justify-between gap-4">
+            <div className="flex max-w-4xl flex-wrap items-center justify-between gap-4">
                 <PageHeading>Secrets</PageHeading>
                 {items.length > 0 && <NewSecretButton />}
             </div>
@@ -29,7 +29,7 @@ export function SecretsScreen() {
                 role="region"
                 aria-label="Your secrets"
                 tabIndex={-1}
-                className="mt-6 max-w-3xl rounded-sm outline-offset-4 outline-ring focus-visible:outline-2"
+                className="mt-6 max-w-4xl rounded-sm outline-offset-4 outline-ring focus-visible:outline-2"
             >
                 {secrets.isPending ? (
                     <LoadingIndicator>Loading your secrets…</LoadingIndicator>

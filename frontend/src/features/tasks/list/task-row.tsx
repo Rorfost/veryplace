@@ -30,7 +30,7 @@ export function TaskRow({ task, tags = [], isOpen, now, today }: TaskRowProps) {
             <PlaceLink
                 place={id}
                 aria-current={isOpen ? "page" : undefined}
-                className="min-h-11 min-w-0 flex-1 rounded-lg py-2.5 pr-3 pl-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                className="min-h-control min-w-0 flex-1 rounded-lg py-2.5 pr-3 pl-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
             >
                 <span
                     dir="auto"

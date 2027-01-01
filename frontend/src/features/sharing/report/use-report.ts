@@ -21,7 +21,7 @@ export type ReportedThing = {
 /**
  * One report. It lives outside the dialog, so closing the dialog keeps the text.
  *
- * @param reported a link such as "/s/raj/my-trip", or a thing. Without it, the form has to ask for
+ * @param reported a link such as "/s/raj/my-guide", or a thing. Without it, the form has to ask for
  *     the link
  * @param linkName what the link opens
  */

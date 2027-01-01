@@ -79,7 +79,7 @@ function FirstCollectionForm({ onSkip }: { onSkip: () => void }) {
     return (
         <section
             aria-labelledby={titleId}
-            className="max-w-3xl rounded-xl border bg-card p-5 motion-safe:animate-appear sm:p-6"
+            className="max-w-5xl rounded-xl border bg-card p-5 motion-safe:animate-appear sm:p-6"
         >
             <h2
                 id={titleId}
@@ -88,9 +88,9 @@ function FirstCollectionForm({ onSkip }: { onSkip: () => void }) {
                 What do you want to put together?
             </h2>
             <p className="mt-1.5 max-w-prose text-pretty text-muted-foreground">
-                A trip, a course, a move to a new home. Notes, files, websites
-                and tasks about it then stand in one place, and you can share
-                all of them with one link.
+                Your work, a course, a project with others. Notes, files,
+                websites and tasks about it then stand in one place, and you can
+                share all of them with one link.
             </p>
 
             <Form form={form} onSubmit={submit} className="mt-5">
@@ -101,7 +101,7 @@ function FirstCollectionForm({ onSkip }: { onSkip: () => void }) {
                     <Input
                         dir="auto"
                         autoComplete="off"
-                        placeholder="Trip to Goa"
+                        placeholder="Photo course"
                         maxLength={MAX_NAME}
                         {...form.register("name")}
                     />

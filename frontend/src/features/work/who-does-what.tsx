@@ -96,7 +96,7 @@ function Overview({ place, work, nameOf, today }: OverviewProps) {
                             return (
                                 <li
                                     key={placeId}
-                                    className="flex min-h-11 items-center gap-3 py-1"
+                                    className="flex min-h-control items-center gap-3 py-1"
                                 >
                                     {canGive && (
                                         <Checkbox
@@ -150,7 +150,7 @@ function Overview({ place, work, nameOf, today }: OverviewProps) {
                                     worker.isMe ? "You" : nameOfWorker(worker)
                                 }
                                 photoUrl={worker.person?.photoUrl}
-                                className="size-6 rounded-md text-xs"
+                                className="size-6 text-xs"
                             />
                         )}
                         <span className="min-w-0 wrap-anywhere">{title}</span>
@@ -159,7 +159,7 @@ function Overview({ place, work, nameOf, today }: OverviewProps) {
                         {parts.map(({ place: thing, worker: who }) => (
                             <li
                                 key={who.id}
-                                className="flex min-h-11 items-center gap-3 py-1"
+                                className="flex min-h-control items-center gap-3 py-1"
                             >
                                 <CheckIcon
                                     aria-label={

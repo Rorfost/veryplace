@@ -29,10 +29,8 @@ export function useChosenGroup(kind: GroupKind) {
     return id && !isGone ? id : undefined;
 }
 
-export const openGroupFilter = (
-    { collectionId, tagId }: GroupFilter,
-    options?: { replace: boolean },
-) => openChoices({ collection: collectionId, tag: tagId }, options);
+export const openGroupFilter = ({ collectionId, tagId }: GroupFilter) =>
+    openChoices({ collection: collectionId, tag: tagId });
 
 /** An address from the time of folders, such as "?folder=1". The backend knows which collection it is now. */
 function useOldFolder() {
@@ -43,10 +41,7 @@ function useOldFolder() {
 
     useEffect(() => {
         if (folderId && (collection || isError)) {
-            openGroupFilter(
-                { collectionId: collection?.id, tagId },
-                { replace: true },
-            );
+            openGroupFilter({ collectionId: collection?.id, tagId });
         }
     }, [folderId, tagId, collection, isError]);
 }

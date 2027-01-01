@@ -150,7 +150,7 @@ function VersionList({ versions, now, chosenId, onChoose }: VersionListProps) {
                         type="button"
                         aria-current={version.id === chosenId || undefined}
                         onClick={() => onChoose(version.id)}
-                        className="flex min-h-11 w-full flex-col gap-0.5 rounded-lg px-3 py-2.5 text-left hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:aria-[current]:bg-soft md:aria-[current]:text-soft-foreground"
+                        className="flex min-h-control w-full flex-col gap-0.5 rounded-lg px-3 py-2.5 text-left hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:aria-[current]:bg-soft md:aria-[current]:text-soft-foreground"
                     >
                         <span className="font-semibold tabular-nums">
                             {toDayName(version.writtenAt, now)},{" "}

@@ -3,10 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { Button } from "./button";
 
-test("the default size is 44 px high, so it is easy to touch", () => {
+test("the default size has the height that fits a finger or a mouse", () => {
     render(<Button>Save</Button>);
 
-    expect(screen.getByRole("button")).toHaveClass("h-11");
+    expect(screen.getByRole("button")).toHaveClass("h-button");
 });
 
 test("it does not send a form unless it is asked to", () => {

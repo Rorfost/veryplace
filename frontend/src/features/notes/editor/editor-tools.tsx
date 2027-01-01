@@ -146,7 +146,7 @@ export function ToolButton({
 
 /** On a computer with a mouse, the buttons are smaller, so all of them fit next to each other. */
 const toolLook =
-    "text-muted-foreground aria-pressed:bg-soft aria-pressed:text-soft-foreground pointer-fine:size-9 focus-visible:-outline-offset-2";
+    "text-muted-foreground aria-pressed:bg-soft aria-pressed:text-soft-foreground focus-visible:-outline-offset-2";
 
 function ToggleTool({ editor, tool }: { editor: Editor; tool: Tool }) {
     const isOn = useEditorState({
