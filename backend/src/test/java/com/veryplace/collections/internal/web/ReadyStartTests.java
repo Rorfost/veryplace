@@ -63,7 +63,7 @@ class ReadyStartTests {
     }
 
     @Test
-    void aSecondTripGetsANumberAndItsNotesHaveAFormat() throws Exception {
+    void aSecondOneGetsANumberAndItsNotesHaveAFormat() throws Exception {
         use(ReadyStart.TRIP);
         String second = use(ReadyStart.TRIP);
 

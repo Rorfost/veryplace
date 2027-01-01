@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 class DefaultReportedItems implements ReportedItems {
 
-    /** "/s/k7m2xq9r" has a code or the name of a guest. "/s/raj/my-trip" has a username and a name. */
+    /** "/s/k7m2xq9r" has a code or the name of a guest. "/s/raj/my-guide" has a username and a name. */
     private static final Pattern LINK = Pattern.compile("/s/([\\w-]{1,50})(?:/([\\w-]{1,50}))?");
 
     private final SharedItemFinder finder;

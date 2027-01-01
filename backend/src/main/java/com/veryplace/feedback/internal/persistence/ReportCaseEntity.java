@@ -72,7 +72,7 @@ public class ReportCaseEntity {
     /**
      * @param ownerId a guest who shared the item may have an account by now
      * @param targetUrl where a short link goes now. {@code null} for every other kind
-     * @param reportedLink what the person saw, such as "/s/raj/my-trip". {@code null} for a thing
+     * @param reportedLink what the person saw, such as "/s/raj/my-guide". {@code null} for a thing
      */
     public ReportEntity addReport(UUID ownerId, String targetUrl, String reportedLink, ReportEntity.Message message) {
         ReportEntity report = new ReportEntity(id, reportedLink, targetUrl, message);

@@ -76,6 +76,12 @@ class DefaultAccessService implements AccessService {
 
     @Override
     @Transactional(readOnly = true)
+    public boolean isBlocked(UUID accountId, UUID personId) {
+        return blocks.isBlocked(accountId, personId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public MyAccess describe(UUID accountId, OwnedThing thing) {
         UUID ownerId = thing.getAccountId();
 

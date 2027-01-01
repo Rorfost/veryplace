@@ -13,41 +13,65 @@ import lombok.Getter;
  */
 @Getter
 public enum ReadyStart {
-    TRIP(
-            "Trip",
-            "Tickets, places and plans for one trip.",
-            new Part(null, note("The most important things", """
-                            # When and where
-                            - From:
-                            - To:
-                            - Who is coming:
+    MY_WORK(
+            "My work",
+            "What you made, in one place to show.",
+            new Part(null, note("About me", """
+                            # What I do
+                            Write one or two sentences here.
 
-                            # Good to know there
-                            - Emergency number:
-                            - Money and plugs:
-                            """), note("Day by day", """
-                            # Day 1
-                            - Morning:
-                            - Afternoon:
-                            - Evening:
+                            # Where to find me
+                            - Website:
+                            - Email:
+                            """)),
+            new Part("Best work", note("My first project", """
+                            # What it is
+                            -\s
 
-                            # Day 2
-                            - Morning:
-                            - Afternoon:
-                            - Evening:
+                            # What I did
+                            -\s
+
+                            # What I used
+                            -\s
                             """)),
             new Part(
-                    "Before we go",
-                    task("Book the tickets"),
-                    task("Book a place to stay"),
-                    task("Check passports and visas"),
-                    note("Packing list", """
-                            [ ] Passport or ID card
-                            [ ] Tickets
-                            [ ] Medicine
-                            [ ] Chargers
-                            [ ] Clothes for the weather there
-                            """))),
+                    "Before I share it",
+                    task("Add a picture or a file of each work"),
+                    task("Choose a cover for this collection"),
+                    task("Share the link on my profile"))),
+    GUIDE(
+            "Guide",
+            "Everything about one topic, for people who want to learn it.",
+            new Part(null, note("Start here", """
+                            # Who this is for
+                            -\s
+
+                            # What you can do after it
+                            -\s
+                            """)),
+            new Part("Step by step", note("Step 1", """
+                            # What to do
+                            - First
+                            - Then
+
+                            # Try it yourself
+                            [ ] A small exercise
+                            """), note("Step 2", """
+                            # What to do
+                            - First
+                            - Then
+
+                            # Try it yourself
+                            [ ] A small exercise
+                            """)),
+            new Part(
+                    "Go further",
+                    note("Tools that I use", """
+                            - Name, and what it is good for
+                            - Name, and what it is good for
+                            """),
+                    task("Add the best websites about it"),
+                    task("Ask people what is still not clear"))),
     COURSE(
             "Course",
             "Lessons, homework and exams of one course.",
@@ -104,36 +128,9 @@ public enum ReadyStart {
                     task("Agree on the goal"),
                     task("Share the work"),
                     task("Choose a day for the next meeting"))),
-    RECIPES(
-            "Recipes",
-            "What we cook, and what we need for it.",
-            new Part("This week", note("Meals for this week", """
-                            - Monday:
-                            - Tuesday:
-                            - Wednesday:
-                            - Thursday:
-                            - Friday:
-                            - Saturday:
-                            - Sunday:
-                            """), note("Shopping list", """
-                            [ ] Vegetables
-                            [ ] Fruit
-                            [ ] Bread
-                            """)),
-            new Part("Recipes", note("My first recipe", """
-                            For 4 people, 30 minutes
-
-                            # What you need
-                            [ ] First ingredient
-                            [ ] Second ingredient
-
-                            # How to make it
-                            - First step
-                            - Second step
-                            """), task("Ask the family for their best recipe"))),
     EVENT(
             "Event",
-            "A birthday, a party or a day with friends.",
+            "A meeting, a workshop or a party.",
             new Part(null, note("The plan", """
                             # When and where
                             - Date and time:
@@ -157,29 +154,40 @@ public enum ReadyStart {
                     task("Invite everybody"),
                     task("Take care of food and drinks"),
                     task("Say thank you to everybody who helped"))),
-    MOVING_HOME(
-            "New home",
-            "Everything for the move, from the first box to the last lamp.",
-            new Part(
-                    "Before the move",
-                    task("End the old contract"),
-                    task("Find help or a moving company"),
-                    note("Who needs my new address", """
-                            [ ] Bank
-                            [ ] Work or school
-                            [ ] Doctor and insurance
-                            [ ] Phone and internet
-                            [ ] Family and friends
+    TRIP(
+            "Trip",
+            "Tickets, places and plans for one trip.",
+            new Part(null, note("The most important things", """
+                            # When and where
+                            - From:
+                            - To:
+                            - Who is coming:
+
+                            # Good to know there
+                            - Emergency number:
+                            - Money and plugs:
+                            """), note("Day by day", """
+                            # Day 1
+                            - Morning:
+                            - Afternoon:
+                            - Evening:
+
+                            # Day 2
+                            - Morning:
+                            - Afternoon:
+                            - Evening:
                             """)),
-            new Part("On the day", note("Boxes", """
-                            Give each box a number, and write here what is in it.
-                            - 1:
-                            - 2:
-                            - 3:
-                            """), task("Take photos of the meters in both homes")),
-            new Part("In the new home", task("Register the new address"), note("What we still need", """
-                            [ ] Lamps
-                            [ ] Curtains
+            new Part(
+                    "Before we go",
+                    task("Book the tickets"),
+                    task("Book a place to stay"),
+                    task("Check passports and visas"),
+                    note("Packing list", """
+                            [ ] Passport or ID card
+                            [ ] Tickets
+                            [ ] Medicine
+                            [ ] Chargers
+                            [ ] Clothes for the weather there
                             """))),
     SIGN_UP_LIST(
             Taking.OPEN,

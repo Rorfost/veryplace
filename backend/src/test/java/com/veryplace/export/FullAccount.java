@@ -97,6 +97,7 @@ public class FullAccount {
         fillCoverAndFollow(user, collection);
         fillProfile(user, word, note);
         fillVoteAndWork(user, word, collection);
+        fillCommunity(user, word, collection);
 
         String feedback = create(
                 user, post("/api/v1/feedback"), "{\"kind\": \"IDEA\", \"message\": \"%s idea\"}".formatted(word));
@@ -104,6 +105,28 @@ public class FullAccount {
                 user,
                 "/api/v1/feedback/" + feedback + "/screenshot",
                 new MockMultipartFile("file", TestPictures.draw("png", 300, 200, Color.BLUE)));
+    }
+
+    private void fillCommunity(TestUser user, String word, String collection) throws Exception {
+        create(
+                user,
+                post("/api/v1/collections/{collectionId}/comments", collection),
+                "{\"text\": \"%s comment\"}".formatted(word));
+
+        UUID author = jdbc.sql("INSERT INTO accounts (email, name) VALUES (?, 'Ravi') RETURNING id")
+                .param(UUID.randomUUID() + "@example.com")
+                .query(UUID.class)
+                .single();
+        jdbc.sql("INSERT INTO people_followers (account_id, followed_id) VALUES (?, ?)")
+                .params(user.id(), author)
+                .update();
+
+        // Nobody can say thank you for the own collection, but the row looks the same.
+        for (String table : List.of("collection_thanks", "collection_saves")) {
+            jdbc.sql("INSERT INTO %s (collection_id, account_id) VALUES (?, ?)".formatted(table))
+                    .params(UUID.fromString(collection), user.id())
+                    .update();
+        }
     }
 
     private void fillVoteAndWork(TestUser user, String word, String collection) throws Exception {

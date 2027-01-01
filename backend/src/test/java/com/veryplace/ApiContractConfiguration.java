@@ -68,8 +68,8 @@ class ApiContractConfiguration {
     /** An example says more than "string". Only for fields that mean the same everywhere. */
     private static final Map<String, String> EXAMPLES = Map.of(
             "username", "asha",
-            "url", "https://example.com/trip",
-            "targetUrl", "https://example.com/trip",
+            "url", "https://example.com/guide",
+            "targetUrl", "https://example.com/guide",
             "shortUrl", "https://veryplace.example/s/k7m2xq9r");
 
     // Notes from one step to a later one. The later step removes them.

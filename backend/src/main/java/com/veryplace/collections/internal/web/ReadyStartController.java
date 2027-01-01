@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Collections that are ready to start with, such as a trip. */
+/** Collections that are ready to start with, such as a guide. */
 @RestController
 @RequestMapping("/api/v1/ready-starts")
 @RequiredArgsConstructor
@@ -41,7 +41,7 @@ class ReadyStartController {
             summary = "Start with a ready collection",
             description =
                     "Makes a private collection with a few notes and tasks. After that, it is like every other one. The"
-                            + " name gets a number when I have it already, such as \"Trip (2)\". At most 20 in one hour, together"
+                            + " name gets a number when I have it already, such as \"Guide (2)\". At most 20 in one hour, together"
                             + " with saved copies.")
     @ApiErrors({TooManyCollectionsException.class, CollectionNameTakenException.class, TooManyRequestsException.class})
     @PostMapping

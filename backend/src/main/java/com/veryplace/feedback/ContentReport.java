@@ -14,7 +14,7 @@ public record ContentReport(
         UUID id,
         ReportReason reason,
         @Schema(nullable = true) String details,
-        @Schema(example = "/s/raj/my-trip") String link,
+        @Schema(example = "/s/raj/my-guide") String link,
         @Schema(nullable = true) String email,
         Instant sentAt) {
 

@@ -1,5 +1,7 @@
 package com.veryplace.profiles.internal.web;
 
+import com.veryplace.collections.CoverPattern;
+import com.veryplace.collections.Covers;
 import com.veryplace.profiles.internal.persistence.Profile;
 import com.veryplace.profiles.internal.persistence.ProfileLayout;
 import com.veryplace.profiles.internal.service.MyProfile;
@@ -46,6 +48,8 @@ record MyProfileResponse(
      * @param id the thing, such as the collection
      * @param name empty for a note without words
      * @param things how many things visitors find in a collection. Empty for every other kind
+     * @param coverPattern only for a collection with one of our patterns
+     * @param coverUrl where the own picture of a collection is. Empty without one
      * @param path the link that visitors open, without the domain
      * @param whyHidden empty when visitors see it
      */
@@ -55,6 +59,8 @@ record MyProfileResponse(
             @Schema(nullable = true) String name,
             @Schema(nullable = true) String text,
             @Schema(nullable = true) Integer things,
+            @Schema(nullable = true) CoverPattern coverPattern,
+            @Schema(nullable = true) String coverUrl,
             String path,
             @Schema(nullable = true) WhyHidden whyHidden) {
 
@@ -65,6 +71,8 @@ record MyProfileResponse(
                     shown.thing().name(),
                     shown.thing().text(),
                     shown.thing().things(),
+                    shown.thing().coverPattern(),
+                    Covers.publicUrl(shown.thing().coverPictureId()),
                     shown.link().path(),
                     shown.whyHidden());
         }

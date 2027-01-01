@@ -6,6 +6,7 @@ import com.veryplace.access.CopyRules;
 import com.veryplace.access.OwnedThing;
 import com.veryplace.access.Right;
 import com.veryplace.collections.CollectionNotFoundException;
+import com.veryplace.collections.CollectionSaved;
 import com.veryplace.collections.CoverCopies;
 import com.veryplace.collections.ThingKind;
 import com.veryplace.collections.VisibleThings;
@@ -26,6 +27,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionOperations;
 
@@ -50,6 +52,7 @@ public class SaveCopyService {
     private final FullCollections fullCollections;
     private final CoverCopies coverCopies;
     private final TransactionOperations transactions;
+    private final ApplicationEventPublisher events;
 
     /**
      * For somebody who opened a link.
@@ -145,6 +148,10 @@ public class SaveCopyService {
                     findParts(collectionId, visible, copies));
 
             copyLook(original, accountId, copyId);
+
+            if (!accountId.equals(ownerId)) {
+                events.publishEvent(new CollectionSaved(collectionId, accountId));
+            }
 
             return new SavedCopy(AccessKind.COLLECTION, copyId, findLeftOut(visible, copies, copiesOff));
         });

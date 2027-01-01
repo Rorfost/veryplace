@@ -16,7 +16,7 @@ import java.util.Locale;
 record ReportRequest(
         @Schema(
                 description = "The public link without the domain. For a profile, such as /u/raj.",
-                example = "/s/raj/my-trip")
+                example = "/s/raj/my-guide")
         @NotBlank
         String link,
 

@@ -58,7 +58,7 @@ class DefaultThingsWithLink implements ThingsWithLink {
         }
 
         return things.find(ownerId, thingKindOf(kind), thingIds).stream()
-                .map(thing -> new ThingWithLink(thing.id(), thing.name(), thing.text(), null))
+                .map(thing -> new ThingWithLink(thing.id(), thing.name(), thing.text(), null, null, null))
                 .toList();
     }
 
@@ -70,7 +70,9 @@ class DefaultThingsWithLink implements ThingsWithLink {
                         collection.getId(),
                         collection.getName(),
                         collection.getDescription(),
-                        numbers.getOrDefault(collection.getId(), 0L).intValue()))
+                        numbers.getOrDefault(collection.getId(), 0L).intValue(),
+                        collection.getCoverPattern(),
+                        collection.getCoverPictureId()))
                 .toList();
     }
 

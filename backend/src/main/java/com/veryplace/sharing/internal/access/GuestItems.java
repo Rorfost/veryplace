@@ -60,7 +60,7 @@ public class GuestItems {
     /**
      * Call it in the transaction that saves the content.
      *
-     * @param name the end of the link, such as "my-trip". {@code null} gives a link with only a code
+     * @param name the end of the link, such as "my-guide". {@code null} gives a link with only a code
      */
     @Transactional
     public GuestItem share(SharedItemKind kind, String name) {

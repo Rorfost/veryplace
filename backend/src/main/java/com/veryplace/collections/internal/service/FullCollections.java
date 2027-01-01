@@ -58,7 +58,7 @@ class FullCollections {
         return collection.getId();
     }
 
-    /** Such as "Trip", and then "Trip (2)". */
+    /** Such as "Guide", and then "Guide (2)". */
     private String findFreeName(UUID accountId, String name) {
         Set<String> used = allCollections.findAllOf(accountId).stream()
                 .map(collection -> collection.getName().toLowerCase(Locale.ROOT))

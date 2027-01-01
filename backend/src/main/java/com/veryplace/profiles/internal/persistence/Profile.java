@@ -21,7 +21,7 @@ public record Profile(
 
     /** For a user who never changed anything. */
     static Profile empty(UUID accountId) {
-        return new Profile(accountId, false, null, true, ProfileLayout.LIST, false, null);
+        return new Profile(accountId, false, null, true, ProfileLayout.CARDS, false, null);
     }
 
     public boolean isVisible() {

@@ -54,7 +54,7 @@ public class SharedItemEntity {
     /** The end of the link that the user chose. Empty when the link has only the code. */
     private String name;
 
-    /** The end of the link that a guest chose, such as "my-trip" in /s/my-trip. It stays when the item gets an owner. */
+    /** The end of the link that a guest chose, such as "my-guide" in /s/my-guide. It stays when the item gets an owner. */
     @Column(updatable = false)
     private String guestName;
 
@@ -162,7 +162,7 @@ public class SharedItemEntity {
         expiresAt = null;
     }
 
-    /** The link that works without a username, such as "/s/my-trip" or "/s/k7m2xq9r". */
+    /** The link that works without a username, such as "/s/my-guide" or "/s/k7m2xq9r". */
     public String getPublicPath() {
         return "/s/" + (guestName == null ? code : guestName);
     }

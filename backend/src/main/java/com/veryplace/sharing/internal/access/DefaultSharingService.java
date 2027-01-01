@@ -1,6 +1,7 @@
 package com.veryplace.sharing.internal.access;
 
 import com.veryplace.account.AccountService;
+import com.veryplace.account.Person;
 import com.veryplace.common.BrokenRule;
 import com.veryplace.common.ItemsDeleted;
 import com.veryplace.sharing.AccessRules;
@@ -243,6 +244,20 @@ class DefaultSharingService implements SharingService {
                 accountId,
                 items.findAllByAccountIdAndContentIdInOrderById(accountId, List.of(contentId)).stream()
                         .sorted(Comparator.comparing(SharedItemEntity::getRole)));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, String> findPathsForEverybody(Collection<UUID> contentIds) {
+        List<SharedItemEntity> links = items.findAllByContentIdInAndRole(contentIds, LinkRole.MAIN);
+        Map<UUID, Person> owners = accounts.findPeople(
+                links.stream().map(SharedItemEntity::getAccountId).distinct().toList());
+
+        return links.stream()
+                .filter(link -> owners.containsKey(link.getAccountId()))
+                .map(link -> describe(link, owners.get(link.getAccountId()).username()))
+                .filter(SharedItem::isForEverybody)
+                .collect(Collectors.toMap(SharedItem::contentId, SharedItem::path));
     }
 
     @Override
