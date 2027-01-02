@@ -202,11 +202,12 @@ The tools, the shape of the code, the look, and how the real site runs. The list
 
 ## 36. The menu of the app
 
-- **What:** A desktop has the menu on the left, with icons and words. A tablet has a narrow menu with an icon above each word. A phone has a bar at the bottom, and "Menu" opens a full page.
+- **What:** A desktop has the menu on the left, with icons and words. A tablet has a narrow menu with an icon above each word. A phone has a bar at the bottom. "Menu" opens a sheet with all pages, and the photo at the top opens the account.
 - **Why:** Icons help to find a page quickly when the menu gets longer. The tinted menu looks like VeryPlace on every screen. On a phone, the thumb reaches the bottom of the screen easily.
 - **How:** One list of pages feeds all menus. CSS picks the right one for the screen, so nothing jumps when the page opens. The details are in [ARCHITECTURE.md](../ARCHITECTURE.md#the-layout-of-the-app).
 - **Limits:** The bar on a phone has space for 4 pages. The others are one tap away, in "Menu".
 - **Changed on 2026-12-25:** On a desktop, the menu had large words without icons. This looked good with one page, but not with ten. See No. 44.
+- **Changed on 2027-01-02:** On a phone, "Menu" filled the screen with large words, and the profile, the settings and the logout were below them. Now the pages and the account each have their own sheet, as people know it from other apps.
 - **Other options:** Large words only (no space for more pages). A menu behind a button on every screen (one more click each time). A menu at the top (no space for many pages).
 
 ## 42. Long lists use a cursor
