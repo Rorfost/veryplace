@@ -15,7 +15,7 @@ declare global {
 const CODE_OF_PUBLIC_PAGES = 470;
 const CODE_OF_PRIVATE_PAGES = 640;
 
-const PUBLIC_PAGES = ["/", "/login", "/signup", "/privacy"];
+const PUBLIC_PAGES = ["/", "/login", "/signup", "/privacy", "/download"];
 
 /** The free space for a page in the browser, on a small laptop, a usual one and a small phone. */
 const SCREENS = [
@@ -141,4 +141,17 @@ test("the menu keeps its size when the page after the home page loads again", as
 
     await page.reload();
     expect(await textSize()).toBe(before);
+});
+
+test("the installed app starts with the logo and goes on by itself", async ({
+    page,
+}) => {
+    await logInAsSharedUser(page);
+    await page.goto("/privacy");
+    await page.goto("/open");
+    await page.waitForURL("/dashboard");
+
+    // The Back button does not stop at the page with the logo
+    await page.goBack();
+    await expect(page).toHaveURL("/privacy");
 });
