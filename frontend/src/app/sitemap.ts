@@ -9,6 +9,7 @@ const publicPages = [
     "/privacy",
     "/terms",
     "/developers",
+    "/download",
 ];
 
 /** The pages that search engines should show. */

@@ -7,6 +7,7 @@ import { ConsoleGreeting } from "@/components/console-greeting";
 import { AnnouncementBar } from "@/features/announcement/announcement-bar";
 import { VisitCounter } from "@/features/visits/visit-counter";
 import { fontClasses } from "@/lib/fonts";
+import { keepInstallOfferScript } from "@/lib/early-install";
 import { holdEarlySubmitScript } from "@/lib/early-submit";
 import { applySavedThemeScript } from "@/lib/theme-script";
 import { websiteAddress } from "@/lib/website-address";
@@ -54,7 +55,10 @@ async function HtmlPage({ children }: { children: React.ReactNode }) {
                     // Browsers hide the code from JavaScript, so React would see a difference.
                     suppressHydrationWarning
                     dangerouslySetInnerHTML={{
-                        __html: applySavedThemeScript + holdEarlySubmitScript,
+                        __html:
+                            applySavedThemeScript +
+                            holdEarlySubmitScript +
+                            keepInstallOfferScript,
                     }}
                 />
             </head>

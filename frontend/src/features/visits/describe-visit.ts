@@ -19,6 +19,7 @@ const OTHER_PAGES = [
     "/privacy",
     "/terms",
     "/developers",
+    "/download",
     "/report",
     "/share",
     "/stop-following",
