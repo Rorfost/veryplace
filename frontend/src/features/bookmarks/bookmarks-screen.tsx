@@ -14,7 +14,7 @@ export function BookmarksScreen() {
     const { edit, dialog } = useEditBookmark();
 
     return (
-        <div className="@container max-w-4xl">
+        <div className="@container max-w-5xl">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <PageHeading>Bookmarks</PageHeading>
                 <div className="-mr-2.5 flex flex-wrap max-sm:-ml-2.5">

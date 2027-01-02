@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import {
     BellIcon,
     GlobeIcon,
@@ -42,13 +41,7 @@ export function CollectionScreen({ collectionId }: { collectionId: string }) {
     const collection = useCollection(collectionId);
 
     return (
-        <div
-            className={cn(
-                "@container",
-                // Pictures need more space than lines of text.
-                collection.data?.look === "GALLERY" ? "max-w-5xl" : "max-w-4xl",
-            )}
-        >
+        <div className="@container max-w-5xl">
             {collection.data && !isMine(collection.data.access) ? (
                 <BackLink href="/shared">Shared</BackLink>
             ) : (

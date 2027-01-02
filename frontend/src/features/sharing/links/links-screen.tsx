@@ -17,14 +17,14 @@ export function LinksScreen() {
 
             <KeepGuestItems className="mt-6" />
 
-            <div className="mt-6 max-w-4xl rounded-xl border bg-card p-5 sm:p-6">
+            <div className="mt-6 max-w-5xl rounded-xl border bg-card p-5 sm:p-6">
                 {/* The form can have a password. The search below stays when the user comes back. */}
                 <FreshVisit>
                     <NewLink username={username} />
                 </FreshVisit>
             </div>
 
-            <section aria-label="Your links" className="mt-10 max-w-4xl">
+            <section aria-label="Your links" className="mt-10 max-w-5xl">
                 <LinkList />
             </section>
         </>

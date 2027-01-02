@@ -51,7 +51,7 @@ export function DownloadPage({ device }: { device: Device }) {
             {/* SkipLink moves the focus to <main>. */}
             <div data-roomy className="flex-1">
                 <div className="overflow-hidden bg-sky">
-                    <div className="mx-auto max-w-336">
+                    <div className="mx-auto max-w-360">
                         <PublicHeader />
                     </div>
 

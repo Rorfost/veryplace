@@ -25,7 +25,7 @@ export function WaitingScreen({ collectionId }: { collectionId: string }) {
     const waiting = useWaitingThings(collectionId);
 
     return (
-        <div className="@container max-w-4xl">
+        <div className="@container max-w-5xl">
             <BackLink href={`/collections/${collectionId}`}>
                 {collection.data?.name ?? "Collection"}
             </BackLink>

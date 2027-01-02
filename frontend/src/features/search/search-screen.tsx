@@ -40,7 +40,7 @@ export function SearchScreen() {
     useEffect(focusSearchOnOpen, []);
 
     return (
-        <div className="@container max-w-4xl">
+        <div className="@container max-w-5xl">
             <PageHeading>Search</PageHeading>
 
             <search className="mt-6 block">

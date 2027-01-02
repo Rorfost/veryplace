@@ -19,7 +19,7 @@ export function SharedByMeScreen() {
     const shared = useSharedByMe();
 
     return (
-        <div className="@container max-w-4xl">
+        <div className="@container max-w-5xl">
             <SharedHeading />
 
             {shared.isPending && (
