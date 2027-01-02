@@ -2,16 +2,20 @@
 
 import { Suspense, use, useState } from "react";
 import Link from "next/link";
-import { cn } from "cn";
-import { MenuIcon } from "lucide-react";
-import { FullScreenMenu, largeMenuWord } from "@/components/full-screen-menu";
+import { CompassIcon, DownloadIcon, MenuIcon } from "lucide-react";
+import { FullScreenMenu } from "@/components/full-screen-menu";
 import { JumpLink } from "@/components/jump-link";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { chapters } from "./chapters";
 
-/** All of them fit on a small phone. */
-const chapterSize = "text-[clamp(1.5rem,5svh,3.25rem)]";
+const row =
+    "flex min-h-12 items-center gap-3 rounded-sm text-lg font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring active:text-link";
+
+const otherPages = [
+    { address: "/discover", name: "Discover", icon: CompassIcon },
+    { address: "/download", name: "Get the app", icon: DownloadIcon },
+];
 
 export function HomeMenu({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -21,7 +25,6 @@ export function HomeMenu({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
         <FullScreenMenu
             isOpen={isOpen}
             onOpenChange={setIsOpen}
-            from="top"
             trigger={
                 <Button
                     variant="ghost"
@@ -33,41 +36,33 @@ export function HomeMenu({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
                 </Button>
             }
         >
-            <ul className="my-auto py-6">
+            <ul className="mt-4 divide-y border-b">
                 {chapters.map(({ id, label }) => (
                     <li key={id}>
-                        <JumpLink
-                            to={id}
-                            onClick={close}
-                            className={cn(largeMenuWord, chapterSize)}
-                        >
+                        <JumpLink to={id} onClick={close} className={row}>
                             {label}
                         </JumpLink>
                     </li>
                 ))}
-                <li>
-                    <Link
-                        href="/discover"
-                        prefetch={false}
-                        onClick={close}
-                        className={cn(largeMenuWord, chapterSize)}
-                    >
-                        Discover
-                    </Link>
-                </li>
-                <li>
-                    <Link
-                        href="/download"
-                        prefetch={false}
-                        onClick={close}
-                        className={cn(largeMenuWord, chapterSize)}
-                    >
-                        Download
-                    </Link>
-                </li>
+                {otherPages.map(({ address, name, icon: Icon }) => (
+                    <li key={address}>
+                        <Link
+                            href={address}
+                            prefetch={false}
+                            onClick={close}
+                            className={row}
+                        >
+                            <span className="flex-1">{name}</span>
+                            <Icon
+                                aria-hidden="true"
+                                className="size-5 text-muted-foreground"
+                            />
+                        </Link>
+                    </li>
+                ))}
             </ul>
 
-            <div className="flex flex-col gap-2.5">
+            <div className="mt-auto flex flex-col gap-2.5 pt-6">
                 <Suspense>
                     <MenuLinks isLoggedIn={isLoggedIn} onOpen={close} />
                 </Suspense>

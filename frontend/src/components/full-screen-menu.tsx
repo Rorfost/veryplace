@@ -1,31 +1,23 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { cn } from "cn";
 import { XIcon } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
-
-/** For the links in this menu. Add a size that fits the number of links. */
-export const largeMenuWord =
-    "inline-block rounded-sm font-display leading-[1.08] font-bold tracking-tight focus-visible:outline-2 focus-visible:outline-ring";
 
 type FullScreenMenuProps = {
     isOpen: boolean;
     onOpenChange: (isOpen: boolean) => void;
     /** The button that opens the menu. */
     trigger: React.ReactElement;
-    /** The side where the trigger is. The menu comes from there. */
-    from: "top" | "bottom";
     children: React.ReactNode;
 };
 
-/** The menu for small screens. It fills the whole screen with large words. */
+/** The menu for small screens. It comes from the top and fills the whole screen. */
 export function FullScreenMenu({
     isOpen,
     onOpenChange,
     trigger,
-    from,
     children,
 }: FullScreenMenuProps) {
     return (
@@ -35,12 +27,7 @@ export function FullScreenMenu({
             <Dialog.Portal>
                 <Dialog.Popup
                     data-field="brand"
-                    className={cn(
-                        "fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain px-5 pt-2.5 pb-7 outline-none transition-[clip-path] duration-500 ease-sweep [clip-path:inset(0)] motion-reduce:transition-none sm:px-6",
-                        from === "top"
-                            ? "data-ending-style:[clip-path:inset(0_0_100%_0)] data-starting-style:[clip-path:inset(0_0_100%_0)]"
-                            : "data-ending-style:[clip-path:inset(100%_0_0_0)] data-starting-style:[clip-path:inset(100%_0_0_0)]",
-                    )}
+                    className="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain px-5 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] outline-none transition-[clip-path] duration-400 ease-sweep [clip-path:inset(0)] data-ending-style:[clip-path:inset(0_0_100%_0)] data-starting-style:[clip-path:inset(0_0_100%_0)] motion-reduce:transition-none sm:px-8"
                 >
                     <Dialog.Title className="sr-only">Menu</Dialog.Title>
 
