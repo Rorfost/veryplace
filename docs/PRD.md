@@ -341,6 +341,12 @@ All of this needs an account. Somebody without one who taps on "Vote" can sign u
 - Say thank you for a public collection with one tap. The owner sees how many people did it and how many saved a copy, and never who.
 - Write comments below a collection: only for the owner and the people in the list. Visitors with a link never see them.
 
+### 22. VeryPlace as an App
+
+- A page "Download" with one button that fits the device. Chrome, Edge and other browsers on Android install the app with it. On an iPhone, an iPad and in Safari on a Mac it shows the steps, because Apple allows no such button.
+- The installed app has its own icon and window. It needs the internet.
+- While it starts, the leaves of the logo close and open.
+
 ## Later
 
 These are small, and fit to the rest. They come when users ask for them: repeating tasks and read later.

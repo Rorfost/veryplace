@@ -57,6 +57,7 @@ Your profile is **private** until you make it **public** on the page "Profile". 
 
 ## Save Faster
 
+- **The app** (`/download`): install VeryPlace on a computer or a phone, with its own icon and window. It needs the internet.
 - **Save from anywhere** (`/save`): a button for your browser that saves the page you look at. On Android, install the website and use the Share menu of any app. An iPhone does not allow this for websites.
 - **Import** (`/import`): bookmarks from your browser, and notes from Markdown, text or HTML files. The same file twice does not save anything twice.
 

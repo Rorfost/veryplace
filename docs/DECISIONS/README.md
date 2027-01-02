@@ -181,13 +181,14 @@ Every decision has a number that never changes. Code and documents use it, such 
 | 141 | [Followers and thanks](SHARING_AND_COLLECTIONS.md#141-followers-and-thanks) | Accepted |
 | 142 | [Comments are only for the people of a collection](SHARING_AND_COLLECTIONS.md#142-comments-are-only-for-the-people-of-a-collection) | Accepted |
 | 143 | [A public profile looks like a page in a social network](SHARING_AND_COLLECTIONS.md#143-a-public-profile-looks-like-a-page-in-a-social-network) | Accepted |
+| 144 | [The website is the app](TECHNOLOGY.md#144-the-website-is-the-app) | Accepted |
 
 ## Add a New Decision
 
 Copy this into the file that fits, and use the next number of all four files. Also add a line to the table above. If a decision changes, do not delete it. Mark it as **Replaced by No. X**.
 
 ```
-## 144. Short title
+## 145. Short title
 
 - **What:**
 - **Why:**

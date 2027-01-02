@@ -349,3 +349,11 @@ The tools, the shape of the code, the look, and how the real site runs. The list
 - **Fingers:** An input keeps 44 px and 16 px letters on a phone. With smaller letters, an iPhone zooms into the page.
 - **Other options:** Make every space on every page smaller (we tried it: the home page lost its character). A switch for "compact" in the settings (two designs to test).
 - **Date:** 2027-01-01
+
+## 144. The website is the app
+
+- **What:** People install the website itself. There is no app in a store and no file to download. The page `/download` has a button, or the steps where a browser allows no button.
+- **Why:** One program for all devices, and every start opens the newest version. A store needs its own app, a review, and for Apple a paid account.
+- **How:** The browser sends its offer to install only one time, so a small script in the `<head>` keeps it. The app starts at `/open`, which looks like the start screen of the phone and moves until the first page is ready.
+- **Limits:** It needs the internet. On an iPhone, people install it by hand.
+- **Date:** 2027-01-02
