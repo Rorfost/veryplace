@@ -11,7 +11,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { chapters } from "./chapters";
 
 /** All of them fit on a small phone. */
-const chapterSize = "text-[clamp(2rem,7svh,3.25rem)]";
+const chapterSize = "text-[clamp(1.5rem,5svh,3.25rem)]";
 
 export function HomeMenu({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -27,7 +27,7 @@ export function HomeMenu({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
                     variant="ghost"
                     size="icon"
                     aria-label="Open menu"
-                    className="lg:hidden"
+                    className="xl:hidden"
                 >
                     <MenuIcon aria-hidden="true" />
                 </Button>
@@ -53,6 +53,16 @@ export function HomeMenu({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
                         className={cn(largeMenuWord, chapterSize)}
                     >
                         Discover
+                    </Link>
+                </li>
+                <li>
+                    <Link
+                        href="/download"
+                        prefetch={false}
+                        onClick={close}
+                        className={cn(largeMenuWord, chapterSize)}
+                    >
+                        Download
                     </Link>
                 </li>
             </ul>

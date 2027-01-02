@@ -22,8 +22,8 @@ export function Explanation() {
                 >
                     <Steps
                         steps={[
-                            "Open VeryPlace in Chrome.",
-                            "Open the menu of Chrome (the three dots) and choose “Add to Home screen”, then “Install”.",
+                            "Open VeryPlace in Chrome, and go to “Get the app” in the settings.",
+                            "Tap “Install VeryPlace”.",
                             "In any app, choose “Share” and then “VeryPlace”.",
                         ]}
                     />

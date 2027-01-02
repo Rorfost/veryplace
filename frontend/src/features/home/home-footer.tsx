@@ -45,6 +45,15 @@ export function HomeFooter({
                                 Discover
                             </Link>
                         </li>
+                        <li>
+                            <Link
+                                href="/download"
+                                prefetch={false}
+                                className={linkClasses}
+                            >
+                                Download the app
+                            </Link>
+                        </li>
 
                         <Suspense>
                             <GuestSharingLink

@@ -12,7 +12,7 @@ import { pageWidth } from "./page-width";
 import { useCurrentChapter } from "./use-current-chapter";
 
 const navLink =
-    "relative flex h-18 items-center rounded-lg px-4 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:-outline-offset-8 focus-visible:outline-2 focus-visible:outline-ring aria-current:text-foreground motion-reduce:transition-none";
+    "relative flex h-18 items-center rounded-lg px-3.5 font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:-outline-offset-8 focus-visible:outline-2 focus-visible:outline-ring aria-current:text-foreground motion-reduce:transition-none";
 
 /** Stays at the top. A small mark shows the name of the part that the user reads now. */
 export function HomeHeader({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
@@ -28,12 +28,12 @@ export function HomeHeader({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
             >
                 <Link
                     href="/"
-                    className="flex min-h-11 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring max-lg:mr-auto"
+                    className="flex min-h-11 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring max-xl:mr-auto"
                 >
                     <Logo className="h-7 w-auto lg:h-8" />
                 </Link>
 
-                <nav aria-label="Main" className="mx-auto hidden lg:block">
+                <nav aria-label="Main" className="mx-auto hidden xl:block">
                     <ul className="flex">
                         {chapters.map(({ id, label }) => (
                             <li key={id}>
@@ -46,7 +46,7 @@ export function HomeHeader({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
                                     }
                                     className={cn(
                                         navLink,
-                                        "after:absolute after:inset-x-4 after:bottom-0 after:h-1 after:scale-x-0 after:rounded-t-full after:bg-primary after:transition-[scale] after:duration-500 after:ease-settle aria-current:after:scale-x-100 motion-reduce:after:transition-none",
+                                        "after:absolute after:inset-x-3.5 after:bottom-0 after:h-1 after:scale-x-0 after:rounded-t-full after:bg-primary after:transition-[scale] after:duration-500 after:ease-settle aria-current:after:scale-x-100 motion-reduce:after:transition-none",
                                     )}
                                 >
                                     {label}
@@ -61,6 +61,15 @@ export function HomeHeader({ isLoggedIn }: { isLoggedIn: Promise<boolean> }) {
                                 className={navLink}
                             >
                                 Discover
+                            </Link>
+                        </li>
+                        <li>
+                            <Link
+                                href="/download"
+                                prefetch={false}
+                                className={navLink}
+                            >
+                                Download
                             </Link>
                         </li>
                     </ul>
