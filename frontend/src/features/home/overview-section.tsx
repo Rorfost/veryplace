@@ -54,7 +54,7 @@ function Thing({ kind, name, before, index }: ThingProps) {
                 <div style={revealDelay(index)} className="reveal-leaf h-full">
                     <span
                         className={cn(
-                            "row-leaf folded mt-3 flex h-full w-14 origin-bottom-left justify-center rounded-t-[0.875rem] pt-5 [--fold:0.875rem] md:mt-11 md:w-[72%] md:pt-9 md:[--fold:1.25rem]",
+                            "row-leaf folded mt-3 flex h-full w-14 origin-bottom-left justify-center rounded-t-[0.875rem] pt-5 [--fold:0.875rem] md:mt-11 md:w-[52%] md:pt-9 md:[--fold:1.25rem]",
                             leafColors[index % leafColors.length],
                             leafLeans[index % leafLeans.length],
                         )}

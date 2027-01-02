@@ -177,3 +177,52 @@
 [data-theme-changing] * {
     transition: none !important;
 }
+
+/* ---- The logo while something large loads. See "OpeningLogo". ---- */
+
+.logo-opening {
+    /* The leaves go a little past the edge of the picture when they close. */
+    overflow: visible;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: var(--animate-breathe);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .logo-leaf {
+            animation: close-and-open 2s var(--ease-sweep) infinite;
+        }
+
+        /* How far each leaf is from the one at the front, which stays. */
+        .logo-leaf:nth-child(1) {
+            --closed: 62deg;
+        }
+
+        .logo-leaf:nth-child(2) {
+            --closed: 41.4deg;
+        }
+
+        .logo-leaf:nth-child(3) {
+            --closed: 20.6deg;
+        }
+
+        .logo-leaf:nth-child(4) {
+            animation: none;
+        }
+    }
+}
+
+@keyframes close-and-open {
+    0%,
+    10%,
+    90%,
+    100% {
+        rotate: 0deg;
+        opacity: 1;
+    }
+
+    50% {
+        rotate: var(--closed);
+        opacity: 0.35;
+    }
+}

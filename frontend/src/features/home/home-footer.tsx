@@ -10,7 +10,7 @@ import { Reveal } from "./reveal";
 const SOURCE_CODE = "https://github.com/Rorfost/veryplace";
 
 const linkClasses =
-    "flex min-h-9 items-center rounded-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11";
+    "flex min-h-9 items-center rounded-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-10";
 
 const makerClasses =
     "rounded-sm font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring";
@@ -23,10 +23,17 @@ export function HomeFooter({
     return (
         <footer data-field="brand">
             <div className={cn(pageWidth, "pb-10")}>
-                <div className="flex flex-wrap gap-x-16 gap-y-10 border-t pt-10 sm:gap-x-24">
-                    <p className="mr-auto max-w-[9em] font-display text-3xl font-bold tracking-tight text-balance max-sm:w-full">
-                        The very place for everything.
-                    </p>
+                {/* The groups share the whole width, and the last one ends at the edge of the page. */}
+                <div className="grid grid-cols-2 gap-x-6 gap-y-9 border-t pt-10 sm:grid-cols-4 xl:flex xl:justify-between xl:gap-x-10">
+                    <div className="col-span-full max-w-80">
+                        <p className="max-w-[9em] font-display text-3xl font-bold tracking-tight text-balance">
+                            The very place for everything.
+                        </p>
+                        <p className="mt-4 text-pretty text-muted-foreground">
+                            Notes, tasks, files and websites about one topic,
+                            together in one collection.
+                        </p>
+                    </div>
 
                     <FooterLinks title="Product">
                         {chapters.map(({ id, label }) => (
@@ -36,6 +43,28 @@ export function HomeFooter({
                                 </JumpLink>
                             </li>
                         ))}
+                    </FooterLinks>
+
+                    <FooterLinks title="Start">
+                        <li>
+                            <Link href="/signup" className={linkClasses}>
+                                Get started
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href="/login" className={linkClasses}>
+                                Log in
+                            </Link>
+                        </li>
+                        <li>
+                            <Link
+                                href="/download"
+                                prefetch={false}
+                                className={linkClasses}
+                            >
+                                Download the app
+                            </Link>
+                        </li>
                         <li>
                             <Link
                                 href="/discover"
@@ -45,7 +74,6 @@ export function HomeFooter({
                                 Discover
                             </Link>
                         </li>
-
                         <Suspense>
                             <GuestSharingLink
                                 isGuestSharingOn={isGuestSharingOn}
@@ -53,35 +81,20 @@ export function HomeFooter({
                         </Suspense>
                     </FooterLinks>
 
-                    <FooterLinks title="Account">
-                        <li>
-                            <Link href="/login" className={linkClasses}>
-                                Log in
-                            </Link>
-                        </li>
-                        <li>
-                            <Link href="/signup" className={linkClasses}>
-                                Get started
-                            </Link>
-                        </li>
-                    </FooterLinks>
-
-                    <FooterLinks title="Project">
-                        <li>
-                            <a href={SOURCE_CODE} className={linkClasses}>
-                                Source code
-                            </a>
-                        </li>
+                    <FooterLinks title="Developers">
                         <li>
                             <Link href="/developers" className={linkClasses}>
                                 For developers
                             </Link>
                         </li>
                         <li>
-                            <Link href="/report" className={linkClasses}>
-                                Report a link
-                            </Link>
+                            <a href={SOURCE_CODE} className={linkClasses}>
+                                Source code
+                            </a>
                         </li>
+                    </FooterLinks>
+
+                    <FooterLinks title="Safety">
                         <li>
                             <Link href="/privacy" className={linkClasses}>
                                 Privacy policy
@@ -92,6 +105,11 @@ export function HomeFooter({
                                 Terms
                             </Link>
                         </li>
+                        <li>
+                            <Link href="/report" className={linkClasses}>
+                                Report a link
+                            </Link>
+                        </li>
                     </FooterLinks>
                 </div>
 
@@ -100,7 +118,7 @@ export function HomeFooter({
                     <Logo className="w-full" />
                 </Reveal>
 
-                <div className="mt-10 flex flex-wrap justify-between gap-x-8 gap-y-2 text-muted-foreground lg:mt-14">
+                <div className="mt-10 flex flex-wrap justify-between gap-x-8 gap-y-2 text-muted-foreground max-sm:flex-col lg:mt-14">
                     <p>Copyright © 2026 VeryPlace</p>
                     <p>
                         Made by{" "}

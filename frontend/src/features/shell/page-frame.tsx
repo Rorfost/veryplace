@@ -11,8 +11,8 @@ type PageFrameProps = {
     /** For a part of VeryPlace with its own menu, such as "Admin area". */
     title?: string;
     sideMenu: React.ReactNode;
-    /** At the top of a phone. */
-    phoneSearch?: React.ReactNode;
+    /** At the top of a phone, on the right. */
+    phoneTools?: React.ReactNode;
     phoneBar: React.ReactNode;
     children: React.ReactNode;
 };
@@ -25,7 +25,7 @@ export function PageFrame({
     startPage,
     title,
     sideMenu,
-    phoneSearch,
+    phoneTools,
     phoneBar,
     children,
 }: PageFrameProps) {
@@ -50,7 +50,11 @@ export function PageFrame({
                         </p>
                     )}
 
-                    {phoneSearch}
+                    {phoneTools && (
+                        <div className="flex items-center gap-1">
+                            {phoneTools}
+                        </div>
+                    )}
                 </header>
 
                 <main

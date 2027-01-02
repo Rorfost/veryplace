@@ -22,13 +22,15 @@ export function LegalPage({
     return (
         <>
             <SkipLink />
-            <PublicHeader />
+            <div className="mx-auto w-full max-w-6xl">
+                <PublicHeader />
+            </div>
 
             {/* SkipLink moves the focus to here. */}
             <main
                 id="page"
                 tabIndex={-1}
-                className="mx-auto w-full max-w-6xl px-5 pt-8 pb-24 outline-none sm:px-8 lg:pt-14"
+                className="mx-auto w-full max-w-6xl px-5 pt-8 pb-24 outline-none sm:px-8 lg:px-12 lg:pt-14"
             >
                 <MainHeading className="text-5xl">{title}</MainHeading>
                 <p className="mt-4 text-muted-foreground">

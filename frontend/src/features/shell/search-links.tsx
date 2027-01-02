@@ -53,10 +53,7 @@ export function PhoneSearchLink() {
             href={searchPage.address}
             aria-label={searchPage.name}
             aria-current={currentMark(searchPage)}
-            className={cn(
-                buttonVariants({ variant: "ghost", size: "icon" }),
-                "-mr-2.5",
-            )}
+            className={buttonVariants({ variant: "ghost", size: "icon" })}
         >
             <SearchIcon aria-hidden="true" className="size-5.5" />
         </Link>

@@ -71,7 +71,7 @@ export const searchPage: MenuPage = {
     icon: SearchIcon,
 };
 
-/** After the other pages. A phone has it with the smaller links, because nobody needs it every day. */
+/** After the other pages, because nobody needs it every day. */
 export const trashPage: MenuPage = {
     address: "/trash",
     name: "Trash",

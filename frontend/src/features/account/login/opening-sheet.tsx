@@ -1,6 +1,6 @@
 "use client";
 
-import { LogoSymbol } from "@/components/logo";
+import { OpeningLogo } from "@/components/opening-logo";
 import { useReloadOnBack } from "@/lib/use-reload-on-back";
 
 /**
@@ -20,7 +20,7 @@ export function OpeningSheet() {
             <div className="absolute inset-0 bg-scrim transition-opacity duration-500 starting:opacity-0" />
 
             <div className="folded grid size-full animate-sheet-up place-items-center bg-background">
-                <LogoSymbol className="h-20 w-auto animate-breathe" />
+                <OpeningLogo className="h-20" />
             </div>
         </div>
     );

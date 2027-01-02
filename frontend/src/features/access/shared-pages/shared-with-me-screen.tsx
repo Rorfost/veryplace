@@ -29,7 +29,7 @@ import { SharedHeading } from "./shared-heading";
 /** Everything that other people gave to the user. */
 export function SharedWithMeScreen() {
     return (
-        <div className="@container max-w-4xl">
+        <div className="@container max-w-5xl">
             <SharedHeading />
             <SharedThings />
             <BlockedPeople />

@@ -34,7 +34,7 @@ export function CollectionsScreen() {
     }
 
     return (
-        <div className="@container max-w-4xl">
+        <div className="@container max-w-5xl">
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <PageHeading>Collections</PageHeading>
                 <div className="flex flex-wrap gap-3">

@@ -24,7 +24,7 @@ export function TrashScreen() {
     const focusContent = () => content.current?.focus();
 
     return (
-        <div className="@container max-w-4xl">
+        <div className="@container max-w-5xl">
             <div className="flex min-h-control flex-wrap items-center justify-between gap-4">
                 <PageHeading>Trash</PageHeading>
                 {items.length > 0 && (

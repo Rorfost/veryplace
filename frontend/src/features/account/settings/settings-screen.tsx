@@ -41,6 +41,14 @@ export function SettingsScreen() {
                 <DeviceSection />
                 <SecurityActivitySection />
                 <ImportSection />
+                <PageSection
+                    title="App"
+                    help="VeryPlace with its own icon, on your computer and your phone."
+                >
+                    <ButtonLink href="/download" variant="outline">
+                        Get the app
+                    </ButtonLink>
+                </PageSection>
                 <DataSection />
                 <DeletionSection />
                 <AboutSection />

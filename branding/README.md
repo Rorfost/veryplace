@@ -134,7 +134,7 @@ The leaves of the logo have a meaning everywhere:
 - **The account pages** have a few large words next to the form, up to 18 letters, so they stay on one line. The forms to log in and to sign up fit on a small laptop and on a phone without scrolling.
 - **The large logo** is at the end of the home page, as wide as the page. Its leaves open once, when the visitor gets there.
 - **The large sheet** comes up after a login and becomes the next page. Use it only when a new part of the product opens.
-- **On a phone,** a small Ultramarine mark at the edge of the bar shows the open page. The menu of the home page has the same mark.
+- **On a phone,** a small Ultramarine mark at the edge of the bar shows the open page. In the app, menus come up as a sheet from the bottom (`PhoneSheet`): the pages as tiles, and the account as rows in groups.
 - **Icons:** Lucide outlines with one stroke width. In a list, use `IconBox`. The icons for notes, tasks and the other things are in `components/item-kinds.ts`.
 - **Shape:** corners are 8 px for buttons and inputs, and 12 px for areas, menus and dialogs. Only switches and progress bars are fully round.
 - **Calm controls:** a page for work has one main button. The others are `outline` or `ghost`. A filter above a list has no box (`ChoiceGroup` with `look="quiet"`, `FilterMenu`), and the order of a list is one menu at the end of the row. A search is filled and has no line. Only the input of a form has a clear line.

@@ -1171,7 +1171,7 @@ The browser keeps the theme, so a page has the right colors from the start. The 
 |---|---|
 | Desktop, from 1024 px | On the left, with icons and words |
 | Tablet, from 768 px | On the left and narrow, with an icon above each word |
-| Phone | The logo and the search at the top. A bar at the bottom with the first 4 pages. "Menu" opens a full page with all pages, the trash, the profile, the settings, the theme and the logout |
+| Phone | The logo, the search and the photo of the user at the top. A bar at the bottom with the first 4 pages. "Menu" opens a sheet with all pages and the trash. The photo opens a sheet with the profile, the settings, the theme, the feedback and the logout |
 
 - All menus use one list, `menu-pages.ts`.
 - `PageFrame` is the layout itself: the menu on the left, the bar on a phone and the part in the middle. `AppShell` and `AdminShell` both use it, and only their menus are different.
