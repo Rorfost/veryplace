@@ -3,6 +3,7 @@
 import { FeedbackProvider } from "@/features/feedback/feedback-provider";
 import { trashPage, useMenuPages } from "./menu-pages";
 import { PageFrame } from "./page-frame";
+import { PhoneAccount } from "./phone-account";
 import { PhoneBar } from "./phone-bar";
 import { PhoneMenu } from "./phone-menu";
 import { PhoneSearchLink, SearchLink } from "./search-links";
@@ -33,7 +34,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <UserMenu />
                     </SideMenu>
                 }
-                phoneSearch={<PhoneSearchLink />}
+                phoneTools={
+                    <>
+                        <PhoneSearchLink />
+                        <PhoneAccount />
+                    </>
+                }
                 phoneBar={
                     <PhoneBar pages={menuPages.slice(0, LINKS_IN_THE_BAR)}>
                         <PhoneMenu />

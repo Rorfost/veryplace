@@ -254,61 +254,61 @@ test("the user menu logs out, and stays open until the login page is there", asy
     expect(logOut).toHaveAttribute("aria-busy", "true");
 });
 
-async function openPhoneMenu() {
+async function openOnPhone(button: "Menu" | "Open your account") {
     const user = userEvent.setup();
     const app = openApp();
-    await user.click(screen.getByRole("button", { name: "Menu" }));
+    await user.click(screen.getByRole("button", { name: button }));
 
-    return { user, app, menu: await screen.findByRole("dialog") };
+    return { user, app, sheet: await screen.findByRole("dialog") };
 }
 
-test("the phone menu has all pages, the user and the theme", async () => {
-    const { user, menu } = await openPhoneMenu();
+test("the phone menu has all pages, and nothing about the account", async () => {
+    const { sheet } = await openOnPhone("Menu");
 
-    const [, ...otherPages] = userPages;
-    const profile = { name: "Profile", address: "/u/asha" };
-
-    [...menuPages, trashPage, profile, ...otherPages].forEach(
-        ({ name, address }) =>
-            expect(within(menu).getByRole("link", { name })).toHaveAttribute(
-                "href",
-                address,
-            ),
+    const links = within(sheet).getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(
+        [...menuPages, trashPage].map(({ address }) => address),
     );
-    expect(within(menu).getByRole("link", { name: "Home" })).toHaveAttribute(
+    expect(within(sheet).getByRole("link", { name: "Home" })).toHaveAttribute(
         "aria-current",
         "page",
     );
-    expect(within(menu).getByText("asha@example.com")).toBeInTheDocument();
+});
 
-    const darkTheme = within(menu).getByRole("switch", { name: "Dark theme" });
+test("the account on a phone has the profile, the settings and the theme", async () => {
+    const { user, sheet } = await openOnPhone("Open your account");
+
+    expect(within(sheet).getByText("asha@example.com")).toBeInTheDocument();
+    expect(
+        within(sheet).getByRole("link", { name: "Settings" }),
+    ).toHaveAttribute("href", "/settings");
+
+    const darkTheme = within(sheet).getByRole("switch", { name: "Dark theme" });
     await user.click(darkTheme);
 
     expect(darkTheme).toBeChecked();
     expect(document.documentElement).toHaveClass("dark");
-});
 
-test("the phone menu logs out", async () => {
-    const { user, menu } = await openPhoneMenu();
-    fakeBackend({ status: 204 });
-
-    await user.click(within(menu).getByRole("button", { name: "Log out" }));
-
-    await waitFor(() => expect(openFreshPage).toHaveBeenCalledWith("/login"));
-});
-
-test("the phone menu closes when the user opens the profile", async () => {
-    const { user, menu } = await openPhoneMenu();
-
-    await user.click(within(menu).getByRole("link", { name: "Profile" }));
+    const profile = within(sheet).getByRole("link", { name: "Profile" });
+    expect(profile).toHaveAttribute("href", "/u/asha");
+    await user.click(profile);
 
     await waitFor(() =>
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
 });
 
+test("the account on a phone logs out", async () => {
+    const { user, sheet } = await openOnPhone("Open your account");
+    fakeBackend({ status: 204 });
+
+    await user.click(within(sheet).getByRole("button", { name: "Log out" }));
+
+    await waitFor(() => expect(openFreshPage).toHaveBeenCalledWith("/login"));
+});
+
 test("the phone menu closes when another page opens", async () => {
-    const { app } = await openPhoneMenu();
+    const { app } = await openOnPhone("Menu");
 
     const isClosed = () =>
         waitFor(() =>

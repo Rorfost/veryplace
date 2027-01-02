@@ -290,8 +290,8 @@ test("asks for no picture when no storage service is connected", async () => {
 
 test("the menu of a phone closes and opens the form", async () => {
     const user = openApp();
-    await user.click(screen.getByRole("button", { name: "Menu" }));
-    const menu = await screen.findByRole("dialog", { name: "Menu" });
+    await user.click(screen.getByRole("button", { name: "Open your account" }));
+    const menu = await screen.findByRole("dialog", { name: "Account" });
 
     await user.click(
         within(menu).getByRole("button", { name: "Send feedback" }),
@@ -302,7 +302,7 @@ test("the menu of a phone closes and opens the form", async () => {
     ).toBeInTheDocument();
     await waitFor(() =>
         expect(
-            screen.queryByRole("dialog", { name: "Menu" }),
+            screen.queryByRole("dialog", { name: "Account" }),
         ).not.toBeInTheDocument(),
     );
 });
