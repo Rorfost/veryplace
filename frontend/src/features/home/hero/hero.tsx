@@ -3,9 +3,9 @@
 import { Suspense, useState } from "react";
 import { cn } from "cn";
 import { Fan, type FanKind } from "@/components/fan";
-import { ButtonLink } from "@/components/ui/button-link";
 import type { GuestKind } from "@/features/sharing/guests/schemas";
 import { pageWidth } from "../page-width";
+import { StartLinks } from "../start-links";
 import { AppWindow } from "./app-window";
 import { ShareFromHome } from "./share-from-home";
 
@@ -45,13 +45,7 @@ export function Hero({ isLoggedIn, isGuestSharingOn }: HeroProps) {
                             the people who need it.
                         </p>
 
-                        <ButtonLink
-                            href="/signup"
-                            size="lg"
-                            className="mt-8 max-sm:w-full"
-                        >
-                            Get started
-                        </ButtonLink>
+                        <StartLinks />
 
                         {/* Keeps the space, so the page does not jump for a moment. */}
                         <Suspense fallback={<div className="h-34" />}>

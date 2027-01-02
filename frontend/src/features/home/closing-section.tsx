@@ -1,8 +1,8 @@
 import { cn } from "cn";
 import { Fan } from "@/components/fan";
-import { ButtonLink } from "@/components/ui/button-link";
 import { pageWidth } from "./page-width";
 import { Reveal } from "./reveal";
+import { StartLinks } from "./start-links";
 
 export function ClosingSection() {
     return (
@@ -22,13 +22,7 @@ export function ClosingSection() {
                         A note, a link, a file. The rest will follow.
                     </p>
 
-                    <ButtonLink
-                        href="/signup"
-                        size="lg"
-                        className="mt-8 max-sm:w-full"
-                    >
-                        Get started
-                    </ButtonLink>
+                    <StartLinks />
                 </div>
 
                 <Fan className="mx-auto mb-[calc(var(--leaf)*-0.45)] [--leaf:min(22vw,7.5rem)] lg:[--leaf:clamp(7rem,11.5vw,11rem)]" />
